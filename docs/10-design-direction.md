@@ -1,6 +1,6 @@
 # Định hướng thiết kế
 
-Nguồn chuẩn cho màu, chữ và bố cục trang chủ. Bản mẫu: `docs/design/a-day-night.html` (mở bằng trình duyệt, kéo được mặt trời) và [file Figma](https://www.figma.com/design/j1YzJP4POXccfdhwS3iCGo) để chỉnh sửa. Hai bản khác nhau thì theo Figma. Token đang chạy trong code nằm ở `docs/05-ui-tokens.md`; hai bên khớp nhau sau khi xong đợt "Trang chủ mới" trong `docs/07-progress.md`.
+Nguồn chuẩn cho màu, chữ và bố cục trang chủ. Bản mẫu: `docs/design/a-day-night.html` (mở bằng trình duyệt, kéo được mặt trời) và [file Figma](https://www.figma.com/design/j1YzJP4POXccfdhwS3iCGo) để chỉnh sửa (khung "Trang chủ A - bản 3"). Hai bản khác nhau thì theo Figma. Token đang chạy trong code nằm ở `docs/05-ui-tokens.md`; hai bên khớp nhau sau khi xong đợt "Trang chủ mới" trong `docs/07-progress.md`.
 
 ## Khách hàng giả định
 
@@ -8,7 +8,7 @@ Một agent hoặc một công ty môi giới, đăng nhà của chủ cần bá
 
 ## Ý tưởng: mặt trời là ô cửa
 
-Người dùng chọn hướng "Ngày và đêm" ngày 22/12/2026. Đầu trang là căn nhà ban đêm. Một mặt trời vàng nằm trên ảnh, nhìn qua đó thấy đúng căn nhà ấy lúc giữa trưa; kéo mặt trời tới đâu, chỗ đó thành ban ngày. Mặt trời đi tiếp xuống trang: lặn dần qua bốn thành phố rồi thành khối chứa form bán nhà.
+Người dùng chọn hướng "Ngày và đêm" ngày 22/12/2026. Đầu trang là căn nhà ban đêm. Một mặt trời vàng nằm trên ảnh, nhìn qua đó thấy đúng căn nhà ấy lúc giữa trưa; kéo mặt trời tới đâu, chỗ đó thành ban ngày. Hình tròn đó lặp lại ở bầu trời bốn thành phố và ở ảnh phần bán nhà.
 
 Học từ ERA Residence (vòng tròn lớn chuyển cảnh) và Elyse Residence (ảnh đêm tràn màn hình, chữ rất lớn), không chép bố cục hay hình của họ. Elyse dùng cùng ảnh mẫu nhà ban đêm với ta, nên phải thay bằng ảnh nhà thật trước khi lên production.
 
@@ -23,46 +23,49 @@ Lý do chọn màu, theo các trang đã xem ngày 22/12/2026:
 | Village Properties | Xanh mòng két đậm `#133e45` | Bw Beto Grande            |
 
 - Xanh dương đã được nhiều công ty lớn dùng. Xanh lá đậm vẫn cho cảm giác tin cậy mà dễ phân biệt.
-- Nhiều trang dùng font có chân. Ta dùng một font không chân, đậm, để giá và địa chỉ dễ đọc.
+- Tiêu đề dùng font có chân nét mảnh cho sang; giá và địa chỉ dùng font không chân để dễ đọc.
 - Bốn trong năm trang (trừ Village Properties) có ô nhập địa điểm hoặc địa chỉ ngay đầu trang. Ta giữ thói quen đó.
 
 ## Màu
 
-| Token             | Light     | Dark      | Dùng cho                                      |
-| ----------------- | --------- | --------- | --------------------------------------------- |
-| `bg`              | `#f5f8f6` | `#0c1411` | Nền trang                                     |
-| `surface`         | `#ffffff` | `#141f1a` | Khối nổi, ô nhập, header                      |
-| `surface-muted`   | `#e8eeea` | `#1c2a24` | Nền phụ, khung chờ                            |
-| `border`          | `#d5dfd9` | `#2a3b33` | Đường kẻ trang trí                            |
-| `border-strong`   | `#7d8f86` | `#64786e` | Viền ô nhập, nút phụ (đạt 3:1)                |
-| `text`            | `#10201a` | `#ebf2ee` | Chữ chính                                     |
-| `text-muted`      | `#4a5a53` | `#a5b6ad` | Chữ phụ                                       |
-| `primary`         | `#14523f` | `#7fcfae` | Nút chính, link, focus                        |
-| `primary-hover`   | `#0e3d2f` | `#a0e0c6` | Rê chuột vào nút chính                        |
-| `primary-fg`      | `#ffffff` | `#06241a` | Chữ trên `primary`                            |
-| `primary-soft`    | `#d8eae1` | `#1a3a2e` | Nền nhấn nhẹ, nhãn "For sale"                 |
-| `brand`           | `#103a2e` | `#143c30` | Dải bán nhà, footer                           |
-| `brand-fg`        | `#f1f7f3` | `#f1f7f3` | Chữ trên `brand`                              |
-| `brand-muted`     | `#b5cbc0` | `#b5cbc0` | Chữ phụ trên `brand`                          |
-| `highlight`       | `#f5b840` | `#f5b840` | Nhãn giá trên ảnh đầu trang, nút trên `brand` |
-| `highlight-hover` | `#ffca5e` | `#ffca5e` | Rê chuột vào `highlight`                      |
-| `highlight-fg`    | `#2a1c00` | `#2a1c00` | Chữ trên `highlight`                          |
+| Token             | Light     | Dark      | Dùng cho                            |
+| ----------------- | --------- | --------- | ----------------------------------- |
+| `bg`              | `#f5f8f6` | `#0c1411` | Nền trang                           |
+| `surface`         | `#ffffff` | `#141f1a` | Khối nổi, ô nhập, header            |
+| `surface-muted`   | `#e8eeea` | `#1c2a24` | Nền phụ, khung chờ                  |
+| `border`          | `#d5dfd9` | `#2a3b33` | Đường kẻ trang trí                  |
+| `border-strong`   | `#7d8f86` | `#64786e` | Viền ô nhập, nút phụ (đạt 3:1)      |
+| `text`            | `#10201a` | `#ebf2ee` | Chữ chính                           |
+| `text-muted`      | `#4a5a53` | `#a5b6ad` | Chữ phụ                             |
+| `primary`         | `#14523f` | `#7fcfae` | Nút chính, link, focus              |
+| `primary-hover`   | `#0e3d2f` | `#a0e0c6` | Rê chuột vào nút chính              |
+| `primary-fg`      | `#ffffff` | `#06241a` | Chữ trên `primary`                  |
+| `primary-soft`    | `#d8eae1` | `#1a3a2e` | Nền nhấn nhẹ, nhãn "For sale"       |
+| `brand`           | `#071a17` | `#071a17` | Dải tìm kiếm, tên thành phố, footer |
+| `brand-fg`        | `#f1f7f3` | `#f1f7f3` | Chữ trên `brand`                    |
+| `brand-muted`     | `#b5cbc0` | `#b5cbc0` | Chữ phụ trên `brand`                |
+| `highlight`       | `#f0c274` | `#f0c274` | Mặt trời, nút trên nền tối          |
+| `highlight-hover` | `#f7d394` | `#f7d394` | Rê chuột vào `highlight`            |
+| `highlight-fg`    | `#231a08` | `#231a08` | Chữ trên `highlight`                |
 
 - `danger`, `success`, `warning` giữ nguyên. Bỏ `accent` (cam) nếu không còn chỗ dùng.
 - Mọi cặp chữ và nền ở trên đạt ít nhất 4,5:1. Thấp nhất là `text-muted` trên `surface-muted`: 6,2:1.
-- `highlight` là màu của mặt trời: viền ô cửa, dải tìm kiếm, khối bán nhà. Không dùng làm màu chữ trên nền sáng.
+- `highlight` là ánh sáng, nên dùng ít: viền mặt trời, nửa sau tiêu đề đầu trang, nút trên nền tối. Không tô thành mảng lớn, không làm màu chữ trên nền sáng.
 - Màu bốn bầu trời nằm trong bản mẫu, thêm thành token `sky-*` khi làm đợt 1.
 
 ## Chữ
 
-Một font: **Schibsted Grotesk** (giấy phép mở OFL), nạp bằng `next/font/google` để tự host, đúng CSP `font-src 'self'`.
+Hai font, đều giấy phép mở OFL, nạp bằng `next/font/google` để tự host, đúng CSP `font-src 'self'`:
+
+- **Newsreader** Light 300, có trục `opsz`: tiêu đề và tên thành phố.
+- **Schibsted Grotesk**: giá, nội dung, nút, nhãn, logo.
 
 | Vai trò           | Cỡ                               | Độ đậm   | Giãn chữ |
 | ----------------- | -------------------------------- | -------- | -------- |
-| Tiêu đề đầu trang | 148px ở 1440px, co theo màn hình | 500      | -0.05em  |
-| Tiêu đề phần      | 104px ở 1440px                   | 500      | -0.05em  |
-| Tên thành phố     | 60px ở 1440px                    | 500      | -0.05em  |
-| Giá ở trang chủ   | 64px ở 1440px                    | 500      | -0.05em  |
+| Tiêu đề đầu trang | 122px ở 1440px, co theo màn hình | 300      | -0.035em |
+| Tiêu đề phần      | 88px ở 1440px                    | 300      | -0.035em |
+| Tên thành phố     | 56px ở 1440px                    | 300      | -0.035em |
+| Giá ở trang chủ   | 44px ở 1440px                    | 500      | -0.045em |
 | Nội dung, nhãn    | 1rem, 0.875rem                   | 400, 600 | 0        |
 
 Không bật `tabular-nums` cho giá: font này làm dấu phẩy giãn ra.
@@ -72,10 +75,10 @@ Không bật `tabular-nums` cho giá: font này làm dấu phẩy giãn ra.
 Lề 64px ở 1440px. Ảnh nhà vuông góc, được chạm mép màn hình. Nút bo tròn hết cỡ.
 
 1. **Đầu trang:** ảnh đêm, mặt trời kéo được, giá và link tới chính nhà đó. Phải dùng được bằng bàn phím (phím mũi tên). Nhà chỉ có một ảnh thì hiện ảnh đó, bỏ mặt trời.
-2. **Tìm nhà:** dải vàng, là form GET, chạy khi chưa có JS.
-3. **Nhà mới nhất:** một nhà lớn, hai nhà nhỏ, giá là chữ lớn nhất. Màn hẹp xếp một cột.
-4. **Bốn thành phố:** mỗi cột là bầu trời theo giờ thật ở đó, kèm giá thấp nhất. Trang vẫn tĩnh: server vẽ một trạng thái mặc định, trình duyệt cập nhật giờ sau.
-5. **Bán nhà:** form nằm trong mặt trời đang lặn.
+2. **Tìm nhà:** dải tối nối liền ảnh đầu trang, là form GET, chạy khi chưa có JS.
+3. **Nhà mới nhất:** một nhà lớn, hai nhà nhỏ, giá nổi bật nhất trong thông tin nhà. Màn hẹp xếp một cột.
+4. **Bốn thành phố:** một dải trời liền từ tây sang đông, mỗi thành phố một mặt trời hoặc mặt trăng theo giờ thật, kèm giá thấp nhất. Trang vẫn tĩnh: server vẽ một trạng thái mặc định, trình duyệt cập nhật giờ sau.
+5. **Bán nhà:** form bên trái, ảnh phòng khách có nắng trong hình tròn bên phải.
 6. **Footer:** tên công ty có giấy phép, số giấy phép, Equal Housing Opportunity.
 
 Phần tính tiền trả hằng tháng chuyển sang trang chi tiết nhà. Phần giới thiệu agent thêm ở đợt 2, khi có dữ liệu thật.
