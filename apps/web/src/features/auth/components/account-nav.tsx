@@ -1,36 +1,187 @@
 'use client';
 
+import {
+  CircleUser,
+  Ellipsis,
+  Heart,
+  House,
+  IdCard,
+  Mail,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import { usePathname } from 'next/navigation';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TabNav } from '@/components/common/tab-nav';
+import { AppLink } from '@/components/common/app-link';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
+import { cn } from '@/lib/utils';
 import { useMe } from '../hooks';
 import { isAgent, isManager, isStaff } from '../queries';
 
-/** Menu của khu tài khoản, mỗi vai trò chỉ thấy trang mình mở được. */
+interface Item {
+  href: string;
+  /** Tên đầy đủ ở cột bên. */
+  label: string;
+  /** Tên một từ ở thanh dưới đáy. */
+  short: string;
+  Icon: LucideIcon;
+  isCurrent: boolean;
+}
+
+/** Số ô vừa một màn hình 360 px. */
+const BAR_SLOTS = 5;
+
+const ROW = 'flex min-h-11 items-center gap-3 rounded-md px-3 transition-colors';
+const SLOT =
+  'flex min-h-14 w-full flex-col items-center justify-center gap-1 px-1 text-tiny transition-colors';
+
+function RowLink({ href, label, Icon, isCurrent }: Item) {
+  return (
+    <AppLink
+      href={href}
+      aria-current={isCurrent ? 'page' : undefined}
+      className={cn(
+        ROW,
+        isCurrent
+          ? 'bg-primary-soft font-medium text-primary'
+          : 'text-text-muted hover:bg-surface-muted hover:text-text',
+      )}
+    >
+      <Icon aria-hidden className="size-5 shrink-0" />
+      {label}
+    </AppLink>
+  );
+}
+
+function SlotContent({ Icon, label, isCurrent }: Pick<Item, 'Icon' | 'isCurrent' | 'label'>) {
+  return (
+    <>
+      <span className={cn('rounded-full px-4 py-1', isCurrent && 'bg-primary-soft')}>
+        <Icon aria-hidden className="size-5" />
+      </span>
+      <span className="max-w-full truncate">{label}</span>
+    </>
+  );
+}
+
+const slotColor = (isCurrent: boolean) =>
+  isCurrent ? 'font-medium text-primary' : 'text-text-muted';
+
+/** Thanh dưới đáy của màn hẹp, trong tầm ngón cái. Nhiều trang quá thì gom phần sau vào "Thêm". */
+function BottomBar({ items }: { items: Item[] }) {
+  const { t } = useTranslation();
+  const [isOpen, setIsOpen] = useState(false);
+  const shown = items.length > BAR_SLOTS ? items.slice(0, BAR_SLOTS - 1) : items;
+  const rest = items.slice(shown.length);
+  const isRestCurrent = rest.some((item) => item.isCurrent);
+  return (
+    <nav
+      data-bottom-nav
+      aria-label={t('account.nav')}
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+    >
+      <ul className="mx-auto flex max-w-xl">
+        {shown.map(({ href, short, Icon, isCurrent }) => (
+          <li key={href} className="min-w-0 flex-1">
+            <AppLink
+              href={href}
+              aria-current={isCurrent ? 'page' : undefined}
+              className={cn(SLOT, slotColor(isCurrent))}
+            >
+              <SlotContent Icon={Icon} label={short} isCurrent={isCurrent} />
+            </AppLink>
+          </li>
+        ))}
+        {rest.length > 0 ? (
+          <li className="min-w-0 flex-1">
+            <Popover open={isOpen} onOpenChange={setIsOpen}>
+              <PopoverTrigger className={cn(SLOT, slotColor(isRestCurrent))}>
+                <SlotContent Icon={Ellipsis} label={t('account.more')} isCurrent={isRestCurrent} />
+              </PopoverTrigger>
+              <PopoverContent
+                align="end"
+                className="w-64 p-2"
+                aria-label={t('account.more')}
+                onClick={() => setIsOpen(false)}
+              >
+                {rest.map((item) => (
+                  <RowLink key={item.href} {...item} />
+                ))}
+              </PopoverContent>
+            </Popover>
+          </li>
+        ) : null}
+      </ul>
+    </nav>
+  );
+}
+
+/**
+ * Menu của khu tài khoản, mỗi vai trò chỉ thấy trang mình mở được. Màn rộng là cột bên trái, tách
+ * việc của công ty khỏi đồ cá nhân; màn hẹp là thanh dưới đáy.
+ */
 export function AccountNav() {
   const { t } = useTranslation();
   const toPath = useLocalePath();
   const pathname = usePathname();
   const { data: user } = useMe();
   if (!user) return null;
-  const links = [
-    ...(isStaff(user) ? [{ href: toPath(routes.manageHomes), label: t('account.homes') }] : []),
+
+  const item = (path: string, label: string, short: string, Icon: LucideIcon): Item => {
+    const href = toPath(path);
+    return { href, label, short, Icon, isCurrent: pathname.startsWith(href) };
+  };
+  const work = [
+    ...(isStaff(user)
+      ? [item(routes.manageHomes, t('account.homes'), t('account.short.homes'), House)]
+      : []),
     ...(isAgent(user)
       ? [
-          { href: toPath(routes.inbox), label: t('account.inbox') },
-          { href: toPath(routes.profile), label: t('account.profile') },
+          item(routes.inbox, t('account.inbox'), t('account.inbox'), Mail),
+          item(routes.profile, t('account.profile'), t('account.short.profile'), IdCard),
         ]
       : []),
-    ...(isManager(user) ? [{ href: toPath(routes.staff), label: t('account.staff') }] : []),
-    { href: toPath(routes.savedHomes), label: t('nav.saved') },
-    { href: toPath(routes.settings), label: t('account.settings') },
+    ...(isManager(user) ? [item(routes.staff, t('account.staff'), t('account.staff'), Users)] : []),
   ];
+  const personal = [
+    item(routes.savedHomes, t('nav.saved'), t('account.short.saved'), Heart),
+    item(routes.settings, t('account.settings'), t('account.short.settings'), CircleUser),
+  ];
+  const groups = [
+    { title: t('account.work'), items: work },
+    { title: t('account.personal'), items: personal },
+  ].filter((group) => group.items.length > 0);
+
   return (
-    <TabNav
-      label={t('account.nav')}
-      tabs={links.map((link) => ({ ...link, isCurrent: pathname.startsWith(link.href) }))}
-    />
+    <>
+      <div className="hidden lg:block">
+        <div className="sticky top-28 flex flex-col gap-6">
+          <div className="px-3">
+            <p className="font-display text-h2 font-light break-words">{user.displayName}</p>
+            <p className="text-small text-text-muted">{t(`staff.roles.${user.role}`)}</p>
+          </div>
+          <nav aria-label={t('account.nav')} className="flex flex-col gap-6">
+            {groups.map(({ title, items }) => (
+              <div key={title}>
+                {groups.length > 1 ? (
+                  <p className="mb-1 px-3 text-small text-text-muted">{title}</p>
+                ) : null}
+                <ul className="flex flex-col gap-1">
+                  {items.map((link) => (
+                    <li key={link.href}>
+                      <RowLink {...link} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
+      </div>
+      <BottomBar items={[...work, ...personal]} />
+    </>
   );
 }

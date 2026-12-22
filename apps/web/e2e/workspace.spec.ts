@@ -1,15 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { expectAccessible } from './a11y';
-import { linkFromMail } from './mail';
+import { linkFromMail, logIn as fillLogIn } from './mail';
 import { totp } from './totp';
 
 /** Khu quản lý của agent: đăng nhập thật, API thật, database `homes_e2e`. */
 async function logIn(page: Page, email: string) {
   await page.goto('/login');
-  await page.getByRole('textbox', { name: 'Email' }).fill(email);
-  await page.locator('input[type="password"]').fill('Password-12345!');
-  await page.locator('main button[type="submit"]').click();
+  await fillLogIn(page, email, 'Password-12345!');
 }
 
 async function logInAsAgent(page: Page) {
@@ -21,6 +19,22 @@ const pick = async (page: Page, label: string, option: string) => {
   await page.getByRole('combobox', { name: label }).click();
   await page.getByRole('option', { name: option, exact: true }).click();
 };
+
+test('on a phone every account page is one tap away in the bottom bar', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await logIn(page, 'manager@example.com');
+  await expect(page).toHaveURL(/\/account\/homes$/);
+  const bar = page.getByRole('navigation', { name: 'Account' });
+  await expect(bar.getByRole('link')).toHaveText(['Homes', 'Inbox', 'Profile', 'Staff']);
+  await bar.getByRole('link', { name: 'Staff' }).click();
+  await expect(page).toHaveURL(/\/account\/staff$/);
+  await expect(bar.getByRole('link', { name: 'Staff' })).toHaveAttribute('aria-current', 'page');
+  await bar.getByRole('button', { name: 'More' }).click();
+  await expectAccessible(page);
+  await page.getByRole('link', { name: 'Your account' }).click();
+  await expect(page).toHaveURL(/\/account\/settings$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Your account' })).toBeVisible();
+});
 
 test('a visitor is sent to log in, a buyer is told the page is for agents', async ({ page }) => {
   for (const path of ['homes', 'inbox', 'profile', 'saved', 'settings']) {
@@ -154,7 +168,7 @@ test('the inbox shows buyers and sellers, and closes on log out', async ({ page,
 
 test('an agent edits the public profile and the agents page follows', async ({ page }) => {
   await logInAsAgent(page);
-  await page.getByRole('link', { name: 'Profile' }).click();
+  await page.getByRole('link', { name: 'Public profile' }).click();
   const bio = page.getByLabel('About you');
   const license = page.getByLabel('License number');
   const save = page.getByRole('button', { name: 'Save profile' });

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AccountError } from '@/components/common/account-error';
 import { LocalTime } from '@/components/common/local-time';
+import { SettingsSection } from '@/components/common/settings-section';
 import { LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -78,7 +79,7 @@ export function PasskeySection() {
         )}
         {!isSupported ? <p>{t('passkeys.unsupported')}</p> : null}
         {isSupported && !isAdding ? (
-          <Button className="self-start" onClick={() => setIsAdding(true)}>
+          <Button variant="secondary" className="self-start" onClick={() => setIsAdding(true)}>
             {t('passkeys.add')}
           </Button>
         ) : null}
@@ -104,12 +105,9 @@ export function PasskeySection() {
   };
 
   return (
-    <section aria-labelledby="passkeys" className="flex max-w-[65ch] flex-col gap-3">
-      <h2 id="passkeys" className="text-h2 font-semibold">
-        {t('passkeys.title')}
-      </h2>
+    <SettingsSection id="passkeys" title={t('passkeys.title')}>
       <p>{t('passkeys.intro')}</p>
       {content()}
-    </section>
+    </SettingsSection>
   );
 }

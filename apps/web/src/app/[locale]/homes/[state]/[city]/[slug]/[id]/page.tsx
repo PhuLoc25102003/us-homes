@@ -5,6 +5,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { cache } from 'react';
 import { AppLink } from '@/components/common/app-link';
 import { JsonLd } from '@/components/common/json-ld';
+import { Button } from '@/components/ui/button';
 import { ContactAgentForm } from '@/features/listings/components/contact-agent-form';
 import { MortgageCalculator } from '@/features/listings/components/mortgage-calculator';
 import { HomePhotoTransition } from '@/features/listings/components/home-photo-transition';
@@ -105,12 +106,12 @@ export default async function ListingPage({ params }: Props) {
       <JsonLd data={buildBreadcrumbJsonLd(crumbs)} />
       <nav aria-label="Breadcrumb" className="text-small text-text-muted">
         <ol className="flex flex-wrap gap-x-2">
-          {crumbs.slice(0, -1).map((crumb) => (
-            <li key={crumb.url}>
+          {crumbs.slice(0, -1).map((crumb, index) => (
+            <li key={crumb.url} className="flex items-center gap-x-2">
+              {index > 0 ? <span aria-hidden>/</span> : null}
               <AppLink href={crumb.url} className="inline-flex min-h-11 items-center underline">
                 {crumb.name}
               </AppLink>
-              <span aria-hidden> /</span>
             </li>
           ))}
         </ol>
@@ -182,10 +183,18 @@ export default async function ListingPage({ params }: Props) {
               date: new Date(listing.attribution.updatedAt).toLocaleDateString(locale),
             })}
           </p>
+          {/* Màn hẹp: form nằm xa phía dưới, nút này dính ở đáy cho tới khi tới form. */}
+          <div className="sticky bottom-0 z-10 -mx-4 border-t border-border bg-bg px-4 py-3 lg:hidden">
+            <Button asChild className="w-full">
+              <a href="#contact">{t('contact.title')}</a>
+            </Button>
+          </div>
         </div>
 
         <aside className="flex flex-col gap-4">
-          <ContactAgentForm listingId={listing.id} />
+          <div id="contact">
+            <ContactAgentForm listingId={listing.id} />
+          </div>
           <p className="text-small text-text-muted">{t('contact.wireWarning')}</p>
           <MortgageCalculator
             priceUsd={listing.priceUsd}

@@ -51,9 +51,6 @@
   --highlight: #f0c274;
   --highlight-hover: #f7d394;
   --highlight-fg: #231a08;
-  /* Màu trời của hai ảnh ở trang đăng nhập, lấy từ mép trên của ảnh để nối liền. */
-  --sky-dusk: #c1cdd5;
-  --sky-noon: #3b67bd;
   /* Màu nút do Google và Apple quy định, không đổi theo thương hiệu. */
   --google: light-dark(#ffffff, #131314);
   --google-hover: light-dark(#f2f2f2, #2a2a2c);
@@ -102,8 +99,6 @@
   --color-highlight: var(--highlight);
   --color-highlight-hover: var(--highlight-hover);
   --color-highlight-fg: var(--highlight-fg);
-  --color-sky-dusk: var(--sky-dusk);
-  --color-sky-noon: var(--sky-noon);
   --color-google: var(--google);
   --color-google-hover: var(--google-hover);
   --color-google-fg: var(--google-fg);
@@ -127,9 +122,6 @@
   --text-hero: clamp(2.75rem, 8.47vw, 7.625rem);
   --text-hero--line-height: 1;
   --text-hero--letter-spacing: -0.035em;
-  --text-mega: clamp(3.75rem, 15.5vw, 14rem);
-  --text-mega--line-height: 1;
-  --text-mega--letter-spacing: -0.05em;
   --text-section: clamp(2.5rem, 6.1vw, 5.5rem);
   --text-section--line-height: 1;
   --text-section--letter-spacing: -0.035em;
@@ -166,6 +158,14 @@ html body[data-scroll-locked] {
 /* Header luôn dính ở trên: link tới một phần của trang phải chừa chỗ cho nó. */
 html {
   scroll-padding-top: 6rem;
+}
+
+/* Thanh dưới đáy của khu tài khoản: phần tử đang focus và thông báo không được nằm dưới nó. */
+@media (width < 64rem) {
+  html:has([data-bottom-nav]) {
+    --above-bottom-nav: 5rem;
+    scroll-padding-bottom: 6rem;
+  }
 }
 
 body {
@@ -362,27 +362,6 @@ body {
 
 [data-theme-changing]::view-transition-new(root) {
   animation: theme-open 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
-}
-
-/*
- * Chuyển giữa đăng nhập và đăng ký: từng phần trượt tới chỗ mới, cùng nhịp với hai chữ lớn của `AuthEntry`. Hai ảnh
- * chụp giữ nguyên cỡ để chữ không bị kéo giãn. `auth-tail` canh theo đáy vì ô email ở cuối khối.
- */
-::view-transition-group(.auth-part) {
-  animation-duration: 700ms;
-  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-::view-transition-old(.auth-part),
-::view-transition-new(.auth-part) {
-  animation-duration: 450ms;
-  height: auto;
-}
-
-::view-transition-old(.auth-tail),
-::view-transition-new(.auth-tail) {
-  top: auto;
-  bottom: 0;
 }
 
 /* Header đứng yên, nằm trên trang cũ và trang mới khi sang trang. */

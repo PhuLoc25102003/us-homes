@@ -39,7 +39,9 @@
     "areas": "Explora por zona",
     "areaHomes_one": "{{count}} casa desde {{price}}",
     "areaHomes_other": "{{count}} casas desde {{price}}",
-    "photoCredits": "Fotos:"
+    "photoCredits": "Fotos:",
+    "allAreas_one": "Ver {{count}} zona",
+    "allAreas_other": "Ver las {{count}} zonas"
   },
   "search": {
     "title": "Casas en venta",
@@ -139,8 +141,6 @@
   },
   "login": {
     "title": "Iniciar sesión",
-    "word": "Entrar",
-    "switch": "Iniciar sesión o crear cuenta",
     "email": "Correo electrónico",
     "password": "Contraseña",
     "submit": "Iniciar sesión",
@@ -150,7 +150,13 @@
     "hide": "Ocultar contraseña",
     "forgot": "¿Olvidaste tu contraseña?",
     "unverified": "Primero confirma tu correo. Te acabamos de enviar un enlace nuevo.",
-    "noAccount": "¿Primera vez aquí?"
+    "noAccount": "¿Primera vez aquí?",
+    "edit": "Editar",
+    "editEmail": "Editar correo electrónico",
+    "continue": "Continuar",
+    "passwordTitle": "Escribe tu contraseña",
+    "passwordIntro": "Ya casi está.",
+    "passwordRequired": "Escribe tu contraseña."
   },
   "saved": {
     "title": "Casas guardadas",
@@ -208,7 +214,14 @@
     "description": "Explora casas en venta en {{place}}.",
     "nearby": "Ciudades cercanas",
     "zips": "Casas por código ZIP",
-    "wholeCity": "Todas las casas en {{place}}"
+    "wholeCity": "Todas las casas en {{place}}",
+    "allTitle": "Casas por zona",
+    "allDescription": "Todas las ciudades con casas en venta, por estado.",
+    "filter": "Busca una ciudad o un estado",
+    "noMatch": "Aún no hay casas en “{{text}}”",
+    "noMatchHint": "Revisa cómo está escrito o prueba con el estado.",
+    "showAll": "Ver todas las zonas",
+    "errorTitle": "No pudimos cargar las zonas"
   },
   "footer": {
     "equal": "Igualdad de oportunidades de vivienda",
@@ -313,17 +326,26 @@
     "signIn": "Tu sesión terminó. Abriendo la página para iniciar sesión.",
     "forbiddenTitle": "No puedes abrir esta página",
     "forbiddenHint": "Es solo para los agentes que trabajan en ella. Pide acceso a tu agencia si lo necesitas.",
-    "profile": "Perfil",
+    "profile": "Perfil público",
     "settings": "Tu cuenta",
     "mfaTitle": "Activa primero el acceso en dos pasos",
     "mfaHint": "Tus páginas de trabajo tienen datos de clientes, así que tu cuenta necesita un código de tu teléfono además de la contraseña.",
     "mfaAction": "Configurar el acceso en dos pasos",
-    "staff": "Personal"
+    "staff": "Equipo",
+    "work": "Trabajo",
+    "personal": "Personal",
+    "more": "Más",
+    "short": {
+      "homes": "Casas",
+      "profile": "Perfil",
+      "saved": "Guardadas",
+      "settings": "Cuenta"
+    }
   },
   "manage": {
     "title": "Administrar casas",
     "status": "Estado",
-    "allStatuses": "Todos los estados",
+    "allStatuses": "Todos",
     "add": "Agregar una casa",
     "edit": "Editar",
     "editHome": "Editar {{address}}",
@@ -386,7 +408,8 @@
       "propertyTaxYearlyUsd": "Escribe dólares enteros o déjalo vacío.",
       "description": "Usa 5,000 caracteres o menos."
     },
-    "fairHousing": "Revisa estas palabras: {{phrases}}. Según las normas de vivienda justa, describe la casa, no quién debería vivir en ella."
+    "fairHousing": "Revisa estas palabras: {{phrases}}. Según las normas de vivienda justa, describe la casa, no quién debería vivir en ella.",
+    "back": "Todas las casas"
   },
   "inbox": {
     "title": "Mensajes",
@@ -419,7 +442,6 @@
   },
   "signup": {
     "title": "Crear cuenta",
-    "word": "Únete",
     "intro": "Guarda casas y vuelve a verlas en cualquier dispositivo.",
     "name": "Tu nombre",
     "passwordHint": "Al menos {{count}} caracteres.",
@@ -433,7 +455,9 @@
     },
     "checkEmail": "Revisa tu correo para terminar el registro.",
     "checkEmailHint": "Abre el enlace que te enviamos y luego inicia sesión. ¿No llega en unos minutos? Revisa el spam o inicia sesión para recibir otro enlace.",
-    "haveAccount": "¿Ya tienes cuenta?"
+    "haveAccount": "¿Ya tienes cuenta?",
+    "detailsTitle": "Crea tu cuenta",
+    "detailsIntro": "Faltan dos datos y listo."
   },
   "verifyEmail": {
     "title": "Confirma tu correo",
@@ -463,14 +487,14 @@
   "oauth": {
     "google": "Continuar con Google",
     "apple": "Continuar con Apple",
-    "orEmail": "o usa tu correo",
     "errors": {
       "cancelled": "Cerraste la ventana de acceso. Inténtalo de nuevo o usa tu correo.",
       "failed": "No pudimos iniciar tu sesión. Inténtalo de nuevo o usa tu correo.",
       "email_in_use": "Este correo ya tiene una cuenta con contraseña. Inicia sesión con tu contraseña abajo.",
       "email_unverified": "Esa cuenta no tiene un correo confirmado. Usa otra cuenta o tu correo.",
       "locked": "Esta cuenta está bloqueada. Contáctanos para recibir ayuda."
-    }
+    },
+    "or": "o"
   },
   "settings": {
     "title": "Tu cuenta",
@@ -481,7 +505,8 @@
     "dataExcluded": "Este archivo no incluye las solicitudes de la página de vender, porque ese formulario no pide un correo. Tampoco incluye los nombres y teléfonos escritos en los formularios.",
     "download": "Descargar mis datos",
     "downloaded": "Tus datos se descargaron.",
-    "downloadFailed": "No pudimos preparar tus datos. Inténtalo de nuevo."
+    "downloadFailed": "No pudimos preparar tus datos. Inténtalo de nuevo.",
+    "details": "Tus datos personales"
   },
   "twoFactor": {
     "title": "Escribe tu código",
@@ -520,7 +545,7 @@
     "renew": "Obtener códigos nuevos"
   },
   "staff": {
-    "title": "Personal",
+    "title": "Equipo",
     "intro": "Todas las personas de tu agencia. Si alguien pierde su teléfono y sus códigos de respaldo, quita su acceso en dos pasos para que pueda entrar y configurarlo de nuevo.",
     "loading": "Cargando el personal",
     "loadMore": "Ver más personas",

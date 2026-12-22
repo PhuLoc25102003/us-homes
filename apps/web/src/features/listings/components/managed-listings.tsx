@@ -1,6 +1,7 @@
 'use client';
 
 import { LISTING_STATUSES, type ManagedListing } from '@homes/shared';
+import { Plus } from 'lucide-react';
 import Image from 'next/image';
 import { useQueryStates } from 'nuqs';
 import { useId } from 'react';
@@ -20,7 +21,8 @@ import { managedParsers } from '../search-params';
 import { ListingStatus } from './listing-status';
 import { RemoveListing } from './remove-listing';
 
-const ROW = 'flex flex-col gap-4 border-b border-border py-4 sm:flex-row sm:items-center';
+const ROW =
+  'grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-4 gap-y-2 border-b border-border py-4 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:items-center sm:gap-x-6';
 
 export function ManagedListingsSkeleton() {
   const { t } = useTranslation();
@@ -28,8 +30,8 @@ export function ManagedListingsSkeleton() {
     <LoadingState label={t('search.loading')}>
       {Array.from({ length: 4 }, (_, index) => (
         <div key={index} aria-hidden className={ROW}>
-          <Skeleton className="aspect-[3/2] w-full sm:w-36" />
-          <div className="flex flex-1 flex-col gap-2">
+          <Skeleton className="aspect-[3/2] w-full" />
+          <div className="flex flex-col gap-2">
             <Skeleton className="h-6 w-1/3" />
             <Skeleton className="h-4 w-2/3" />
           </div>
@@ -45,32 +47,28 @@ function ManagedRow({ listing }: { listing: ManagedListing }) {
   const { addressLine, city, state, postalCode } = listing;
   return (
     <li className={ROW}>
-      <div className="relative aspect-[3/2] w-full shrink-0 overflow-hidden rounded-md bg-surface-muted sm:w-36">
+      <div className="relative aspect-[3/2] overflow-hidden rounded-md bg-surface-muted">
         {listing.coverPhotoUrl ? (
-          <Image
-            src={listing.coverPhotoUrl}
-            alt=""
-            fill
-            sizes="(min-width: 640px) 144px, 100vw"
-            className="object-cover"
-          />
+          <Image src={listing.coverPhotoUrl} alt="" fill sizes="144px" className="object-cover" />
         ) : (
           <span className="absolute inset-0 grid place-items-center text-small text-text-muted">
             {t('listing.noPhoto')}
           </span>
         )}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-h3 font-semibold">{formatUsd(listing.priceUsd)}</p>
-          <ListingStatus status={listing.status} />
-        </div>
+      <div className="flex min-w-0 flex-col items-start gap-1">
+        {/* `before` nới vùng bấm cho đủ 44 px mà không đẩy các dòng ra xa. */}
         <AppLink
           href={toPath(routes.listing(listing))}
-          className="inline-flex min-h-11 items-center underline"
+          className="relative text-h3 font-semibold break-words underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-2.5 hover:underline"
         >
-          {`${addressLine}, ${city}, ${state} ${postalCode}`}
+          {addressLine}
         </AppLink>
+        <p className="text-small text-text-muted">{`${city}, ${state} ${postalCode}`}</p>
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <p className="font-medium">{formatUsd(listing.priceUsd)}</p>
+          <ListingStatus status={listing.status} />
+        </div>
         {listing.agentName ? (
           <p className="text-small text-text-muted">
             {t('manage.agent', { name: listing.agentName })}
@@ -78,7 +76,7 @@ function ManagedRow({ listing }: { listing: ManagedListing }) {
         ) : null}
       </div>
       {listing.canEdit ? (
-        <div className="flex gap-2">
+        <div className="col-start-2 flex gap-2 sm:col-start-3">
           <Button asChild variant="secondary">
             <AppLink
               href={toPath(routes.editHome(listing.id))}
@@ -102,12 +100,6 @@ export function ManagedListings() {
   const [{ status }, setFilter] = useQueryStates(managedParsers);
   const query = useManagedListings(status);
   const homes = query.data?.pages.flatMap((page) => page.data) ?? [];
-  const addHome = (
-    <Button asChild>
-      <AppLink href={toPath(routes.newHome)}>{t('manage.add')}</AppLink>
-    </Button>
-  );
-
   let body;
   if (query.isPending) {
     body = <ManagedListingsSkeleton />;
@@ -156,22 +148,33 @@ export function ManagedListings() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <Field className="w-48">
-          <FieldLabel htmlFor={id}>{t('manage.status')}</FieldLabel>
-          <Select
-            id={id}
-            shape="pill"
-            value={status ?? ''}
-            onValueChange={(value) => void setFilter({ status: value || null })}
-            options={[
-              { value: '', label: t('manage.allStatuses') },
-              ...LISTING_STATUSES.map((value) => ({ value, label: t(`listing.status.${value}`) })),
-            ]}
-          />
-        </Field>
-        {addHome}
-      </div>
+      {/* Không mở được trang thì cũng không có gì để lọc hay thêm. */}
+      {query.isError ? null : (
+        <div className="flex items-end justify-between gap-3">
+          <Field className="min-w-0 flex-1 sm:max-w-48">
+            <FieldLabel htmlFor={id}>{t('manage.status')}</FieldLabel>
+            <Select
+              id={id}
+              shape="pill"
+              value={status ?? ''}
+              onValueChange={(value) => void setFilter({ status: value || null })}
+              options={[
+                { value: '', label: t('manage.allStatuses') },
+                ...LISTING_STATUSES.map((value) => ({
+                  value,
+                  label: t(`listing.status.${value}`),
+                })),
+              ]}
+            />
+          </Field>
+          <Button asChild>
+            <AppLink href={toPath(routes.newHome)}>
+              <Plus aria-hidden className="size-5 max-sm:hidden" />
+              {t('manage.add')}
+            </AppLink>
+          </Button>
+        </div>
+      )}
       {body}
     </div>
   );

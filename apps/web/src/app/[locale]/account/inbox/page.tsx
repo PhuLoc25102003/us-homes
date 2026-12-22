@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/common/page-heading';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
 import { TabNav } from '@/components/common/tab-nav';
@@ -35,7 +36,7 @@ export default async function InboxPage({
   const path = localePath(locale, routes.inbox);
   return (
     <>
-      <h1 className="text-h1 font-semibold">{t('inbox.title')}</h1>
+      <PageHeading title={t('inbox.title')} />
       <TabNav
         label={t('inbox.title')}
         tabs={[

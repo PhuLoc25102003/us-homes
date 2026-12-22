@@ -18,6 +18,7 @@ import {
   createListingSchema,
   featuredHomeResponseSchema,
   listingAreasResponseSchema,
+  listingCitiesResponseSchema,
   listingCreatedResponseSchema,
   listingDetailResponseSchema,
   listingListResponseSchema,
@@ -93,6 +94,15 @@ export class ListingsController {
   @ApiZodResponse(listingAreasResponseSchema)
   areas() {
     return this.listings.areas();
+  }
+
+  @Public()
+  @PublicCache()
+  @Get('cities')
+  @ApiOperation({ summary: 'Every city with active listings, most homes first' })
+  @ApiZodResponse(listingCitiesResponseSchema)
+  cities() {
+    return this.listings.cities();
   }
 
   @Public()

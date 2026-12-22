@@ -188,8 +188,22 @@ describe('dữ liệu trang chủ', () => {
         { ...austin, count: 2, minPriceUsd: 400_000, photoUrl: '/cover.jpg' },
         { city: 'San Jose', state: 'CA', count: 1, minPriceUsd: 500_000, photoUrl: null },
       ],
-      meta: { totalHomes: 3 },
+      meta: { totalHomes: 3, totalAreas: 2 },
     });
+  });
+
+  it('danh sách thành phố không bị cắt ở 6 như trang chủ', async () => {
+    const names = ['Ada', 'Boise', 'Caldwell', 'Driggs', 'Eagle', 'Filer', 'Gooding'];
+    for (const city of names) await createListing(app, { city, state: 'ID', priceUsd: 300_000 });
+    await createListing(app, { city: 'Hailey', state: 'ID', status: 'sold' });
+
+    const areas = await http().get('/api/v1/listings/areas').expect(200);
+    expect(areas.body.data).toHaveLength(6);
+    expect(areas.body.meta.totalAreas).toBe(7);
+    const cities = await http().get('/api/v1/listings/cities').expect(200);
+    expect(cities.body.data).toEqual(
+      names.map((city) => ({ city, state: 'ID', count: 1, minPriceUsd: 300_000 })),
+    );
   });
 });
 

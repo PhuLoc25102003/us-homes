@@ -23,7 +23,7 @@ export function SiteFooter({ brokerage, locale, t }: Props) {
     ? t('footer.license', { state: brokerage.licenseState ?? '', number: brokerage.licenseNumber })
     : null;
   return (
-    <footer className="on-brand mt-12 text-small group-has-[[data-full-bleed]]/body:mt-0">
+    <footer className="on-brand mt-12 text-small group-has-[[data-full-bleed]]/body:mt-0 max-lg:group-has-[[data-bottom-nav]]/body:pb-20">
       <div className="gutter flex flex-col gap-x-16 gap-y-6 py-12 lg:flex-row lg:justify-between">
         <div className="flex flex-col gap-3">
           <p className="text-h2 font-bold tracking-tight">{t('site.name')}</p>

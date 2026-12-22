@@ -8,7 +8,9 @@ export default async function NotFound() {
   const { t } = await getT(DEFAULT_LOCALE);
   return (
     <div className="flex flex-col items-start gap-3 py-8">
-      <h1 className="text-h1 font-semibold">{t('errors.notFoundTitle')}</h1>
+      <h1 className="font-display text-city font-light text-balance">
+        {t('errors.notFoundTitle')}
+      </h1>
       <p className="text-text-muted">{t('errors.notFoundHint')}</p>
       <Button asChild>
         <AppLink href="/">{t('errors.back')}</AppLink>

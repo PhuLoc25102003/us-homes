@@ -88,11 +88,13 @@ export function parsePlace(text: string): Place {
   return { ...NOWHERE, city: value };
 }
 
+export const stateName = (code: string) => STATES[code] ?? code;
+
 /** Chữ hiện lại cho khách. Rỗng khi tìm mọi nơi. */
 export function formatPlace({ city, state, zip }: Place): string {
   if (zip) return zip;
   if (city) return state ? `${city}, ${state}` : city;
-  return state ? (STATES[state] ?? state) : '';
+  return state ? stateName(state) : '';
 }
 
 /** Nơi đang có nhà bán mà tên chứa chữ khách gõ. Chưa gõ gì thì là mọi nơi. */
@@ -106,4 +108,30 @@ export function matchAreas<Area extends { city: string; state: string }>(
       .toLowerCase()
       .includes(typed),
   );
+}
+
+/**
+ * Thành phố xếp theo bang, cả hai theo ABC để dò mắt. Gõ tên bang hay mã bang thì ra cả bang, gõ
+ * tên thành phố thì chỉ còn thành phố đó.
+ */
+export function groupByState<City extends { city: string; state: string }>(
+  cities: City[],
+  text = '',
+): { state: string; name: string; cities: City[] }[] {
+  const typed = text.trim().toLowerCase();
+  return [...new Set(cities.map(({ state }) => state))]
+    .map((state) => {
+      const all = cities.filter((city) => city.state === state);
+      const name = stateName(state);
+      const isState = name.toLowerCase().includes(typed) || state.toLowerCase() === typed;
+      return {
+        state,
+        name,
+        cities: (isState ? all : matchAreas(all, text)).sort((a, b) =>
+          a.city.localeCompare(b.city),
+        ),
+      };
+    })
+    .filter((group) => group.cities.length > 0)
+    .sort((a, b) => a.name.localeCompare(b.name));
 }

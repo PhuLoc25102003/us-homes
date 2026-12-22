@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AccountError } from '@/components/common/account-error';
+import { SettingsSection } from '@/components/common/settings-section';
 import { LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -124,7 +125,11 @@ export function MfaSection() {
     ) : (
       <>
         {isRequired ? <p className="font-medium">{t('mfa.required')}</p> : null}
-        <Button className="self-start" onClick={() => setStep('enable')}>
+        <Button
+          variant={isRequired ? 'primary' : 'secondary'}
+          className="self-start"
+          onClick={() => setStep('enable')}
+        >
           {t('mfa.turnOn')}
         </Button>
       </>
@@ -132,12 +137,9 @@ export function MfaSection() {
   };
 
   return (
-    <section aria-labelledby="two-step-login" className="flex max-w-[65ch] flex-col gap-3">
-      <h2 id="two-step-login" className="text-h2 font-semibold">
-        {t('mfa.title')}
-      </h2>
+    <SettingsSection id="two-step-login" title={t('mfa.title')}>
       <p>{t('mfa.intro')}</p>
       {content()}
-    </section>
+    </SettingsSection>
   );
 }

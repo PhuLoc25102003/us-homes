@@ -4,11 +4,17 @@ Khung sườn đã dựng và chạy được: lint, typecheck, test, build, E2E
 
 ## Thứ tự làm
 
-Mỗi việc còn lại có spec đầy đủ trong issue. Làm lần lượt từ trên xuống, không cần hỏi lại:
+Mỗi việc còn lại có spec đầy đủ, ở `docs/11-product-features.md` hoặc trong issue. Làm lần lượt từ trên xuống, không cần hỏi lại:
 
-1. Tải ảnh nhà và ảnh agent, ảnh qua CDN: issue #50.
-2. Sentry, OpenTelemetry, cờ tính năng: issue #51.
-3. Nhập nhà từ MLS: issue #52.
+1. Email báo agent khi có khách, trạng thái từng khách: issue #56.
+2. Trang nhà đủ thông tin, xem hết ảnh, bản đồ, hẹn xem nhà: issue #57.
+3. Tải ảnh nhà và ảnh agent, ảnh qua CDN: issue #50.
+4. Lịch sử giá, email báo giảm giá: issue #58.
+5. Sentry, OpenTelemetry, cờ tính năng: issue #51.
+6. Thêm bộ lọc: issue #59.
+7. Trang riêng của agent, lịch mở cửa: issue #60.
+8. So sánh nhà, ghi chú: issue #61.
+9. Nhập nhà từ MLS: issue #52.
 
 Đang chờ khách hoặc luật sư: xoá tài khoản và tin đã gửi (#53), xoá bảng đăng nhập cũ (#54), khoá, nội dung và văn bản pháp lý (#55).
 
@@ -72,8 +78,11 @@ Theo `docs/10-design-direction.md`. Mỗi đợt một PR, làm theo thứ tự.
 
 Đợt 9 (issue #49):
 
-- [x] Đăng nhập và đăng ký làm lại: hai chữ rất lớn trên trời thành phố, cũng là nút chuyển; header bỏ hai link trùng (#PRNUM).
-- [x] Chuyển qua lại giữa hai trang tại chỗ, giữ email đã gõ (#PRNUM).
+- [x] Đăng nhập và đăng ký làm lại: một cột ở giữa, hai bước email rồi mật khẩu, không ảnh (#62).
+- [x] Khu tài khoản: menu bên chia việc công ty và đồ cá nhân, thanh dưới đáy ở điện thoại, bỏ hàng tab (#62).
+- [x] Trang `/areas`: mọi thành phố có nhà bán, xếp theo bang, có ô lọc (#62).
+- [x] Mọi trang chung một lề với header, tiêu đề chung một kiểu chữ; nút liên hệ dính đáy ở trang nhà trên điện thoại (#62).
+- [x] Đánh giá tính năng và spec cho sáu đợt tiếp theo (#62).
 
 ## Chuyển sang thư viện chuẩn
 

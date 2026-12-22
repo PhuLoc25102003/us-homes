@@ -7,7 +7,12 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 /** Lưới card nhà, dùng chung cho mọi danh sách. Mỗi phần tử con là một `li`. */
 export function ListingGrid({ children }: { children: ReactNode }) {
-  return <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{children}</ul>;
+  return (
+    // Số cột theo bề rộng thật của chỗ đặt: khu tài khoản có menu bên nên hẹp hơn màn hình.
+    <div className="@container">
+      <ul className="grid gap-4 @xl:grid-cols-2 @4xl:grid-cols-3">{children}</ul>
+    </div>
+  );
 }
 
 /** Khung chờ của lưới, đúng hình `ListingCard` để nội dung hiện ra không làm nhảy trang. */

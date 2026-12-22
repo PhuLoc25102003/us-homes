@@ -1,3 +1,5 @@
+import { BackToHomes } from '../_components/back-to-homes';
+import { PageHeading } from '@/components/common/page-heading';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
 import { EditListing } from '@/features/listings/components/edit-listing';
@@ -23,7 +25,7 @@ export default async function EditHomePage({ params }: PageProps<'/[locale]/acco
   await queryClient.prefetchQuery(managedListingOptions(id, await sessionApi()));
   return (
     <>
-      <h1 className="text-h1 font-semibold">{t('manage.editTitle')}</h1>
+      <PageHeading title={t('manage.editTitle')} back={<BackToHomes locale={locale} t={t} />} />
       <HydrationBoundary state={dehydrate(queryClient)}>
         <EditListing id={id} />
       </HydrationBoundary>

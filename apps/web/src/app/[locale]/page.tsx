@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: PageProps<'/[locale]'>): Prom
 export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
-  const [{ featured, newest, areas, totalHomes }, agents] = await Promise.all([
+  const [{ featured, newest, areas, totalAreas, totalHomes }, agents] = await Promise.all([
     fetchHomePage(publicApi({ revalidate, tags: ['listings'] })),
     fetchAgents(publicApi({ revalidate, tags: ['agents'] })),
   ]);
@@ -33,8 +33,8 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
       <HomeHero featured={featured} locale={locale} t={t} />
       <HomeSearch locale={locale} t={t} />
       <NewestHomes homes={newest} totalHomes={totalHomes} locale={locale} t={t} />
-      {/* Luôn có mốc `#areas` cho link ở header; một thành phố thì không cần danh sách. */}
-      <div id="areas">{areas.length > 1 ? <AreaBrowser areas={areas} /> : null}</div>
+      {/* Một thành phố thì không cần danh sách. */}
+      {areas.length > 1 ? <AreaBrowser areas={areas} totalAreas={totalAreas} /> : null}
       <section aria-labelledby="sell-title" className="gutter py-16 lg:py-24">
         <SellPanel titleAs="h2" t={t} />
       </section>

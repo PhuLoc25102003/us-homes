@@ -1,10 +1,4 @@
-import { AuthPanel } from './auth-panel';
-
-/** Tiêu đề lớn của các trang phụ, như quên mật khẩu. */
+/** Tiêu đề của mọi trang đăng nhập. */
 export function AuthHeading({ title }: { title: string }) {
-  return (
-    <AuthPanel>
-      <h1 className="rise-in font-display text-hero font-light text-balance">{title}</h1>
-    </AuthPanel>
-  );
+  return <h1 className="text-center font-display text-h1 font-light text-balance">{title}</h1>;
 }

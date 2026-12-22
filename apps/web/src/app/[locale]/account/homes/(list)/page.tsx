@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/common/page-heading';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
 import { createSearchParamsCache } from 'nuqs/server';
@@ -30,7 +31,7 @@ export default async function ManageHomesPage({
   await queryClient.prefetchInfiniteQuery(managedListingsOptions(status, await sessionApi()));
   return (
     <>
-      <h1 className="text-h1 font-semibold">{t('manage.title')}</h1>
+      <PageHeading title={t('manage.title')} />
       <HydrationBoundary state={dehydrate(queryClient)}>
         <ManagedListings />
       </HydrationBoundary>

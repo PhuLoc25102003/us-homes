@@ -18,8 +18,9 @@ export async function linkFromMail(page: Page, email: string, subject: string): 
 /** Đăng ký, xác minh email rồi đăng nhập như người dùng thật. */
 export async function signUp(page: Page, email: string, password: string): Promise<void> {
   await page.goto('/signup');
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByRole('main').getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByLabel('Your name').fill('Ann Lee');
-  await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByText('Check your email to finish signing up.')).toBeVisible();
@@ -30,8 +31,13 @@ export async function signUp(page: Page, email: string, password: string): Promi
   await expect(page).toHaveURL(/\/account\/saved$/);
 }
 
+/** Hai bước: email, rồi mật khẩu. Đang ở bước mật khẩu thì sửa lại email. */
 export async function logIn(page: Page, email: string, password: string): Promise<void> {
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByRole('main').getByRole('button', { name: 'Log in', exact: true }).click();
+  const main = page.getByRole('main');
+  const edit = main.getByRole('button', { name: 'Edit email' });
+  if (await edit.isVisible()) await edit.click();
+  await main.getByLabel('Email', { exact: true }).fill(email);
+  await main.getByRole('button', { name: 'Continue', exact: true }).click();
+  await main.getByLabel('Password', { exact: true }).fill(password);
+  await main.getByRole('button', { name: 'Log in', exact: true }).click();
 }

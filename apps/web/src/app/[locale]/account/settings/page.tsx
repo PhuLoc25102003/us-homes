@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/common/page-heading';
 import type { Metadata } from 'next';
 import { AccountSettings } from '@/features/auth/components/account-settings';
 import { requireLocale } from '@/lib/i18n/params';
@@ -17,7 +18,7 @@ export default async function SettingsPage({ params }: PageProps<'/[locale]/acco
   const { t } = await getT(locale);
   return (
     <>
-      <h1 className="text-h1 font-semibold">{t('settings.title')}</h1>
+      <PageHeading title={t('settings.title')} />
       <AccountSettings />
     </>
   );

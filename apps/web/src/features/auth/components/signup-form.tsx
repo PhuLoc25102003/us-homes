@@ -2,135 +2,130 @@
 
 import { PASSWORD_MIN_LENGTH, registerSchema, type RegisterInput } from '@homes/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useId, ViewTransition } from 'react';
+import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { AppLink } from '@/components/common/app-link';
 import { useBotCheck } from '@/components/common/bot-check';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
-import { routes } from '@/lib/routes';
-import { useLocalePath } from '@/lib/use-locale-path';
 import { useSignup } from '../hooks';
-import { useEmailDraft } from './auth-entry';
+import { AuthBody } from './auth-body';
+import { AuthSwitch, useEmailDraft } from './auth-entry';
+import { AuthHeading } from './auth-heading';
+import { EmailField } from './email-field';
+import { LegalNote } from './legal-note';
 
-const LEGAL_LINK = 'inline-flex min-h-11 items-center text-text underline underline-offset-4';
-
-type FieldName = 'displayName' | 'email' | 'password';
-
-export function SignupForm() {
+/** Hai bước như `LoginForm`: email, rồi tên và mật khẩu. */
+export function SignupForm({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const id = useId();
-  const toPath = useLocalePath();
   const signup = useSignup();
   const draft = useEmailDraft();
+  const [hasEmail, setHasEmail] = useState(false);
   const form = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
     defaultValues: { displayName: '', email: draft.email, password: '' },
   });
-  const { errors, isDirty, isSubmitting } = form.formState;
-  const { botCheck, withBotToken } = useBotCheck(isDirty);
+  const { errors, isSubmitting } = form.formState;
+  const { botCheck, withBotToken } = useBotCheck(hasEmail);
 
-  const onSubmit = form.handleSubmit(async (values) => {
+  // Vẽ xong bước mới rồi mới đưa con trỏ vào ô của nó.
+  const goTo = (step: 'email' | 'displayName') => {
+    flushSync(() => setHasEmail(step === 'displayName'));
+    form.setFocus(step);
+  };
+  const signUp = form.handleSubmit(async (values) => {
     try {
       await withBotToken((turnstileToken) => signup.mutateAsync({ ...values, turnstileToken }));
     } catch {
       /* hiển thị qua signup.isError */
     }
   });
-
-  const control = (name: FieldName) => ({
-    id: `${id}-${name}`,
-    invalid: Boolean(errors[name]),
-    ...form.register(name, {
-      onChange: () => draft.setEmail(form.getValues('email')),
-    }),
-  });
-  const describedBy = (name: FieldName) => (errors[name] ? `${id}-${name}-error` : undefined);
-  const error = (name: FieldName) => (
-    <FieldError id={`${id}-${name}-error`}>
-      {errors[name] ? t(`signup.errors.${name}`, { count: PASSWORD_MIN_LENGTH }) : null}
-    </FieldError>
-  );
+  const onSubmit = async (event: FormEvent) => {
+    if (hasEmail) return signUp(event);
+    event.preventDefault();
+    if (await form.trigger('email', { shouldFocus: true })) goTo('displayName');
+  };
+  const onEdit = () => {
+    signup.reset();
+    goTo('email');
+  };
 
   if (signup.isSuccess) {
     return (
       <div role="status">
-        <p className="font-medium">{t('signup.checkEmail')}</p>
-        <p className="mt-2 text-text-muted">{t('signup.checkEmailHint')}</p>
+        <AuthHeading title={t('signup.checkEmail')} />
+        <p className="mt-3 text-center text-text-muted">{t('signup.checkEmailHint')}</p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-      <ViewTransition name="auth-email" share="auth-part auth-tail" default="none">
-        <div className="flex flex-col gap-5">
-          <Field>
-            <FieldLabel htmlFor={`${id}-displayName`}>{t('signup.name')}</FieldLabel>
-            <Input
-              variant="line"
-              autoComplete="name"
-              aria-describedby={describedBy('displayName')}
-              {...control('displayName')}
-            />
-            {error('displayName')}
-          </Field>
-          <Field>
-            <FieldLabel htmlFor={`${id}-email`}>{t('login.email')}</FieldLabel>
-            <Input
-              variant="line"
-              type="email"
-              autoComplete="email"
-              aria-describedby={describedBy('email')}
-              {...control('email')}
-            />
-            {error('email')}
-          </Field>
-        </div>
-      </ViewTransition>
-      <ViewTransition name="auth-password" share="auth-part" default="none">
-        <Field>
-          <FieldLabel htmlFor={`${id}-password`}>{t('login.password')}</FieldLabel>
-          <PasswordInput
-            variant="line"
-            autoComplete="new-password"
-            aria-describedby={describedBy('password') ?? `${id}-password-hint`}
-            {...control('password')}
+    <>
+      <AuthHeading title={t(hasEmail ? 'signup.detailsTitle' : 'signup.title')} />
+      <AuthBody intro={t(hasEmail ? 'signup.detailsIntro' : 'signup.intro')}>
+        <form method="post" onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+          <EmailField
+            id={`${id}-email`}
+            invalid={Boolean(errors.email)}
+            onEdit={hasEmail ? onEdit : undefined}
+            {...form.register('email', {
+              onChange: () => draft.setEmail(form.getValues('email')),
+            })}
           />
-          {errors.password ? (
-            error('password')
-          ) : (
-            <p id={`${id}-password-hint`} className="text-small text-text-muted">
-              {t('signup.passwordHint', { count: PASSWORD_MIN_LENGTH })}
-            </p>
-          )}
-        </Field>
-      </ViewTransition>
-      <FieldError>{signup.isError ? t('signup.error') : null}</FieldError>
-      <div>
-        {botCheck}
-        <ViewTransition name="auth-submit" share="auth-part" default="none">
-          <Button type="submit" loading={isSubmitting} className="mt-2 w-full">
-            {t('signup.submit')}
+          {hasEmail ? (
+            <>
+              <Field>
+                <FieldLabel htmlFor={`${id}-displayName`}>{t('signup.name')}</FieldLabel>
+                <Input
+                  id={`${id}-displayName`}
+                  autoComplete="name"
+                  invalid={Boolean(errors.displayName)}
+                  aria-describedby={errors.displayName ? `${id}-displayName-error` : undefined}
+                  {...form.register('displayName')}
+                />
+                <FieldError id={`${id}-displayName-error`}>
+                  {errors.displayName ? t('signup.errors.displayName') : null}
+                </FieldError>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor={`${id}-password`}>{t('login.password')}</FieldLabel>
+                <PasswordInput
+                  id={`${id}-password`}
+                  autoComplete="new-password"
+                  invalid={Boolean(errors.password)}
+                  aria-describedby={`${id}-password-hint`}
+                  {...form.register('password')}
+                />
+                {errors.password ? (
+                  <FieldError id={`${id}-password-hint`}>
+                    {t('signup.errors.password', { count: PASSWORD_MIN_LENGTH })}
+                  </FieldError>
+                ) : (
+                  <p id={`${id}-password-hint`} className="text-small text-text-muted">
+                    {t('signup.passwordHint', { count: PASSWORD_MIN_LENGTH })}
+                  </p>
+                )}
+              </Field>
+            </>
+          ) : null}
+          <FieldError>{signup.isError ? t('signup.error') : null}</FieldError>
+          {hasEmail ? botCheck : null}
+          <Button type="submit" loading={isSubmitting}>
+            {t(hasEmail ? 'signup.submit' : 'login.continue')}
           </Button>
-        </ViewTransition>
-        <ViewTransition name="auth-more" share="auth-part" default="none">
-          <div className="mt-4 text-small text-text-muted">
-            <p>{t('signup.legal')}</p>
-            <p className="flex flex-wrap gap-x-5">
-              <AppLink href={toPath(routes.terms)} className={LEGAL_LINK}>
-                {t('legal.terms')}
-              </AppLink>
-              <AppLink href={toPath(routes.privacy)} className={LEGAL_LINK}>
-                {t('legal.privacy')}
-              </AppLink>
-            </p>
-          </div>
-        </ViewTransition>
-      </div>
-    </form>
+        </form>
+        <div className="mt-3">
+          <AuthSwitch to="login" />
+        </div>
+        {hasEmail ? null : children}
+        <div className="mt-6">
+          <LegalNote />
+        </div>
+      </AuthBody>
+    </>
   );
 }

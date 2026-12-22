@@ -77,7 +77,7 @@ Lề 64px ở 1440px; màn rộng hơn thì nội dung giữ 1312px và nằm gi
 1. **Đầu trang:** ảnh đêm, mặt trời kéo được, giá và link tới chính nhà đó. Phải dùng được bằng bàn phím (phím mũi tên). Nhà được chọn là nhà đang bán mới nhất có đủ ảnh ngày và đêm (`ListingPhoto.light`). Chưa nhà nào có đủ thì hiện ảnh của nhà mới nhất, bỏ mặt trời.
 2. **Tìm nhà:** dải tối nối liền ảnh đầu trang, là form GET, chạy khi chưa có JS.
 3. **Nhà mới nhất:** một nhà lớn, hai nhà nhỏ, thẳng lề. Giá rồi địa chỉ luôn nằm ngay dưới ảnh, canh trái. Màn hẹp xếp một cột.
-4. **Theo khu vực:** danh sách thành phố kèm số nhà và giá thấp nhất; rê chuột hoặc focus thì đổi ảnh. Không cố định thành phố: lấy từ nhà đang bán, xếp theo số nhà giảm dần, tối đa 6. Chỉ có một thành phố thì ẩn phần này. Ảnh: ảnh khu vực khách cung cấp, chưa có thì dùng ảnh nhà mới nhất ở đó. Khai báo ở `features/listings/area-photos.ts`.
+4. **Theo khu vực:** danh sách thành phố kèm số nhà và giá thấp nhất; rê chuột hoặc focus thì đổi ảnh. Không cố định thành phố: lấy từ nhà đang bán, xếp theo số nhà giảm dần, tối đa 6; nhiều hơn thì có nút sang trang `/areas`. Chỉ có một thành phố thì ẩn phần này. Từ 2 đến 6 dòng đều chia đều chiều cao; thành phố chưa có ảnh thì hiện tên. Ảnh: ảnh khu vực khách cung cấp, chưa có thì dùng ảnh nhà mới nhất ở đó. Khai báo ở `features/listings/area-photos.ts`.
 5. **Bán nhà:** form bên trái, ảnh phòng khách có nắng trong hình tròn bên phải.
 6. **Agent:** tối đa ba người, ảnh dọc 4:5, tên, số giấy phép, giới thiệu. Chưa có hồ sơ nào được đăng thì ẩn.
 7. **Footer:** tên công ty có giấy phép, số giấy phép, Equal Housing Opportunity.
@@ -86,17 +86,28 @@ Phần tính tiền trả hằng tháng chuyển sang trang chi tiết nhà.
 
 ## Đăng nhập và đăng ký
 
-Một nửa màn hình là cảnh thành phố với bầu trời kéo dài, trên trời là hai chữ Newsreader rất lớn (`text-mega`): "Log in" và "Sign up". Chính hai chữ đó là nút chuyển: chữ đang chọn phóng to, chữ kia thu nhỏ. Đăng nhập là hoàng hôn ở Seattle, đăng ký là ban ngày ở Austin; chuyển trang thì hai cảnh hoà vào nhau. Nửa còn lại là form nằm thẳng trên nền trang, ô nhập chỉ có đường kẻ dưới, theo đúng giao diện sáng hoặc tối mà khách chọn (giao diện tối chỉ làm ảnh dịu đi).
+Theo kiểu ChatGPT, do người dùng chọn ngày 23/12/2026: một cột hẹp (`max-w-sm`) ở giữa trang, tiêu đề Newsreader, không ảnh. Hai bước:
 
-Header bỏ hai nút Log in, Sign up ở hai trang này vì trùng với hai chữ lớn. Chữ phải nằm trọn trên trời, không đè lên toà nhà. Đổi ảnh thì lấy lại màu trời (`sky-dusk`, `sky-noon`) từ mép trên của ảnh mới; ảnh CC BY thì phải ghi tên tác giả.
+1. Email, nút "Continue", link sang trang kia, rồi Google, Apple và passkey.
+2. Email đã khoá kèm nút "Edit", mật khẩu (đăng ký thì thêm tên), nút chính.
 
-Đã thử và khách không chịu (22/12/2026), đừng quay lại: ảnh nhà đóng khung cạnh form, thẻ trắng ở giữa, vệt sáng cửa sổ đổi trang sáng thành tối, tranh ngôi nhà vẽ bằng mảng màu, chữ lớn trên một màu phẳng. Học từ Travel Next Level (hai chữ đứng cạnh nhau, một nửa trang là hình) và Inigo (chữ serif lớn đặt trên ảnh), không chép bố cục.
+Bước 1 không hỏi máy chủ, nên không ai dò được email nào có tài khoản. Con trỏ tự vào ô đầu của mỗi bước. Mỗi trang có URL riêng; email đã gõ được giữ khi sang trang kia, mật khẩu thì không. Header bỏ hai nút Log in, Sign up ở hai trang này. Các trang quên mật khẩu, mã hai lớp, xác nhận email, huỷ nhận mail dùng cùng khung. Hãng nào chưa có khoá thì nút không hiện.
 
-Chuyển trang: chữ lớn, câu giới thiệu, ô nhập và nút trượt tới chỗ mới trong cùng 0,7 giây (`auth-part` trong `globals.css`), không phần nào biến mất rồi hiện lại. Mỗi trang có URL riêng; email đã gõ được giữ, mật khẩu thì không. Màn hẹp: cảnh thành phố nằm trên, cao bằng nhau ở hai trang.
+Đã thử và khách không chịu, đừng quay lại: ảnh nhà cạnh form, cảnh thành phố với chữ rất lớn, thẻ trắng có viền, vệt sáng cửa sổ, tranh ngôi nhà vẽ bằng mảng màu, chữ lớn trên một màu phẳng.
 
-Link quên mật khẩu nằm cùng hàng với nhãn mật khẩu, nhưng trong thứ tự Tab thì đứng sau ô nhập. Các trang quên mật khẩu, mã hai lớp, xác nhận email, huỷ nhận mail dùng cùng bố cục, tiêu đề nằm trên trời Seattle.
+## Khu tài khoản
 
-Nút Google và Apple đứng trên form email, cùng cỡ, giữ màu và logo của hãng. Hãng nào chưa có khoá thì nút không hiện.
+Từ 1024 px: cột menu 13rem bên trái, dính khi cuộn, có tên và vai trò, chia hai nhóm "Work" và "Personal". Người mua chỉ có một nhóm nên không hiện tên nhóm. Hẹp hơn: thanh dưới đáy, tối đa 5 ô; nhiều hơn thì 4 ô và "More". Không dùng hàng tab cuộn ngang để đi giữa các trang: mục cuối bị khuất, không biết mình đang ở đâu.
+
+- Header không lặp lại link của khu này khi đang ở trong đó.
+- Mỗi trang một nút chính. Việc phá huỷ (gỡ nhà) là nút biểu tượng xám, đỏ khi rê chuột, luôn hỏi lại.
+- Danh sách nhà của agent: địa chỉ trước, giá sau, vì agent tìm theo địa chỉ. Trang tìm nhà của khách thì giá trước.
+- Hai danh sách của cùng một trang (khách mua, chủ nhà) dùng công tắc `TabNav`.
+- Trang cài đặt chia phần bằng `SettingsSection`, đầu trang dùng `PageHeading`.
+
+## Trang theo khu vực
+
+`/areas` liệt kê mọi thành phố, xếp theo bang rồi theo tên, nên 3 hay 300 thành phố đều một kiểu. Từ 12 thành phố thì có ô lọc. Lọc ngay trên trình duyệt, không lên URL, để HTML tĩnh có đủ link cho máy tìm kiếm.
 
 ## Ô tìm nhà ở trang chủ
 

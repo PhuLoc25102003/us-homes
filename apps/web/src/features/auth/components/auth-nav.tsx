@@ -44,10 +44,18 @@ export function AuthNav({ inMenu = false }: Props) {
       : { href: routes.savedHomes, label: t('nav.saved') };
     return (
       <>
-        <Button asChild variant="onBrand" className={quiet}>
-          <AppLink href={toPath(account.href)}>{account.label}</AppLink>
-        </Button>
-        <Button variant="onBrand" className={quiet} loading={logout.isPending} onClick={onLogout}>
+        {/* Trong khu tài khoản, link này đã có ở menu bên. */}
+        {isInAccount ? null : (
+          <Button asChild variant="onBrand" className={quiet}>
+            <AppLink href={toPath(account.href)}>{account.label}</AppLink>
+          </Button>
+        )}
+        <Button
+          variant="onBrand"
+          className={cn(quiet, inMenu && isInAccount && 'col-span-2')}
+          loading={logout.isPending}
+          onClick={onLogout}
+        >
           {t('nav.logout')}
         </Button>
       </>

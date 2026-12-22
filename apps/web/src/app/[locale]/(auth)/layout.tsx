@@ -1,10 +1,7 @@
-/** Khung chung của các trang đăng nhập: mảng màu với chữ rất lớn một bên, form một bên. */
+/** Khung chung của các trang đăng nhập: một cột hẹp ở giữa, không có gì khác để phân tâm. */
 export default function AuthLayout({ children }: LayoutProps<'/[locale]'>) {
   return (
-    <div
-      data-full-bleed="below-header"
-      className="grid lg:min-h-[calc(100dvh-4.75rem)] lg:grid-cols-[minmax(0,11fr)_minmax(0,9fr)]"
-    >
+    <div className="mx-auto flex min-h-[60vh] w-full max-w-sm flex-col pt-8 pb-12 lg:pt-20">
       {children}
     </div>
   );

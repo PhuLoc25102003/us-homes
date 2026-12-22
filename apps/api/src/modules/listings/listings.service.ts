@@ -126,8 +126,18 @@ export class ListingsService {
   }
 
   async areas() {
-    const { areas, totalHomes } = await this.listings.activeAreas(MAX_AREAS);
-    return { data: areas, meta: { totalHomes } };
+    const cities = await this.listings.activeCities();
+    const data = await Promise.all(
+      cities
+        .slice(0, MAX_AREAS)
+        .map(async (city) => ({ ...city, photoUrl: await this.listings.cityPhoto(city) })),
+    );
+    const totalHomes = cities.reduce((total, { count }) => total + count, 0);
+    return { data, meta: { totalHomes, totalAreas: cities.length } };
+  }
+
+  async cities() {
+    return ok(await this.listings.activeCities());
   }
 
   /** URL bỏ dấu chấm và chữ hoa, nên phải so với tên có thật thay vì suy ngược. */

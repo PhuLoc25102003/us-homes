@@ -19,7 +19,7 @@ export function SiteHeader({ locale, t }: Props) {
   const links = [
     { href: localePath(locale, routes.homes), label: t('nav.buy') },
     { href: localePath(locale, routes.sell), label: t('nav.sell') },
-    { href: `${home}#areas`, label: t('nav.areas') },
+    { href: localePath(locale, routes.areas), label: t('nav.areas') },
     { href: localePath(locale, routes.agents), label: t('nav.agents') },
   ];
   return (

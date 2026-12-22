@@ -40,6 +40,7 @@ const PAGES = [
   '/es',
   '/sell',
   '/agents',
+  '/areas',
   '/privacy',
   '/login',
   '/signup',
@@ -135,9 +136,7 @@ test('city and ZIP pages link to each other, pass axe and unknown ZIPs are not i
 
 test('demo buyer can log in', async ({ page }) => {
   await page.goto('/login');
-  await page.getByRole('textbox', { name: 'Email' }).fill('buyer@example.com');
-  await page.locator('input[type="password"]').fill('Password-12345!');
-  await page.locator('main button[type="submit"]').click();
+  await logIn(page, 'buyer@example.com', 'Password-12345!');
   await expect(page).toHaveURL(/\/account\/saved$/);
 });
 
@@ -210,6 +209,8 @@ test('listing detail shows similar homes in the same city', async ({ page, reque
 
 test('password can be shown and hidden', async ({ page }) => {
   await page.goto('/login');
+  await page.getByLabel('Email', { exact: true }).fill('ann@example.com');
+  await page.getByRole('main').getByRole('button', { name: 'Continue', exact: true }).click();
   const password = page.getByLabel('Password', { exact: true });
   await password.fill('secret');
   await page.getByRole('button', { name: 'Show password' }).click();
@@ -257,6 +258,8 @@ test('a visitor signs up, confirms the email and resets a forgotten password', a
   await page.goto('/login');
   await page.locator('main').getByRole('link', { name: 'Sign up' }).click();
   await expect(page).toHaveURL(/\/signup$/);
+  await page.getByLabel('Email', { exact: true }).fill('ann@example.com');
+  await page.getByRole('main').getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByText('Enter your name.')).toBeVisible();
 
@@ -265,6 +268,8 @@ test('a visitor signs up, confirms the email and resets a forgotten password', a
   await page.context().clearCookies();
 
   await page.goto('/login');
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByRole('main').getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('link', { name: 'Forgot your password?' }).click();
   await expect(page).toHaveURL(/\/forgot-password$/);
   await page.getByLabel('Email').fill(email);
@@ -340,8 +345,9 @@ test('two-step login is turned on, asked for at login, and a backup code works o
 test('an unconfirmed account cannot log in and gets a new link', async ({ page }) => {
   const email = `unconfirmed-${Date.now()}@example.com`;
   await page.goto('/signup');
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByRole('main').getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByLabel('Your name').fill('Ann Lee');
-  await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill('a-new-test-password');
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByText(/^Check your email/)).toBeVisible();
@@ -559,11 +565,11 @@ test('buttons stay readable while the pointer is over them', async ({ page }) =>
     for (const name of [
       'Continue with Google',
       'Continue with Apple',
-      'Log in',
+      'Continue',
       'Log in with a passkey',
     ]) {
       const main = page.getByRole('main');
-      // "Log in" còn là tên một link ở nút gạt phía trên, nên tìm nút trước.
+      // Google và Apple là link, hai nút kia là nút.
       const button = main.getByRole('button', { name, exact: true });
       await ((await button.count()) ? button : main.getByRole('link', { name })).hover();
       const { violations } = await new AxeBuilder({ page }).withRules('color-contrast').analyze();
@@ -651,6 +657,7 @@ test.describe('phone', () => {
     '/sell',
     '/es/sell',
     '/agents',
+    '/areas',
     '/login',
     '/es/signup',
     '/es/verify-email',
@@ -754,34 +761,59 @@ test('the page that stops emails explains a link that does not work', async ({ p
   await expect(page.getByText(/^This link did not work/)).toBeVisible();
 });
 
-test('log in and sign up switch in place, keep the email and leave Back alone', async ({
+test('log in asks for the email first, keeps it on sign up, and leaves Back alone', async ({
   page,
 }) => {
   await page.goto('/sell');
   await page.getByRole('banner').getByRole('link', { name: 'Log in' }).click();
-  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
-  const tabs = page.getByRole('navigation', { name: 'Log in or sign up' });
-  const top = async () => (await tabs.boundingBox())?.y;
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { name: 'Log in' })).toBeVisible();
   await settle(page);
-  const before = await top();
-  await page.getByLabel('Email').fill('ann@example.com');
-  await page.getByLabel('Password', { exact: true }).fill('a-secret-password');
-
-  await tabs.getByRole('link', { name: 'Sign up' }).click();
-  await expect(page).toHaveURL(/\/signup$/);
-  await expect(page.getByRole('heading', { name: 'Sign up' })).toBeVisible();
-  await expect(tabs.getByRole('link', { name: 'Sign up' })).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('banner').getByRole('link', { name: /Log in|Sign up/ })).toHaveCount(
-    0,
-  );
-  await expect(page.getByLabel('Email')).toHaveValue('ann@example.com');
-  await expect(page.getByLabel('Password', { exact: true })).toHaveValue('');
-  expect(await top()).toBe(before);
-
-  await tabs.getByRole('link', { name: 'Log in' }).click();
-  await expect(page.getByLabel('Email')).toHaveValue('ann@example.com');
-  await settle(page);
+  await main.getByRole('button', { name: 'Continue' }).click();
+  await expect(main.getByText('Enter a full email address')).toBeVisible();
+  const email = main.getByLabel('Email', { exact: true });
+  await expect(email).toBeFocused();
+  await email.fill('ann@example.com');
+  await email.press('Enter');
+  await expect(main.getByLabel('Password', { exact: true })).toBeFocused();
+  await expect(email).not.toBeEditable();
   await expectAccessible(page);
+  await main.getByRole('button', { name: 'Edit email' }).click();
+  await expect(email).toBeFocused();
+
+  await main.getByRole('link', { name: 'Sign up' }).click();
+  await expect(page).toHaveURL(/\/signup$/);
+  await expect(main.getByRole('heading', { name: 'Sign up' })).toBeVisible();
+  await expect(email).toHaveValue('ann@example.com');
+  await main.getByRole('link', { name: 'Log in' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(email).toHaveValue('ann@example.com');
+  await settle(page);
   await page.goBack();
   await expect(page).toHaveURL(/\/sell$/);
+});
+
+test('every city with homes is listed by state and opens its own page', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('banner').getByRole('link', { name: 'Areas' }).click();
+  await expect(page).toHaveURL(/\/areas$/);
+  await expect(page.getByRole('heading', { level: 2, name: 'Texas' })).toBeVisible();
+  await expectAccessible(page);
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: /^Austin/ })
+    .click();
+  await expect(page).toHaveURL(/\/tx\/austin$/);
+});
+
+test('on a phone the contact button stays in reach until the form is on screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/homes');
+  await page.getByRole('main').getByRole('listitem').getByRole('link').first().click();
+  const contact = page.getByRole('link', { name: 'Contact the agent' });
+  await expect(contact).toBeInViewport();
+  await contact.click();
+  await expect(page.getByLabel('Your name')).toBeInViewport();
 });

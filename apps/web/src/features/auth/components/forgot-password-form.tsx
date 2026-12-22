@@ -36,7 +36,6 @@ export function ForgotPasswordForm() {
       <Field>
         <FieldLabel htmlFor={`${id}-email`}>{t('login.email')}</FieldLabel>
         <Input
-          variant="line"
           id={`${id}-email`}
           type="email"
           autoComplete="email"

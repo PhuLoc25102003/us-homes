@@ -15,8 +15,10 @@ export function AreaHomes({ area, locale, t }: { area: Area; locale: Locale; t: 
   const searchHref = serializeSearch(routes.homes, zip ? { zip } : { state, city });
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-h1 font-semibold">{t('area.title', { place: area.place })}</h1>
+    <div className="flex flex-col gap-6">
+      <h1 className="font-display text-city font-light text-balance">
+        {t('area.title', { place: area.place })}
+      </h1>
       {zip ? (
         <AppLink
           href={localePath(locale, routes.area(state, city))}
@@ -36,12 +38,9 @@ export function AreaHomes({ area, locale, t }: { area: Area; locale: Locale; t: 
           ))}
         </ListingGrid>
       )}
-      <AppLink
-        href={localePath(locale, searchHref)}
-        className="inline-flex min-h-11 items-center self-start underline"
-      >
-        {t('search.loadMore')}
-      </AppLink>
+      <Button asChild variant="secondary" className="self-start">
+        <AppLink href={localePath(locale, searchHref)}>{t('search.loadMore')}</AppLink>
+      </Button>
       {!zip && zips.length > 0 ? (
         <nav aria-labelledby="area-zips" className="flex flex-col gap-3">
           <h2 id="area-zips" className="text-h3 font-semibold">
