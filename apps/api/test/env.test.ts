@@ -16,6 +16,16 @@ describe('validateEnv', () => {
     expect(() => validateEnv({ ...production, MAIL_FROM: undefined })).toThrow(/MAIL_FROM/);
   });
 
+  it('có MLS_SOURCE thì phải đủ địa chỉ và khoá, và tên không trùng nhà tự nhập', () => {
+    const mls = { ...env, MLS_SOURCE: 'Test MLS', MLS_API_URL: 'https://mls.example' };
+    expect(() => validateEnv(mls)).toThrow(/MLS_CLIENT_SECRET/);
+    expect(validateEnv({ ...mls, MLS_CLIENT_SECRET: 'token' }).MLS_SOURCE).toBe('Test MLS');
+    expect(() =>
+      validateEnv({ ...mls, MLS_CLIENT_SECRET: 'x', MLS_TOKEN_URL: 'https://mls.example/token' }),
+    ).toThrow(/MLS_CLIENT_ID/);
+    expect(() => validateEnv({ ...env, MLS_SOURCE: 'Manual' })).toThrow(/MLS_SOURCE/);
+  });
+
   it('SMTP_URL phải là địa chỉ SMTP', () => {
     expect(() => validateEnv({ ...env, SMTP_URL: 'https://smtp.resend.com' })).toThrow(/SMTP_URL/);
   });

@@ -12,11 +12,14 @@ export class OwnershipRepository extends BaseRepository {
   }
 
   /** Agent và công ty của tài nguyên, hoặc `null` nếu không tồn tại hay đã xoá mềm. */
-  async findOwner(resource: OwnedResource, id: string): Promise<ResourceOwner | null> {
+  async findOwner(
+    resource: OwnedResource,
+    id: string,
+  ): Promise<(ResourceOwner & { source?: string }) | null> {
     if (resource === 'listing') {
       return this.prisma.listing.findFirst({
         where: { id, deletedAt: null },
-        select: { agentId: true, brokerageId: true },
+        select: { agentId: true, brokerageId: true, source: true },
       });
     }
 

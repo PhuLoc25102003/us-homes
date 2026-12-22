@@ -37,7 +37,7 @@ apps/web/src
   lib/api/             client openapi-fetch có kiểu (browser và server)
   lib/i18n/            en, es; mỗi ngôn ngữ một URL
 apps/api/src
-  config/ common/ infrastructure/ modules/{auth,users,listings,saved-homes,leads,seller-requests,agents,brokerages,feature-flags,health}
+  config/ common/ infrastructure/ modules/{auth,users,listings,saved-homes,leads,seller-requests,agents,brokerages,mls,feature-flags,health}
 packages/shared/src    Zod schema, mã lỗi, logic dùng chung (mortgage, slug, JSON-LD)
 docs/                  Tài liệu và ADR
 ```

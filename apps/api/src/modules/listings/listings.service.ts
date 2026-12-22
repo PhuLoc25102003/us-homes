@@ -109,7 +109,7 @@ function toDetail(row: DetailRow, siteId?: string): ListingDetail {
     attribution: {
       source: row.source,
       listingBrokerage: row.listingBrokerageName,
-      updatedAt: row.updatedAt.toISOString(),
+      updatedAt: (row.sourceUpdatedAt ?? row.updatedAt).toISOString(),
     },
     openHouses: isOnMarket(row) ? row.openHouses.map(toOpenHouse) : [],
     agent: toPublicAgent(row.agent, siteId),

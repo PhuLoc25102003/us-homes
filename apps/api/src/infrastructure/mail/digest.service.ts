@@ -56,6 +56,11 @@ export class DigestService {
     return this.config.get('MAIL_POSTAL_ADDRESS', { infer: true }) !== '';
   }
 
+  /** Có được nêu nhà từ MLS trong email không: tuỳ hợp đồng với MLS. */
+  get allowsImported(): boolean {
+    return this.config.get('MLS_EMAILS_ALLOWED', { infer: true });
+  }
+
   /** Việc theo lịch. Test tự gọi hàm gửi nên lịch không chạy. */
   async runScheduled(name: string, sendDue: () => Promise<number>): Promise<void> {
     if (!this.isAvailable || this.config.get('NODE_ENV', { infer: true }) === 'test') return;

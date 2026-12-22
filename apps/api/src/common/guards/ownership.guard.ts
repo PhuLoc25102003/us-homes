@@ -11,13 +11,14 @@ import type { CurrentUserData } from '../decorators/current-user.decorator';
 const RESOURCES: Record<
   OwnedResource,
   {
-    canAccess: (owner: ResourceOwner, user: CurrentUserData) => boolean;
+    canAccess: (owner: ResourceOwner & { source?: string }, user: CurrentUserData) => boolean;
     notFoundCode: ErrorCode;
     notFoundMessage: string;
   }
 > = {
   listing: {
-    canAccess: canManageListing,
+    // Không rõ nguồn thì coi như không sửa được.
+    canAccess: ({ source = '', ...owner }, user) => canManageListing({ ...owner, source }, user),
     notFoundCode: ERROR_CODES.LISTING_NOT_FOUND,
     notFoundMessage: 'Listing not found',
   },

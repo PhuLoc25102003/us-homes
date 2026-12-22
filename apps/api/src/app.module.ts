@@ -30,6 +30,7 @@ import { SellerRequestsModule } from './modules/seller-requests/seller-requests.
 import { AgentsModule } from './modules/agents/agents.module';
 import { BrokeragesModule } from './modules/brokerages/brokerages.module';
 import { SavedSearchesModule } from './modules/saved-searches/saved-searches.module';
+import { MlsModule } from './modules/mls/mls.module';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -62,6 +63,7 @@ import { UsersModule } from './modules/users/users.module';
     AgentsModule,
     BrokeragesModule,
     SavedSearchesModule,
+    MlsModule,
     HealthModule,
     FeatureFlagsModule,
   ],

@@ -11,6 +11,7 @@
         "API_INTERNAL_URL",
         "SITE_URL",
         "STORAGE_PUBLIC_URL",
+        "MLS_PHOTO_HOSTS",
         "SENTRY_ORG",
         "SENTRY_PROJECT"
       ],

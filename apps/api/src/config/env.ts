@@ -1,5 +1,5 @@
 import { resolve } from 'node:path';
-import { FEATURE_FLAGS } from '@homes/shared';
+import { FEATURE_FLAGS, OWN_LISTING_SOURCES } from '@homes/shared';
 import { z } from 'zod';
 
 /** Mailpit trong docker-compose. */
@@ -98,6 +98,29 @@ const envSchema = z.object({
     .default('')
     .transform(parseList)
     .pipe(z.array(z.enum(FEATURE_FLAGS))),
+  /**
+   * Nhập nhà từ MLS qua RESO Web API. `MLS_SOURCE` là tên MLS, hiện ở trang nhà và là khoá của dữ
+   * liệu: đổi tên là thành nguồn khác. Trống thì tắt.
+   */
+  MLS_SOURCE: z
+    .string()
+    .trim()
+    .max(60)
+    .refine(
+      (source) => !OWN_LISTING_SOURCES.includes(source.toLowerCase()),
+      'tên này dành cho nhà tự nhập',
+    )
+    .default(''),
+  /** Địa chỉ gốc của dịch vụ OData, phần đứng trước `/Property`. */
+  MLS_API_URL: z.union([z.literal(''), z.url()]).default(''),
+  /** Nơi đổi `MLS_CLIENT_ID` và `MLS_CLIENT_SECRET` lấy token. Trống thì `MLS_CLIENT_SECRET` là token. */
+  MLS_TOKEN_URL: z.union([z.literal(''), z.url()]).default(''),
+  MLS_CLIENT_ID: z.string().trim().default(''),
+  MLS_CLIENT_SECRET: z.string().trim().default(''),
+  /** Tên miền ảnh của MLS, cùng giá trị ở web. Ảnh từ nơi khác bị bỏ, vì web không hiện được. */
+  MLS_PHOTO_HOSTS: z.string().default('').transform(parseList),
+  /** Hợp đồng có cho nêu nhà của MLS trong email gửi khách không. */
+  MLS_EMAILS_ALLOWED: z.stringbool().default(false),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 
@@ -111,6 +134,14 @@ export function validateEnv(config: Record<string, unknown>): Env {
     throw new Error(
       'Biến môi trường không hợp lệ:\n  - SMTP_URL, MAIL_FROM: bắt buộc ở production',
     );
+  }
+  if (result.success && result.data.MLS_SOURCE) {
+    const { MLS_API_URL, MLS_CLIENT_SECRET, MLS_TOKEN_URL, MLS_CLIENT_ID } = result.data;
+    if (!MLS_API_URL || !MLS_CLIENT_SECRET || (MLS_TOKEN_URL && !MLS_CLIENT_ID)) {
+      throw new Error(
+        'Biến môi trường không hợp lệ:\n  - MLS_API_URL, MLS_CLIENT_SECRET (và MLS_CLIENT_ID khi có MLS_TOKEN_URL): bắt buộc khi có MLS_SOURCE',
+      );
+    }
   }
   if (!result.success) {
     const problems = result.error.issues

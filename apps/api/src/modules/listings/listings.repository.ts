@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { FILTER_FIELDS, TIME_ZONES } from '@homes/shared';
+import { FILTER_FIELDS, OWN_LISTING_SOURCES, TIME_ZONES } from '@homes/shared';
 import type {
   Bbox,
   CreateListingInput,
@@ -62,6 +62,7 @@ const managedSelect = () =>
     ...cardSelect(),
     agentId: true,
     brokerageId: true,
+    source: true,
     agent: { select: { displayName: true } },
     _count: { select: { saved: true, leads: true } },
   }) satisfies Prisma.ListingSelect;
@@ -81,6 +82,7 @@ const detailSelect = () =>
     source: true,
     listingBrokerageName: true,
     updatedAt: true,
+    sourceUpdatedAt: true,
     photos: {
       select: { url: true, alt: true, width: true, height: true },
       orderBy: { position: 'asc' },
@@ -117,6 +119,11 @@ type FeaturedRow = Prisma.ListingGetPayload<{ select: ReturnType<typeof featured
 
 /** Nhà khách xem được và đang bán. */
 export const ACTIVE = { status: 'active', deletedAt: null } satisfies Prisma.ListingWhereInput;
+/** Nhà được nêu trong email. Nhiều MLS không cho gửi nhà của họ qua email. */
+export const emailable = (allowsImported: boolean) =>
+  (allowsImported
+    ? {}
+    : { source: { in: OWN_LISTING_SOURCES } }) satisfies Prisma.ListingWhereInput;
 /** Nhà được Google lập chỉ mục. Đã bán hoặc gỡ vẫn có trang, nhưng trang đó đặt `noindex`. */
 const INDEXED = {
   status: { in: ['active', 'pending'] },
@@ -358,7 +365,10 @@ export class ListingsRepository extends BaseRepository {
     });
   }
 
-  /** Nhà của công ty và nhà của chính người gọi. `scope` là `null` thì lấy mọi nhà (ADMIN). */
+  /**
+   * Nhà của công ty và nhà của chính người gọi. `scope` là `null` thì lấy mọi nhà (ADMIN). Không gồm
+   * nhà từ MLS: có thể là hàng nghìn căn mà không ai sửa được ở đây.
+   */
   listManaged(
     scope: { agentId: string; brokerageId: string | null } | null,
     { status, cursor, limit }: ManagedListingQuery,
@@ -367,7 +377,7 @@ export class ListingsRepository extends BaseRepository {
     return this.prisma.listing.findMany({
       where: {
         AND: [
-          { deletedAt: null, ...(status && { status }) },
+          { deletedAt: null, source: { in: OWN_LISTING_SOURCES }, ...(status && { status }) },
           scope ? { OR: [{ agentId }, ...(brokerageId ? [{ brokerageId }] : [])] } : {},
           keysetWhere('newest', cursor),
         ],
@@ -410,7 +420,7 @@ export class ListingsRepository extends BaseRepository {
   /** Đổi giá hoặc trạng thái thì ghi thêm một dòng lịch sử trong cùng transaction. */
   update(
     id: string,
-    data: UpdateListingInput,
+    data: UpdateListingInput | Prisma.ListingUncheckedUpdateInput,
   ): Promise<{ id: string; brokerageId: string | null }> {
     return this.prisma.$transaction(async (tx) => {
       // Khoá dòng: hai người sửa cùng lúc thì người sau thấy đúng giá người trước vừa đặt.

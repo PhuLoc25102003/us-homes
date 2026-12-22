@@ -42,6 +42,10 @@ Không còn dùng, xoá ở lần deploy sau: `RefreshSession`, `OAuthAccount`, 
 
 `Lead` và `SellerRequest` có `status` (`new`, `contacted`, `closed`) và `note`. `note` là ghi chú nội bộ về khách, nên cũng là dữ liệu cá nhân: không log, không trả cho khách. `Lead.tourDate` và `tourPart` là ngày, buổi khách muốn xem nhà, theo giờ nơi có nhà; có cả hai hoặc không có gì.
 
+`Listing.source` là `manual` (tự nhập), `demo` (dữ liệu mẫu) hoặc tên MLS; cùng `externalId` là khoá để nhập lại không tạo trùng. `sourceUpdatedAt` là lần sửa cuối ở MLS, trống với nhà tự nhập.
+
+`ListingSync` là tiến độ lấy nhà của một nguồn MLS, mỗi nguồn một dòng. `modifiedSince` là mốc đã nhập tới, lưu sau mỗi trang dữ liệu. `lockedBy`, `lockedUntil` là khoá để chỉ một máy chủ chạy, tự hết hạn sau 10 phút nếu máy đó chết. Muốn đọc lại toàn bộ nguồn thì đặt `modifiedSince` về trống.
+
 ## PostGIS
 
 Migration đầu tạo `CREATE EXTENSION postgis` và index GiST trên biểu thức `geography(Point)` từ `latitude/longitude`. Truy vấn theo khung bản đồ (`/listings/map`) dùng `$queryRaw` trong `ListingsRepository` vì Prisma không biết kiểu này.

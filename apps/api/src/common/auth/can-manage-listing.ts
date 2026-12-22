@@ -1,3 +1,4 @@
+import { isImportedListing } from '@homes/shared';
 import type { CurrentUserData } from '../decorators/current-user.decorator';
 
 export interface ResourceOwner {
@@ -5,8 +6,16 @@ export interface ResourceOwner {
   brokerageId: string | null;
 }
 
-/** Agent sửa nhà của mình, quản lý sửa nhà của công ty mình, ADMIN sửa mọi nhà. */
-export function canManageListing(owner: ResourceOwner, user: CurrentUserData): boolean {
+export interface ListingOwner extends ResourceOwner {
+  source: string;
+}
+
+/**
+ * Agent sửa nhà của mình, quản lý sửa nhà của công ty mình, ADMIN sửa mọi nhà. Nhà từ MLS thì không
+ * ai sửa được trên web.
+ */
+export function canManageListing(owner: ListingOwner, user: CurrentUserData): boolean {
+  if (isImportedListing(owner.source)) return false;
   return owner.agentId === user.id || managesCompanyOf(owner, user);
 }
 

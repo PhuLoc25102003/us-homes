@@ -229,6 +229,8 @@ model Listing {
   description          String        @default("")
   /// Tên môi giới niêm yết, hiển thị theo quy định IDX.
   listingBrokerageName String?
+  /// Lần sửa cuối ở MLS. Trống với nhà tự nhập.
+  sourceUpdatedAt      DateTime?
   listedAt             DateTime      @default(now())
   createdAt            DateTime      @default(now())
   updatedAt            DateTime      @updatedAt
@@ -265,6 +267,20 @@ model ListingPhoto {
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
   @@index([listingId, position])
+}
+
+/// Tiến độ lấy nhà từ một nguồn MLS. Dòng này cũng là khoá để chỉ một máy chủ chạy.
+model ListingSync {
+  source        String    @id
+  /// Mốc `ModificationTimestamp` đã nhập tới, lần sau đọc tiếp từ đây.
+  modifiedSince DateTime?
+  /// Lần cuối đối chiếu toàn bộ mã nhà.
+  reconciledAt  DateTime?
+  lastRunAt     DateTime?
+  lastError     String?
+  lockedBy      String?
+  /// Quá mốc này thì máy chủ giữ khoá coi như đã chết.
+  lockedUntil   DateTime?
 }
 
 /// Một lần đổi giá hoặc trạng thái. Dòng đầu là lúc đăng.

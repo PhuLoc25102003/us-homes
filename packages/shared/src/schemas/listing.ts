@@ -15,6 +15,12 @@ export const propertyTypeSchema = z.enum(PROPERTY_TYPES);
 export type PropertyType = z.infer<typeof propertyTypeSchema>;
 
 /** Listing đã bán hoặc gỡ vẫn giữ trang (SEO), không trả 404 hàng loạt. */
+/** Nhà do mình giữ: agent tự nhập, hoặc dữ liệu mẫu. Nguồn khác là bản sao từ MLS. */
+export const OWN_LISTING_SOURCES = ['manual', 'demo'];
+
+/** Nhà từ MLS chỉ sửa được ở MLS: sửa trên web thì lần đồng bộ sau ghi đè. */
+export const isImportedListing = (source: string) => !OWN_LISTING_SOURCES.includes(source);
+
 export const LISTING_STATUSES = ['active', 'pending', 'sold', 'off_market'] as const;
 export const listingStatusSchema = z.enum(LISTING_STATUSES);
 export type ListingStatus = z.infer<typeof listingStatusSchema>;

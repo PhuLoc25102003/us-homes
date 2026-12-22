@@ -70,7 +70,11 @@ export class PriceEmailsService {
 
   private async compose({ id, email, locale: stored, checkedAt }: Recipient, now: Date) {
     const locale = appLocaleSchema.catch('en').parse(stored);
-    const homes = await this.saved.savedHomesWithPriceEvents(id, checkedAt, now);
+    const homes = await this.saved.savedHomesWithPriceEvents(id, {
+      since: checkedAt,
+      until: now,
+      allowsImported: this.digests.allowsImported,
+    });
     const cuts = homes.map(toCut).filter((cut) => cut !== null);
     if (cuts.length === 0) return null;
     return priceCutsMail({
