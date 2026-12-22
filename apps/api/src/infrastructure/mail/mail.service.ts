@@ -13,6 +13,14 @@ export interface Mail {
   subject: string;
   text: string;
   html: string;
+  /** Link huỷ nhận một chạm, hộp thư gọi bằng POST (RFC 8058). */
+  unsubscribeUrl?: string;
+}
+
+/** Mã lỗi của SMTP. Câu báo lỗi đầy đủ có địa chỉ người nhận nên không được ghi log. */
+export function describeMailError(error: unknown): string {
+  const { code, responseCode } = (error ?? {}) as { code?: unknown; responseCode?: unknown };
+  return `${String(code)} ${String(responseCode ?? '')}`;
 }
 
 /** Gửi mail qua SMTP: Resend ở production, Mailpit ở máy local (http://localhost:8025). */
@@ -37,14 +45,25 @@ export class MailService extends AccountMailer implements OnModuleDestroy {
     this.send(accountMail(kind, to, locale, url));
   }
 
+  /** Chờ gửi xong. Gửi hỏng thì ném lỗi, để nơi gọi thử lại sau. */
+  async deliver({ unsubscribeUrl, ...mail }: Mail): Promise<void> {
+    await this.transport.sendMail({
+      from: this.from,
+      ...mail,
+      ...(unsubscribeUrl && {
+        list: { unsubscribe: unsubscribeUrl },
+        headers: { 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+      }),
+    });
+  }
+
   /**
    * Gửi ở nền: chờ mail sẽ làm request chậm hơn khi email có tài khoản, tức là để lộ điều đó.
    * Gửi hỏng thì ghi log, không ghi địa chỉ hay nội dung.
    */
   private send(mail: Mail): void {
-    this.transport.sendMail({ from: this.from, ...mail }).catch((error: unknown) => {
-      const { code, responseCode } = (error ?? {}) as { code?: unknown; responseCode?: unknown };
-      this.logger.error(`Không gửi được mail: ${String(code)} ${String(responseCode ?? '')}`);
+    this.deliver(mail).catch((error: unknown) => {
+      this.logger.error(`Không gửi được mail: ${describeMailError(error)}`);
     });
   }
 

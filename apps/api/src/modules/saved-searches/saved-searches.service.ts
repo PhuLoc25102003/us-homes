@@ -1,8 +1,10 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { ERROR_CODES, savedSearchFiltersSchema, type SavedSearchFilters } from '@homes/shared';
+import { ERROR_CODES, savedSearchFiltersSchema } from '@homes/shared';
+import type { SavedSearchFilters, SearchEmailInput } from '@homes/shared';
 import { ok } from '../../common/base/pagination';
 import { AppError } from '../../common/errors/app-error';
 import { SavedSearchesRepository } from './saved-searches.repository';
+import { SearchEmailsService } from './search-emails.service';
 
 /** Mỗi tìm kiếm cần một lần đếm nhà mới khi mở danh sách, nên giữ số nhỏ. */
 export const SAVED_SEARCH_LIMIT = 20;
@@ -13,18 +15,22 @@ const toFilterKey = (filters: SavedSearchFilters) =>
 
 @Injectable()
 export class SavedSearchesService {
-  constructor(private readonly savedSearches: SavedSearchesRepository) {}
+  constructor(
+    private readonly savedSearches: SavedSearchesRepository,
+    private readonly emails: SearchEmailsService,
+  ) {}
 
   async list(userId: string) {
     const rows = await this.savedSearches.list(userId);
     return ok(
       await Promise.all(
-        rows.map(async ({ id, filters: stored, lastViewedAt }) => {
+        rows.map(async ({ id, filters: stored, lastViewedAt, emailLocale }) => {
           const filters = savedSearchFiltersSchema.parse(stored);
           return {
             id,
             filters,
             newCount: await this.savedSearches.countNewHomes(filters, lastViewedAt),
+            email: this.emails.isAvailable ? (emailLocale ? 'on' : 'off') : 'unavailable',
           };
         }),
       ),
@@ -43,6 +49,18 @@ export class SavedSearchesService {
       );
     }
     return ok(await this.savedSearches.create(userId, filters, filterKey));
+  }
+
+  /** Tắt thì luôn được, kể cả khi server không còn gửi email. */
+  setEmail(userId: string, id: string, { isOn, locale }: SearchEmailInput): Promise<void> {
+    if (isOn && !this.emails.isAvailable) {
+      throw new AppError(
+        ERROR_CODES.SERVICE_UNAVAILABLE,
+        'Emails about new homes are not available',
+        HttpStatus.SERVICE_UNAVAILABLE,
+      );
+    }
+    return this.savedSearches.setEmail(userId, id, isOn ? locale : null);
   }
 
   markViewed(userId: string, id: string): Promise<void> {

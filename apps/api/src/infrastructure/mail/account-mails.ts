@@ -71,7 +71,7 @@ const CONTENT: Record<AppLocale, Record<AccountMail, Content>> = {
   },
 };
 
-const escapeHtml = (value: string) =>
+export const escapeHtml = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 /** Không đưa tên hay dữ liệu do người dùng nhập vào mail: ai cũng đăng ký được bằng email người khác. */

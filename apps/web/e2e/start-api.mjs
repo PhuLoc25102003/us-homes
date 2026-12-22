@@ -29,6 +29,8 @@ const env = {
   // Mail đi vào Mailpit, test đọc link ở đó.
   SMTP_URL: 'smtp://localhost:1025',
   MAIL_FROM: 'Homes <no-reply@localhost>',
+  // Đủ để hiện nút nhận email báo nhà mới. Việc gửi do test của API kiểm tra.
+  MAIL_POSTAL_ADDRESS: 'Demo Realty, 1 Demo Street, Austin, TX 78701',
   // Cả bộ test chung một IP. Giới hạn thật do test của API kiểm tra.
   RATE_LIMIT_REGISTER_PER_MINUTE: '1000',
   // Đủ để hiện nút Google, Apple; test không bấm sang trang của họ.

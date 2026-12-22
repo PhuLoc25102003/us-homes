@@ -70,10 +70,11 @@ export class UsersService {
         message,
         sentAt: createdAt.toISOString(),
       })),
-      savedSearches: savedSearches.map(({ filters, createdAt, lastViewedAt }) => ({
+      savedSearches: savedSearches.map(({ filters, createdAt, lastViewedAt, emailLocale }) => ({
         filters: savedSearchFiltersSchema.parse(filters),
         createdAt: createdAt.toISOString(),
         lastViewedAt: lastViewedAt.toISOString(),
+        emailLocale,
       })),
     };
     return ok(data);

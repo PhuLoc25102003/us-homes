@@ -26,6 +26,8 @@ Không còn dùng, xoá ở lần deploy sau: `RefreshSession`, `OAuthAccount`, 
 
 `SavedSearch` giữ bộ lọc dạng JSON, đọc ra luôn qua `savedSearchFiltersSchema`. `filterKey` là cùng bộ lọc viết theo dạng cố định, unique theo người dùng để không lưu trùng. Nhà mới là nhà đang bán có `listedAt` sau `lastViewedAt`.
 
+`SavedSearch.emailLocale` là ngôn ngữ của email báo nhà mới, trống là không nhận. `emailCheckedAt` là lần cuối xét tìm kiếm đó để gửi, kể cả khi không có nhà mới; nó vừa giữ nhịp một ngày, vừa là khoá để nhiều instance không gửi trùng.
+
 `SellerRequest` là chủ nhà hỏi giá bán, tách khỏi `Lead` vì lead luôn gắn với một nhà đang đăng. Mọi agent của công ty nhận yêu cầu đều đọc được. Không xoá được công ty khi còn yêu cầu (`onDelete: Restrict`).
 
 ## PostGIS

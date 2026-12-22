@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { envelope } from './api';
+import { appLocaleSchema } from './auth';
 import { listingFiltersSchema, MAX_INT } from './listing';
 
 const price = z.coerce.number().int().min(0).max(MAX_INT).optional();
@@ -24,8 +25,21 @@ export const savedSearchSchema = z.object({
   filters: savedSearchFiltersSchema.extend({ state: z.string().optional() }),
   /** Số nhà đang bán đăng sau lần xem cuối. */
   newCount: z.number(),
+  /** `unavailable` khi server chưa đủ cấu hình để gửi email báo nhà mới. */
+  email: z.enum(['on', 'off', 'unavailable']),
 });
 export type SavedSearch = z.infer<typeof savedSearchSchema>;
+
+/** `locale` là ngôn ngữ của email. */
+export const searchEmailSchema = z.object({
+  isOn: z.boolean(),
+  locale: appLocaleSchema.default('en'),
+});
+export type SearchEmailInput = z.infer<typeof searchEmailSchema>;
+
+/** Mã trong link huỷ nhận của email. */
+export const unsubscribeSchema = z.object({ token: z.string().min(1).max(1000) });
+export type UnsubscribeInput = z.infer<typeof unsubscribeSchema>;
 
 export const savedSearchListResponseSchema = envelope(z.array(savedSearchSchema));
 export const savedSearchCreatedResponseSchema = envelope(z.object({ id: z.string() }));

@@ -170,7 +170,13 @@
     "newHomes_one": "{{count}} new home",
     "newHomes_other": "{{count}} new homes",
     "remove": "Remove search: {{name}}",
-    "removeFailed": "We could not remove this search. Please try again."
+    "removeFailed": "We could not remove this search. Please try again.",
+    "emailOn": "Emails on",
+    "emailOff": "Email me",
+    "emailNamed": "Email me new homes: {{name}}",
+    "emailStarted": "We will email you when new homes appear, once a day at most.",
+    "emailStopped": "No more emails for this search.",
+    "emailFailed": "That did not work. Please try again."
   },
   "states": {
     "loading": "Loading",
@@ -557,5 +563,13 @@
     "removeFailed": "It was not removed. Try again.",
     "logIn": "Log in with a passkey",
     "logInFailed": "That passkey did not work. Try again, or use your password."
+  },
+  "unsubscribe": {
+    "title": "Stop emails about new homes",
+    "intro": "You will no longer get emails for any of your saved searches. The searches stay in your account.",
+    "submit": "Stop these emails",
+    "done": "Done. We will not send you these emails anymore.",
+    "error": "This link did not work. You can turn emails off in your saved searches.",
+    "manage": "See your saved searches"
   }
 }

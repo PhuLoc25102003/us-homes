@@ -383,6 +383,14 @@ test('a buyer saves a search, opens it again and removes it', async ({ page }) =
   expect(
     violations.filter((v) => /serious|critical/.test(v.impact ?? '')).map((v) => v.id),
   ).toEqual([]);
+  const emailMe = searches.getByRole('button', {
+    name: 'Email me new homes: Austin, TX · 2+ beds',
+  });
+  await expect(emailMe).toHaveAttribute('aria-pressed', 'false');
+  await emailMe.click();
+  await expect(page.getByText(/^We will email you when new homes appear/)).toBeVisible();
+  await page.reload();
+  await expect(emailMe).toHaveAttribute('aria-pressed', 'true');
   await searches.getByRole('link', { name: 'Austin, TX · 2+ beds' }).click();
   await expect(page).toHaveURL(/\/homes\?state=TX&city=Austin&beds=2$/);
 
@@ -719,6 +727,7 @@ test('a passkey is added, logs in without a password, and stops working once rem
   await page.getByRole('button', { name: 'Create passkey' }).click();
   await expect(page.getByText('Passkey added.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Remove Passkey' })).toBeVisible();
+  await settle(page);
   await expectAccessible(page);
   await linkFromMail(page, email, 'A passkey was added');
 
@@ -737,4 +746,11 @@ test('a passkey is added, logs in without a password, and stops working once rem
 
   await logInWithPasskey();
   await expect(page.getByText(/That passkey did not work/)).toBeVisible();
+});
+
+test('the page that stops emails explains a link that does not work', async ({ page }) => {
+  await page.goto('/unsubscribe?token=not-a-real-token');
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Stop these emails' }).click();
+  await expect(page.getByText(/^This link did not work/)).toBeVisible();
 });

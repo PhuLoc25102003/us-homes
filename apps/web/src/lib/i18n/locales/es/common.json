@@ -170,7 +170,13 @@
     "newHomes_one": "{{count}} casa nueva",
     "newHomes_other": "{{count}} casas nuevas",
     "remove": "Eliminar búsqueda: {{name}}",
-    "removeFailed": "No pudimos eliminar esta búsqueda. Inténtalo de nuevo."
+    "removeFailed": "No pudimos eliminar esta búsqueda. Inténtalo de nuevo.",
+    "emailOn": "Correos activados",
+    "emailOff": "Avisarme por correo",
+    "emailNamed": "Avisarme por correo de casas nuevas: {{name}}",
+    "emailStarted": "Te escribiremos cuando haya casas nuevas, como máximo una vez al día.",
+    "emailStopped": "No recibirás más correos de esta búsqueda.",
+    "emailFailed": "No funcionó. Inténtalo de nuevo."
   },
   "states": {
     "loading": "Cargando",
@@ -557,5 +563,13 @@
     "removeFailed": "No se quitó. Inténtalo de nuevo.",
     "logIn": "Entrar con una llave de acceso",
     "logInFailed": "Esa llave de acceso no funcionó. Inténtalo de nuevo o usa tu contraseña."
+  },
+  "unsubscribe": {
+    "title": "Dejar de recibir correos de casas nuevas",
+    "intro": "Ya no recibirás correos de ninguna de tus búsquedas guardadas. Las búsquedas siguen en tu cuenta.",
+    "submit": "Dejar de recibirlos",
+    "done": "Listo. Ya no te enviaremos estos correos.",
+    "error": "Este enlace no funcionó. Puedes desactivar los correos en tus búsquedas guardadas.",
+    "manage": "Ver tus búsquedas guardadas"
   }
 }

@@ -45,7 +45,12 @@ describe('saved-searches', () => {
     await createListing(app, { listedAt: new Date('2026-01-01') });
     const id = await save(user.auth, { city: 'san jose', state: 'CA', maxPrice: 600_000 });
     expect(await list(user.auth)).toEqual([
-      { id, filters: { city: 'san jose', state: 'CA', maxPrice: 600_000 }, newCount: 0 },
+      {
+        id,
+        filters: { city: 'san jose', state: 'CA', maxPrice: 600_000 },
+        newCount: 0,
+        email: 'off',
+      },
     ]);
 
     await createListing(app, { listedAt: future() });

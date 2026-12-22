@@ -75,7 +75,7 @@ describe('tải dữ liệu cá nhân', () => {
         expect.objectContaining({ ip: '10.0.0.1', userAgent: 'Ann browser' }),
       ]),
       savedHomes: [{ listingId: user.listing.id, addressLine: 'Ann St' }],
-      savedSearches: [{ filters: { city: 'Ann City' } }],
+      savedSearches: [{ filters: { city: 'Ann City' }, emailLocale: null }],
     });
     expect(await prisma.auditLog.findMany({ where: { action: 'user.export' } })).toMatchObject([
       { actorId: user.id, entityId: user.id },

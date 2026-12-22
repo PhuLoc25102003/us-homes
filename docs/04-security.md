@@ -36,6 +36,13 @@
 - Đặt lại mật khẩu **không** xoá passkey. Nghi bị chiếm tài khoản thì xoá cả passkey lạ.
 - Ghi `AuditLog`: `passkey.add`, `passkey.remove`.
 
+### Email báo nhà mới
+
+- Mặc định tắt, người mua tự bật cho từng tìm kiếm. Mỗi người tối đa một email mỗi ngày.
+- CAN-SPAM: mail luôn có địa chỉ bưu điện của công ty và link huỷ nhận dùng được mà không cần đăng nhập. Thiếu địa chỉ thì không gửi.
+- Mã huỷ nhận là JWT ký bằng `AUTH_SECRET`, có `aud` riêng nên không dùng được vào việc khác, và không có hạn. Ai có mã chỉ huỷ được email của đúng người đó.
+- Chỉ gửi tới email đã xác nhận, của tài khoản không bị khoá hay xoá. Log không có địa chỉ người nhận.
+
 ## Phân quyền
 
 `AuthGuard` mặc định chặn mọi route. `@Public()` mở route. `@Roles` và `@CheckOwnership` cho vai trò và quyền sở hữu, kèm `brokerageId` để tách tenant. Mỗi route có test "B không đọc được của A".
