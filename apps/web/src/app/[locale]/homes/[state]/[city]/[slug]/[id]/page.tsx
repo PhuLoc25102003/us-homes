@@ -1,0 +1,172 @@
+import { buildBreadcrumbJsonLd, buildListingJsonLd, listingPath } from '@homes/shared';
+import type { Metadata } from 'next';
+import Image from 'next/image';
+import Link from 'next/link';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { cache } from 'react';
+import { JsonLd } from '@/components/common/json-ld';
+import { ContactAgentForm } from '@/features/listings/components/contact-agent-form';
+import { MortgageCalculator } from '@/features/listings/components/mortgage-calculator';
+import { SaveButton } from '@/features/listings/components/save-button';
+import { toHttpError } from '@/lib/api/http-error';
+import { publicApi } from '@/lib/api/server';
+import { requireLocale } from '@/lib/i18n/params';
+import { getT } from '@/lib/i18n/server';
+import { localePath } from '@/lib/locale-path';
+import { absoluteUrl, alternatesFor } from '@/lib/seo';
+import { formatNumber, formatUsd } from '@/lib/utils';
+
+type Params = Promise<{ locale: string; state: string; city: string; slug: string; id: string }>;
+
+const NOT_FOUND = 404;
+
+/** `cache` gộp lần gọi của `generateMetadata` và trang thành một request. */
+const getListing = cache(async (id: string) => {
+  const { data, error, response } = await publicApi({
+    revalidate: 300,
+    tags: ['listings', `listing:${id}`],
+  }).GET('/api/v1/listings/{id}', { params: { path: { id } } });
+  if (response.status === NOT_FOUND) return null;
+  if (!data) throw toHttpError(response.status, error);
+  return data.data;
+});
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { id } = await params;
+  const locale = await requireLocale(params);
+  const listing = await getListing(id);
+  if (!listing) return {};
+  const { t } = await getT(locale);
+  const address = `${listing.addressLine}, ${listing.city}, ${listing.state} ${listing.postalCode}`;
+  const title = `${address} | ${formatUsd(listing.priceUsd)}`;
+  const description = `${t('listing.beds', { count: listing.beds })}, ${t('listing.baths', { count: listing.baths })}. ${listing.description.slice(0, 140)}`;
+  return {
+    title,
+    description,
+    alternates: alternatesFor(locale, listingPath(listing)),
+    openGraph: { title, description, images: listing.photos.slice(0, 1).map((photo) => photo.url) },
+    // Nhà đã bán hoặc gỡ vẫn giữ trang nhưng không cần Google lập chỉ mục.
+    ...(listing.status === 'sold' || listing.status === 'off_market'
+      ? { robots: { index: false, follow: true } }
+      : {}),
+  };
+}
+
+export default async function ListingPage({ params }: { params: Params }) {
+  const { id, state, city, slug } = await params;
+  const locale = await requireLocale(params);
+  const listing = await getListing(id);
+  if (!listing) notFound();
+
+  // Một nhà một URL: sai slug (đổi địa chỉ, gõ tay) thì 308 về URL chuẩn.
+  const canonical = listingPath(listing);
+  if (canonical !== `/homes/${state}/${city}/${slug}/${id}`) {
+    permanentRedirect(localePath(locale, canonical));
+  }
+
+  const { t } = await getT(locale);
+  const address = `${listing.addressLine}, ${listing.city}, ${listing.state} ${listing.postalCode}`;
+  const [cover, ...rest] = listing.photos;
+  const crumbs = [
+    { name: t('listing.breadcrumbHome'), url: absoluteUrl(locale, '/') },
+    { name: t('search.title'), url: absoluteUrl(locale, '/homes') },
+    { name: `${listing.city}, ${listing.state}`, url: absoluteUrl(locale, `/${state}/${city}`) },
+    { name: listing.addressLine, url: absoluteUrl(locale, canonical) },
+  ];
+
+  return (
+    <article className="flex flex-col gap-6">
+      <JsonLd data={buildListingJsonLd(listing, absoluteUrl(locale, canonical))} />
+      <JsonLd data={buildBreadcrumbJsonLd(crumbs)} />
+      <nav aria-label="Breadcrumb" className="text-small text-text-muted">
+        <ol className="flex flex-wrap gap-x-2">
+          {crumbs.slice(0, -1).map((crumb) => (
+            <li key={crumb.url}>
+              <Link href={crumb.url} className="inline-flex min-h-11 items-center underline">
+                {crumb.name}
+              </Link>
+              <span aria-hidden> /</span>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <div className="grid gap-2 sm:grid-cols-3">
+        {cover ? (
+          <div
+            className="relative aspect-[3/2] overflow-hidden rounded-lg sm:col-span-2 sm:row-span-2"
+            style={{ viewTransitionName: `listing-photo-${listing.id}` }}
+          >
+            <Image
+              src={cover.url}
+              alt={cover.alt || address}
+              fill
+              priority
+              sizes="(min-width: 1152px) 768px, 100vw"
+              className="object-cover"
+            />
+          </div>
+        ) : null}
+        {rest.slice(0, 2).map((photo) => (
+          <div
+            key={photo.url}
+            className="relative hidden aspect-[3/2] overflow-hidden rounded-lg sm:block"
+          >
+            <Image
+              src={photo.url}
+              alt={photo.alt || address}
+              fill
+              sizes="384px"
+              className="object-cover"
+            />
+          </div>
+        ))}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+        <div className="flex flex-col gap-4">
+          <header className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-h1 font-semibold">{formatUsd(listing.priceUsd)}</p>
+              <h1 className="text-body">{address}</h1>
+              <p className="text-text-muted">
+                {t('listing.beds', { count: listing.beds })} ·{' '}
+                {t('listing.baths', { count: listing.baths })}
+                {listing.sqft
+                  ? ` · ${t('listing.sqft', { value: formatNumber(listing.sqft) })}`
+                  : ''}
+              </p>
+            </div>
+            <SaveButton listing={listing} />
+          </header>
+          {listing.description ? (
+            <section>
+              <h2 className="text-h3 font-semibold">{t('listing.description')}</h2>
+              <p className="mt-2 max-w-[65ch] whitespace-pre-line">{listing.description}</p>
+            </section>
+          ) : null}
+          {/* Quy định IDX của MLS bắt buộc hiển thị nguồn và môi giới niêm yết. */}
+          <p className="text-small text-text-muted">
+            {t('listing.attribution', { source: listing.attribution.source })}{' '}
+            {listing.attribution.listingBrokerage
+              ? t('listing.brokerage', { name: listing.attribution.listingBrokerage })
+              : ''}{' '}
+            {t('listing.updated', {
+              date: new Date(listing.attribution.updatedAt).toLocaleDateString(locale),
+            })}
+          </p>
+        </div>
+
+        <aside className="flex flex-col gap-4">
+          <ContactAgentForm listingId={listing.id} />
+          <p className="text-small text-text-muted">{t('contact.wireWarning')}</p>
+          <MortgageCalculator
+            priceUsd={listing.priceUsd}
+            propertyTaxYearlyUsd={listing.propertyTaxYearlyUsd}
+            hoaMonthlyUsd={listing.hoaMonthlyUsd}
+          />
+        </aside>
+      </div>
+    </article>
+  );
+}

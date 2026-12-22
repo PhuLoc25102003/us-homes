@@ -1,0 +1,209 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Phân loại dữ liệu (xem docs/02-database.md):
+//   công khai: Listing, ListingPhoto
+//   cá nhân:   User (email, tên), Lead (tên, email, SĐT)
+//   nhạy cảm:  chưa có bảng nào. Không bao giờ lưu SSN, số thẻ, số tài khoản ngân hàng.
+//
+// PostGIS: migration đầu bật extension và tạo index GiST trên biểu thức
+// geography(Point) từ latitude/longitude (prisma/migrations/*_init). Prisma không biết kiểu này
+// nên truy vấn theo khung bản đồ dùng `$queryRaw` trong ListingsRepository.
+
+enum Role {
+  BUYER
+  AGENT
+  BROKER_ADMIN
+  ADMIN
+}
+
+enum PropertyType {
+  single_family
+  condo
+  townhouse
+  multi_family
+  land
+  manufactured
+}
+
+enum ListingStatus {
+  active
+  pending
+  sold
+  off_market
+}
+
+/// Công ty môi giới. Mọi bảng nghiệp vụ có `brokerageId` để tách dữ liệu giữa các công ty.
+model Brokerage {
+  id            String   @id @default(cuid())
+  name          String
+  licenseNumber String?
+  createdAt     DateTime @default(now())
+
+  users    User[]
+  listings Listing[]
+  leads    Lead[]
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String?
+  displayName  String
+  role         Role      @default(BUYER)
+  brokerageId  String?
+  /// Số giấy phép hành nghề của bang, dùng xác minh agent.
+  licenseNumber String?
+  /// Tăng lên để thu hồi mọi access token đang lưu hành.
+  tokenVersion Int       @default(0)
+  /// MFA bắt buộc cho AGENT, BROKER_ADMIN, ADMIN (chưa làm, xem docs/07-progress.md).
+  mfaEnabled   Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+  lockedAt     DateTime?
+
+  brokerage       Brokerage?       @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
+  refreshSessions RefreshSession[]
+  listings        Listing[]        @relation("ListingAgent")
+  savedHomes      SavedHome[]
+  assignedLeads   Lead[]           @relation("LeadAssignee")
+
+  @@index([brokerageId])
+}
+
+model RefreshSession {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  familyId  String
+  userAgent String?
+  ip        String?
+  expiresAt DateTime
+  revokedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Listing {
+  id          String        @id @default(cuid())
+  /// Nguồn dữ liệu: `manual` hoặc tên feed MLS. Cặp (source, externalId) để đồng bộ tăng dần.
+  source      String        @default("manual")
+  externalId  String?
+  agentId     String?
+  brokerageId String?
+  status      ListingStatus @default(active)
+  type        PropertyType
+  priceUsd    Int
+  beds        Int
+  baths       Float
+  sqft        Int?
+  lotSqft     Int?
+  yearBuilt   Int?
+  hoaMonthlyUsd        Int?
+  propertyTaxYearlyUsd Int?
+  addressLine String
+  city        String
+  /// Mã bang 2 chữ hoa (CA, TX).
+  state       String
+  postalCode  String
+  latitude    Float
+  longitude   Float
+  description String        @default("")
+  /// Tên môi giới niêm yết, hiển thị theo quy định IDX.
+  listingBrokerageName String?
+  listedAt    DateTime      @default(now())
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  deletedAt   DateTime?
+
+  agent     User?          @relation("ListingAgent", fields: [agentId], references: [id], onDelete: SetNull)
+  brokerage Brokerage?     @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
+  photos    ListingPhoto[]
+  leads     Lead[]
+  saved     SavedHome[]
+
+  @@unique([source, externalId])
+  @@index([state, city, status, priceUsd])
+  @@index([postalCode, status])
+  @@index([status, listedAt, id])
+  @@index([agentId])
+  @@index([brokerageId])
+}
+
+model ListingPhoto {
+  id        String  @id @default(cuid())
+  listingId String
+  url       String
+  alt       String  @default("")
+  width     Int?
+  height    Int?
+  position  Int     @default(0)
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, position])
+}
+
+model SavedHome {
+  userId    String
+  listingId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@id([userId, listingId])
+  @@index([userId, createdAt])
+}
+
+/// Người mua liên hệ agent. TCPA: lưu bằng chứng đồng ý (nội dung, thời điểm, IP do server ghi).
+model Lead {
+  id              String    @id @default(cuid())
+  listingId       String
+  brokerageId     String?
+  assignedAgentId String?
+  name            String
+  email           String
+  phone           String?
+  message         String    @default("")
+  contactConsent  Boolean   @default(false)
+  consentText     String?
+  consentAt       DateTime?
+  consentIp       String?
+  createdAt       DateTime  @default(now())
+
+  listing   Listing    @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  brokerage Brokerage? @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
+  assignee  User?      @relation("LeadAssignee", fields: [assignedAgentId], references: [id], onDelete: SetNull)
+
+  @@index([assignedAgentId, createdAt])
+  @@index([brokerageId, createdAt])
+  @@index([listingId])
+}
+
+/// Chỉ thêm, không sửa, không xoá: đổi quyền, xem hay xuất lead, xoá listing...
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorId     String?
+  brokerageId String?
+  action      String
+  entity      String
+  entityId    String?
+  ip          String?
+  meta        Json?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@index([brokerageId, createdAt])
+}

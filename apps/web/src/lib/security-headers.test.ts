@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest';
+import { buildContentSecurityPolicy, buildSecurityHeaders } from './security-headers';
+
+describe('buildContentSecurityPolicy', () => {
+  it('trang công khai: script cho phép inline, không cho eval ở production', () => {
+    const csp = buildContentSecurityPolicy({ apiUrl: 'https://api.example.com', isDev: false });
+    expect(csp).toContain("script-src 'self' 'unsafe-inline'");
+    expect(csp).not.toContain('unsafe-eval');
+    expect(csp).toContain("connect-src 'self' https://api.example.com");
+    expect(csp).toContain("frame-ancestors 'none'");
+  });
+
+  it('có nonce thì bỏ unsafe-inline của script', () => {
+    const csp = buildContentSecurityPolicy({ isDev: false, nonce: 'abc123' });
+    expect(csp).toContain("script-src 'self' 'nonce-abc123' 'strict-dynamic'");
+    expect(csp).not.toMatch(/script-src[^;]*unsafe-inline/);
+  });
+
+  it('chỉ lấy origin của API, bỏ đường dẫn', () => {
+    expect(
+      buildContentSecurityPolicy({ apiUrl: 'https://api.example.com/api/v1', isDev: false }),
+    ).toContain('https://api.example.com ');
+  });
+});
+
+describe('buildSecurityHeaders', () => {
+  it('HSTS có preload ở production và tắt ở dev', () => {
+    const names = (isDev: boolean) => buildSecurityHeaders({ isDev }).map(({ key }) => key);
+    expect(names(false)).toContain('Strict-Transport-Security');
+    expect(names(true)).not.toContain('Strict-Transport-Security');
+  });
+});

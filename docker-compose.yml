@@ -1,0 +1,30 @@
+services:
+  postgres:
+    # PostGIS cho tìm nhà theo bản đồ (ST_DWithin, ST_MakeEnvelope, index GiST).
+    image: postgis/postgis:17-3.5
+    container_name: homes-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: homes
+      POSTGRES_PASSWORD: homes
+      POSTGRES_DB: homes
+    ports:
+      # Mặc định 5432. Nếu máy đã có Postgres chiếm cổng này, đặt POSTGRES_PORT trong .env ở gốc.
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - homes_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U homes -d homes']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: homes-redis
+    restart: unless-stopped
+    ports:
+      - '${REDIS_PORT:-6379}:6379'
+
+volumes:
+  homes_pgdata:

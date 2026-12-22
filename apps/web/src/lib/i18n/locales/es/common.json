@@ -1,0 +1,182 @@
+{
+  "site": {
+    "name": "Homes"
+  },
+  "nav": {
+    "search": "Buscar casas",
+    "saved": "Casas guardadas",
+    "login": "Iniciar sesión",
+    "logout": "Cerrar sesión",
+    "skip": "Saltar al contenido"
+  },
+  "home": {
+    "title": "Encuentra la casa que te encantará",
+    "subtitle": "Busca casas en venta en todo Estados Unidos.",
+    "placeholder": "Ciudad, p. ej. San Jose",
+    "submit": "Buscar casas",
+    "browse": "Explorar por ciudad"
+  },
+  "search": {
+    "title": "Casas en venta",
+    "count_one": "{{count}} casa",
+    "count_other": "{{count}} casas",
+    "loadMore": "Mostrar más casas",
+    "loading": "Cargando casas",
+    "emptyTitle": "Ninguna casa coincide con tu búsqueda",
+    "emptyHint": "Prueba un rango de precio más amplio o menos filtros.",
+    "errorTitle": "No pudimos cargar las casas",
+    "errorHint": "Revisa tu conexión e inténtalo de nuevo.",
+    "list": "Lista",
+    "map": "Mapa"
+  },
+  "filters": {
+    "label": "Filtros",
+    "city": "Ciudad",
+    "state": "Estado",
+    "minPrice": "Precio mínimo",
+    "maxPrice": "Precio máximo",
+    "beds": "Recámaras",
+    "baths": "Baños",
+    "type": "Tipo de casa",
+    "sort": "Ordenar",
+    "any": "Cualquiera",
+    "reset": "Borrar filtros",
+    "sorts": {
+      "newest": "Más recientes",
+      "price_asc": "Precio: menor a mayor",
+      "price_desc": "Precio: mayor a menor"
+    },
+    "types": {
+      "single_family": "Casa",
+      "condo": "Condominio",
+      "townhouse": "Casa adosada",
+      "multi_family": "Multifamiliar",
+      "land": "Terreno",
+      "manufactured": "Prefabricada"
+    }
+  },
+  "listing": {
+    "beds_one": "{{count}} rec.",
+    "beds_other": "{{count}} rec.",
+    "baths": "{{count}} baños",
+    "sqft": "{{value}} pies²",
+    "status": {
+      "active": "En venta",
+      "pending": "Pendiente",
+      "sold": "Vendida",
+      "off_market": "Fuera del mercado"
+    },
+    "save": "Guardar casa",
+    "unsave": "Quitar de guardadas",
+    "photoAlt": "Foto de {{address}}",
+    "noPhoto": "Sin foto",
+    "monthly": "Pago estimado",
+    "downPayment": "Enganche",
+    "rate": "Tasa de interés",
+    "term": "Plazo (años)",
+    "pAndI": "Capital e intereses",
+    "tax": "Impuesto predial",
+    "insurance": "Seguro de vivienda",
+    "hoa": "HOA",
+    "total": "Total al mes",
+    "estimateNote": "Es solo una estimación y no incluye seguro hipotecario ni otros costos.",
+    "attribution": "Listado proporcionado por {{source}}.",
+    "brokerage": "Corredora del listado: {{name}}.",
+    "updated": "Última actualización {{date}}.",
+    "description": "Acerca de esta casa",
+    "similar": "Casas cercanas",
+    "breadcrumbHome": "Inicio"
+  },
+  "contact": {
+    "title": "Contacta al agente",
+    "name": "Tu nombre",
+    "email": "Correo electrónico",
+    "phone": "Teléfono (opcional)",
+    "message": "Mensaje",
+    "consent": "Acepto que me contacten por llamada o mensaje de texto sobre esta casa. Pueden aplicar tarifas de mensajes y datos.",
+    "submit": "Enviar mensaje",
+    "sending": "Enviando",
+    "sent": "Mensaje enviado. El agente te contactará pronto.",
+    "error": "No pudimos enviar tu mensaje. Inténtalo de nuevo.",
+    "wireWarning": "Nunca te pediremos enviar dinero por correo o mensaje. Verifica las instrucciones de transferencia por teléfono."
+  },
+  "login": {
+    "title": "Iniciar sesión",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "submit": "Iniciar sesión",
+    "error": "Correo o contraseña incorrectos."
+  },
+  "saved": {
+    "title": "Casas guardadas",
+    "emptyTitle": "Aún no has guardado casas",
+    "emptyHint": "Toca el corazón en una casa para guardarla aquí.",
+    "browse": "Buscar casas"
+  },
+  "states": {
+    "loading": "Cargando",
+    "retry": "Reintentar",
+    "slow": "Esto está tardando más de lo normal."
+  },
+  "errors": {
+    "title": "Algo salió mal",
+    "hint": "Inténtalo de nuevo. Si sigue pasando, contacta a soporte.",
+    "notFoundTitle": "Página no encontrada",
+    "notFoundHint": "La página pudo haberse movido o la casa ya no está listada.",
+    "back": "Volver al inicio"
+  },
+  "legal": {
+    "privacy": "Política de privacidad",
+    "terms": "Términos de uso",
+    "choices": "No vender ni compartir mi información personal",
+    "accessibility": "Accesibilidad",
+    "placeholder": "Esta página es un marcador. Reemplázala con texto revisado por tu abogado antes de lanzar.",
+    "gpc": "Respetamos la señal Global Privacy Control."
+  },
+  "area": {
+    "title": "Casas en venta en {{place}}",
+    "description": "Explora casas en venta en {{place}}.",
+    "nearby": "Ciudades cercanas"
+  },
+  "footer": {
+    "equal": "Igualdad de oportunidades de vivienda",
+    "rights": "Todos los derechos reservados."
+  },
+  "validation": {
+    "required": "Este campo es obligatorio",
+    "emailInvalid": "Ingresa un correo válido",
+    "emailTooLong": "El correo es demasiado largo",
+    "passwordTooShort": "Usa al menos {{min}} caracteres",
+    "tooLong": "Demasiado largo",
+    "badChars": "Contiene caracteres no válidos",
+    "invalid": "Valor no válido"
+  },
+  "mortgage": {
+    "title": "Pago mensual estimado",
+    "down": "Enganche (%)",
+    "rate": "Tasa (%)",
+    "term": "Años",
+    "perMonth": "al mes",
+    "principal": "Capital e intereses",
+    "tax": "Impuesto predial",
+    "insurance": "Seguro",
+    "hoa": "HOA",
+    "invalid": "Revisa los números ingresados.",
+    "disclaimer": "Solo es una estimación. No incluye seguro hipotecario ni costos de cierre."
+  },
+  "lead": {
+    "title": "Contacta al agente",
+    "name": "Tu nombre",
+    "email": "Correo electrónico",
+    "phone": "Teléfono (opcional)",
+    "message": "Mensaje",
+    "consentText": "Acepto que me contacten por llamada o mensaje de texto sobre esta casa. Pueden aplicar tarifas de mensajes y datos.",
+    "submit": "Enviar mensaje",
+    "success": "Mensaje enviado. El agente te contactará pronto.",
+    "error": "No pudimos enviar tu mensaje. Inténtalo de nuevo.",
+    "tooMany": "Demasiadas solicitudes. Espera un minuto e inténtalo de nuevo."
+  },
+  "map": {
+    "label": "Mapa de casas"
+  }
+}

@@ -1,0 +1,132 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      postgres:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_USER: homes
+          POSTGRES_PASSWORD: homes
+          POSTGRES_DB: homes
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U homes -d homes"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Chỉ dùng cho database tạm trong CI.
+      DATABASE_URL: postgresql://homes:homes@localhost:5432/homes
+      NEXT_TELEMETRY_DISABLED: '1'
+      TURBO_TELEMETRY_DISABLED: '1'
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Chỉ chặn lỗ hổng của code chạy ở production. Công cụ phát triển do Dependabot theo dõi.
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Apply migrations
+        run: npm run prisma:deploy -w @homes/api
+
+      # Chạy tuần tự vì typecheck và build của API đều sinh lại Prisma Client.
+      - name: Lint
+        run: npm run lint
+
+      - name: Unused code and dependencies
+        run: npm run knip
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      # Hợp đồng API: sinh lại schema.d.ts từ OpenAPI của API. Khác bản đã commit nghĩa là
+      # ai đó đổi endpoint mà quên chạy `npm run api:contract`.
+      - name: Contract is up to date
+        run: |
+          npm run api:contract
+          git diff --exit-code apps/web/src/lib/api/schema.d.ts
+
+  e2e:
+    name: E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      postgres:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_USER: homes
+          POSTGRES_PASSWORD: homes
+          POSTGRES_DB: homes
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U homes -d homes"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://homes:homes@localhost:5432/homes
+      NEXT_TELEMETRY_DISABLED: '1'
+      TURBO_TELEMETRY_DISABLED: '1'
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run E2E tests
+        run: npm run test:e2e
+
+      - name: Upload E2E results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-results
+          path: apps/web/test-results
+          retention-days: 7

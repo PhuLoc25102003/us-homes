@@ -1,0 +1,112 @@
+'use client';
+
+import { estimateMonthlyPayment } from '@homes/shared';
+import { useId, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Input } from '@/components/ui/input';
+import { formatUsd } from '@/lib/utils';
+
+interface Props {
+  priceUsd: number;
+  propertyTaxYearlyUsd: number | null;
+  hoaMonthlyUsd: number | null;
+}
+
+const toNumber = (value: string, fallback: number) => {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+};
+
+/** Ước tính trả góp, chạy hoàn toàn ở trình duyệt bằng logic dùng chung với API. */
+export function MortgageCalculator({ priceUsd, propertyTaxYearlyUsd, hoaMonthlyUsd }: Props) {
+  const { t } = useTranslation();
+  const id = useId();
+  const [down, setDown] = useState('20');
+  const [rate, setRate] = useState('6.75');
+  const [years, setYears] = useState('30');
+
+  const result = useMemo(() => {
+    try {
+      return estimateMonthlyPayment({
+        priceUsd,
+        downPaymentPct: toNumber(down, 20),
+        rateApr: toNumber(rate, 0),
+        termYears: toNumber(years, 30),
+        ...(propertyTaxYearlyUsd !== null && { propertyTaxYearlyUsd }),
+        ...(hoaMonthlyUsd !== null && { hoaMonthlyUsd }),
+      });
+    } catch {
+      return null;
+    }
+  }, [priceUsd, down, rate, years, propertyTaxYearlyUsd, hoaMonthlyUsd]);
+
+  const rows = result
+    ? ([
+        ['principal', result.principalAndInterestUsd],
+        ['tax', result.propertyTaxUsd],
+        ['insurance', result.insuranceUsd],
+        ['hoa', result.hoaUsd],
+      ] as const)
+    : [];
+
+  return (
+    <section
+      aria-labelledby={`${id}-title`}
+      className="rounded-lg border border-border bg-surface p-4"
+    >
+      <h2 id={`${id}-title`} className="text-h3 font-semibold">
+        {t('mortgage.title')}
+      </h2>
+      <div className="mt-4 grid grid-cols-3 gap-3">
+        <label className="flex flex-col gap-1 text-small font-medium">
+          {t('mortgage.down')}
+          <Input
+            inputMode="decimal"
+            value={down}
+            onChange={(event) => setDown(event.target.value)}
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-small font-medium">
+          {t('mortgage.rate')}
+          <Input
+            inputMode="decimal"
+            value={rate}
+            onChange={(event) => setRate(event.target.value)}
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-small font-medium">
+          {t('mortgage.term')}
+          <Input
+            inputMode="numeric"
+            value={years}
+            onChange={(event) => setYears(event.target.value)}
+          />
+        </label>
+      </div>
+      <div aria-live="polite" className="mt-4">
+        {result ? (
+          <>
+            <p className="text-h2 font-semibold">
+              {formatUsd(result.totalMonthlyUsd)}
+              <span className="text-small font-normal text-text-muted">
+                {' '}
+                {t('mortgage.perMonth')}
+              </span>
+            </p>
+            <dl className="mt-3 grid grid-cols-2 gap-1 text-small">
+              {rows.map(([key, value]) => (
+                <div key={key} className="contents">
+                  <dt className="text-text-muted">{t(`mortgage.${key}`)}</dt>
+                  <dd className="text-right">{formatUsd(value)}</dd>
+                </div>
+              ))}
+            </dl>
+          </>
+        ) : (
+          <p className="text-small text-danger">{t('mortgage.invalid')}</p>
+        )}
+      </div>
+      <p className="mt-3 text-tiny text-text-muted">{t('mortgage.disclaimer')}</p>
+    </section>
+  );
+}

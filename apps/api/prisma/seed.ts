@@ -1,0 +1,267 @@
+import 'dotenv/config';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { hash } from 'argon2';
+import { PrismaClient, type PropertyType } from '../src/generated/prisma/client';
+
+/**
+ * Dữ liệu demo cho môi trường dev và E2E. Chạy lại an toàn (upsert theo khoá tự nhiên).
+ * Ảnh dùng Unsplash để có hình ngay; thay bằng ảnh thật khi có nguồn dữ liệu.
+ * Tài khoản demo: agent@example.com và buyer@example.com, mật khẩu `Password-12345!`.
+ */
+const PHOTOS = [
+  'photo-1568605114967-8130f3a36994',
+  'photo-1570129477492-45c003edd2be',
+  'photo-1480074568708-e7b720bb3f09',
+  'photo-1564013799919-ab600027ffc6',
+  'photo-1512917774080-9991f1c4c750',
+];
+const photoUrl = (id: string) =>
+  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1200&q=70`;
+
+interface Demo {
+  addressLine: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  latitude: number;
+  longitude: number;
+  priceUsd: number;
+  beds: number;
+  baths: number;
+  sqft: number;
+  type: PropertyType;
+}
+
+const DEMOS: Demo[] = [
+  {
+    addressLine: '123 Willow Glen Way',
+    city: 'San Jose',
+    state: 'CA',
+    postalCode: '95125',
+    latitude: 37.3007,
+    longitude: -121.8995,
+    priceUsd: 1_450_000,
+    beds: 4,
+    baths: 3,
+    sqft: 2150,
+    type: 'single_family',
+  },
+  {
+    addressLine: '88 Almaden Ct',
+    city: 'San Jose',
+    state: 'CA',
+    postalCode: '95118',
+    latitude: 37.2538,
+    longitude: -121.8888,
+    priceUsd: 1_120_000,
+    beds: 3,
+    baths: 2,
+    sqft: 1620,
+    type: 'townhouse',
+  },
+  {
+    addressLine: '410 S 1st St Unit 12',
+    city: 'San Jose',
+    state: 'CA',
+    postalCode: '95113',
+    latitude: 37.3297,
+    longitude: -121.8895,
+    priceUsd: 689_000,
+    beds: 2,
+    baths: 2,
+    sqft: 1050,
+    type: 'condo',
+  },
+  {
+    addressLine: '2201 Barton Springs Rd',
+    city: 'Austin',
+    state: 'TX',
+    postalCode: '78704',
+    latitude: 30.2635,
+    longitude: -97.7706,
+    priceUsd: 825_000,
+    beds: 3,
+    baths: 2.5,
+    sqft: 1880,
+    type: 'single_family',
+  },
+  {
+    addressLine: '701 E 6th St Unit 5',
+    city: 'Austin',
+    state: 'TX',
+    postalCode: '78701',
+    latitude: 30.2654,
+    longitude: -97.7378,
+    priceUsd: 540_000,
+    beds: 1,
+    baths: 1,
+    sqft: 820,
+    type: 'condo',
+  },
+  {
+    addressLine: '9 Mueller Loop',
+    city: 'Austin',
+    state: 'TX',
+    postalCode: '78723',
+    latitude: 30.3013,
+    longitude: -97.7036,
+    priceUsd: 710_000,
+    beds: 3,
+    baths: 2,
+    sqft: 1710,
+    type: 'townhouse',
+  },
+  {
+    addressLine: '1520 Capitol Hill Ave',
+    city: 'Seattle',
+    state: 'WA',
+    postalCode: '98122',
+    latitude: 47.6143,
+    longitude: -122.3172,
+    priceUsd: 975_000,
+    beds: 3,
+    baths: 2,
+    sqft: 1740,
+    type: 'single_family',
+  },
+  {
+    addressLine: '300 Pine St Unit 21',
+    city: 'Seattle',
+    state: 'WA',
+    postalCode: '98101',
+    latitude: 47.6114,
+    longitude: -122.3358,
+    priceUsd: 615_000,
+    beds: 2,
+    baths: 1.5,
+    sqft: 980,
+    type: 'condo',
+  },
+  {
+    addressLine: '45 Ballard Ave',
+    city: 'Seattle',
+    state: 'WA',
+    postalCode: '98107',
+    latitude: 47.6687,
+    longitude: -122.3841,
+    priceUsd: 1_280_000,
+    beds: 4,
+    baths: 3,
+    sqft: 2400,
+    type: 'single_family',
+  },
+  {
+    addressLine: '1000 Brickell Ave Unit 3204',
+    city: 'Miami',
+    state: 'FL',
+    postalCode: '33131',
+    latitude: 25.7596,
+    longitude: -80.1917,
+    priceUsd: 899_000,
+    beds: 2,
+    baths: 2,
+    sqft: 1320,
+    type: 'condo',
+  },
+  {
+    addressLine: '77 Coral Way',
+    city: 'Miami',
+    state: 'FL',
+    postalCode: '33145',
+    latitude: 25.7491,
+    longitude: -80.2434,
+    priceUsd: 760_000,
+    beds: 3,
+    baths: 2,
+    sqft: 1560,
+    type: 'single_family',
+  },
+  {
+    addressLine: '15 Palm Island Dr',
+    city: 'Miami',
+    state: 'FL',
+    postalCode: '33139',
+    latitude: 25.7907,
+    longitude: -80.1432,
+    priceUsd: 2_450_000,
+    beds: 5,
+    baths: 4.5,
+    sqft: 3900,
+    type: 'single_family',
+  },
+];
+
+async function main() {
+  const prisma = new PrismaClient({
+    adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+  });
+  try {
+    const passwordHash = await hash('Password-12345!');
+    const brokerage = await prisma.brokerage.upsert({
+      where: { id: 'demo-brokerage' },
+      update: {},
+      create: { id: 'demo-brokerage', name: 'Demo Realty', licenseNumber: 'DEMO-0001' },
+    });
+    const agent = await prisma.user.upsert({
+      where: { email: 'agent@example.com' },
+      update: {},
+      create: {
+        email: 'agent@example.com',
+        passwordHash,
+        displayName: 'Demo Agent',
+        role: 'AGENT',
+        brokerageId: brokerage.id,
+      },
+    });
+    await prisma.user.upsert({
+      where: { email: 'buyer@example.com' },
+      update: {},
+      create: {
+        email: 'buyer@example.com',
+        passwordHash,
+        displayName: 'Demo Buyer',
+        role: 'BUYER',
+      },
+    });
+
+    for (const [index, demo] of DEMOS.entries()) {
+      const externalId = `demo-${index + 1}`;
+      const listing = await prisma.listing.upsert({
+        where: { source_externalId: { source: 'demo', externalId } },
+        update: {},
+        create: {
+          ...demo,
+          source: 'demo',
+          externalId,
+          agentId: agent.id,
+          brokerageId: brokerage.id,
+          listingBrokerageName: brokerage.name,
+          description: `Demo listing in ${demo.city}, ${demo.state}. Bright rooms, updated kitchen and close to transit.`,
+          propertyTaxYearlyUsd: Math.round(demo.priceUsd * 0.011),
+          listedAt: new Date(Date.now() - index * 86_400_000),
+        },
+      });
+      const existing = await prisma.listingPhoto.count({ where: { listingId: listing.id } });
+      if (existing === 0) {
+        await prisma.listingPhoto.createMany({
+          data: [0, 1, 2].map((offset) => ({
+            listingId: listing.id,
+            url: photoUrl(PHOTOS[(index + offset) % PHOTOS.length] ?? PHOTOS[0]!),
+            alt: `${demo.addressLine}, photo ${offset + 1}`,
+            width: 1200,
+            height: 800,
+            position: offset,
+          })),
+        });
+      }
+    }
+    console.log(`Seeded ${DEMOS.length} demo listings.`);
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+main().catch((error: unknown) => {
+  console.error(error);
+  process.exit(1);
+});

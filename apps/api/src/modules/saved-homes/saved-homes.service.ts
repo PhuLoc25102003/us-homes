@@ -1,0 +1,34 @@
+import { HttpStatus, Injectable } from '@nestjs/common';
+import { ERROR_CODES } from '@homes/shared';
+import { ok } from '../../common/base/pagination';
+import { AppError } from '../../common/errors/app-error';
+import { toCard } from '../listings/listings.service';
+import { SavedHomesRepository } from './saved-homes.repository';
+
+export const SAVED_HOME_LIMIT = 500;
+
+@Injectable()
+export class SavedHomesService {
+  constructor(private readonly saved: SavedHomesRepository) {}
+
+  async list(userId: string) {
+    return ok((await this.saved.list(userId)).map(toCard));
+  }
+
+  async add(userId: string, listingId: string): Promise<void> {
+    if ((await this.saved.count(userId)) >= SAVED_HOME_LIMIT) {
+      throw new AppError(
+        ERROR_CODES.SAVED_HOME_LIMIT,
+        `You can save up to ${SAVED_HOME_LIMIT} homes`,
+        HttpStatus.UNPROCESSABLE_ENTITY,
+      );
+    }
+    if (!(await this.saved.add(userId, listingId))) {
+      throw new AppError(ERROR_CODES.LISTING_NOT_FOUND, 'Listing not found', HttpStatus.NOT_FOUND);
+    }
+  }
+
+  remove(userId: string, listingId: string): Promise<void> {
+    return this.saved.remove(userId, listingId);
+  }
+}

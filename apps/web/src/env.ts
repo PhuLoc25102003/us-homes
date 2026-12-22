@@ -1,0 +1,23 @@
+import { createEnv } from '@t3-oss/env-nextjs';
+import { z } from 'zod';
+
+/** Env của web kiểm bằng Zod khi build và khởi động; biến server và `NEXT_PUBLIC_` tách rõ. */
+export const env = createEnv({
+  server: {
+    SITE_URL: z.url().default('http://localhost:3000'),
+    /** Origin API mà server Next gọi. Trống thì dùng `NEXT_PUBLIC_API_URL`. */
+    API_INTERNAL_URL: z.union([z.literal(''), z.url()]).default(''),
+  },
+  client: {
+    NEXT_PUBLIC_API_URL: z.url().default('http://localhost:4000'),
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().default(''),
+  },
+  runtimeEnv: {
+    SITE_URL: process.env.SITE_URL,
+    API_INTERNAL_URL: process.env.API_INTERNAL_URL,
+    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+  },
+  emptyStringAsUndefined: true,
+  skipValidation: process.env.SKIP_ENV_VALIDATION === 'true',
+});

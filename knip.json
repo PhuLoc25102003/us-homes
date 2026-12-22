@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "workspaces": {
+    "apps/web": {
+      "entry": ["src/proxy.ts", "scripts/*.mjs", "e2e/*.mjs"],
+      "ignoreDependencies": ["tailwindcss", "@tailwindcss/postcss", "server-only"]
+    },
+    "apps/api": {
+      "entry": ["src/main.ts", "prisma/seed.ts"],
+      "ignore": ["src/generated/**"]
+    },
+    "packages/*": {}
+  }
+}

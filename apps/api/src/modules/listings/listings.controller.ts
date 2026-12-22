@@ -1,0 +1,115 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Req,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  createListingSchema,
+  listingCreatedResponseSchema,
+  listingDetailResponseSchema,
+  listingListResponseSchema,
+  listingPageSchema,
+  listingMapQuerySchema,
+  listingSearchSchema,
+  updateListingSchema,
+} from '@homes/shared';
+import type {
+  CreateListingInput,
+  ListingMapQuery,
+  ListingSearch,
+  UpdateListingInput,
+} from '@homes/shared';
+import type { FastifyRequest } from 'fastify';
+import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
+import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
+import { CheckOwnership } from '../../common/decorators/check-ownership.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
+import { Public } from '../../common/decorators/public.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { PublicCache } from '../../common/interceptors/public-cache.interceptor';
+import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
+import { ListingsService } from './listings.service';
+
+@ApiTags('listings')
+@Controller('listings')
+export class ListingsController {
+  constructor(private readonly listings: ListingsService) {}
+
+  @Public()
+  @PublicCache()
+  @Get()
+  @ApiOperation({ summary: 'Search listings (cursor pagination)' })
+  @ApiZodResponse(listingPageSchema)
+  search(@Query(new ZodValidationPipe(listingSearchSchema)) query: ListingSearch) {
+    return this.listings.search(query);
+  }
+
+  @Public()
+  @PublicCache()
+  @Get('map')
+  @ApiOperation({ summary: 'Listings inside a map bounding box (west,south,east,north)' })
+  @ApiZodResponse(listingListResponseSchema)
+  map(@Query(new ZodValidationPipe(listingMapQuerySchema)) query: ListingMapQuery) {
+    return this.listings.inBbox(query);
+  }
+
+  @Public()
+  @PublicCache()
+  @Get(':id')
+  @ApiOperation({ summary: 'Listing detail' })
+  @ApiZodResponse(listingDetailResponseSchema)
+  detail(@Param('id') id: string) {
+    return this.listings.detail(id);
+  }
+
+  @Post()
+  @Roles('AGENT', 'BROKER_ADMIN', 'ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Create a listing owned by the caller' })
+  @ApiZodBody(createListingSchema)
+  @ApiZodResponse(listingCreatedResponseSchema, 201)
+  create(
+    @Body(new ZodValidationPipe(createListingSchema)) dto: CreateListingInput,
+    @CurrentUser() user: CurrentUserData,
+  ) {
+    return this.listings.create(dto, user);
+  }
+
+  @Patch(':id')
+  @Roles('AGENT', 'BROKER_ADMIN', 'ADMIN')
+  @CheckOwnership('listing')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update a listing the caller owns' })
+  @ApiZodBody(updateListingSchema)
+  update(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(updateListingSchema)) dto: UpdateListingInput,
+    @CurrentUser() user: CurrentUserData,
+  ) {
+    return this.listings.update(id, dto, user);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Roles('AGENT', 'BROKER_ADMIN', 'ADMIN')
+  @CheckOwnership('listing')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Soft-delete a listing the caller owns' })
+  remove(
+    @Param('id') id: string,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ): Promise<void> {
+    return this.listings.remove(id, user, request.ip);
+  }
+}

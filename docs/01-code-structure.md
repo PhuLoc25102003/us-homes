@@ -1,0 +1,21 @@
+# Cấu trúc code
+
+Xem bản đồ thư mục trong `CLAUDE.md`.
+
+## Luồng dữ liệu ở web
+
+```text
+URL (nuqs) → queries.ts (queryOptions, nhận Api) → server: publicApi/sessionApi prefetch
+                                                   → browser: browserApi (cookie httpOnly, tự refresh khi 401)
+```
+
+`listingsInfiniteOptions(filters, api)` dùng chung cho server và browser; key chỉ khai báo ở `listingKeys`.
+
+## Hiện trạng
+
+Đã có: web (trang chủ, `/homes`, chi tiết, khu vực, saved, login, pháp lý), API (auth, users, listings, saved-homes, leads, health), shared (schema, mortgage, slug, JSON-LD).
+Chưa có: danh sách trong `docs/07-progress.md`.
+
+## Ranh giới
+
+ESLint `boundaries` chặn `components/` import `features/`, và web import API. Thêm ranh giới mới ở `packages/eslint-config`.

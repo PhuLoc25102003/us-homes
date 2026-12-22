@@ -1,0 +1,182 @@
+{
+  "site": {
+    "name": "Homes"
+  },
+  "nav": {
+    "search": "Search homes",
+    "saved": "Saved homes",
+    "login": "Log in",
+    "logout": "Log out",
+    "skip": "Skip to content"
+  },
+  "home": {
+    "title": "Find a home you will love",
+    "subtitle": "Search homes for sale across the United States.",
+    "placeholder": "City, e.g. San Jose",
+    "submit": "Search homes",
+    "browse": "Browse by city"
+  },
+  "search": {
+    "title": "Homes for sale",
+    "count_one": "{{count}} home",
+    "count_other": "{{count}} homes",
+    "loadMore": "Show more homes",
+    "loading": "Loading homes",
+    "emptyTitle": "No homes match your search",
+    "emptyHint": "Try a wider price range or fewer filters.",
+    "errorTitle": "We could not load homes",
+    "errorHint": "Check your connection and try again.",
+    "list": "List",
+    "map": "Map"
+  },
+  "filters": {
+    "label": "Filters",
+    "city": "City",
+    "state": "State",
+    "minPrice": "Min price",
+    "maxPrice": "Max price",
+    "beds": "Beds",
+    "baths": "Baths",
+    "type": "Home type",
+    "sort": "Sort",
+    "any": "Any",
+    "reset": "Clear filters",
+    "sorts": {
+      "newest": "Newest",
+      "price_asc": "Price: low to high",
+      "price_desc": "Price: high to low"
+    },
+    "types": {
+      "single_family": "House",
+      "condo": "Condo",
+      "townhouse": "Townhouse",
+      "multi_family": "Multi-family",
+      "land": "Land",
+      "manufactured": "Manufactured"
+    }
+  },
+  "listing": {
+    "beds_one": "{{count}} bd",
+    "beds_other": "{{count}} bd",
+    "baths": "{{count}} ba",
+    "sqft": "{{value}} sqft",
+    "status": {
+      "active": "For sale",
+      "pending": "Pending",
+      "sold": "Sold",
+      "off_market": "Off market"
+    },
+    "save": "Save home",
+    "unsave": "Remove from saved",
+    "photoAlt": "Photo of {{address}}",
+    "noPhoto": "No photo",
+    "monthly": "Estimated payment",
+    "downPayment": "Down payment",
+    "rate": "Interest rate",
+    "term": "Term (years)",
+    "pAndI": "Principal and interest",
+    "tax": "Property tax",
+    "insurance": "Home insurance",
+    "hoa": "HOA",
+    "total": "Total per month",
+    "estimateNote": "This is an estimate and does not include mortgage insurance or other costs.",
+    "attribution": "Listing provided by {{source}}.",
+    "brokerage": "Listing brokerage: {{name}}.",
+    "updated": "Last updated {{date}}.",
+    "description": "About this home",
+    "similar": "Nearby homes",
+    "breadcrumbHome": "Home"
+  },
+  "contact": {
+    "title": "Contact the agent",
+    "name": "Your name",
+    "email": "Email",
+    "phone": "Phone (optional)",
+    "message": "Message",
+    "consent": "I agree to be contacted by call or text about this home. Message and data rates may apply.",
+    "submit": "Send message",
+    "sending": "Sending",
+    "sent": "Message sent. The agent will contact you soon.",
+    "error": "We could not send your message. Please try again.",
+    "wireWarning": "We never ask you to send money by email or text. Verify wire instructions by phone."
+  },
+  "login": {
+    "title": "Log in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Log in",
+    "error": "Incorrect email or password."
+  },
+  "saved": {
+    "title": "Saved homes",
+    "emptyTitle": "You have not saved any homes",
+    "emptyHint": "Tap the heart on a home to save it here.",
+    "browse": "Search homes"
+  },
+  "states": {
+    "loading": "Loading",
+    "retry": "Try again",
+    "slow": "This is taking longer than usual."
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "hint": "Please try again. If this keeps happening, contact support.",
+    "notFoundTitle": "Page not found",
+    "notFoundHint": "The page may have moved or the home is no longer listed.",
+    "back": "Back to home"
+  },
+  "legal": {
+    "privacy": "Privacy policy",
+    "terms": "Terms of use",
+    "choices": "Do Not Sell or Share My Personal Information",
+    "accessibility": "Accessibility",
+    "placeholder": "This page is a placeholder. Replace it with text reviewed by your attorney before launch.",
+    "gpc": "We honor the Global Privacy Control signal."
+  },
+  "area": {
+    "title": "Homes for sale in {{place}}",
+    "description": "Browse homes for sale in {{place}}.",
+    "nearby": "Nearby cities"
+  },
+  "footer": {
+    "equal": "Equal Housing Opportunity",
+    "rights": "All rights reserved."
+  },
+  "validation": {
+    "required": "This field is required",
+    "emailInvalid": "Enter a valid email address",
+    "emailTooLong": "Email is too long",
+    "passwordTooShort": "Use at least {{min}} characters",
+    "tooLong": "Too long",
+    "badChars": "Contains invalid characters",
+    "invalid": "Invalid value"
+  },
+  "mortgage": {
+    "title": "Estimated monthly payment",
+    "down": "Down payment (%)",
+    "rate": "Rate (%)",
+    "term": "Years",
+    "perMonth": "per month",
+    "principal": "Principal and interest",
+    "tax": "Property tax",
+    "insurance": "Insurance",
+    "hoa": "HOA",
+    "invalid": "Check the numbers you entered.",
+    "disclaimer": "Estimate only. It does not include mortgage insurance or closing costs."
+  },
+  "lead": {
+    "title": "Contact the agent",
+    "name": "Your name",
+    "email": "Email",
+    "phone": "Phone (optional)",
+    "message": "Message",
+    "consentText": "I agree to be contacted by call or text about this home. Message and data rates may apply.",
+    "submit": "Send message",
+    "success": "Message sent. The agent will contact you soon.",
+    "error": "We could not send your message. Please try again.",
+    "tooMany": "Too many requests. Please wait a minute and try again."
+  },
+  "map": {
+    "label": "Map of homes"
+  }
+}
