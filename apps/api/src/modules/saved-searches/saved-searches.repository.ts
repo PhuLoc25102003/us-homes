@@ -2,7 +2,11 @@ import { Injectable } from '@nestjs/common';
 import type { AppLocale, SavedSearchFilters } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
-import { ACTIVE, filtersToWhere } from '../listings/listings.repository';
+import { ACTIVE, emailable, filtersToWhere } from '../listings/listings.repository';
+
+const newSince = (filters: SavedSearchFilters, since: Date) => ({
+  AND: [filtersToWhere(filters), ACTIVE, { listedAt: { gt: since } }],
+});
 
 @Injectable()
 export class SavedSearchesRepository extends BaseRepository {
@@ -22,9 +26,19 @@ export class SavedSearchesRepository extends BaseRepository {
     return this.prisma.savedSearch.count({ where: { userId } });
   }
 
-  countNewHomes(filters: SavedSearchFilters, since: Date, until?: Date): Promise<number> {
+  countNewHomes(filters: SavedSearchFilters, since: Date): Promise<number> {
+    return this.prisma.listing.count({ where: newSince(filters, since) });
+  }
+
+  /** Số nhà mới được phép nêu trong email. */
+  countNewHomesToEmail(
+    filters: SavedSearchFilters,
+    { since, until, allowsImported }: { since: Date; until: Date; allowsImported: boolean },
+  ): Promise<number> {
     return this.prisma.listing.count({
-      where: { AND: [filtersToWhere(filters), ACTIVE, { listedAt: { gt: since, lte: until } }] },
+      where: {
+        AND: [newSince(filters, since), { listedAt: { lte: until } }, emailable(allowsImported)],
+      },
     });
   }
 

@@ -51,7 +51,21 @@ Người dùng báo lỗi kèm mã request thì tìm trong Sentry bằng `reques
 
 ## Cờ tính năng
 
-Khai báo ở `packages/shared/src/lib/feature-flags.ts`, mặc định tắt. Bật bằng `FEATURE_FLAGS=ten1,ten2` ở API rồi khởi động lại API; web nhận trong khoảng một phút, tối đa vài phút nếu CDN đang giữ bản cũ. Cờ đã sẵn sàng để bật: `compareHomes` (so sánh nhà đã lưu). Tên lạ thì API không khởi động, nên trước khi deploy bản đã xoá một cờ, hãy bỏ tên cờ đó khỏi biến.
+Khai báo ở `packages/shared/src/lib/feature-flags.ts`, mặc định tắt. Bật bằng `FEATURE_FLAGS=ten1,ten2` ở API rồi khởi động lại API; web nhận trong khoảng một phút, tối đa vài phút nếu CDN đang giữ bản cũ. Cờ đã sẵn sàng để bật: `compareHomes` (so sánh nhà đã lưu). `mlsImport` chỉ bật khi có hợp đồng, xem mục "Nhập nhà từ MLS". Tên lạ thì API không khởi động, nên trước khi deploy bản đã xoá một cờ, hãy bỏ tên cờ đó khỏi biến.
+
+## Nhập nhà từ MLS
+
+Chỉ bật khi đã có hợp đồng IDX. Cần khách cho biết: tên MLS, tư cách thành viên của công ty, khoá API, và quy định hiển thị (câu miễn trừ, logo, nhịp cập nhật, có được lưu ảnh và gửi email hay không).
+
+1. API: đặt `MLS_SOURCE` (tên MLS, hiện ở trang nhà; đặt rồi thì không đổi, vì là khoá của dữ liệu), `MLS_API_URL` (HTTPS, phần đứng trước `/Property`), `MLS_CLIENT_SECRET`. Nếu họ dùng OAuth client credentials thì thêm `MLS_TOKEN_URL` và `MLS_CLIENT_ID`; nếu họ đưa sẵn một token thì để trống hai biến đó.
+2. Đặt `MLS_PHOTO_HOSTS` là tên miền ảnh của MLS, giống nhau ở API và web, rồi build lại web. Ảnh ở tên miền khác bị bỏ.
+3. Thêm `mlsImport` vào `FEATURE_FLAGS`.
+
+Mỗi 15 phút đọc phần vừa đổi, mỗi ngày đối chiếu toàn bộ mã nhà một lần để ẩn nhà đã bị xoá khỏi MLS. API phải đang chạy liên tục. Xem kết quả ở bảng `ListingSync` (`lastRunAt`, `lastError`) và log `MlsSyncService`; nhà bị bỏ qua có mã và lý do trong log. Nguồn bỗng thiếu quá nửa số nhà thì không ẩn hàng loạt mà báo lỗi, vì thường là nguồn hỏng.
+
+Khách hỏi về nhà của MLS thì tin về các quản lý của công ty đứng tên trang (`SITE_BROKERAGE_ID`).
+
+Thử ở local bằng nguồn giả: `npm run mls:fake -w @homes/api`, giá trị biến ghi sẵn trong `apps/api/.env.example`.
 
 ## Khoá Turnstile (chống bot)
 

@@ -39,7 +39,7 @@
 ### Email báo nhà mới và giảm giá
 
 - Mặc định tắt. Người mua tự bật: nhà mới theo từng tìm kiếm, giảm giá cho mọi nhà đã lưu. Mỗi loại tối đa một email mỗi ngày.
-- Email giảm giá có địa chỉ và giá của nhà. Trước khi nhập nhà từ MLS phải xem quy định của feed đó có cho gửi hay không.
+- Email giảm giá có địa chỉ và giá của nhà. Nhà từ MLS không được nêu trong cả hai loại email, trừ khi hợp đồng cho phép và `MLS_EMAILS_ALLOWED=true`.
 - CAN-SPAM: mail luôn có địa chỉ bưu điện của công ty và link huỷ nhận dùng được mà không cần đăng nhập. Thiếu địa chỉ thì không gửi.
 - Mã huỷ nhận là JWT ký bằng `AUTH_SECRET`, mỗi loại email một `aud` nên không dùng được vào việc khác, và không có hạn. Ai có mã chỉ huỷ được email của đúng người đó.
 - Chỉ gửi tới email đã xác nhận, của tài khoản không bị khoá hay xoá. Log không có địa chỉ người nhận.
@@ -78,7 +78,9 @@ Trang công khai: CSP trong `next.config.ts` (cho `unsafe-inline` để vẫn t�
 - TCPA: lead có SĐT và mọi yêu cầu bán nhà phải có checkbox đồng ý, lưu nguyên văn, thời điểm, IP do server ghi.
 - CCPA/CPRA: web hiện không bán hay chia sẻ dữ liệu, không có công cụ quảng cáo hay đo lường. Sentry (theo dõi lỗi, khi bật) là bên xử lý dữ liệu thay mình: chính sách quyền riêng tư phải nêu tên (issue #55). Trang "Do Not Sell or Share" cho biết trình duyệt có gửi Global Privacy Control không. Thêm công cụ của bên thứ ba thì phải tắt nó khi `navigator.globalPrivacyControl` là `true` hoặc request có `Sec-GPC: 1`.
 - Fair Housing: không dùng từ phân biệt trong mô tả listing (web nhắc khi viết, không chặn).
-- IDX: hiển thị nguồn và môi giới niêm yết (đã có ở trang chi tiết).
+- IDX: hiển thị nguồn và môi giới niêm yết (đã có ở trang chi tiết). Câu miễn trừ, logo và quy định riêng của từng MLS chỉ thêm được khi có hợp đồng.
+- Nhà từ MLS: không ai sửa hay xoá được trên web, kể cả `ADMIN` (`canManageListing`). Người bán không cho đăng nhà hoặc không cho hiện địa chỉ thì ẩn cả trang, vì địa chỉ nằm trong URL, bản đồ và dữ liệu cho Google.
+- Khoá MLS chỉ gửi tới `MLS_API_URL` và `MLS_TOKEN_URL`: không theo chuyển hướng, không theo link trang sau trỏ sang máy chủ khác. Lỗi lưu lại và log không có khoá hay nội dung nhà.
 
 ## Chống lạm dụng
 

@@ -4,11 +4,9 @@ Khung sườn đã dựng và chạy được: lint, typecheck, test, build, E2E
 
 ## Thứ tự làm
 
-Mỗi việc còn lại có spec đầy đủ, ở `docs/11-product-features.md` hoặc trong issue. Làm lần lượt từ trên xuống, không cần hỏi lại:
+Mọi việc có spec và không cần chờ ai đã xong. Việc mới thì viết spec ở `docs/11-product-features.md` hoặc trong issue rồi thêm vào đây.
 
-1. Nhập nhà từ MLS: issue #52.
-
-Đang chờ khách hoặc luật sư: xoá tài khoản và tin đã gửi (#53), xoá bảng đăng nhập cũ (#54), khoá, nội dung và văn bản pháp lý (#55).
+Đang chờ khách hoặc luật sư: tên MLS, hợp đồng IDX và khoá để bật nhập nhà (xem `docs/08-deploy.md`), xoá tài khoản và tin đã gửi (#53), xoá bảng đăng nhập cũ (#54), khoá, nội dung và văn bản pháp lý (#55).
 
 ## Việc tiếp theo
 
@@ -116,7 +114,8 @@ Theo `docs/09-tech-stack.md`.
 
 ## Dữ liệu và hạ tầng
 
-- [ ] Nhập listing từ MLS/IDX (đồng bộ tăng dần theo `source`, `externalId`; issue #52).
+- [x] Nhập nhà từ MLS theo chuẩn RESO, đồng bộ tăng dần theo `source`, `externalId` (#71). Chưa chạy với MLS thật: chờ khách có hợp đồng IDX và khoá.
+- [ ] Theo hợp đồng của MLS: câu miễn trừ, logo, và chép ảnh về kho của mình nếu họ yêu cầu.
 - [x] Webhook `revalidateTag` khi listing đổi (#17).
 - [x] Sitemap chia lô khi >50.000 URL (#24).
 - [x] Theo dõi lỗi bằng Sentry ở web và API, cờ tính năng (#67). Chờ khách tạo tài khoản Sentry để bật.

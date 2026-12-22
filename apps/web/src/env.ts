@@ -11,6 +11,8 @@ export const env = createEnv({
     REVALIDATE_SECRET: z.string().min(32).optional(),
     /** Tên miền công khai của kho ảnh, giống biến cùng tên ở API. `next.config.ts` đọc khi build. */
     STORAGE_PUBLIC_URL: z.url().optional(),
+    /** Tên miền ảnh của MLS, cách nhau bằng dấu phẩy. `next.config.ts` đọc khi build. */
+    MLS_PHOTO_HOSTS: z.string().optional(),
   },
   client: {
     NEXT_PUBLIC_API_URL: z.url().default('http://localhost:4000'),
@@ -25,6 +27,7 @@ export const env = createEnv({
     API_INTERNAL_URL: process.env.API_INTERNAL_URL,
     REVALIDATE_SECRET: process.env.REVALIDATE_SECRET,
     STORAGE_PUBLIC_URL: process.env.STORAGE_PUBLIC_URL,
+    MLS_PHOTO_HOSTS: process.env.MLS_PHOTO_HOSTS,
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
     NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,

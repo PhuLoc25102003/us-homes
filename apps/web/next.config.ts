@@ -9,6 +9,12 @@ const withBundleAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === 'tr
 const photoOrigin =
   process.env.STORAGE_PUBLIC_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 
+/** Ảnh nhà từ MLS nằm ở máy chủ của họ. */
+const mlsPhotoHosts = (process.env.MLS_PHOTO_HOSTS ?? '')
+  .split(',')
+  .map((host) => host.trim())
+  .filter(Boolean);
+
 const nextConfig: NextConfig = {
   // Bật ngay từ đầu khi codebase còn nhỏ: không cần viết useMemo, useCallback.
   reactCompiler: true,
@@ -22,6 +28,7 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: 'images.unsplash.com' },
       { protocol: 'https', hostname: 'res.cloudinary.com' },
       new URL('/**', photoOrigin),
+      ...mlsPhotoHosts.map((hostname) => ({ protocol: 'https' as const, hostname })),
     ],
     // Next chặn ảnh từ máy nội bộ. Chỉ mở khi chính API trên máy này phục vụ ảnh đã tải lên.
     dangerouslyAllowLocalIP: new URL(photoOrigin).hostname === 'localhost',

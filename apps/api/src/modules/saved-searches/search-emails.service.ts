@@ -58,7 +58,11 @@ export class SearchEmailsService {
         const since = later(lastViewedAt, emailCheckedAt);
         return {
           filters,
-          count: await this.savedSearches.countNewHomes(filters, since, now),
+          count: await this.savedSearches.countNewHomesToEmail(filters, {
+            since,
+            until: now,
+            allowsImported: this.digests.allowsImported,
+          }),
           url: this.digests.webUrl(locale, `/homes?${toQuery(filters)}`),
         };
       }),

@@ -3,7 +3,7 @@ import type { AppLocale } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
-import { ACTIVE, cardSelect } from '../listings/listings.repository';
+import { ACTIVE, cardSelect, emailable } from '../listings/listings.repository';
 
 const UNIQUE_VIOLATION = 'P2002';
 const FOREIGN_KEY_VIOLATION = 'P2003';
@@ -102,10 +102,16 @@ export class SavedHomesRepository extends BaseRepository {
   }
 
   /** Nhà đang bán mà người này lưu, có đổi giá trong khoảng `(since, until]`. Lần đổi cũ trước. */
-  async savedHomesWithPriceEvents(userId: string, since: Date, until: Date) {
+  async savedHomesWithPriceEvents(
+    userId: string,
+    { since, until, allowsImported }: { since: Date; until: Date; allowsImported: boolean },
+  ) {
     const range = { createdAt: { gt: since, lte: until } };
     const rows = await this.prisma.savedHome.findMany({
-      where: { userId, listing: { ...ACTIVE, priceEvents: { some: range } } },
+      where: {
+        userId,
+        listing: { ...ACTIVE, ...emailable(allowsImported), priceEvents: { some: range } },
+      },
       orderBy: { createdAt: 'desc' },
       select: {
         createdAt: true,
