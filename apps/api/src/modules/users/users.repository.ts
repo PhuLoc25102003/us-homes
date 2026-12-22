@@ -36,6 +36,11 @@ export class UsersRepository extends BaseRepository {
     });
   }
 
+  /** Tính cả tài khoản đã xoá: email của họ không đăng ký lại được. */
+  async isEmailTaken(email: string): Promise<boolean> {
+    return (await this.prisma.user.count({ where: { email } })) > 0;
+  }
+
   /** `hasPassword` là `false` với người chỉ dùng Google hoặc Apple. */
   async findMfa(id: string): Promise<{ isEnabled: boolean; hasPassword: boolean } | null> {
     const user = await this.prisma.user.findFirst({

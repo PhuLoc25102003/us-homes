@@ -3,6 +3,7 @@ import { Logger } from '@nestjs/common';
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
+  LOGIN_CODE_LENGTH,
   type AppLocale,
   ERROR_CODES,
 } from '@homes/shared';
@@ -16,12 +17,14 @@ import type { TokenUserRepository } from './token-user.repository';
 
 const DAY_SECONDS = 86_400;
 const HOUR_SECONDS = 3_600;
+const LOGIN_CODE_SECONDS = 600;
 const SESSION_SECONDS = 30 * DAY_SECONDS;
 /** IP do Fastify xác định theo `TRUSTED_PROXIES`, không lấy từ header mà khách tự gửi được. */
 export const CLIENT_IP_HEADER = 'x-homes-client-ip';
 
 /** Chỉ để nhận ra endpoint này trong hook, không có đường dẫn nào được mở ra ngoài. */
 const START_SESSION_PATH = '/homes/start-session';
+const EMAIL_CODE_LOGIN_PATH = '/sign-in/email-otp';
 const PASSKEY_LOGIN_PATH = '/passkey/verify-authentication';
 
 /** Ngôn ngữ của người đang gọi, để hàm gửi mail do Better Auth gọi lại biết viết tiếng gì. */
@@ -54,6 +57,7 @@ export async function createBetterAuth({ env, prisma, users, mail }: Dependencie
     { APIError, createAuthEndpoint },
     { setSessionCookie },
     { twoFactor },
+    { emailOTP },
     { getAuthenticatorName, passkey },
   ] = await Promise.all([
     import('better-auth'),
@@ -61,6 +65,7 @@ export async function createBetterAuth({ env, prisma, users, mail }: Dependencie
     import('better-auth/api'),
     import('better-auth/cookies'),
     import('better-auth/plugins/two-factor'),
+    import('better-auth/plugins/email-otp'),
     import('@better-auth/passkey'),
   ]);
   const logger = new Logger('BetterAuth');
@@ -82,6 +87,18 @@ export async function createBetterAuth({ env, prisma, users, mail }: Dependencie
       afterVerification: ({ verification }) => ({
         name: getAuthenticatorName(verification.registrationInfo?.aaguid),
       }),
+    },
+  });
+  const emailCodes = emailOTP({
+    otpLength: LOGIN_CODE_LENGTH,
+    expiresIn: LOGIN_CODE_SECONDS,
+    allowedAttempts: 3,
+    storeOTP: 'hashed',
+    // Email lạ không tự thành tài khoản: đăng ký phải có tên và đồng ý điều khoản.
+    disableSignUp: true,
+    sendVerificationOTP: async ({ email, otp }) => {
+      if (!(await users.isActiveEmail(email))) return;
+      mail.sendLoginCode(email, mailLocale.getStore() ?? 'en', otp);
     },
   });
   const isSecure = env.NODE_ENV === 'production' || env.SESSION_COOKIE_SAME_SITE === 'none';
@@ -161,6 +178,7 @@ export async function createBetterAuth({ env, prisma, users, mail }: Dependencie
     plugins: [
       mfa,
       passkeys,
+      emailCodes,
       {
         id: 'homes-session',
         endpoints: {
@@ -182,10 +200,12 @@ export async function createBetterAuth({ env, prisma, users, mail }: Dependencie
             },
           ),
         },
-        // Thư viện chỉ hỏi mã khi đăng nhập bằng mật khẩu. Dùng lại đúng bước đó cho Google, Apple.
+        // Thư viện chỉ hỏi mã hai lớp khi đăng nhập bằng mật khẩu. Dùng lại đúng bước đó cho
+        // Google, Apple và mã gửi qua mail.
         hooks: {
           after: mfa.hooks.after.map(({ handler }) => ({
-            matcher: ({ path }: { path?: string }) => path === START_SESSION_PATH,
+            matcher: ({ path }: { path?: string }) =>
+              path === START_SESSION_PATH || path === EMAIL_CODE_LOGIN_PATH,
             handler,
           })),
         },

@@ -4,7 +4,7 @@ import type { AppLocale } from '@homes/shared';
 import { createTransport, type Transporter } from 'nodemailer';
 import { AccountMailer, type AccountMail } from '../../common/auth/account-mailer';
 import type { Env } from '../../config/env';
-import { accountMail } from './account-mails';
+import { accountMail, loginCodeMail } from './account-mails';
 
 const TIMEOUT_MS = 10_000;
 
@@ -43,6 +43,10 @@ export class MailService extends AccountMailer implements OnModuleDestroy {
 
   sendAccountMail(kind: AccountMail, to: string, locale: AppLocale, url: string): void {
     this.send(accountMail(kind, to, locale, url));
+  }
+
+  sendLoginCode(to: string, locale: AppLocale, code: string): void {
+    this.send(loginCodeMail(to, locale, code));
   }
 
   /** Chờ gửi xong. Gửi hỏng thì ném lỗi, để nơi gọi thử lại sau. */

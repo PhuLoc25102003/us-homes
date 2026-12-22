@@ -3,6 +3,8 @@ import { Providers } from '@/components/common/providers';
 import { SiteFooter } from '@/components/common/site-footer';
 import { env } from '@/env';
 import { fetchSiteBrokerage } from '@/features/agents/queries';
+import { AuthDialog } from '@/features/auth/components/auth-dialog';
+import { fetchOAuthProviders } from '@/features/auth/queries';
 import { publicApi } from '@/lib/api/server';
 import { fontVariables } from '@/lib/fonts';
 import { LOCALES } from '@/lib/i18n/config';
@@ -35,7 +37,10 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
 export default async function LocaleLayout({ children, params }: LayoutProps<'/[locale]'>) {
   const locale = await requireLocale(params);
   const { t, resources } = await getT(locale);
-  const brokerage = await fetchSiteBrokerage(publicApi(BROKERAGE_CACHE));
+  const [brokerage, providers] = await Promise.all([
+    fetchSiteBrokerage(publicApi(BROKERAGE_CACHE)),
+    fetchOAuthProviders(publicApi({ revalidate: 300 })),
+  ]);
   return (
     // Script trong `head` có thể thêm `data-theme` trước khi React chạy.
     <html lang={locale} className={fontVariables} suppressHydrationWarning>
@@ -56,6 +61,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
             {children}
           </main>
           <SiteFooter brokerage={brokerage} locale={locale} t={t} />
+          <AuthDialog providers={providers} />
         </Providers>
       </body>
     </html>

@@ -4,6 +4,7 @@ import type { SavedSearchFilters } from '@homes/shared';
 import { Bookmark } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { useAuthPrompt } from '@/components/common/auth-prompt';
 import { Button } from '@/components/ui/button';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
@@ -14,6 +15,7 @@ import { toastWithLink } from './toast-with-link';
 export function SaveSearchButton({ filters }: { filters: SavedSearchFilters }) {
   const { t } = useTranslation();
   const toPath = useLocalePath();
+  const { setPrompt } = useAuthPrompt();
   const save = useSaveSearch({
     onSaved: () =>
       toastWithLink(t('searches.saved'), {
@@ -25,10 +27,7 @@ export function SaveSearchButton({ filters }: { filters: SavedSearchFilters }) {
         toast.error(t(reason === 'limit' ? 'searches.limit' : 'searches.saveFailed'));
         return;
       }
-      toastWithLink(t('searches.loginRequired'), {
-        href: toPath(routes.login),
-        label: t('nav.login'),
-      });
+      setPrompt({ mode: 'login', reason: t('searches.loginRequired') });
     },
   });
   return (

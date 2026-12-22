@@ -4,7 +4,9 @@ import type { ReactNode } from 'react';
 export function AuthBody({ intro, children }: { intro: string; children: ReactNode }) {
   return (
     <>
-      <p className="mt-3 mb-8 text-center text-text-muted text-pretty">{intro}</p>
+      <p className="mt-3 mb-8 text-center whitespace-pre-line text-text-muted text-pretty wrap-anywhere">
+        {intro}
+      </p>
       {children}
     </>
   );

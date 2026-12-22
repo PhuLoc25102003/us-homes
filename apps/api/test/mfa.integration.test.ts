@@ -5,6 +5,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { BETTER_AUTH } from '../src/common/auth/session.service';
 import type { BetterAuth } from '../src/common/auth/better-auth';
+import type { Mail } from '../src/infrastructure/mail/mail.service';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { createTestApp } from './support/app';
 import { resetDatabase } from './support/database';
@@ -14,12 +15,13 @@ import { startFakeOidc } from './support/fake-oidc';
 let oidc: Awaited<ReturnType<typeof startFakeOidc>>;
 let app: NestFastifyApplication;
 let prisma: PrismaService;
+const outbox: Mail[] = [];
 const http = () => request(app.getHttpServer());
 type Auth = { cookie: string; origin: string };
 
 beforeAll(async () => {
   oidc = await startFakeOidc();
-  app = await createTestApp({}, {}, { oidc: oidc.providers });
+  app = await createTestApp({}, {}, { oidc: oidc.providers, outbox });
   prisma = app.get(PrismaService);
 });
 beforeEach(() => resetDatabase(prisma));
@@ -156,6 +158,20 @@ describe('đăng nhập', () => {
 
     const done = await post('login/code', await codeFrom(uri), { cookie: pending }).expect(200);
     expect(done.body.data.user.email).toBe(email);
+    await me(cookieOf(done)).expect(200);
+  });
+
+  it('vào bằng mã gửi qua mail vẫn phải nhập mã hai lớp', async () => {
+    const { email, auth } = await createMember();
+    const { uri } = await turnOn(auth);
+    outbox.length = 0;
+    await post('login/email-code', { email }).expect(202);
+    const code = /\b\d{6}\b/.exec(outbox[0]?.text ?? '')?.[0];
+    const first = await post('login/email-code/verify', { email, code }).expect(200);
+    expect(first.body.data).toEqual({ user: null, needsCode: true });
+    const pending = cookieOf(first);
+    await me(pending).expect(401);
+    const done = await post('login/code', await codeFrom(uri), { cookie: pending }).expect(200);
     await me(cookieOf(done)).expect(200);
   });
 

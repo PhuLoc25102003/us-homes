@@ -60,6 +60,21 @@ Mỗi lần đọc hộp thư ghi `AuditLog`. ADMIN là hỗ trợ kỹ thuật 
 
 Hết phiên khi đang ở `/account` thì chuyển sang `/login`. Đăng xuất ở `/account` tải lại hẳn trang để dữ liệu khách rời bộ nhớ.
 
+### Hộp đăng nhập trên trang công khai
+
+Hộp có Google, Apple, passkey và ô email, không có ô mật khẩu (ADR 0006). Email và địa chỉ trang đang xem sang trang nhập mã qua `sessionStorage`, đọc xong xoá ngay, không lên URL. Địa chỉ quay về chỉ nhận đường dẫn trong web.
+
+Hộp nhớ tối đa 3 tài khoản từng đăng nhập trên máy này trong `localStorage`: tên, email, cách vào (email, Google, Apple). Không có mật khẩu hay token, chọn lại vẫn phải xác thực. Người dùng bỏ từng tài khoản bằng nút ✕; đăng xuất không xoá, để lần sau còn chọn.
+
+### Mã đăng nhập gửi qua mail
+
+Mã 6 số, dùng một lần, sống 10 phút, sai 3 lần thì huỷ, mã mới thay mã cũ. Database chỉ giữ hash.
+
+- Kết quả giống hệt nhau dù email có tài khoản hay không. Email lạ nhận mail mời đăng ký, không tự thành tài khoản.
+- Tài khoản bật hai lớp vẫn phải nhập mã trong ứng dụng.
+- Tài khoản chưa xác minh email mà vào bằng mã thì được xác minh, và mật khẩu cũ bị xoá: có thể người khác đã đăng ký trước bằng email này. Chủ thật đặt mật khẩu mới bằng quên mật khẩu.
+- Mỗi địa chỉ nhận tối đa 3 mã trong 15 phút. Hết lượt thì vẫn vào được bằng mật khẩu.
+
 ### Google và Apple
 
 Đăng nhập ngoài dùng `openid-client`, kiểm `state`, `nonce` và PKCE (Apple không hỗ trợ PKCE). Lượt đăng nhập nằm trong cookie `httpOnly` 10 phút, dùng một lần. Cookie của Apple là `SameSite=None; Secure` vì Apple gọi về bằng POST từ trang của họ. Lỗi đưa về `/login?error=<mã>`; địa chỉ quay về chỉ lấy từ `CORS_ORIGINS`.
@@ -84,9 +99,9 @@ Trang công khai: CSP trong `next.config.ts` (cho `unsafe-inline` để vẫn t�
 
 ## Chống lạm dụng
 
-Rate limit (throttler, lưu ở Redis qua Upstash REST khi có), Turnstile cho `/leads`, `/seller-requests`, đăng ký và quên mật khẩu, giới hạn kích thước body, API công khai giới hạn `limit` 50.
+Rate limit (throttler, lưu ở Redis qua Upstash REST khi có), Turnstile cho `/leads`, `/seller-requests`, đăng ký, quên mật khẩu và xin mã đăng nhập, giới hạn kích thước body, API công khai giới hạn `limit` 50.
 
-Turnstile bật khi có `TURNSTILE_SECRET` (API) và `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (web), đặt cả hai hoặc không đặt. Form chỉ tải script của Cloudflare khi khách bắt đầu điền. Cloudflare lỗi thì API từ chối, không cho qua.
+Turnstile bật khi có `TURNSTILE_SECRET` (API) và `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (web), đặt cả hai hoặc không đặt. Form chỉ tải script của Cloudflare khi khách bắt đầu điền, hoặc khi mở bước nhập mã. Cloudflare lỗi thì API từ chối, không cho qua.
 
 ## Dữ liệu cá nhân
 

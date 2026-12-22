@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { listingPath, type ListingPage } from '@homes/shared';
 import { expect, test, type Page } from '@playwright/test';
 import { expectAccessible } from './a11y';
-import { linkFromMail, logIn, signUp } from './mail';
+import { codeFromMail, linkFromMail, logIn, signUp } from './mail';
 import { totp } from './totp';
 
 /** Kiểu bản đồ rỗng, để test không phụ thuộc máy chủ tile bên ngoài. */
@@ -213,6 +213,7 @@ test('password can be shown and hidden', async ({ page }) => {
   await page.goto('/login');
   await page.getByLabel('Email', { exact: true }).fill('ann@example.com');
   await page.getByRole('main').getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue with password' }).click();
   const password = page.getByLabel('Password', { exact: true });
   await password.fill('secret');
   await page.getByRole('button', { name: 'Show password' }).click();
@@ -292,6 +293,7 @@ test('a visitor signs up, confirms the email and resets a forgotten password', a
   await page.goto('/login');
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByRole('main').getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue with password' }).click();
   await page.getByRole('link', { name: 'Forgot your password?' }).click();
   await expect(page).toHaveURL(/\/forgot-password$/);
   await page.getByLabel('Email').fill(email);
@@ -384,7 +386,7 @@ test('an unconfirmed account cannot log in and gets a new link', async ({ page }
 test('guest saving a home is asked to log in', async ({ page }) => {
   await page.goto('/homes');
   await page.getByRole('button', { name: 'Save home' }).first().click();
-  await expect(page.getByText('Log in to save homes.')).toBeVisible();
+  await expect(page.getByRole('dialog').getByText('Log in to save homes.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Remove from saved' })).toHaveCount(0);
 });
 
@@ -884,7 +886,7 @@ test('log in asks for the email first, keeps it on sign up, and leaves Back alon
   page,
 }) => {
   await page.goto('/sell');
-  await page.getByRole('banner').getByRole('link', { name: 'Log in' }).click();
+  await page.goto('/login');
   const main = page.getByRole('main');
   await expect(main.getByRole('heading', { name: 'Log in' })).toBeVisible();
   await settle(page);
@@ -894,6 +896,12 @@ test('log in asks for the email first, keeps it on sign up, and leaves Back alon
   await expect(email).toBeFocused();
   await email.fill('ann@example.com');
   await email.press('Enter');
+  await expect(main.getByRole('heading', { name: 'Check your inbox' })).toBeVisible();
+  await expect(main.getByText('ann@example.com')).toBeVisible();
+  await expect(main.getByLabel('Code')).toBeFocused();
+  await settle(page);
+  await expectAccessible(page);
+  await main.getByRole('button', { name: 'Continue with password' }).click();
   await expect(main.getByLabel('Password', { exact: true })).toBeFocused();
   await expect(email).not.toBeEditable();
   await expectAccessible(page);
@@ -910,6 +918,92 @@ test('log in asks for the email first, keeps it on sign up, and leaves Back alon
   await settle(page);
   await page.goBack();
   await expect(page).toHaveURL(/\/sell$/);
+});
+
+test('the log in dialog keeps the page, asks for the emailed code elsewhere, and comes back', async ({
+  page,
+}) => {
+  const address = `dialog-${Date.now()}@example.com`;
+  await signUp(page, address, 'a-new-test-password');
+  await page.context().clearCookies();
+  // Máy chưa nhớ tài khoản nào.
+  await page.evaluate(() => localStorage.removeItem('accounts'));
+  await page.goto('/homes?city=Austin&state=TX');
+  const opener = page.getByRole('banner').getByRole('link', { name: 'Log in' });
+  const dialog = page.getByRole('dialog');
+  const email = dialog.getByLabel('Email', { exact: true });
+  await opener.click();
+  await expect(email).toBeFocused();
+  await settle(page);
+  await expectAccessible(page);
+  await expect(dialog.getByRole('link', { name: 'Continue with Google' })).toBeVisible();
+  await expect(dialog.locator('input[type="password"]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(opener).toBeFocused();
+
+  // Đổi qua lại không mất email, không đổi trang.
+  await opener.click();
+  await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(dialog.getByText('Enter a full email address')).toBeVisible();
+  await email.fill(address);
+  await dialog.getByRole('button', { name: 'Sign up' }).click();
+  await expect(dialog.getByRole('heading', { name: 'Sign up' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Log in', exact: true }).click();
+  await expect(email).toHaveValue(address);
+  await expect(page).toHaveURL(/\/homes\?city=Austin/);
+
+  // Trang có mã và mật khẩu phải tải hẳn, vì chỉ khi đó mới có CSP nonce.
+  const loaded = page.waitForResponse((response) => response.url().endsWith('/login?step=2'));
+  await email.press('Enter');
+  const response = await loaded;
+  expect(response.request().isNavigationRequest()).toBe(true);
+  expect(response.headers()['content-security-policy']).toContain("'nonce-");
+  const main = page.getByRole('main');
+  const code = main.getByLabel('Code');
+  await expect(code).toBeFocused();
+  await expect(main.getByText(address)).toBeVisible();
+  const sent = await codeFromMail(page, address);
+  await code.fill(sent === '000000' ? '111111' : '000000');
+  await code.press('Enter');
+  await expect(main.getByText(/^This code is wrong or has expired/)).toBeVisible();
+  await code.fill(sent);
+  await code.press('Enter');
+  await expect(page).toHaveURL(/\/homes\?city=Austin&state=TX$/);
+  await page.getByRole('button', { name: 'Log out' }).click();
+
+  // Lần sau chỉ cần chọn tài khoản, và bỏ nhớ được.
+  await opener.click();
+  await expect(dialog.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await settle(page);
+  await expectAccessible(page);
+  await dialog.getByRole('button', { name: new RegExp(`^Ann Lee.*${address}`) }).click();
+  await expect(code).toBeFocused();
+  await expect(main.getByText(address)).toBeVisible();
+  await page.goto('/homes');
+  await opener.click();
+  await dialog.getByRole('button', { name: `Remove ${address} from this device` }).click();
+  await expect(dialog.getByRole('heading', { name: 'Log in' })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('accounts'))).toBe('[]');
+});
+
+test('the dialog opens from the phone menu, and reloading step two starts over', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/es');
+  await page.getByRole('button', { name: 'Abrir menú' }).click();
+  await page.getByRole('link', { name: 'Crear cuenta' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Crear cuenta' });
+  await expect(dialog.getByRole('link', { name: 'Continuar con Google' })).toBeInViewport();
+  await expect(dialog.getByRole('button', { name: 'Cerrar' })).toBeInViewport();
+  await dialog.getByLabel('Correo electrónico').fill('ann@example.com');
+  await dialog.getByRole('button', { name: 'Continuar', exact: true }).click();
+  await expect(page).toHaveURL(/\/es\/signup\?step=2$/);
+  await expect(page.getByLabel('Tu nombre')).toBeFocused();
+  await page.reload();
+  await expect(page.getByRole('main').getByRole('heading', { name: 'Crear cuenta' })).toBeVisible();
+  await expect(page.getByLabel('Correo electrónico')).toBeEditable();
 });
 
 test('every city with homes is listed by state and opens its own page', async ({ page }) => {

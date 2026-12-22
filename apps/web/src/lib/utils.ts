@@ -43,3 +43,11 @@ export const localDay = (offset: number) => {
   const now = new Date();
   return isoDay(offset, new Date(now.getTime() - now.getTimezoneOffset() * 60_000));
 };
+
+/** Chữ cái đầu của tên, tối đa hai chữ, để thay ảnh chân dung. */
+export const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word.charAt(0))
+    .join('');

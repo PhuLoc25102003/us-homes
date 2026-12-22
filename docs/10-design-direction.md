@@ -86,12 +86,16 @@ Phần tính tiền trả hằng tháng chuyển sang trang chi tiết nhà.
 
 ## Đăng nhập và đăng ký
 
-Theo kiểu ChatGPT, do người dùng chọn ngày 23/12/2026: một cột hẹp (`max-w-sm`) ở giữa trang, tiêu đề Newsreader, không ảnh. Hai bước:
+Theo kiểu ChatGPT, do người dùng chọn ngày 23/12/2026. Ở trang công khai, Log in và Sign up mở một hộp ngay trên trang đang xem, bo góc lớn, mọi nút dạng viên thuốc cùng kiểu: Google, Apple, passkey, "or", ô email, Continue. Bấm lưu nhà khi chưa đăng nhập cũng mở hộp này, kèm lý do. Màn cảm ứng không tự bật bàn phím.
 
-1. Email, nút "Continue", link sang trang kia, rồi Google, Apple và passkey.
-2. Email đã khoá kèm nút "Edit", mật khẩu (đăng ký thì thêm tên), nút chính.
+Máy đã từng đăng nhập thì hộp hiện "Welcome back" với thẻ tài khoản (chữ cái đầu, tên, email, ✕ để bỏ), rồi "Log in to another account" và "Create account".
 
-Bước 1 không hỏi máy chủ, nên không ai dò được email nào có tài khoản. Con trỏ tự vào ô đầu của mỗi bước. Mỗi trang có URL riêng; email đã gõ được giữ khi sang trang kia, mật khẩu thì không. Header bỏ hai nút Log in, Sign up ở hai trang này. Các trang quên mật khẩu, mã hai lớp, xác nhận email, huỷ nhận mail dùng cùng khung. Hãng nào chưa có khoá thì nút không hiện.
+Nhập email xong thì sang trang riêng, như ChatGPT (lý do bảo mật: ADR 0006), một cột hẹp (`max-w-sm`) giữa trang, tiêu đề Newsreader, không ảnh:
+
+- Đăng nhập: "Check your inbox" với ô mã, "Resend email", "or", "Continue with password". Trang mật khẩu có "Email me a code instead". Xong thì người mua về lại trang cũ.
+- Đăng ký: tên và mật khẩu, rồi xác nhận bằng link trong mail.
+
+Bước email không hỏi máy chủ, và không nơi nào nói email có tài khoản hay chưa; vì vậy đăng nhập và đăng ký vẫn là hai lựa chọn riêng. Con trỏ tự vào ô đầu của mỗi bước. `/login`, `/signup` có URL riêng với cùng bố cục; email đã gõ được giữ khi sang trang kia, mật khẩu thì không. Header bỏ hai nút Log in, Sign up ở hai trang này. Các trang quên mật khẩu, mã hai lớp, xác nhận email, huỷ nhận mail dùng cùng khung. Hãng nào chưa có khoá thì nút không hiện. Chưa có đăng nhập bằng số điện thoại: cần dịch vụ SMS trả phí.
 
 Đã thử và khách không chịu, đừng quay lại: ảnh nhà cạnh form, cảnh thành phố với chữ rất lớn, thẻ trắng có viền, vệt sáng cửa sổ, tranh ngôi nhà vẽ bằng mảng màu, chữ lớn trên một màu phẳng.
 

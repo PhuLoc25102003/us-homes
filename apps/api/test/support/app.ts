@@ -8,7 +8,7 @@ import type { FastifyServerOptions } from 'fastify';
 import { AppModule } from '../../src/app.module';
 import { GeocodingService } from '../../src/infrastructure/geocoding/geocoding.service';
 import { OIDC_PROVIDERS, type OidcProviders } from '../../src/infrastructure/oidc/oidc-providers';
-import { accountMail } from '../../src/infrastructure/mail/account-mails';
+import { accountMail, loginCodeMail } from '../../src/infrastructure/mail/account-mails';
 import { MailService, type Mail } from '../../src/infrastructure/mail/mail.service';
 import type { PhotoStore } from '../../src/infrastructure/storage/photo-store';
 import { PHOTO_STORE } from '../../src/infrastructure/storage/storage.service';
@@ -56,6 +56,8 @@ export async function createTestApp(
     .useValue({
       sendAccountMail: (...args: Parameters<typeof accountMail>) =>
         void outbox.push(accountMail(...args)),
+      sendLoginCode: (...args: Parameters<typeof loginCodeMail>) =>
+        void outbox.push(loginCodeMail(...args)),
       send: (mail: Mail) => void outbox.push(mail),
       deliver: (mail: Mail) => Promise.resolve(void outbox.push(mail)),
     })

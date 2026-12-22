@@ -2,7 +2,9 @@
 
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
+import { useEffect, type MouseEvent } from 'react';
 import { AppLink } from '@/components/common/app-link';
+import { useAuthPrompt, type AuthMode } from '@/components/common/auth-prompt';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { routes } from '@/lib/routes';
@@ -10,6 +12,7 @@ import { useLocalePath } from '@/lib/use-locale-path';
 import { cn } from '@/lib/utils';
 import { useLogout, useMe } from '../hooks';
 import { isStaff } from '../queries';
+import { rememberAccount } from '../remembered-accounts';
 
 interface Props {
   /** Trong menu điện thoại: hai nút rộng bằng nhau. */
@@ -23,6 +26,11 @@ export function AuthNav({ inMenu = false }: Props) {
   const me = useMe();
   const logout = useLogout();
   const pathname = usePathname();
+  const { setPrompt } = useAuthPrompt();
+  const user = me.data;
+  useEffect(() => {
+    if (user) rememberAccount(user);
+  }, [user]);
   const isInAccount = pathname.startsWith(toPath(routes.account));
   const isEntry = pathname === toPath(routes.login) || pathname === toPath(routes.signup);
 
@@ -33,6 +41,15 @@ export function AuthNav({ inMenu = false }: Props) {
         if (isInAccount) window.location.assign(toPath(routes.home));
       },
     });
+
+  /** Vẫn là link thật: mở tab mới hay chưa có JS thì tới trang đăng nhập. */
+  const openDialog = (mode: AuthMode) => (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    // Menu điện thoại nằm trên mọi thứ khác, kể cả hộp đăng nhập.
+    event.currentTarget.closest<HTMLElement>('[popover]')?.hidePopover();
+    setPrompt({ mode });
+  };
 
   // Hai trang này đã có đúng hai link đó, cỡ rất lớn.
   if (isEntry && !me.data) return null;
@@ -64,10 +81,14 @@ export function AuthNav({ inMenu = false }: Props) {
   return (
     <>
       <Button asChild variant="onBrand" className={quiet}>
-        <AppLink href={toPath(routes.login)}>{t('nav.login')}</AppLink>
+        <AppLink href={toPath(routes.login)} aria-haspopup="dialog" onClick={openDialog('login')}>
+          {t('nav.login')}
+        </AppLink>
       </Button>
       <Button asChild variant="highlight" className={inMenu ? undefined : 'mr-4 ml-2'}>
-        <AppLink href={toPath(routes.signup)}>{t('nav.signup')}</AppLink>
+        <AppLink href={toPath(routes.signup)} aria-haspopup="dialog" onClick={openDialog('signup')}>
+          {t('nav.signup')}
+        </AppLink>
       </Button>
     </>
   );

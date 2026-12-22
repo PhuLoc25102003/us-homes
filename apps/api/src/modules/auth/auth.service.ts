@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import type {
+  AppLocale,
   ForgotPasswordInput,
+  LoginCodeInput,
   LoginInput,
   MfaCodeInput,
   PasskeyLoginInput,
@@ -10,7 +13,10 @@ import type { FastifyRequest } from 'fastify';
 import { ok } from '../../common/base/pagination';
 import { unauthorizedError } from '../../common/errors/app-error';
 import { PasskeyAuthService } from '../../common/auth/passkey-auth.service';
-import { SessionService } from '../../common/auth/session.service';
+import { AccountMailer } from '../../common/auth/account-mailer';
+import { SessionService, type SessionResult } from '../../common/auth/session.service';
+import type { Env } from '../../config/env';
+import { webPageUrl } from '../../config/web-url';
 import { TurnstileService } from '../../infrastructure/turnstile/turnstile.service';
 import { toAuthUser, UsersRepository } from '../users/users.repository';
 
@@ -23,6 +29,8 @@ export class AuthService {
     private readonly sessions: SessionService,
     private readonly passkeys: PasskeyAuthService,
     private readonly turnstile: TurnstileService,
+    private readonly mail: AccountMailer,
+    private readonly config: ConfigService<Env, true>,
   ) {}
 
   /** Email đã có hay chưa đều trả cùng kết quả, để không lộ email đã đăng ký. */
@@ -33,7 +41,25 @@ export class AuthService {
   }
 
   async login(input: LoginInput, request: FastifyRequest) {
-    const { userId, cookies } = await this.sessions.login(input, input.locale ?? 'en', request);
+    return this.firstStep(await this.sessions.login(input, input.locale ?? 'en', request));
+  }
+
+  /** Email chưa có tài khoản vẫn trả như thường, và chủ hộp thư được mời đăng ký. */
+  async sendLoginCode({ email, locale = 'en', turnstileToken }: ForgotPasswordInput, ip: string) {
+    await this.turnstile.assertHuman(turnstileToken, ip);
+    await this.sessions.sendLoginCode(email, locale);
+    if (!(await this.users.isEmailTaken(email))) {
+      this.mail.sendAccountMail('noAccount', email, locale, this.webUrl(locale, '/signup'));
+    }
+    return accepted();
+  }
+
+  async loginWithCode(input: LoginCodeInput, request: FastifyRequest) {
+    return this.firstStep(await this.sessions.loginWithCode(input, request));
+  }
+
+  /** Tài khoản bật xác thực hai lớp thì chưa vào được: còn phải nhập mã trong ứng dụng. */
+  private async firstStep({ userId, cookies }: SessionResult) {
     if (!userId) return { body: ok({ user: null, needsCode: true }), cookies };
     return { body: ok({ user: await this.signedIn(userId), needsCode: false }), cookies };
   }
@@ -58,6 +84,10 @@ export class AuthService {
     await this.turnstile.assertHuman(turnstileToken, ip);
     await this.sessions.requestPasswordReset(email, locale);
     return accepted();
+  }
+
+  private webUrl(locale: AppLocale, path: string): string {
+    return webPageUrl(this.config.get('CORS_ORIGINS', { infer: true }), locale, path);
   }
 
   private async signedIn(userId: string | null) {

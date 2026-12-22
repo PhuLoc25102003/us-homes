@@ -13,6 +13,7 @@ import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import {
   forgotPasswordSchema,
+  loginCodeSchema,
   loginResponseSchema,
   loginSchema,
   meResponseSchema,
@@ -23,6 +24,7 @@ import {
 } from '@homes/shared';
 import type {
   ForgotPasswordInput,
+  LoginCodeInput,
   LoginInput,
   MfaCodeInput,
   RegisterInput,
@@ -71,6 +73,35 @@ export class AuthController {
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
     const { body, cookies } = await this.auth.login(dto, request);
+    applyCookies(reply, cookies);
+    return body;
+  }
+
+  @Public()
+  @Post('login/email-code')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @MailThrottle()
+  @ApiOperation({ summary: 'Email a code for logging in without a password' })
+  @ApiZodBody(forgotPasswordSchema)
+  sendLoginCode(
+    @Body(new ZodValidationPipe(forgotPasswordSchema)) dto: ForgotPasswordInput,
+    @Ip() ip: string,
+  ) {
+    return this.auth.sendLoginCode(dto, ip);
+  }
+
+  @Public()
+  @Post('login/email-code/verify')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Log in with the code that was sent by email' })
+  @ApiZodBody(loginCodeSchema)
+  @ApiZodResponse(loginResponseSchema)
+  async loginWithCode(
+    @Body(new ZodValidationPipe(loginCodeSchema)) dto: LoginCodeInput,
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    const { body, cookies } = await this.auth.loginWithCode(dto, request);
     applyCookies(reply, cookies);
     return body;
   }

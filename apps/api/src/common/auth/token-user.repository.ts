@@ -35,6 +35,10 @@ export class TokenUserRepository extends BaseRepository {
     });
   }
 
+  async isActiveEmail(email: string): Promise<boolean> {
+    return (await this.prisma.user.count({ where: { email, deletedAt: null } })) > 0;
+  }
+
   async markEmailVerified(id: string): Promise<void> {
     await this.prisma.user.update({
       where: { id },

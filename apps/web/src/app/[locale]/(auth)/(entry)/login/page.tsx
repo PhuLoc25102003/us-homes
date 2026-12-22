@@ -2,8 +2,7 @@ import { oauthErrorSchema } from '@homes/shared';
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { LoginForm } from '@/features/auth/components/login-form';
-import { PasskeyLogin } from '@/features/auth/components/passkey-login';
-import { OAuthButtons, OAuthErrorNote } from '@/features/auth/components/oauth-buttons';
+import { OAuthErrorNote } from '@/features/auth/components/oauth-error-note';
 import { fetchOAuthProviders } from '@/features/auth/queries';
 import { publicApi } from '@/lib/api/server';
 import { requireLocale } from '@/lib/i18n/params';
@@ -23,14 +22,12 @@ export default async function LoginPage({ params, searchParams }: PageProps<'/[l
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
   const providers = await fetchOAuthProviders(publicApi({ revalidate: 300 }));
-  const error = oauthErrorSchema.safeParse((await searchParams).error).data;
+  const { error: errorCode, step } = await searchParams;
+  const error = oauthErrorSchema.safeParse(errorCode).data;
   return (
     <>
       {error ? <OAuthErrorNote error={error} t={t} /> : null}
-      <LoginForm>
-        <OAuthButtons providers={providers} locale={locale} t={t} />
-        <PasskeyLogin />
-      </LoginForm>
+      <LoginForm isContinuing={step === '2'} providers={providers} />
     </>
   );
 }
