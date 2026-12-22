@@ -11,6 +11,8 @@ URL (nuqs) → queries.ts (queryOptions, nhận Api) → server: publicApi/sessi
 
 `listingsInfiniteOptions(filters, api)` dùng chung cho server và browser; key chỉ khai báo ở `listingKeys`.
 
+Không đặt `loading.tsx` phía trên trang công khai: Next sẽ gửi mã 200 trước khi trang kịp gọi `notFound()` hay `permanentRedirect()`, làm mất 404 và 308 cho Google. `loading.tsx` chỉ dùng dưới `/account`.
+
 ## Hiện trạng
 
 Đã có: web (trang chủ, `/homes`, chi tiết, khu vực, saved, login, pháp lý), API (auth, users, listings, saved-homes, leads, health), shared (schema, mortgage, slug, JSON-LD).

@@ -1,7 +1,11 @@
-import 'dotenv/config';
+import { resolve } from 'node:path';
+import { config as loadEnvFile } from 'dotenv';
 import swc from 'unplugin-swc';
 import { defineConfig } from 'vitest/config';
 import { toTestDatabaseUrl } from './test/support/database-url.mjs';
+
+// Đường dẫn tuyệt đối để công cụ chạy từ gốc repo (knip) cũng đọc được.
+loadEnvFile({ path: resolve(import.meta.dirname, '.env'), quiet: true });
 
 export default defineConfig({
   // SWC sinh metadata của decorator mà NestJS cần để inject dependency.

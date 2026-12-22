@@ -1,14 +1,21 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
+  "ignoreExportsUsedInFile": true,
   "workspaces": {
+    ".": {
+      "ignoreBinaries": ["playwright"]
+    },
     "apps/web": {
-      "entry": ["src/proxy.ts", "scripts/*.mjs", "e2e/*.mjs"],
-      "ignoreDependencies": ["tailwindcss", "@tailwindcss/postcss", "server-only"]
+      "entry": ["scripts/*.mjs", "e2e/*.mjs", "src/features/listings/components/listing-map.tsx"],
+      "ignoreDependencies": ["@tailwindcss/turbopack", "openapi-typescript", "react-map-gl"]
     },
     "apps/api": {
-      "entry": ["src/main.ts", "prisma/seed.ts"],
-      "ignore": ["src/generated/**"]
+      "entry": ["src/main.ts"],
+      "ignoreDependencies": ["@prisma/client"]
     },
-    "packages/*": {}
+    "packages/eslint-config": {
+      "ignoreDependencies": ["eslint-import-resolver-typescript"]
+    },
+    "packages/shared": {}
   }
 }

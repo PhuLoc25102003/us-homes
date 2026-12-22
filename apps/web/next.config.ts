@@ -18,8 +18,6 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: ['lucide-react'],
-    // Chuyển cảnh ảnh card sang trang chi tiết, xem docs/07-progress.md.
-    viewTransition: true,
   },
   async headers() {
     return [

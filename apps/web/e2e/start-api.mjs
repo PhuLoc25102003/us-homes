@@ -1,16 +1,23 @@
 // Chạy API thật cho E2E trên database riêng `homes_e2e`.
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+
+const apiDir = resolve(import.meta.dirname, '../../api');
+// Cùng máy chủ Postgres với môi trường dev. Biến đã đặt sẵn (CI) được ưu tiên hơn file này.
+const envFile = resolve(apiDir, '.env');
+if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 const port = process.env.E2E_API_PORT ?? '4100';
 const base = process.env.DATABASE_URL ?? 'postgresql://homes:homes@localhost:5432/homes';
 const url = new URL(base);
 url.pathname = '/homes_e2e';
-const apiDir = resolve(import.meta.dirname, '../../api');
 const env = {
   ...process.env,
   PORT: port,
   DATABASE_URL: url.toString(),
+  DIRECT_URL: '',
   JWT_ACCESS_SECRET: 'e2e-only-access-secret-at-least-32-chars',
   JWT_REFRESH_SECRET: 'e2e-only-refresh-secret-at-least-32-chars',
   CORS_ORIGINS: process.env.E2E_WEB_ORIGIN ?? 'http://localhost:3100',
@@ -23,19 +30,18 @@ const run = (cmd, args) =>
     ),
   );
 
-await run('node', [
-  '-e',
-  `
-  const { Client } = require('pg');
-  (async () => {
-    const admin = new URL(process.env.DATABASE_URL); admin.pathname = '/postgres';
-    const c = new Client({ connectionString: admin.toString() }); await c.connect();
-    const r = await c.query("SELECT 1 FROM pg_database WHERE datname='homes_e2e'");
-    if (!r.rowCount) await c.query('CREATE DATABASE homes_e2e');
-    await c.end();
-  })();
-`,
-]);
+async function ensureDatabase() {
+  const { Client } = createRequire(resolve(apiDir, 'package.json'))('pg');
+  const admin = new URL(url);
+  admin.pathname = '/postgres';
+  const client = new Client({ connectionString: admin.toString() });
+  await client.connect();
+  const existing = await client.query("SELECT 1 FROM pg_database WHERE datname = 'homes_e2e'");
+  if (!existing.rowCount) await client.query('CREATE DATABASE homes_e2e');
+  await client.end();
+}
+
+await ensureDatabase();
 await run('npx', ['prisma', 'migrate', 'deploy']);
 await run('npx', ['prisma', 'db', 'seed']);
-spawn('node', ['dist/main.js'], { cwd: apiDir, env, stdio: 'inherit' });
+spawn(process.execPath, ['dist/main.js'], { cwd: apiDir, env, stdio: 'inherit' });

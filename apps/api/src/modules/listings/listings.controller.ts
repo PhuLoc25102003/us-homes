@@ -30,6 +30,7 @@ import type {
 } from '@homes/shared';
 import type { FastifyRequest } from 'fastify';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
+import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
 import { CheckOwnership } from '../../common/decorators/check-ownership.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -49,6 +50,7 @@ export class ListingsController {
   @PublicCache()
   @Get()
   @ApiOperation({ summary: 'Search listings (cursor pagination)' })
+  @ApiZodQuery(listingSearchSchema)
   @ApiZodResponse(listingPageSchema)
   search(@Query(new ZodValidationPipe(listingSearchSchema)) query: ListingSearch) {
     return this.listings.search(query);
@@ -58,6 +60,7 @@ export class ListingsController {
   @PublicCache()
   @Get('map')
   @ApiOperation({ summary: 'Listings inside a map bounding box (west,south,east,north)' })
+  @ApiZodQuery(listingMapQuerySchema)
   @ApiZodResponse(listingListResponseSchema)
   map(@Query(new ZodValidationPipe(listingMapQuerySchema)) query: ListingMapQuery) {
     return this.listings.inBbox(query);

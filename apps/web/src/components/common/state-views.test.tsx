@@ -10,7 +10,7 @@ describe('state views', () => {
   });
 
   it('empty có hành động đi tiếp', () => {
-    render(<EmptyState title="No homes" action={<a href="/homes">Search</a>} />);
+    render(<EmptyState title="No homes" action={<a href="#search">Search</a>} />);
     expect(screen.getByRole('heading', { name: 'No homes' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Search' })).toBeInTheDocument();
   });

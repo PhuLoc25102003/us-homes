@@ -1,0 +1,59 @@
+# Thư viện được dùng
+
+Mỗi nhu cầu có đúng một thư viện. Tra bảng này trước khi viết code hạ tầng hoặc thêm dependency.
+
+## Quy tắc
+
+1. Nhu cầu có trong bảng thì dùng đúng thư viện đó, không tự viết và không thêm thư viện thứ hai cùng việc.
+2. Nhu cầu chưa có trong bảng thì đề xuất cho người dùng, được đồng ý mới cài và thêm một dòng vào bảng. Quyết định ảnh hưởng kiến trúc thì thêm ADR.
+3. Tiêu chí chọn: còn được bảo trì, có kiểu TypeScript, giấy phép MIT, ISC hoặc Apache-2.0, chạy với React 19 và NestJS 11, chỉ tải phần cần dùng.
+4. Tự viết nghiệp vụ riêng của dự án (mortgage, slug, JSON-LD, phân quyền theo `brokerageId`) và hàm nhỏ mà nền tảng đã hỗ trợ sẵn, như `Intl`.
+5. Thư viện không tự chống render thừa. Quy tắc đặt state nằm trong skill `ui-component`.
+
+Trạng thái: **Đang dùng**; **Đã cài** (có trong `package.json`, code chưa dùng); **Đã chọn** (cài khi làm tới); **Chờ chốt** (hỏi người dùng trước).
+
+## Web
+
+| Nhu cầu                       | Thư viện                              | Trạng thái                                                 |
+| ----------------------------- | ------------------------------------- | ---------------------------------------------------------- |
+| Dữ liệu server, cache         | TanStack Query                        | Đang dùng                                                  |
+| Gọi API có kiểu               | openapi-fetch, openapi-typescript     | Đang dùng                                                  |
+| Trạng thái trên URL           | nuqs                                  | Đang dùng                                                  |
+| Form                          | React Hook Form, Zod                  | Đang dùng                                                  |
+| Đa ngôn ngữ                   | i18next, react-i18next                | Đang dùng                                                  |
+| Style, biến thể               | Tailwind CSS 4, cva, tailwind-merge   | Đang dùng                                                  |
+| Icon                          | lucide-react                          | Đang dùng                                                  |
+| Dialog, select, menu, tooltip | shadcn/ui trên Radix                  | Đã chọn, mới có Radix Slot                                 |
+| Trì hoãn ô nhập (debounce)    | use-debounce                          | Đã chọn                                                    |
+| Toast                         | sonner                                | Đã chọn                                                    |
+| Bản đồ                        | react-map-gl (`/maplibre`), MapLibre  | Đã cài, `listing-map-inner.tsx` còn gọi MapLibre trực tiếp |
+| Gom cụm marker                | `cluster` của GeoJSON source MapLibre | Đã chọn                                                    |
+| Danh sách rất dài             | TanStack Virtual                      | Đã chọn, chỉ dùng khi đo thấy chậm                         |
+| State client dùng chung       | Không có                              | Dùng URL hoặc TanStack Query; cần store thì hỏi            |
+
+## API
+
+| Nhu cầu                     | Thư viện                              | Trạng thái                                              |
+| --------------------------- | ------------------------------------- | ------------------------------------------------------- |
+| Framework                   | NestJS 11, Fastify                    | Đang dùng                                               |
+| Database                    | Prisma 7, PostGIS                     | Đang dùng                                               |
+| Validate                    | Zod với `ZodValidationPipe`           | Đang dùng                                               |
+| Rate limit                  | @nestjs/throttler                     | Đang dùng                                               |
+| Băm mật khẩu                | argon2                                | Đang dùng                                               |
+| Phiên đăng nhập             | @nestjs/jwt và code của dự án         | Đang dùng (ADR 0003)                                    |
+| MFA, passkey, quên mật khẩu | Better Auth hoặc mở rộng auth hiện có | Chờ chốt trước khi làm các việc này                     |
+| Log                         | Pino                                  | Đang dùng; adapter tự viết sẽ thay bằng nestjs-pino     |
+| Redis                       | @upstash/redis                        | Đã chọn, thay `UpstashRedisClient` tự viết              |
+| Hàng đợi, cron              | BullMQ                                | Chờ chốt: cần Redis qua TCP, hiện chỉ dùng Upstash REST |
+
+## Chất lượng và vận hành
+
+| Nhu cầu             | Thư viện                           | Trạng thái |
+| ------------------- | ---------------------------------- | ---------- |
+| Unit, integration   | Vitest, Testing Library, supertest | Đang dùng  |
+| E2E, accessibility  | Playwright, axe                    | Đang dùng  |
+| Giả lập API ở web   | MSW                                | Đã chọn    |
+| Ranh giới import    | eslint-plugin-boundaries           | Đang dùng  |
+| Code thừa           | knip                               | Đang dùng  |
+| Ngân sách hiệu năng | Lighthouse CI                      | Đã chọn    |
+| Theo dõi lỗi        | Sentry                             | Đã chọn    |

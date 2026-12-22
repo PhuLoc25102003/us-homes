@@ -3,8 +3,6 @@ name: code-review
 description: Dùng để tự review thay đổi của us-homes trước khi commit hoặc mở PR, theo Definition of Done và checklist bảo mật, rồi báo cáo danh sách đạt và chưa đạt.
 ---
 
-> **Lưu ý:** ví dụ bên dưới lấy từ vocab-app. Thêm vào checklist: test IDOR (B không đọc được của A), chữ cứng trong JSX, kiểm tra `schema.d.ts` đã cập nhật, không log dữ liệu cá nhân (email, SĐT, nội dung lead).
-
 # Tự review trước khi commit
 
 Skill này chỉ kiểm tra và báo cáo. Không tự sửa code hay commit, trừ khi người dùng yêu cầu.
@@ -31,24 +29,29 @@ Kết quả quét chỉ là gợi ý, phải đọc lại ngữ cảnh trước 
 
 - Controller → Service → Repository. Prisma chỉ xuất hiện trong repository và `infrastructure/prisma`.
 - Schema và type dùng chung nằm ở `@homes/shared`. `packages/*` không import `apps/*`.
-- Component không gọi `fetch` trực tiếp, `app/` không chứa logic.
+- Component không gọi `fetch` hay tự viết `queryKey`, `app/` không chứa nghiệp vụ.
+- Không tự viết thứ đã có thư viện trong `docs/09-tech-stack.md`, không thêm dependency ngoài bảng đó.
+- Đổi endpoint thì `apps/web/src/lib/api/schema.d.ts` đã sinh lại bằng `npm run api:contract`.
 
 **Bảo mật**
 
 - Route mới cần đăng nhập, trừ chỗ có lý do rõ ràng để dùng `@Public()`.
 - Có kiểm tra vai trò và sở hữu bằng guard. Query không tin `id` một mình.
-- Input được validate và giới hạn độ dài. Không nhận `role`, `ownerId` từ client.
-- Không lộ secret, token, mật khẩu trong code, log hoặc response.
+- Input được validate và giới hạn độ dài. Không nhận `role`, `agentId`, `brokerageId` từ client.
+- Có test "người dùng B không đọc được dữ liệu của A" cho mọi dữ liệu có chủ.
+- Không lộ secret, token, mật khẩu trong code, log hoặc response. Log không chứa email, SĐT, nội dung lead.
+- Hành động nhạy cảm ghi `AuditLog`.
 
 **Giao diện**
 
-- Chỉ dùng token trong `docs/05-ui-tokens.md`.
+- Chỉ dùng token trong `docs/05-ui-tokens.md`. Không có chữ cứng trong JSX, đủ key ở `en` và `es`.
 - Đủ loading, empty, error, success. Đúng ở light, dark và 360 px.
 - Dùng được bằng bàn phím, focus rõ, vùng bấm tối thiểu 44 px.
 
 **Chất lượng**
 
-- Không `any`. Có test cho 401, 403, trường hợp thành công và logic chấm điểm.
+- Không `any`. Có test cho 401, 403, trường hợp thành công và logic thuần.
+- Không render thừa: theo mục "Tránh render thừa" của skill `ui-component`.
 - Migration an toàn. `docs/` đã cập nhật. Commit theo Conventional Commits.
 
 ## Mẫu báo cáo
@@ -58,8 +61,8 @@ Kết quả quét chỉ là gợi ý, phải đọc lại ngữ cảnh trước 
 
 ### Chưa đạt
 
-- `apps/api/src/modules/sets/sets.controller.ts:42`: `PATCH /sets/:id` thiếu `@CheckOwnership('set')`, người khác có thể sửa bộ từ.
-- `apps/web/src/features/sets/components/set-list.tsx`: thiếu trạng thái error.
+- `apps/api/src/modules/listings/listings.controller.ts:85`: `PATCH /listings/:id` thiếu `@CheckOwnership('listing')`, agent khác có thể sửa listing.
+- `apps/web/src/features/listings/components/saved-homes.tsx:20`: thiếu trạng thái error, người dùng thấy trang trống khi API lỗi.
 
 ### Đạt
 

@@ -1,6 +1,6 @@
 # API
 
-Tiền tố `/api/v1`. Tài liệu sống ở `/docs` (OpenAPI). Web sinh kiểu từ OpenAPI bằng `npm run api:contract`.
+Tiền tố `/api/v1`. Tài liệu sống ở `/api/docs` (OpenAPI). Web sinh kiểu từ OpenAPI bằng `npm run api:contract`.
 
 | Method            | Đường dẫn                                          | Quyền     | Ghi chú                                  |
 | ----------------- | -------------------------------------------------- | --------- | ---------------------------------------- |
