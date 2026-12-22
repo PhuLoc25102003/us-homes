@@ -68,9 +68,46 @@ test('listing detail: canonical 200, wrong slug 308, unknown id 404', async ({ r
 });
 
 test('sitemap lists the seeded homes', async ({ request }) => {
-  const response = await request.get('/sitemap.xml');
-  expect(response.status()).toBe(200);
-  expect(await response.text()).toContain('/homes/ca/san-jose/');
+  const text = async (path: string) => {
+    const response = await request.get(path);
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('application/xml');
+    return response.text();
+  };
+  const index = await text('/sitemap.xml');
+  expect(index).toContain('/sitemaps/pages.xml');
+  expect(index).toContain('/sitemaps/homes-0.xml');
+  expect(await text('/sitemaps/homes-0.xml')).toContain('/homes/ca/san-jose/');
+  expect(await text('/sitemaps/pages.xml')).toContain('/es/tx/austin<');
+  for (const file of ['homes-9.xml', 'other.xml']) {
+    expect((await request.get(`/sitemaps/${file}`)).status()).toBe(404);
+  }
+});
+
+test('city and ZIP pages link to each other, pass axe and unknown ZIPs are not indexed', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/ca/san-jose');
+  await page
+    .getByRole('navigation', { name: 'Homes by ZIP code' })
+    .getByRole('link', { name: /95125/ })
+    .click();
+  await expect(page).toHaveURL(/\/ca\/san-jose\/95125$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Homes for sale in San Jose, CA 95125',
+  );
+  await expect(page.locator('main article')).toHaveCount(1);
+  await settle(page);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations.filter((v) => /serious|critical/.test(v.impact ?? '')).map((v) => v.id),
+  ).toEqual([]);
+  await page.getByRole('link', { name: 'All homes in San Jose, CA' }).click();
+  await expect(page).toHaveURL(/\/ca\/san-jose$/);
+
+  expect(await (await request.get('/ca/san-jose/99999')).text()).toContain('noindex');
+  expect((await request.get('/ca/san-jose/not-a-zip')).status()).toBe(404);
 });
 
 test('demo buyer can log in', async ({ page }) => {

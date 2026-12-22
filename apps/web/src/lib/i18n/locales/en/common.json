@@ -180,7 +180,9 @@
   "area": {
     "title": "Homes for sale in {{place}}",
     "description": "Browse homes for sale in {{place}}.",
-    "nearby": "Nearby cities"
+    "nearby": "Nearby cities",
+    "zips": "Homes by ZIP code",
+    "wholeCity": "All homes in {{place}}"
   },
   "footer": {
     "equal": "Equal Housing Opportunity",

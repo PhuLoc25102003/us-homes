@@ -132,8 +132,25 @@ export const listingAreaSchema = z.object({
 });
 export type ListingArea = z.infer<typeof listingAreaSchema>;
 
-/** Tên thật của thành phố trên URL (`st-louis` là `St. Louis`). `null` khi chưa từng có nhà ở đó. */
-export const areaNameSchema = z.object({ city: z.string(), state: z.string() }).nullable();
+/**
+ * Tên thật của thành phố trên URL (`st-louis` là `St. Louis`) và các ZIP đang có nhà bán, nhiều nhà
+ * xếp trước. `null` khi chưa từng có nhà ở đó.
+ */
+export const areaNameSchema = z
+  .object({
+    city: z.string(),
+    state: z.string(),
+    zips: z.array(z.object({ zip: z.string(), count: z.number() })),
+  })
+  .nullable();
+
+/** Trang khu vực chỉ được lập chỉ mục khi đủ nhà, tránh trang mỏng (thin content). */
+export const MIN_LISTINGS_TO_INDEX = 3;
+
+export const listingSitemapQuerySchema = z.object({
+  page: z.coerce.number().int().min(0).max(10_000).default(0),
+});
+export type ListingSitemapQuery = z.infer<typeof listingSitemapQuerySchema>;
 
 /** Trần cho số tiền và diện tích, thấp hơn giới hạn cột `Int` của database. */
 const MAX_INT = 1_000_000_000;
@@ -221,3 +238,16 @@ export const listingAreasResponseSchema = z.object({
 });
 export const listingCreatedResponseSchema = envelope(z.object({ id: z.string() }));
 export const areaNameResponseSchema = envelope(areaNameSchema);
+/** Trang nhà cho sitemap, chia lô cố định. `meta.pages` là tổng số lô. */
+export const listingSitemapResponseSchema = z.object({
+  data: z.array(
+    listingCardSchema
+      .pick({ id: true, addressLine: true, city: true, state: true, postalCode: true })
+      .extend({ updatedAt: z.string() }),
+  ),
+  meta: z.object({ pages: z.number() }),
+});
+/** Thành phố (`zip` là `null`) và ZIP đủ nhà để lập chỉ mục. */
+export const sitemapAreasResponseSchema = envelope(
+  z.array(z.object({ state: z.string(), city: z.string(), zip: z.string().nullable() })),
+);

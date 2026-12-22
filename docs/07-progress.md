@@ -45,6 +45,11 @@ Theo `docs/10-design-direction.md`. Mỗi đợt một PR, làm theo thứ tự.
 - [x] Ô nơi chốn ở trang chủ và trang tìm nhà: gõ thẳng, gợi ý nơi đang có nhà bán (#22).
 - [ ] Lấy khoá Google và Apple theo `docs/08-deploy.md` rồi thử với tài khoản thật (cần khách).
 
+Đợt 6 (issue #23):
+
+- [x] Trang khu vực theo ZIP, link qua lại với trang thành phố (#24).
+- [x] Sitemap: mục lục và các sitemap con chia lô, có trang thành phố và ZIP, bỏ nhà đã bán hoặc đã gỡ (#24).
+
 ## Chuyển sang thư viện chuẩn
 
 Theo `docs/09-tech-stack.md`.
@@ -74,7 +79,7 @@ Theo `docs/09-tech-stack.md`.
 
 - [ ] Nhập listing từ MLS/IDX (BullMQ + cron, đồng bộ tăng dần theo `source`, `externalId`).
 - [x] Webhook `revalidateTag` khi listing đổi (#17).
-- [ ] `generateSitemaps` khi >50.000 URL.
+- [x] Sitemap chia lô khi >50.000 URL (#24).
 - [ ] Sentry + OpenTelemetry; feature flags.
 - [ ] MSW và Testcontainers cho test.
 - [ ] Ảnh qua CDN (Cloudinary/imgix), `opengraph-image` cho trang chi tiết.
@@ -86,4 +91,4 @@ Theo `docs/09-tech-stack.md`.
 - [ ] Tìm kiếm đã lưu và thông báo nhà mới.
 - [x] Trang khu vực lấy tên thành phố thật từ API, đúng với St. Louis, McAllen (#20).
 - [x] Nhà tương tự ở trang chi tiết (#20).
-- [ ] Khu vực theo ZIP.
+- [x] Khu vực theo ZIP (#24).
