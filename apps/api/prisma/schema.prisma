@@ -85,6 +85,7 @@ model User {
   savedHomes      SavedHome[]
   assignedLeads   Lead[]           @relation("LeadAssignee")
   agentProfile    AgentProfile?
+  oauthAccounts   OAuthAccount[]
 
   @@index([brokerageId])
 }
@@ -98,6 +99,26 @@ model AgentProfile {
   updatedAt   DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum OAuthProvider {
+  google
+  apple
+}
+
+/// Tài khoản Google hoặc Apple nối với một người dùng. Không lưu token của họ.
+model OAuthAccount {
+  id        String        @id @default(cuid())
+  userId    String
+  provider  OAuthProvider
+  /// `sub` của nhà cung cấp: không đổi, khác với email.
+  subject   String
+  createdAt DateTime      @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, subject])
+  @@index([userId])
 }
 
 model RefreshSession {

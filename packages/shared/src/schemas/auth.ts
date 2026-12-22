@@ -66,3 +66,25 @@ export type AuthSession = z.infer<typeof authSessionSchema>;
 
 export const sessionResponseSchema = z.object({ data: authSessionSchema });
 export const meResponseSchema = z.object({ data: z.object({ user: authUserSchema }) });
+
+/** Nơi đăng nhập ngoài. Thứ tự này là thứ tự nút trên màn hình. */
+export const oauthProviderSchema = z.enum(['google', 'apple']);
+export type OAuthProvider = z.infer<typeof oauthProviderSchema>;
+
+export const oauthProvidersResponseSchema = z.object({
+  data: z.object({ providers: z.array(oauthProviderSchema) }),
+});
+
+/** Lý do đăng nhập ngoài không thành, API gửi về web qua `/login?error=`. */
+export const oauthErrorSchema = z.enum([
+  'cancelled',
+  'failed',
+  'email_in_use',
+  'email_unverified',
+  'locked',
+]);
+export type OAuthError = z.infer<typeof oauthErrorSchema>;
+
+/** Ngôn ngữ của web, để đưa người dùng về đúng trang sau khi đăng nhập ngoài. */
+export const oauthStartQuerySchema = z.object({ locale: z.enum(['en', 'es']).default('en') });
+export type OAuthStartQuery = z.infer<typeof oauthStartQuerySchema>;
