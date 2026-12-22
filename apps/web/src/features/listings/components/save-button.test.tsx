@@ -41,6 +41,37 @@ describe('SaveButton', () => {
     expect(renders.b).toBe(before.b);
   });
 
+  it('bỏ lưu nhà có ghi chú: bấm hoàn tác thì lưu lại nhà và ghi chú', async () => {
+    const calls: string[] = [];
+    let saved = [{ ...a, note: 'Loud street' }];
+    server.use(
+      http.get(apiUrl('/saved-homes'), () => HttpResponse.json({ data: saved })),
+      http.delete(apiUrl('/saved-homes/a'), () => {
+        saved = [];
+        return new HttpResponse(null, { status: 204 });
+      }),
+      http.put(apiUrl('/saved-homes/a'), () => {
+        calls.push('save');
+        return new HttpResponse(null, { status: 204 });
+      }),
+      http.put(apiUrl('/saved-homes/a/note'), async ({ request }) => {
+        calls.push(((await request.json()) as { note: string }).note);
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    render(
+      <QueryClientProvider client={client}>
+        <SaveButton listing={a} />
+        <Toaster />
+      </QueryClientProvider>,
+    );
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove from saved' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+
+    await waitFor(() => expect(calls).toEqual(['save', 'Loud street']));
+  });
+
   it('khách bấm lưu: tim trở lại như cũ và hiện lời mời đăng nhập', async () => {
     server.use(http.all(apiUrl('/*'), () => new HttpResponse(null, { status: 401 })));
     render(

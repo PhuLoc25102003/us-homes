@@ -188,7 +188,9 @@
     "priceEmailOn": "Price cut emails on",
     "priceEmailOff": "Email me price cuts",
     "priceEmailStarted": "We will email you when a saved home costs less, once a day at most.",
-    "priceEmailStopped": "No more emails about price cuts."
+    "priceEmailStopped": "No more emails about price cuts.",
+    "removedWithNote": "Home and its note removed.",
+    "undo": "Undo"
   },
   "searches": {
     "title": "Saved searches",
@@ -817,5 +819,41 @@
       "America/Anchorage": "Alaska",
       "Pacific/Honolulu": "Hawaii"
     }
+  },
+  "note": {
+    "add": "Add a note",
+    "label": "Your note",
+    "private": "Only you can see this.",
+    "saving": "Saving",
+    "saved": "Saved. Only you can see this.",
+    "failed": "We could not save your note.",
+    "left_one": "{{count}} character left",
+    "left_other": "{{count}} characters left"
+  },
+  "compare": {
+    "title": "Compare homes",
+    "pick": "Compare",
+    "pickMore": "Choose one more home to compare.",
+    "picked_one": "{{count}} home chosen",
+    "picked_other": "{{count}} homes chosen",
+    "full": "{{count}} homes chosen, the most you can compare.",
+    "clear": "Clear",
+    "open": "Compare homes",
+    "emptyTitle": "Choose at least two homes",
+    "emptyHint": "Go to your saved homes and tick Compare under the ones you like.",
+    "choose": "Choose homes",
+    "gone_one": "{{count}} home is no longer available.",
+    "gone_other": "{{count}} homes are no longer available.",
+    "boldHint": "Values that differ are in bold.",
+    "differs": "differs",
+    "unknown": "Not listed",
+    "caption": "{{count}} homes side by side",
+    "remove": "Stop comparing {{address}}",
+    "price": "Price",
+    "payment": "Estimated payment",
+    "beds": "Bedrooms",
+    "baths": "Bathrooms",
+    "area": "Living area",
+    "loan": "Payment estimated with {{down}}% down and a {{rate}}% rate over {{years}} years, plus property tax and HOA when listed."
   }
 }

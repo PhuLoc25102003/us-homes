@@ -188,7 +188,9 @@
     "priceEmailOn": "Avisos de precio activados",
     "priceEmailOff": "Avisarme si baja el precio",
     "priceEmailStarted": "Te escribiremos cuando baje de precio una casa guardada, como máximo una vez al día.",
-    "priceEmailStopped": "No recibirás más avisos de bajas de precio."
+    "priceEmailStopped": "No recibirás más avisos de bajas de precio.",
+    "removedWithNote": "Quitamos la casa y su nota.",
+    "undo": "Deshacer"
   },
   "searches": {
     "title": "Búsquedas guardadas",
@@ -817,5 +819,41 @@
       "America/Anchorage": "Alaska",
       "Pacific/Honolulu": "Hawái"
     }
+  },
+  "note": {
+    "add": "Agregar una nota",
+    "label": "Tu nota",
+    "private": "Solo tú puedes verla.",
+    "saving": "Guardando",
+    "saved": "Guardada. Solo tú puedes verla.",
+    "failed": "No pudimos guardar tu nota.",
+    "left_one": "Queda {{count}} carácter",
+    "left_other": "Quedan {{count}} caracteres"
+  },
+  "compare": {
+    "title": "Comparar casas",
+    "pick": "Comparar",
+    "pickMore": "Elige una casa más para comparar.",
+    "picked_one": "{{count}} casa elegida",
+    "picked_other": "{{count}} casas elegidas",
+    "full": "{{count}} casas elegidas, el máximo que puedes comparar.",
+    "clear": "Borrar",
+    "open": "Comparar casas",
+    "emptyTitle": "Elige al menos dos casas",
+    "emptyHint": "Ve a tus casas guardadas y marca Comparar debajo de las que te gusten.",
+    "choose": "Elegir casas",
+    "gone_one": "{{count}} casa ya no está disponible.",
+    "gone_other": "{{count}} casas ya no están disponibles.",
+    "boldHint": "Los datos que cambian están en negrita.",
+    "differs": "distinto",
+    "unknown": "Sin dato",
+    "caption": "{{count}} casas lado a lado",
+    "remove": "Dejar de comparar {{address}}",
+    "price": "Precio",
+    "payment": "Pago estimado",
+    "beds": "Habitaciones",
+    "baths": "Baños",
+    "area": "Superficie",
+    "loan": "Pago estimado con {{down}}% de enganche y una tasa de {{rate}}% a {{years}} años, más impuesto predial y HOA cuando aparecen."
   }
 }

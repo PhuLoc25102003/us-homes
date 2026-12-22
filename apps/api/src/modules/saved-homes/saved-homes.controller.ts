@@ -12,10 +12,12 @@ import {
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
-  listingListResponseSchema,
   priceEmailResponseSchema,
+  savedHomeListResponseSchema,
+  savedHomeNoteSchema,
   searchEmailSchema,
   unsubscribeSchema,
+  type SavedHomeNoteInput,
   type SearchEmailInput,
   type UnsubscribeInput,
 } from '@homes/shared';
@@ -41,7 +43,7 @@ export class SavedHomesController {
 
   @Get()
   @ApiOperation({ summary: 'Homes the caller saved' })
-  @ApiZodResponse(listingListResponseSchema)
+  @ApiZodResponse(savedHomeListResponseSchema)
   list(@CurrentUser() user: CurrentUserData) {
     return this.saved.list(user.id);
   }
@@ -81,6 +83,18 @@ export class SavedHomesController {
   @ApiOperation({ summary: 'Save a home (idempotent)' })
   add(@CurrentUser() user: CurrentUserData, @Param('listingId') listingId: string): Promise<void> {
     return this.saved.add(user.id, listingId);
+  }
+
+  @Put(':listingId/note')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Set the private note on a saved home; an empty note removes it' })
+  @ApiZodBody(savedHomeNoteSchema)
+  setNote(
+    @CurrentUser() user: CurrentUserData,
+    @Param('listingId') listingId: string,
+    @Body(new ZodValidationPipe(savedHomeNoteSchema)) { note }: SavedHomeNoteInput,
+  ): Promise<void> {
+    return this.saved.setNote(user.id, listingId, note);
   }
 
   @Delete(':listingId')

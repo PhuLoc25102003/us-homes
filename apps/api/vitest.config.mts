@@ -22,6 +22,7 @@ export default defineConfig({
       STAFF_MFA_REQUIRED: 'true',
       MAIL_POSTAL_ADDRESS: 'Test Realty, 1 Test Street, Austin, TX 78701',
       GOOGLE_CLIENT_ID: 'test-google-client-id',
+      FEATURE_FLAGS: '',
     },
   },
 });

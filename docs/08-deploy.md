@@ -51,7 +51,7 @@ Người dùng báo lỗi kèm mã request thì tìm trong Sentry bằng `reques
 
 ## Cờ tính năng
 
-Khai báo ở `packages/shared/src/lib/feature-flags.ts`, mặc định tắt. Bật bằng `FEATURE_FLAGS=ten1,ten2` ở API rồi khởi động lại API; web nhận trong khoảng một phút, tối đa vài phút nếu CDN đang giữ bản cũ. Tên lạ thì API không khởi động, nên trước khi deploy bản đã xoá một cờ, hãy bỏ tên cờ đó khỏi biến.
+Khai báo ở `packages/shared/src/lib/feature-flags.ts`, mặc định tắt. Bật bằng `FEATURE_FLAGS=ten1,ten2` ở API rồi khởi động lại API; web nhận trong khoảng một phút, tối đa vài phút nếu CDN đang giữ bản cũ. Cờ đã sẵn sàng để bật: `compareHomes` (so sánh nhà đã lưu). Tên lạ thì API không khởi động, nên trước khi deploy bản đã xoá một cờ, hãy bỏ tên cờ đó khỏi biến.
 
 ## Khoá Turnstile (chống bot)
 

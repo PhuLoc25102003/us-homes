@@ -169,6 +169,8 @@ html {
 }
 
 body {
+  /* Ô tick và nút chọn của trình duyệt theo màu của web. */
+  accent-color: var(--primary);
   background: var(--bg);
   color: var(--text);
   font-size: 1rem;

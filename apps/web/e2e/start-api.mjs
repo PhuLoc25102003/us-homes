@@ -45,6 +45,7 @@ const env = {
   API_PUBLIC_URL: `http://localhost:${port}`,
   STORAGE_BUCKET: '',
   STORAGE_LOCAL_DIR: resolve(import.meta.dirname, '../test-uploads'),
+  FEATURE_FLAGS: 'compareHomes',
   NODE_ENV: 'production',
 };
 const run = (cmd, args) =>

@@ -437,6 +437,66 @@ test('a buyer saves a search, opens it again and removes it', async ({ page }) =
   await expect(searches.getByText(/^No saved searches yet/)).toBeVisible();
 });
 
+test('a buyer writes a note and compares saved homes', async ({ page }) => {
+  await signUp(page, `compare-${Date.now()}@example.com`, 'a-new-test-password');
+  await page.goto('/homes');
+  for (const count of [1, 2, 3]) {
+    await page.getByRole('button', { name: 'Save home' }).first().click();
+    await expect(page.getByRole('button', { name: 'Remove from saved' })).toHaveCount(count);
+  }
+  await page.goto('/account/saved');
+  const cards = page
+    .getByRole('main')
+    .getByRole('listitem')
+    .filter({ has: page.locator('article') });
+  await expect(cards).toHaveCount(3);
+
+  await cards.nth(0).getByRole('button', { name: 'Add a note' }).click();
+  await expect(cards.nth(0).getByLabel('Your note')).toBeFocused();
+  await page.keyboard.type('Quiet street, small yard');
+  await expect(cards.nth(0).getByRole('status')).toHaveText(/^Saved/);
+  await page.reload();
+  await expect(cards.nth(0).getByLabel('Your note')).toHaveValue('Quiet street, small yard');
+
+  const bar = page.getByRole('region', { name: 'Compare homes' });
+  await expect(bar).toBeHidden();
+  await cards.nth(0).getByLabel('Compare').check();
+  await expect(bar).toContainText('Choose one more home');
+  await cards.nth(1).getByLabel('Compare').check();
+  await cards.nth(2).getByLabel('Compare').check();
+  await expect(page).toHaveURL(/\?homes=\w+,\w+,\w+$/);
+  await settle(page);
+  await expectAccessible(page);
+  await bar.getByRole('link', { name: 'Compare homes' }).click();
+
+  await expect(page).toHaveURL(/\/account\/saved\/compare\?homes=\w+,\w+,\w+$/);
+  const table = page.getByRole('table');
+  await expect(table.getByRole('columnheader')).toHaveCount(3);
+  await expect(table.getByRole('row', { name: /^Your note/ })).toContainText('Quiet street');
+  await expect(table.getByRole('rowheader', { name: 'Price (differs)' })).toBeVisible();
+  await settle(page);
+  await expectAccessible(page);
+
+  // Màn hẹp: bảng cuộn ngang trong khung, cột tên đứng yên, trang không tràn.
+  await page.setViewportSize({ width: 360, height: 740 });
+  const name = table.getByRole('rowheader', { name: 'Price (differs)' });
+  const before = await name.boundingBox();
+  await page.getByRole('region', { name: '3 homes side by side' }).evaluate((box) => {
+    box.scrollLeft = 200;
+  });
+  expect((await name.boundingBox())?.x).toBe(before?.x);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+
+  await table
+    .getByRole('button', { name: /^Stop comparing/ })
+    .first()
+    .click();
+  await expect(table.getByRole('columnheader')).toHaveCount(2);
+  await expect(table.getByRole('button', { name: /^Stop comparing/ })).toHaveCount(0);
+  await page.goto('/account/saved/compare?homes=nope');
+  await expect(page.getByRole('heading', { name: 'Choose at least two homes' })).toBeVisible();
+});
+
 test.describe('home page', () => {
   test('shows homes from the API and is cached (ISR)', async ({ page, request }) => {
     await page.goto('/');

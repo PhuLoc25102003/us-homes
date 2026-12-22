@@ -9,6 +9,7 @@ import {
   savedSearchesOptions,
 } from '@/features/listings/queries';
 import { sessionApi } from '@/lib/api/server';
+import { isFeatureOn } from '@/lib/feature-flags';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
 import { getQueryClient } from '@/lib/query-client';
@@ -27,7 +28,8 @@ export default async function SavedPage({ params }: PageProps<'/[locale]/account
   const { t } = await getT(locale);
   const queryClient = getQueryClient();
   const api = await sessionApi();
-  await Promise.all([
+  const [canCompare] = await Promise.all([
+    isFeatureOn('compareHomes'),
     queryClient.prefetchQuery(savedHomesOptions(api)),
     queryClient.prefetchQuery(savedSearchesOptions(api)),
     queryClient.prefetchQuery(priceEmailOptions(api)),
@@ -36,7 +38,7 @@ export default async function SavedPage({ params }: PageProps<'/[locale]/account
     <>
       <PageHeading title={t('saved.title')} />
       <HydrationBoundary state={dehydrate(queryClient)}>
-        <SavedHomes />
+        <SavedHomes canCompare={canCompare} />
         <section aria-labelledby="saved-searches" className="mt-6 flex flex-col gap-2">
           <h2 id="saved-searches" className="font-display text-h1 font-light">
             {t('searches.title')}

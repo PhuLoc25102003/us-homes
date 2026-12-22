@@ -6,6 +6,7 @@ import {
   useMutation,
   useMutationState,
   useQuery,
+  useQueries,
   useQueryClient,
 } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
@@ -19,6 +20,7 @@ import type {
   ListingFilters,
   ListingStatus,
   ManagedPhoto,
+  SavedHome,
   SavedSearchFilters,
   UpdateListingInput,
 } from '@homes/shared';
@@ -113,32 +115,101 @@ export function usePrefetchListing() {
   return (id: string) => void queryClient.prefetchQuery(listingDetailOptions(id, browserApi));
 }
 
+async function putSaved(listingId: string) {
+  const { error, response } = await browserApi.PUT('/api/v1/saved-homes/{listingId}', {
+    params: { path: { listingId } },
+  });
+  if (!response.ok) throw toHttpError(response.status, error);
+}
+
+async function putNote(listingId: string, note: string) {
+  const { error, response } = await browserApi.PUT('/api/v1/saved-homes/{listingId}/note', {
+    params: { path: { listingId } },
+    body: { note },
+  });
+  if (!response.ok) throw toHttpError(response.status, error);
+}
+
+/** Ghi chú của một nhà đã lưu. Các lần lưu chạy lần lượt, nên bản gõ sau luôn thắng. */
+export function useSaveNote(listingId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    scope: { id: `note-${listingId}` },
+    mutationFn: (note: string) => putNote(listingId, note),
+    // Danh sách đang tải dở có thể mang ghi chú cũ về sau.
+    onMutate: () => queryClient.cancelQueries({ queryKey: listingKeys.saved }),
+    onSuccess: (_data, note) => {
+      queryClient.setQueryData<SavedHome[]>(listingKeys.saved, (homes) =>
+        homes?.map((home) => (home.id === listingId ? { ...home, note } : home)),
+      );
+    },
+  });
+}
+
+/** Các nhà để so sánh, theo thứ tự `ids`. Nhà đã gỡ thì chỉ đếm, không làm hỏng cả bảng. */
+export function useComparedHomes(ids: string[]) {
+  return useQueries({
+    queries: ids.map((id) => listingDetailOptions(id, browserApi)),
+    combine: (results) => {
+      const isGone = (error: Error | null) => error instanceof HttpError && error.status === 404;
+      return {
+        homes: results.flatMap(({ data }) => data ?? []),
+        goneCount: results.filter(({ error }) => isGone(error)).length,
+        isPending: results.some((result) => result.isPending),
+        isError: results.some(({ error }) => error !== null && !isGone(error)),
+        refetch: () => results.forEach((result) => void result.refetch()),
+      };
+    },
+  });
+}
+
 /**
  * Lưu hoặc bỏ lưu một nhà: cập nhật danh sách ngay (optimistic), lỗi thì hoàn lại rồi gọi
- * `onFailed`. `needsLogin` đúng khi lỗi vì chưa đăng nhập.
+ * `onFailed`. `needsLogin` đúng khi lỗi vì chưa đăng nhập. Bỏ lưu làm mất ghi chú, nên nhà có ghi
+ * chú thì gọi `onNoteLost` kèm hàm lấy lại.
  */
 export function useToggleSaved(
   listing: ListingCard,
-  onFailed: (reason: { needsLogin: boolean }) => void,
+  {
+    onFailed,
+    onNoteLost,
+  }: {
+    onFailed: (reason: { needsLogin: boolean }) => void;
+    onNoteLost: (restore: () => void) => void;
+  },
 ) {
   const queryClient = useQueryClient();
   const isSaved = useIsSaved(listing.id);
+  const restore = useMutation({
+    mutationFn: async (note: string) => {
+      await putSaved(listing.id);
+      await putNote(listing.id, note);
+    },
+    onError: () => onFailed({ needsLogin: false }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: listingKeys.saved }),
+  });
 
   const mutation = useMutation({
     mutationFn: async (nextSaved: boolean) => {
-      const params = { params: { path: { listingId: listing.id } } };
-      const { error, response } = nextSaved
-        ? await browserApi.PUT('/api/v1/saved-homes/{listingId}', params)
-        : await browserApi.DELETE('/api/v1/saved-homes/{listingId}', params);
+      if (nextSaved) return putSaved(listing.id);
+      const { error, response } = await browserApi.DELETE('/api/v1/saved-homes/{listingId}', {
+        params: { path: { listingId: listing.id } },
+      });
       if (!response.ok) throw toHttpError(response.status, error);
     },
     onMutate: async (nextSaved) => {
       await queryClient.cancelQueries({ queryKey: listingKeys.saved });
-      const previous = queryClient.getQueryData<ListingCard[]>(listingKeys.saved);
-      queryClient.setQueryData<ListingCard[]>(listingKeys.saved, (current = []) =>
-        nextSaved ? [listing, ...current] : current.filter((home) => home.id !== listing.id),
+      const previous = queryClient.getQueryData<SavedHome[]>(listingKeys.saved);
+      queryClient.setQueryData<SavedHome[]>(listingKeys.saved, (current = []) =>
+        nextSaved
+          ? [{ ...listing, note: '' }, ...current]
+          : current.filter((home) => home.id !== listing.id),
       );
       return { previous };
+    },
+    onSuccess: (_data, nextSaved, { previous }) => {
+      const note = previous?.find((home) => home.id === listing.id)?.note;
+      if (!nextSaved && note) onNoteLost(() => restore.mutate(note));
     },
     onError: (error, _next, context) => {
       // Chưa từng tải được danh sách (khách): `setQueryData(undefined)` không xoá được bản tạm.

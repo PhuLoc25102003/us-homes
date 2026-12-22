@@ -16,6 +16,7 @@ export const routes = {
   twoFactor: '/two-factor',
   account: '/account',
   savedHomes: '/account/saved',
+  compareHomes: '/account/saved/compare',
   manageHomes: '/account/homes',
   newHome: '/account/homes/new',
   editHome: (id: string) => `/account/homes/${encodeURIComponent(id)}`,
