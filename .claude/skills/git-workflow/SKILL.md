@@ -3,11 +3,9 @@ name: git-workflow
 description: Dùng khi tạo issue, tạo nhánh, commit, đẩy code, mở hoặc cập nhật PR, merge, xử lý hotfix hoặc revert trong us-homes, và khi bắt đầu một việc mới cần đi theo flow phát triển chuẩn.
 ---
 
-> **Lưu ý:** thay `<owner>/us-homes` bằng repo thật sau khi tạo. Scope commit: `web`, `api`, `shared`, `db`, `auth`, `listings`, `leads`, `ui`, `deps`, `ci`, `docs`. Ví dụ `study` bên dưới chỉ để minh hoạ định dạng.
-
 # Flow phát triển
 
-Repo: `https://github.com/<owner>/us-homes`. Nhánh `main` là production, nhánh `develop` là nơi tích hợp việc đang phát triển. Quy ước gốc nằm ở `docs/06-conventions.md`.
+Repo: `https://github.com/PhuLoc25102003/us-homes`. Nhánh `main` là production, nhánh `develop` là nơi tích hợp việc đang phát triển. Quy ước gốc nằm ở `docs/06-conventions.md`.
 
 ```text
 Issue → Nhánh từ develop → Code + test → Kiểm tra → Commit → Push → PR vào develop → Review → Squash merge → Dọn nhánh
@@ -27,17 +25,17 @@ develop → PR phát hành vào main → Merge commit → Deploy
 
 Ưu tiên GitHub CLI. Kiểm tra bằng `gh auth status`. Nếu chưa có `gh`, soạn sẵn nội dung và đưa người dùng link:
 
-- Tạo issue: `https://github.com/<owner>/us-homes/issues/new`
-- Tạo PR: `https://github.com/<owner>/us-homes/compare/develop...<tên-nhánh>?expand=1`
+- Tạo issue: `https://github.com/PhuLoc25102003/us-homes/issues/new`
+- Tạo PR: `https://github.com/PhuLoc25102003/us-homes/compare/develop...<tên-nhánh>?expand=1`
 
 ## 1. Issue
 
-Chọn việc từ `docs/07-progress.md`, theo mục "Việc tiếp theo". Mỗi việc có một issue, đủ nhỏ để xong trong một PR. Ngoại lệ: sửa tài liệu hoặc cấu hình nhỏ dưới khoảng 20 dòng có thể bỏ qua issue.
+Chọn việc từ `docs/07-progress.md`, theo mục "Việc tiếp theo". Gộp các việc liên quan (cùng tính năng, cùng nhóm file) vào một issue và một PR, không tách nhỏ từng dòng. Ngoại lệ: sửa tài liệu hoặc cấu hình nhỏ dưới khoảng 20 dòng có thể bỏ qua issue.
 
 Tiêu đề viết tiếng Việt theo dạng `<type>(<scope>): <kết quả mong muốn>`:
 
 ```text
-feat(study): thêm chế độ nghe viết
+feat(listings): thêm gom cụm marker trên bản đồ
 fix(auth): không bị đăng xuất khi nhiều request cùng refresh
 ```
 
@@ -50,7 +48,7 @@ fix(auth): không bị đăng xuất khi nhiều request cùng refresh
 | `test`     | Chỉ thêm hoặc sửa test            | `type:test`     |
 | `chore`    | Công cụ, dependency, CI, cấu hình | `type:chore`    |
 
-Scope: `web`, `api`, `shared`, `db`, `auth`, `users`, `sets`, `cards`, `import`, `study`, `progress`, `stats`, `ui`, `deps`, `ci`, `docs`. Thêm `priority:high` nếu việc đang chặn việc khác hoặc lỗi ảnh hưởng người dùng.
+Scope: `web`, `api`, `shared`, `db`, `auth`, `users`, `listings`, `leads`, `ui`, `deps`, `ci`, `docs`. Thêm `priority:high` nếu việc đang chặn việc khác hoặc lỗi ảnh hưởng người dùng.
 
 Nội dung cho tính năng hoặc việc thường:
 
@@ -94,17 +92,17 @@ Nội dung cho lỗi:
 ```
 
 ```bash
-gh issue create --title "feat(study): thêm chế độ nghe viết" --label "type:feat" --body-file <file>
+gh issue create --title "feat(listings): thêm gom cụm marker trên bản đồ" --label "type:feat" --body-file <file>
 ```
 
-Label chưa có thì hỏi người dùng rồi tạo một lần bằng `gh label create <tên> --force`.
+Label chưa có thì bỏ qua hoặc dùng label tương đương có sẵn.
 
 ## 2. Nhánh
 
 Tên nhánh: `<type>/<số-issue>-<mô-tả-ngắn>`, chữ thường, không dấu, nối bằng `-`. Không có issue thì bỏ phần số.
 
 ```text
-feat/12-dictation-mode
+feat/12-map-clusters
 fix/31-refresh-race
 docs/fix-api-typo
 ```
@@ -112,7 +110,7 @@ docs/fix-api-typo
 ```bash
 git switch develop
 git pull --ff-only origin develop
-git switch -c feat/12-dictation-mode
+git switch -c feat/12-map-clusters
 ```
 
 Trước khi tạo nhánh, chạy `git status --short`. Nếu có thay đổi chưa commit không thuộc việc này, dừng lại và hỏi người dùng.
@@ -128,7 +126,7 @@ Dùng đúng skill theo loại việc:
 | Giao diện         | `ui-component` |
 | Đổi schema        | `db-migration` |
 
-Chỉ làm trong phạm vi issue. Việc phát sinh thì tạo issue khác.
+Việc phát sinh nhỏ hoặc liên quan thì làm luôn trong nhánh. Việc lớn không liên quan thì thêm dòng vào `docs/07-progress.md`.
 
 ## 4. Kiểm tra và commit
 
@@ -145,9 +143,9 @@ npm run build
 Commit theo Conventional Commits, tiêu đề tiếng Anh, thể mệnh lệnh, chữ thường, không dấu chấm cuối, tối đa 72 ký tự:
 
 ```text
-feat(study): add dictation mode
+feat(listings): add map marker clusters
 fix(auth): handle concurrent token refresh
-feat(api)!: change set response format
+feat(api)!: change listing response format
 ```
 
 Dấu `!` đánh dấu thay đổi phá vỡ tương thích, thân commit phải giải thích cách chuyển đổi. Stage đúng file cần thiết, không dùng `git add -A` khi còn thay đổi không liên quan.
@@ -167,9 +165,9 @@ Nếu `develop` có migration mới, rebase rồi kiểm tra thứ tự migratio
 ## 6. Pull request
 
 - Tiêu đề PR là commit sẽ vào `develop`, nên phải đúng định dạng commit ở trên.
-- Một PR giải quyết một việc, khoảng dưới 400 dòng, không tính lockfile và migration sinh tự động.
+- Một PR giải quyết một nhóm việc liên quan, thường dưới khoảng 1.500 dòng, không tính lockfile, code sinh tự động và migration. Ưu tiên ít PR hơn là PR nhỏ.
 - Chưa xong thì mở Draft.
-- Trong PR, cập nhật `docs/07-progress.md` theo mục "Cách cập nhật" của file đó: dòng của việc (`[x]` và số PR), `npm run progress`, "Đang ở" và "Việc tiếp theo" nằm luôn trong commit của việc, không mở PR docs riêng.
+- Trong PR, cập nhật `docs/07-progress.md`: đánh `[x]` kèm số PR ở dòng của việc, nằm luôn trong commit của việc, không mở PR docs riêng.
 - `Closes #12` chỉ tự đóng issue khi PR vào nhánh mặc định của repo. Nếu nhánh mặc định không phải `develop`, đóng issue thủ công sau khi merge.
 
 ```markdown
@@ -178,6 +176,10 @@ Closes #12
 ## Thay đổi
 
 ## Lý do
+
+## Quyết định
+
+Lựa chọn đã tự quyết, lý do và cách đổi lại. Ghi "Không có" nếu không có.
 
 ## Cách kiểm tra
 
@@ -197,7 +199,7 @@ Ghi "Không có" nếu không có.
 ```
 
 ```bash
-gh pr create --base develop --title "feat(study): add dictation mode" --body-file <file>
+gh pr create --base develop --title "feat(listings): add map marker clusters" --body-file <file>
 ```
 
 ## 7. Review và merge

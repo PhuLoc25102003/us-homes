@@ -1,9 +1,9 @@
 import Link from 'next/link';
+import { LocaleSwitcher } from '@/components/common/locale-switcher';
 import { Button } from '@/components/ui/button';
 import { AuthNav } from '@/features/auth/components/auth-nav';
 import type { Locale } from '@/lib/i18n/config';
 import { localePath } from '@/lib/locale-path';
-import { LocaleSwitcher } from './locale-switcher';
 
 interface Props {
   locale: Locale;

@@ -42,7 +42,10 @@ function ipAndEmail(request: Record<string, unknown>): string {
   return `${String(request.ip)}:${email.success ? email.data : ''}`;
 }
 
-/** Sửa tài khoản có thể phải kiểm tra mật khẩu, nên giới hạn theo từng người dùng. */
+/**
+ * Sửa tài khoản có thể phải kiểm tra mật khẩu, nên giới hạn theo từng người dùng.
+ * @public Dùng khi có endpoint đổi mật khẩu.
+ */
 export const ACCOUNT_THROTTLE = {
   ip: {
     limit: ACCOUNT_CHANGE_LIMIT_PER_USER,

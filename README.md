@@ -16,7 +16,7 @@ npm run prisma:seed -w @homes/api
 npm run dev
 ```
 
-Web `http://localhost:3000`, API `http://localhost:4000/api/v1`, tài liệu API `http://localhost:4000/docs`.
+Web `http://localhost:3000`, API `http://localhost:4000/api/v1`, tài liệu API `http://localhost:4000/api/docs`.
 Tài khoản demo sau khi seed: `buyer@example.com` hoặc `agent@example.com`, mật khẩu `Password-12345!`.
 
 Tên làm việc là `homes`: đổi bằng cách tìm và thay `@homes` và `us-homes`.

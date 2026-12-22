@@ -11,20 +11,24 @@
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
-    "lint": "turbo lint",
+    "lint": "turbo lint && node scripts/check-tech-stack.mjs",
     "typecheck": "turbo typecheck",
     "test": "turbo test",
     "test:e2e": "turbo run build --filter=@homes/api && npm run test:e2e -w @homes/web",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "knip": "knip",
-    "api:contract": "npm run contract:generate -w @homes/web",
+    "api:contract": "turbo run build --filter=@homes/api && npm run contract:generate -w @homes/web",
+    "gen": "turbo gen",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
     "db:migrate": "npm run prisma:migrate -w @homes/api",
     "prepare": "node .husky/install.mjs"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@turbo/gen": "^2.11.14",
     "husky": "^9.1.7",
     "knip": "^5.0.0",
     "lint-staged": "^17.6.1",
@@ -34,5 +38,9 @@
   },
   "engines": {
     "node": "^24.11.0"
+  },
+  "overrides": {
+    "effect": "^3.22.1",
+    "mysql2": "^3.25.0"
   }
 }

@@ -1,11 +1,22 @@
 # Tiến độ
 
-Khung sườn đã dựng; chưa chạy thực tế toàn bộ. Việc còn lại (theo playbook), đánh `[x]` khi xong kèm số PR.
+Khung sườn đã dựng và chạy được: lint, typecheck, test, build, E2E đều qua (22/12/2026). Việc còn lại (theo playbook), đánh `[x]` khi xong kèm số PR.
 
 ## Việc tiếp theo
 
-- [ ] Xác minh khung sườn: `npm install`, migrate, seed, `api:contract`, lint, typecheck, test, build, E2E.
-- [ ] Integration test API: luồng auth, IDOR (B không đọc được của A), listings, leads.
+- [x] Xác minh khung sườn: `npm install`, migrate, seed, `api:contract`, lint, typecheck, test, build, E2E.
+- [x] Integration test API: luồng auth, saved-homes, leads, listings, kể cả ca "B không đọc được của A".
+- [x] Rào chắn tự động: luật ESLint cho token và React Compiler, danh sách thư viện, commitlint, `npm run gen`.
+
+## Chuyển sang thư viện chuẩn
+
+Theo `docs/09-tech-stack.md`.
+
+- [ ] Bản đồ dùng react-map-gl, không tạo lại bản đồ khi `listings` đổi. Gắn vào trang rồi thì bỏ ngoại lệ bản đồ trong `knip.json`.
+- [ ] Redis dùng @upstash/redis; log dùng nestjs-pino.
+- [ ] Bộ component shadcn/ui (select, dialog, form field) và sonner.
+- [ ] Trì hoãn ô nhập chữ trong `search-filters.tsx`; nút lưu nhà lấy dữ liệu bằng `select`.
+- [ ] Chốt Better Auth hay mở rộng auth hiện có, trước khi làm MFA và quên mật khẩu.
 
 ## Bảo mật và pháp lý
 

@@ -1,133 +1,81 @@
 ---
 name: new-feature
-description: Dùng khi thêm một tính năng trọn vẹn cần cả backend và frontend trong us-homes, ví dụ quản lý bộ từ, import, thống kê. Không dùng khi chỉ sửa một endpoint (api-endpoint) hoặc chỉ sửa giao diện (ui-component).
+description: Dùng khi thêm một tính năng trọn vẹn cần cả backend và frontend trong us-homes, ví dụ tìm kiếm đã lưu, quản lý listing cho agent, hộp thư lead. Không dùng khi chỉ sửa một endpoint (api-endpoint) hoặc chỉ sửa giao diện (ui-component).
 ---
-
-> **Khác với ví dụ bên dưới (lấy từ vocab-app):** web gọi API qua typed client (`lib/api/client.ts` browser, `lib/api/server.ts` server) trong `features/<tên>/queries.ts` (`queryOptions` nhận `api`), không có `lib/http.ts`. Trạng thái bộ lọc nằm trên URL (nuqs). Chạy `npm run api:contract` sau khi đổi endpoint. Mẫu thật: `apps/web/src/features/listings`.
 
 # Thêm tính năng trọn vẹn
 
-Đọc trước: `docs/00-overview.md`, `docs/01-code-structure.md` (mục Hiện trạng), `docs/03-api.md`, `docs/04-security.md`.
+Đọc trước: `docs/00-overview.md`, `docs/01-code-structure.md`, `docs/03-api.md`, `docs/04-security.md`, `docs/09-tech-stack.md`. Xem `docs/07-progress.md` trước khi giả định một tính năng đã có.
 
-Ví dụ dưới dùng tính năng `sets`. Thay bằng tên tính năng thật.
+## Mẫu chuẩn
 
-## Điều kiện nền
+Tính năng `listings` là mẫu. Mở các file này và giữ đúng cấu trúc:
 
-Route cần đăng nhập chỉ chạy được sau khi module auth xong, vì `AuthGuard` hiện từ chối mọi route không có `@Public()`. Nếu chưa có JWT, `@CurrentUser()`, `RolesGuard`, `OwnershipGuard`, hãy làm module auth trước hoặc báo người dùng. Không nới lỏng guard để đi tiếp.
+| Lớp                     | File mẫu                                                           |
+| ----------------------- | ------------------------------------------------------------------ |
+| Schema dùng chung       | `packages/shared/src/schemas/listing.ts`                           |
+| API                     | `apps/api/src/modules/listings/`                                   |
+| Query key, query option | `apps/web/src/features/listings/queries.ts`                        |
+| Hook, mutation          | `apps/web/src/features/listings/hooks.ts`                          |
+| Trạng thái trên URL     | `apps/web/src/features/listings/search-params.ts`                  |
+| Component đủ trạng thái | `apps/web/src/features/listings/components/search-results.tsx`     |
+| Form                    | `apps/web/src/features/listings/components/contact-agent-form.tsx` |
+| Trang công khai         | `apps/web/src/app/[locale]/homes/page.tsx`                         |
+| Trang cần đăng nhập     | `apps/web/src/app/[locale]/account/saved/page.tsx`                 |
+
+Không tạo thư mục hoặc lớp ngoài các loại trên. Thấy cần loại mới thì dừng lại và hỏi người dùng.
 
 ## Các bước, làm đúng thứ tự
 
-### 1. Schema Zod ở shared
+Khung file tạo bằng lệnh, không chép tay. Chạy `npm run gen -- module --args <tên-số-nhiều> <tên-số-ít>` trước bước 1 và `npm run gen -- feature --args <tên-số-nhiều> <tên-số-ít>` trước bước 5, rồi sửa các chỗ `TODO`.
 
-Tạo `packages/shared/src/schemas/<tên>.ts`, export từ `packages/shared/src/index.ts`, rồi chạy `npm run build -w @homes/shared`.
+1. **Schema:** tạo `packages/shared/src/schemas/<tên>.ts`, export từ `packages/shared/src/index.ts`, thêm mã lỗi vào `packages/shared/src/errors.ts`, chạy `npm run build -w @homes/shared`.
+2. **Database:** nếu đổi dữ liệu, dùng skill `db-migration`.
+3. **API và integration test:** dùng skill `api-endpoint`.
+4. **Hợp đồng:** chạy `npm run api:contract` để web có kiểu mới.
+5. **`features/<tên>/queries.ts`:** khai báo `<tên>Keys` và các hàm trả về `queryOptions`, nhận `api: Api` làm tham số.
+6. **`features/<tên>/hooks.ts`:** gọi các option trên với `browserApi`. Mutation xong thì `invalidateQueries` theo key.
+7. **Component:** dùng skill `ui-component`.
+8. **Trang trong `app/[locale]/`:** prefetch ở server, bọc `HydrationBoundary`, không chứa nghiệp vụ.
+9. **Chữ hiển thị:** thêm key vào cả hai file `locales/en/common.json` và `locales/es/common.json`.
+10. **Tài liệu:** cập nhật `docs/03-api.md`, `docs/07-progress.md`, và `docs/02-database.md` hoặc `docs/05-ui-tokens.md` nếu có đổi.
 
-```ts
-import { z } from 'zod';
-
-export const updateSetSchema = z.object({
-  title: z.string().trim().min(1).max(200).optional(),
-});
-export type UpdateSetDto = z.infer<typeof updateSetSchema>;
-```
-
-Thêm mã lỗi mới vào `packages/shared/src/errors.ts`.
-
-### 2. Prisma, nếu đổi dữ liệu
-
-Dùng skill `db-migration`.
-
-### 3. Module NestJS
-
-Tạo trong `apps/api/src/modules/<tên>/`: `<tên>.module.ts`, `<tên>.controller.ts`, `<tên>.service.ts`, `<tên>.repository.ts`. Làm từng endpoint theo skill `api-endpoint`.
-
-- Controller chỉ nhận request và trả response.
-- Service chứa nghiệp vụ, không dùng `req` hay `res`.
-- Repository kế thừa `BaseRepository` và là nơi duy nhất gọi Prisma.
-- `dto/` chỉ dùng khi cần type riêng cho API. Schema vẫn nằm ở shared.
-
-### 4. Test integration
-
-Tạo `apps/api/test/<tên>.integration.test.ts`. Mỗi endpoint có đủ: 401 khi chưa đăng nhập, 403 khi sai vai trò hoặc không sở hữu, trường hợp thành công, và 400 nếu có input. Mẫu test xem skill `api-endpoint`.
-
-### 5. API client và hook
-
-`apps/web/src/features/<tên>/api.ts`:
+## Mẫu `queries.ts`
 
 ```ts
-import type { CreateSetInput } from '@homes/shared';
-import { http } from '@/lib/http';
+import { queryOptions } from '@tanstack/react-query';
+import { toHttpError } from '@/lib/api/http-error';
+import type { Api } from '@/lib/api/types';
 
-interface StudySetView {
-  id: string;
-  title: string;
-  cardCount: number;
-}
+export const savedHomeKeys = { all: ['saved-homes'] as const };
 
-export const setKeys = {
-  all: ['sets'] as const,
-  list: () => [...setKeys.all, 'list'] as const,
-};
-
-export async function getSets() {
-  const body = await http<{ data: StudySetView[] }>('/sets');
-  return body.data;
-}
-
-export async function createSet(input: CreateSetInput) {
-  const body = await http<{ data: StudySetView }>('/sets', {
-    method: 'POST',
-    body: JSON.stringify(input),
-  });
-  return body.data;
-}
-```
-
-`apps/web/src/features/<tên>/hooks/use-sets.ts`:
-
-```ts
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createSet, getSets, setKeys } from '../api';
-
-export function useSets() {
-  return useQuery({ queryKey: setKeys.list(), queryFn: getSets });
-}
-
-export function useCreateSet() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: createSet,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: setKeys.all }),
+export function savedHomesOptions(api: Api) {
+  return queryOptions({
+    queryKey: savedHomeKeys.all,
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/saved-homes', { signal });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
   });
 }
 ```
 
-Form dùng React Hook Form với `zodResolver(<schema từ shared>)`.
+## Client API nào ở đâu
 
-### 6. Component đủ 4 trạng thái
-
-Tạo trong `features/<tên>/components/`, theo skill `ui-component`. Page trong `src/app` chỉ gọi component của feature.
-
-```tsx
-export function SetList() {
-  const sets = useSets();
-  if (sets.isPending) return <SetListSkeleton />;
-  if (sets.isError) return <ErrorState onRetry={() => sets.refetch()} />;
-  if (sets.data.length === 0) return <SetListEmpty />;
-  return <SetRows sets={sets.data} />;
-}
-```
-
-### 7. Cập nhật tài liệu
-
-Cập nhật `docs/03-api.md`. Đổi database thì cập nhật `docs/02-database.md`, thêm token thì cập nhật `docs/05-ui-tokens.md`.
+| Nơi chạy                | Dùng                                                     |
+| ----------------------- | -------------------------------------------------------- |
+| Trình duyệt, trong hook | `browserApi` từ `lib/api/client.ts`                      |
+| Server, trang công khai | `publicApi({ revalidate, tags })` từ `lib/api/server.ts` |
+| Server, dưới `/account` | `await sessionApi()` từ `lib/api/server.ts`              |
 
 ## Checklist cuối
 
 - [ ] Schema ở `@homes/shared`, dùng cho cả API và form
-- [ ] Controller → Service → Repository, không gọi Prisma ngoài repository
-- [ ] Có guard đúng quyền, test 401, 403, thành công đều xanh
-- [ ] UI có loading, empty, error, success
-- [ ] Đạt checklist của `ui-component`
-- [ ] `docs/` đã cập nhật
+- [ ] Không tự viết `queryKey` hay `fetch` trong component
+- [ ] Trạng thái lọc, sắp xếp, tab nằm trên URL; dữ liệu server chỉ nằm trong TanStack Query
+- [ ] Trang công khai không đọc cookie
+- [ ] Đạt checklist của `api-endpoint` và `ui-component`
+- [ ] Không thêm thư viện ngoài `docs/09-tech-stack.md`
 - [ ] `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` đều qua
 - [ ] Chạy skill `code-review` trước khi commit

@@ -16,6 +16,7 @@ npm run lint
 npm run typecheck
 npm run knip         # code và dependency thừa
 npm run format
+npm run gen -- module --args <tên-số-nhiều> <tên-số-ít>    # khung module API; `feature` cho web
 
 npm run db:up        # docker compose up -d (Postgres + PostGIS, Redis)
 npm run db:down
@@ -62,7 +63,9 @@ Dự án đang ở dạng khung sườn. Việc chưa làm nằm ở `docs/07-pr
 15. Thay đổi database theo kiểu "thêm". Đổi tên hoặc xoá cột chia hai lần deploy. Không bao giờ lưu SSN, số thẻ, số tài khoản ngân hàng.
 16. Hành động nhạy cảm (xem hay xuất lead, đổi quyền, xoá listing) ghi `AuditLog`.
 17. Không commit `.env`. Biến mới phải có trong `.env.example` và `apps/api/src/config/env.ts` hoặc `apps/web/src/env.ts`.
-18. Commit theo Conventional Commits. Đổi API, database hoặc token thì cập nhật `docs/` cùng commit.
+18. Không tự viết thứ đã có thư viện: tra `docs/09-tech-stack.md` và dùng đúng thư viện trong bảng. Nhu cầu chưa có trong bảng thì hỏi trước khi cài hoặc tự viết; khi chạy `ship-task` thì tự chọn theo tiêu chí trong tài liệu đó.
+19. Không tạo loại thư mục hoặc lớp mới. Module API theo `modules/listings`, tính năng web theo `features/listings`, tạo mới bằng `npm run gen`; thấy cần khác thì hỏi trước.
+20. Commit theo Conventional Commits. Đổi API, database hoặc token thì cập nhật `docs/` cùng commit.
 
 ## Khi làm việc gì
 
@@ -73,6 +76,7 @@ Dự án đang ở dạng khung sườn. Việc chưa làm nằm ở `docs/07-pr
 | Component, trang, form       | `docs/05-ui-tokens.md`                          | `ui-component` |
 | Đổi Prisma schema            | `docs/02-database.md`                           | `db-migration` |
 | Auth, quyền, dữ liệu cá nhân | `docs/04-security.md`                           | `api-endpoint` |
+| Thêm hoặc chọn thư viện      | `docs/09-tech-stack.md`                         | Không có       |
 | Tên, test, Git, CI, env      | `docs/06-conventions.md`                        | `git-workflow` |
 | Deploy                       | `docs/08-deploy.md`                             | Không có       |
 | Quyết định kiến trúc         | `docs/adr/`                                     | Không có       |

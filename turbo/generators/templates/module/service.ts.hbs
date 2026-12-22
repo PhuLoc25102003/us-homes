@@ -1,0 +1,12 @@
+import { Injectable } from '@nestjs/common';
+import { ok } from '../../common/base/pagination';
+import { {{pascalCase name}}Repository } from './{{name}}.repository';
+
+@Injectable()
+export class {{pascalCase name}}Service {
+  constructor(private readonly {{camelCase name}}: {{pascalCase name}}Repository) {}
+
+  async list(userId: string) {
+    return ok(await this.{{camelCase name}}.list(userId));
+  }
+}

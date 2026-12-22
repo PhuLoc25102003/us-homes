@@ -1,0 +1,21 @@
+import { Controller, Get } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { {{camelCase item}}ListResponseSchema } from '@homes/shared';
+import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
+import { {{pascalCase name}}Service } from './{{name}}.service';
+
+@ApiTags('{{name}}')
+@ApiBearerAuth()
+@Controller('{{name}}')
+export class {{pascalCase name}}Controller {
+  constructor(private readonly {{camelCase name}}: {{pascalCase name}}Service) {}
+
+  @Get()
+  @ApiOperation({ summary: 'TODO: describe' })
+  @ApiZodResponse({{camelCase item}}ListResponseSchema)
+  list(@CurrentUser() user: CurrentUserData) {
+    return this.{{camelCase name}}.list(user.id);
+  }
+}

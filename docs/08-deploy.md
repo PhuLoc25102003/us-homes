@@ -5,7 +5,7 @@ Gợi ý khởi đầu (đổi được): web trên Vercel, API trên Render ho�
 ## Quy tắc
 
 - Đặt vùng (region) API và database gần nhau và gần người dùng Mỹ (ví dụ `us-east`).
-- Web và API cùng site (ví dụ `www.` và `api.` của một domain) để cookie phiên `SameSite=Lax` hoạt động; đặt `COOKIE_DOMAIN` và `CORS_ORIGINS`.
+- Web và API cùng site (ví dụ `www.` và `api.` của một domain) để cookie phiên `SameSite=Lax` hoạt động; đặt `REFRESH_COOKIE_DOMAIN` và `CORS_ORIGINS`.
 - `DATABASE_URL` dùng pooler, `DIRECT_URL` dùng cho migrate.
 - Chạy `npm run prisma:deploy -w @homes/api` trước khi chuyển lưu lượng.
 - `SITE_URL` đúng domain thật (canonical, sitemap, hreflang dựa vào đây).

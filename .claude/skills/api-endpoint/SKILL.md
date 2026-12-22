@@ -3,115 +3,76 @@ name: api-endpoint
 description: Dùng khi thêm hoặc sửa một endpoint REST trong apps/api của us-homes, gồm validate, phân quyền, mã lỗi, phân trang, Swagger và test. Nếu cần cả giao diện, dùng new-feature.
 ---
 
-> **Khác với ví dụ bên dưới (lấy từ vocab-app):** danh sách công khai dùng cursor (`cursorPaginationSchema`, `cursorPage` trong `common/base/pagination.ts`), không dùng offset; response khai báo bằng `@ApiZodResponse(schema)` (không dùng Swagger decorator tay); tách tenant bằng `brokerageId`; hành động nhạy cảm ghi `AuditLog`; xong thì chạy `npm run api:contract`. Mẫu thật: `apps/api/src/modules/listings`.
-
 # Thêm hoặc sửa endpoint
 
 Đọc trước: `docs/03-api.md`, `docs/04-security.md`. Không đổi ngầm hợp đồng `/api/v1`. Thay đổi phá vỡ tương thích phải đi qua `/api/v2`.
 
+## Code mẫu: mở file thật trước khi viết
+
+| Cần làm                                           | Chép cấu trúc từ                         |
+| ------------------------------------------------- | ---------------------------------------- |
+| Danh sách công khai, chi tiết, tạo, sửa, xoá      | `apps/api/src/modules/listings/`         |
+| Dữ liệu riêng của người gọi                       | `apps/api/src/modules/saved-homes/`      |
+| Form công khai chống spam, danh sách theo công ty | `apps/api/src/modules/leads/`            |
+| Schema request và response                        | `packages/shared/src/schemas/listing.ts` |
+
+Mỗi module có đúng bốn file: `<tên>.module.ts`, `<tên>.controller.ts`, `<tên>.service.ts`, `<tên>.repository.ts`. Module mới tạo bằng `npm run gen -- module --args <tên-số-nhiều> <tên-số-ít>` (kebab-case): lệnh này tạo cả schema, integration test và đăng ký vào `apps/api/src/app.module.ts`. Sau đó sửa các chỗ `TODO`.
+
 ## Nền có sẵn
 
-| Cần                        | Dùng                                                                    |
-| -------------------------- | ----------------------------------------------------------------------- |
-| Mã lỗi                     | `ERROR_CODES` trong `packages/shared/src/errors.ts`                     |
-| Lỗi nghiệp vụ              | `AppError` trong `apps/api/src/common/errors/app-error.ts`              |
-| Tham số danh sách          | `paginationSchema`, type `Pagination` từ `@homes/shared`                |
-| Dữ liệu trả về, phân trang | `ok()`, `paginated()`, `toSkipTake()` trong `common/base/pagination.ts` |
-| Tài liệu API               | Swagger tại `/api/docs`, cấu hình ở `src/config/swagger.ts`             |
-
-`sort` phải được đối chiếu với danh sách trường cho phép trong repository. Không đưa thẳng vào `orderBy`.
-
-`@Roles()`, `@CheckOwnership()`, `@CurrentUser()` nằm trong `common/decorators`, các guard nằm trong `common/guards` và đã chạy toàn cục. Tài nguyên mới cần kiểm tra sở hữu thì thêm vào `OwnershipRepository` và `RESOURCES` trong `ownership.guard.ts`.
+| Cần                    | Dùng                                                                                                       |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Validate input         | `ZodValidationPipe` trong `common/pipes/zod-validation.pipe.ts`                                            |
+| Khai báo OpenAPI       | `@ApiZodBody(schema)`, `@ApiZodQuery(schema)`, `@ApiZodResponse(schema, status)` trong `common/decorators` |
+| Bọc dữ liệu trả về     | `ok()` trong `common/base/pagination.ts`                                                                   |
+| Phân trang             | `cursorPaginationSchema` (shared), `cursorPage()`, `decodeCursor()`                                        |
+| Cache trang công khai  | `@PublicCache()`                                                                                           |
+| Lỗi nghiệp vụ          | `AppError` với mã trong `ERROR_CODES` (`packages/shared/src/errors.ts`)                                    |
+| Ghi hành động nhạy cảm | `AuditService`                                                                                             |
+| Chống bot              | `TurnstileService`                                                                                         |
 
 ## Các bước
 
-1. Định nghĩa hoặc dùng lại schema trong `packages/shared/src/schemas`, rồi `npm run build -w @homes/shared`.
+1. Định nghĩa hoặc dùng lại schema trong `packages/shared/src/schemas`, export từ `packages/shared/src/index.ts`, rồi `npm run build -w @homes/shared`.
 2. Thêm mã lỗi vào `errors.ts` nếu cần.
 3. Viết repository, service, controller.
 4. Chọn đúng một mức truy cập:
 
-| Ai được gọi         | Khai báo                                      |
-| ------------------- | --------------------------------------------- |
-| Ai cũng gọi được    | `@Public()`                                   |
-| Khách và người dùng | `@OptionalAuth()`, đọc bằng `@OptionalUser()` |
-| Đã đăng nhập        | Không thêm gì, `AuthGuard` đã áp dụng         |
-| Theo vai trò        | `@Roles('TEACHER', 'ADMIN')`                  |
-| Chủ tài nguyên      | `@CheckOwnership('set')`                      |
+| Ai được gọi         | Khai báo                                                                       |
+| ------------------- | ------------------------------------------------------------------------------ |
+| Ai cũng gọi được    | `@Public()`                                                                    |
+| Khách và người dùng | `@OptionalAuth()`, đọc bằng `@OptionalUser()`                                  |
+| Đã đăng nhập        | Không thêm gì, `AuthGuard` đã áp dụng. Lọc theo `user.id` của `@CurrentUser()` |
+| Theo vai trò        | `@Roles('AGENT', 'BROKER_ADMIN', 'ADMIN')`, `ADMIN` cũng phải ghi rõ           |
+| Chủ tài nguyên      | `@CheckOwnership('listing')`                                                   |
 
-5. Thêm Swagger decorator và test.
-6. Cập nhật bảng endpoint trong `docs/03-api.md`.
+5. Viết test.
+6. Chạy `npm run api:contract` và commit cả `apps/web/src/lib/api/schema.d.ts`.
+7. Cập nhật bảng endpoint trong `docs/03-api.md`.
 
-## Mẫu
+## Quy tắc theo lớp
 
-```ts
-@ApiTags('sets')
-@ApiBearerAuth()
-@Controller('sets')
-export class SetsController {
-  constructor(private readonly sets: SetsService) {}
-
-  @Public()
-  @Get('public')
-  @ApiOperation({ summary: 'Tìm bộ từ công khai' })
-  findPublic(@Query(new ZodValidationPipe(paginationSchema)) query: Pagination) {
-    return this.sets.findPublic(query);
-  }
-
-  @Patch(':id')
-  @CheckOwnership('set')
-  @ApiOperation({ summary: 'Sửa thông tin bộ từ' })
-  update(@Param('id') id: string, @Body(new ZodValidationPipe(updateSetSchema)) dto: UpdateSetDto) {
-    return this.sets.update(id, dto);
-  }
-}
-```
-
-```ts
-@Injectable()
-export class SetsService {
-  constructor(private readonly repository: SetsRepository) {}
-
-  async findPublic(query: Pagination) {
-    const [items, total] = await this.repository.findPublic(query);
-    return paginated(items, total, query);
-  }
-
-  async update(id: string, dto: UpdateSetDto) {
-    const set = await this.repository.update(id, dto);
-    if (!set) {
-      throw new AppError(ERROR_CODES.SET_NOT_FOUND, 'Không tìm thấy bộ từ', HttpStatus.NOT_FOUND);
-    }
-    return ok(set);
-  }
-}
-```
-
-```ts
-@Injectable()
-export class SetsRepository extends BaseRepository {
-  constructor(prisma: PrismaService) {
-    super(prisma);
-  }
-
-  findPublic(query: Pagination) {
-    const where = { visibility: 'PUBLIC', deletedAt: null } as const;
-    return Promise.all([
-      this.prisma.studySet.findMany({
-        where,
-        ...toSkipTake(query),
-        orderBy: { updatedAt: 'desc' },
-      }),
-      this.prisma.studySet.count({ where }),
-    ]);
-  }
-}
-```
+- **Controller:** chỉ nhận request, gọi service, khai báo quyền và OpenAPI.
+- **Service:** chứa nghiệp vụ, ném `AppError`, đổi bản ghi thành dạng trả về. Không nhận `request`; cần IP thì controller truyền `request.ip`.
+- **Repository:** kế thừa `BaseRepository`, là nơi duy nhất gọi Prisma, luôn dùng `select`, luôn lọc `deletedAt: null` với bảng xoá mềm.
+- **Danh sách:** lấy `limit + 1` bản ghi rồi đưa qua `cursorPage()`. `sort` đối chiếu với bảng cố định như `ORDER_BY` trong `listings.repository.ts`, không đưa thẳng vào `orderBy`.
+- **Tách tenant:** lọc bằng `brokerageId` lấy từ `@CurrentUser()`. Không nhận `brokerageId`, `agentId`, `role` từ client.
+- **Tài nguyên mới cần kiểm tra sở hữu:** thêm vào `OwnedResource` và `OwnershipRepository`, rồi thêm vào `RESOURCES` trong `ownership.guard.ts`.
+- **Ghi `AuditLog`:** xem hoặc xuất lead, đổi quyền, sửa hoặc xoá listing.
 
 ## Test
 
-Đặt trong `apps/api/test/<tên>.integration.test.ts`. Test chạy trên database `<tên>_test`, không đụng dữ liệu dev.
+Đặt trong `apps/api/test/<tên>.integration.test.ts`. Test chạy trên database `<tên>_test`, không đụng dữ liệu dev, cần `npm run db:up`. File thật: `apps/api/test/listings.integration.test.ts`.
 
 ```ts
+import type { NestFastifyApplication } from '@nestjs/platform-fastify';
+import request from 'supertest';
+import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
+import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
+import { createTestApp } from './support/app';
+import { resetDatabase } from './support/database';
+import { createListing, createUser } from './support/factories';
+
 let app: NestFastifyApplication;
 let prisma: PrismaService;
 
@@ -119,22 +80,33 @@ beforeAll(async () => {
   app = await createTestApp();
   prisma = app.get(PrismaService);
 });
-
 beforeEach(() => resetDatabase(prisma));
 afterAll(() => app.close());
 
-it('trả 401 khi chưa đăng nhập', async () => {
-  await request(app.getHttpServer()).patch(`/api/v1/sets/${id}`).send({ title: 'A' }).expect(401);
+it('agent B không sửa được listing của agent A', async () => {
+  const a = await createUser(app, { role: 'AGENT' });
+  const b = await createUser(app, { role: 'AGENT' });
+  const listing = await createListing(app, { agentId: a.id });
+
+  await request(app.getHttpServer())
+    .patch(`/api/v1/listings/${listing.id}`)
+    .set(b.auth)
+    .send({ priceUsd: 1 })
+    .expect(403);
+
+  const after = await prisma.listing.findUniqueOrThrow({ where: { id: listing.id } });
+  expect(after.priceUsd).toBe(500_000);
 });
 ```
 
+Endpoint giới hạn theo IP (đăng ký, đăng nhập, gửi lead): thêm `.set(freshIp())` để các ca không chặn lẫn nhau.
+
 ## Checklist cuối
 
-- [ ] Body, query và param có input tự do đều qua `ZodValidationPipe` với schema từ shared
-- [ ] `@Public`, `@Roles`, `@CheckOwnership` đúng mức truy cập
-- [ ] Query không tin `id` một mình, có `ownerId` hoặc qua `OwnershipGuard`
-- [ ] Lỗi nghiệp vụ dùng `AppError` với mã trong `errors.ts`
-- [ ] Danh sách dùng `paginationSchema`, trả `{ data, meta }`, `limit` tối đa 100
-- [ ] Có Swagger decorator
-- [ ] Test có 401, 403 khi áp dụng, 400 và trường hợp thành công
-- [ ] `docs/03-api.md` đã cập nhật
+- [ ] Body và query đều qua `ZodValidationPipe` với schema từ shared
+- [ ] Đúng một mức truy cập; dữ liệu lọc theo `user.id` hoặc `brokerageId`, hoặc qua `@CheckOwnership`
+- [ ] Danh sách công khai dùng cursor, trả `{ data, meta }`, `limit` tối đa 50
+- [ ] Mỗi endpoint có body trả về đều có `@ApiZodResponse`
+- [ ] Test có 401, 403, 400 khi áp dụng, thành công, và "B không đọc được của A"
+- [ ] Hành động nhạy cảm ghi `AuditLog`, log không chứa email, SĐT, nội dung lead
+- [ ] `npm run api:contract` đã chạy, `docs/03-api.md` đã cập nhật

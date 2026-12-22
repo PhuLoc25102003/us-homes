@@ -1,5 +1,6 @@
 import { listingPath } from '@homes/shared';
 import type { MetadataRoute } from 'next';
+import { connection } from 'next/server';
 import { publicApi } from '@/lib/api/server';
 import { env } from '@/env';
 import { LOCALES } from '@/lib/i18n/config';
@@ -8,9 +9,9 @@ import { localePath } from '@/lib/locale-path';
 /** Mỗi sitemap tối đa 50.000 URL: khi nhiều nhà hơn thì chuyển sang `generateSitemaps`. */
 const MAX_PAGES = 20;
 
-export const revalidate = 3600;
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Tạo khi có request, để build không cần API đang chạy. Dữ liệu vẫn cache 1 giờ ở `publicApi`.
+  await connection();
   const api = publicApi({ revalidate: 3600, tags: ['listings'] });
   const homes: MetadataRoute.Sitemap = [];
   let cursor: string | undefined;

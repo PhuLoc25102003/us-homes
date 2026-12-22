@@ -28,23 +28,30 @@ const listing: ListingDetail = {
   agent: null,
 };
 
+/** Các trường JSON-LD mà test đọc. */
+interface ListingLd {
+  '@type': string;
+  offers: { availability: string };
+  about: { '@type': string; address: object; geo: object; floorSize?: { value: number } };
+}
+
 describe('buildListingJsonLd', () => {
   it('có loại, giá USD, địa chỉ, toạ độ và còn hàng', () => {
-    const ld = buildListingJsonLd(listing, 'https://example.com/homes/x') as Record<string, any>;
+    const ld = buildListingJsonLd(listing, 'https://example.com/homes/x') as unknown as ListingLd;
     expect(ld['@type']).toBe('RealEstateListing');
     expect(ld.offers).toMatchObject({ price: 899_000, priceCurrency: 'USD' });
     expect(ld.offers.availability).toBe('https://schema.org/InStock');
     expect(ld.about['@type']).toBe('SingleFamilyResidence');
     expect(ld.about.address).toMatchObject({ addressRegion: 'CA', postalCode: '95112' });
     expect(ld.about.geo).toMatchObject({ latitude: 37.33, longitude: -121.89 });
-    expect(ld.about.floorSize.value).toBe(1500);
+    expect(ld.about.floorSize?.value).toBe(1500);
   });
 
   it('nhà đã bán báo hết hàng, thiếu sqft thì bỏ floorSize', () => {
     const ld = buildListingJsonLd(
       { ...listing, status: 'sold', sqft: null },
       'https://example.com/x',
-    ) as Record<string, any>;
+    ) as unknown as ListingLd;
     expect(ld.offers.availability).toBe('https://schema.org/SoldOut');
     expect(ld.about.floorSize).toBeUndefined();
   });
@@ -55,7 +62,7 @@ describe('buildBreadcrumbJsonLd', () => {
     const ld = buildBreadcrumbJsonLd([
       { name: 'Home', url: 'https://example.com' },
       { name: 'CA', url: 'https://example.com/ca' },
-    ]) as Record<string, any>;
-    expect(ld.itemListElement.map((i: { position: number }) => i.position)).toEqual([1, 2]);
+    ]) as unknown as { itemListElement: { position: number }[] };
+    expect(ld.itemListElement.map((i) => i.position)).toEqual([1, 2]);
   });
 });
