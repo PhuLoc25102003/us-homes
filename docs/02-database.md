@@ -30,6 +30,8 @@ Không còn dùng, xoá ở lần deploy sau: `RefreshSession`, `OAuthAccount`, 
 
 `SellerRequest` là chủ nhà hỏi giá bán, tách khỏi `Lead` vì lead luôn gắn với một nhà đang đăng. Mọi agent của công ty nhận yêu cầu đều đọc được. Không xoá được công ty khi còn yêu cầu (`onDelete: Restrict`).
 
+`Lead` và `SellerRequest` có `status` (`new`, `contacted`, `closed`) và `note`. `note` là ghi chú nội bộ về khách, nên cũng là dữ liệu cá nhân: không log, không trả cho khách.
+
 ## PostGIS
 
 Migration đầu tạo `CREATE EXTENSION postgis` và index GiST trên biểu thức `geography(Point)` từ `latitude/longitude`. Truy vấn theo khung bản đồ (`/listings/map`) dùng `$queryRaw` trong `ListingsRepository` vì Prisma không biết kiểu này.

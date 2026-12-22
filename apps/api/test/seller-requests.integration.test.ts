@@ -1,6 +1,7 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import type { Mail } from '../src/infrastructure/mail/mail.service';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { createTestApp } from './support/app';
 import { resetDatabase } from './support/database';
@@ -8,13 +9,17 @@ import { createBrokerage, createUser, freshIp } from './support/factories';
 
 let app: NestFastifyApplication;
 let prisma: PrismaService;
+const outbox: Mail[] = [];
 const http = () => request(app.getHttpServer());
 
 beforeAll(async () => {
-  app = await createTestApp();
+  app = await createTestApp({}, {}, { outbox });
   prisma = app.get(PrismaService);
 });
-beforeEach(() => resetDatabase(prisma));
+beforeEach(async () => {
+  outbox.length = 0;
+  await resetDatabase(prisma);
+});
 afterAll(() => app.close());
 
 const URL = '/api/v1/seller-requests';
@@ -120,5 +125,46 @@ describe('đọc yêu cầu bán nhà', () => {
         meta: { count: 0 },
       }),
     ]);
+  });
+});
+
+describe('theo dõi yêu cầu bán nhà', () => {
+  it('báo quản lý; không có quản lý thì báo agent; mail không có dữ liệu của chủ nhà', async () => {
+    const { id: brokerageId } = await createBrokerage(app);
+    const agent = await createUser(app, { role: 'AGENT', brokerageId });
+    await send(input).expect(202);
+    const manager = await createUser(app, { role: 'BROKER_ADMIN', brokerageId });
+    await send(input).expect(202);
+    expect(outbox.map(({ to }) => to)).toEqual([agent.email, manager.email]);
+    const mail = JSON.stringify(outbox);
+    expect(mail).toContain('/account/inbox?tab=sellers');
+    expect(mail).not.toContain('12 Main St');
+    expect(mail).not.toContain('555');
+  });
+
+  it('công ty mình đổi được trạng thái, công ty khác nhận 404', async () => {
+    const [a, b] = [await createBrokerage(app), await createBrokerage(app)];
+    const { id } = await prisma.sellerRequest.create({
+      data: {
+        brokerageId: a.id,
+        address: input.address,
+        phone: '+14085550100',
+        consentText: 'ok',
+        consentAt: new Date(),
+        consentIp: '10.0.0.1',
+      },
+    });
+    const patch = async (brokerageId: string | null) => {
+      const { auth } = await createUser(app, { role: 'AGENT', brokerageId });
+      return http().patch(`${URL}/${id}`).set(auth).send({ status: 'contacted' });
+    };
+    expect((await patch(b.id)).status).toBe(404);
+    expect((await patch(null)).status).toBe(404);
+    expect((await prisma.sellerRequest.findFirstOrThrow()).status).toBe('new');
+    expect((await patch(a.id)).body.data).toEqual({ status: 'contacted', note: '' });
+
+    const { auth } = await createUser(app, { role: 'AGENT', brokerageId: a.id });
+    const { body } = await http().get(URL).query({ status: 'new' }).set(auth).expect(200);
+    expect(body.data).toEqual([]);
   });
 });

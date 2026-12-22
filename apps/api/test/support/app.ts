@@ -48,6 +48,7 @@ export async function createTestApp(
     .useValue({
       sendAccountMail: (...args: Parameters<typeof accountMail>) =>
         void outbox.push(accountMail(...args)),
+      send: (mail: Mail) => void outbox.push(mail),
       deliver: (mail: Mail) => Promise.resolve(void outbox.push(mail)),
     })
     .compile();

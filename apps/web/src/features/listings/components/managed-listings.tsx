@@ -69,11 +69,15 @@ function ManagedRow({ listing }: { listing: ManagedListing }) {
           <p className="font-medium">{formatUsd(listing.priceUsd)}</p>
           <ListingStatus status={listing.status} />
         </div>
-        {listing.agentName ? (
-          <p className="text-small text-text-muted">
-            {t('manage.agent', { name: listing.agentName })}
-          </p>
-        ) : null}
+        <p className="text-small text-text-muted">
+          {[
+            t('manage.leads', { count: listing.leadCount }),
+            t('manage.saves', { count: listing.savedCount }),
+            listing.agentName ? t('manage.agent', { name: listing.agentName }) : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
       </div>
       {listing.canEdit ? (
         <div className="col-start-2 flex gap-2 sm:col-start-3">

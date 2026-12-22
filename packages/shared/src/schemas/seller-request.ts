@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { envelope } from './api';
 import { turnstileTokenSchema } from './bot-check';
-import { usPhoneSchema } from './lead';
+import { followUpSchema, usPhoneSchema } from './lead';
 import { cursorMetaSchema } from './pagination';
 
 /**
@@ -23,6 +23,7 @@ export const sellerRequestSchema = z.object({
   address: z.string(),
   phone: z.string(),
   createdAt: z.string(),
+  ...followUpSchema.shape,
 });
 
 export type SellerRequest = z.infer<typeof sellerRequestSchema>;

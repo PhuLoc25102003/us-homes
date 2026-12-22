@@ -47,20 +47,21 @@ Issue #56. Người nhận: agent và quản trị công ty.
 
 **Tiêu chí**
 
-- [ ] Có tin hỏi mua: email tới agent phụ trách; nhà không có agent thì tới các quản trị của công ty. Có yêu cầu bán nhà: email tới quản trị công ty; công ty không có quản trị thì tới mọi agent của công ty.
-- [ ] Email chỉ có địa chỉ nhà và link mở hộp thư. **Không có** tên, email, số điện thoại, nội dung của khách: dữ liệu đó chỉ xem được sau khi đăng nhập và có ghi `AuditLog`.
-- [ ] Gửi mail lỗi không làm hỏng việc gửi tin của khách.
-- [ ] Mỗi khách có trạng thái: mới, đã liên hệ, đã đóng. Đổi bằng một lần bấm, thấy kết quả ngay, lỗi thì trả lại như cũ.
-- [ ] Hộp thư lọc theo trạng thái, trạng thái nằm trên URL.
-- [ ] Số khách mới hiện cạnh "Inbox" ở menu bên và thanh dưới đáy, đọc được bằng trình đọc màn hình.
-- [ ] Ghi chú nội bộ tối đa 1.000 ký tự cho mỗi khách. Khách không bao giờ thấy.
-- [ ] Danh sách quản lý nhà hiện số lượt lưu và số khách của mỗi nhà. Không lộ ai đã lưu.
-- [ ] Agent khác công ty đổi trạng thái: 404. Người mua: 403. Đổi trạng thái và ghi chú ghi `AuditLog`, không ghi nội dung ghi chú.
+- [x] Có tin hỏi mua: email tới agent phụ trách; nhà không có agent thì tới các quản trị của công ty. Có yêu cầu bán nhà: email tới quản trị công ty; công ty không có quản trị thì tới mọi agent của công ty.
+- [x] Email chỉ có link mở hộp thư, và địa chỉ nhà đang đăng khi là tin hỏi mua. Yêu cầu bán nhà không ghi địa chỉ, vì đó là nhà riêng của khách. **Không có** tên, email, số điện thoại, nội dung của khách: dữ liệu đó chỉ xem được sau khi đăng nhập và có ghi `AuditLog`.
+- [x] Gửi mail lỗi không làm hỏng việc gửi tin của khách.
+- [x] Mỗi khách có trạng thái: mới, đã liên hệ, đã đóng. Đổi bằng một lần bấm, thấy kết quả ngay, lỗi thì trả lại như cũ.
+- [x] Hộp thư lọc theo trạng thái, trạng thái nằm trên URL.
+- [x] Số khách mới hiện cạnh "Inbox" ở menu bên và thanh dưới đáy, đọc được bằng trình đọc màn hình.
+- [x] Ghi chú nội bộ tối đa 1.000 ký tự cho mỗi khách. Khách không bao giờ thấy.
+- [x] Danh sách quản lý nhà hiện số lượt lưu và số khách của mỗi nhà. Không lộ ai đã lưu.
+- [x] Agent khác công ty đổi trạng thái: 404. Người mua: 403. Đổi trạng thái và ghi chú ghi `AuditLog`, không ghi nội dung ghi chú.
 
 **Kỹ thuật**
 
 - Enum `LeadStatus { new contacted closed }`; cột `status` (mặc định `new`) và `note` (mặc định rỗng) ở `Lead`, `SellerRequest`. Chỉ thêm, không đổi cột cũ. Tin cũ thành `new`.
 - `PATCH /leads/:id`, `PATCH /seller-requests/:id` với `{ status?, note? }`; `GET /leads?status=`; `GET /leads/counts` trả số mới của hai loại.
+- Email viết tiếng Anh, vì chưa lưu ngôn ngữ của nhân viên.
 - Quyền đọc và sửa dùng lại đúng phạm vi của `GET /leads`.
 - Ghi chú có trong bản tải dữ liệu cá nhân hay không: chưa đưa vào, hỏi luật sư cùng #53.
 

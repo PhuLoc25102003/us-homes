@@ -62,27 +62,27 @@ model Brokerage {
 }
 
 model User {
-  id           String    @id @default(cuid())
-  email        String    @unique
+  id            String    @id @default(cuid())
+  email         String    @unique
   /// Chỉ `true` khi chủ hộp thư đã bấm link, hoặc Google, Apple xác nhận.
-  emailVerified Boolean  @default(false)
+  emailVerified Boolean   @default(false)
   /// Better Auth đòi có cột này. Ảnh công khai của agent ở `AgentProfile.photoUrl`.
-  image        String?
+  image         String?
   /// Không còn dùng, thay bằng `Account.password`. Xoá ở lần deploy sau.
-  passwordHash String?
-  displayName  String
-  role         Role      @default(BUYER)
-  brokerageId  String?
+  passwordHash  String?
+  displayName   String
+  role          Role      @default(BUYER)
+  brokerageId   String?
   /// Số giấy phép hành nghề của bang, dùng xác minh agent.
   licenseNumber String?
   /// Không còn dùng, thay bằng `Session`. Xoá ở lần deploy sau.
-  tokenVersion Int       @default(0)
+  tokenVersion  Int       @default(0)
   /// Đã bật xác thực hai lớp. Bắt buộc với AGENT, BROKER_ADMIN, ADMIN để vào khu làm việc.
-  mfaEnabled   Boolean   @default(false)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  deletedAt    DateTime?
-  lockedAt     DateTime?
+  mfaEnabled    Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+  lockedAt      DateTime?
 
   brokerage       Brokerage?       @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
   refreshSessions RefreshSession[]
@@ -149,12 +149,12 @@ model Session {
 
 /// Cách đăng nhập của một người: `credential` (mật khẩu băm), `google` hoặc `apple`.
 model Account {
-  id         String   @id @default(cuid())
-  userId     String
-  providerId String
+  id                    String    @id @default(cuid())
+  userId                String
+  providerId            String
   /// `sub` của Google, Apple: không đổi, khác với email. Với `credential` là `userId`.
-  accountId  String
-  password   String?
+  accountId             String
+  password              String?
   /// Better Auth cần các cột này. Dự án không lưu token của Google, Apple nên luôn trống.
   accessToken           String?
   refreshToken          String?
@@ -162,8 +162,8 @@ model Account {
   accessTokenExpiresAt  DateTime?
   refreshTokenExpiresAt DateTime?
   scope                 String?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -200,36 +200,36 @@ model RefreshSession {
 }
 
 model Listing {
-  id          String        @id @default(cuid())
+  id                   String        @id @default(cuid())
   /// Nguồn dữ liệu: `manual` hoặc tên feed MLS. Cặp (source, externalId) để đồng bộ tăng dần.
-  source      String        @default("manual")
-  externalId  String?
-  agentId     String?
-  brokerageId String?
-  status      ListingStatus @default(active)
-  type        PropertyType
-  priceUsd    Int
-  beds        Int
-  baths       Float
-  sqft        Int?
-  lotSqft     Int?
-  yearBuilt   Int?
+  source               String        @default("manual")
+  externalId           String?
+  agentId              String?
+  brokerageId          String?
+  status               ListingStatus @default(active)
+  type                 PropertyType
+  priceUsd             Int
+  beds                 Int
+  baths                Float
+  sqft                 Int?
+  lotSqft              Int?
+  yearBuilt            Int?
   hoaMonthlyUsd        Int?
   propertyTaxYearlyUsd Int?
-  addressLine String
-  city        String
+  addressLine          String
+  city                 String
   /// Mã bang 2 chữ hoa (CA, TX).
-  state       String
-  postalCode  String
-  latitude    Float
-  longitude   Float
-  description String        @default("")
+  state                String
+  postalCode           String
+  latitude             Float
+  longitude            Float
+  description          String        @default("")
   /// Tên môi giới niêm yết, hiển thị theo quy định IDX.
   listingBrokerageName String?
-  listedAt    DateTime      @default(now())
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-  deletedAt   DateTime?
+  listedAt             DateTime      @default(now())
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+  deletedAt            DateTime?
 
   agent     User?          @relation("ListingAgent", fields: [agentId], references: [id], onDelete: SetNull)
   brokerage Brokerage?     @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
@@ -246,13 +246,13 @@ model Listing {
 }
 
 model ListingPhoto {
-  id        String  @id @default(cuid())
+  id        String      @id @default(cuid())
   listingId String
   url       String
-  alt       String  @default("")
+  alt       String      @default("")
   width     Int?
   height    Int?
-  position  Int     @default(0)
+  position  Int         @default(0)
   light     PhotoLight?
 
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
@@ -274,18 +274,18 @@ model SavedHome {
 
 /// Bộ lọc người mua lưu lại để xem nhà mới.
 model SavedSearch {
-  id           String   @id @default(cuid())
-  userId       String
-  filters      Json
+  id             String    @id @default(cuid())
+  userId         String
+  filters        Json
   /// Bộ lọc viết theo một dạng cố định, để không lưu trùng.
-  filterKey    String
+  filterKey      String
   /// Nhà đăng sau mốc này là nhà mới.
-  lastViewedAt DateTime @default(now())
+  lastViewedAt   DateTime  @default(now())
   /// Ngôn ngữ của email báo nhà mới. Trống là không nhận.
   emailLocale    String?
   /// Lần cuối tìm nhà mới để gửi email, kể cả khi không có nhà nào.
   emailCheckedAt DateTime?
-  createdAt    DateTime @default(now())
+  createdAt      DateTime  @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -294,20 +294,30 @@ model SavedSearch {
 }
 
 /// Người mua liên hệ agent. TCPA: lưu bằng chứng đồng ý (nội dung, thời điểm, IP do server ghi).
+/// Khách đã được chăm sóc tới đâu.
+enum LeadStatus {
+  new
+  contacted
+  closed
+}
+
 model Lead {
-  id              String    @id @default(cuid())
+  id              String     @id @default(cuid())
   listingId       String
   brokerageId     String?
   assignedAgentId String?
   name            String
   email           String
   phone           String?
-  message         String    @default("")
-  contactConsent  Boolean   @default(false)
+  message         String     @default("")
+  contactConsent  Boolean    @default(false)
   consentText     String?
   consentAt       DateTime?
   consentIp       String?
-  createdAt       DateTime  @default(now())
+  status          LeadStatus @default(new)
+  /// Ghi chú nội bộ của công ty, khách không thấy.
+  note            String     @default("")
+  createdAt       DateTime   @default(now())
 
   listing   Listing    @relation(fields: [listingId], references: [id], onDelete: Cascade)
   brokerage Brokerage? @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
@@ -320,7 +330,7 @@ model Lead {
 
 /// Chủ nhà hỏi giá bán. Tách khỏi `Lead` vì lead luôn gắn với một nhà đang đăng.
 model SellerRequest {
-  id          String   @id @default(cuid())
+  id          String     @id @default(cuid())
   brokerageId String
   address     String
   phone       String
@@ -328,7 +338,9 @@ model SellerRequest {
   consentText String
   consentAt   DateTime
   consentIp   String
-  createdAt   DateTime @default(now())
+  status      LeadStatus @default(new)
+  note        String     @default("")
+  createdAt   DateTime   @default(now())
 
   brokerage Brokerage @relation(fields: [brokerageId], references: [id], onDelete: Restrict)
 

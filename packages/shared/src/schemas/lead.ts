@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { envelope } from './api';
 import { emailSchema } from './auth';
 import { turnstileTokenSchema } from './bot-check';
-import { cursorMetaSchema } from './pagination';
+import { cursorMetaSchema, cursorPaginationSchema } from './pagination';
 
 /** Chuẩn hoá số điện thoại Mỹ về dạng +1XXXXXXXXXX, chỉ nhận 10 chữ số (hoặc 1 + 10). */
 export const usPhoneSchema = z
@@ -11,6 +11,34 @@ export const usPhoneSchema = z
   .transform((value) => value.replace(/[^\d]/g, ''))
   .pipe(z.string().regex(/^1?\d{10}$/, 'Enter a valid US phone number'))
   .transform((digits) => `+1${digits.slice(-10)}`);
+
+export const LEAD_STATUSES = ['new', 'contacted', 'closed'] as const;
+export const leadStatusSchema = z.enum(LEAD_STATUSES);
+export type LeadStatus = z.infer<typeof leadStatusSchema>;
+
+/** Phần theo dõi của công ty trên một tin, dùng cho cả khách mua và chủ nhà. */
+export const followUpSchema = z.object({
+  status: leadStatusSchema,
+  /** Ghi chú nội bộ, khách không thấy. */
+  note: z.string().trim().max(1000),
+});
+export type FollowUp = z.infer<typeof followUpSchema>;
+
+export const updateFollowUpSchema = followUpSchema
+  .partial()
+  .refine((value) => value.status !== undefined || value.note !== undefined, 'Nothing to change');
+export type UpdateFollowUpInput = z.infer<typeof updateFollowUpSchema>;
+export const followUpResponseSchema = envelope(followUpSchema);
+
+export const inboxQuerySchema = cursorPaginationSchema.extend({
+  status: leadStatusSchema.optional(),
+});
+export type InboxQuery = z.infer<typeof inboxQuerySchema>;
+
+/** Số tin chưa ai trả lời. */
+export const inboxCountsSchema = z.object({ leads: z.number(), sellerRequests: z.number() });
+export type InboxCounts = z.infer<typeof inboxCountsSchema>;
+export const inboxCountsResponseSchema = envelope(inboxCountsSchema);
 
 /**
  * Lead gửi cho agent. TCPA: gọi hoặc nhắn SMS cần đồng ý rõ ràng, nên lưu nguyên văn checkbox
@@ -51,6 +79,7 @@ export const leadSchema = z.object({
   phone: z.string().nullable(),
   message: z.string(),
   createdAt: z.string(),
+  ...followUpSchema.shape,
 });
 export type Lead = z.infer<typeof leadSchema>;
 

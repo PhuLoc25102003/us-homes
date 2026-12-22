@@ -409,7 +409,11 @@
       "description": "Use 5,000 characters or fewer."
     },
     "fairHousing": "Check this wording: {{phrases}}. Under Fair Housing rules, describe the home, not who should live in it.",
-    "back": "All homes"
+    "back": "All homes",
+    "leads_one": "{{count}} message",
+    "leads_other": "{{count}} messages",
+    "saves_one": "{{count}} save",
+    "saves_other": "{{count}} saves"
   },
   "inbox": {
     "title": "Inbox",
@@ -421,7 +425,28 @@
     "buyersEmptyHint": "When someone contacts you about a home, the message appears here.",
     "sellersEmptyTitle": "No requests from sellers yet",
     "sellersEmptyHint": "When a homeowner asks for a price, the request appears here.",
-    "removedHome": "{{address}} (removed)"
+    "removedHome": "{{address}} (removed)",
+    "filter": "Filter by status",
+    "all": "All",
+    "status": {
+      "new": "New",
+      "contacted": "Contacted",
+      "closed": "Closed"
+    },
+    "statusOf": "Status of {{about}}",
+    "note": "Note",
+    "noteLabel": "Note for your team. The client never sees it.",
+    "addNote": "Add note",
+    "editNote": "Edit note",
+    "addNoteOf": "Add note about {{about}}",
+    "editNoteOf": "Edit note about {{about}}",
+    "saveNote": "Save note",
+    "cancelNote": "Cancel",
+    "updateFailed": "We could not save the change. Please try again.",
+    "emptyStatusTitle": "No messages with this status",
+    "emptyStatusHint": "Choose All to see every message.",
+    "newCount_one": "{{count}} new message",
+    "newCount_other": "{{count}} new messages"
   },
   "profile": {
     "title": "Your public profile",

@@ -1,4 +1,5 @@
 import { AccountNav } from '@/features/auth/components/account-nav';
+import { NewCount } from '@/features/leads/components/new-count';
 import { SeedMe } from '@/features/auth/components/seed-me';
 import { meOptions } from '@/features/auth/queries';
 import { sessionApi } from '@/lib/api/server';
@@ -16,7 +17,7 @@ export default async function AccountLayout({ children }: LayoutProps<'/[locale]
         data-full-bleed="below-header"
         className="gutter grid min-h-[70vh] gap-x-16 py-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:py-12"
       >
-        <AccountNav />
+        <AccountNav inboxBadge={<NewCount of="all" />} />
         <div className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:gap-8">{children}</div>
       </div>
     </SeedMe>

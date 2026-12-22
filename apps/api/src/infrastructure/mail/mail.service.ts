@@ -58,10 +58,11 @@ export class MailService extends AccountMailer implements OnModuleDestroy {
   }
 
   /**
-   * Gửi ở nền: chờ mail sẽ làm request chậm hơn khi email có tài khoản, tức là để lộ điều đó.
+   * Gửi ở nền: chờ mail sẽ làm request chậm hơn khi email có tài khoản, tức là để lộ điều đó, và
+   * bắt khách chờ máy chủ mail.
    * Gửi hỏng thì ghi log, không ghi địa chỉ hay nội dung.
    */
-  private send(mail: Mail): void {
+  send(mail: Mail): void {
     this.deliver(mail).catch((error: unknown) => {
       this.logger.error(`Không gửi được mail: ${describeMailError(error)}`);
     });

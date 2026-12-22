@@ -1,26 +1,32 @@
 'use client';
 
+import type { Lead, LeadStatus } from '@homes/shared';
 import { Mail, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
+import { FollowUp } from '@/components/common/follow-up';
 import { LocalTime } from '@/components/common/local-time';
 import { MessageItem, MessageList } from '@/components/common/message-list';
 import { Button } from '@/components/ui/button';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { formatUsPhone } from '@/lib/utils';
-import { useLeads } from '../hooks';
+import { useLeadFollowUp, useLeads } from '../hooks';
 
-export function LeadList() {
+function LeadFollowUp({ id, name, status, note }: Pick<Lead, 'id' | 'name' | 'status' | 'note'>) {
+  return <FollowUp about={name} status={status} note={note} followUp={useLeadFollowUp(id)} />;
+}
+
+export function LeadList({ status }: { status?: LeadStatus }) {
   const { t } = useTranslation();
   const toPath = useLocalePath();
   return (
     <MessageList
-      query={useLeads()}
-      emptyTitle={t('inbox.buyersEmptyTitle')}
-      emptyHint={t('inbox.buyersEmptyHint')}
+      query={useLeads(status)}
+      emptyTitle={t(status ? 'inbox.emptyStatusTitle' : 'inbox.buyersEmptyTitle')}
+      emptyHint={t(status ? 'inbox.emptyStatusHint' : 'inbox.buyersEmptyHint')}
     >
-      {({ id, name, email, phone, message, createdAt, listing }) => {
+      {({ id, name, email, phone, message, createdAt, listing, ...rest }) => {
         const address = `${listing.addressLine}, ${listing.city}, ${listing.state}`;
         return (
           <MessageItem key={id}>
@@ -57,6 +63,7 @@ export function LeadList() {
                 </Button>
               ) : null}
             </div>
+            <LeadFollowUp id={id} name={name} {...rest} />
           </MessageItem>
         );
       }}

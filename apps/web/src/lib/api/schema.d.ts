@@ -639,6 +639,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/leads/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** New leads and seller requests the caller can open */
+        get: operations["LeadsController_counts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change the status or the internal note of a lead */
+        patch: operations["LeadsController_update"];
+        trace?: never;
+    };
+    "/api/v1/brokerages/site": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Licensed brokerage behind this site */
+        get: operations["BrokeragesController_site"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/seller-requests": {
         parameters: {
             query?: never;
@@ -657,21 +708,21 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/brokerages/site": {
+    "/api/v1/seller-requests/{id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Licensed brokerage behind this site */
-        get: operations["BrokeragesController_site"];
+        get?: never;
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Change the status or the internal note of a seller request */
+        patch: operations["SellerRequestsController_update"];
         trace?: never;
     };
     "/api/v1/agents": {
@@ -1955,6 +2006,8 @@ export interface operations {
                             listedAt: string;
                             agentName: string | null;
                             canEdit: boolean;
+                            savedCount: number;
+                            leadCount: number;
                         }[];
                         meta: {
                             nextCursor: string | null;
@@ -2272,6 +2325,7 @@ export interface operations {
             query?: {
                 cursor?: string;
                 limit?: number;
+                status?: "new" | "contacted" | "closed";
             };
             header?: never;
             path?: never;
@@ -2300,6 +2354,9 @@ export interface operations {
                             phone: string | null;
                             message: string;
                             createdAt: string;
+                            /** @enum {string} */
+                            status: "new" | "contacted" | "closed";
+                            note: string;
                         }[];
                         meta: {
                             nextCursor: string | null;
@@ -2348,11 +2405,96 @@ export interface operations {
             };
         };
     };
+    LeadsController_counts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            leads: number;
+                            sellerRequests: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    LeadsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status?: "new" | "contacted" | "closed";
+                    note?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            status: "new" | "contacted" | "closed";
+                            note: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    BrokeragesController_site: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            name: string;
+                            licenseNumber: string | null;
+                            licenseState: string | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
     SellerRequestsController_list: {
         parameters: {
             query?: {
                 cursor?: string;
                 limit?: number;
+                status?: "new" | "contacted" | "closed";
             };
             header?: never;
             path?: never;
@@ -2371,6 +2513,9 @@ export interface operations {
                             address: string;
                             phone: string;
                             createdAt: string;
+                            /** @enum {string} */
+                            status: "new" | "contacted" | "closed";
+                            note: string;
                         }[];
                         meta: {
                             nextCursor: string | null;
@@ -2414,14 +2559,24 @@ export interface operations {
             };
         };
     };
-    BrokeragesController_site: {
+    SellerRequestsController_update: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                id: string;
+            };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status?: "new" | "contacted" | "closed";
+                    note?: string;
+                };
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -2430,10 +2585,10 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            name: string;
-                            licenseNumber: string | null;
-                            licenseState: string | null;
-                        } | null;
+                            /** @enum {string} */
+                            status: "new" | "contacted" | "closed";
+                            note: string;
+                        };
                     };
                 };
             };
