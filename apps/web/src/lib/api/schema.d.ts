@@ -1183,6 +1183,14 @@ export interface operations {
                                 postalCode: string;
                                 savedAt: string;
                             }[];
+                            sentMessages: {
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                message: string;
+                                sentAt: string;
+                            }[];
                             savedSearches: {
                                 filters: {
                                     state?: string;

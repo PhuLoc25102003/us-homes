@@ -71,18 +71,47 @@ describe('tải dữ liệu cá nhân', () => {
     ]);
   });
 
-  it('không trả hash, mã của Google hay lead trùng email', async () => {
+  it('không trả hash hay mã của Google', async () => {
+    const user = await createFullUser('Ann');
+    const { text } = await http().get(URL).set(user.auth).expect(200);
+    expect(text).not.toMatch(/hash|subject|family|token-value/i);
+  });
+
+  it('có tin gửi bằng email đã xác minh, không kèm tên, số điện thoại, IP', async () => {
+    const user = await createUser(app, { emailVerified: true });
+    const { id: listingId } = await createListing(app, { addressLine: '1 Oak St' });
+    const lead = {
+      listingId,
+      name: 'Someone else',
+      phone: '+14085550100',
+      consentIp: '203.0.113.9',
+      message: 'Is it still for sale?',
+    };
+    await prisma.lead.create({ data: { ...lead, email: user.email } });
+    await prisma.lead.create({
+      data: { ...lead, email: 'other@example.com', message: 'Not mine' },
+    });
+    const { body, text } = await http().get(URL).set(user.auth).expect(200);
+    expect(body.data.sentMessages).toEqual([
+      {
+        addressLine: '1 Oak St',
+        city: 'San Jose',
+        state: 'CA',
+        postalCode: '95112',
+        message: 'Is it still for sale?',
+        sentAt: expect.any(String),
+      },
+    ]);
+    expect(text).not.toMatch(/Someone else|4085550100|203\.0\.113\.9|Not mine/);
+  });
+
+  it('email chưa xác minh thì không trả tin nào', async () => {
     const user = await createFullUser('Ann');
     await prisma.lead.create({
-      data: {
-        listingId: user.listing.id,
-        name: 'Someone else',
-        email: user.email,
-        message: 'secret message',
-      },
+      data: { listingId: user.listing.id, name: 'Ann', email: user.email, message: 'secret' },
     });
-    const { text } = await http().get(URL).set(user.auth).expect(200);
-    expect(text).not.toMatch(/hash|subject|family|secret message|Someone else/i);
+    const { body } = await http().get(URL).set(user.auth).expect(200);
+    expect(body.data.sentMessages).toEqual([]);
   });
 
   it('B không đọc được dữ liệu của A', async () => {

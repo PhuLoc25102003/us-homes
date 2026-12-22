@@ -191,7 +191,9 @@
     "choices": "No vender ni compartir mi información personal",
     "accessibility": "Accesibilidad",
     "placeholder": "Esta página es un marcador. Reemplázala con texto revisado por tu abogado antes de lanzar.",
-    "gpc": "Respetamos la señal Global Privacy Control."
+    "gpc": "Respetamos la señal Global Privacy Control.",
+    "gpcOn": "Tu navegador está enviando esta señal.",
+    "gpcOff": "Tu navegador no está enviando esta señal. Algunos navegadores permiten activarla en su configuración de privacidad."
   },
   "area": {
     "title": "Casas en venta en {{place}}",
@@ -466,8 +468,8 @@
     "name": "Nombre",
     "email": "Correo electrónico",
     "dataTitle": "Tus datos",
-    "dataHint": "Descarga una copia de los datos de tu cuenta, tus casas guardadas, búsquedas guardadas e inicios de sesión.",
-    "dataExcluded": "Este archivo no incluye los mensajes que enviaste a un agente desde la página de una casa o la de vender.",
+    "dataHint": "Descarga una copia de los datos de tu cuenta, tus casas guardadas, búsquedas guardadas, inicios de sesión y los mensajes que enviaste a agentes.",
+    "dataExcluded": "Este archivo no incluye las solicitudes de la página de vender, porque ese formulario no pide un correo. Tampoco incluye los nombres y teléfonos escritos en los formularios.",
     "download": "Descargar mis datos",
     "downloaded": "Tus datos se descargaron.",
     "downloadFailed": "No pudimos preparar tus datos. Inténtalo de nuevo."

@@ -28,7 +28,10 @@ export class UsersService {
 
   /** Có email, IP và thiết bị nên mỗi lần tải ghi nhật ký. */
   async exportMe({ id, brokerageId }: CurrentUserData, ip: string) {
-    const row = await this.users.findPersonalData(id);
+    const [row, messages] = await Promise.all([
+      this.users.findPersonalData(id),
+      this.users.findSentMessages(id),
+    ]);
     if (!row) throw notFound();
     await this.audit.record({
       actorId: id,
@@ -56,6 +59,11 @@ export class UsersService {
         listingId,
         ...listing,
         savedAt: createdAt.toISOString(),
+      })),
+      sentMessages: messages.map(({ listing, message, createdAt }) => ({
+        ...listing,
+        message,
+        sentAt: createdAt.toISOString(),
       })),
       savedSearches: savedSearches.map(({ filters, createdAt, lastViewedAt }) => ({
         filters: savedSearchFiltersSchema.parse(filters),
