@@ -69,15 +69,15 @@ Dự án đang ở dạng khung sườn. Việc chưa làm nằm ở `docs/07-pr
 
 ## Khi làm việc gì
 
-| Khi làm                      | Đọc                                             | Dùng skill     |
-| ---------------------------- | ----------------------------------------------- | -------------- |
-| Tính năng FE + BE            | `docs/00`, `01`, `03`, `04`                     | `new-feature`  |
-| Thêm hoặc sửa endpoint       | `docs/03-api.md`, `docs/04-security.md`         | `api-endpoint` |
-| Component, trang, form       | `docs/05-ui-tokens.md`                          | `ui-component` |
-| Đổi Prisma schema            | `docs/02-database.md`                           | `db-migration` |
-| Auth, quyền, dữ liệu cá nhân | `docs/04-security.md`                           | `api-endpoint` |
-| Thêm hoặc chọn thư viện      | `docs/09-tech-stack.md`                         | Không có       |
-| Tên, test, Git, CI, env      | `docs/06-conventions.md`                        | `git-workflow` |
-| Deploy                       | `docs/08-deploy.md`                             | Không có       |
-| Quyết định kiến trúc         | `docs/adr/`                                     | Không có       |
-| Trước khi commit hoặc PR     | `docs/06-conventions.md`, `docs/04-security.md` | `code-review`  |
+| Khi làm                      | Đọc                                                   | Dùng skill     |
+| ---------------------------- | ----------------------------------------------------- | -------------- |
+| Tính năng FE + BE            | `docs/00`, `01`, `03`, `04`                           | `new-feature`  |
+| Thêm hoặc sửa endpoint       | `docs/03-api.md`, `docs/04-security.md`               | `api-endpoint` |
+| Component, trang, form       | `docs/05-ui-tokens.md`, `docs/10-design-direction.md` | `ui-component` |
+| Đổi Prisma schema            | `docs/02-database.md`                                 | `db-migration` |
+| Auth, quyền, dữ liệu cá nhân | `docs/04-security.md`                                 | `api-endpoint` |
+| Thêm hoặc chọn thư viện      | `docs/09-tech-stack.md`                               | Không có       |
+| Tên, test, Git, CI, env      | `docs/06-conventions.md`                              | `git-workflow` |
+| Deploy                       | `docs/08-deploy.md`                                   | Không có       |
+| Quyết định kiến trúc         | `docs/adr/`                                           | Không có       |
+| Trước khi commit hoặc PR     | `docs/06-conventions.md`, `docs/04-security.md`       | `code-review`  |

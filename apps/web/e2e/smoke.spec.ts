@@ -99,3 +99,86 @@ test('guest saving a home is asked to log in', async ({ page }) => {
   await expect(page.getByText('Log in to save homes.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Remove from saved' })).toHaveCount(0);
 });
+
+test.describe('home page', () => {
+  test('shows homes from the API and is cached (ISR)', async ({ page, request }) => {
+    await page.goto('/');
+    await expect(page.getByRole('link', { name: 'View this home' })).toHaveAttribute(
+      'href',
+      /^\/homes\/ca\/san-jose\/123-willow-glen-way/,
+    );
+    await expect(page.getByRole('link', { name: 'See all 12 homes' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Newest homes' }).locator('article')).toHaveCount(
+      3,
+    );
+    await expect(page.getByRole('link', { name: /Austin.*3 homes from \$540,000/ })).toBeVisible();
+    expect((await request.get('/')).headers()['x-nextjs-cache']).toBe('HIT');
+  });
+
+  test('the sun moves by drag and by keyboard', async ({ page }) => {
+    await page.goto('/');
+    const slider = page.getByRole('slider', { name: 'Sun position' });
+    const sun = page.getByTestId('sun');
+    const box = (await sun.boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 300, y, { steps: 5 });
+    await page.mouse.up();
+    const moved = (await sun.boundingBox())!;
+    expect(moved.x - box.x).toBeCloseTo(300, -1);
+
+    const before = Number(await slider.inputValue());
+    await slider.press('ArrowLeft');
+    expect(Number(await slider.inputValue())).toBeLessThan(before);
+  });
+
+  test('dark mode passes axe', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/');
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+    expect(serious, serious.map((v) => v.id).join(', ')).toEqual([]);
+  });
+});
+
+test.describe('phone', () => {
+  test.use({ viewport: { width: 360, height: 740 } });
+
+  for (const path of ['/', '/es', '/homes', '/login']) {
+    test(`${path} does not scroll sideways`, async ({ page }) => {
+      await page.goto(path);
+      const extra = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(extra).toBe(0);
+    });
+  }
+
+  test('menu opens, closes with Escape and closes after navigating', async ({ page }) => {
+    await page.goto('/');
+    const buy = page.getByRole('link', { name: 'Buy' });
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    await expect(buy).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(buy).toBeHidden();
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    await buy.click();
+    await expect(page).toHaveURL(/\/homes$/);
+    await expect(buy).toBeHidden();
+  });
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('home search form opens filtered results', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('textbox', { name: 'City' }).fill('Austin');
+    await page.getByRole('combobox', { name: 'Max price' }).selectOption('750000');
+    await page.getByRole('button', { name: 'Search homes' }).click();
+    await expect(page).toHaveURL(/\/homes\?city=Austin&maxPrice=750000&beds=$/);
+    expect(await page.content()).toContain('9 Mueller Loop');
+    expect(await page.content()).not.toContain('2201 Barton Springs Rd');
+  });
+});

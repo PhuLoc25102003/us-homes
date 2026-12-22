@@ -1,0 +1,11 @@
+# Nguồn ảnh mẫu
+
+Chỉ dùng cho bản mẫu. Thay bằng ảnh thật của khách trước khi lên production.
+
+| File                            | Tác giả          | Giấy phép        | Nguồn                                                                                                 |
+| ------------------------------- | ---------------- | ---------------- | ----------------------------------------------------------------------------------------------------- |
+| house-night.jpg, house-noon.jpg | Unsplash         | Unsplash License | photo-1600585154340-be6161a56a0c, photo-1600607688969-a5bfcd646154 (ảnh trưa đã nắn cho khớp ảnh đêm) |
+| area-seattle.jpg                | CommunistSquared | CC0              | https://commons.wikimedia.org/wiki/File:Seattle_Kerry_Park_Skyline.jpg (đã cắt)                       |
+| area-austin.jpg                 | Rish0203         | CC0              | https://commons.wikimedia.org/wiki/File:Lady_Bird_Lake_in_Austin,_Texas.jpg (đã cắt)                  |
+| area-miami.jpg                  | M McBey          | CC BY 2.0        | https://commons.wikimedia.org/wiki/File:South_Beach,_Miami22.jpg (đã cắt)                             |
+| area-san-jose.jpg               | Allie Caulfield  | CC BY 2.0        | https://commons.wikimedia.org/wiki/File:Valencia_Hotel,_Santana_Row,_SJ_03.jpg (đã cắt)               |

@@ -56,6 +56,9 @@ function notFound(): AppError {
   return new AppError(ERROR_CODES.LISTING_NOT_FOUND, 'Listing not found', HttpStatus.NOT_FOUND);
 }
 
+/** Số thành phố tối đa ở phần "Theo khu vực" của trang chủ. */
+const MAX_AREAS = 6;
+
 @Injectable()
 export class ListingsService {
   constructor(
@@ -74,6 +77,21 @@ export class ListingsService {
 
   async inBbox(query: ListingMapQuery) {
     return ok((await this.listings.inBbox(query)).map(toCard));
+  }
+
+  async featured() {
+    const row = await this.listings.findFeatured();
+    if (!row) return ok(null);
+    const urlOf = (light: 'day' | 'night') =>
+      row.photos.find((photo) => photo.light === light)?.url;
+    const day = urlOf('day');
+    const night = urlOf('night');
+    return ok({ home: toCard(row), photos: day && night ? { day, night } : null });
+  }
+
+  async areas() {
+    const { areas, totalHomes } = await this.listings.activeAreas(MAX_AREAS);
+    return { data: areas, meta: { totalHomes } };
   }
 
   async detail(id: string) {

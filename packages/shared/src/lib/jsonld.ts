@@ -33,7 +33,7 @@ export function buildListingJsonLd(listing: ListingDetail, url: string): Record<
     name: `${listing.addressLine}, ${listing.city}, ${listing.state} ${listing.postalCode}`,
     description: listing.description || undefined,
     datePosted: listing.listedAt,
-    image: listing.photos.map((photo) => photo.url),
+    image: listing.photos.map((photo) => new URL(photo.url, url).toString()),
     offers: {
       '@type': 'Offer',
       price: listing.priceUsd,

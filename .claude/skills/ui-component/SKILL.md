@@ -5,7 +5,7 @@ description: Dùng khi tạo hoặc sửa component, trang, form, trạng thái 
 
 # Tạo hoặc sửa component giao diện
 
-Đọc trước: `docs/05-ui-tokens.md` (nguồn chuẩn của token) và `docs/09-tech-stack.md` (thư viện được dùng).
+Đọc trước: `docs/05-ui-tokens.md` (nguồn chuẩn của token), `docs/10-design-direction.md` (phong cách, bố cục) và `docs/09-tech-stack.md` (thư viện được dùng).
 
 ## Đặt file ở đâu
 
@@ -20,18 +20,18 @@ Tên file kebab-case, tên component PascalCase. Chỉ thêm `'use client'` khi 
 
 ## Đang có trong repo
 
-| Cần                    | Dùng                                                                                         |
-| ---------------------- | -------------------------------------------------------------------------------------------- |
-| Nút, liên kết dạng nút | `Button`: `variant` (primary, secondary, ghost, danger), `size="icon"`, `loading`, `asChild` |
-| Trường trong form      | `Field`, `FieldLabel`, `FieldError` với `Input`, `Textarea`, `NativeSelect`                  |
-| Ô lọc gắn với URL      | `DebouncedInput` trong `features/listings/components`                                        |
-| Thông báo thoáng qua   | `toast()` của sonner, `Toaster` đã đặt trong `Providers`                                     |
-| Giữ chỗ khi tải        | `LoadingState` bọc `Skeleton`; danh sách nhà dùng `ListingGridSkeleton`                      |
-| Không có dữ liệu, lỗi  | `EmptyState`, `ErrorState` trong `components/common/state-views.tsx`                         |
-| Gộp class              | `cn()` trong `lib/utils.ts`                                                                  |
-| Tiền, số               | `formatUsd()`, `formatNumber()` trong `lib/utils.ts`                                         |
-| Link nội bộ            | `AppLink` với `toPath(routes.x)`: `useLocalePath()`, đường dẫn khai báo ở `lib/routes.ts`    |
-| Icon                   | `lucide-react`                                                                               |
+| Cần                    | Dùng                                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Nút, liên kết dạng nút | `Button`: `variant` (primary, secondary, ghost, danger; trên nền tối: highlight, onBrand), `size="icon"`, `loading`, `asChild` |
+| Trường trong form      | `Field`, `FieldLabel`, `FieldError` với `Input`, `Textarea`, `NativeSelect`                                                    |
+| Ô lọc gắn với URL      | `DebouncedInput` trong `features/listings/components`                                                                          |
+| Thông báo thoáng qua   | `toast()` của sonner, `Toaster` đã đặt trong `Providers`                                                                       |
+| Giữ chỗ khi tải        | `LoadingState` bọc `Skeleton`; danh sách nhà dùng `ListingGridSkeleton`                                                        |
+| Không có dữ liệu, lỗi  | `EmptyState`, `ErrorState` trong `components/common/state-views.tsx`                                                           |
+| Gộp class              | `cn()` trong `lib/utils.ts`                                                                                                    |
+| Tiền, số               | `formatUsd()`, `formatNumber()` trong `lib/utils.ts`                                                                           |
+| Link nội bộ            | `AppLink` với `toPath(routes.x)`: `useLocalePath()`, đường dẫn khai báo ở `lib/routes.ts`                                      |
+| Icon                   | `lucide-react`                                                                                                                 |
 
 ## Cần thành phần chưa có
 

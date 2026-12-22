@@ -14,21 +14,21 @@ export function AuthNav() {
   const me = useMe();
   const logout = useLogout();
 
-  if (me.isPending) return <Skeleton className="h-11 w-20" />;
+  if (me.isPending) return <Skeleton className="h-11 w-20 bg-brand-fg/10" />;
   if (me.data) {
     return (
       <>
-        <Button asChild variant="ghost">
+        <Button asChild variant="onBrand">
           <AppLink href={toPath(routes.savedHomes)}>{t('nav.saved')}</AppLink>
         </Button>
-        <Button variant="ghost" loading={logout.isPending} onClick={() => logout.mutate()}>
+        <Button variant="onBrand" loading={logout.isPending} onClick={() => logout.mutate()}>
           {t('nav.logout')}
         </Button>
       </>
     );
   }
   return (
-    <Button asChild variant="secondary">
+    <Button asChild variant="onBrand">
       <AppLink href={toPath(routes.login)}>{t('nav.login')}</AppLink>
     </Button>
   );

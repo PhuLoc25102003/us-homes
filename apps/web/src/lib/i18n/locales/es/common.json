@@ -3,18 +3,37 @@
     "name": "Homes"
   },
   "nav": {
-    "search": "Buscar casas",
     "saved": "Casas guardadas",
     "login": "Iniciar sesión",
     "logout": "Cerrar sesión",
-    "skip": "Saltar al contenido"
+    "skip": "Saltar al contenido",
+    "buy": "Comprar",
+    "areas": "Zonas",
+    "main": "Principal",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú"
   },
   "home": {
     "title": "Encuentra la casa que te encantará",
     "subtitle": "Busca casas en venta en todo Estados Unidos.",
-    "placeholder": "Ciudad, p. ej. San Jose",
+    "placeholder": "San Jose",
     "submit": "Buscar casas",
-    "browse": "Explorar por ciudad"
+    "night": "Mírala de noche",
+    "day": "y de día",
+    "dragSun": "Arrastra el sol sobre la casa",
+    "sun": "Posición del sol",
+    "viewHome": "Ver esta casa",
+    "newest": "Casas recientes",
+    "seeAll": "Ver todas las casas",
+    "seeAllCount_one": "Ver {{count}} casa",
+    "seeAllCount_other": "Ver las {{count}} casas",
+    "emptyTitle": "No hay casas en venta por ahora",
+    "emptyHint": "Las casas nuevas aparecerán aquí en cuanto se publiquen.",
+    "errorHint": "Inténtalo de nuevo en un minuto.",
+    "areas": "Explora por zona",
+    "areaHomes_one": "{{count}} casa desde {{price}}",
+    "areaHomes_other": "{{count}} casas desde {{price}}",
+    "photoCredits": "Fotos:"
   },
   "search": {
     "title": "Casas en venta",

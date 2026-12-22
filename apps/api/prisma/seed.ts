@@ -254,6 +254,24 @@ async function main() {
           })),
         });
       }
+      // Căn nhà ở đầu trang chủ: cặp ảnh ngày và đêm đã căn cùng góc, web tự phục vụ. Vị trí âm để
+      // đứng trước ảnh đã có mà không phải sửa chúng.
+      const lit = await prisma.listingPhoto.count({
+        where: { listingId: listing.id, light: { not: null } },
+      });
+      if (index === 0 && lit === 0) {
+        await prisma.listingPhoto.createMany({
+          data: (['night', 'day'] as const).map((light, offset) => ({
+            listingId: listing.id,
+            url: `/images/demo/house-${light}.jpg`,
+            alt: `${demo.addressLine} at ${light === 'night' ? 'night' : 'noon'}`,
+            width: 1800,
+            height: 1200,
+            position: offset - 2,
+            light,
+          })),
+        });
+      }
     }
     console.log(`Seeded ${DEMOS.length} demo listings.`);
   } finally {

@@ -56,3 +56,38 @@ export function savedHomesOptions(api: Api) {
     },
   });
 }
+
+/** Số nhà ở phần "Nhà mới nhất" của trang chủ. */
+const NEWEST_COUNT = 3;
+
+/** Lỗi mạng hay lỗi API đều thành `null`, để phần khác của trang vẫn hiện. */
+async function orNull<T>(request: Promise<{ data?: T }>): Promise<T | null> {
+  try {
+    return (await request).data ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Dữ liệu trang chủ, gọi ở server. Phần nào không tải được thì là `null`. */
+export async function fetchHomePage(api: Api) {
+  const [featured, newest, areas] = await Promise.all([
+    orNull(api.GET('/api/v1/listings/featured')),
+    // Lấy dư một nhà để bỏ căn đã nằm ở đầu trang.
+    orNull(
+      api.GET('/api/v1/listings', {
+        params: { query: { status: 'active', sort: 'newest', limit: NEWEST_COUNT + 1 } },
+      }),
+    ),
+    orNull(api.GET('/api/v1/listings/areas')),
+  ]);
+  const top = featured?.data ?? null;
+  return {
+    featured: top,
+    newest: newest
+      ? newest.data.filter((home) => home.id !== top?.home.id).slice(0, NEWEST_COUNT)
+      : null,
+    areas: areas?.data ?? [],
+    totalHomes: areas?.meta.totalHomes ?? null,
+  };
+}

@@ -6,6 +6,8 @@ Tiền tố `/api/v1`. Tài liệu sống ở `/api/docs` (OpenAPI). Web sinh ki
 | ----------------- | -------------------------------------------------- | --------- | ---------------------------------------- |
 | GET               | /listings                                          | Công khai | Cursor, bộ lọc, `Cache-Control` + ETag   |
 | GET               | /listings/map                                      | Công khai | Theo `bbox`, tối đa 200                  |
+| GET               | /listings/featured                                 | Công khai | Nhà đầu trang chủ, kèm ảnh ngày và đêm   |
+| GET               | /listings/areas                                    | Công khai | Thành phố có nhà bán, tối đa 6           |
 | GET               | /listings/:id                                      | Công khai | Kèm ảnh, nguồn, agent                    |
 | POST/PATCH/DELETE | /listings                                          | AGENT+    | Chỉ listing của brokerage mình           |
 | GET/PUT/DELETE    | /saved-homes(/:id)                                 | Đăng nhập | Giới hạn số nhà lưu                      |
