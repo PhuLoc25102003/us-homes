@@ -5,6 +5,7 @@ import type { AuthUser, LoginInput, RegisterInput } from '@homes/shared';
 import { accountKey } from '@/lib/api/account-key';
 import { browserApi } from '@/lib/api/client';
 import { toHttpError } from '@/lib/api/http-error';
+import { downloadJson } from '@/lib/download-json';
 import { listingKeys } from '@/features/listings/queries';
 import { authKeys, meOptions } from './queries';
 
@@ -55,6 +56,17 @@ export function useSignup() {
     },
     onSuccess: (user) => {
       if (user) startSession(queryClient, user);
+    },
+  });
+}
+
+/** Tải bản sao dữ liệu của mình thành một file JSON. */
+export function useDownloadMyData() {
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error, response } = await browserApi.GET('/api/v1/users/me/export');
+      if (!data) throw toHttpError(response.status, error);
+      downloadJson('my-data.json', data.data);
     },
   });
 }

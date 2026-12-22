@@ -57,6 +57,40 @@ export class UsersRepository extends BaseRepository {
     });
   }
 
+  /** Mọi dữ liệu cá nhân của một người, trừ hash mật khẩu, hash token và mã của Google, Apple. */
+  findPersonalData(id: string) {
+    const newestFirst = { orderBy: { createdAt: 'desc' } } as const;
+    return this.prisma.user.findFirst({
+      where: { id, deletedAt: null },
+      select: {
+        id: true,
+        email: true,
+        displayName: true,
+        role: true,
+        licenseNumber: true,
+        createdAt: true,
+        agentProfile: { select: { photoUrl: true, bio: true, isPublished: true } },
+        oauthAccounts: { ...newestFirst, select: { provider: true, createdAt: true } },
+        refreshSessions: {
+          orderBy: { expiresAt: 'desc' },
+          select: { ip: true, userAgent: true, expiresAt: true, revokedAt: true },
+        },
+        savedHomes: {
+          ...newestFirst,
+          select: {
+            listingId: true,
+            createdAt: true,
+            listing: { select: { addressLine: true, city: true, state: true, postalCode: true } },
+          },
+        },
+        savedSearches: {
+          ...newestFirst,
+          select: { filters: true, createdAt: true, lastViewedAt: true },
+        },
+      },
+    });
+  }
+
   /** Tìm theo mã của nhà cung cấp, không theo email: email của họ có thể đổi. */
   async findByOAuth(provider: OAuthProvider, subject: string): Promise<Account | null> {
     const link = await this.prisma.oAuthAccount.findFirst({

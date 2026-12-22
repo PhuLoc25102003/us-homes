@@ -13,6 +13,10 @@ Gợi ý khởi đầu (đổi được): web trên Vercel, API trên Render ho�
 - `REVALIDATE_SECRET` (từ 32 ký tự) đặt giống nhau ở API và web; `WEB_REVALIDATE_URL` ở API là `https://<web>/api/revalidate`. Thiếu thì trang công khai chỉ cập nhật theo chu kỳ, tối đa 5 phút.
 - `GEOCODER_URL` để mặc định (US Census); máy chủ API cần gọi được ra ngoài.
 
+## Khoá Turnstile (chống bot)
+
+Miễn phí. Trong [Cloudflare Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile) tạo widget kiểu Managed, khai báo domain của web. Site key đặt vào `NEXT_PUBLIC_TURNSTILE_SITE_KEY` rồi build lại web; secret key đặt vào `TURNSTILE_SECRET` ở API. Đưa web lên trước API: chỉ API có khoá thì mọi form bị từ chối.
+
 ## Khoá đăng nhập Google và Apple
 
 Đặt `API_PUBLIC_URL` là origin công khai của API. Origin đầu tiên trong `CORS_ORIGINS` là web mà người dùng được đưa về. Thiếu khoá của hãng nào thì nút hãng đó không hiện (web cập nhật sau tối đa 5 phút).

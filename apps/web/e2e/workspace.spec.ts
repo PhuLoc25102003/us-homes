@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -26,15 +27,33 @@ const pick = async (page: Page, label: string, option: string) => {
 };
 
 test('a visitor is sent to log in, a buyer is told the page is for agents', async ({ page }) => {
-  for (const path of ['/account/homes', '/account/inbox', '/account/profile', '/account/saved']) {
-    await page.goto(path);
+  for (const path of ['homes', 'inbox', 'profile', 'saved', 'settings']) {
+    await page.goto(`/account/${path}`);
     await expect(page).toHaveURL(/\/login$/);
   }
   await logIn(page, 'buyer@example.com');
   await expect(page).toHaveURL(/\/account\/saved$/);
-  await expect(page.getByRole('navigation', { name: 'Account' })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Account' }).getByRole('link')).toHaveText([
+    'Saved homes',
+    'Your account',
+  ]);
   await page.goto('/account/homes');
   await expect(page.getByText('You cannot open this page')).toBeVisible();
+});
+
+test('a buyer downloads a copy of their own data', async ({ page }) => {
+  await logIn(page, 'buyer@example.com');
+  await expect(page).toHaveURL(/\/account\/saved$/);
+  await page.getByRole('link', { name: 'Your account' }).click();
+  await expect(page.getByText('buyer@example.com')).toBeVisible();
+  await expectAccessible(page);
+  const started = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download my data' }).click();
+  const download = await started;
+  expect(download.suggestedFilename()).toBe('my-data.json');
+  const data = JSON.parse(await readFile(await download.path(), 'utf8'));
+  expect(data.account.email).toBe('buyer@example.com');
+  await expect(page.getByText('Your data was downloaded.')).toBeVisible();
 });
 
 test('an expired access cookie is renewed instead of asking to log in again', async ({ page }) => {
@@ -179,7 +198,14 @@ test('workspace pages do not scroll sideways, even in Spanish', async ({ page })
   await logInAsAgent(page);
   for (const width of [360, 768, 1024]) {
     await page.setViewportSize({ width, height: 740 });
-    for (const path of ['homes', 'homes/new', 'inbox', 'inbox?tab=sellers', 'profile']) {
+    for (const path of [
+      'homes',
+      'homes/new',
+      'inbox',
+      'inbox?tab=sellers',
+      'profile',
+      'settings',
+    ]) {
       await page.goto(`/es/account/${path}`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       const extra = await page.evaluate(

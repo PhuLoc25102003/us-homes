@@ -7,6 +7,7 @@ import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
+import { useBotCheck } from '@/components/common/bot-check';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -16,6 +17,8 @@ import { useLocalePath } from '@/lib/use-locale-path';
 import { useSignup } from '../hooks';
 
 const LEGAL_LINK = 'inline-flex min-h-11 items-center text-text underline underline-offset-4';
+
+type FieldName = 'displayName' | 'email' | 'password';
 
 export function SignupForm() {
   const { t } = useTranslation();
@@ -27,26 +30,29 @@ export function SignupForm() {
     resolver: zodResolver(registerSchema),
     defaultValues: { displayName: '', email: '', password: '' },
   });
-  const { errors } = form.formState;
+  const { errors, isDirty, isSubmitting } = form.formState;
+  const { botCheck, withBotToken } = useBotCheck(isDirty);
 
-  const onSubmit = form.handleSubmit((values) =>
-    signup.mutate(values, {
-      onSuccess: (user) => {
-        if (user) router.push(toPath(routes.savedHomes));
-      },
-    }),
-  );
+  const onSubmit = form.handleSubmit(async (values) => {
+    try {
+      const user = await withBotToken((turnstileToken) =>
+        signup.mutateAsync({ ...values, turnstileToken }),
+      );
+      if (user) router.push(toPath(routes.savedHomes));
+    } catch {
+      /* hiển thị qua signup.isError */
+    }
+  });
 
-  const control = (name: keyof RegisterInput) => ({
+  const control = (name: FieldName) => ({
     id: `${id}-${name}`,
     invalid: Boolean(errors[name]),
     // Để CSS biết ô đã có chữ (`:placeholder-shown`), xem layout của nhóm trang này.
     placeholder: ' ',
     ...form.register(name),
   });
-  const describedBy = (name: keyof RegisterInput) =>
-    errors[name] ? `${id}-${name}-error` : undefined;
-  const error = (name: keyof RegisterInput) => (
+  const describedBy = (name: FieldName) => (errors[name] ? `${id}-${name}-error` : undefined);
+  const error = (name: FieldName) => (
     <FieldError id={`${id}-${name}-error`}>
       {errors[name] ? t(`signup.errors.${name}`, { count: PASSWORD_MIN_LENGTH }) : null}
     </FieldError>
@@ -93,9 +99,10 @@ export function SignupForm() {
         {isTaken ? t('signup.taken') : signup.isError ? t('signup.error') : null}
       </FieldError>
       <div>
+        {botCheck}
         <Button
           type="submit"
-          loading={signup.isPending || Boolean(signup.data)}
+          loading={isSubmitting || Boolean(signup.data)}
           className="mt-2 w-full"
         >
           {t('signup.submit')}

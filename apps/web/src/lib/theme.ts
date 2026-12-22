@@ -9,10 +9,17 @@ export const THEME_SCRIPT =
 /** Cho phép đúng đoạn trên trong CSP có nonce. Test kiểm hai giá trị này khớp nhau. */
 export const THEME_SCRIPT_HASH = 'sha256-xwwW3BnwZLlTX8fXPovPgfPxldKF4q3otFxaPoltQHo=';
 
+const systemTheme = () =>
+  window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+
+/** Giao diện khách đang thấy. Chỉ gọi ở trình duyệt. */
+export const currentTheme = () =>
+  (document.documentElement.dataset.theme ?? systemTheme()) === 'dark' ? 'dark' : 'light';
+
 function applyTheme() {
   const root = document.documentElement;
-  const system = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  const next = (root.dataset.theme ?? system) === 'dark' ? 'light' : 'dark';
+  const system = systemTheme();
+  const next = currentTheme() === 'dark' ? 'light' : 'dark';
   // Trùng với máy thì bỏ lựa chọn, để sau này lại đổi theo máy.
   if (next === system) delete root.dataset.theme;
   else root.dataset.theme = next;

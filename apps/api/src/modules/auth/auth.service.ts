@@ -2,6 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { ERROR_CODES, type AuthUser, type LoginInput, type RegisterInput } from '@homes/shared';
 import { ok } from '../../common/base/pagination';
 import { AppError } from '../../common/errors/app-error';
+import { TurnstileService } from '../../infrastructure/turnstile/turnstile.service';
 import { toAuthUser, UsersRepository, type Account } from '../users/users.repository';
 import { AuthSessionService, type IssuedSession, type SessionClient } from './auth-session.service';
 import { PasswordService } from './password.service';
@@ -31,10 +32,12 @@ export class AuthService {
     private readonly users: UsersRepository,
     private readonly passwords: PasswordService,
     private readonly sessions: AuthSessionService,
+    private readonly turnstile: TurnstileService,
   ) {}
 
   /** Email đã có hay chưa đều hash và trả cùng kết quả, để không lộ email đã đăng ký. */
-  async register({ email, password, displayName }: RegisterInput) {
+  async register({ email, password, displayName, turnstileToken }: RegisterInput, ip: string) {
+    await this.turnstile.assertHuman(turnstileToken, ip);
     const passwordHash = await this.passwords.hash(password);
     await this.users.createIfEmailFree({ email, displayName, passwordHash });
     return ok({ status: 'accepted' as const });

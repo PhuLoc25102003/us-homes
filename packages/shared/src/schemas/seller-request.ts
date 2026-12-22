@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { envelope } from './api';
+import { turnstileTokenSchema } from './bot-check';
 import { usPhoneSchema } from './lead';
 import { cursorMetaSchema } from './pagination';
 
@@ -13,8 +14,7 @@ export const createSellerRequestSchema = z.object({
   contactConsent: z.boolean().refine((value) => value, 'Consent is required to be contacted'),
   /** Nguyên văn câu người dùng đã tick, lưu làm bằng chứng. */
   consentText: z.string().trim().min(1).max(1000),
-  /** Chống bot: token Cloudflare Turnstile (chưa bật, xem docs/07-progress.md). */
-  turnstileToken: z.string().max(2048).optional(),
+  turnstileToken: turnstileTokenSchema,
 });
 export type CreateSellerRequestInput = z.infer<typeof createSellerRequestSchema>;
 

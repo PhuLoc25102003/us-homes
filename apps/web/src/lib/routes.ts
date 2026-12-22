@@ -18,6 +18,7 @@ export const routes = {
   editHome: (id: string) => `/account/homes/${encodeURIComponent(id)}`,
   inbox: '/account/inbox',
   profile: '/account/profile',
+  settings: '/account/settings',
   privacy: '/privacy',
   privacyChoices: '/privacy/choices',
   terms: '/terms',

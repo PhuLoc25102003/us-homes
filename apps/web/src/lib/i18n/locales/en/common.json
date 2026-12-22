@@ -301,7 +301,8 @@
     "signIn": "Your session ended. Opening the log in page.",
     "forbiddenTitle": "You cannot open this page",
     "forbiddenHint": "It is only for the agents who work on it. Ask your brokerage if you need access.",
-    "profile": "Profile"
+    "profile": "Profile",
+    "settings": "Your account"
   },
   "manage": {
     "title": "Manage homes",
@@ -427,5 +428,16 @@
       "email_unverified": "That account has no confirmed email address. Use another account, or your email.",
       "locked": "This account is locked. Contact us for help."
     }
+  },
+  "settings": {
+    "title": "Your account",
+    "name": "Name",
+    "email": "Email",
+    "dataTitle": "Your data",
+    "dataHint": "Download a copy of your account details, saved homes, saved searches and login sessions.",
+    "dataExcluded": "Messages you sent to an agent from a home page or the Sell page are not in this file.",
+    "download": "Download my data",
+    "downloaded": "Your data was downloaded.",
+    "downloadFailed": "We could not prepare your data. Please try again."
   }
 }

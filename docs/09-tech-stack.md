@@ -30,6 +30,7 @@ Trạng thái: **Đang dùng**; **Đã cài** (có trong `package.json`, code ch
 | Sáng, tối                  | CSS `light-dark()` và `lib/theme.ts`          | Không dùng next-themes: script của nó cần nonce, trang công khai sẽ mất bản tĩnh |
 | Trì hoãn ô nhập (debounce) | use-debounce                                  | Đang dùng trong `debounced-input.tsx`                                            |
 | Toast                      | sonner                                        | Đang dùng                                                                        |
+| Chống bot ở form           | @marsidev/react-turnstile                     | Đang dùng qua `components/common/bot-check.tsx`                                  |
 | Bản đồ                     | react-map-gl (`/maplibre`), MapLibre          | Đang dùng                                                                        |
 | Gom cụm marker             | `cluster` của GeoJSON source MapLibre         | Đang dùng                                                                        |
 | Danh sách rất dài          | TanStack Virtual                              | Đã chọn, chỉ dùng khi đo thấy chậm                                               |

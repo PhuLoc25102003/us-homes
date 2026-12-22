@@ -55,6 +55,11 @@ Theo `docs/10-design-direction.md`. Mỗi đợt một PR, làm theo thứ tự.
 - [x] Lưu tìm kiếm ở trang tìm nhà, xem lại và xoá ở trang đã lưu (#26).
 - [x] Đếm nhà mới của mỗi tìm kiếm từ lần xem cuối (#26).
 
+Đợt 8 (issue #27):
+
+- [x] Turnstile ở form liên hệ, form bán nhà và đăng ký; tắt khi chưa có khoá (#28).
+- [x] Trang tài khoản cho mọi vai trò, có nút tải dữ liệu của mình (#28).
+
 ## Chuyển sang thư viện chuẩn
 
 Theo `docs/09-tech-stack.md`.
@@ -72,13 +77,16 @@ Theo `docs/09-tech-stack.md`.
 
 - [ ] Chuyển đăng nhập sang Better Auth theo ADR 0008 (cần hạ tầng gửi mail), kèm dữ liệu `OAuthAccount`. Làm trước ba việc dưới.
 - [ ] MFA (TOTP) cho AGENT, BROKER_ADMIN, ADMIN; passkeys.
-- [ ] Turnstile widget ở form lead và đăng ký.
+- [x] Turnstile widget ở form liên hệ, form bán nhà và đăng ký (#28).
+- [ ] Lấy khoá Turnstile thật theo `docs/08-deploy.md` (cần khách).
 - [ ] Quên mật khẩu, xác minh email (cần hạ tầng gửi mail).
 - [ ] CCPA: nút "Do Not Sell or Share", đọc Global Privacy Control.
 - [x] Fair Housing: nhắc khi mô tả listing có từ ngữ dễ phân biệt, không chặn lưu (#20).
 - [ ] Fair Housing: luật sư duyệt danh sách từ trong `packages/shared/src/lib/fair-housing.ts`.
 - [ ] Văn bản pháp lý thật (privacy, terms) do luật sư duyệt.
-- [ ] Xoá và xuất dữ liệu cá nhân theo yêu cầu.
+- [x] Người dùng tự tải dữ liệu cá nhân của mình (#28).
+- [ ] Xoá tài khoản và dữ liệu cá nhân theo yêu cầu (cần luật sư chốt thời hạn giữ bằng chứng TCPA và nhật ký).
+- [ ] Tải và xoá tin đã gửi qua form công khai (cần xác minh email trước).
 
 ## Dữ liệu và hạ tầng
 

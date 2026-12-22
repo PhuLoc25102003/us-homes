@@ -44,4 +44,14 @@ Trang công khai: CSP trong `next.config.ts` (cho `unsafe-inline` để vẫn t�
 
 ## Chống lạm dụng
 
-Rate limit (throttler, lưu ở Redis qua Upstash REST khi có), Turnstile cho `/leads`, `/seller-requests` và đăng ký (widget chưa nối), giới hạn kích thước body, API công khai giới hạn `limit` 50.
+Rate limit (throttler, lưu ở Redis qua Upstash REST khi có), Turnstile cho `/leads`, `/seller-requests` và đăng ký, giới hạn kích thước body, API công khai giới hạn `limit` 50.
+
+Turnstile bật khi có `TURNSTILE_SECRET` (API) và `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (web), đặt cả hai hoặc không đặt. Form chỉ tải script của Cloudflare khi khách bắt đầu điền. Cloudflare lỗi thì API từ chối, không cho qua.
+
+## Dữ liệu cá nhân
+
+`GET /users/me/export` trả bản sao dữ liệu của chính người đang đăng nhập và ghi `AuditLog`. Không có trong file:
+
+- Hash mật khẩu, hash token, mã tài khoản Google và Apple.
+- Tin đã gửi qua form công khai. Email tài khoản chưa được xác minh, nên tìm theo email thì người đăng ký bằng email của người khác sẽ đọc được tin của họ.
+- Dữ liệu công việc của agent (nhà, khách hỏi mua): thuộc công ty, có thông tin của người khác.

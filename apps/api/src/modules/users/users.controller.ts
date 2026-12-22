@@ -1,6 +1,6 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Header, Ip } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { meResponseSchema } from '@homes/shared';
+import { accountExportResponseSchema, meResponseSchema } from '@homes/shared';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
@@ -17,5 +17,13 @@ export class UsersController {
   @ApiZodResponse(meResponseSchema)
   getMe(@CurrentUser() user: CurrentUserData) {
     return this.users.getMe(user.id);
+  }
+
+  @Get('me/export')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: 'Copy of the personal data kept for this account' })
+  @ApiZodResponse(accountExportResponseSchema)
+  exportMe(@CurrentUser() user: CurrentUserData, @Ip() ip: string) {
+    return this.users.exportMe(user, ip);
   }
 }

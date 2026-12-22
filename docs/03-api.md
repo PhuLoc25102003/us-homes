@@ -27,10 +27,11 @@ Tiền tố `/api/v1`. Tài liệu sống ở `/api/docs` (OpenAPI). Web sinh ki
 | GET               | /agents                                            | Công khai           | Hồ sơ đã đăng của công ty, cursor                                                                    |
 | GET, PUT          | /agents/me                                         | AGENT, BROKER_ADMIN | Hồ sơ công khai của chính mình; đăng cần số giấy phép. Ghi AuditLog                                  |
 | GET               | /brokerages/site                                   | Công khai           | Tên và giấy phép ở footer, `null` nếu chưa rõ                                                        |
-| POST              | /auth/register, login, refresh, logout, logout-all | Xem 04              | Cookie httpOnly                                                                                      |
+| POST              | /auth/register, login, refresh, logout, logout-all | Xem 04              | Cookie httpOnly. Đăng ký qua Turnstile                                                               |
 | GET               | /auth/oauth/providers                              | Công khai           | Google, Apple nào đã có khoá                                                                         |
 | GET               | /auth/oauth/:provider                              | Công khai           | Chuyển trình duyệt sang Google, Apple; `locale` để quay về đúng ngôn ngữ. Gọi về `/callback`, xem 04 |
 | GET               | /users/me                                          | Đăng nhập           |                                                                                                      |
+| GET               | /users/me/export                                   | Đăng nhập           | Bản sao dữ liệu của chính mình, xem 04. Ghi AuditLog                                                 |
 | GET               | /health                                            | Công khai           |                                                                                                      |
 
 ## Công ty đứng tên trang
