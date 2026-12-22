@@ -4,8 +4,8 @@ import { oauthProviderSchema, roleSchema } from './auth';
 import { savedSearchSchema } from './saved-search';
 
 /**
- * Bản sao dữ liệu của chính người dùng. Không có tin nhắn gửi qua form công khai: form không cần
- * đăng nhập nên người gửi có thể đã nhập email của người khác.
+ * Bản sao dữ liệu của chính người dùng. Yêu cầu bán nhà không có trong này: form đó không hỏi email
+ * nên không biết là của ai.
  */
 export const accountExportSchema = z.object({
   exportedAt: z.string(),
@@ -36,6 +36,20 @@ export const accountExportSchema = z.object({
       state: z.string(),
       postalCode: z.string(),
       savedAt: z.string(),
+    }),
+  ),
+  /**
+   * Tin gửi agent bằng email này. Form không cần đăng nhập, có thể người khác gõ nhầm email, nên
+   * không kèm tên, số điện thoại và IP của người gửi.
+   */
+  sentMessages: z.array(
+    z.object({
+      addressLine: z.string(),
+      city: z.string(),
+      state: z.string(),
+      postalCode: z.string(),
+      message: z.string(),
+      sentAt: z.string(),
     }),
   ),
   savedSearches: z.array(

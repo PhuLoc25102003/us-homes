@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { GpcStatus } from '@/components/common/gpc-status';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
 import { routes } from '@/lib/routes';
@@ -21,6 +22,7 @@ export default async function Page({ params }: PageProps<'/[locale]/privacy/choi
       <h1 className="text-h1 font-semibold">{t('legal.choices')}</h1>
       <p className="text-text-muted">{t('legal.placeholder')}</p>
       <p>{t('legal.gpc')}</p>
+      <GpcStatus />
     </div>
   );
 }

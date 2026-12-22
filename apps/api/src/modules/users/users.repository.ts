@@ -86,6 +86,24 @@ export class UsersRepository extends BaseRepository {
     });
   }
 
+  /** Tin gửi qua form bằng email này. Chỉ khi chủ tài khoản đã xác minh email, nếu không thì trống. */
+  async findSentMessages(id: string) {
+    const user = await this.prisma.user.findFirst({
+      where: { id, deletedAt: null, emailVerified: true },
+      select: { email: true },
+    });
+    if (!user) return [];
+    return this.prisma.lead.findMany({
+      where: { email: user.email },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        message: true,
+        createdAt: true,
+        listing: { select: { addressLine: true, city: true, state: true, postalCode: true } },
+      },
+    });
+  }
+
   /** Tìm theo mã của nhà cung cấp, không theo email: email của họ có thể đổi. */
   async findByOAuth(provider: OAuthProvider, subject: string): Promise<Account | null> {
     const link = await this.prisma.account.findFirst({

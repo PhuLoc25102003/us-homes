@@ -57,7 +57,7 @@ Trang công khai: CSP trong `next.config.ts` (cho `unsafe-inline` để vẫn t�
 ## Pháp lý (cần luật sư duyệt trước khi ra mắt)
 
 - TCPA: lead có SĐT và mọi yêu cầu bán nhà phải có checkbox đồng ý, lưu nguyên văn, thời điểm, IP do server ghi.
-- CCPA/CPRA: trang "Do Not Sell or Share" và tôn trọng Global Privacy Control (chưa làm).
+- CCPA/CPRA: web hiện không bán hay chia sẻ dữ liệu, không có công cụ quảng cáo hay đo lường. Trang "Do Not Sell or Share" cho biết trình duyệt có gửi Global Privacy Control không. Thêm công cụ của bên thứ ba thì phải tắt nó khi `navigator.globalPrivacyControl` là `true` hoặc request có `Sec-GPC: 1`.
 - Fair Housing: không dùng từ phân biệt trong mô tả listing (web nhắc khi viết, không chặn).
 - IDX: hiển thị nguồn và môi giới niêm yết (đã có ở trang chi tiết).
 
@@ -72,5 +72,6 @@ Turnstile bật khi có `TURNSTILE_SECRET` (API) và `NEXT_PUBLIC_TURNSTILE_SITE
 `GET /users/me/export` trả bản sao dữ liệu của chính người đang đăng nhập và ghi `AuditLog`. Không có trong file:
 
 - Hash mật khẩu, hash token, mã tài khoản Google và Apple.
-- Tin đã gửi qua form công khai: form không cần đăng nhập nên người gửi có thể đã nhập email của người khác.
+- Yêu cầu bán nhà: form không hỏi email nên không biết là của ai.
+- Tên, số điện thoại, IP trong tin gửi agent. Tin được tìm theo email **đã xác minh** của tài khoản, nhưng form không cần đăng nhập nên có thể người khác gõ nhầm email.
 - Dữ liệu công việc của agent (nhà, khách hỏi mua): thuộc công ty, có thông tin của người khác.

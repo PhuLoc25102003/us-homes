@@ -191,7 +191,9 @@
     "choices": "Do Not Sell or Share My Personal Information",
     "accessibility": "Accessibility",
     "placeholder": "This page is a placeholder. Replace it with text reviewed by your attorney before launch.",
-    "gpc": "We honor the Global Privacy Control signal."
+    "gpc": "We honor the Global Privacy Control signal.",
+    "gpcOn": "Your browser is sending this signal.",
+    "gpcOff": "Your browser is not sending this signal. Some browsers let you turn it on in their privacy settings."
   },
   "area": {
     "title": "Homes for sale in {{place}}",
@@ -466,8 +468,8 @@
     "name": "Name",
     "email": "Email",
     "dataTitle": "Your data",
-    "dataHint": "Download a copy of your account details, saved homes, saved searches and login sessions.",
-    "dataExcluded": "Messages you sent to an agent from a home page or the Sell page are not in this file.",
+    "dataHint": "Download a copy of your account details, saved homes, saved searches, login sessions and the messages you sent to agents.",
+    "dataExcluded": "Requests you sent from the Sell page are not in this file, because that form does not ask for an email. Names and phone numbers typed into the forms are left out.",
     "download": "Download my data",
     "downloaded": "Your data was downloaded.",
     "downloadFailed": "We could not prepare your data. Please try again."

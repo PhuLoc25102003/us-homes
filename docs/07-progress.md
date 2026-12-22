@@ -84,13 +84,14 @@ Theo `docs/09-tech-stack.md`.
 - [ ] Lấy khoá Turnstile thật theo `docs/08-deploy.md` (cần khách).
 - [x] Quên mật khẩu, xác minh email (#36).
 - [ ] Tạo tài khoản Resend và tên miền gửi mail theo `docs/08-deploy.md` (cần khách).
-- [ ] CCPA: nút "Do Not Sell or Share", đọc Global Privacy Control.
+- [x] CCPA: trang "Do Not Sell or Share" đọc Global Privacy Control (#44).
 - [x] Fair Housing: nhắc khi mô tả listing có từ ngữ dễ phân biệt, không chặn lưu (#20).
 - [ ] Fair Housing: luật sư duyệt danh sách từ trong `packages/shared/src/lib/fair-housing.ts`.
 - [ ] Văn bản pháp lý thật (privacy, terms) do luật sư duyệt.
 - [x] Người dùng tự tải dữ liệu cá nhân của mình (#28).
 - [ ] Xoá tài khoản và dữ liệu cá nhân theo yêu cầu (cần luật sư chốt thời hạn giữ bằng chứng TCPA và nhật ký).
-- [ ] Tải và xoá tin đã gửi qua form công khai, theo email đã xác minh.
+- [x] Tải tin đã gửi agent, theo email đã xác minh (#44).
+- [ ] Xoá tin đã gửi qua form công khai (cần luật sư chốt thời hạn giữ bằng chứng TCPA).
 
 ## Dữ liệu và hạ tầng
 
