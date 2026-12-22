@@ -35,3 +35,7 @@ Chuyển sang Better Auth **trước khi** làm MFA, passkey, quên mật khẩu
 ## Hệ quả
 
 Người dùng phải đăng nhập lại một lần khi chuyển đổi. Khi xong, ADR này thay ADR 0003.
+
+## Bổ sung 22/12/2026: Google và Apple làm trước
+
+Đăng nhập Google, Apple được thêm trên code phiên hiện tại, là ngoại lệ của quyết định trên. Hai cách này không cần hạ tầng gửi mail vì email đã được hãng xác minh, còn Better Auth đang phải chờ hạ tầng đó. Phần giao thức do `openid-client` lo, code của dự án chỉ nối tài khoản. Khi chuyển đổi, chép `OAuthAccount` sang bảng `account` của Better Auth; người dùng không phải nối lại.

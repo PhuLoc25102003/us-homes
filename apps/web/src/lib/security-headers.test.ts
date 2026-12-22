@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildContentSecurityPolicy, buildSecurityHeaders } from './security-headers';
+import { THEME_SCRIPT_HASH } from './theme';
 
 describe('buildContentSecurityPolicy', () => {
   it('trang công khai: script cho phép inline, không cho eval ở production', () => {
@@ -12,7 +13,9 @@ describe('buildContentSecurityPolicy', () => {
 
   it('có nonce thì bỏ unsafe-inline của script', () => {
     const csp = buildContentSecurityPolicy({ isDev: false, nonce: 'abc123' });
-    expect(csp).toContain("script-src 'self' 'nonce-abc123' 'strict-dynamic'");
+    expect(csp).toContain(
+      `script-src 'self' 'nonce-abc123' '${THEME_SCRIPT_HASH}' 'strict-dynamic'`,
+    );
     expect(csp).not.toMatch(/script-src[^;]*unsafe-inline/);
   });
 

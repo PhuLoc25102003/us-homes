@@ -13,12 +13,14 @@ const type = (element: HTMLElement, value: string) =>
 const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 const queries = () => onUrlUpdate.mock.calls.map(([event]) => event.queryString);
 
-function renderFilters(searchParams = '') {
+const AREAS = [
+  { city: 'Austin', state: 'TX', count: 3, minPriceUsd: 540_000, coverPhotoUrl: null },
+  { city: 'Miami', state: 'FL', count: 1, minPriceUsd: 760_000, coverPhotoUrl: null },
+];
+
+function renderFilters(searchParams = '', areas = AREAS) {
   const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
-  client.setQueryData(listingKeys.areas(), [
-    { city: 'Austin', state: 'TX', count: 3, minPriceUsd: 540_000, coverPhotoUrl: null },
-    { city: 'Miami', state: 'FL', count: 1, minPriceUsd: 760_000, coverPhotoUrl: null },
-  ]);
+  client.setQueryData(listingKeys.areas(), areas);
   render(
     <QueryClientProvider client={client}>
       <NuqsTestingAdapter hasMemory searchParams={searchParams} onUrlUpdate={onUrlUpdate}>
@@ -26,6 +28,7 @@ function renderFilters(searchParams = '') {
       </NuqsTestingAdapter>
     </QueryClientProvider>,
   );
+  return client;
 }
 
 beforeEach(() => vi.useFakeTimers());
@@ -80,18 +83,48 @@ describe('SearchFilters', () => {
 
   it('gợi ý thành phố có nhà, chọn thì bỏ khung bản đồ', async () => {
     renderFilters('?view=map&bbox=-98,30,-97,31');
-    open('City, state or ZIP');
     type(screen.getByRole('combobox'), 'aus');
     expect(screen.queryByText('Miami, FL')).not.toBeInTheDocument();
     fireEvent.click(screen.getByText('Austin, TX'));
     await wait(100);
     expect(queries().at(-1)).toBe('?view=map&city=Austin&state=TX');
-    expect(screen.getByRole('button', { name: /ZIP.*Austin, TX$/ })).toBeInTheDocument();
+    expect(screen.getByRole('combobox')).toHaveValue('Austin, TX');
+  });
+
+  it('gợi ý tải về sau khi đã gõ thì Enter vẫn chọn dòng đầu', async () => {
+    const client = renderFilters('', []);
+    type(screen.getByRole('combobox'), 'aus');
+    expect(screen.getByRole('option')).toHaveTextContent('Search in aus');
+    act(() => void client.setQueryData(listingKeys.areas(), AREAS));
+    await wait(100);
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' });
+    await wait(100);
+    expect(queries().at(-1)).toBe('?city=Austin&state=TX');
+  });
+
+  it('phím mũi tên đổi dòng đang chọn', async () => {
+    renderFilters();
+    const place = screen.getByRole('combobox');
+    type(place, 'aus');
+    fireEvent.keyDown(place, { key: 'ArrowDown' });
+    fireEvent.keyDown(place, { key: 'Enter' });
+    await wait(100);
+    expect(queries().at(-1)).toBe('?city=aus');
+  });
+
+  it('báo đúng danh sách đang mở hay đóng', async () => {
+    renderFilters();
+    const place = screen.getByRole('combobox');
+    expect(place).toHaveAttribute('aria-expanded', 'false');
+    expect(place).not.toHaveAttribute('aria-controls');
+    type(place, 'aus');
+    await wait(100);
+    expect(place).toHaveAttribute('aria-expanded', 'true');
+    expect(place).toHaveAttribute('aria-controls', screen.getByRole('listbox').id);
   });
 
   it('gõ ZIP thì tìm theo ZIP', async () => {
     renderFilters();
-    open('City, state or ZIP');
     type(screen.getByRole('combobox'), '95125');
     fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' });
     await wait(100);

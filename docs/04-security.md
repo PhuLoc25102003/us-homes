@@ -22,9 +22,18 @@ Mỗi lần đọc hộp thư ghi `AuditLog`. ADMIN là hỗ trợ kỹ thuật 
 
 Cookie phiên ngắn hạn hết khi đang ở `/account` thì trình duyệt tự gia hạn, không được mới chuyển sang `/login`. Trang đăng ký gửi `register` rồi `login` ngay; email đã dùng chỉ hiện câu trung tính, không khẳng định có tài khoản. Đăng xuất ở `/account` tải lại hẳn trang để dữ liệu khách rời bộ nhớ.
 
+### Google và Apple
+
+Đăng nhập ngoài dùng `openid-client`, kiểm `state`, `nonce` và PKCE (Apple không hỗ trợ PKCE). Lượt đăng nhập nằm trong cookie `httpOnly` 10 phút, dùng một lần. Cookie của Apple là `SameSite=None; Secure` vì Apple gọi về bằng POST từ trang của họ. Lỗi đưa về `/login?error=<mã>`; địa chỉ quay về chỉ lấy từ `CORS_ORIGINS`.
+
+- Nhận người dùng theo `subject`, không theo email.
+- Email phải được Google hoặc Apple xác minh.
+- Email đã có tài khoản mật khẩu thì **không tự nối**: email đó chưa từng được xác minh, người khác có thể đã đăng ký trước để chờ chủ thật. Người dùng được mời đăng nhập bằng mật khẩu.
+- Tài khoản tạo theo cách này luôn là `BUYER`.
+
 ## CSP
 
-Trang công khai: CSP trong `next.config.ts` (cho `unsafe-inline` để vẫn tĩnh). `/account`, `/login` và `/signup`: `src/proxy.ts` đặt CSP nonce + `strict-dynamic`. Xem ADR 0006.
+Trang công khai: CSP trong `next.config.ts` (cho `unsafe-inline` để vẫn tĩnh). `/account`, `/login` và `/signup`: `src/proxy.ts` đặt CSP nonce + `strict-dynamic`, cho phép thêm đúng một đoạn script chọn sáng tối bằng mã băm (`lib/theme.ts`). Xem ADR 0006.
 
 ## Pháp lý (cần luật sư duyệt trước khi ra mắt)
 

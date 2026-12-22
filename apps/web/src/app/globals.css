@@ -1,32 +1,46 @@
 @import 'tailwindcss';
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* Trình duyệt tắt JavaScript. */
+@custom-variant no-script (@media (scripting: none));
+
+@custom-variant dark {
+  &:where([data-theme='dark'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(html:not([data-theme='light']) *) {
+      @slot;
+    }
+  }
+}
 
 /*
  * Design token: chỉ dùng class sinh từ các token này trong .tsx (không hex, không màu mặc định
  * của Tailwind). Đổi bảng màu ở đây là đổi toàn bộ giao diện. Xem docs/05-ui-tokens.md.
- * Light là mặc định, dark theo `prefers-color-scheme`. Mọi cặp chữ/nền đạt tương phản AA.
+ * Mỗi token ghi cả hai màu bằng `light-dark()`: theo máy, hoặc theo
+ * `data-theme` khi khách đã chọn (`lib/theme.ts`). Mọi cặp chữ/nền đạt tương phản AA.
  */
 :root {
-  --bg: #f5f8f6;
-  --surface: #ffffff;
-  --surface-muted: #e8eeea;
-  --border: #d5dfd9;
-  --border-strong: #7d8f86;
-  --text: #10201a;
-  --text-muted: #4a5a53;
-  --primary: #14523f;
-  --primary-hover: #0e3d2f;
-  --primary-fg: #ffffff;
-  --primary-soft: #d8eae1;
-  --danger: #b42318;
-  --danger-soft: #fde8e6;
-  --success: #17663a;
-  --success-soft: #def3e6;
-  --warning: #8a5a00;
-  --warning-soft: #fdf0d2;
-  --focus: #14523f;
-  --overlay: rgb(22 32 30 / 0.5);
+  color-scheme: light dark;
+  --bg: light-dark(#f5f8f6, #0c1411);
+  --surface: light-dark(#ffffff, #141f1a);
+  --surface-muted: light-dark(#e8eeea, #1c2a24);
+  --border: light-dark(#d5dfd9, #2a3b33);
+  --border-strong: light-dark(#7d8f86, #64786e);
+  --text: light-dark(#10201a, #ebf2ee);
+  --text-muted: light-dark(#4a5a53, #a5b6ad);
+  --primary: light-dark(#14523f, #7fcfae);
+  --primary-hover: light-dark(#0e3d2f, #a0e0c6);
+  --primary-fg: light-dark(#ffffff, #06241a);
+  --primary-soft: light-dark(#d8eae1, #1a3a2e);
+  --danger: light-dark(#b42318, #ff8f84);
+  --danger-soft: light-dark(#fde8e6, #3a1815);
+  --success: light-dark(#17663a, #6fd49a);
+  --success-soft: light-dark(#def3e6, #11301f);
+  --warning: light-dark(#8a5a00, #f0c25e);
+  --warning-soft: light-dark(#fdf0d2, #33270b);
+  --focus: light-dark(#14523f, #a0e0c6);
+  --overlay: light-dark(rgb(22 32 30 / 0.5), rgb(0 0 0 / 0.6));
   --scrim: rgb(10 18 16);
   --on-scrim: #f8f7f4;
   /* Mảng tối thương hiệu và màu ánh sáng: giống nhau ở cả hai chế độ. */
@@ -37,30 +51,22 @@
   --highlight: #f0c274;
   --highlight-hover: #f7d394;
   --highlight-fg: #231a08;
+  /* Màu nút do Google và Apple quy định, không đổi theo thương hiệu. */
+  --google: light-dark(#ffffff, #131314);
+  --google-hover: light-dark(#f2f2f2, #2a2a2c);
+  --google-fg: light-dark(#1f1f1f, #e3e3e3);
+  --google-border: light-dark(#747775, #8e918f);
+  --apple: light-dark(#000000, #ffffff);
+  --apple-hover: light-dark(#2b2b2b, #e4e4e4);
+  --apple-fg: light-dark(#ffffff, #000000);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0c1411;
-    --surface: #141f1a;
-    --surface-muted: #1c2a24;
-    --border: #2a3b33;
-    --border-strong: #64786e;
-    --text: #ebf2ee;
-    --text-muted: #a5b6ad;
-    --primary: #7fcfae;
-    --primary-hover: #a0e0c6;
-    --primary-fg: #06241a;
-    --primary-soft: #1a3a2e;
-    --danger: #ff8f84;
-    --danger-soft: #3a1815;
-    --success: #6fd49a;
-    --success-soft: #11301f;
-    --warning: #f0c25e;
-    --warning-soft: #33270b;
-    --focus: #a0e0c6;
-    --overlay: rgb(0 0 0 / 0.6);
-  }
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -93,6 +99,13 @@
   --color-highlight: var(--highlight);
   --color-highlight-hover: var(--highlight-hover);
   --color-highlight-fg: var(--highlight-fg);
+  --color-google: var(--google);
+  --color-google-hover: var(--google-hover);
+  --color-google-fg: var(--google-fg);
+  --color-google-border: var(--google-border);
+  --color-apple: var(--apple);
+  --color-apple-hover: var(--apple-hover);
+  --color-apple-fg: var(--apple-fg);
 
   --radius-*: initial;
   --radius-sm: 4px;
@@ -136,8 +149,15 @@
   --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
 }
 
+/* Mở danh sách chọn thì Radix ẩn thanh cuộn, làm trang nhảy ngang. Giữ nguyên; Radix vẫn chặn cuộn. */
+html body[data-scroll-locked] {
+  overflow: visible !important;
+  margin-right: 0 !important;
+}
+
+/* Header luôn dính ở trên: link tới một phần của trang phải chừa chỗ cho nó. */
 html {
-  color-scheme: light dark;
+  scroll-padding-top: 6rem;
 }
 
 body {
@@ -262,6 +282,24 @@ body {
   }
 }
 
+/*
+ * Header nằm trên ảnh: trong suốt ở đầu trang, đặc dần khi cuộn. Trình duyệt chưa hỗ trợ thì header
+ * đặc ngay từ đầu.
+ */
+@keyframes header-solid {
+  from {
+    background-color: transparent;
+  }
+}
+
+@utility header-over-photo {
+  @supports (animation-timeline: scroll()) {
+    animation: header-solid linear both;
+    animation-timeline: scroll();
+    animation-range: 0 8rem;
+  }
+}
+
 /* Ảnh lớn mở dần theo tay cuộn. Chỉ dùng cho ảnh ở giữa trang, không dùng cho chữ. */
 @utility unveil {
   @media (prefers-reduced-motion: no-preference) {
@@ -298,6 +336,29 @@ body {
 
 ::view-transition-new(.page) {
   animation: page-in 420ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+}
+
+/* Đổi sáng tối: màu mới mở ra từ nút vừa bấm, như mặt trời ở trang chủ. */
+@keyframes theme-open {
+  from {
+    clip-path: circle(0 at var(--theme-x) var(--theme-y));
+  }
+  to {
+    clip-path: circle(150vmax at var(--theme-x) var(--theme-y));
+  }
+}
+
+[data-theme-changing]::view-transition-old(root) {
+  animation: none;
+}
+
+[data-theme-changing]::view-transition-new(root) {
+  animation: theme-open 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+/* Header đứng yên, nằm trên trang cũ và trang mới khi sang trang. */
+::view-transition-group(site-header) {
+  z-index: 1;
 }
 
 ::view-transition-group(.home-photo) {

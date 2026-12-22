@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatPlace, parsePlace } from './place';
+import { formatPlace, matchAreas, parsePlace } from './place';
 
 describe('parsePlace', () => {
   it.each([
@@ -18,5 +18,21 @@ describe('parsePlace', () => {
     const parsed = parsePlace(text);
     expect(parsed).toEqual({ city: null, state: null, zip: null, ...place });
     expect(formatPlace(parsed)).toBe(label);
+  });
+});
+
+describe('matchAreas', () => {
+  const areas = [
+    { city: 'Austin', state: 'TX' },
+    { city: 'San Jose', state: 'CA' },
+  ];
+
+  it.each([
+    ['', ['Austin', 'San Jose']],
+    [' aus ', ['Austin']],
+    ['san jose, c', ['San Jose']],
+    ['95112', []],
+  ])('%j', (text, cities) => {
+    expect(matchAreas(areas, text).map((area) => area.city)).toEqual(cities);
   });
 });

@@ -8,6 +8,7 @@ import { fontVariables } from '@/lib/fonts';
 import { LOCALES } from '@/lib/i18n/config';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
+import { THEME_SCRIPT } from '@/lib/theme';
 import '../globals.css';
 import { SiteHeader } from './_components/site-header';
 
@@ -33,7 +34,11 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   const { t, resources } = await getT(locale);
   const brokerage = await fetchSiteBrokerage(publicApi(BROKERAGE_CACHE));
   return (
-    <html lang={locale} className={fontVariables}>
+    // Script trong `head` có thể thêm `data-theme` trước khi React chạy.
+    <html lang={locale} className={fontVariables} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="group/body flex min-h-dvh flex-col bg-bg font-sans text-text">
         <a
           href="#content"

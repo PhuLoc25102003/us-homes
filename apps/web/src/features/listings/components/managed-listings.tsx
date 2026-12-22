@@ -10,7 +10,7 @@ import { AppLink } from '@/components/common/app-link';
 import { EmptyState, LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
-import { NativeSelect } from '@/components/ui/native-select';
+import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
@@ -159,22 +159,16 @@ export function ManagedListings() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <Field className="w-48">
           <FieldLabel htmlFor={id}>{t('manage.status')}</FieldLabel>
-          <NativeSelect
+          <Select
             id={id}
+            shape="pill"
             value={status ?? ''}
-            onChange={(event) =>
-              void setFilter({
-                status: LISTING_STATUSES.find((value) => value === event.target.value) ?? null,
-              })
-            }
-          >
-            <option value="">{t('manage.allStatuses')}</option>
-            {LISTING_STATUSES.map((value) => (
-              <option key={value} value={value}>
-                {t(`listing.status.${value}`)}
-              </option>
-            ))}
-          </NativeSelect>
+            onValueChange={(value) => void setFilter({ status: value || null })}
+            options={[
+              { value: '', label: t('manage.allStatuses') },
+              ...LISTING_STATUSES.map((value) => ({ value, label: t(`listing.status.${value}`) })),
+            ]}
+          />
         </Field>
         {addHome}
       </div>

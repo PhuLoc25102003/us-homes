@@ -14,12 +14,15 @@
     "closeMenu": "Close menu",
     "sell": "Sell",
     "agents": "Our agents",
-    "signup": "Sign up"
+    "signup": "Sign up",
+    "theme": "Switch between light and dark",
+    "dark": "Dark mode",
+    "light": "Light mode"
   },
   "home": {
     "title": "Find a home you will love",
     "subtitle": "Search homes for sale across the United States.",
-    "placeholder": "San Jose",
+    "placeholder": "Try San Jose or 95112",
     "submit": "Search homes",
     "night": "See it by night",
     "day": "and by day",
@@ -78,7 +81,6 @@
     "place": "City, state or ZIP",
     "placeHint": "City, state or ZIP",
     "placeTyped": "Search in {{place}}",
-    "anywhere": "Anywhere",
     "price": "Price",
     "priceUpTo": "Up to {{price}}",
     "priceFrom": "From {{price}}",
@@ -87,7 +89,8 @@
     "bedsMin": "{{count}}+ beds",
     "bathsMin": "{{count}}+ baths",
     "noMin": "No min",
-    "noMax": "No max"
+    "noMax": "No max",
+    "clearPlace": "Clear place"
   },
   "listing": {
     "beds_one": "{{count}} bd",
@@ -395,6 +398,18 @@
       "displayName": "Enter your name.",
       "email": "Enter a full email address, like name@example.com.",
       "password": "Use at least {{count}} characters."
+    }
+  },
+  "oauth": {
+    "google": "Continue with Google",
+    "apple": "Continue with Apple",
+    "orEmail": "or use your email",
+    "errors": {
+      "cancelled": "You closed the sign-in window. Try again, or use your email.",
+      "failed": "We could not sign you in. Try again, or use your email.",
+      "email_in_use": "This email already has an account with a password. Log in with your password below.",
+      "email_unverified": "That account has no confirmed email address. Use another account, or your email.",
+      "locked": "This account is locked. Contact us for help."
     }
   }
 }

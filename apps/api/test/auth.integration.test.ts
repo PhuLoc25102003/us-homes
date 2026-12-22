@@ -111,6 +111,19 @@ describe('đăng ký và đăng nhập', () => {
 });
 
 describe('phiên', () => {
+  it('refresh quá 60 lần mỗi phút từ một IP trả 429', async () => {
+    const ip = freshIp();
+    const statuses: number[] = [];
+    for (let attempt = 0; attempt < 61; attempt += 1) {
+      const response = await http()
+        .post('/api/v1/auth/refresh')
+        .set({ ...ip, origin: ORIGIN });
+      statuses.push(response.status);
+    }
+    expect(statuses.slice(0, 60)).toEqual(Array(60).fill(401));
+    expect(statuses[60]).toBe(429);
+  });
+
   const start = async () => {
     await register();
     const session = await login();

@@ -86,17 +86,22 @@ Phần tính tiền trả hằng tháng chuyển sang trang chi tiết nhà.
 
 ## Đăng nhập và đăng ký
 
-Form canh theo logo, ảnh chạm mép phải (màn hẹp: dải ảnh phía trên). Ảnh dùng lại ý ngày và đêm: điền xong email thì mặt trời sang chiều, điền xong mật khẩu thì trời tối và nhà lên đèn. Chỉ bằng CSS (`:placeholder-shown` và biến `--dusk`), nên ô nhập phải có `placeholder=" "`.
+Form canh theo logo, ảnh nằm trong khung bo góc, mép phải thẳng với header (màn hẹp: ảnh phía trên). Không đặt hình trang trí lên ảnh: ánh sáng đổi ngay trong ảnh. Mở trang thì trời sáng dần; điền xong email thì trời ngả tối, điền xong mật khẩu thì nhà lên đèn. Giao diện tối dùng ảnh đêm từ đầu để không chói. Chỉ bằng CSS (`:placeholder-shown` và biến `--dusk`), nên ô nhập phải có `placeholder=" "`.
 
-Đăng ký bằng email trước. Google và Apple thêm khi khách có tài khoản nhà phát triển, không đặt nút chưa chạy được.
+Nút Google và Apple đứng trên form email, cùng cỡ, giữ màu và logo của hãng. Hãng nào chưa có khoá thì nút không hiện.
+
+## Ô tìm nhà ở trang chủ
+
+Bấm vào là thấy nơi đang có nhà bán kèm số nhà, gõ thì lọc. Enter chọn gợi ý đang sáng; chưa chọn gì thì tìm mọi nơi. Vẫn là form HTML thường, dùng được khi tắt JavaScript. Đang nhập thì đường gạch dưới sáng màu `highlight`, không vẽ khung quanh chữ.
 
 ## Trang tìm nhà
 
-Một ô nơi chốn hiểu thành phố, bang và ZIP, có gợi ý kèm số nhà. Giá, phòng, loại nhà là nút mở bảng chọn; giá là thanh kéo hai đầu, thả tay mới tìm, có ô để gõ số chính xác; đang lọc thì nút hiện luôn điều kiện. Sắp xếp nằm cạnh kết quả, ẩn khi xem bản đồ. Nút xoá chỉ hiện khi đang lọc.
+Một ô nơi chốn hiểu thành phố, bang và ZIP: gõ thẳng vào ô, bên dưới là gợi ý kèm số nhà, giống ô ở trang chủ. Giá, phòng, loại nhà là nút mở bảng chọn; giá là thanh kéo hai đầu, thả tay mới tìm, có ô để gõ số chính xác; đang lọc thì nút hiện luôn điều kiện. Sắp xếp nằm cạnh kết quả, ẩn khi xem bản đồ. Nút xoá chỉ hiện khi đang lọc.
 
 ## Quy tắc
 
-- Chuyển động phải trả lời một việc người dùng làm (rê, bấm, điền, sang trang). Tự chạy thì mỗi trang chỉ một lần khi mở: trang chủ mặt trời mở ra và tiêu đề trồi lên, đăng nhập mặt trời mọc. Ảnh lớn được mở dần theo tay cuộn (`unveil`); chữ, thẻ và nút thì không.
+- Hình tròn mặt trời chỉ dùng khi nhìn qua nó thấy ảnh ban ngày như ở trang chủ. Không dán hình tròn tô màu lên ảnh.
+- Chuyển động phải trả lời một việc người dùng làm (rê, bấm, điền, sang trang). Tự chạy thì mỗi trang chỉ một lần khi mở: trang chủ mặt trời mở ra và tiêu đề trồi lên, đăng nhập trời sáng dần. Ảnh lớn được mở dần theo tay cuộn (`unveil`); chữ, thẻ và nút thì không.
 - Không ẩn nội dung để chờ chuyển động. Người dùng chọn giảm chuyển động thấy đủ trang ngay.
 - Không bịa đánh giá của khách, số nhà đã bán hay giải thưởng. Chưa có dữ liệu thật thì ẩn phần đó.
 - Tiêu đề nói rõ nội dung. Nút là động từ và đối tượng: "Search homes", "Request a price".

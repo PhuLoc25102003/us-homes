@@ -94,3 +94,16 @@ export function formatPlace({ city, state, zip }: Place): string {
   if (city) return state ? `${city}, ${state}` : city;
   return state ? (STATES[state] ?? state) : '';
 }
+
+/** Nơi đang có nhà bán mà tên chứa chữ khách gõ. Chưa gõ gì thì là mọi nơi. */
+export function matchAreas<Area extends { city: string; state: string }>(
+  areas: Area[],
+  text: string,
+): Area[] {
+  const typed = text.trim().toLowerCase();
+  return areas.filter((area) =>
+    formatPlace({ ...area, zip: null })
+      .toLowerCase()
+      .includes(typed),
+  );
+}

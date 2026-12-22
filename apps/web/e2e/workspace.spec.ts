@@ -20,6 +20,11 @@ async function expectAccessible(page: Page) {
   expect(serious, serious.map((v) => v.id).join(', ')).toEqual([]);
 }
 
+const pick = async (page: Page, label: string, option: string) => {
+  await page.getByRole('combobox', { name: label }).click();
+  await page.getByRole('option', { name: option, exact: true }).click();
+};
+
 test('a visitor is sent to log in, a buyer is told the page is for agents', async ({ page }) => {
   for (const path of ['/account/homes', '/account/inbox', '/account/profile', '/account/saved']) {
     await page.goto(path);
@@ -82,16 +87,16 @@ test('an agent adds, edits and removes a home and the public site follows', asyn
   await row.getByRole('link', { name: `Edit ${street}` }).click();
   await expect(page.getByLabel('Description')).toHaveValue('Quiet street.');
   await page.getByLabel('Price ($)').fill('1100000');
-  await page.getByLabel('Status').selectOption('pending');
+  await pick(page, 'Status', 'Pending');
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(row).toContainText('$1,100,000');
   await expect(row).toContainText('Pending');
   expect(await publicHome()).not.toContain(street);
 
-  await page.getByLabel('Status').selectOption('sold');
+  await pick(page, 'Status', 'Sold');
   await expect(page).toHaveURL(/\?status=sold$/);
   await expect(row).toHaveCount(0);
-  await page.getByLabel('Status').selectOption('pending');
+  await pick(page, 'Status', 'Pending');
 
   await row.getByRole('button', { name: `Remove ${street}` }).click();
   const dialog = page.getByRole('alertdialog');

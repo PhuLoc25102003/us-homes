@@ -12,14 +12,14 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useId, type ComponentProps, type ReactNode } from 'react';
-import { useForm, useWatch, type Control } from 'react-hook-form';
+import { Controller, useForm, useWatch, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AppLink } from '@/components/common/app-link';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { NativeSelect } from '@/components/ui/native-select';
+import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
@@ -126,23 +126,43 @@ export function ListingForm({ home }: { home?: ListingDetail }) {
         {number('priceUsd')}
         <Field>
           <FieldLabel htmlFor={`${id}-status`}>{t('manage.status')}</FieldLabel>
-          <NativeSelect id={`${id}-status`} {...form.register('status')}>
-            {LISTING_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {t(`listing.status.${status}`)}
-              </option>
-            ))}
-          </NativeSelect>
+          <Controller
+            control={form.control}
+            name="status"
+            render={({ field }) => (
+              <Select
+                id={`${id}-status`}
+                ref={field.ref}
+                value={field.value}
+                onValueChange={field.onChange}
+                onBlur={field.onBlur}
+                options={LISTING_STATUSES.map((status) => ({
+                  value: status,
+                  label: t(`listing.status.${status}`),
+                }))}
+              />
+            )}
+          />
         </Field>
         <Field>
           <FieldLabel htmlFor={`${id}-type`}>{t('filters.type')}</FieldLabel>
-          <NativeSelect id={`${id}-type`} {...form.register('type')}>
-            {PROPERTY_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {t(`filters.types.${type}`)}
-              </option>
-            ))}
-          </NativeSelect>
+          <Controller
+            control={form.control}
+            name="type"
+            render={({ field }) => (
+              <Select
+                id={`${id}-type`}
+                ref={field.ref}
+                value={field.value}
+                onValueChange={field.onChange}
+                onBlur={field.onBlur}
+                options={PROPERTY_TYPES.map((type) => ({
+                  value: type,
+                  label: t(`filters.types.${type}`),
+                }))}
+              />
+            )}
+          />
         </Field>
       </fieldset>
 

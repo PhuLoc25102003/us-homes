@@ -6,6 +6,7 @@ import { Test } from '@nestjs/testing';
 import type { FastifyServerOptions } from 'fastify';
 import { AppModule } from '../../src/app.module';
 import { GeocodingService } from '../../src/infrastructure/geocoding/geocoding.service';
+import { OIDC_PROVIDERS, type OidcProviders } from '../../src/infrastructure/oidc/oidc-providers';
 import { WebCacheService } from '../../src/infrastructure/web-cache/web-cache.service';
 import { REDIS_CLIENT, type RedisClient } from '../../src/infrastructure/redis/redis-client';
 
@@ -21,10 +22,12 @@ export async function createTestApp(
     redis = null,
     geocoding = { locate: () => Promise.resolve(null) },
     webCache = { refresh: () => Promise.resolve() },
+    oidc = {},
   }: {
     redis?: RedisClient | null;
     geocoding?: Pick<GeocodingService, 'locate'>;
     webCache?: Pick<WebCacheService, 'refresh'>;
+    oidc?: OidcProviders;
   } = {},
 ): Promise<NestFastifyApplication> {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule], ...extra })
@@ -34,6 +37,8 @@ export async function createTestApp(
     .useValue(geocoding)
     .overrideProvider(WebCacheService)
     .useValue(webCache)
+    .overrideProvider(OIDC_PROVIDERS)
+    .useValue(oidc)
     .compile();
 
   const adapter = new FastifyAdapter({

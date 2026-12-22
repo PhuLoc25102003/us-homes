@@ -6,7 +6,7 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState, ErrorState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
-import { NativeSelect } from '@/components/ui/native-select';
+import { Select } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { useHomeSearch } from '../hooks';
 import { MAP_LIMIT } from '../queries';
@@ -22,22 +22,16 @@ function SortSelect() {
   const [sort, setSort] = useQueryState('sort', searchParsers.sort);
   return (
     <div className="flex items-center gap-2">
-      <label htmlFor={id} className="text-small text-text-muted">
+      <label htmlFor={id} className="text-small text-text-muted max-sm:sr-only">
         {t('filters.sort')}
       </label>
-      <NativeSelect
+      <Select
         id={id}
+        shape="pill"
         value={sort}
-        onChange={(event) =>
-          void setSort(LISTING_SORTS.find((option) => option === event.target.value) ?? null)
-        }
-      >
-        {LISTING_SORTS.map((option) => (
-          <option key={option} value={option}>
-            {t(`filters.sorts.${option}`)}
-          </option>
-        ))}
-      </NativeSelect>
+        onValueChange={(value) => void setSort(value)}
+        options={LISTING_SORTS.map((value) => ({ value, label: t(`filters.sorts.${value}`) }))}
+      />
     </div>
   );
 }

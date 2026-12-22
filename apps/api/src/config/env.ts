@@ -36,6 +36,17 @@ const envSchema = z.object({
     .pipe(z.union([z.literal(''), z.url()]))
     .default(''),
   UPSTASH_REDIS_REST_TOKEN: z.string().trim().default(''),
+  /** Origin công khai của API, để Google và Apple gọi về `/api/v1/auth/oauth/<nơi>/callback`. */
+  API_PUBLIC_URL: z.url().default('http://localhost:4000'),
+  /** Đăng nhập bằng Google. Thiếu một trong hai thì tắt. */
+  GOOGLE_CLIENT_ID: z.string().trim().default(''),
+  GOOGLE_CLIENT_SECRET: z.string().trim().default(''),
+  /** Đăng nhập bằng Apple (`APPLE_CLIENT_ID` là Services ID). Thiếu một trong bốn thì tắt. */
+  APPLE_CLIENT_ID: z.string().trim().default(''),
+  APPLE_TEAM_ID: z.string().trim().default(''),
+  APPLE_KEY_ID: z.string().trim().default(''),
+  /** Nội dung file `.p8`, xuống dòng viết là `\n`. */
+  APPLE_PRIVATE_KEY: z.string().trim().default(''),
   /** Cloudflare Turnstile secret. Để trống thì không kiểm token chống bot. */
   TURNSTILE_SECRET: z.string().trim().default(''),
   /** `id` của công ty môi giới đứng tên trang. Để trống khi database chỉ có một công ty. */
