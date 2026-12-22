@@ -18,15 +18,17 @@ const env = {
   PORT: port,
   DATABASE_URL: url.toString(),
   DIRECT_URL: '',
-  JWT_ACCESS_SECRET: 'e2e-only-access-secret-at-least-32-chars',
-  JWT_REFRESH_SECRET: 'e2e-only-refresh-secret-at-least-32-chars',
+  AUTH_SECRET: 'e2e-only-auth-secret-at-least-32-chars',
   CORS_ORIGINS: process.env.E2E_WEB_ORIGIN ?? 'http://localhost:3100',
   WEB_REVALIDATE_URL: process.env.E2E_REVALIDATE_URL ?? '',
   REVALIDATE_SECRET: process.env.E2E_REVALIDATE_SECRET ?? '',
   // Test không ra mạng: địa chỉ mới luôn phải nhập toạ độ tay.
   GEOCODER_URL: '',
-  // Cả bộ test chung một IP và mở hơn 60 trang mỗi phút. Giới hạn thật do test của API kiểm tra.
-  RATE_LIMIT_REFRESH_PER_MINUTE: '1000',
+  // Mail đi vào Mailpit, test đọc link ở đó.
+  SMTP_URL: 'smtp://localhost:1025',
+  MAIL_FROM: 'Homes <no-reply@localhost>',
+  // Cả bộ test chung một IP. Giới hạn thật do test của API kiểm tra.
+  RATE_LIMIT_REGISTER_PER_MINUTE: '1000',
   // Đủ để hiện nút Google, Apple; test không bấm sang trang của họ.
   GOOGLE_CLIENT_ID: 'e2e',
   GOOGLE_CLIENT_SECRET: 'e2e',

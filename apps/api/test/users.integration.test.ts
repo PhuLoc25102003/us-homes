@@ -24,14 +24,17 @@ async function createFullUser(name: string) {
   const listing = await createListing(app, { addressLine: `${name} St` });
   const user = await createUser(app, {
     displayName: name,
-    passwordHash: `${name}-password-hash`,
     agentProfile: { create: { bio: `${name} bio` } },
-    oauthAccounts: { create: { provider: 'google', subject: `${name}-subject` } },
-    refreshSessions: {
+    accounts: {
+      create: [
+        { providerId: 'google', accountId: `${name}-subject` },
+        { providerId: 'credential', accountId: name, password: `${name}-password-hash` },
+      ],
+    },
+    sessions: {
       create: {
-        tokenHash: `${name}-token-hash`,
-        familyId: `${name}-family`,
-        ip: '10.0.0.1',
+        token: `${name}-token-value`,
+        ipAddress: '10.0.0.1',
         userAgent: `${name} browser`,
         expiresAt: new Date('2030-01-01'),
       },
@@ -57,7 +60,9 @@ describe('tải dữ liệu cá nhân', () => {
       account: { id: user.id, email: user.email, displayName: 'Ann', role: 'BUYER' },
       agentProfile: { bio: 'Ann bio' },
       linkedLogins: [{ provider: 'google' }],
-      sessions: [{ ip: '10.0.0.1', userAgent: 'Ann browser', revokedAt: null }],
+      sessions: expect.arrayContaining([
+        expect.objectContaining({ ip: '10.0.0.1', userAgent: 'Ann browser' }),
+      ]),
       savedHomes: [{ listingId: user.listing.id, addressLine: 'Ann St' }],
       savedSearches: [{ filters: { city: 'Ann City' } }],
     });
@@ -89,7 +94,7 @@ describe('tải dữ liệu cá nhân', () => {
       account: { displayName: 'Bob' },
       agentProfile: null,
       linkedLogins: [],
-      sessions: [],
+      sessions: [{ ip: '127.0.0.1' }],
       savedHomes: [],
       savedSearches: [],
     });

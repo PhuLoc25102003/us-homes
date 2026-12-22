@@ -1,5 +1,5 @@
 import { Controller, Get, Header, Ip } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { accountExportResponseSchema, meResponseSchema } from '@homes/shared';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -7,7 +7,7 @@ import type { CurrentUserData } from '../../common/decorators/current-user.decor
 import { UsersService } from './users.service';
 
 @ApiTags('users')
-@ApiBearerAuth()
+@ApiCookieAuth()
 @Controller('users')
 export class UsersController {
   constructor(private readonly users: UsersService) {}

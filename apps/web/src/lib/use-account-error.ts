@@ -7,8 +7,8 @@ import { routes } from './routes';
 import { useLocalePath } from './use-locale-path';
 
 /**
- * Phân loại lỗi tải dữ liệu dưới `/account`. 401 tới đây nghĩa là `browserApi` đã thử gia hạn
- * phiên và không được, nên chuyển sang trang đăng nhập.
+ * Phân loại lỗi tải dữ liệu dưới `/account`. 401 là hết phiên, nên chuyển
+ * sang trang đăng nhập.
  */
 export function useAccountError(error: Error): 'signed-out' | 'forbidden' | 'failed' {
   const router = useRouter();

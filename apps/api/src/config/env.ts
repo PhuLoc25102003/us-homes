@@ -1,24 +1,22 @@
 import { z } from 'zod';
 
-const DURATION_UNIT_SECONDS = { s: 1, m: 60, h: 3_600, d: 86_400 } as const;
-const durationSchema = z.string().regex(/^[1-9]\d*[smhd]$/, 'Dùng dạng 15m, 12h hoặc 30d');
+/** Mailpit trong docker-compose. */
+const LOCAL_SMTP_URL = 'smtp://localhost:1025';
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   DATABASE_URL: z.string().min(1),
-  JWT_ACCESS_SECRET: z.string().min(32),
-  JWT_REFRESH_SECRET: z.string().min(32),
-  JWT_ACCESS_TTL: durationSchema.default('15m'),
-  JWT_REFRESH_TTL: durationSchema.default('30d'),
+  /** Ký cookie phiên và link xác minh email. Đổi giá trị này thì mọi người phải đăng nhập lại. */
+  AUTH_SECRET: z.string().min(32),
   CORS_ORIGINS: z.string().min(1).default('http://localhost:3000'),
   /**
    * IP hoặc CIDR của proxy đứng trước API, hoặc số tầng proxy khi IP của proxy thay đổi liên tục.
    * Thiếu thì rate limit gộp mọi người vào IP của proxy.
    */
   TRUSTED_PROXIES: z.string().default(''),
-  REFRESH_COOKIE_SAME_SITE: z.enum(['lax', 'strict', 'none']).default('lax'),
-  REFRESH_COOKIE_DOMAIN: z.string().optional(),
+  SESSION_COOKIE_SAME_SITE: z.enum(['lax', 'strict', 'none']).default('lax'),
+  SESSION_COOKIE_DOMAIN: z.string().optional(),
   /**
    * Số request mỗi phút cho một người dùng và cho một IP chưa đăng nhập. IP cao hơn vì nhiều khách
    * có thể dùng chung, kể cả server render trang công khai.
@@ -27,8 +25,6 @@ const envSchema = z.object({
   RATE_LIMIT_GUEST_PER_MINUTE: z.coerce.number().int().min(1).default(300),
   /** Số lần đăng ký mỗi phút cho một IP. */
   RATE_LIMIT_REGISTER_PER_MINUTE: z.coerce.number().int().min(1).default(3),
-  /** Số lần gọi `/auth/refresh` mỗi phút cho một IP. */
-  RATE_LIMIT_REFRESH_PER_MINUTE: z.coerce.number().int().min(1).default(60),
   /** Upstash Redis REST, dùng chung bộ đếm rate limit giữa các instance. Để trống thì đếm trong bộ nhớ. */
   UPSTASH_REDIS_REST_URL: z
     .string()
@@ -59,6 +55,9 @@ const envSchema = z.object({
   WEB_REVALIDATE_URL: z.union([z.literal(''), z.url()]).default(''),
   /** Cùng giá trị với biến `REVALIDATE_SECRET` của web. */
   REVALIDATE_SECRET: z.union([z.literal(''), z.string().min(32)]).default(''),
+  /** Máy chủ gửi mail. Production dùng Resend: `smtps://resend:<API key>@smtp.resend.com:2465`. */
+  SMTP_URL: z.url({ protocol: /^smtps?$/ }).default(LOCAL_SMTP_URL),
+  MAIL_FROM: z.string().trim().min(3).default('Homes <no-reply@localhost>'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 
@@ -67,6 +66,12 @@ export type Env = z.infer<typeof envSchema>;
 /** Chạy khi khởi động: thiếu hoặc sai biến môi trường thì app dừng ngay. */
 export function validateEnv(config: Record<string, unknown>): Env {
   const result = envSchema.safeParse(config);
+  if (config.NODE_ENV === 'production' && !(config.SMTP_URL && config.MAIL_FROM)) {
+    // Thiếu thì không ai xác minh được email, tức là không ai đăng ký được.
+    throw new Error(
+      'Biến môi trường không hợp lệ:\n  - SMTP_URL, MAIL_FROM: bắt buộc ở production',
+    );
+  }
   if (!result.success) {
     const problems = result.error.issues
       .map((issue) => `  - ${issue.path.join('.')}: ${issue.message}`)
@@ -74,12 +79,6 @@ export function validateEnv(config: Record<string, unknown>): Env {
     throw new Error(`Biến môi trường không hợp lệ:\n${problems}`);
   }
   return result.data;
-}
-
-/** Đổi giá trị đã qua `durationSchema` thành số giây. */
-export function durationToSeconds(value: string): number {
-  const unit = value.slice(-1) as keyof typeof DURATION_UNIT_SECONDS;
-  return Number(value.slice(0, -1)) * DURATION_UNIT_SECONDS[unit];
 }
 
 function parseList(value: string): string[] {

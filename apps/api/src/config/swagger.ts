@@ -7,7 +7,7 @@ export function setupSwagger(app: NestFastifyApplication): void {
     .setTitle('Homes API')
     .setDescription('Homes API: listings, saved homes, leads and accounts')
     .setVersion('1.0')
-    .addBearerAuth()
+    .addCookieAuth('homes.session_token')
     .build();
 
   SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, config));

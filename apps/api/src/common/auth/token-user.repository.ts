@@ -6,7 +6,6 @@ import { BaseRepository } from '../base/base.repository';
 export interface TokenUser {
   id: string;
   role: Role;
-  tokenVersion: number;
   brokerageId: string | null;
 }
 
@@ -20,7 +19,22 @@ export class TokenUserRepository extends BaseRepository {
     return this.prisma.user.findFirst({
       // Tài khoản bị khoá coi như không còn hiệu lực.
       where: { id, deletedAt: null, lockedAt: null },
-      select: { id: true, role: true, tokenVersion: true, brokerageId: true },
+      select: { id: true, role: true, brokerageId: true },
+    });
+  }
+
+  findStatus(id: string): Promise<{ deletedAt: Date | null; lockedAt: Date | null } | null> {
+    return this.prisma.user.findUnique({
+      where: { id },
+      select: { deletedAt: true, lockedAt: true },
+    });
+  }
+
+  async markEmailVerified(id: string): Promise<void> {
+    await this.prisma.user.update({
+      where: { id },
+      data: { emailVerified: true },
+      select: { id: true },
     });
   }
 }

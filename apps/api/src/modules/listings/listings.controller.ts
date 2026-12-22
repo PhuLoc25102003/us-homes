@@ -11,7 +11,7 @@ import {
   Query,
   Req,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   areaNameResponseSchema,
   usStateSchema,
@@ -128,7 +128,7 @@ export class ListingsController {
 
   @Get('managed')
   @Roles('AGENT', 'BROKER_ADMIN', 'ADMIN')
-  @ApiBearerAuth()
+  @ApiCookieAuth()
   @ApiOperation({ summary: 'Listings of the caller brokerage in every status, newest first' })
   @ApiZodQuery(managedListingQuerySchema)
   @ApiZodResponse(managedListingPageSchema)
@@ -143,7 +143,7 @@ export class ListingsController {
   @Get('managed/:id')
   @Roles('AGENT', 'BROKER_ADMIN', 'ADMIN')
   @CheckOwnership('listing')
-  @ApiBearerAuth()
+  @ApiCookieAuth()
   @ApiOperation({ summary: 'Listing the caller may edit' })
   @ApiZodResponse(listingDetailResponseSchema)
   managedDetail(@Param('id') id: string) {
@@ -170,7 +170,7 @@ export class ListingsController {
 
   @Post()
   @Roles('AGENT', 'BROKER_ADMIN', 'ADMIN')
-  @ApiBearerAuth()
+  @ApiCookieAuth()
   @ApiOperation({ summary: 'Create a listing owned by the caller' })
   @ApiZodBody(createListingSchema)
   @ApiZodResponse(listingCreatedResponseSchema, 201)
@@ -184,7 +184,7 @@ export class ListingsController {
   @Patch(':id')
   @Roles('AGENT', 'BROKER_ADMIN', 'ADMIN')
   @CheckOwnership('listing')
-  @ApiBearerAuth()
+  @ApiCookieAuth()
   @ApiOperation({ summary: 'Update a listing the caller may edit' })
   @ApiZodBody(updateListingSchema)
   update(
@@ -199,7 +199,7 @@ export class ListingsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles('AGENT', 'BROKER_ADMIN', 'ADMIN')
   @CheckOwnership('listing')
-  @ApiBearerAuth()
+  @ApiCookieAuth()
   @ApiOperation({ summary: 'Soft-delete a listing the caller may edit' })
   remove(
     @Param('id') id: string,

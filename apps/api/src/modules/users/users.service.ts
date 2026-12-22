@@ -1,5 +1,10 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { ERROR_CODES, savedSearchFiltersSchema, type AccountExport } from '@homes/shared';
+import {
+  ERROR_CODES,
+  oauthProviderSchema,
+  savedSearchFiltersSchema,
+  type AccountExport,
+} from '@homes/shared';
 import { ok } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
@@ -33,20 +38,19 @@ export class UsersService {
       entityId: id,
       ip,
     });
-    const { agentProfile, oauthAccounts, refreshSessions, savedHomes, savedSearches, ...account } =
-      row;
+    const { agentProfile, accounts, sessions, savedHomes, savedSearches, ...account } = row;
     const data: AccountExport = {
       exportedAt: new Date().toISOString(),
       account: { ...account, createdAt: account.createdAt.toISOString() },
       agentProfile,
-      linkedLogins: oauthAccounts.map(({ provider, createdAt }) => ({
-        provider,
+      linkedLogins: accounts.map(({ providerId, createdAt }) => ({
+        provider: oauthProviderSchema.parse(providerId),
         linkedAt: createdAt.toISOString(),
       })),
-      sessions: refreshSessions.map(({ expiresAt, revokedAt, ...session }) => ({
-        ...session,
+      sessions: sessions.map(({ ipAddress, userAgent, expiresAt }) => ({
+        ip: ipAddress,
+        userAgent,
         expiresAt: expiresAt.toISOString(),
-        revokedAt: revokedAt?.toISOString() ?? null,
       })),
       savedHomes: savedHomes.map(({ listing, listingId, createdAt }) => ({
         listingId,

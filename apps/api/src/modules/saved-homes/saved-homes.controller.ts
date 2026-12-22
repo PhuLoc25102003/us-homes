@@ -1,5 +1,5 @@
 import { Controller, Delete, Get, HttpCode, HttpStatus, Param, Put } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { listingListResponseSchema } from '@homes/shared';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -8,7 +8,7 @@ import { SavedHomesService } from './saved-homes.service';
 
 /** Dữ liệu của chính người gọi: luôn lọc theo `user.id`, không nhận id người khác từ client. */
 @ApiTags('saved-homes')
-@ApiBearerAuth()
+@ApiCookieAuth()
 @Controller('saved-homes')
 export class SavedHomesController {
   constructor(private readonly saved: SavedHomesService) {}

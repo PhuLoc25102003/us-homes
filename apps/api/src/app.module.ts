@@ -13,6 +13,7 @@ import { validateEnv, type Env } from './config/env';
 import { buildLoggerOptions } from './config/logger';
 import { AuditModule } from './infrastructure/audit/audit.module';
 import { GeocodingModule } from './infrastructure/geocoding/geocoding.module';
+import { MailModule } from './infrastructure/mail/mail.module';
 import { PrismaModule } from './infrastructure/prisma/prisma.module';
 import { RedisModule } from './infrastructure/redis/redis.module';
 import { TurnstileModule } from './infrastructure/turnstile/turnstile.module';
@@ -45,6 +46,7 @@ import { UsersModule } from './modules/users/users.module';
     TurnstileModule,
     GeocodingModule,
     WebCacheModule,
+    MailModule,
     AuthCoreModule,
     AuthModule,
     UsersModule,

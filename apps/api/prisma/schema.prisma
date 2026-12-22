@@ -64,13 +64,18 @@ model Brokerage {
 model User {
   id           String    @id @default(cuid())
   email        String    @unique
+  /// Chỉ `true` khi chủ hộp thư đã bấm link, hoặc Google, Apple xác nhận.
+  emailVerified Boolean  @default(false)
+  /// Better Auth đòi có cột này. Ảnh công khai của agent ở `AgentProfile.photoUrl`.
+  image        String?
+  /// Không còn dùng, thay bằng `Account.password`. Xoá ở lần deploy sau.
   passwordHash String?
   displayName  String
   role         Role      @default(BUYER)
   brokerageId  String?
   /// Số giấy phép hành nghề của bang, dùng xác minh agent.
   licenseNumber String?
-  /// Tăng lên để thu hồi mọi access token đang lưu hành.
+  /// Không còn dùng, thay bằng `Session`. Xoá ở lần deploy sau.
   tokenVersion Int       @default(0)
   /// MFA bắt buộc cho AGENT, BROKER_ADMIN, ADMIN (chưa làm, xem docs/07-progress.md).
   mfaEnabled   Boolean   @default(false)
@@ -87,6 +92,8 @@ model User {
   assignedLeads   Lead[]           @relation("LeadAssignee")
   agentProfile    AgentProfile?
   oauthAccounts   OAuthAccount[]
+  sessions        Session[]
+  accounts        Account[]
 
   @@index([brokerageId])
 }
@@ -107,7 +114,7 @@ enum OAuthProvider {
   apple
 }
 
-/// Tài khoản Google hoặc Apple nối với một người dùng. Không lưu token của họ.
+/// Không còn dùng, thay bằng `Account`. Xoá ở lần deploy sau.
 model OAuthAccount {
   id        String        @id @default(cuid())
   userId    String
@@ -122,6 +129,59 @@ model OAuthAccount {
   @@index([userId])
 }
 
+/// Phiên đăng nhập, do Better Auth ghi (ADR 0008).
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  ipAddress String?
+  userAgent String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Cách đăng nhập của một người: `credential` (mật khẩu băm), `google` hoặc `apple`.
+model Account {
+  id         String   @id @default(cuid())
+  userId     String
+  providerId String
+  /// `sub` của Google, Apple: không đổi, khác với email. Với `credential` là `userId`.
+  accountId  String
+  password   String?
+  /// Better Auth cần các cột này. Dự án không lưu token của Google, Apple nên luôn trống.
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+
+/// Mã dùng một lần để đặt lại mật khẩu. `identifier` lưu dạng băm.
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+/// Không còn dùng, thay bằng `Session`. Xoá ở lần deploy sau.
 model RefreshSession {
   id        String    @id @default(cuid())
   userId    String

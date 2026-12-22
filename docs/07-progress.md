@@ -75,18 +75,20 @@ Theo `docs/09-tech-stack.md`.
 
 ## Bảo mật và pháp lý
 
-- [ ] Chuyển đăng nhập sang Better Auth theo ADR 0008 (cần hạ tầng gửi mail), kèm dữ liệu `OAuthAccount`. Làm trước ba việc dưới.
+- [x] Chuyển đăng nhập sang Better Auth theo ADR 0008, kèm liên kết Google và Apple (#36).
+- [ ] Lần deploy sau: xoá `RefreshSession`, `OAuthAccount`, `User.passwordHash`, `User.tokenVersion` (mất dữ liệu cũ, cần khách xác nhận).
 - [ ] MFA (TOTP) cho AGENT, BROKER_ADMIN, ADMIN; passkeys.
 - [x] Turnstile widget ở form liên hệ, form bán nhà và đăng ký (#28).
 - [ ] Lấy khoá Turnstile thật theo `docs/08-deploy.md` (cần khách).
-- [ ] Quên mật khẩu, xác minh email (cần hạ tầng gửi mail).
+- [x] Quên mật khẩu, xác minh email (#36).
+- [ ] Tạo tài khoản Resend và tên miền gửi mail theo `docs/08-deploy.md` (cần khách).
 - [ ] CCPA: nút "Do Not Sell or Share", đọc Global Privacy Control.
 - [x] Fair Housing: nhắc khi mô tả listing có từ ngữ dễ phân biệt, không chặn lưu (#20).
 - [ ] Fair Housing: luật sư duyệt danh sách từ trong `packages/shared/src/lib/fair-housing.ts`.
 - [ ] Văn bản pháp lý thật (privacy, terms) do luật sư duyệt.
 - [x] Người dùng tự tải dữ liệu cá nhân của mình (#28).
 - [ ] Xoá tài khoản và dữ liệu cá nhân theo yêu cầu (cần luật sư chốt thời hạn giữ bằng chứng TCPA và nhật ký).
-- [ ] Tải và xoá tin đã gửi qua form công khai (cần xác minh email trước).
+- [ ] Tải và xoá tin đã gửi qua form công khai, theo email đã xác minh.
 
 ## Dữ liệu và hạ tầng
 
@@ -103,7 +105,7 @@ Theo `docs/09-tech-stack.md`.
 - [x] Bản đồ: tìm khi kéo (`/listings/map` theo bbox) (#20).
 - [x] View Transitions: nối chuyển cảnh ảnh card → chi tiết (#20).
 - [x] Tìm kiếm đã lưu, số nhà mới hiện trên web (#26).
-- [ ] Email báo nhà mới cho tìm kiếm đã lưu (cần hạ tầng gửi mail).
+- [ ] Email báo nhà mới cho tìm kiếm đã lưu (cần link huỷ nhận và địa chỉ công ty theo CAN-SPAM).
 - [x] Trang khu vực lấy tên thành phố thật từ API, đúng với St. Louis, McAllen (#20).
 - [x] Nhà tương tự ở trang chi tiết (#20).
 - [x] Khu vực theo ZIP (#24).

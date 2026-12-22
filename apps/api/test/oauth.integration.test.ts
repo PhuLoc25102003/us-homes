@@ -65,7 +65,7 @@ async function signIn(
 const JANE = { sub: 'sub-1', email: 'Jane@Example.com', email_verified: true, name: 'Jane Doe' };
 const accessOf = (response: request.Response) =>
   cookiesOf(response)
-    .find((value) => value.startsWith('access_token='))
+    .find((value) => value.startsWith('homes.session_token='))
     ?.split(';')[0];
 
 describe('đăng nhập bằng Google', () => {
@@ -99,12 +99,20 @@ describe('đăng nhập bằng Google', () => {
     expect(oidc.tokenRequests.at(-1)?.get('code_verifier')).toBeTruthy();
   });
 
-  it('không nối vào tài khoản mật khẩu có cùng email', async () => {
-    const owner = await createUser(app, { email: 'jane@example.com', passwordHash: 'x' });
+  it('không nối vào tài khoản có cùng email nhưng chưa xác minh', async () => {
+    const owner = await createUser(app, { email: 'jane@example.com' });
     const response = await signIn('google', JANE, { query: '?locale=es' });
     expect(locationOf(response)).toBe(`${WEB}/es/login?error=email_in_use`);
     expect(accessOf(response)).toBeUndefined();
-    expect(await prisma.oAuthAccount.count({ where: { userId: owner.id } })).toBe(0);
+    expect(await prisma.account.count({ where: { userId: owner.id } })).toBe(0);
+  });
+
+  it('nối vào tài khoản đã xác minh cùng email', async () => {
+    const owner = await createUser(app, { email: 'jane@example.com', emailVerified: true });
+    expect(locationOf(await signIn('google', JANE))).toBe(`${WEB}/account/saved`);
+    expect(await prisma.account.findMany()).toMatchObject([
+      { userId: owner.id, providerId: 'google', accountId: 'sub-1' },
+    ]);
   });
 
   it.each([
@@ -162,7 +170,7 @@ describe('đăng nhập bằng Apple', () => {
     await signIn('google', JANE);
     await signIn('apple', { ...JANE, sub: 'a-1' });
     expect(await prisma.user.count()).toBe(1);
-    expect(await prisma.oAuthAccount.count()).toBe(2);
+    expect(await prisma.account.count()).toBe(2);
   });
 });
 

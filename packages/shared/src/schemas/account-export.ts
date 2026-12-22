@@ -5,7 +5,7 @@ import { savedSearchSchema } from './saved-search';
 
 /**
  * Bản sao dữ liệu của chính người dùng. Không có tin nhắn gửi qua form công khai: form không cần
- * đăng nhập và email tài khoản chưa được xác minh, nên trả theo email có thể lộ dữ liệu người khác.
+ * đăng nhập nên người gửi có thể đã nhập email của người khác.
  */
 export const accountExportSchema = z.object({
   exportedAt: z.string(),
@@ -26,7 +26,6 @@ export const accountExportSchema = z.object({
       ip: z.string().nullable(),
       userAgent: z.string().nullable(),
       expiresAt: z.string(),
-      revokedAt: z.string().nullable(),
     }),
   ),
   savedHomes: z.array(

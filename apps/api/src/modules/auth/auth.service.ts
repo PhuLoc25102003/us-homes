@@ -1,73 +1,39 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
-import { ERROR_CODES, type AuthUser, type LoginInput, type RegisterInput } from '@homes/shared';
+import { Injectable } from '@nestjs/common';
+import type { ForgotPasswordInput, LoginInput, RegisterInput } from '@homes/shared';
+import type { FastifyRequest } from 'fastify';
 import { ok } from '../../common/base/pagination';
-import { AppError } from '../../common/errors/app-error';
+import { unauthorizedError } from '../../common/errors/app-error';
+import { SessionService } from '../../common/auth/session.service';
 import { TurnstileService } from '../../infrastructure/turnstile/turnstile.service';
-import { toAuthUser, UsersRepository, type Account } from '../users/users.repository';
-import { AuthSessionService, type IssuedSession, type SessionClient } from './auth-session.service';
-import { PasswordService } from './password.service';
+import { toAuthUser, UsersRepository } from '../users/users.repository';
 
-/** Tài khoản bị ADMIN khoá không được tạo phiên mới. Chỉ báo sau khi đã xác thực xong. */
-function assertNotLocked(account: Account) {
-  if (account.lockedAt) {
-    throw new AppError(
-      ERROR_CODES.ACCOUNT_LOCKED,
-      'This account is locked. Contact support.',
-      HttpStatus.FORBIDDEN,
-    );
-  }
-}
-
-function toSessionResult(user: AuthUser, session: IssuedSession) {
-  return {
-    body: ok({ user, accessToken: session.accessToken }),
-    refreshToken: session.refreshToken,
-    refreshExpiresAt: session.refreshExpiresAt,
-  };
-}
+const accepted = () => ok({ status: 'accepted' as const });
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly users: UsersRepository,
-    private readonly passwords: PasswordService,
-    private readonly sessions: AuthSessionService,
+    private readonly sessions: SessionService,
     private readonly turnstile: TurnstileService,
   ) {}
 
-  /** Email đã có hay chưa đều hash và trả cùng kết quả, để không lộ email đã đăng ký. */
-  async register({ email, password, displayName, turnstileToken }: RegisterInput, ip: string) {
+  /** Email đã có hay chưa đều trả cùng kết quả, để không lộ email đã đăng ký. */
+  async register(input: RegisterInput, ip: string) {
+    await this.turnstile.assertHuman(input.turnstileToken, ip);
+    await this.sessions.register(input, input.locale ?? 'en');
+    return accepted();
+  }
+
+  async login(input: LoginInput, request: FastifyRequest) {
+    const { userId, cookies } = await this.sessions.login(input, input.locale ?? 'en', request);
+    const account = await this.users.findAccount(userId);
+    if (!account) throw unauthorizedError();
+    return { body: ok({ user: toAuthUser(account) }), cookies };
+  }
+
+  async forgotPassword({ email, locale = 'en', turnstileToken }: ForgotPasswordInput, ip: string) {
     await this.turnstile.assertHuman(turnstileToken, ip);
-    const passwordHash = await this.passwords.hash(password);
-    await this.users.createIfEmailFree({ email, displayName, passwordHash });
-    return ok({ status: 'accepted' as const });
-  }
-
-  async login({ email, password }: LoginInput, client: SessionClient) {
-    const account = await this.users.findCredentialsByEmail(email);
-    const matches = await this.passwords.verify(account?.passwordHash ?? null, password);
-    if (!account || !matches) {
-      throw new AppError(
-        ERROR_CODES.INVALID_CREDENTIALS,
-        'Incorrect email or password',
-        HttpStatus.UNAUTHORIZED,
-      );
-    }
-    assertNotLocked(account);
-
-    return toSessionResult(toAuthUser(account), await this.sessions.start(account, client));
-  }
-
-  async refresh(token: string | undefined, client: SessionClient) {
-    const { user, issued } = await this.sessions.refresh(token, client);
-    return toSessionResult(user, issued);
-  }
-
-  logout(userId: string, token: string | undefined): Promise<void> {
-    return this.sessions.end(userId, token);
-  }
-
-  logoutAll(userId: string): Promise<void> {
-    return this.sessions.endAll(userId);
+    await this.sessions.requestPasswordReset(email, locale);
+    return accepted();
   }
 }

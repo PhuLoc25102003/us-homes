@@ -2,11 +2,10 @@ import { CanActivate, ExecutionContext, HttpStatus, Injectable } from '@nestjs/c
 import { Reflector } from '@nestjs/core';
 import { ERROR_CODES, type ErrorCode } from '@homes/shared';
 import type { FastifyRequest } from 'fastify';
-import { unauthorizedError } from '../auth/access-token.service';
 import { canManageListing, type ResourceOwner } from '../auth/can-manage-listing';
 import { OwnershipRepository, type OwnedResource } from '../auth/ownership.repository';
 import { CHECK_OWNERSHIP_KEY, type OwnershipCheck } from '../decorators/check-ownership.decorator';
-import { AppError, forbiddenError } from '../errors/app-error';
+import { AppError, forbiddenError, unauthorizedError } from '../errors/app-error';
 import type { CurrentUserData } from '../decorators/current-user.decorator';
 
 const RESOURCES: Record<

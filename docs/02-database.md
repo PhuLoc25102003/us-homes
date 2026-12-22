@@ -4,11 +4,11 @@ PostgreSQL 17 + PostGIS (`postgis/postgis:17-3.5`). Prisma 7 với driver adapte
 
 ## Phân loại dữ liệu
 
-| Loại      | Bảng                                                                        | Quy tắc                                                             |
-| --------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Công khai | `Listing`, `ListingPhoto`, `Brokerage`, `AgentProfile`                      | Cache được, trả qua endpoint `@Public()`.                           |
-| Cá nhân   | `User`, `Lead`, `SellerRequest`, `SavedHome`, `SavedSearch`, `OAuthAccount` | Không log, không trả ngoài chủ sở hữu hoặc brokerage.               |
-| Nhạy cảm  | (chưa có)                                                                   | Không lưu SSN, số thẻ, số tài khoản. Dùng bên thứ ba có chứng nhận. |
+| Loại      | Bảng                                                                                              | Quy tắc                                                             |
+| --------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Công khai | `Listing`, `ListingPhoto`, `Brokerage`, `AgentProfile`                                            | Cache được, trả qua endpoint `@Public()`.                           |
+| Cá nhân   | `User`, `Lead`, `SellerRequest`, `SavedHome`, `SavedSearch`, `Account`, `Session`, `Verification` | Không log, không trả ngoài chủ sở hữu hoặc brokerage.               |
+| Nhạy cảm  | (chưa có)                                                                                         | Không lưu SSN, số thẻ, số tài khoản. Dùng bên thứ ba có chứng nhận. |
 
 `AuditLog` chỉ thêm, không sửa, không xoá.
 
@@ -16,7 +16,9 @@ PostgreSQL 17 + PostGIS (`postgis/postgis:17-3.5`). Prisma 7 với driver adapte
 
 `AgentProfile` là phần công khai của một `User`: ảnh, lời giới thiệu, `isPublished` (mặc định tắt). Tên và số giấy phép lấy từ `User`. Email không bao giờ trả ra ngoài.
 
-`OAuthAccount` nối một `User` với Google hoặc Apple qua `subject` (mã không đổi của họ), xoá theo `User`. Không lưu token của họ. `User` chỉ dùng cách này thì `passwordHash` trống.
+`Session`, `Account`, `Verification` do Better Auth ghi (ADR 0008), xoá theo `User` trừ `Verification` (tự hết hạn). `Account` là một cách đăng nhập: `credential` (mật khẩu băm argon2), `google` hoặc `apple` qua `accountId` (mã không đổi của họ, không lưu token). `User.emailVerified` chỉ là `true` khi chủ hộp thư đã mở link trong mail, hoặc Google, Apple xác nhận.
+
+Không còn dùng, xoá ở lần deploy sau: `RefreshSession`, `OAuthAccount`, `User.passwordHash`, `User.tokenVersion`.
 
 `SavedSearch` giữ bộ lọc dạng JSON, đọc ra luôn qua `savedSearchFiltersSchema`. `filterKey` là cùng bộ lọc viết theo dạng cố định, unique theo người dùng để không lưu trùng. Nhà mới là nhà đang bán có `listedAt` sau `lastViewedAt`.
 

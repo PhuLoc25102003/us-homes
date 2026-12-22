@@ -8,7 +8,6 @@ const SENSITIVE_KEYS = [
   'password',
   'currentPassword',
   'newPassword',
-  'passwordHash',
   'token',
   'accessToken',
   'refreshToken',

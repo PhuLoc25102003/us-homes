@@ -1,6 +1,6 @@
 # Phiên bằng cookie httpOnly
 
-Trạng thái: chấp nhận.
+Trạng thái: đã thay bằng ADR 0008.
 
 ## Bối cảnh
 

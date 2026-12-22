@@ -2,10 +2,18 @@
 
 ## Phiên
 
-- Refresh token xoay vòng, lưu hash, theo `familyId` (phát hiện dùng lại → thu hồi cả họ).
-- Access token ngắn hạn trong cookie `httpOnly` để Server Component đọc được; JS không giữ token.
+- Phiên do Better Auth quản lý (ADR 0008), nằm trong bảng `Session`; trình duyệt giữ một cookie `httpOnly` có chữ ký. JS không giữ token.
+- Phiên dài 30 ngày, tự gia hạn khi dùng (mỗi ngày một lần). Đăng xuất, khoá, xoá hoặc đổi quyền có hiệu lực ngay ở request kế tiếp.
 - Request thay đổi dữ liệu bằng cookie phải có header `Origin` thuộc `CORS_ORIGINS` (chống CSRF).
-- Đăng nhập sai nhiều lần khoá tạm tài khoản; so sánh mật khẩu chống timing.
+- Đăng nhập sai nhiều lần bị chặn tạm; email lạ và mật khẩu sai trả cùng một lỗi, tốn cùng thời gian băm.
+- Đường dẫn riêng của Better Auth không gắn vào API: mọi route qua controller, `common/auth/session.service.ts` là nơi duy nhất gọi thư viện.
+
+### Xác minh email và quên mật khẩu
+
+- Phải xác minh email mới đăng nhập được. Link sống 24 giờ, người dùng phải bấm nút trên trang nên phần mềm quét mail không xác minh hộ.
+- Link đặt lại mật khẩu sống 1 giờ, dùng một lần, database chỉ giữ bản băm. Đổi xong thì mọi phiên cũ bị đăng xuất và email coi như đã xác minh.
+- Đăng ký và quên mật khẩu luôn trả cùng một câu. Email đã có tài khoản thì chủ hộp thư nhận mail báo.
+- Một địa chỉ nhận tối đa 3 mail mỗi loại trong 15 phút từ hai form này, tính chung mọi IP. Mail không chứa chữ do người đăng ký nhập.
 
 ## Phân quyền
 
@@ -20,7 +28,7 @@
 
 Mỗi lần đọc hộp thư ghi `AuditLog`. ADMIN là hỗ trợ kỹ thuật nên không đọc thông tin cá nhân của khách. Nhà không tồn tại trả 404 cho mọi vai trò.
 
-Cookie phiên ngắn hạn hết khi đang ở `/account` thì trình duyệt tự gia hạn, không được mới chuyển sang `/login`. Trang đăng ký gửi `register` rồi `login` ngay; email đã dùng chỉ hiện câu trung tính, không khẳng định có tài khoản. Đăng xuất ở `/account` tải lại hẳn trang để dữ liệu khách rời bộ nhớ.
+Hết phiên khi đang ở `/account` thì chuyển sang `/login`. Đăng xuất ở `/account` tải lại hẳn trang để dữ liệu khách rời bộ nhớ.
 
 ### Google và Apple
 
@@ -28,12 +36,12 @@ Cookie phiên ngắn hạn hết khi đang ở `/account` thì trình duyệt t�
 
 - Nhận người dùng theo `subject`, không theo email.
 - Email phải được Google hoặc Apple xác minh.
-- Email đã có tài khoản mật khẩu thì **không tự nối**: email đó chưa từng được xác minh, người khác có thể đã đăng ký trước để chờ chủ thật. Người dùng được mời đăng nhập bằng mật khẩu.
+- Email đã có tài khoản **đã xác minh** thì nối vào tài khoản đó. Chưa xác minh thì không nối: người khác có thể đã đăng ký trước để chờ chủ thật. Chủ thật dùng quên mật khẩu để lấy lại.
 - Tài khoản tạo theo cách này luôn là `BUYER`.
 
 ## CSP
 
-Trang công khai: CSP trong `next.config.ts` (cho `unsafe-inline` để vẫn tĩnh). `/account`, `/login` và `/signup`: `src/proxy.ts` đặt CSP nonce + `strict-dynamic`, cho phép thêm đúng một đoạn script chọn sáng tối bằng mã băm (`lib/theme.ts`). Xem ADR 0006.
+Trang công khai: CSP trong `next.config.ts` (cho `unsafe-inline` để vẫn tĩnh). `/account`, đăng nhập, đăng ký, xác minh email và quên mật khẩu: `src/proxy.ts` đặt CSP nonce + `strict-dynamic`, cho phép thêm đúng một đoạn script chọn sáng tối bằng mã băm (`lib/theme.ts`). Xem ADR 0006.
 
 ## Pháp lý (cần luật sư duyệt trước khi ra mắt)
 
@@ -44,7 +52,7 @@ Trang công khai: CSP trong `next.config.ts` (cho `unsafe-inline` để vẫn t�
 
 ## Chống lạm dụng
 
-Rate limit (throttler, lưu ở Redis qua Upstash REST khi có), Turnstile cho `/leads`, `/seller-requests` và đăng ký, giới hạn kích thước body, API công khai giới hạn `limit` 50.
+Rate limit (throttler, lưu ở Redis qua Upstash REST khi có), Turnstile cho `/leads`, `/seller-requests`, đăng ký và quên mật khẩu, giới hạn kích thước body, API công khai giới hạn `limit` 50.
 
 Turnstile bật khi có `TURNSTILE_SECRET` (API) và `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (web), đặt cả hai hoặc không đặt. Form chỉ tải script của Cloudflare khi khách bắt đầu điền. Cloudflare lỗi thì API từ chối, không cho qua.
 
@@ -53,5 +61,5 @@ Turnstile bật khi có `TURNSTILE_SECRET` (API) và `NEXT_PUBLIC_TURNSTILE_SITE
 `GET /users/me/export` trả bản sao dữ liệu của chính người đang đăng nhập và ghi `AuditLog`. Không có trong file:
 
 - Hash mật khẩu, hash token, mã tài khoản Google và Apple.
-- Tin đã gửi qua form công khai. Email tài khoản chưa được xác minh, nên tìm theo email thì người đăng ký bằng email của người khác sẽ đọc được tin của họ.
+- Tin đã gửi qua form công khai: form không cần đăng nhập nên người gửi có thể đã nhập email của người khác.
 - Dữ liệu công việc của agent (nhà, khách hỏi mua): thuộc công ty, có thông tin của người khác.

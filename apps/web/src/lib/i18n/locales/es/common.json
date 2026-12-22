@@ -146,7 +146,9 @@
     "intro": "Mira las casas que guardaste. Los agentes administran casas y mensajes aquí.",
     "show": "Mostrar contraseña",
     "hide": "Ocultar contraseña",
-    "noAccount": "¿Primera vez aquí?"
+    "noAccount": "¿Primera vez aquí?",
+    "forgot": "¿Olvidaste tu contraseña?",
+    "unverified": "Primero confirma tu correo. Te acabamos de enviar un enlace nuevo."
   },
   "saved": {
     "title": "Casas guardadas",
@@ -409,13 +411,39 @@
     "submit": "Crear cuenta",
     "legal": "Al crear una cuenta aceptas:",
     "haveAccount": "¿Ya tienes cuenta?",
-    "taken": "Es posible que este correo ya tenga una cuenta. Inicia sesión o usa otro correo.",
     "error": "No pudimos crear tu cuenta. Espera un minuto e inténtalo de nuevo.",
     "errors": {
       "displayName": "Escribe tu nombre.",
       "email": "Escribe un correo completo, como nombre@example.com.",
       "password": "Usa al menos {{count}} caracteres."
-    }
+    },
+    "checkEmail": "Revisa tu correo para terminar el registro.",
+    "checkEmailHint": "Abre el enlace que te enviamos y luego inicia sesión. ¿No llega en unos minutos? Revisa el spam o inicia sesión para recibir otro enlace."
+  },
+  "verifyEmail": {
+    "title": "Confirma tu correo",
+    "intro": "Un paso más y tu cuenta estará lista.",
+    "submit": "Confirmar correo",
+    "done": "Tu correo está confirmado. Ya puedes iniciar sesión.",
+    "error": "Este enlace no es válido o ya venció. Inicia sesión para recibir otro."
+  },
+  "forgotPassword": {
+    "title": "¿Olvidaste tu contraseña?",
+    "intro": "Escribe tu correo y te enviaremos un enlace para elegir una nueva.",
+    "submit": "Enviar enlace",
+    "sent": "Si este correo tiene una cuenta, el enlace va en camino. Funciona durante 1 hora.",
+    "error": "No pudimos enviar el enlace. Espera unos minutos e inténtalo de nuevo.",
+    "back": "Volver a iniciar sesión"
+  },
+  "resetPassword": {
+    "title": "Elige una contraseña nueva",
+    "intro": "También cerraremos tu sesión en todos los dispositivos.",
+    "password": "Contraseña nueva",
+    "submit": "Guardar contraseña",
+    "done": "Tu contraseña ha cambiado. Inicia sesión con la nueva.",
+    "linkInvalid": "Este enlace no es válido o ya venció. Pide uno nuevo abajo.",
+    "error": "No pudimos guardar tu contraseña. Inténtalo de nuevo.",
+    "newLink": "Enviar un enlace nuevo"
   },
   "oauth": {
     "google": "Continuar con Google",

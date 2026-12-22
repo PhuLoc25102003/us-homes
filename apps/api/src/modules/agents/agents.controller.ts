@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Put, Query } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   agentPageSchema,
   agentProfileResponseSchema,
@@ -36,7 +36,7 @@ export class AgentsController {
   /** Chỉ đọc và sửa hồ sơ của chính người gọi, nên không nhận `id`. */
   @Get('me')
   @Roles('AGENT', 'BROKER_ADMIN')
-  @ApiBearerAuth()
+  @ApiCookieAuth()
   @ApiOperation({ summary: 'Public profile of the caller, published or not' })
   @ApiZodResponse(agentProfileResponseSchema)
   profile(@CurrentUser() user: CurrentUserData) {
@@ -45,7 +45,7 @@ export class AgentsController {
 
   @Put('me')
   @Roles('AGENT', 'BROKER_ADMIN')
-  @ApiBearerAuth()
+  @ApiCookieAuth()
   @ApiOperation({ summary: 'Update the public profile of the caller' })
   @ApiZodBody(updateAgentProfileSchema)
   @ApiZodResponse(agentProfileResponseSchema)

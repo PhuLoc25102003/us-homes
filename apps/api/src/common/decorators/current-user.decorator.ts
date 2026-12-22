@@ -1,7 +1,7 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 import type { Role } from '@homes/shared';
 import type { FastifyRequest } from 'fastify';
-import { unauthorizedError } from '../auth/access-token.service';
+import { unauthorizedError } from '../errors/app-error';
 
 export interface CurrentUserData {
   id: string;

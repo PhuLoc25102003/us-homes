@@ -9,7 +9,7 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   createSellerRequestSchema,
   cursorPaginationSchema,
@@ -52,7 +52,7 @@ export class SellerRequestsController {
 
   @Get()
   @Roles('AGENT', 'BROKER_ADMIN')
-  @ApiBearerAuth()
+  @ApiCookieAuth()
   @ApiOperation({ summary: 'Seller requests of the caller brokerage' })
   @ApiZodQuery(cursorPaginationSchema)
   @ApiZodResponse(sellerRequestListResponseSchema)

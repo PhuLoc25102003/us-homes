@@ -38,10 +38,15 @@ export const displayNameSchema = z
   .max(100, vm('tooLong', { field: 'displayName', max: 100 }))
   .regex(/^\P{Cc}+$/u, vm('badChars', { field: 'displayName' }));
 
+/** Ngôn ngữ của web, để viết mail và đưa người dùng về đúng trang. */
+export const appLocaleSchema = z.enum(['en', 'es']);
+export type AppLocale = z.infer<typeof appLocaleSchema>;
+
 export const registerSchema = z.object({
   email: emailSchema,
   password: newPasswordSchema,
   displayName: displayNameSchema,
+  locale: appLocaleSchema.optional(),
   turnstileToken: turnstileTokenSchema,
 });
 export type RegisterInput = z.infer<typeof registerSchema>;
@@ -49,8 +54,27 @@ export type RegisterInput = z.infer<typeof registerSchema>;
 export const loginSchema = z.object({
   email: emailSchema,
   password: existingPasswordSchema,
+  locale: appLocaleSchema.optional(),
 });
 export type LoginInput = z.infer<typeof loginSchema>;
+
+export const forgotPasswordSchema = z.object({
+  email: emailSchema,
+  locale: appLocaleSchema.optional(),
+  turnstileToken: turnstileTokenSchema,
+});
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+
+/** Mã trong link gửi qua mail. */
+const linkTokenSchema = z.string().min(1).max(1_000);
+export const verifyEmailSchema = z.object({ token: linkTokenSchema });
+export type VerifyEmailInput = z.infer<typeof verifyEmailSchema>;
+
+export const resetPasswordSchema = z.object({
+  token: linkTokenSchema,
+  password: newPasswordSchema,
+});
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
 export const authUserSchema = z.object({
   id: z.string(),
@@ -60,13 +84,6 @@ export const authUserSchema = z.object({
 });
 export type AuthUser = z.infer<typeof authUserSchema>;
 
-export const authSessionSchema = z.object({
-  user: authUserSchema,
-  accessToken: z.string(),
-});
-export type AuthSession = z.infer<typeof authSessionSchema>;
-
-export const sessionResponseSchema = z.object({ data: authSessionSchema });
 export const meResponseSchema = z.object({ data: z.object({ user: authUserSchema }) });
 
 /** Nơi đăng nhập ngoài. Thứ tự này là thứ tự nút trên màn hình. */
@@ -87,6 +104,5 @@ export const oauthErrorSchema = z.enum([
 ]);
 export type OAuthError = z.infer<typeof oauthErrorSchema>;
 
-/** Ngôn ngữ của web, để đưa người dùng về đúng trang sau khi đăng nhập ngoài. */
-export const oauthStartQuerySchema = z.object({ locale: z.enum(['en', 'es']).default('en') });
+export const oauthStartQuerySchema = z.object({ locale: appLocaleSchema.default('en') });
 export type OAuthStartQuery = z.infer<typeof oauthStartQuerySchema>;

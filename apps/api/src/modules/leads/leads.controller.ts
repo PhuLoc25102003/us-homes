@@ -9,7 +9,7 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   createLeadSchema,
   cursorPaginationSchema,
@@ -52,7 +52,7 @@ export class LeadsController {
 
   @Get()
   @Roles('AGENT', 'BROKER_ADMIN')
-  @ApiBearerAuth()
+  @ApiCookieAuth()
   @ApiOperation({ summary: 'Leads assigned to the agent, or the whole brokerage for its admin' })
   @ApiZodQuery(cursorPaginationSchema)
   @ApiZodResponse(leadListResponseSchema)

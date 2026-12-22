@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   createSavedSearchSchema,
   savedSearchCreatedResponseSchema,
@@ -15,7 +15,7 @@ import { SavedSearchesService } from './saved-searches.service';
 
 /** Dữ liệu của chính người gọi: luôn lọc theo `user.id`. Id của người khác coi như không có. */
 @ApiTags('saved-searches')
-@ApiBearerAuth()
+@ApiCookieAuth()
 @Controller('saved-searches')
 export class SavedSearchesController {
   constructor(private readonly savedSearches: SavedSearchesService) {}
