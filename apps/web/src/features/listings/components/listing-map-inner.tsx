@@ -1,48 +1,105 @@
 'use client';
 
 import type { ListingCard } from '@homes/shared';
-import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { useEffect, useRef } from 'react';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import MapView, { Marker, NavigationControl, Popup, type MapRef } from 'react-map-gl/maplibre';
+import { routes } from '@/lib/routes';
+import { useLocalePath } from '@/lib/use-locale-path';
 import { formatUsd } from '@/lib/utils';
 
 /** Kiểu bản đồ miễn phí, không cần khoá API. Đổi sang nhà cung cấp trả phí khi có lưu lượng. */
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
-const US_CENTER: [number, number] = [-98.5, 39.8];
+const US_VIEW = { longitude: -98.5, latitude: 39.8, zoom: 3 };
+const FIT = { padding: 64, maxZoom: 14 };
 
+type Bounds = [west: number, south: number, east: number, north: number];
+
+function boundsOf(listings: ListingCard[]): Bounds | null {
+  if (listings.length === 0) return null;
+  const lngs = listings.map((home) => home.longitude);
+  const lats = listings.map((home) => home.latitude);
+  return [Math.min(...lngs), Math.min(...lats), Math.max(...lngs), Math.max(...lats)];
+}
+
+/** Bản đồ chỉ tạo một lần. Danh sách nhà đổi thì React thêm bớt marker và dời khung nhìn. */
 export default function ListingMapInner({ listings }: { listings: ListingCard[] }) {
-  const container = useRef<HTMLDivElement>(null);
+  const { t } = useTranslation();
+  const toPath = useLocalePath();
+  const map = useRef<MapRef>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected = listings.find((home) => home.id === selectedId);
+
+  const [initialViewState] = useState(() => {
+    const bounds = boundsOf(listings);
+    return bounds ? { bounds, fitBoundsOptions: FIT } : US_VIEW;
+  });
 
   useEffect(() => {
-    if (!container.current) return;
-    const map = new maplibregl.Map({
-      container: container.current,
-      style: STYLE_URL,
-      center: US_CENTER,
-      zoom: 3,
-      cooperativeGestures: true,
-    });
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-
-    const markerColor =
-      getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim() ||
-      'currentColor';
-    const bounds = new maplibregl.LngLatBounds();
-    for (const home of listings) {
-      const lngLat: [number, number] = [home.longitude, home.latitude];
-      new maplibregl.Marker({ color: markerColor })
-        .setLngLat(lngLat)
-        .setPopup(
-          new maplibregl.Popup({ offset: 24 }).setText(
-            `${formatUsd(home.priceUsd)} · ${home.addressLine}`,
-          ),
-        )
-        .addTo(map);
-      bounds.extend(lngLat);
-    }
-    if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: 48, maxZoom: 14, duration: 0 });
-    return () => map.remove();
+    const bounds = boundsOf(listings);
+    if (bounds) map.current?.fitBounds(bounds, { ...FIT, duration: 0 });
   }, [listings]);
 
-  return <div ref={container} className="size-full" />;
+  return (
+    <MapView
+      ref={map}
+      initialViewState={initialViewState}
+      mapStyle={STYLE_URL}
+      cooperativeGestures
+      locale={{
+        'Map.Title': t('map.label'),
+        'Marker.Title': t('map.marker'),
+        'NavigationControl.ZoomIn': t('map.zoomIn'),
+        'NavigationControl.ZoomOut': t('map.zoomOut'),
+        'AttributionControl.ToggleAttribution': t('map.attribution'),
+        'CooperativeGesturesHandler.WindowsHelpText': t('map.scrollZoom'),
+        'CooperativeGesturesHandler.MacHelpText': t('map.scrollZoomMac'),
+        'CooperativeGesturesHandler.MobileHelpText': t('map.touchMove'),
+      }}
+    >
+      <NavigationControl position="top-right" showCompass={false} />
+      {listings.map((home) => (
+        <Marker
+          key={home.id}
+          longitude={home.longitude}
+          latitude={home.latitude}
+          onClick={(event) => {
+            // Không để bản đồ nhận cùng lần bấm, vì nó sẽ đóng popup vừa mở.
+            event.originalEvent.stopPropagation();
+            setSelectedId(home.id);
+          }}
+        >
+          <button
+            type="button"
+            aria-label={`${formatUsd(home.priceUsd)}, ${home.addressLine}`}
+            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center"
+          >
+            <span className="rounded-full bg-primary px-2.5 py-1 text-tiny font-semibold text-primary-fg shadow-md">
+              {formatUsd(home.priceUsd)}
+            </span>
+          </button>
+        </Marker>
+      ))}
+      {selected ? (
+        <Popup
+          key={selected.id}
+          longitude={selected.longitude}
+          latitude={selected.latitude}
+          offset={18}
+          closeButton={false}
+          onClose={() => setSelectedId(null)}
+        >
+          <Link
+            href={toPath(routes.listing(selected))}
+            className="flex min-h-11 flex-col justify-center"
+          >
+            <span className="text-body font-semibold">{formatUsd(selected.priceUsd)}</span>
+            <span className="text-small underline">{selected.addressLine}</span>
+          </Link>
+        </Popup>
+      ) : null}
+    </MapView>
+  );
 }

@@ -17,7 +17,7 @@ export function ListingMap({ listings }: { listings: ListingCard[] }) {
     <div
       role="region"
       aria-label={t('map.label')}
-      className="h-80 overflow-hidden rounded-lg border border-border"
+      className="h-[70dvh] min-h-80 overflow-hidden rounded-lg border border-border"
     >
       <ListingMapInner listings={listings} />
     </div>

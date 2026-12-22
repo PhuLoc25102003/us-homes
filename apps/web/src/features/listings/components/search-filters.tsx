@@ -2,28 +2,19 @@
 
 import { LISTING_SORTS, PROPERTY_TYPES } from '@homes/shared';
 import { useQueryStates } from 'nuqs';
-import type { ReactNode } from 'react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { NativeSelect } from '@/components/ui/native-select';
 import { searchParsers } from '../search-params';
-
-const SELECT_CLASS =
-  'min-h-11 w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-body text-text';
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <label className="flex flex-col gap-1 text-small font-medium">
-      {label}
-      {children}
-    </label>
-  );
-}
+import { DebouncedInput } from './debounced-input';
 
 const numberOrNull = (value: string) => (value === '' ? null : Number(value));
 
 export function SearchFilters() {
   const { t } = useTranslation();
+  const id = useId();
   const [filters, setFilters] = useQueryStates(searchParsers);
   return (
     <form
@@ -32,29 +23,36 @@ export function SearchFilters() {
       onSubmit={(event) => event.preventDefault()}
       className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-7"
     >
-      <Field label={t('filters.city')}>
-        <Input
+      <Field>
+        <FieldLabel htmlFor={`${id}-city`}>{t('filters.city')}</FieldLabel>
+        <DebouncedInput
+          id={`${id}-city`}
           value={filters.city ?? ''}
-          onChange={(event) => void setFilters({ city: event.target.value || null })}
+          onCommit={(city) => void setFilters({ city: city || null })}
         />
       </Field>
-      <Field label={t('filters.minPrice')}>
-        <Input
-          inputMode="numeric"
-          value={filters.minPrice ?? ''}
-          onChange={(event) => void setFilters({ minPrice: numberOrNull(event.target.value) })}
+      <Field>
+        <FieldLabel htmlFor={`${id}-min`}>{t('filters.minPrice')}</FieldLabel>
+        <DebouncedInput
+          id={`${id}-min`}
+          numeric
+          value={filters.minPrice?.toString() ?? ''}
+          onCommit={(value) => void setFilters({ minPrice: numberOrNull(value) })}
         />
       </Field>
-      <Field label={t('filters.maxPrice')}>
-        <Input
-          inputMode="numeric"
-          value={filters.maxPrice ?? ''}
-          onChange={(event) => void setFilters({ maxPrice: numberOrNull(event.target.value) })}
+      <Field>
+        <FieldLabel htmlFor={`${id}-max`}>{t('filters.maxPrice')}</FieldLabel>
+        <DebouncedInput
+          id={`${id}-max`}
+          numeric
+          value={filters.maxPrice?.toString() ?? ''}
+          onCommit={(value) => void setFilters({ maxPrice: numberOrNull(value) })}
         />
       </Field>
-      <Field label={t('filters.beds')}>
-        <select
-          className={SELECT_CLASS}
+      <Field>
+        <FieldLabel htmlFor={`${id}-beds`}>{t('filters.beds')}</FieldLabel>
+        <NativeSelect
+          id={`${id}-beds`}
           value={filters.beds ?? ''}
           onChange={(event) => void setFilters({ beds: numberOrNull(event.target.value) })}
         >
@@ -64,11 +62,12 @@ export function SearchFilters() {
               {count}+
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </Field>
-      <Field label={t('filters.type')}>
-        <select
-          className={SELECT_CLASS}
+      <Field>
+        <FieldLabel htmlFor={`${id}-type`}>{t('filters.type')}</FieldLabel>
+        <NativeSelect
+          id={`${id}-type`}
           value={filters.type ?? ''}
           onChange={(event) =>
             void setFilters({
@@ -82,11 +81,12 @@ export function SearchFilters() {
               {t(`filters.types.${type}`)}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </Field>
-      <Field label={t('filters.sort')}>
-        <select
-          className={SELECT_CLASS}
+      <Field>
+        <FieldLabel htmlFor={`${id}-sort`}>{t('filters.sort')}</FieldLabel>
+        <NativeSelect
+          id={`${id}-sort`}
           value={filters.sort}
           onChange={(event) =>
             void setFilters({
@@ -99,7 +99,7 @@ export function SearchFilters() {
               {t(`filters.sorts.${sort}`)}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </Field>
       <Button
         variant="ghost"

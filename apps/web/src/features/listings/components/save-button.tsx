@@ -2,14 +2,31 @@
 
 import type { ListingCard } from '@homes/shared';
 import { Heart } from 'lucide-react';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { routes } from '@/lib/routes';
+import { useLocalePath } from '@/lib/use-locale-path';
 import { cn } from '@/lib/utils';
 import { useToggleSaved } from '../hooks';
 
 export function SaveButton({ listing, className }: { listing: ListingCard; className?: string }) {
   const { t } = useTranslation();
-  const { isSaved, toggle, pending } = useToggleSaved(listing);
+  const toPath = useLocalePath();
+  const { isSaved, toggle, pending } = useToggleSaved(listing, ({ needsLogin }) => {
+    if (!needsLogin) {
+      toast.error(t('saved.updateFailed'));
+      return;
+    }
+    toast(t('saved.loginRequired'), {
+      action: (
+        <Button asChild variant="secondary" className="ml-auto">
+          <Link href={toPath(routes.login)}>{t('nav.login')}</Link>
+        </Button>
+      ),
+    });
+  });
   return (
     <Button
       variant="secondary"

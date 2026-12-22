@@ -7,8 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useListingsSearch } from '../hooks';
-import { searchParsers, toFilters } from '../search-params';
+import { SEARCH_VIEWS, searchParsers, toFilters } from '../search-params';
 import { ListingCard } from './listing-card';
+import { ListingMap } from './listing-map';
 import { SearchFilters } from './search-filters';
 
 const GRID = 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3';
@@ -26,7 +27,7 @@ function ResultsSkeleton() {
 /** Đủ 4 trạng thái: loading, empty, error, success. */
 export function SearchResults() {
   const { t } = useTranslation();
-  const [state] = useQueryStates(searchParsers);
+  const [state, setState] = useQueryStates(searchParsers);
   const query = useListingsSearch(toFilters(state));
   const homes = query.data?.pages.flatMap((page) => page.data) ?? [];
 
@@ -50,16 +51,36 @@ export function SearchResults() {
   } else {
     body = (
       <div className="flex flex-col gap-6">
-        <p className="text-small text-text-muted" aria-live="polite">
-          {t('search.count', { count: homes.length })}
-        </p>
-        <ul className={cn(GRID, query.isPlaceholderData && 'opacity-60')}>
-          {homes.map((home, index) => (
-            <li key={home.id}>
-              <ListingCard listing={home} priority={index < 3} />
-            </li>
-          ))}
-        </ul>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-small text-text-muted" aria-live="polite">
+            {t('search.count', { count: homes.length })}
+          </p>
+          <div role="group" aria-label={t('search.view')} className="flex gap-1">
+            {SEARCH_VIEWS.map((view) => (
+              <Button
+                key={view}
+                variant={state.view === view ? 'secondary' : 'ghost'}
+                aria-pressed={state.view === view}
+                onClick={() => void setState({ view })}
+              >
+                {t(`search.${view}`)}
+              </Button>
+            ))}
+          </div>
+        </div>
+        <div className={cn(query.isPlaceholderData && 'opacity-60')}>
+          {state.view === 'map' ? (
+            <ListingMap listings={homes} />
+          ) : (
+            <ul className={GRID}>
+              {homes.map((home, index) => (
+                <li key={home.id}>
+                  <ListingCard listing={home} priority={index < 3} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         {query.hasNextPage ? (
           <Button
             variant="secondary"

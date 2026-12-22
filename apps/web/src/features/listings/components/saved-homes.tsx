@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { EmptyState, ErrorState, LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { useSavedHomes } from '../hooks';
 import { ListingCard } from './listing-card';
@@ -41,7 +42,7 @@ export function SavedHomes() {
         description={t('saved.emptyHint')}
         action={
           <Button asChild>
-            <Link href={toPath('/homes')}>{t('saved.browse')}</Link>
+            <Link href={toPath(routes.homes)}>{t('saved.browse')}</Link>
           </Button>
         }
       />
