@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { Profiler } from 'react';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { AuthPromptProvider, useAuthPrompt } from '@/components/common/auth-prompt';
 import { Toaster } from '@/components/ui/sonner';
 import { apiUrl, server } from '@/test/server';
 import { listingKeys } from '../queries';
@@ -12,6 +13,8 @@ import { SaveButton } from './save-button';
 
 const home = (id: string) => ({ id, addressLine: id }) as ListingCard;
 const [a, b] = [home('a'), home('b')];
+
+const Prompt = () => <p>{useAuthPrompt().prompt?.reason}</p>;
 
 let client: QueryClient;
 beforeEach(() => {
@@ -76,15 +79,16 @@ describe('SaveButton', () => {
     server.use(http.all(apiUrl('/*'), () => new HttpResponse(null, { status: 401 })));
     render(
       <QueryClientProvider client={client}>
-        <SaveButton listing={a} />
-        <Toaster />
+        <AuthPromptProvider>
+          <SaveButton listing={a} />
+          <Prompt />
+        </AuthPromptProvider>
       </QueryClientProvider>,
     );
 
     await userEvent.click(screen.getByRole('button', { name: 'Save home' }));
 
     expect(await screen.findByText('Log in to save homes.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Save home' })).toHaveAttribute(
         'aria-pressed',

@@ -40,7 +40,7 @@ export function TwoFactorForm() {
         <p role="alert" className="mb-6">
           {t('twoFactor.expired')}
         </p>
-        <Button asChild className="w-full">
+        <Button size="lg" asChild className="w-full">
           <AppLink href={toPath(routes.login)}>{t('login.submit')}</AppLink>
         </Button>
       </>
@@ -49,6 +49,7 @@ export function TwoFactorForm() {
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
       <CodeField
+        shape="pill"
         id={`${id}-code`}
         label={t('mfa.code')}
         hint={t('twoFactor.hint')}
@@ -63,7 +64,7 @@ export function TwoFactorForm() {
         }
         {...form.register('code')}
       />
-      <Button type="submit" loading={finish.isPending || finish.isSuccess}>
+      <Button size="lg" type="submit" loading={finish.isPending || finish.isSuccess}>
         {t('login.submit')}
       </Button>
     </form>

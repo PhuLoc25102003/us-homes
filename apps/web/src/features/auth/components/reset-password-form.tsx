@@ -30,7 +30,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         <p role="status" className="mb-6">
           {t('resetPassword.done')}
         </p>
-        <Button asChild className="w-full">
+        <Button size="lg" asChild className="w-full">
           <AppLink href={toPath(routes.login)}>{t('login.submit')}</AppLink>
         </Button>
       </>
@@ -45,6 +45,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       <Field>
         <FieldLabel htmlFor={`${id}-password`}>{t('resetPassword.password')}</FieldLabel>
         <PasswordInput
+          shape="pill"
           id={`${id}-password`}
           autoComplete="new-password"
           aria-describedby={`${id}-password-hint`}
@@ -68,7 +69,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
             ? t('resetPassword.error')
             : null}
       </FieldError>
-      <Button type="submit" loading={reset.isPending}>
+      <Button size="lg" type="submit" loading={reset.isPending}>
         {t('resetPassword.submit')}
       </Button>
     </form>

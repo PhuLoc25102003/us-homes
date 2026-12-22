@@ -176,7 +176,28 @@
     "passwordIntro": "Ya casi está.",
     "passwordRequired": "Escribe tu contraseña.",
     "tooMany": "Demasiados intentos. Espera un minuto y vuelve a entrar.",
-    "failed": "No pudimos iniciar tu sesión. Revisa tu conexión e inténtalo de nuevo."
+    "failed": "No pudimos iniciar tu sesión. Revisa tu conexión e inténtalo de nuevo.",
+    "close": "Cerrar",
+    "emailPlaceholder": "Correo electrónico",
+    "welcomeBack": "Hola de nuevo",
+    "chooseAccount": "Elige una cuenta para continuar.",
+    "otherAccount": "Usar otra cuenta",
+    "forget": "Quitar {{email}} de este dispositivo"
+  },
+  "loginCode": {
+    "title": "Revisa tu correo",
+    "intro": "Escribe el código que enviamos a\n{{email}}",
+    "code": "Código",
+    "invalid": "Escribe los 6 números del correo.",
+    "wrong": "El código no es correcto o ya venció. Revísalo o pide uno nuevo.",
+    "locked": "Esta cuenta está bloqueada. Contacta con soporte.",
+    "resend": "Enviar de nuevo",
+    "sent": "Correo enviado. Puede tardar un minuto en llegar.",
+    "tooManySent": "Ya enviamos varios correos a esta dirección. Usa el código más reciente o espera 15 minutos.",
+    "sendFailed": "No pudimos enviar el correo. Inténtalo de nuevo o continúa con tu contraseña.",
+    "usePassword": "Continuar con contraseña",
+    "useCode": "Enviarme un código",
+    "changeEmail": "Usar otro correo"
   },
   "saved": {
     "title": "Casas guardadas",

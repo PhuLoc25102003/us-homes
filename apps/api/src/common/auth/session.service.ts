@@ -2,6 +2,7 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import {
   ERROR_CODES,
   type AppLocale,
+  type LoginCodeInput,
   type LoginInput,
   type MfaSetup,
   type RegisterInput,
@@ -124,6 +125,41 @@ export class SessionService {
         ERROR_CODES.INVALID_CREDENTIALS,
         'Incorrect email or password',
         HttpStatus.UNAUTHORIZED,
+      );
+    }
+  }
+
+  /** Gửi mã đăng nhập. Email không có tài khoản thì không gửi gì và cũng không báo lỗi. */
+  async sendLoginCode(email: string, locale: AppLocale): Promise<void> {
+    await mailLocale.run(locale, () =>
+      this.auth.api.sendVerificationOTP({ body: { email, type: 'sign-in' } }),
+    );
+  }
+
+  /**
+   * Mã đúng tức là chủ hộp thư. Tài khoản chưa xác minh thì thư viện xác minh luôn, và bỏ mật khẩu
+   * cũ vì có thể do người khác đặt trước bằng email này.
+   */
+  async loginWithCode(
+    { email, code }: LoginCodeInput,
+    request: FastifyRequest,
+  ): Promise<SessionResult> {
+    try {
+      const { response, headers } = await this.auth.api.signInEmailOTP({
+        body: { email, otp: code },
+        headers: headersOf(request),
+        returnHeaders: true,
+      });
+      return { userId: signedInUser(response), cookies: headers.getSetCookie() };
+    } catch (error) {
+      const reason = codeOf(error);
+      if (reason === null) throw error;
+      if (reason === ERROR_CODES.ACCOUNT_LOCKED) throw accountLocked();
+      // Một lỗi cho mọi trường hợp: lỗi riêng sẽ lộ email nào có tài khoản.
+      throw new AppError(
+        ERROR_CODES.LOGIN_CODE_INVALID,
+        'This code is wrong or has expired',
+        HttpStatus.BAD_REQUEST,
       );
     }
   }

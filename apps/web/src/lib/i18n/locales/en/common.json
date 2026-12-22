@@ -176,7 +176,28 @@
     "passwordIntro": "Almost there.",
     "passwordRequired": "Enter your password.",
     "tooMany": "Too many tries. Wait a minute, then log in again.",
-    "failed": "We could not log you in. Check your connection and try again."
+    "failed": "We could not log you in. Check your connection and try again.",
+    "close": "Close",
+    "emailPlaceholder": "Email address",
+    "welcomeBack": "Welcome back",
+    "chooseAccount": "Choose an account to continue.",
+    "otherAccount": "Log in to another account",
+    "forget": "Remove {{email}} from this device"
+  },
+  "loginCode": {
+    "title": "Check your inbox",
+    "intro": "Enter the code we sent to\n{{email}}",
+    "code": "Code",
+    "invalid": "Enter the 6 digits from the email.",
+    "wrong": "This code is wrong or has expired. Check it, or send a new one.",
+    "locked": "This account is locked. Contact support.",
+    "resend": "Resend email",
+    "sent": "Email sent. It can take a minute to arrive.",
+    "tooManySent": "We sent several emails to this address already. Use the latest code, or wait 15 minutes.",
+    "sendFailed": "We could not send the email. Try again, or continue with your password.",
+    "usePassword": "Continue with password",
+    "useCode": "Email me a code instead",
+    "changeEmail": "Use a different email"
   },
   "saved": {
     "title": "Saved homes",

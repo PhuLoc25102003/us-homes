@@ -1,12 +1,5 @@
 import Image from 'next/image';
-import { cn } from '@/lib/utils';
-
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0))
-    .join('');
+import { cn, initials } from '@/lib/utils';
 
 /** Ảnh chân dung, chưa có ảnh thì là chữ cái đầu của tên. `className` quyết định kích thước. */
 export function AgentPortrait({

@@ -36,6 +36,7 @@ export function ForgotPasswordForm() {
       <Field>
         <FieldLabel htmlFor={`${id}-email`}>{t('login.email')}</FieldLabel>
         <Input
+          shape="pill"
           id={`${id}-email`}
           type="email"
           autoComplete="email"
@@ -50,7 +51,7 @@ export function ForgotPasswordForm() {
       <FieldError>{forgot.isError ? t('forgotPassword.error') : null}</FieldError>
       <div>
         {botCheck}
-        <Button type="submit" loading={isSubmitting} className="w-full">
+        <Button size="lg" type="submit" loading={isSubmitting} className="w-full">
           {t('forgotPassword.submit')}
         </Button>
       </div>

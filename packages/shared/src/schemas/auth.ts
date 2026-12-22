@@ -58,12 +58,26 @@ export const loginSchema = z.object({
 });
 export type LoginInput = z.infer<typeof loginSchema>;
 
+/** Xin mail đặt lại mật khẩu, hoặc mail có mã đăng nhập. */
 export const forgotPasswordSchema = z.object({
   email: emailSchema,
   locale: appLocaleSchema.optional(),
   turnstileToken: turnstileTokenSchema,
 });
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+
+/** Độ dài mã đăng nhập gửi qua mail. */
+export const LOGIN_CODE_LENGTH = 6;
+/** Dán từ mail hay kèm dấu cách. */
+export const loginCodeSchema = z.object({
+  email: emailSchema,
+  code: z
+    .string()
+    .max(20)
+    .transform((code) => code.replace(/\s/g, ''))
+    .pipe(z.string().regex(/^\d{6}$/)),
+});
+export type LoginCodeInput = z.infer<typeof loginCodeSchema>;
 
 /** Mã trong link gửi qua mail. */
 const linkTokenSchema = z.string().min(1).max(1_000);

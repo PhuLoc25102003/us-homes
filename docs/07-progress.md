@@ -125,6 +125,7 @@ Theo `docs/09-tech-stack.md`.
 
 ## Trải nghiệm
 
+- [x] Đăng nhập, đăng ký bằng hộp nhỏ ngay trên trang đang xem, xong thì về lại trang đó; nhớ tài khoản cũ trên máy; vào bằng mã gửi qua mail (#73).
 - [x] Trang dưới `/account` không còn chớp khung chờ khi mở; link chia sẻ luôn có ảnh (#40).
 - [x] Bản đồ: tìm khi kéo (`/listings/map` theo bbox) (#20).
 - [x] View Transitions: nối chuyển cảnh ảnh card → chi tiết (#20).

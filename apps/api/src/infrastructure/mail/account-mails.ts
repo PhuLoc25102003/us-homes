@@ -24,6 +24,12 @@ const CONTENT: Record<AppLocale, Record<AccountMail, Content>> = {
       button: 'Reset password',
       note: 'If this was not you, ignore this email. Nothing has changed.',
     },
+    noAccount: {
+      subject: 'There is no account for this email',
+      body: 'Someone tried to log in with this email, but it has no account yet. If that was you, sign up here, or log in with the email you used before.',
+      button: 'Sign up',
+      note: 'If this was not you, ignore this email.',
+    },
     mfaRemoved: {
       subject: 'Two-step login was removed from your account',
       body: 'Your brokerage removed two-step login from your account and logged you out on every device. Log in with your password, then set it up again with your phone.',
@@ -56,6 +62,12 @@ const CONTENT: Record<AppLocale, Record<AccountMail, Content>> = {
       button: 'Restablecer contraseña',
       note: 'Si no fuiste tú, ignora este correo. No ha cambiado nada.',
     },
+    noAccount: {
+      subject: 'No hay una cuenta con este correo',
+      body: 'Alguien intentó entrar con este correo, pero todavía no tiene cuenta. Si fuiste tú, crea una aquí o entra con el correo que usaste antes.',
+      button: 'Crear cuenta',
+      note: 'Si no fuiste tú, ignora este correo.',
+    },
     mfaRemoved: {
       subject: 'Se quitó el acceso en dos pasos de tu cuenta',
       body: 'Tu agencia quitó el acceso en dos pasos de tu cuenta y cerró tu sesión en todos los dispositivos. Inicia sesión con tu contraseña y vuelve a configurarlo con tu teléfono.',
@@ -70,6 +82,30 @@ const CONTENT: Record<AppLocale, Record<AccountMail, Content>> = {
     },
   },
 };
+
+const LOGIN_CODE: Record<AppLocale, Omit<Content, 'button'>> = {
+  en: {
+    subject: 'Your login code',
+    body: 'Enter this code to log in:',
+    note: 'The code works once, for 10 minutes. We never ask for it by phone or message. If you did not try to log in, ignore this email.',
+  },
+  es: {
+    subject: 'Tu código de acceso',
+    body: 'Escribe este código para iniciar sesión:',
+    note: 'El código funciona una sola vez, durante 10 minutos. Nunca lo pedimos por teléfono ni por mensaje. Si no intentaste entrar, ignora este correo.',
+  },
+};
+
+/** Không đưa mã lên tiêu đề: tiêu đề hiện cả khi điện thoại đang khoá. */
+export function loginCodeMail(to: string, locale: AppLocale, code: string): Mail {
+  const { subject, body, note } = LOGIN_CODE[locale];
+  return {
+    to,
+    subject,
+    text: `${body}\n\n${code}\n\n${note}\n`,
+    html: `<!doctype html><html lang="${locale}"><body style="font-family:sans-serif;line-height:1.5"><p>${body}</p><p style="font-size:28px;font-weight:bold;letter-spacing:4px">${code}</p><p>${note}</p></body></html>`,
+  };
+}
 
 export const escapeHtml = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');

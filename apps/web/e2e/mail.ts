@@ -2,8 +2,8 @@ import { expect, type Page } from '@playwright/test';
 
 const MAILPIT = 'http://localhost:8025';
 
-/** Link trong mail mới nhất gửi tới `email` có tiêu đề này, đọc từ Mailpit. */
-export async function linkFromMail(page: Page, email: string, subject: string): Promise<string> {
+/** Nội dung mail mới nhất gửi tới `email` có tiêu đề này, đọc từ Mailpit. */
+async function textFromMail(page: Page, email: string, subject: string): Promise<string> {
   let text = '';
   await expect(async () => {
     const response = await page.request.get(`${MAILPIT}/view/latest.txt`, {
@@ -12,8 +12,14 @@ export async function linkFromMail(page: Page, email: string, subject: string): 
     expect(response.ok()).toBe(true);
     text = await response.text();
   }).toPass({ timeout: 10_000 });
-  return /https?:\S+/.exec(text)![0];
+  return text;
 }
+
+export const linkFromMail = async (page: Page, email: string, subject: string) =>
+  /https?:\S+/.exec(await textFromMail(page, email, subject))![0];
+
+export const codeFromMail = async (page: Page, email: string) =>
+  /\b\d{6}\b/.exec(await textFromMail(page, email, 'Your login code'))![0];
 
 /** Đăng ký, xác minh email rồi đăng nhập như người dùng thật. */
 export async function signUp(page: Page, email: string, password: string): Promise<void> {
@@ -31,13 +37,14 @@ export async function signUp(page: Page, email: string, password: string): Promi
   await expect(page).toHaveURL(/\/account\/saved$/);
 }
 
-/** Hai bước: email, rồi mật khẩu. Đang ở bước mật khẩu thì sửa lại email. */
+/** Email, bỏ qua mã gửi qua mail, rồi mật khẩu. Đang ở bước mật khẩu thì sửa lại email. */
 export async function logIn(page: Page, email: string, password: string): Promise<void> {
   const main = page.getByRole('main');
   const edit = main.getByRole('button', { name: 'Edit email' });
   if (await edit.isVisible()) await edit.click();
   await main.getByLabel('Email', { exact: true }).fill(email);
   await main.getByRole('button', { name: 'Continue', exact: true }).click();
+  await main.getByRole('button', { name: 'Continue with password' }).click();
   await main.getByLabel('Password', { exact: true }).fill(password);
   await main.getByRole('button', { name: 'Log in', exact: true }).click();
 }

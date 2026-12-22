@@ -5,6 +5,7 @@ import type {
   AuthUser,
   ErrorCode,
   ForgotPasswordInput,
+  LoginCodeInput,
   LoginInput,
   MfaCodeInput,
   MfaPasswordInput,
@@ -19,6 +20,7 @@ import { HttpError, toHttpError } from '@/lib/api/http-error';
 import { downloadJson } from '@/lib/download-json';
 import { useLocale } from '@/lib/use-locale';
 import { listingKeys } from '@/features/listings/queries';
+import { noteMethod } from './remembered-accounts';
 import { authKeys, meOptions, mfaOptions, passkeysOptions } from './queries';
 
 export function useMe() {
@@ -51,7 +53,10 @@ export function useLogin() {
       return data.data.user;
     },
     // `null` là còn phải nhập mã xác thực hai lớp.
-    onSuccess: (user) => user && startSession(queryClient, user),
+    onSuccess: (user) => {
+      noteMethod('email');
+      if (user) startSession(queryClient, user);
+    },
   });
   const { error } = login;
   const status = error instanceof HttpError ? error.status : 0;
@@ -64,6 +69,55 @@ export function useLogin() {
         ? 'login.tooMany'
         : status >= 400 && status < 500
           ? 'login.error'
+          : 'login.failed';
+  return { ...login, errorKey } as const;
+}
+
+/** API luôn trả "đã nhận": email chưa có tài khoản nhận mail mời đăng ký. */
+export function useSendLoginCode() {
+  const locale = useLocale();
+  const send = useMutation({
+    mutationFn: async (input: ForgotPasswordInput) => {
+      const { response, error } = await browserApi.POST('/api/v1/auth/login/email-code', {
+        body: { ...input, locale },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+  });
+  const errorKey = !send.error
+    ? null
+    : hasCode(send.error, 'TOO_MANY_REQUESTS')
+      ? 'loginCode.tooManySent'
+      : 'loginCode.sendFailed';
+  return { ...send, errorKey } as const;
+}
+
+export function useLoginWithCode() {
+  const queryClient = useQueryClient();
+  const login = useMutation({
+    mutationFn: async (body: LoginCodeInput) => {
+      const { data, error, response } = await browserApi.POST(
+        '/api/v1/auth/login/email-code/verify',
+        { body },
+      );
+      if (!data) throw toHttpError(response.status, error);
+      return data.data.user;
+    },
+    // `null` là còn phải nhập mã xác thực hai lớp.
+    onSuccess: (user) => {
+      noteMethod('email');
+      if (user) startSession(queryClient, user);
+    },
+  });
+  const { error } = login;
+  const errorKey = !error
+    ? null
+    : hasCode(error, 'LOGIN_CODE_INVALID')
+      ? 'loginCode.wrong'
+      : hasCode(error, 'TOO_MANY_REQUESTS')
+        ? 'login.tooMany'
+        : hasCode(error, 'ACCOUNT_LOCKED')
+          ? 'loginCode.locked'
           : 'login.failed';
   return { ...login, errorKey } as const;
 }

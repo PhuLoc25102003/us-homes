@@ -178,6 +178,111 @@ describe('xác minh email', () => {
   });
 });
 
+describe('mã đăng nhập gửi qua mail', () => {
+  const askCode = (email = ACCOUNT.email) => post('login/email-code', { email });
+  const useCode = (code: string, email = ACCOUNT.email) =>
+    post('login/email-code/verify', { email, code });
+  const codeOf = (mail: Mail | undefined) => /\b\d{6}\b/.exec(mail?.text ?? '')?.[0] ?? '';
+  const wrong = (code: string) => (code === '000000' ? '111111' : '000000');
+
+  it('vào được không cần mật khẩu, mã dùng một lần, mail không để mã ở tiêu đề', async () => {
+    await signUp();
+    await askCode().expect(202);
+    expect(outbox).toMatchObject([{ to: ACCOUNT.email, subject: 'Your login code' }]);
+    const code = codeOf(outbox[0]);
+    const response = await useCode(`${code.slice(0, 3)} ${code.slice(3)}`).expect(200);
+    expect(response.body.data).toMatchObject({
+      needsCode: false,
+      user: { email: ACCOUNT.email },
+    });
+    await me(pair(sessionCookie(response))).expect(200);
+
+    const again = await useCode(code).expect(400);
+    expect(again.body.error.code).toBe('LOGIN_CODE_INVALID');
+    await login().expect(200);
+  });
+
+  it('email lạ trả y hệt, không tạo tài khoản, chủ hộp thư được mời đăng ký', async () => {
+    await signUp();
+    const known = await askCode().expect(202);
+    outbox.length = 0;
+    const unknown = await askCode('nobody@example.com').expect(202);
+    expect(unknown.body).toEqual(known.body);
+    expect(outbox).toMatchObject([
+      { to: 'nobody@example.com', subject: 'There is no account for this email' },
+    ]);
+    expect(outbox[0]?.text).toContain(`${ORIGIN}/signup`);
+
+    const { requestId: _a, ...knownError } = (await useCode('000000')).body.error;
+    const { requestId: _b, ...unknownError } = (await useCode('000000', 'nobody@example.com')).body
+      .error;
+    expect(unknownError).toEqual(knownError);
+    expect(await prisma.user.count()).toBe(1);
+  });
+
+  it('mã của người này không vào được tài khoản người khác', async () => {
+    await signUp();
+    await createUser(app, { email: 'victim@example.com' });
+    await askCode();
+    await useCode(codeOf(outbox[0]), 'victim@example.com').expect(400);
+  });
+
+  it('sai 3 lần thì mã đúng cũng hết dùng được', async () => {
+    await signUp();
+    await askCode();
+    const code = codeOf(outbox[0]);
+    for (let attempt = 0; attempt < 3; attempt += 1) await useCode(wrong(code)).expect(400);
+    const { body } = await useCode(code).expect(400);
+    expect(body.error.code).toBe('LOGIN_CODE_INVALID');
+  });
+
+  it('mã hết hạn sau 10 phút, và database không giữ mã đọc được', async () => {
+    await signUp();
+    await askCode();
+    const [row] = await prisma.verification.findMany();
+    expect(JSON.stringify(row)).not.toContain(codeOf(outbox[0]));
+    const minutes = (row!.expiresAt.getTime() - Date.now()) / 60_000;
+    expect(minutes).toBeGreaterThan(9);
+    expect(minutes).toBeLessThanOrEqual(10);
+    await prisma.verification.updateMany({ data: { expiresAt: new Date(Date.now() - 1) } });
+    await useCode(codeOf(outbox[0])).expect(400);
+  });
+
+  it('mã mới thay mã cũ', async () => {
+    await signUp();
+    await askCode();
+    await askCode();
+    const [first, second] = outbox.map(codeOf);
+    if (first !== second) await useCode(first!).expect(400);
+    await useCode(second!).expect(200);
+  });
+
+  it('người đăng ký trước bằng email của người khác mất quyền khi chủ thật vào bằng mã', async () => {
+    await register({ ...ACCOUNT, password: 'attacker-password' });
+    await askCode();
+    await useCode(codeOf(outbox.at(-1))).expect(200);
+    await login({ ...CREDENTIALS, password: 'attacker-password' }).expect(401);
+  });
+
+  it('tài khoản bị khoá không vào được; tài khoản đã xoá không nhận mail', async () => {
+    await signUp();
+    await prisma.user.updateMany({ data: { lockedAt: new Date() } });
+    await askCode();
+    const { body } = await useCode(codeOf(outbox[0])).expect(403);
+    expect(body.error.code).toBe('ACCOUNT_LOCKED');
+    outbox.length = 0;
+    await prisma.user.updateMany({ data: { deletedAt: new Date() } });
+    await askCode().expect(202);
+    expect(outbox).toEqual([]);
+  });
+
+  it('một địa chỉ chỉ nhận 3 mã trong 15 phút', async () => {
+    const statuses: number[] = [];
+    for (let i = 0; i < 4; i += 1) statuses.push((await askCode('target@example.com')).status);
+    expect(statuses).toEqual([202, 202, 202, 429]);
+  });
+});
+
 describe('quên mật khẩu', () => {
   const NEW_PASSWORD = 'a-brand-new-password';
   const forgot = (email: string) => post('forgot-password', { email });

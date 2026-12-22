@@ -18,7 +18,7 @@ export function PasswordInput({ className, ...props }: Omit<ComponentProps<typeo
         type="button"
         aria-label={t(isVisible ? 'login.hide' : 'login.show')}
         onClick={() => setIsVisible(!isVisible)}
-        className="absolute inset-y-0 right-0 grid w-11 cursor-pointer place-items-center rounded-md text-text-muted hover:text-text"
+        className="absolute inset-y-0 right-1 grid w-11 cursor-pointer place-items-center rounded-md text-text-muted hover:text-text"
       >
         <Icon aria-hidden className="size-5" />
       </button>

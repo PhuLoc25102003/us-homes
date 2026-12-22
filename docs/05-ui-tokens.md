@@ -2,7 +2,8 @@
 
 Định nghĩa trong `apps/web/src/app/globals.css`. Chỉ dùng class sinh từ token: `bg-bg`, `bg-surface`, `bg-surface-muted`, `text-text`, `text-text-muted`, `border-border`, `border-border-strong`, `bg-primary`, `text-primary-fg`, `bg-primary-soft`, `text-danger`, `bg-danger-soft`, `text-warning`, `bg-warning-soft`, `text-success`, `bg-success-soft`, `bg-highlight`, `text-highlight-fg`, `text-brand-muted`, `border-brand-border`. Giá trị từng màu: bảng trong `docs/10-design-direction.md`.
 
-- `google-*`, `apple-*`: chỉ dùng qua `Button variant="google"` và `variant="apple"`, màu do hãng quy định ([Google](https://developers.google.com/identity/branding-guidelines), [Apple](https://developer.apple.com/design/human-interface-guidelines/sign-in-with-apple)).
+- `google-*`, `apple-*`: chỉ dùng qua `Button variant="google"` và `variant="apple"`, màu do hãng quy định, cùng kiểu viền mảnh để các nút đăng nhập đồng bộ ([Google](https://developers.google.com/identity/branding-guidelines), [Apple](https://developer.apple.com/design/human-interface-guidelines/sign-in-with-apple)).
+- Trang và hộp đăng nhập: nút `size="lg"`, ô nhập `shape="pill"` (cùng cao 52 px), khung hộp `rounded-2xl`.
 - Nút cần màu khác thì thêm `variant` trong `button.tsx` (đủ màu nền, chữ và lúc rê chuột), không ghi đè `bg-*` bằng `className`: màu lúc rê chuột của kiểu cũ sẽ còn lại.
 - Danh sách chọn luôn dùng `Select` trong `components/ui/select.tsx`: `shape="field"` trong form, `shape="pill"` cạnh danh sách. Không dùng `<select>` của trình duyệt. Mọi bảng mở ra từ nút dùng chung khung `PANEL`.
 - Header dính ở trên (`z-30`; hộp thoại `z-40`, bảng chọn `z-20`). Trên ảnh tràn viền thì trong suốt rồi đặc dần khi cuộn (`header-over-photo`).

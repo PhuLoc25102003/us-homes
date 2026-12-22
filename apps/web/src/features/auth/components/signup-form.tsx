@@ -1,8 +1,13 @@
 'use client';
 
-import { PASSWORD_MIN_LENGTH, registerSchema, type RegisterInput } from '@homes/shared';
+import {
+  PASSWORD_MIN_LENGTH,
+  registerSchema,
+  type OAuthProvider,
+  type RegisterInput,
+} from '@homes/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -11,20 +16,28 @@ import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
+import { cn } from '@/lib/utils';
 import { useSignup } from '../hooks';
 import { AuthBody } from './auth-body';
-import { AuthSwitch, useEmailDraft } from './auth-entry';
+import { AuthMethods } from './auth-methods';
+import { AuthSwitch, useEmailDraft, useHandedEmail } from './auth-entry';
 import { AuthHeading } from './auth-heading';
 import { EmailField } from './email-field';
 import { LegalNote } from './legal-note';
 
+interface Props {
+  /** Tới từ hộp đăng ký, email đã nhập ở đó: mở thẳng bước hai. */
+  isContinuing: boolean;
+  providers: OAuthProvider[];
+}
+
 /** Hai bước như `LoginForm`: email, rồi tên và mật khẩu. */
-export function SignupForm({ children }: { children: ReactNode }) {
+export function SignupForm({ isContinuing, providers }: Props) {
   const { t } = useTranslation();
   const id = useId();
   const signup = useSignup();
   const draft = useEmailDraft();
-  const [hasEmail, setHasEmail] = useState(false);
+  const [hasEmail, setHasEmail] = useState(isContinuing);
   const form = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
     defaultValues: { displayName: '', email: draft.email, password: '' },
@@ -37,6 +50,11 @@ export function SignupForm({ children }: { children: ReactNode }) {
     flushSync(() => setHasEmail(step === 'displayName'));
     form.setFocus(step);
   };
+  useHandedEmail(isContinuing, (email) => {
+    if (email) form.setValue('email', email);
+    else setHasEmail(false);
+    form.setFocus(email ? 'displayName' : 'email');
+  });
   const signUp = form.handleSubmit(async (values) => {
     try {
       await withBotToken((turnstileToken) => signup.mutateAsync({ ...values, turnstileToken }));
@@ -67,7 +85,13 @@ export function SignupForm({ children }: { children: ReactNode }) {
     <>
       <AuthHeading title={t(hasEmail ? 'signup.detailsTitle' : 'signup.title')} />
       <AuthBody intro={t(hasEmail ? 'signup.detailsIntro' : 'signup.intro')}>
-        <form method="post" onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+        {hasEmail ? null : <AuthMethods providers={providers} />}
+        <form
+          method="post"
+          onSubmit={onSubmit}
+          noValidate
+          className={cn('flex flex-col', hasEmail ? 'gap-5' : 'gap-3')}
+        >
           <EmailField
             id={`${id}-email`}
             invalid={Boolean(errors.email)}
@@ -81,6 +105,7 @@ export function SignupForm({ children }: { children: ReactNode }) {
               <Field>
                 <FieldLabel htmlFor={`${id}-displayName`}>{t('signup.name')}</FieldLabel>
                 <Input
+                  shape="pill"
                   id={`${id}-displayName`}
                   autoComplete="name"
                   invalid={Boolean(errors.displayName)}
@@ -94,6 +119,7 @@ export function SignupForm({ children }: { children: ReactNode }) {
               <Field>
                 <FieldLabel htmlFor={`${id}-password`}>{t('login.password')}</FieldLabel>
                 <PasswordInput
+                  shape="pill"
                   id={`${id}-password`}
                   autoComplete="new-password"
                   invalid={Boolean(errors.password)}
@@ -114,14 +140,13 @@ export function SignupForm({ children }: { children: ReactNode }) {
           ) : null}
           <FieldError>{signup.isError ? t('signup.error') : null}</FieldError>
           {hasEmail ? botCheck : null}
-          <Button type="submit" loading={isSubmitting}>
+          <Button type="submit" size="lg" loading={isSubmitting}>
             {t(hasEmail ? 'signup.submit' : 'login.continue')}
           </Button>
         </form>
         <div className="mt-3">
           <AuthSwitch to="login" />
         </div>
-        {hasEmail ? null : children}
         <div className="mt-6">
           <LegalNote />
         </div>

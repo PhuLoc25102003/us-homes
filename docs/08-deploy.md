@@ -71,6 +71,16 @@ Thử ở local bằng nguồn giả: `npm run mls:fake -w @homes/api`, giá tr�
 
 Miễn phí. Trong [Cloudflare Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile) tạo widget kiểu Managed, khai báo domain của web. Site key đặt vào `NEXT_PUBLIC_TURNSTILE_SITE_KEY` rồi build lại web; secret key đặt vào `TURNSTILE_SECRET` ở API. Đưa web lên trước API: chỉ API có khoá thì mọi form bị từ chối.
 
+### Thử gửi mail thật từ máy local
+
+Mặc định mọi mail ở local nằm trong Mailpit (http://localhost:8025), không ra ngoài. Muốn nhận ở Gmail thật mà chưa có Resend:
+
+1. Bật xác minh 2 bước cho tài khoản Google, rồi tạo App Password ở https://myaccount.google.com/apppasswords.
+2. Trong `apps/api/.env`: `SMTP_URL=smtps://ten%40gmail.com:<16 ký tự, bỏ dấu cách>@smtp.gmail.com:465` và `MAIL_FROM=Homes <ten@gmail.com>`. Dấu `@` trong tên phải viết là `%40`.
+3. Tắt rồi chạy lại `npm run dev`. Chỉ để thử: Gmail giới hạn số mail mỗi ngày, production dùng Resend.
+
+E2E luôn dùng Mailpit, không gửi ra ngoài dù có hai dòng này.
+
 ## Khoá đăng nhập Google và Apple
 
 Đặt `API_PUBLIC_URL` là origin công khai của API. Origin đầu tiên trong `CORS_ORIGINS` là web mà người dùng được đưa về. Thiếu khoá của hãng nào thì nút hãng đó không hiện (web cập nhật sau tối đa 5 phút).

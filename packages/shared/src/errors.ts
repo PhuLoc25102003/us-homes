@@ -7,6 +7,8 @@ export const ERROR_CODES = {
   ACCOUNT_LOCKED: 'ACCOUNT_LOCKED',
   EMAIL_NOT_VERIFIED: 'EMAIL_NOT_VERIFIED',
   LINK_INVALID: 'LINK_INVALID',
+  /** Mã đăng nhập gửi qua mail sai, đã dùng, hết hạn hoặc bị thử quá nhiều lần. */
+  LOGIN_CODE_INVALID: 'LOGIN_CODE_INVALID',
   /** Nhân viên phải bật xác thực hai lớp trước. */
   MFA_REQUIRED: 'MFA_REQUIRED',
   MFA_CODE_INVALID: 'MFA_CODE_INVALID',

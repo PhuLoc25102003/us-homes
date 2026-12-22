@@ -16,11 +16,16 @@ export function EmailField({ id, invalid, onEdit, ...props }: Props) {
   const { t } = useTranslation();
   return (
     <Field>
-      <FieldLabel htmlFor={id}>{t('login.email')}</FieldLabel>
+      {/* Ô duy nhất trên màn hình thì chữ gợi ý trong ô là đủ; trình đọc màn hình vẫn có nhãn. */}
+      <FieldLabel htmlFor={id} className={onEdit ? undefined : 'sr-only'}>
+        {t('login.email')}
+      </FieldLabel>
       <div className="relative">
         <Input
           {...props}
           id={id}
+          shape="pill"
+          placeholder={t('login.emailPlaceholder')}
           type="email"
           autoComplete="username"
           readOnly={Boolean(onEdit)}
@@ -33,7 +38,7 @@ export function EmailField({ id, invalid, onEdit, ...props }: Props) {
             type="button"
             aria-label={t('login.editEmail')}
             onClick={onEdit}
-            className="absolute inset-y-0 right-0 min-w-11 cursor-pointer rounded-md px-3 font-medium text-primary underline-offset-4 hover:underline"
+            className="absolute inset-y-0 right-1 min-w-11 cursor-pointer rounded-full px-4 font-medium text-primary underline-offset-4 hover:underline"
           >
             {t('login.edit')}
           </button>

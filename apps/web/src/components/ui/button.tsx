@@ -16,10 +16,10 @@ const buttonVariants = cva(
         onBrand: 'text-brand-fg hover:bg-brand-fg/10',
         // Màu do Google và Apple quy định.
         google: 'border border-google-border bg-google text-google-fg hover:bg-google-hover',
-        apple: 'bg-apple text-apple-fg hover:bg-apple-hover',
+        apple: 'border border-google-border bg-apple text-apple-fg hover:bg-apple-hover',
         danger: 'border border-danger text-danger hover:bg-danger-soft',
       },
-      size: { default: 'px-4 py-2', icon: 'size-11' },
+      size: { default: 'px-4 py-2', lg: 'min-h-13 px-6 py-3', icon: 'size-11' },
     },
     defaultVariants: { variant: 'primary', size: 'default' },
   },
