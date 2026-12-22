@@ -175,6 +175,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/listings/areas/{state}/{city}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Real city name for the slug used in area page URLs */
+        get: operations["ListingsController_areaName"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/listings/managed": {
         parameters: {
             query?: never;
@@ -226,6 +243,23 @@ export interface paths {
         head?: never;
         /** Update a listing the caller may edit */
         patch: operations["ListingsController_update"];
+        trace?: never;
+    };
+    "/api/v1/listings/{id}/similar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active listings in the same city, closest in type and price */
+        get: operations["ListingsController_similar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/saved-homes": {
@@ -326,6 +360,24 @@ export interface paths {
         /** Published agent profiles of the site brokerage */
         get: operations["AgentsController_list"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public profile of the caller, published or not */
+        get: operations["AgentsController_profile"];
+        /** Update the public profile of the caller */
+        put: operations["AgentsController_updateProfile"];
         post?: never;
         delete?: never;
         options?: never;
@@ -747,6 +799,33 @@ export interface operations {
             };
         };
     };
+    ListingsController_areaName: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                state: string;
+                city: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            city: string;
+                            state: string;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
     ListingsController_managed: {
         parameters: {
             query?: {
@@ -977,6 +1056,47 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    ListingsController_similar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            /** @enum {string} */
+                            status: "active" | "pending" | "sold" | "off_market";
+                            /** @enum {string} */
+                            type: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                            priceUsd: number;
+                            beds: number;
+                            baths: number;
+                            sqft: number | null;
+                            addressLine: string;
+                            city: string;
+                            state: string;
+                            postalCode: string;
+                            latitude: number;
+                            longitude: number;
+                            coverPhotoUrl: string | null;
+                            listedAt: string;
+                        }[];
+                    };
+                };
             };
         };
     };
@@ -1257,6 +1377,69 @@ export interface operations {
                         meta: {
                             nextCursor: string | null;
                             limit: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    AgentsController_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            name: string;
+                            photoUrl: string | null;
+                            bio: string;
+                            licenseNumber: string | null;
+                            isPublished: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    AgentsController_updateProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    licenseNumber: string;
+                    bio: string;
+                    isPublished: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            name: string;
+                            photoUrl: string | null;
+                            bio: string;
+                            licenseNumber: string | null;
+                            isPublished: boolean;
                         };
                     };
                 };

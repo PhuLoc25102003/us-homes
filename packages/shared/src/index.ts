@@ -8,6 +8,7 @@ export * from './schemas/pagination';
 export * from './schemas/seller-request';
 export * from './schemas/agent';
 export * from './schemas/brokerage';
+export * from './lib/fair-housing';
 export * from './lib/jsonld';
 export * from './lib/mortgage';
 export * from './lib/slug';

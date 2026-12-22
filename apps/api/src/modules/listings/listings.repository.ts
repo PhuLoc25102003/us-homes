@@ -203,6 +203,43 @@ export class ListingsRepository extends BaseRepository {
     return { areas, totalHomes };
   }
 
+  /** Mọi cách viết tên thành phố của một bang, cách dùng nhiều nhất xếp trước. */
+  async cityNames(state: string): Promise<string[]> {
+    const rows = await this.prisma.listing.groupBy({
+      by: ['city'],
+      where: { state, deletedAt: null },
+      orderBy: [{ _count: { id: 'desc' } }, { city: 'asc' }],
+    });
+    return rows.map((row) => row.city);
+  }
+
+  findSimilarBase(id: string) {
+    return this.prisma.listing.findFirst({
+      where: { id, deletedAt: null },
+      select: { state: true, city: true, type: true, priceUsd: true },
+    });
+  }
+
+  /** Nhà đang bán cùng thành phố, `take` căn rẻ hơn và `take` căn đắt hơn có giá gần nhất. */
+  async nearPrice(
+    id: string,
+    { state, city, priceUsd }: { state: string; city: string; priceUsd: number },
+    take: number,
+  ): Promise<CardRow[]> {
+    const near = (price: Prisma.IntFilter, order: Prisma.SortOrder) =>
+      this.prisma.listing.findMany({
+        where: { ...ACTIVE, state, city, id: { not: id }, priceUsd: price },
+        orderBy: [{ priceUsd: order }, { id: 'asc' }],
+        take,
+        select: CARD_SELECT,
+      });
+    const [below, above] = await Promise.all([
+      near({ lt: priceUsd }, 'desc'),
+      near({ gte: priceUsd }, 'asc'),
+    ]);
+    return [...below, ...above];
+  }
+
   findDetail(id: string): Promise<DetailRow | null> {
     // Đã bán hoặc gỡ vẫn trả (SEO), chỉ xoá mềm mới ẩn.
     return this.prisma.listing.findFirst({ where: { id, deletedAt: null }, select: DETAIL_SELECT });

@@ -1,17 +1,18 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { createTestApp } from './support/app';
 import { resetDatabase } from './support/database';
 import { createBrokerage, createUser } from './support/factories';
 
+const webCache = { refresh: vi.fn() };
 let app: NestFastifyApplication;
 let prisma: PrismaService;
 const http = () => request(app.getHttpServer());
 
 beforeAll(async () => {
-  app = await createTestApp();
+  app = await createTestApp({}, {}, { webCache });
   prisma = app.get(PrismaService);
 });
 beforeEach(() => resetDatabase(prisma));
@@ -70,4 +71,65 @@ describe('GET /agents', () => {
   });
 
   it('limit quá 50 trả 400', () => http().get('/api/v1/agents?limit=51').expect(400));
+});
+
+describe('/agents/me', () => {
+  const URL = '/api/v1/agents/me';
+  const PROFILE = { name: 'Ann Lee', licenseNumber: 'L-9', bio: 'Hi', isPublished: true };
+
+  it('khách nhận 401, người mua và ADMIN nhận 403', async () => {
+    await http().get(URL).expect(401);
+    await http().put(URL).send(PROFILE).expect(401);
+    for (const role of ['BUYER', 'ADMIN'] as const) {
+      const user = await createUser(app, { role });
+      await http().get(URL).set(user.auth).expect(403);
+      await http().put(URL).set(user.auth).send(PROFILE).expect(403);
+    }
+  });
+
+  it('chưa có hồ sơ vẫn đọc được, lưu xong hiện công khai và làm mới trang', async () => {
+    const { id: brokerageId } = await createBrokerage(app);
+    const agent = await createUser(app, { displayName: 'Ann', role: 'AGENT', brokerageId });
+    const before = await http().get(URL).set(agent.auth).expect(200);
+    expect(before.body.data).toEqual({
+      name: 'Ann',
+      licenseNumber: null,
+      photoUrl: null,
+      bio: '',
+      isPublished: false,
+    });
+    webCache.refresh.mockClear();
+    await http().put(URL).set(agent.auth).send(PROFILE).expect(200);
+    expect(webCache.refresh).toHaveBeenCalledWith(['agents', 'listings']);
+    const { body } = await http().get('/api/v1/agents').expect(200);
+    expect(body.data).toEqual([
+      { id: agent.id, name: 'Ann Lee', photoUrl: null, bio: 'Hi', licenseNumber: 'L-9' },
+    ]);
+    expect(await prisma.auditLog.count({ where: { action: 'agent.profile.update' } })).toBe(1);
+  });
+
+  it('B sửa hồ sơ không đụng tới A, kể cả khi gửi kèm id của A', async () => {
+    const { id: brokerageId } = await createBrokerage(app);
+    const a = await publish('Ann', { brokerageId });
+    const b = await createUser(app, { role: 'AGENT', brokerageId });
+    await http()
+      .put(URL)
+      .set(b.auth)
+      .send({ ...PROFILE, id: a, userId: a })
+      .expect(200);
+    const { displayName, role } = await prisma.user.findUniqueOrThrow({ where: { id: a } });
+    expect({ displayName, role }).toEqual({ displayName: 'Ann', role: 'AGENT' });
+  });
+
+  it('thiếu số giấy phép thì lưu nháp được nhưng không đăng được', async () => {
+    const agent = await createUser(app, { role: 'AGENT' });
+    const send = (isPublished: boolean) =>
+      http()
+        .put(URL)
+        .set(agent.auth)
+        .send({ ...PROFILE, licenseNumber: ' ', isPublished });
+    await send(true).expect(400);
+    const { body } = await send(false).expect(200);
+    expect(body.data.licenseNumber).toBeNull();
+  });
 });

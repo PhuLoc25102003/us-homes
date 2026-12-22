@@ -13,6 +13,8 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
+  areaNameResponseSchema,
+  usStateSchema,
   createListingSchema,
   featuredHomeResponseSchema,
   listingAreasResponseSchema,
@@ -89,6 +91,18 @@ export class ListingsController {
     return this.listings.areas();
   }
 
+  @Public()
+  @PublicCache()
+  @Get('areas/:state/:city')
+  @ApiOperation({ summary: 'Real city name for the slug used in area page URLs' })
+  @ApiZodResponse(areaNameResponseSchema)
+  areaName(
+    @Param('state', new ZodValidationPipe(usStateSchema)) state: string,
+    @Param('city') city: string,
+  ) {
+    return this.listings.areaName(state, city);
+  }
+
   @Get('managed')
   @Roles('AGENT', 'BROKER_ADMIN', 'ADMIN')
   @ApiBearerAuth()
@@ -120,6 +134,15 @@ export class ListingsController {
   @ApiZodResponse(listingDetailResponseSchema)
   detail(@Param('id') id: string) {
     return this.listings.detail(id);
+  }
+
+  @Public()
+  @PublicCache()
+  @Get(':id/similar')
+  @ApiOperation({ summary: 'Active listings in the same city, closest in type and price' })
+  @ApiZodResponse(listingListResponseSchema)
+  similar(@Param('id') id: string) {
+    return this.listings.similar(id);
   }
 
   @Post()
