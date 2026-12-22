@@ -65,7 +65,7 @@ export function SiteMenu({ links, title, account, settings }: Props) {
               </li>
             ))}
           </ul>
-          <div className="mt-4 grid grid-cols-2 gap-3">{account}</div>
+          <div className="mt-4 grid grid-cols-2 gap-3 empty:hidden">{account}</div>
           <div className="-mx-4 mt-3 flex items-center justify-between">{settings}</div>
         </nav>
       </div>

@@ -86,7 +86,15 @@ Phần tính tiền trả hằng tháng chuyển sang trang chi tiết nhà.
 
 ## Đăng nhập và đăng ký
 
-Form canh theo logo, ảnh nằm trong khung bo góc, mép phải thẳng với header (màn hẹp: ảnh phía trên). Không đặt hình trang trí lên ảnh: ánh sáng đổi ngay trong ảnh. Mở trang thì trời sáng dần; điền xong email thì trời ngả tối, điền xong mật khẩu thì nhà lên đèn. Giao diện tối dùng ảnh đêm từ đầu để không chói. Chỉ bằng CSS (`:placeholder-shown` và biến `--dusk`), nên ô nhập phải có `placeholder=" "`.
+Một nửa màn hình là cảnh thành phố với bầu trời kéo dài, trên trời là hai chữ Newsreader rất lớn (`text-mega`): "Log in" và "Sign up". Chính hai chữ đó là nút chuyển: chữ đang chọn phóng to, chữ kia thu nhỏ. Đăng nhập là hoàng hôn ở Seattle, đăng ký là ban ngày ở Austin; chuyển trang thì hai cảnh hoà vào nhau. Nửa còn lại là form nằm thẳng trên nền trang, ô nhập chỉ có đường kẻ dưới, theo đúng giao diện sáng hoặc tối mà khách chọn (giao diện tối chỉ làm ảnh dịu đi).
+
+Header bỏ hai nút Log in, Sign up ở hai trang này vì trùng với hai chữ lớn. Chữ phải nằm trọn trên trời, không đè lên toà nhà. Đổi ảnh thì lấy lại màu trời (`sky-dusk`, `sky-noon`) từ mép trên của ảnh mới; ảnh CC BY thì phải ghi tên tác giả.
+
+Đã thử và khách không chịu (22/12/2026), đừng quay lại: ảnh nhà đóng khung cạnh form, thẻ trắng ở giữa, vệt sáng cửa sổ đổi trang sáng thành tối, tranh ngôi nhà vẽ bằng mảng màu, chữ lớn trên một màu phẳng. Học từ Travel Next Level (hai chữ đứng cạnh nhau, một nửa trang là hình) và Inigo (chữ serif lớn đặt trên ảnh), không chép bố cục.
+
+Chuyển trang: chữ lớn, câu giới thiệu, ô nhập và nút trượt tới chỗ mới trong cùng 0,7 giây (`auth-part` trong `globals.css`), không phần nào biến mất rồi hiện lại. Mỗi trang có URL riêng; email đã gõ được giữ, mật khẩu thì không. Màn hẹp: cảnh thành phố nằm trên, cao bằng nhau ở hai trang.
+
+Link quên mật khẩu nằm cùng hàng với nhãn mật khẩu, nhưng trong thứ tự Tab thì đứng sau ô nhập. Các trang quên mật khẩu, mã hai lớp, xác nhận email, huỷ nhận mail dùng cùng bố cục, tiêu đề nằm trên trời Seattle.
 
 Nút Google và Apple đứng trên form email, cùng cỡ, giữ màu và logo của hãng. Hãng nào chưa có khoá thì nút không hiện.
 
@@ -101,7 +109,7 @@ Một ô nơi chốn hiểu thành phố, bang và ZIP: gõ thẳng vào ô, bê
 ## Quy tắc
 
 - Hình tròn mặt trời chỉ dùng khi nhìn qua nó thấy ảnh ban ngày như ở trang chủ. Không dán hình tròn tô màu lên ảnh.
-- Chuyển động phải trả lời một việc người dùng làm (rê, bấm, điền, sang trang). Tự chạy thì mỗi trang chỉ một lần khi mở: trang chủ mặt trời mở ra và tiêu đề trồi lên, đăng nhập trời sáng dần. Ảnh lớn được mở dần theo tay cuộn (`unveil`); chữ, thẻ và nút thì không.
+- Chuyển động phải trả lời một việc người dùng làm (rê, bấm, điền, sang trang). Tự chạy thì mỗi trang chỉ một lần khi mở: trang chủ mặt trời mở ra và tiêu đề trồi lên. Ảnh lớn được mở dần theo tay cuộn (`unveil`); chữ, thẻ và nút thì không.
 - Không ẩn nội dung để chờ chuyển động. Người dùng chọn giảm chuyển động thấy đủ trang ngay.
 - Không bịa đánh giá của khách, số nhà đã bán hay giải thưởng. Chưa có dữ liệu thật thì ẩn phần đó.
 - Tiêu đề nói rõ nội dung. Nút là động từ và đối tượng: "Search homes", "Request a price".

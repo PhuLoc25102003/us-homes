@@ -139,6 +139,8 @@
   },
   "login": {
     "title": "Iniciar sesión",
+    "word": "Entrar",
+    "switch": "Iniciar sesión o crear cuenta",
     "email": "Correo electrónico",
     "password": "Contraseña",
     "submit": "Iniciar sesión",
@@ -146,9 +148,9 @@
     "intro": "Mira las casas que guardaste. Los agentes administran casas y mensajes aquí.",
     "show": "Mostrar contraseña",
     "hide": "Ocultar contraseña",
-    "noAccount": "¿Primera vez aquí?",
     "forgot": "¿Olvidaste tu contraseña?",
-    "unverified": "Primero confirma tu correo. Te acabamos de enviar un enlace nuevo."
+    "unverified": "Primero confirma tu correo. Te acabamos de enviar un enlace nuevo.",
+    "noAccount": "¿Primera vez aquí?"
   },
   "saved": {
     "title": "Casas guardadas",
@@ -417,12 +419,12 @@
   },
   "signup": {
     "title": "Crear cuenta",
+    "word": "Únete",
     "intro": "Guarda casas y vuelve a verlas en cualquier dispositivo.",
     "name": "Tu nombre",
     "passwordHint": "Al menos {{count}} caracteres.",
     "submit": "Crear cuenta",
     "legal": "Al crear una cuenta aceptas:",
-    "haveAccount": "¿Ya tienes cuenta?",
     "error": "No pudimos crear tu cuenta. Espera un minuto e inténtalo de nuevo.",
     "errors": {
       "displayName": "Escribe tu nombre.",
@@ -430,7 +432,8 @@
       "password": "Usa al menos {{count}} caracteres."
     },
     "checkEmail": "Revisa tu correo para terminar el registro.",
-    "checkEmailHint": "Abre el enlace que te enviamos y luego inicia sesión. ¿No llega en unos minutos? Revisa el spam o inicia sesión para recibir otro enlace."
+    "checkEmailHint": "Abre el enlace que te enviamos y luego inicia sesión. ¿No llega en unos minutos? Revisa el spam o inicia sesión para recibir otro enlace.",
+    "haveAccount": "¿Ya tienes cuenta?"
   },
   "verifyEmail": {
     "title": "Confirma tu correo",

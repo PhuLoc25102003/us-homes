@@ -36,9 +36,9 @@ export function ForgotPasswordForm() {
       <Field>
         <FieldLabel htmlFor={`${id}-email`}>{t('login.email')}</FieldLabel>
         <Input
+          variant="line"
           id={`${id}-email`}
           type="email"
-          placeholder=" "
           autoComplete="email"
           aria-describedby={errors.email ? `${id}-email-error` : undefined}
           invalid={Boolean(errors.email)}

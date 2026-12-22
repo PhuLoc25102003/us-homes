@@ -563,10 +563,9 @@ test('buttons stay readable while the pointer is over them', async ({ page }) =>
       'Log in with a passkey',
     ]) {
       const main = page.getByRole('main');
-      await main
-        .getByRole('link', { name })
-        .or(main.getByRole('button', { name, exact: true }))
-        .hover();
+      // "Log in" còn là tên một link ở nút gạt phía trên, nên tìm nút trước.
+      const button = main.getByRole('button', { name, exact: true });
+      await ((await button.count()) ? button : main.getByRole('link', { name })).hover();
       const { violations } = await new AxeBuilder({ page }).withRules('color-contrast').analyze();
       expect(violations, `${name}, ${colorScheme}`).toEqual([]);
     }
@@ -753,4 +752,36 @@ test('the page that stops emails explains a link that does not work', async ({ p
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Stop these emails' }).click();
   await expect(page.getByText(/^This link did not work/)).toBeVisible();
+});
+
+test('log in and sign up switch in place, keep the email and leave Back alone', async ({
+  page,
+}) => {
+  await page.goto('/sell');
+  await page.getByRole('banner').getByRole('link', { name: 'Log in' }).click();
+  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
+  const tabs = page.getByRole('navigation', { name: 'Log in or sign up' });
+  const top = async () => (await tabs.boundingBox())?.y;
+  await settle(page);
+  const before = await top();
+  await page.getByLabel('Email').fill('ann@example.com');
+  await page.getByLabel('Password', { exact: true }).fill('a-secret-password');
+
+  await tabs.getByRole('link', { name: 'Sign up' }).click();
+  await expect(page).toHaveURL(/\/signup$/);
+  await expect(page.getByRole('heading', { name: 'Sign up' })).toBeVisible();
+  await expect(tabs.getByRole('link', { name: 'Sign up' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('banner').getByRole('link', { name: /Log in|Sign up/ })).toHaveCount(
+    0,
+  );
+  await expect(page.getByLabel('Email')).toHaveValue('ann@example.com');
+  await expect(page.getByLabel('Password', { exact: true })).toHaveValue('');
+  expect(await top()).toBe(before);
+
+  await tabs.getByRole('link', { name: 'Log in' }).click();
+  await expect(page.getByLabel('Email')).toHaveValue('ann@example.com');
+  await settle(page);
+  await expectAccessible(page);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/sell$/);
 });

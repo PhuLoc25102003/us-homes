@@ -45,8 +45,8 @@ export function ResetPasswordForm({ token }: { token: string }) {
       <Field>
         <FieldLabel htmlFor={`${id}-password`}>{t('resetPassword.password')}</FieldLabel>
         <PasswordInput
+          variant="line"
           id={`${id}-password`}
-          placeholder=" "
           autoComplete="new-password"
           aria-describedby={`${id}-password-hint`}
           invalid={isInvalid}

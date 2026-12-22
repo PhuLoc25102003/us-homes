@@ -18,8 +18,8 @@ export function CodeField({
     <Field>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Input
+        variant="line"
         id={id}
-        placeholder=" "
         autoComplete="one-time-code"
         autoCapitalize="none"
         spellCheck={false}

@@ -22,7 +22,9 @@ export function AuthNav({ inMenu = false }: Props) {
   const toPath = useLocalePath();
   const me = useMe();
   const logout = useLogout();
-  const isInAccount = usePathname().startsWith(toPath(routes.account));
+  const pathname = usePathname();
+  const isInAccount = pathname.startsWith(toPath(routes.account));
+  const isEntry = pathname === toPath(routes.login) || pathname === toPath(routes.signup);
 
   const onLogout = () =>
     logout.mutate(undefined, {
@@ -32,6 +34,8 @@ export function AuthNav({ inMenu = false }: Props) {
       },
     });
 
+  // Hai trang này đã có đúng hai link đó, cỡ rất lớn.
+  if (isEntry && !me.data) return null;
   if (me.isPending)
     return <Skeleton className={cn('h-11 bg-brand-fg/10', inMenu ? 'col-span-2' : 'w-20')} />;
   if (me.data) {

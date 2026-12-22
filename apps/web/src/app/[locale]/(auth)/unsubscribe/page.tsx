@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { AppLink } from '@/components/common/app-link';
+import { AuthBody } from '@/features/auth/components/auth-body';
+import { AuthHeading } from '@/features/auth/components/auth-heading';
 import { UnsubscribeForm } from '@/features/listings/components/unsubscribe-form';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
@@ -31,17 +33,18 @@ export default async function UnsubscribePage({
   const { token } = await searchParams;
   return (
     <>
-      <h1 className="rise-in font-display text-section font-light">{t('unsubscribe.title')}</h1>
-      <p className="mt-4 mb-8 text-text-muted">{t('unsubscribe.intro')}</p>
-      <UnsubscribeForm token={typeof token === 'string' ? token : ''} />
-      <p className="mt-8 border-t border-border pt-4 text-small text-text-muted">
-        <AppLink
-          href={localePath(locale, routes.savedHomes)}
-          className="inline-flex min-h-11 items-center font-medium text-text underline underline-offset-4"
-        >
-          {t('unsubscribe.manage')}
-        </AppLink>
-      </p>
+      <AuthHeading title={t('unsubscribe.title')} />
+      <AuthBody intro={t('unsubscribe.intro')}>
+        <UnsubscribeForm token={typeof token === 'string' ? token : ''} />
+        <p className="mt-6 text-small text-text-muted">
+          <AppLink
+            href={localePath(locale, routes.savedHomes)}
+            className="inline-flex min-h-11 items-center font-medium text-text underline underline-offset-4"
+          >
+            {t('unsubscribe.manage')}
+          </AppLink>
+        </p>
+      </AuthBody>
     </>
   );
 }

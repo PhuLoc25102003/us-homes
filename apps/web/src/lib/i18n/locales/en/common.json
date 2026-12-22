@@ -139,6 +139,8 @@
   },
   "login": {
     "title": "Log in",
+    "word": "Log in",
+    "switch": "Log in or sign up",
     "email": "Email",
     "password": "Password",
     "submit": "Log in",
@@ -146,9 +148,9 @@
     "intro": "See the homes you saved. Agents manage homes and messages here.",
     "show": "Show password",
     "hide": "Hide password",
-    "noAccount": "New here?",
     "forgot": "Forgot your password?",
-    "unverified": "Confirm your email first. We just sent you a new link."
+    "unverified": "Confirm your email first. We just sent you a new link.",
+    "noAccount": "New here?"
   },
   "saved": {
     "title": "Saved homes",
@@ -417,12 +419,12 @@
   },
   "signup": {
     "title": "Sign up",
+    "word": "Sign up",
     "intro": "Save homes and come back to them on any device.",
     "name": "Your name",
     "passwordHint": "At least {{count}} characters.",
     "submit": "Create account",
     "legal": "By creating an account you agree to:",
-    "haveAccount": "Already have an account?",
     "error": "We could not create your account. Please wait a minute and try again.",
     "errors": {
       "displayName": "Enter your name.",
@@ -430,7 +432,8 @@
       "password": "Use at least {{count}} characters."
     },
     "checkEmail": "Check your email to finish signing up.",
-    "checkEmailHint": "Open the link we sent you, then log in. No email after a few minutes? Check spam, or log in to get a new link."
+    "checkEmailHint": "Open the link we sent you, then log in. No email after a few minutes? Check spam, or log in to get a new link.",
+    "haveAccount": "Already have an account?"
   },
   "verifyEmail": {
     "title": "Confirm your email",
