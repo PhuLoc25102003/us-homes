@@ -76,7 +76,7 @@ Trang công khai: CSP trong `next.config.ts` (cho `unsafe-inline` để vẫn t�
 ## Pháp lý (cần luật sư duyệt trước khi ra mắt)
 
 - TCPA: lead có SĐT và mọi yêu cầu bán nhà phải có checkbox đồng ý, lưu nguyên văn, thời điểm, IP do server ghi.
-- CCPA/CPRA: web hiện không bán hay chia sẻ dữ liệu, không có công cụ quảng cáo hay đo lường. Trang "Do Not Sell or Share" cho biết trình duyệt có gửi Global Privacy Control không. Thêm công cụ của bên thứ ba thì phải tắt nó khi `navigator.globalPrivacyControl` là `true` hoặc request có `Sec-GPC: 1`.
+- CCPA/CPRA: web hiện không bán hay chia sẻ dữ liệu, không có công cụ quảng cáo hay đo lường. Sentry (theo dõi lỗi, khi bật) là bên xử lý dữ liệu thay mình: chính sách quyền riêng tư phải nêu tên (issue #55). Trang "Do Not Sell or Share" cho biết trình duyệt có gửi Global Privacy Control không. Thêm công cụ của bên thứ ba thì phải tắt nó khi `navigator.globalPrivacyControl` là `true` hoặc request có `Sec-GPC: 1`.
 - Fair Housing: không dùng từ phân biệt trong mô tả listing (web nhắc khi viết, không chặn).
 - IDX: hiển thị nguồn và môi giới niêm yết (đã có ở trang chi tiết).
 
@@ -94,6 +94,16 @@ Turnstile bật khi có `TURNSTILE_SECRET` (API) và `NEXT_PUBLIC_TURNSTILE_SITE
 - Yêu cầu bán nhà: form không hỏi email nên không biết là của ai.
 - Tên, số điện thoại, IP trong tin gửi agent. Tin được tìm theo email **đã xác minh** của tài khoản, nhưng form không cần đăng nhập nên có thể người khác gõ nhầm email.
 - Dữ liệu công việc của agent (nhà, khách hỏi mua): thuộc công ty, có thông tin của người khác.
+
+## Theo dõi lỗi (Sentry)
+
+Tắt hoàn toàn khi không có DSN. Khi bật, dữ liệu cá nhân bị chặn ở ba lớp:
+
+- SDK bị tắt mọi loại thu thập (`COLLECT_NOTHING` trong `@homes/shared`): IP, cookie, header, body, query string, tham số SQL, biến cục bộ. Bản 11 mặc định gửi hết những thứ này và không còn `sendDefaultPii`. Thư viện thêm loại mới thì typecheck báo lỗi.
+- API chỉ gửi những gì Pino đã ghi (đã che theo `config/logger.ts`): log từ `warn`, sự cố từ `error`. Lỗi 4xx không lên. Đừng đưa nội dung lead vào câu log.
+- Mọi gói tin qua `scrub()`: bỏ email, số điện thoại, query string, trường có tên nhạy cảm, và phần dữ liệu mà Prisma in vào câu lỗi. `scrub()` không nhận ra tên người hay địa chỉ viết trong câu lỗi.
+
+Không ghi màn hình, không ghi tên nút đã bấm. Trình duyệt bật Global Privacy Control thì không tải SDK. Mã trace chỉ gửi sang API của mình. CSP mở đúng một máy chủ, lấy từ DSN.
 
 ## File tải lên
 

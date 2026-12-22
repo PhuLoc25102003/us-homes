@@ -6,11 +6,10 @@ Khung sườn đã dựng và chạy được: lint, typecheck, test, build, E2E
 
 Mỗi việc còn lại có spec đầy đủ, ở `docs/11-product-features.md` hoặc trong issue. Làm lần lượt từ trên xuống, không cần hỏi lại:
 
-1. Sentry, OpenTelemetry, cờ tính năng: issue #51.
-2. Thêm bộ lọc: issue #59.
-3. Trang riêng của agent, lịch mở cửa: issue #60.
-4. So sánh nhà, ghi chú: issue #61.
-5. Nhập nhà từ MLS: issue #52.
+1. Thêm bộ lọc: issue #59.
+2. Trang riêng của agent, lịch mở cửa: issue #60.
+3. So sánh nhà, ghi chú: issue #61.
+4. Nhập nhà từ MLS: issue #52.
 
 Đang chờ khách hoặc luật sư: xoá tài khoản và tin đã gửi (#53), xoá bảng đăng nhập cũ (#54), khoá, nội dung và văn bản pháp lý (#55).
 
@@ -123,10 +122,10 @@ Theo `docs/09-tech-stack.md`.
 - [ ] Nhập listing từ MLS/IDX (đồng bộ tăng dần theo `source`, `externalId`; issue #52).
 - [x] Webhook `revalidateTag` khi listing đổi (#17).
 - [x] Sitemap chia lô khi >50.000 URL (#24).
-- [ ] Sentry + OpenTelemetry; feature flags (issue #51).
+- [x] Theo dõi lỗi bằng Sentry ở web và API, cờ tính năng (#67). Chờ khách tạo tài khoản Sentry để bật.
 - [x] Nâng thư viện: MapLibre 6, knip 6, tsup 9, Next 16.5 và các bản nhỏ (#30).
 - [x] MSW cho test web, kèm test tự gia hạn phiên. Không dùng Testcontainers: `docker compose` và service Postgres của CI đã đủ (#30).
-- [ ] Ảnh qua CDN (issue #50).
+- [x] Ảnh qua CDN: kho S3-compatible (#65). Chờ khách tạo kho R2 để bật.
 
 ## Trải nghiệm
 

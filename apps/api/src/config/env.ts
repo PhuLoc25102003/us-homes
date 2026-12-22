@@ -1,4 +1,5 @@
 import { resolve } from 'node:path';
+import { FEATURE_FLAGS } from '@homes/shared';
 import { z } from 'zod';
 
 /** Mailpit trong docker-compose. */
@@ -82,6 +83,21 @@ const envSchema = z.object({
     .transform((url) => url.replace(/\/+$/, '')),
   /** Không có kho S3 thì lưu ảnh vào thư mục này. Trống ở production là tắt tải ảnh. */
   STORAGE_LOCAL_DIR: z.string().trim().default(''),
+  /** Theo dõi lỗi. Để trống thì SDK không khởi động và không gọi mạng. */
+  SENTRY_DSN: z.union([z.literal(''), z.url()]).default(''),
+  /** Tỉ lệ request được ghi trace, từ 0 tới 1. Trống: 10% ở production, tất cả ở nơi khác. */
+  SENTRY_TRACES_SAMPLE_RATE: z
+    .string()
+    .trim()
+    .transform((value) => (value ? Number(value) : undefined))
+    .pipe(z.number().min(0).max(1).optional())
+    .optional(),
+  /** Tính năng đang bật, cách nhau bằng dấu phẩy. Tên lạ thì API không khởi động. */
+  FEATURE_FLAGS: z
+    .string()
+    .default('')
+    .transform(parseList)
+    .pipe(z.array(z.enum(FEATURE_FLAGS))),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 

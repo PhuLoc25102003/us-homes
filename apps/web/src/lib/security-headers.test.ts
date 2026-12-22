@@ -19,6 +19,14 @@ describe('buildContentSecurityPolicy', () => {
     expect(csp).not.toMatch(/script-src[^;]*unsafe-inline/);
   });
 
+  it('mở đúng máy chủ của Sentry, chỉ khi có DSN', () => {
+    const sentryDsn = 'https://key@o1.ingest.us.sentry.io/42';
+    expect(buildContentSecurityPolicy({ isDev: false, sentryDsn })).toMatch(
+      /connect-src [^;]* https:\/\/o1\.ingest\.us\.sentry\.io;/,
+    );
+    expect(buildContentSecurityPolicy({ isDev: false, sentryDsn: '' })).not.toContain('sentry');
+  });
+
   it('chỉ lấy origin của API, bỏ đường dẫn', () => {
     expect(
       buildContentSecurityPolicy({ apiUrl: 'https://api.example.com/api/v1', isDev: false }),

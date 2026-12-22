@@ -32,6 +32,7 @@ export function proxy(request: NextRequest) {
     csp = buildContentSecurityPolicy({
       apiUrl: process.env.NEXT_PUBLIC_API_URL,
       isDev: process.env.NODE_ENV === 'development',
+      sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
       nonce,
     });
     headers.set('x-nonce', nonce);

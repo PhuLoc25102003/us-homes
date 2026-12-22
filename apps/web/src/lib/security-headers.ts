@@ -6,6 +6,8 @@ interface SecurityHeaderOptions {
   /** Origin của API (không kèm đường dẫn). */
   apiUrl?: string;
   isDev: boolean;
+  /** Có thì cho trình duyệt gửi lỗi tới đúng máy chủ trong DSN. */
+  sentryDsn?: string;
   /** Có nonce thì dùng CSP chặt (`strict-dynamic`), không còn `'unsafe-inline'` cho script. */
   nonce?: string;
 }
@@ -23,9 +25,18 @@ const TURNSTILE = 'https://challenges.cloudflare.com';
 export function buildContentSecurityPolicy({
   apiUrl,
   isDev,
+  sentryDsn,
   nonce,
 }: SecurityHeaderOptions): string {
   const apiOrigin = new URL(apiUrl || DEFAULT_API_URL).origin;
+  const connect = [
+    "'self'",
+    apiOrigin,
+    ...MAP_TILE_SOURCES,
+    TURNSTILE,
+    ...(sentryDsn ? [new URL(sentryDsn).origin] : []),
+    ...(isDev ? ['ws:'] : []),
+  ];
   const script = nonce
     ? `script-src 'self' 'nonce-${nonce}' '${THEME_SCRIPT_HASH}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`
     : `script-src 'self' 'unsafe-inline' ${TURNSTILE}${isDev ? " 'unsafe-eval'" : ''}`;
@@ -35,7 +46,7 @@ export function buildContentSecurityPolicy({
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: ${IMAGE_SOURCES.join(' ')} ${MAP_TILE_SOURCES.join(' ')}`,
     "font-src 'self'",
-    `connect-src 'self' ${apiOrigin} ${MAP_TILE_SOURCES.join(' ')} ${TURNSTILE}${isDev ? ' ws:' : ''}`,
+    `connect-src ${connect.join(' ')}`,
     "worker-src 'self' blob:",
     `frame-src ${TURNSTILE}`,
     "object-src 'none'",

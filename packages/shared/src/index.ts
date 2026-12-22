@@ -17,4 +17,7 @@ export * from './schemas/account-export';
 export * from './lib/jsonld';
 export * from './lib/mortgage';
 export * from './lib/slug';
+export * from './lib/scrub';
+export * from './lib/feature-flags';
+export * from './schemas/feature-flags';
 export * from './schemas/web-cache';
