@@ -6,7 +6,7 @@ import { TabNav } from '@/components/common/tab-nav';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { useMe } from '../hooks';
-import { canReadInbox, isStaff } from '../queries';
+import { isAgent, isStaff } from '../queries';
 
 /** Menu của khu tài khoản. Người mua chỉ có một trang nên không cần. */
 export function AccountNav() {
@@ -17,7 +17,12 @@ export function AccountNav() {
   if (!user || !isStaff(user)) return null;
   const links = [
     { href: toPath(routes.manageHomes), label: t('account.homes') },
-    ...(canReadInbox(user) ? [{ href: toPath(routes.inbox), label: t('account.inbox') }] : []),
+    ...(isAgent(user)
+      ? [
+          { href: toPath(routes.inbox), label: t('account.inbox') },
+          { href: toPath(routes.profile), label: t('account.profile') },
+        ]
+      : []),
     { href: toPath(routes.savedHomes), label: t('nav.saved') },
   ];
   return (

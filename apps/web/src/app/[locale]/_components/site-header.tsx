@@ -12,7 +12,7 @@ interface Props {
   t: (key: string) => string;
 }
 
-/** Nằm đè lên ảnh khi trang mở đầu bằng phần tràn viền (`data-full-bleed`). */
+/** Nằm đè lên ảnh khi trang mở đầu bằng phần tràn viền (`data-full-bleed`), trừ khi giá trị là `below-header`. */
 export function SiteHeader({ locale, t }: Props) {
   const home = localePath(locale, routes.home);
   const links = [
@@ -22,7 +22,7 @@ export function SiteHeader({ locale, t }: Props) {
     { href: localePath(locale, routes.agents), label: t('nav.agents') },
   ];
   return (
-    <header className="on-brand relative z-10 group-has-[[data-full-bleed]]/body:absolute group-has-[[data-full-bleed]]/body:inset-x-0 group-has-[[data-full-bleed]]/body:bg-transparent">
+    <header className="on-brand relative z-10 group-has-[[data-full-bleed=true]]/body:absolute group-has-[[data-full-bleed=true]]/body:inset-x-0 group-has-[[data-full-bleed=true]]/body:bg-transparent">
       <div className="gutter flex items-center justify-between gap-4 py-3 lg:py-6">
         <AppLink
           href={home}

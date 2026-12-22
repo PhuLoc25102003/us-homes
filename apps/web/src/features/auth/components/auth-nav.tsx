@@ -42,8 +42,13 @@ export function AuthNav() {
     );
   }
   return (
-    <Button asChild variant="onBrand">
-      <AppLink href={toPath(routes.login)}>{t('nav.login')}</AppLink>
-    </Button>
+    <>
+      <Button asChild variant="onBrand">
+        <AppLink href={toPath(routes.login)}>{t('nav.login')}</AppLink>
+      </Button>
+      <Button asChild variant="highlight" className="mx-4 lg:ml-2">
+        <AppLink href={toPath(routes.signup)}>{t('nav.signup')}</AppLink>
+      </Button>
+    </>
   );
 }

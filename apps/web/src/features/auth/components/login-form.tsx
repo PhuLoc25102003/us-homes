@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { useLogin } from '../hooks';
@@ -36,12 +37,14 @@ export function LoginForm() {
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex max-w-sm flex-col gap-4">
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
       <Field>
         <FieldLabel htmlFor={`${id}-email`}>{t('login.email')}</FieldLabel>
         <Input
           id={`${id}-email`}
           type="email"
+          // Để CSS biết ô đã có chữ (`:placeholder-shown`), xem layout của nhóm trang này.
+          placeholder=" "
           autoComplete="email"
           aria-describedby={errors.email ? `${id}-email-error` : undefined}
           invalid={Boolean(errors.email)}
@@ -51,9 +54,9 @@ export function LoginForm() {
       </Field>
       <Field>
         <FieldLabel htmlFor={`${id}-password`}>{t('login.password')}</FieldLabel>
-        <Input
+        <PasswordInput
           id={`${id}-password`}
-          type="password"
+          placeholder=" "
           autoComplete="current-password"
           aria-describedby={errors.password ? `${id}-password-error` : undefined}
           invalid={Boolean(errors.password)}
@@ -62,7 +65,7 @@ export function LoginForm() {
         <FieldError id={`${id}-password-error`}>{errors.password?.message}</FieldError>
       </Field>
       <FieldError>{login.isError ? t('login.error') : null}</FieldError>
-      <Button type="submit" loading={login.isPending || login.isSuccess}>
+      <Button type="submit" loading={login.isPending || login.isSuccess} className="mt-2">
         {t('login.submit')}
       </Button>
     </form>
