@@ -1,6 +1,7 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
   ERROR_CODES,
+  slugify,
   type CreateListingInput,
   type ListingCard,
   type ListingDetail,
@@ -82,6 +83,9 @@ function notFound(): AppError {
 
 /** Số thành phố tối đa ở phần "Theo khu vực" của trang chủ. */
 const MAX_AREAS = 6;
+const MAX_SIMILAR = 3;
+/** Lấy dư ở mỗi phía giá để còn chọn nhà cùng loại. */
+const SIMILAR_CANDIDATES = 12;
 
 @Injectable()
 export class ListingsService {
@@ -118,6 +122,26 @@ export class ListingsService {
   async areas() {
     const { areas, totalHomes } = await this.listings.activeAreas(MAX_AREAS);
     return { data: areas, meta: { totalHomes } };
+  }
+
+  /** URL bỏ dấu chấm và chữ hoa, nên phải so với tên có thật thay vì suy ngược. */
+  async areaName(state: string, citySlug: string) {
+    const names = await this.listings.cityNames(state);
+    const city = names.find((name) => slugify(name) === citySlug);
+    return ok(city ? { city, state } : null);
+  }
+
+  /** Nhà cùng thành phố: cùng loại trước, rồi giá gần nhất. */
+  async similar(id: string) {
+    const base = await this.listings.findSimilarBase(id);
+    if (!base) throw notFound();
+    const rows = await this.listings.nearPrice(id, base, SIMILAR_CANDIDATES);
+    const isOtherType = (row: CardRow) => Number(row.type !== base.type);
+    const priceGap = (row: CardRow) => Math.abs(row.priceUsd - base.priceUsd);
+    const sorted = [...rows].sort(
+      (a, b) => isOtherType(a) - isOtherType(b) || priceGap(a) - priceGap(b),
+    );
+    return ok(sorted.slice(0, MAX_SIMILAR).map(toCard));
   }
 
   async detail(id: string) {

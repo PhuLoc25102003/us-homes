@@ -26,6 +26,7 @@ export function generateStaticParams() {
   return [];
 }
 
+/** Dùng khi chưa từng có nhà ở thành phố đó, nên không có tên thật để lấy. */
 const titleCase = (slug: string) =>
   slug
     .split('-')
@@ -34,11 +35,13 @@ const titleCase = (slug: string) =>
 
 async function loadArea(state: string, city: string) {
   if (!US_STATE.test(state)) notFound();
-  const cityName = titleCase(city);
-  const { data, error, response } = await publicApi({
-    revalidate: 300,
-    tags: ['listings', `area:${state}:${city}`],
-  }).GET('/api/v1/listings', {
+  const api = publicApi({ revalidate: 300, tags: ['listings', `area:${state}:${city}`] });
+  const name = await api.GET('/api/v1/listings/areas/{state}/{city}', {
+    params: { path: { state, city } },
+  });
+  if (!name.data) throw toHttpError(name.response.status, name.error);
+  const cityName = name.data.data?.city ?? titleCase(city);
+  const { data, error, response } = await api.GET('/api/v1/listings', {
     params: {
       query: {
         state: state.toUpperCase(),

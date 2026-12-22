@@ -20,17 +20,17 @@
 
 Mỗi lần đọc hộp thư ghi `AuditLog`. ADMIN là hỗ trợ kỹ thuật nên không đọc thông tin cá nhân của khách. Nhà không tồn tại trả 404 cho mọi vai trò.
 
-Cookie phiên ngắn hạn hết khi đang ở `/account` thì trình duyệt tự gia hạn, không được mới chuyển sang `/login`. Đăng xuất ở `/account` tải lại hẳn trang để dữ liệu khách rời bộ nhớ.
+Cookie phiên ngắn hạn hết khi đang ở `/account` thì trình duyệt tự gia hạn, không được mới chuyển sang `/login`. Trang đăng ký gửi `register` rồi `login` ngay; email đã dùng chỉ hiện câu trung tính, không khẳng định có tài khoản. Đăng xuất ở `/account` tải lại hẳn trang để dữ liệu khách rời bộ nhớ.
 
 ## CSP
 
-Trang công khai: CSP trong `next.config.ts` (cho `unsafe-inline` để vẫn tĩnh). `/account` và `/login`: `src/proxy.ts` đặt CSP nonce + `strict-dynamic`. Xem ADR 0006.
+Trang công khai: CSP trong `next.config.ts` (cho `unsafe-inline` để vẫn tĩnh). `/account`, `/login` và `/signup`: `src/proxy.ts` đặt CSP nonce + `strict-dynamic`. Xem ADR 0006.
 
 ## Pháp lý (cần luật sư duyệt trước khi ra mắt)
 
 - TCPA: lead có SĐT và mọi yêu cầu bán nhà phải có checkbox đồng ý, lưu nguyên văn, thời điểm, IP do server ghi.
 - CCPA/CPRA: trang "Do Not Sell or Share" và tôn trọng Global Privacy Control (chưa làm).
-- Fair Housing: không dùng từ phân biệt trong mô tả listing (bộ lọc chưa làm).
+- Fair Housing: không dùng từ phân biệt trong mô tả listing (web nhắc khi viết, không chặn).
 - IDX: hiển thị nguồn và môi giới niêm yết (đã có ở trang chi tiết).
 
 ## Chống lạm dụng

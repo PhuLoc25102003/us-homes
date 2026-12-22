@@ -84,9 +84,20 @@ Lề 64px ở 1440px; màn rộng hơn thì nội dung giữ 1312px và nằm gi
 
 Phần tính tiền trả hằng tháng chuyển sang trang chi tiết nhà.
 
+## Đăng nhập và đăng ký
+
+Form canh theo logo, ảnh chạm mép phải (màn hẹp: dải ảnh phía trên). Ảnh dùng lại ý ngày và đêm: điền xong email thì mặt trời sang chiều, điền xong mật khẩu thì trời tối và nhà lên đèn. Chỉ bằng CSS (`:placeholder-shown` và biến `--dusk`), nên ô nhập phải có `placeholder=" "`.
+
+Đăng ký bằng email trước. Google và Apple thêm khi khách có tài khoản nhà phát triển, không đặt nút chưa chạy được.
+
+## Trang tìm nhà
+
+Một ô nơi chốn hiểu thành phố, bang và ZIP, có gợi ý kèm số nhà. Giá, phòng, loại nhà là nút mở bảng chọn; giá là thanh kéo hai đầu, thả tay mới tìm, có ô để gõ số chính xác; đang lọc thì nút hiện luôn điều kiện. Sắp xếp nằm cạnh kết quả, ẩn khi xem bản đồ. Nút xoá chỉ hiện khi đang lọc.
+
 ## Quy tắc
 
-- Chuyển động chỉ khi người dùng rê chuột hoặc kéo mặt trời. Không cho phần nào hiện dần khi cuộn.
+- Chuyển động phải trả lời một việc người dùng làm (rê, bấm, điền, sang trang). Tự chạy thì mỗi trang chỉ một lần khi mở: trang chủ mặt trời mở ra và tiêu đề trồi lên, đăng nhập mặt trời mọc. Ảnh lớn được mở dần theo tay cuộn (`unveil`); chữ, thẻ và nút thì không.
+- Không ẩn nội dung để chờ chuyển động. Người dùng chọn giảm chuyển động thấy đủ trang ngay.
 - Không bịa đánh giá của khách, số nhà đã bán hay giải thưởng. Chưa có dữ liệu thật thì ẩn phần đó.
 - Tiêu đề nói rõ nội dung. Nút là động từ và đối tượng: "Search homes", "Request a price".
 - Nhiều bang bắt quảng cáo nhà đất ghi tên công ty môi giới, một số bang bắt ghi cả số giấy phép. Phải kiểm tra quy định của bang khách hoạt động trước khi lên production.

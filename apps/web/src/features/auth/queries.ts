@@ -22,5 +22,5 @@ export function meOptions(api: Api) {
 
 /** Người làm ở công ty môi giới, có khu quản lý nhà. */
 export const isStaff = (user: AuthUser) => user.role !== 'BUYER';
-/** ADMIN hỗ trợ kỹ thuật, không đọc thông tin cá nhân của khách. */
-export const canReadInbox = (user: AuthUser) => isStaff(user) && user.role !== 'ADMIN';
+/** Người làm việc với khách. ADMIN chỉ hỗ trợ kỹ thuật: không đọc hộp thư, không có hồ sơ. */
+export const isAgent = (user: AuthUser) => isStaff(user) && user.role !== 'ADMIN';

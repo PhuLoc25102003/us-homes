@@ -23,6 +23,14 @@ const integer = new Intl.NumberFormat('en-US');
 
 /** Giá theo chuẩn Mỹ: `$899,000`. */
 export const formatUsd = (value: number) => usd.format(value);
+const compactUsd = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  notation: 'compact',
+  maximumFractionDigits: 2,
+});
+/** Giá rút gọn cho chỗ hẹp: `$750K`, `$1.5M`. */
+export const formatUsdShort = (value: number) => compactUsd.format(value);
 /** `+14085550100` thành `(408) 555-0100`. Dạng khác thì giữ nguyên. */
 export const formatUsPhone = (value: string) =>
   value.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '($1) $2-$3');

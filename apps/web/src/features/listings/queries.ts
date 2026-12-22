@@ -1,5 +1,5 @@
-import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
-import type { ListingFilters, ListingStatus } from '@homes/shared';
+import { infiniteQueryOptions, queryOptions, skipToken } from '@tanstack/react-query';
+import type { Bbox, ListingFilters, ListingStatus } from '@homes/shared';
 import { accountKey } from '@/lib/api/account-key';
 import { toHttpError } from '@/lib/api/http-error';
 import { orNull } from '@/lib/api/or-null';
@@ -9,6 +9,9 @@ import type { Api } from '@/lib/api/types';
 export const listingKeys = {
   all: ['listings'] as const,
   search: (filters: ListingFilters) => [...listingKeys.all, 'search', filters] as const,
+  map: (filters: Omit<ListingFilters, 'sort'>, bbox: Bbox | null) =>
+    [...listingKeys.all, 'map', filters, bbox] as const,
+  areas: () => [...listingKeys.all, 'areas'] as const,
   detail: (id: string) => [...listingKeys.all, 'detail', id] as const,
   saved: ['saved-homes'] as const,
   managed: [...accountKey, 'homes'] as const,
@@ -34,6 +37,43 @@ export function listingsInfiniteOptions(filters: ListingFilters, api: Api) {
       return data;
     },
     getNextPageParam: (last) => last.meta.nextCursor ?? undefined,
+  });
+}
+
+/** Số nhà tối đa trên một khung bản đồ, bằng giới hạn của API. */
+export const MAP_LIMIT = 200;
+
+/** Nhà trong khung bản đồ. `bbox` là `null` thì không gọi. */
+export function listingsInMapOptions(
+  { sort: _sort, ...filters }: ListingFilters,
+  bbox: Bbox | null,
+  api: Api,
+) {
+  return queryOptions({
+    queryKey: listingKeys.map(filters, bbox),
+    queryFn: bbox
+      ? async ({ signal }) => {
+          const { data, error, response } = await api.GET('/api/v1/listings/map', {
+            params: { query: { ...filters, bbox: bbox.join(','), limit: MAP_LIMIT } },
+            signal,
+          });
+          if (!data) throw toHttpError(response.status, error);
+          return data.data;
+        }
+      : skipToken,
+  });
+}
+
+/** Thành phố có nhiều nhà bán nhất, dùng làm gợi ý khi tìm. */
+export function areasOptions(api: Api) {
+  return queryOptions({
+    queryKey: listingKeys.areas(),
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/listings/areas', { signal });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+    staleTime: 5 * 60_000,
   });
 }
 
@@ -91,6 +131,12 @@ export function managedListingOptions(id: string, api: Api) {
       return data.data;
     },
   });
+}
+
+/** Nhà tương tự ở trang chi tiết, gọi ở server. Không tải được thì là mảng rỗng. */
+export async function fetchSimilarHomes(id: string, api: Api) {
+  const request = api.GET('/api/v1/listings/{id}/similar', { params: { path: { id } } });
+  return (await orNull(request))?.data ?? [];
 }
 
 /** Số nhà ở phần "Nhà mới nhất" của trang chủ. */

@@ -37,7 +37,7 @@ export function SaveButton({ listing, className }: { listing: ListingCard; class
       onClick={toggle}
       className={cn('rounded-full', className)}
     >
-      <Heart aria-hidden className={cn('size-5', isSaved && 'fill-danger text-danger')} />
+      <Heart aria-hidden className={cn('size-5', isSaved && 'pop fill-danger text-danger')} />
     </Button>
   );
 }

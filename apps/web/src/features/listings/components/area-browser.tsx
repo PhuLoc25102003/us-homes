@@ -37,8 +37,8 @@ export function AreaBrowser({ areas }: { areas: ListingArea[] }) {
               fill
               sizes="(min-width: 1024px) 53vw, 100vw"
               className={cn(
-                'object-cover transition-opacity duration-300',
-                index !== active && 'opacity-0',
+                'object-cover transition-[opacity,scale] duration-700',
+                index !== active && 'scale-105 opacity-0',
               )}
             />
           ) : null,
@@ -59,8 +59,8 @@ export function AreaBrowser({ areas }: { areas: ListingArea[] }) {
               >
                 <span
                   className={cn(
-                    'font-display text-city font-light transition-colors',
-                    index === active && 'text-highlight',
+                    'font-display text-city font-light transition-[color,translate] duration-300',
+                    index === active && 'translate-x-2 text-highlight',
                   )}
                 >
                   {city}

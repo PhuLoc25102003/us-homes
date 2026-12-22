@@ -2,7 +2,7 @@ import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
 import { createSearchParamsCache } from 'nuqs/server';
 import { Suspense } from 'react';
-import { listingsInfiniteOptions } from '@/features/listings/queries';
+import { listingsInfiniteOptions, listingsInMapOptions } from '@/features/listings/queries';
 import { ListingGridSkeleton } from '@/features/listings/components/listing-grid';
 import { SearchResults } from '@/features/listings/components/search-results';
 import { searchParsers, toFilters } from '@/features/listings/search-params';
@@ -32,11 +32,12 @@ type SearchParams = PageProps<'/[locale]/homes'>['searchParams'];
 
 /** Nạp sẵn trang đầu ở server: HTML đã có danh sách, client hydrate không gọi lại API. */
 async function Results({ searchParams }: { searchParams: SearchParams }) {
-  const filters = toFilters(await searchParamsCache.parse(searchParams));
+  const state = await searchParamsCache.parse(searchParams);
+  const filters = toFilters(state);
+  const api = publicApi({ revalidate: 60, tags: ['listings'] });
   const queryClient = getQueryClient();
-  await queryClient.prefetchInfiniteQuery(
-    listingsInfiniteOptions(filters, publicApi({ revalidate: 60, tags: ['listings'] })),
-  );
+  if (state.bbox) await queryClient.prefetchQuery(listingsInMapOptions(filters, state.bbox, api));
+  else await queryClient.prefetchInfiniteQuery(listingsInfiniteOptions(filters, api));
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <SearchResults />

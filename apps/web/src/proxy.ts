@@ -3,12 +3,12 @@ import { buildContentSecurityPolicy } from '@/lib/security-headers';
 import { DEFAULT_LOCALE, LOCALES } from '@/lib/i18n/config';
 
 const PREFIXED = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
-const NONCE_PATHS = /^(?:\/(?:es))?\/(?:account|login)(?:\/|$)/;
+const NONCE_PATHS = /^(?:\/(?:es))?\/(?:account|login|signup)(?:\/|$)/;
 
 /**
  * 1. Ngôn ngữ mặc định không có tiền tố: `/homes` được rewrite nội bộ thành `/en/homes`, còn
  *    `/en/homes` bị đưa về `/homes` (mỗi trang một URL).
- * 2. Trang cần đăng nhập (`/account`, `/login`) nhận CSP có nonce. Trang công khai giữ CSP tĩnh
+ * 2. Trang cần đăng nhập (`/account`, `/login`, `/signup`) nhận CSP có nonce. Trang công khai giữ CSP tĩnh
  *    trong next.config để vẫn cache được ở CDN.
  */
 export function proxy(request: NextRequest) {

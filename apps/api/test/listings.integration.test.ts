@@ -192,3 +192,44 @@ describe('dữ liệu trang chủ', () => {
     });
   });
 });
+
+describe('GET /listings/areas/:state/:city', () => {
+  const name = async (path: string) =>
+    (await http().get(`/api/v1/listings/areas/${path}`).expect(200)).body.data as unknown;
+
+  it('trả tên thật, chọn cách viết dùng nhiều nhất', async () => {
+    await createListing(app, { city: 'St Louis', state: 'MO' });
+    await createListing(app, { city: 'St. Louis', state: 'MO' });
+    await createListing(app, { city: 'St. Louis', state: 'MO', status: 'sold' });
+    await createListing(app, { city: 'McAllen', state: 'TX' });
+    expect(await name('mo/st-louis')).toEqual({ city: 'St. Louis', state: 'MO' });
+    expect(await name('TX/mcallen')).toEqual({ city: 'McAllen', state: 'TX' });
+    expect(await name('ca/mcallen')).toBeNull();
+  });
+
+  it('bang sai dạng trả 400', () => http().get('/api/v1/listings/areas/texas/austin').expect(400));
+});
+
+describe('GET /listings/:id/similar', () => {
+  it('cùng thành phố, cùng loại trước rồi giá gần nhất, chỉ nhà đang bán', async () => {
+    const base = await createListing(app, { priceUsd: 500_000 });
+    const far = await createListing(app, { priceUsd: 900_000 });
+    const near = await createListing(app, { priceUsd: 480_000 });
+    const house = await createListing(app, { priceUsd: 500_000, type: 'single_family' });
+    await createListing(app, { priceUsd: 510_000, type: 'land' });
+    await createListing(app, { priceUsd: 500_000, status: 'sold' });
+    await createListing(app, { priceUsd: 500_000, deletedAt: new Date() });
+    await createListing(app, { priceUsd: 500_000, city: 'Austin', state: 'TX' });
+    const { body } = await http().get(`/api/v1/listings/${base.id}/similar`).expect(200);
+    expect((body.data as { id: string }[]).map(({ id }) => id)).toEqual([
+      near.id,
+      far.id,
+      house.id,
+    ]);
+  });
+
+  it('nhà không có hoặc đã gỡ trả 404', async () => {
+    const gone = await createListing(app, { deletedAt: new Date() });
+    await http().get(`/api/v1/listings/${gone.id}/similar`).expect(404);
+  });
+});

@@ -21,7 +21,7 @@ async function expectAccessible(page: Page) {
 }
 
 test('a visitor is sent to log in, a buyer is told the page is for agents', async ({ page }) => {
-  for (const path of ['/account/homes', '/account/inbox', '/account/saved']) {
+  for (const path of ['/account/homes', '/account/inbox', '/account/profile', '/account/saved']) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/login$/);
   }
@@ -55,15 +55,18 @@ test('an agent adds, edits and removes a home and the public site follows', asyn
 
   await page.getByLabel('Price ($)').fill('$1,234,000');
   await page.getByLabel('Street address and unit').fill(street);
-  await page.getByLabel('City').fill('San Jose');
-  await page.getByLabel('State', { exact: true }).fill('ca');
-  await page.getByLabel('ZIP code').fill('95112');
+  await page.getByLabel('City').fill('St. Louis');
+  await page.getByLabel('State', { exact: true }).fill('mo');
+  await page.getByLabel('ZIP code').fill('63101');
   await page.getByLabel('Bedrooms').fill('3');
   await page.getByLabel('Bathrooms').fill('2.5');
+  await page.getByLabel('Description').fill('Quiet street, no kids.');
+  await expect(page.getByText('Check this wording: “no kids”.')).toBeVisible();
   await page.getByLabel('Description').fill('Quiet street.');
+  await expect(page.getByText('Check this wording')).toHaveCount(0);
   await page.getByRole('button', { name: 'Add home' }).click();
-  await page.getByLabel('Latitude').fill('37.33');
-  await page.getByLabel('Longitude').fill('-121.89');
+  await page.getByLabel('Latitude').fill('38.63');
+  await page.getByLabel('Longitude').fill('-90.2');
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Add home' }).click();
 
@@ -71,6 +74,10 @@ test('an agent adds, edits and removes a home and the public site follows', asyn
   const row = page.locator('#content').getByRole('listitem').filter({ hasText: street });
   await expect(row).toContainText('$1,234,000');
   expect(await publicHome()).toContain(street);
+  // Tên trên URL mất dấu chấm, trang vẫn phải tìm ra thành phố thật.
+  const area = await (await page.request.get('/mo/st-louis')).text();
+  expect(area).toContain('St. Louis, MO');
+  expect(area).toContain(street);
 
   await row.getByRole('link', { name: `Edit ${street}` }).click();
   await expect(page.getByLabel('Description')).toHaveValue('Quiet street.');
@@ -127,6 +134,35 @@ test('the inbox shows buyers and sellers, and closes on log out', async ({ page,
   await expect(page).toHaveURL(/\/login$/);
 });
 
+test('an agent edits the public profile and the agents page follows', async ({ page }) => {
+  await logInAsAgent(page);
+  await page.getByRole('link', { name: 'Profile' }).click();
+  const bio = page.getByLabel('About you');
+  const license = page.getByLabel('License number');
+  const save = page.getByRole('button', { name: 'Save profile' });
+  await expect(license).toHaveValue('DEMO-1001');
+  await expectAccessible(page);
+
+  await license.fill('');
+  await save.click();
+  await expect(page.getByText('Add your license number to show your profile.')).toBeVisible();
+
+  await license.fill('DEMO-1001');
+  const before = await bio.inputValue();
+  const text = `Knows San Jose well. ${Date.now()}`;
+  const agentsPage = async () => (await page.request.get('/agents')).text();
+  expect(await agentsPage()).not.toContain(text);
+  await bio.fill(text);
+  await save.click();
+  await expect(page.getByText('Profile saved.').first()).toBeVisible();
+  expect(await agentsPage()).toContain(text);
+
+  await bio.fill(before);
+  const restored = page.waitForResponse((response) => response.request().method() === 'PUT');
+  await save.click();
+  expect((await restored).status()).toBe(200);
+});
+
 test('revalidate endpoint refuses callers without the secret', async ({ request }) => {
   const send = (headers?: Record<string, string>) =>
     request.post('/api/revalidate', { data: { tags: ['listings'] }, headers });
@@ -138,7 +174,7 @@ test('workspace pages do not scroll sideways, even in Spanish', async ({ page })
   await logInAsAgent(page);
   for (const width of [360, 768, 1024]) {
     await page.setViewportSize({ width, height: 740 });
-    for (const path of ['homes', 'homes/new', 'inbox', 'inbox?tab=sellers']) {
+    for (const path of ['homes', 'homes/new', 'inbox', 'inbox?tab=sellers', 'profile']) {
       await page.goto(`/es/account/${path}`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       const extra = await page.evaluate(

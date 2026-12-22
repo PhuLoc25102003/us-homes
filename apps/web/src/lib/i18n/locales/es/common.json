@@ -13,7 +13,8 @@
     "openMenu": "Abrir menú",
     "closeMenu": "Cerrar menú",
     "sell": "Vender",
-    "agents": "Agentes"
+    "agents": "Agentes",
+    "signup": "Crear cuenta"
   },
   "home": {
     "title": "Encuentra la casa que te encantará",
@@ -53,8 +54,6 @@
   },
   "filters": {
     "label": "Filtros",
-    "city": "Ciudad",
-    "state": "Estado",
     "minPrice": "Precio mínimo",
     "maxPrice": "Precio máximo",
     "beds": "Recámaras",
@@ -75,7 +74,20 @@
       "multi_family": "Multifamiliar",
       "land": "Terreno",
       "manufactured": "Prefabricada"
-    }
+    },
+    "place": "Ciudad, estado o ZIP",
+    "placeHint": "Ciudad, estado o ZIP",
+    "placeTyped": "Buscar en {{place}}",
+    "anywhere": "Cualquier lugar",
+    "price": "Precio",
+    "priceUpTo": "Hasta {{price}}",
+    "priceFrom": "Desde {{price}}",
+    "priceRange": "De {{min}} a {{max}}",
+    "rooms": "Habitaciones y baños",
+    "bedsMin": "{{count}}+ hab.",
+    "bathsMin": "{{count}}+ baños",
+    "noMin": "Sin mínimo",
+    "noMax": "Sin máximo"
   },
   "listing": {
     "beds_one": "{{count}} rec.",
@@ -106,7 +118,7 @@
     "brokerage": "Corredora del listado: {{name}}.",
     "updated": "Última actualización {{date}}.",
     "description": "Acerca de esta casa",
-    "similar": "Casas cercanas",
+    "similar": "Casas similares en {{city}}",
     "breadcrumbHome": "Inicio"
   },
   "contact": {
@@ -127,7 +139,11 @@
     "email": "Correo electrónico",
     "password": "Contraseña",
     "submit": "Iniciar sesión",
-    "error": "Correo o contraseña incorrectos."
+    "error": "Correo o contraseña incorrectos.",
+    "intro": "Mira las casas que guardaste. Los agentes administran casas y mensajes aquí.",
+    "show": "Mostrar contraseña",
+    "hide": "Ocultar contraseña",
+    "noAccount": "¿Primera vez aquí?"
   },
   "saved": {
     "title": "Casas guardadas",
@@ -209,7 +225,13 @@
     "attribution": "Mostrar créditos del mapa",
     "scrollZoom": "Usa Ctrl + desplazamiento para hacer zoom en el mapa",
     "scrollZoomMac": "Usa ⌘ + desplazamiento para hacer zoom en el mapa",
-    "touchMove": "Usa dos dedos para mover el mapa"
+    "touchMove": "Usa dos dedos para mover el mapa",
+    "cluster": "{{count}} casas aquí. Acercar",
+    "count_one": "{{count}} casa en esta zona del mapa",
+    "count_other": "{{count}} casas en esta zona del mapa",
+    "limit": "Se muestran {{count}} casas. Acerca el mapa para ver el resto.",
+    "empty": "No hay casas en esta zona del mapa. Mueve el mapa o aléjalo.",
+    "showAll": "Ver casas en todas las zonas"
   },
   "agents": {
     "title": "Nuestros agentes",
@@ -259,7 +281,8 @@
     "inbox": "Mensajes",
     "signIn": "Tu sesión terminó. Abriendo la página para iniciar sesión.",
     "forbiddenTitle": "No puedes abrir esta página",
-    "forbiddenHint": "Es solo para los agentes que trabajan en ella. Pide acceso a tu agencia si lo necesitas."
+    "forbiddenHint": "Es solo para los agentes que trabajan en ella. Pide acceso a tu agencia si lo necesitas.",
+    "profile": "Perfil"
   },
   "manage": {
     "title": "Administrar casas",
@@ -326,7 +349,8 @@
       "hoaMonthlyUsd": "Escribe dólares enteros o déjalo vacío.",
       "propertyTaxYearlyUsd": "Escribe dólares enteros o déjalo vacío.",
       "description": "Usa 5,000 caracteres o menos."
-    }
+    },
+    "fairHousing": "Revisa estas palabras: {{phrases}}. Según las normas de vivienda justa, describe la casa, no quién debería vivir en ella."
   },
   "inbox": {
     "title": "Mensajes",
@@ -339,5 +363,38 @@
     "sellersEmptyTitle": "Todavía no hay solicitudes de vendedores",
     "sellersEmptyHint": "Cuando un propietario pida un precio, la solicitud aparecerá aquí.",
     "removedHome": "{{address}} (quitada)"
+  },
+  "profile": {
+    "title": "Tu perfil público",
+    "intro": "Compradores y vendedores lo ven en la página de inicio y en Nuestros agentes.",
+    "name": "Nombre",
+    "licenseNumber": "Número de licencia",
+    "bio": "Sobre ti",
+    "isPublished": "Mostrar mi perfil en el sitio",
+    "save": "Guardar perfil",
+    "saved": "Perfil guardado.",
+    "error": "No pudimos guardar tu perfil. Inténtalo de nuevo.",
+    "view": "Ver Nuestros agentes",
+    "errors": {
+      "name": "Escribe tu nombre, hasta 100 caracteres.",
+      "licenseNumber": "Agrega tu número de licencia para mostrar tu perfil.",
+      "bio": "Usa 1,000 caracteres o menos."
+    }
+  },
+  "signup": {
+    "title": "Crear cuenta",
+    "intro": "Guarda casas y vuelve a verlas en cualquier dispositivo.",
+    "name": "Tu nombre",
+    "passwordHint": "Al menos {{count}} caracteres.",
+    "submit": "Crear cuenta",
+    "legal": "Al crear una cuenta aceptas:",
+    "haveAccount": "¿Ya tienes cuenta?",
+    "taken": "Es posible que este correo ya tenga una cuenta. Inicia sesión o usa otro correo.",
+    "error": "No pudimos crear tu cuenta. Espera un minuto e inténtalo de nuevo.",
+    "errors": {
+      "displayName": "Escribe tu nombre.",
+      "email": "Escribe un correo completo, como nombre@example.com.",
+      "password": "Usa al menos {{count}} caracteres."
+    }
   }
 }

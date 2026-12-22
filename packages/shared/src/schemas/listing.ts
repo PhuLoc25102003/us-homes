@@ -132,6 +132,9 @@ export const listingAreaSchema = z.object({
 });
 export type ListingArea = z.infer<typeof listingAreaSchema>;
 
+/** Tên thật của thành phố trên URL (`st-louis` là `St. Louis`). `null` khi chưa từng có nhà ở đó. */
+export const areaNameSchema = z.object({ city: z.string(), state: z.string() }).nullable();
+
 /** Trần cho số tiền và diện tích, thấp hơn giới hạn cột `Int` của database. */
 const MAX_INT = 1_000_000_000;
 const wholeNumber = (min: number) => z.number().int().min(min).max(MAX_INT);
@@ -217,3 +220,4 @@ export const listingAreasResponseSchema = z.object({
   meta: z.object({ totalHomes: z.number() }),
 });
 export const listingCreatedResponseSchema = envelope(z.object({ id: z.string() }));
+export const areaNameResponseSchema = envelope(areaNameSchema);

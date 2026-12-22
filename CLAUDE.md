@@ -30,8 +30,8 @@ npm run api:contract                 # sinh lại apps/web/src/lib/api/schema.d.
 
 ```text
 apps/web/src
-  app/[locale]/        Routing: trang chủ, homes, sell, agents, [state]/[city], account, login, pháp lý
-  proxy.ts             Ngôn ngữ trong URL, CSP có nonce cho /account và /login
+  app/[locale]/        Routing: trang chủ, homes, sell, agents, [state]/[city], account, (auth)/{login,signup}, pháp lý
+  proxy.ts             Ngôn ngữ trong URL, CSP có nonce cho /account, /login, /signup
   features/<tên>/      queries.ts, hooks.ts, components/: listings, leads, agents, seller-requests, auth
   components/ui|common Thành phần cơ bản và dùng chung
   lib/api/             client openapi-fetch có kiểu (browser và server)
@@ -55,7 +55,7 @@ Dự án đang ở dạng khung sườn. Việc chưa làm nằm ở `docs/07-pr
 7. Danh sách công khai dùng cursor (`cursor`, `limit` tối đa 50), trả `{ data, meta: { nextCursor } }`.
 8. Frontend gọi API qua `lib/api` (typed client) trong `features/*/queries.ts`. Component không gọi `fetch`; `components/` không import `apps/api`.
 9. Trạng thái tìm kiếm nằm trên URL (nuqs), dữ liệu server nằm ở TanStack Query: prefetch ở server, `HydrationBoundary`, không copy vào store.
-10. Trang công khai phải render tĩnh hoặc ISR, không đọc cookie. Trang cần phiên đặt dưới `/account` hoặc `/login` (CSP nonce).
+10. Trang công khai phải render tĩnh hoặc ISR, không đọc cookie. Trang cần phiên đặt dưới `/account`, `/login` hoặc `/signup` (CSP nonce).
 11. Chỉ dùng design token trong `docs/05-ui-tokens.md`. Cấm mã hex và class màu mặc định của Tailwind trong `.tsx`.
 12. Mọi chữ hiển thị đi qua i18n (en, es); `npm run lint` chặn chữ cứng trong JSX.
 13. Màn hình có dữ liệu phải đủ 4 trạng thái: loading, empty, error, success. Vùng bấm tối thiểu 44 px, tôn trọng `prefers-reduced-motion`, axe không có lỗi nghiêm trọng.

@@ -13,7 +13,8 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "sell": "Sell",
-    "agents": "Our agents"
+    "agents": "Our agents",
+    "signup": "Sign up"
   },
   "home": {
     "title": "Find a home you will love",
@@ -53,8 +54,6 @@
   },
   "filters": {
     "label": "Filters",
-    "city": "City",
-    "state": "State",
     "minPrice": "Min price",
     "maxPrice": "Max price",
     "beds": "Beds",
@@ -75,7 +74,20 @@
       "multi_family": "Multi-family",
       "land": "Land",
       "manufactured": "Manufactured"
-    }
+    },
+    "place": "City, state or ZIP",
+    "placeHint": "City, state or ZIP",
+    "placeTyped": "Search in {{place}}",
+    "anywhere": "Anywhere",
+    "price": "Price",
+    "priceUpTo": "Up to {{price}}",
+    "priceFrom": "From {{price}}",
+    "priceRange": "{{min}} to {{max}}",
+    "rooms": "Beds and baths",
+    "bedsMin": "{{count}}+ beds",
+    "bathsMin": "{{count}}+ baths",
+    "noMin": "No min",
+    "noMax": "No max"
   },
   "listing": {
     "beds_one": "{{count}} bd",
@@ -106,7 +118,7 @@
     "brokerage": "Listing brokerage: {{name}}.",
     "updated": "Last updated {{date}}.",
     "description": "About this home",
-    "similar": "Nearby homes",
+    "similar": "Similar homes in {{city}}",
     "breadcrumbHome": "Home"
   },
   "contact": {
@@ -127,7 +139,11 @@
     "email": "Email",
     "password": "Password",
     "submit": "Log in",
-    "error": "Incorrect email or password."
+    "error": "Incorrect email or password.",
+    "intro": "See the homes you saved. Agents manage homes and messages here.",
+    "show": "Show password",
+    "hide": "Hide password",
+    "noAccount": "New here?"
   },
   "saved": {
     "title": "Saved homes",
@@ -209,7 +225,13 @@
     "attribution": "Show map credits",
     "scrollZoom": "Use Ctrl + scroll to zoom the map",
     "scrollZoomMac": "Use ⌘ + scroll to zoom the map",
-    "touchMove": "Use two fingers to move the map"
+    "touchMove": "Use two fingers to move the map",
+    "cluster": "{{count}} homes here. Zoom in",
+    "count_one": "{{count}} home in this map area",
+    "count_other": "{{count}} homes in this map area",
+    "limit": "Showing {{count}} homes. Zoom in to see the rest.",
+    "empty": "No homes in this map area. Move the map or zoom out.",
+    "showAll": "Show homes in every area"
   },
   "agents": {
     "title": "Our agents",
@@ -259,7 +281,8 @@
     "inbox": "Inbox",
     "signIn": "Your session ended. Opening the log in page.",
     "forbiddenTitle": "You cannot open this page",
-    "forbiddenHint": "It is only for the agents who work on it. Ask your brokerage if you need access."
+    "forbiddenHint": "It is only for the agents who work on it. Ask your brokerage if you need access.",
+    "profile": "Profile"
   },
   "manage": {
     "title": "Manage homes",
@@ -326,7 +349,8 @@
       "hoaMonthlyUsd": "Enter whole dollars, or leave it empty.",
       "propertyTaxYearlyUsd": "Enter whole dollars, or leave it empty.",
       "description": "Use 5,000 characters or fewer."
-    }
+    },
+    "fairHousing": "Check this wording: {{phrases}}. Under Fair Housing rules, describe the home, not who should live in it."
   },
   "inbox": {
     "title": "Inbox",
@@ -339,5 +363,38 @@
     "sellersEmptyTitle": "No requests from sellers yet",
     "sellersEmptyHint": "When a homeowner asks for a price, the request appears here.",
     "removedHome": "{{address}} (removed)"
+  },
+  "profile": {
+    "title": "Your public profile",
+    "intro": "Buyers and sellers see this on the home page and on Our agents.",
+    "name": "Name",
+    "licenseNumber": "License number",
+    "bio": "About you",
+    "isPublished": "Show my profile on the site",
+    "save": "Save profile",
+    "saved": "Profile saved.",
+    "error": "We could not save your profile. Please try again.",
+    "view": "See Our agents",
+    "errors": {
+      "name": "Enter your name, up to 100 characters.",
+      "licenseNumber": "Add your license number to show your profile.",
+      "bio": "Use 1,000 characters or fewer."
+    }
+  },
+  "signup": {
+    "title": "Sign up",
+    "intro": "Save homes and come back to them on any device.",
+    "name": "Your name",
+    "passwordHint": "At least {{count}} characters.",
+    "submit": "Create account",
+    "legal": "By creating an account you agree to:",
+    "haveAccount": "Already have an account?",
+    "taken": "This email may already have an account. Log in, or use another email.",
+    "error": "We could not create your account. Please wait a minute and try again.",
+    "errors": {
+      "displayName": "Enter your name.",
+      "email": "Enter a full email address, like name@example.com.",
+      "password": "Use at least {{count}} characters."
+    }
   }
 }

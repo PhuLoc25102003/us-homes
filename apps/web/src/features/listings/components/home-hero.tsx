@@ -23,7 +23,7 @@ export function HomeHero({ featured, locale, t }: Props) {
   if (!featured) {
     return (
       <section data-full-bleed className="on-brand gutter pt-40 pb-16">
-        <h1 className="max-w-5xl font-display text-hero font-light text-balance">
+        <h1 className="rise-in max-w-5xl font-display text-hero font-light text-balance">
           {t('home.title')}
         </h1>
       </section>
@@ -53,7 +53,7 @@ export function HomeHero({ featured, locale, t }: Props) {
           <div className="absolute inset-0 bg-linear-to-b from-brand/80 via-brand/20 via-60% to-brand" />
         </>
       )}
-      <h1 className="gutter pointer-events-none relative pt-24 font-display text-hero font-light text-balance lg:pt-28">
+      <h1 className="rise-in gutter pointer-events-none relative pt-24 font-display text-hero font-light text-balance lg:pt-28">
         {photos ? (
           <>
             {t('home.night')} <span className="text-highlight">{t('home.day')}</span>

@@ -36,7 +36,7 @@ export function DayNightPhoto({ day, night, alt }: Props) {
     <div
       ref={frame}
       style={{ '--sun-x': `${x}%`, '--sun-y': `${sunHeight(x)}%` } as CSSProperties}
-      className="absolute inset-0 [--sun-r:clamp(7.5rem,min(18.75vw,27svh),21rem)]"
+      className="sunrise absolute inset-0 [--sun-r:clamp(7.5rem,min(18.75vw,27svh),21rem)]"
     >
       <Image src={night} alt={alt} fill priority sizes={HERO_SIZES} className="object-cover" />
       <div className="absolute inset-0 bg-linear-to-b from-brand/80 via-brand/20 via-60% to-brand" />
