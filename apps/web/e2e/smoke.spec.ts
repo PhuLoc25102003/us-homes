@@ -70,6 +70,14 @@ test('default locale has no /en prefix', async ({ page }) => {
   await expect(page).toHaveURL(/\/homes$/);
 });
 
+test('a shared link shows a picture', async ({ request }) => {
+  const html = await (await request.get('/')).text();
+  const image = /property="og:image" content="([^"]+)"/.exec(html)?.[1];
+  expect(image).toContain('/images/share.jpg');
+  const response = await request.get(new URL(image ?? '').pathname);
+  expect(response.headers()['content-type']).toBe('image/jpeg');
+});
+
 test('listing detail: canonical 200, wrong slug 308, unknown id 404', async ({ request }) => {
   const api = await request.get('http://localhost:4100/api/v1/listings?limit=1');
   const [listing] = ((await api.json()) as ListingPage).data;

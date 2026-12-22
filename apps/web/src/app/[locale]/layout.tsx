@@ -8,6 +8,7 @@ import { fontVariables } from '@/lib/fonts';
 import { LOCALES } from '@/lib/i18n/config';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
+import { SHARE_IMAGE } from '@/lib/seo';
 import { THEME_SCRIPT } from '@/lib/theme';
 import '../globals.css';
 import { SiteHeader } from './_components/site-header';
@@ -26,6 +27,8 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
     metadataBase: new URL(env.SITE_URL),
     title: { default: t('home.title'), template: `%s | ${t('site.name')}` },
     description: t('home.subtitle'),
+    openGraph: { siteName: t('site.name'), type: 'website', images: [SHARE_IMAGE] },
+    twitter: { card: 'summary_large_image' },
   };
 }
 
