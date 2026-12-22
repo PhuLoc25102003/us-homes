@@ -100,11 +100,11 @@ Theo `docs/09-tech-stack.md`.
 - [ ] Sentry + OpenTelemetry; feature flags.
 - [x] Nâng thư viện: MapLibre 6, knip 6, tsup 9, Next 16.5 và các bản nhỏ (#30).
 - [x] MSW cho test web, kèm test tự gia hạn phiên. Không dùng Testcontainers: `docker compose` và service Postgres của CI đã đủ (#30).
-- [ ] Ảnh qua CDN (Cloudinary/imgix), `opengraph-image` cho trang chi tiết.
+- [ ] Ảnh qua CDN (Cloudinary/imgix).
 
 ## Trải nghiệm
 
-- [ ] Trang dưới `/account` chớp khung chờ khi mở: header đọc `me` trước khi `HydrationBoundary` của layout nạp dữ liệu.
+- [x] Trang dưới `/account` không còn chớp khung chờ khi mở; link chia sẻ luôn có ảnh (#40).
 - [x] Bản đồ: tìm khi kéo (`/listings/map` theo bbox) (#20).
 - [x] View Transitions: nối chuyển cảnh ảnh card → chi tiết (#20).
 - [x] Tìm kiếm đã lưu, số nhà mới hiện trên web (#26).

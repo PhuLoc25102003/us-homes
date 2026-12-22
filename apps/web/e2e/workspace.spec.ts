@@ -35,6 +35,14 @@ test('a visitor is sent to log in, a buyer is told the page is for agents', asyn
   await expect(page.getByText('You cannot open this page')).toBeVisible();
 });
 
+test('account pages arrive with their content, without a loading flash', async ({ page }) => {
+  await logIn(page, 'buyer@example.com');
+  await expect(page).toHaveURL(/\/account\/saved$/);
+  const html = await (await page.request.get('/account/settings')).text();
+  expect(html).toContain('>buyer@example.com<');
+  expect(html).toContain('aria-label="Account"');
+});
+
 test('a buyer downloads a copy of their own data', async ({ page }) => {
   await logIn(page, 'buyer@example.com');
   await expect(page).toHaveURL(/\/account\/saved$/);

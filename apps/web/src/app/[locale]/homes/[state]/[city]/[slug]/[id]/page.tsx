@@ -17,7 +17,7 @@ import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
 import { localePath } from '@/lib/locale-path';
 import { routes } from '@/lib/routes';
-import { absoluteUrl, alternatesFor } from '@/lib/seo';
+import { absoluteUrl, alternatesFor, SHARE_IMAGE } from '@/lib/seo';
 import { formatNumber, formatUsd } from '@/lib/utils';
 
 type Props = PageProps<'/[locale]/homes/[state]/[city]/[slug]/[id]'>;
@@ -51,12 +51,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { t } = await getT(locale);
   const address = `${listing.addressLine}, ${listing.city}, ${listing.state} ${listing.postalCode}`;
   const title = `${address} | ${formatUsd(listing.priceUsd)}`;
+  const [cover] = listing.photos;
   const description = `${t('listing.beds', { count: listing.beds })}, ${t('listing.baths', { count: listing.baths })}. ${listing.description.slice(0, 140)}`;
   return {
     title,
     description,
     alternates: alternatesFor(locale, routes.listing(listing)),
-    openGraph: { title, description, images: listing.photos.slice(0, 1).map((photo) => photo.url) },
+    openGraph: {
+      siteName: t('site.name'),
+      type: 'website',
+      title,
+      description,
+      images: [cover?.url ?? SHARE_IMAGE],
+    },
     // Nhà đã bán hoặc gỡ vẫn giữ trang nhưng không cần Google lập chỉ mục.
     ...(listing.status === 'sold' || listing.status === 'off_market'
       ? { robots: { index: false, follow: true } }
