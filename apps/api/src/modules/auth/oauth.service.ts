@@ -109,9 +109,10 @@ export class OAuthService {
     const result = await this.signIn(name, { ...identity, name: fullName });
     if ('error' in result) return { url: this.loginUrl(locale, result.error) };
     if (result.account.lockedAt) return { url: this.loginUrl(locale, 'locked') };
+    const session = await this.sessions.start(result.account.id, request);
     return {
-      url: this.pageUrl(locale, '/account/saved'),
-      session: await this.sessions.start(result.account.id, request),
+      url: this.pageUrl(locale, session.userId ? '/account/saved' : '/two-factor'),
+      session,
     };
   }
 

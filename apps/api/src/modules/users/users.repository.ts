@@ -36,6 +36,18 @@ export class UsersRepository extends BaseRepository {
     });
   }
 
+  /** `hasPassword` là `false` với người chỉ dùng Google hoặc Apple. */
+  async findMfa(id: string): Promise<{ isEnabled: boolean; hasPassword: boolean } | null> {
+    const user = await this.prisma.user.findFirst({
+      where: { id, deletedAt: null },
+      select: {
+        mfaEnabled: true,
+        accounts: { where: { providerId: 'credential' }, select: { id: true } },
+      },
+    });
+    return user && { isEnabled: user.mfaEnabled, hasPassword: user.accounts.length > 0 };
+  }
+
   /** Mọi dữ liệu cá nhân của một người, trừ hash mật khẩu, hash token và mã của Google, Apple. */
   findPersonalData(id: string) {
     const newestFirst = { orderBy: { createdAt: 'desc' } } as const;

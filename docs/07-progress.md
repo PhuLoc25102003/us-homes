@@ -77,7 +77,9 @@ Theo `docs/09-tech-stack.md`.
 
 - [x] Chuyển đăng nhập sang Better Auth theo ADR 0008, kèm liên kết Google và Apple (#36).
 - [ ] Lần deploy sau: xoá `RefreshSession`, `OAuthAccount`, `User.passwordHash`, `User.tokenVersion` (mất dữ liệu cũ, cần khách xác nhận).
-- [ ] MFA (TOTP) cho AGENT, BROKER_ADMIN, ADMIN; passkeys.
+- [x] Xác thực hai lớp (TOTP), bắt buộc với AGENT, BROKER_ADMIN, ADMIN (#38).
+- [ ] Quản trị công ty gỡ xác thực hai lớp cho nhân viên bị mất điện thoại.
+- [ ] Passkeys.
 - [x] Turnstile widget ở form liên hệ, form bán nhà và đăng ký (#28).
 - [ ] Lấy khoá Turnstile thật theo `docs/08-deploy.md` (cần khách).
 - [x] Quên mật khẩu, xác minh email (#36).
@@ -102,6 +104,7 @@ Theo `docs/09-tech-stack.md`.
 
 ## Trải nghiệm
 
+- [ ] Trang dưới `/account` chớp khung chờ khi mở: header đọc `me` trước khi `HydrationBoundary` của layout nạp dữ liệu.
 - [x] Bản đồ: tìm khi kéo (`/listings/map` theo bbox) (#20).
 - [x] View Transitions: nối chuyển cảnh ảnh card → chi tiết (#20).
 - [x] Tìm kiếm đã lưu, số nhà mới hiện trên web (#26).

@@ -10,7 +10,7 @@ export const PASSWORD_MAX_LENGTH = 128;
 export const roleSchema = z.enum(['BUYER', 'AGENT', 'BROKER_ADMIN', 'ADMIN']);
 export type Role = z.infer<typeof roleSchema>;
 
-/** Vai trò phải bật MFA khi đăng nhập (chưa làm, xem docs/07-progress.md). */
+/** Vai trò phải bật xác thực hai lớp mới vào được khu làm việc. */
 export const MFA_REQUIRED_ROLES: readonly Role[] = ['AGENT', 'BROKER_ADMIN', 'ADMIN'];
 
 export const emailSchema = z
@@ -85,6 +85,49 @@ export const authUserSchema = z.object({
 export type AuthUser = z.infer<typeof authUserSchema>;
 
 export const meResponseSchema = z.object({ data: z.object({ user: authUserSchema }) });
+
+/** `user` trống khi tài khoản bật xác thực hai lớp: còn phải gửi mã tới `/auth/login/code`. */
+export const loginResponseSchema = z.object({
+  data: z.object({ user: authUserSchema.nullable(), needsCode: z.boolean() }),
+});
+
+/** Mã 6 số trong ứng dụng, hoặc một mã dự phòng dạng `aB3dE-fG4hI`. Bỏ khoảng trắng khi gõ. */
+export const mfaCodeSchema = z.object({
+  code: z
+    .string(vm('required', { field: 'code' }))
+    .max(40)
+    .transform((value) => value.replace(/\s/g, ''))
+    .pipe(
+      z
+        .string()
+        .regex(/^(\d{6}|[A-Za-z0-9]{5}-[A-Za-z0-9]{5})$/, vm('required', { field: 'code' })),
+    ),
+});
+export type MfaCodeInput = z.infer<typeof mfaCodeSchema>;
+
+/** Mật khẩu hiện tại. Tài khoản chỉ dùng Google hoặc Apple thì không có. */
+export const mfaPasswordSchema = z.object({ password: existingPasswordSchema.optional() });
+export type MfaPasswordInput = z.infer<typeof mfaPasswordSchema>;
+
+export const mfaStatusSchema = z.object({
+  isEnabled: z.boolean(),
+  /** Vai trò này phải bật thì mới vào được khu làm việc. */
+  isRequired: z.boolean(),
+  hasPassword: z.boolean(),
+});
+export type MfaStatus = z.infer<typeof mfaStatusSchema>;
+export const mfaStatusResponseSchema = z.object({ data: mfaStatusSchema });
+
+export const mfaSetupSchema = z.object({
+  /** Địa chỉ `otpauth://` để vẽ mã QR, có khoá bí mật bên trong. */
+  uri: z.string(),
+  backupCodes: z.array(z.string()),
+});
+export type MfaSetup = z.infer<typeof mfaSetupSchema>;
+export const mfaSetupResponseSchema = z.object({ data: mfaSetupSchema });
+export const mfaBackupCodesResponseSchema = z.object({
+  data: mfaSetupSchema.pick({ backupCodes: true }),
+});
 
 /** Nơi đăng nhập ngoài. Thứ tự này là thứ tự nút trên màn hình. */
 export const oauthProviderSchema = z.enum(['google', 'apple']);

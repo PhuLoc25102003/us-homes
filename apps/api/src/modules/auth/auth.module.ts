@@ -7,6 +7,8 @@ import { UsersDataModule } from '../users/users-data.module';
 import { AUTH_THROTTLE_OPTIONS } from './auth-throttler.guard';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { MfaController } from './mfa.controller';
+import { MfaService } from './mfa.service';
 import { OAuthFlowCookie } from './oauth-flow-cookie';
 import { OAuthController } from './oauth.controller';
 import { OAuthService } from './oauth.service';
@@ -23,7 +25,7 @@ import { OAuthService } from './oauth.service';
     UsersDataModule,
     OidcModule,
   ],
-  controllers: [AuthController, OAuthController],
-  providers: [AuthService, OAuthFlowCookie, OAuthService],
+  controllers: [AuthController, MfaController, OAuthController],
+  providers: [AuthService, MfaService, OAuthFlowCookie, OAuthService],
 })
 export class AuthModule {}

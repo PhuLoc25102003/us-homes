@@ -7,6 +7,7 @@ export interface TokenUser {
   id: string;
   role: Role;
   brokerageId: string | null;
+  mfaEnabled: boolean;
 }
 
 @Injectable()
@@ -19,7 +20,7 @@ export class TokenUserRepository extends BaseRepository {
     return this.prisma.user.findFirst({
       // Tài khoản bị khoá coi như không còn hiệu lực.
       where: { id, deletedAt: null, lockedAt: null },
-      select: { id: true, role: true, brokerageId: true },
+      select: { id: true, role: true, brokerageId: true, mfaEnabled: true },
     });
   }
 

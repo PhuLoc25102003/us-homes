@@ -8,6 +8,7 @@ const PRIVATE_PATHS = [
   '/verify-email',
   '/forgot-password',
   '/reset-password',
+  '/two-factor',
 ];
 
 export default function robots(): MetadataRoute.Robots {

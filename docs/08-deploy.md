@@ -8,7 +8,8 @@ Gợi ý khởi đầu (đổi được): web trên Vercel, API trên Render ho�
 - Web và API cùng site (ví dụ `www.` và `api.` của một domain) để cookie phiên `SameSite=Lax` hoạt động; đặt `SESSION_COOKIE_DOMAIN` và `CORS_ORIGINS`.
 - `DATABASE_URL` dùng pooler, `DIRECT_URL` dùng cho migrate.
 - Chạy `npm run prisma:deploy -w @homes/api` trước khi chuyển lưu lượng.
-- `AUTH_SECRET` (từ 32 ký tự) ký cookie phiên, thay cho `JWT_*`. Đổi giá trị thì mọi người phải đăng nhập lại.
+- `AUTH_SECRET` (từ 32 ký tự) ký cookie phiên, thay cho `JWT_*`. Giá trị này còn mã hoá khoá xác thực hai lớp: đổi thì mọi người phải đăng nhập lại và ai đã bật hai lớp sẽ không nhập mã được nữa, nên chỉ đổi khi bị lộ.
+- Không đặt `STAFF_MFA_REQUIRED` ở production (mặc định là bắt buộc). Nhân viên phải bật xác thực hai lớp ở lần đăng nhập đầu sau khi deploy.
 - `SMTP_URL` và `MAIL_FROM` bắt buộc ở production: thiếu thì API không khởi động.
 - `SITE_BROKERAGE_ID` là `id` của công ty môi giới đứng tên trang; để trống được khi database chỉ có một công ty. Sai thì form bán nhà báo lỗi 503.
 - `SITE_URL` đúng domain thật (canonical, sitemap, hreflang dựa vào đây).

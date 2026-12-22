@@ -8,6 +8,8 @@ export interface CurrentUserData {
   role: Role;
   /** Công ty môi giới của người dùng, dùng để lọc dữ liệu theo công ty. */
   brokerageId: string | null;
+  /** Đã bật xác thực hai lớp. */
+  mfaEnabled: boolean;
 }
 
 declare module 'fastify' {

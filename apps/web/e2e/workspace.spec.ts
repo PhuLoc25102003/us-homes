@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { expectAccessible } from './a11y';
 
 /** Khu quản lý của agent: đăng nhập thật, API thật, database `homes_e2e`. */
 async function logIn(page: Page, email: string) {
@@ -13,12 +13,6 @@ async function logIn(page: Page, email: string) {
 async function logInAsAgent(page: Page) {
   await logIn(page, 'agent@example.com');
   await expect(page).toHaveURL(/\/account\/homes$/);
-}
-
-async function expectAccessible(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
-  expect(serious, serious.map((v) => v.id).join(', ')).toEqual([]);
 }
 
 const pick = async (page: Page, label: string, option: string) => {

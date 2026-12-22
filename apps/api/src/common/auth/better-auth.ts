@@ -20,6 +20,9 @@ const SESSION_SECONDS = 30 * DAY_SECONDS;
 /** IP do Fastify xác định theo `TRUSTED_PROXIES`, không lấy từ header mà khách tự gửi được. */
 export const CLIENT_IP_HEADER = 'x-homes-client-ip';
 
+/** Chỉ để nhận ra endpoint này trong hook, không có đường dẫn nào được mở ra ngoài. */
+const START_SESSION_PATH = '/homes/start-session';
+
 /** Ngôn ngữ của người đang gọi, để hàm gửi mail do Better Auth gọi lại biết viết tiếng gì. */
 export const mailLocale = new AsyncLocalStorage<AppLocale>();
 
@@ -49,13 +52,20 @@ export async function createBetterAuth({ env, prisma, users, mail }: Dependencie
     { prismaAdapter },
     { APIError, createAuthEndpoint },
     { setSessionCookie },
+    { twoFactor },
   ] = await Promise.all([
     import('better-auth'),
     import('better-auth/adapters/prisma'),
     import('better-auth/api'),
     import('better-auth/cookies'),
+    import('better-auth/plugins/two-factor'),
   ]);
   const logger = new Logger('BetterAuth');
+  const mfa = twoFactor({
+    // Tài khoản chỉ dùng Google hoặc Apple không có mật khẩu để hỏi.
+    allowPasswordless: true,
+    schema: { user: { fields: { twoFactorEnabled: 'mfaEnabled' } } },
+  });
   const isSecure = env.NODE_ENV === 'production' || env.SESSION_COOKIE_SAME_SITE === 'none';
 
   const sendMail = async (kind: AccountMail, user: { id: string; email: string }, path: string) => {
@@ -126,12 +136,18 @@ export async function createBetterAuth({ env, prisma, users, mail }: Dependencie
     // Mức `info` và `warn` của thư viện ghi cả email.
     logger: { level: 'error', log: (_level, message) => logger.error(message) },
     plugins: [
+      mfa,
       {
         id: 'homes-session',
         endpoints: {
           /** Mở phiên cho người đã xác thực bằng cách khác (Google, Apple). Chỉ gọi được từ code. */
-          startSession: createAuthEndpoint.serverOnly(
-            { method: 'POST', body: z.object({ userId: z.string() }) },
+          startSession: createAuthEndpoint(
+            START_SESSION_PATH,
+            {
+              method: 'POST',
+              body: z.object({ userId: z.string() }),
+              metadata: { SERVER_ONLY: true },
+            },
             async (ctx) => {
               const { internalAdapter } = ctx.context;
               const user = await internalAdapter.findUserById(ctx.body.userId);
@@ -141,6 +157,13 @@ export async function createBetterAuth({ env, prisma, users, mail }: Dependencie
               return ctx.json({ userId: user.id });
             },
           ),
+        },
+        // Thư viện chỉ hỏi mã khi đăng nhập bằng mật khẩu. Dùng lại đúng bước đó cho Google, Apple.
+        hooks: {
+          after: mfa.hooks.after.map(({ handler }) => ({
+            matcher: ({ path }: { path?: string }) => path === START_SESSION_PATH,
+            handler,
+          })),
         },
       },
     ],

@@ -13,8 +13,10 @@ import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import {
   forgotPasswordSchema,
+  loginResponseSchema,
   loginSchema,
   meResponseSchema,
+  mfaCodeSchema,
   registerSchema,
   resetPasswordSchema,
   verifyEmailSchema,
@@ -22,6 +24,7 @@ import {
 import type {
   ForgotPasswordInput,
   LoginInput,
+  MfaCodeInput,
   RegisterInput,
   ResetPasswordInput,
   VerifyEmailInput,
@@ -61,13 +64,29 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Log in with email and password' })
   @ApiZodBody(loginSchema)
-  @ApiZodResponse(meResponseSchema)
+  @ApiZodResponse(loginResponseSchema)
   async login(
     @Body(new ZodValidationPipe(loginSchema)) dto: LoginInput,
     @Req() request: FastifyRequest,
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
     const { body, cookies } = await this.auth.login(dto, request);
+    applyCookies(reply, cookies);
+    return body;
+  }
+
+  @Public()
+  @Post('login/code')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Finish logging in with a code from an app or a backup code' })
+  @ApiZodBody(mfaCodeSchema)
+  @ApiZodResponse(meResponseSchema)
+  async finishLogin(
+    @Body(new ZodValidationPipe(mfaCodeSchema)) dto: MfaCodeInput,
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    const { body, cookies } = await this.auth.finishLogin(dto, request);
     applyCookies(reply, cookies);
     return body;
   }

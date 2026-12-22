@@ -42,11 +42,16 @@ export class AuthGuard implements CanActivate {
     if (!request.headers.cookie) return false;
     const session = await this.sessions.find(request);
     // Đọc database để tài khoản đã xoá, bị khoá hoặc đã đổi quyền có hiệu lực ngay.
-    const user = session && (await this.users.findActiveById(session.userId));
+    const user = session?.userId && (await this.users.findActiveById(session.userId));
     if (!user) return false;
     this.assertTrustedOrigin(request);
     applyCookies(reply, session.cookies);
-    request.user = { id: user.id, role: user.role, brokerageId: user.brokerageId };
+    request.user = {
+      id: user.id,
+      role: user.role,
+      brokerageId: user.brokerageId,
+      mfaEnabled: user.mfaEnabled,
+    };
     return true;
   }
 

@@ -19,6 +19,8 @@ const env = {
   DATABASE_URL: url.toString(),
   DIRECT_URL: '',
   AUTH_SECRET: 'e2e-only-auth-secret-at-least-32-chars',
+  // Test của API kiểm tra việc bắt buộc; ở đây tài khoản agent demo dùng chung cho nhiều ca.
+  STAFF_MFA_REQUIRED: 'false',
   CORS_ORIGINS: process.env.E2E_WEB_ORIGIN ?? 'http://localhost:3100',
   WEB_REVALIDATE_URL: process.env.E2E_REVALIDATE_URL ?? '',
   REVALIDATE_SECRET: process.env.E2E_REVALIDATE_SECRET ?? '',

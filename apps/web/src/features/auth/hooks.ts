@@ -6,6 +6,8 @@ import type {
   ErrorCode,
   ForgotPasswordInput,
   LoginInput,
+  MfaCodeInput,
+  MfaPasswordInput,
   RegisterInput,
   ResetPasswordInput,
   VerifyEmailInput,
@@ -17,7 +19,7 @@ import { HttpError, toHttpError } from '@/lib/api/http-error';
 import { downloadJson } from '@/lib/download-json';
 import { DEFAULT_LOCALE, isLocale } from '@/lib/i18n/config';
 import { listingKeys } from '@/features/listings/queries';
-import { authKeys, meOptions } from './queries';
+import { authKeys, meOptions, mfaOptions } from './queries';
 
 export function useMe() {
   return useQuery(meOptions(browserApi));
@@ -54,9 +56,83 @@ export function useLogin() {
       if (!data) throw toHttpError(response.status, error);
       return data.data.user;
     },
-    onSuccess: (user) => startSession(queryClient, user),
+    // `null` là còn phải nhập mã xác thực hai lớp.
+    onSuccess: (user) => user && startSession(queryClient, user),
   });
   return { ...login, isUnverified: hasCode(login.error, 'EMAIL_NOT_VERIFIED') };
+}
+
+/** Bước hai của đăng nhập. */
+export function useFinishLogin() {
+  const queryClient = useQueryClient();
+  const finish = useMutation({
+    mutationFn: async (body: MfaCodeInput) => {
+      const { data, error, response } = await browserApi.POST('/api/v1/auth/login/code', { body });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data.user;
+    },
+    onSuccess: (user) => startSession(queryClient, user),
+  });
+  return {
+    ...finish,
+    isExpired: hasCode(finish.error, 'MFA_EXPIRED'),
+    isCodeWrong: hasCode(finish.error, 'MFA_CODE_INVALID'),
+  };
+}
+
+export const useMfa = () => useQuery(mfaOptions(browserApi));
+
+/** Lấy khoá để quét mã. Chưa bật cho tới khi `useConfirmMfa` thành công. */
+export function useSetUpMfa() {
+  const setUp = useMutation({
+    mutationFn: async (body: MfaPasswordInput) => {
+      const { data, error, response } = await browserApi.POST('/api/v1/auth/mfa/setup', { body });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+    // Có khoá bí mật và mã dự phòng: không giữ lại sau khi rời trang.
+    gcTime: 0,
+  });
+  return { ...setUp, isPasswordWrong: hasCode(setUp.error, 'PASSWORD_INVALID') };
+}
+
+/** Bật hay tắt xong thì tải lại mọi trang trong khu tài khoản: có trang vừa bị chặn vì chưa bật. */
+export function useConfirmMfa() {
+  const queryClient = useQueryClient();
+  const confirm = useMutation({
+    mutationFn: async (body: MfaCodeInput) => {
+      const { response, error } = await browserApi.POST('/api/v1/auth/mfa/confirm', { body });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: accountKey }),
+  });
+  return { ...confirm, isCodeWrong: hasCode(confirm.error, 'MFA_CODE_INVALID') };
+}
+
+export function useDisableMfa() {
+  const queryClient = useQueryClient();
+  const disable = useMutation({
+    mutationFn: async (body: MfaPasswordInput) => {
+      const { response, error } = await browserApi.POST('/api/v1/auth/mfa/disable', { body });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: accountKey }),
+  });
+  return { ...disable, isPasswordWrong: hasCode(disable.error, 'PASSWORD_INVALID') };
+}
+
+export function useRenewBackupCodes() {
+  const renew = useMutation({
+    mutationFn: async (body: MfaPasswordInput) => {
+      const { data, error, response } = await browserApi.POST('/api/v1/auth/mfa/backup-codes', {
+        body,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data.backupCodes;
+    },
+    gcTime: 0,
+  });
+  return { ...renew, isPasswordWrong: hasCode(renew.error, 'PASSWORD_INVALID') };
 }
 
 /**

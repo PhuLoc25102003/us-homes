@@ -45,18 +45,19 @@ const mailAddress = (request: Record<string, unknown>) => emailOf(request) || St
 const ipAndEmail = (request: Record<string, unknown>) =>
   `${String(request.ip)}:${emailOf(request)}`;
 
-/**
- * Sửa tài khoản có thể phải kiểm tra mật khẩu, nên giới hạn theo từng người dùng.
- * @public Dùng khi có endpoint đổi mật khẩu.
- */
-export const ACCOUNT_THROTTLE = {
-  ip: {
-    limit: ACCOUNT_CHANGE_LIMIT_PER_USER,
-    ttl: ONE_MINUTE_MS,
-    getTracker: (request: Record<string, unknown>) =>
-      (request as unknown as FastifyRequest).user?.id ?? String(request.ip),
-  },
-};
+/** Sửa cách đăng nhập phải kiểm tra mật khẩu hoặc mã, nên giới hạn theo từng người dùng. */
+export const AccountThrottle = () =>
+  applyDecorators(
+    SkipThrottle({ account: true }),
+    Throttle({
+      ip: {
+        limit: ACCOUNT_CHANGE_LIMIT_PER_USER,
+        ttl: ONE_MINUTE_MS,
+        getTracker: (request: Record<string, unknown>) =>
+          (request as unknown as FastifyRequest).user?.id ?? String(request.ip),
+      },
+    }),
+  );
 
 /**
  * `account` chặn dò mật khẩu của một email. `ip` giới hạn tổng số lần thử,
