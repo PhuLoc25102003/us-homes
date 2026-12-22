@@ -56,17 +56,17 @@ Trạng thái: **Đang dùng**; **Đã cài** (có trong `package.json`, code ch
 
 ## Chất lượng và vận hành
 
-| Nhu cầu             | Thư viện                           | Trạng thái |
-| ------------------- | ---------------------------------- | ---------- |
-| Unit, integration   | Vitest, Testing Library, supertest | Đang dùng  |
-| E2E, accessibility  | Playwright, axe                    | Đang dùng  |
-| Giả lập API ở web   | MSW                                | Đã chọn    |
-| Ranh giới import    | eslint-plugin-boundaries           | Đang dùng  |
-| Code thừa           | knip                               | Đang dùng  |
-| Sinh khung code     | @turbo/gen                         | Đang dùng  |
-| Kiểm tra commit     | commitlint, husky, lint-staged     | Đang dùng  |
-| Ngân sách hiệu năng | Lighthouse CI                      | Đã chọn    |
-| Theo dõi lỗi        | Sentry                             | Đã chọn    |
+| Nhu cầu             | Thư viện                                 | Trạng thái |
+| ------------------- | ---------------------------------------- | ---------- |
+| Unit, integration   | Vitest, Testing Library, supertest       | Đang dùng  |
+| E2E, accessibility  | Playwright, axe                          | Đang dùng  |
+| Giả lập API ở web   | MSW, khai báo trong `src/test/server.ts` | Đang dùng  |
+| Ranh giới import    | eslint-plugin-boundaries                 | Đang dùng  |
+| Code thừa           | knip                                     | Đang dùng  |
+| Sinh khung code     | @turbo/gen                               | Đang dùng  |
+| Kiểm tra commit     | commitlint, husky, lint-staged           | Đang dùng  |
+| Ngân sách hiệu năng | Lighthouse CI                            | Đã chọn    |
+| Theo dõi lỗi        | Sentry                                   | Đã chọn    |
 
 ## Gói runtime được phép
 

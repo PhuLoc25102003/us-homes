@@ -1,15 +1,22 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { browserApi } from '@/lib/api/client';
+import { http, HttpResponse } from 'msw';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { apiUrl, server } from '@/test/server';
 import { SellerRequestForm } from './seller-request-form';
 
-vi.mock('@/lib/api/client', () => ({ browserApi: { POST: vi.fn() } }));
-const post = vi.mocked(browserApi.POST);
-const reply = (status: number) => ({ response: { ok: status < 400, status } }) as never;
-
-afterEach(() => vi.clearAllMocks());
+let sent: unknown[];
+beforeEach(() => {
+  sent = [];
+});
+const replyWith = (status: number) =>
+  server.use(
+    http.post(apiUrl('/seller-requests'), async ({ request }) => {
+      sent.push(await request.json());
+      return new HttpResponse(null, { status });
+    }),
+  );
 
 const fillAndSend = async () => {
   render(
@@ -26,6 +33,7 @@ const fillAndSend = async () => {
 
 describe('SellerRequestForm', () => {
   it('chưa điền thì báo lỗi từng trường và không gửi', async () => {
+    replyWith(202);
     render(
       <QueryClientProvider client={new QueryClient()}>
         <SellerRequestForm />
@@ -33,25 +41,25 @@ describe('SellerRequestForm', () => {
     );
     await userEvent.click(screen.getByRole('button'));
     expect(await screen.findAllByRole('alert')).toHaveLength(3);
-    expect(post).not.toHaveBeenCalled();
+    expect(sent).toEqual([]);
   });
 
   it('gửi đúng câu đồng ý đang hiển thị, rồi báo đã nhận', async () => {
-    post.mockResolvedValue(reply(202));
+    replyWith(202);
     await fillAndSend();
     expect(await screen.findByRole('status')).toBeVisible();
-    expect(post).toHaveBeenCalledWith('/api/v1/seller-requests', {
-      body: {
+    expect(sent).toEqual([
+      {
         address: '12 Main St, San Jose, CA',
         phone: '+14085550100',
         contactConsent: true,
         consentText: expect.stringMatching(/.+/),
       },
-    });
+    ]);
   });
 
   it('lỗi thì giữ nguyên chữ đã nhập', async () => {
-    post.mockResolvedValue(reply(503));
+    replyWith(503);
     await fillAndSend();
     expect(await screen.findByRole('alert')).toBeVisible();
     expect(screen.getAllByRole('textbox')[0]).toHaveValue('12 Main St, San Jose, CA');

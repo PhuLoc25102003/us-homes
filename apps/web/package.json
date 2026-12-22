@@ -62,6 +62,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
     "jsdom": "^31.3.0",
+    "msw": "^3.0.13",
     "openapi-typescript": "^7.0.0",
     "tailwindcss": "4.3.5",
     "typescript": "~5.9.3",
