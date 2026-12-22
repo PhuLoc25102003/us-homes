@@ -427,7 +427,8 @@ test.describe('home page', () => {
       3,
     );
     await expect(page.getByRole('link', { name: /Austin.*3 homes from \$540,000/ })).toBeVisible();
-    expect((await request.get('/')).headers()['x-nextjs-cache']).toBe('HIT');
+    // Bản cache quá 60 giây thì lần đầu trả `STALE` và dựng lại ở nền, xong mới là `HIT`.
+    await expect.poll(async () => (await request.get('/')).headers()['x-nextjs-cache']).toBe('HIT');
   });
 
   test('the sun moves by drag and by keyboard', async ({ page }) => {
