@@ -156,7 +156,9 @@
     "continue": "Continue",
     "passwordTitle": "Enter your password",
     "passwordIntro": "Almost there.",
-    "passwordRequired": "Enter your password."
+    "passwordRequired": "Enter your password.",
+    "tooMany": "Too many tries. Wait a minute, then log in again.",
+    "failed": "We could not log you in. Check your connection and try again."
   },
   "saved": {
     "title": "Saved homes",
@@ -472,6 +474,15 @@
       "name": "Enter your name, up to 100 characters.",
       "licenseNumber": "Add your license number to show your profile.",
       "bio": "Use 1,000 characters or fewer."
+    },
+    "photo": {
+      "alt": "Photo of {{name}}",
+      "add": "Upload a photo",
+      "replace": "Replace photo",
+      "remove": "Remove photo",
+      "saved": "Photo saved.",
+      "removed": "Photo removed.",
+      "hint": "JPEG, PNG or WebP, up to 15 MB. Your face in the middle works best."
     }
   },
   "signup": {
@@ -680,5 +691,48 @@
       "evening": "Evening"
     },
     "hint": "This is a request. The agent confirms the exact time with you."
+  },
+  "photoFile": {
+    "type": "This is not a JPEG, PNG or WebP photo.",
+    "size": "This photo is larger than 15 MB. Choose a smaller one.",
+    "limit": "This home already has 40 photos. Delete one first.",
+    "failed": "This photo did not upload. Check your connection and try again."
+  },
+  "photoEditor": {
+    "title": "Photos",
+    "goTo": "Go to photos",
+    "add": "Add photos",
+    "rules": "Or drop them here. JPEG, PNG or WebP, up to 15 MB each. Location data in the files is removed.",
+    "empty": "This home has no photos yet. The first one you add becomes the cover.",
+    "unavailable": "Photo upload is not turned on for this site yet.",
+    "count_one": "{{count}} of {{max}} photos. Changes to photos save right away.",
+    "count_other": "{{count}} of {{max}} photos. Changes to photos save right away.",
+    "waiting": "is waiting",
+    "uploading": "is uploading",
+    "retry": "Try again",
+    "retryPhoto": "Try {{name}} again",
+    "dismiss": "Dismiss",
+    "dismissPhoto": "Dismiss {{name}}",
+    "photo": "Photo {{number}}",
+    "cover": "Cover",
+    "alt": "What the photo shows",
+    "altHint": "Kitchen with a stone island",
+    "position": "Position",
+    "first": "1, cover",
+    "light": "Taken",
+    "lights": {
+      "none": "Not set",
+      "day": "By day",
+      "night": "At night"
+    },
+    "saved": "Photos saved.",
+    "saveError": "We could not save the photos. Please try again.",
+    "remove": "Delete",
+    "removePhoto": "Delete photo {{number}}",
+    "removeTitle": "Delete photo {{number}}?",
+    "removeHint": "Buyers stop seeing it right away. You cannot undo this.",
+    "keep": "Keep photo",
+    "removed": "Photo deleted.",
+    "removeError": "We could not delete this photo. Please try again."
   }
 }

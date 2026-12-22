@@ -229,6 +229,44 @@ export const managedListingPageSchema = z.object({
   meta: cursorMetaSchema,
 });
 
+/** Mỗi ảnh tải lên, và số ảnh tối đa của một căn nhà. */
+export const MAX_PHOTO_BYTES = 15 * 1024 * 1024;
+export const MAX_LISTING_PHOTOS = 40;
+export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+
+/** Trang chủ đổi giữa ảnh `day` và ảnh `night` của cùng một căn nhà. */
+export const PHOTO_LIGHTS = ['day', 'night'] as const;
+const photoLightSchema = z.enum(PHOTO_LIGHTS).nullable();
+export type PhotoLight = z.infer<typeof photoLightSchema>;
+
+/** Ảnh trong trang sửa nhà. Ảnh đầu danh sách là ảnh bìa. */
+export const managedPhotoSchema = listingPhotoSchema.extend({
+  id: z.string(),
+  light: photoLightSchema,
+});
+export type ManagedPhoto = z.infer<typeof managedPhotoSchema>;
+export const managedPhotoResponseSchema = envelope(managedPhotoSchema);
+/** `canUpload` là `false` khi máy chủ chưa có kho ảnh. */
+export const managedPhotosResponseSchema = envelope(
+  z.object({ canUpload: z.boolean(), photos: z.array(managedPhotoSchema) }),
+);
+
+/** Danh sách theo thứ tự mới. Ảnh không có trong danh sách thì đứng sau, giữ thứ tự cũ. */
+export const updateListingPhotosSchema = z.object({
+  photos: z
+    .array(
+      z.object({
+        id: z.string().max(64),
+        alt: z.string().trim().max(200),
+        light: photoLightSchema,
+      }),
+    )
+    .min(1)
+    .max(MAX_LISTING_PHOTOS)
+    .refine((photos) => new Set(photos.map(({ id }) => id)).size === photos.length, 'Repeated id'),
+});
+export type UpdateListingPhotosInput = z.infer<typeof updateListingPhotosSchema>;
+
 export const listingPageSchema = z.object({
   data: z.array(listingCardSchema),
   meta: cursorMetaSchema,

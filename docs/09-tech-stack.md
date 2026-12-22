@@ -40,23 +40,25 @@ Trạng thái: **Đang dùng**; **Đã cài** (có trong `package.json`, code ch
 
 ## API
 
-| Nhu cầu                              | Thư viện                                                   | Trạng thái                                                   |
-| ------------------------------------ | ---------------------------------------------------------- | ------------------------------------------------------------ |
-| Framework                            | NestJS 11, Fastify                                         | Đang dùng                                                    |
-| Database                             | Prisma 7, PostGIS                                          | Đang dùng                                                    |
-| Validate                             | Zod với `ZodValidationPipe`                                | Đang dùng                                                    |
-| Rate limit                           | @nestjs/throttler                                          | Đang dùng                                                    |
-| Băm mật khẩu                         | argon2                                                     | Đang dùng                                                    |
-| Phiên, xác minh email, quên mật khẩu | Better Auth                                                | Đang dùng (ADR 0008), chỉ có bản ESM nên nạp bằng `import()` |
-| Gửi mail                             | nodemailer qua SMTP                                        | Đang dùng. Production: Resend; local, CI: Mailpit            |
-| Đăng nhập Google, Apple              | openid-client                                              | Đang dùng, chỉ có bản ESM nên nạp bằng `import()`            |
-| Xác thực hai lớp                     | Better Auth (plugin `two-factor`)                          | Đang dùng                                                    |
-| Passkey                              | `@better-auth/passkey`; web dùng `@simplewebauthn/browser` | Đang dùng                                                    |
-| Log                                  | nestjs-pino, Pino                                          | Đang dùng                                                    |
-| Redis                                | @upstash/redis                                             | Đang dùng                                                    |
-| Tìm toạ độ từ địa chỉ                | US Census Geocoder qua `fetch`                             | Đang dùng, API công khai miễn phí, không cần gói             |
-| Việc chạy định kỳ                    | `@nestjs/schedule` 6                                       | Đang dùng. Bản 12 chỉ có ESM. Chống chạy trùng bằng Postgres |
-| Hàng đợi                             | BullMQ                                                     | Chờ chốt: cần Redis qua TCP, hiện chỉ dùng Upstash REST      |
+| Nhu cầu                              | Thư viện                                                   | Trạng thái                                                                                                                     |
+| ------------------------------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Framework                            | NestJS 11, Fastify                                         | Đang dùng                                                                                                                      |
+| Database                             | Prisma 7, PostGIS                                          | Đang dùng                                                                                                                      |
+| Validate                             | Zod với `ZodValidationPipe`                                | Đang dùng                                                                                                                      |
+| Rate limit                           | @nestjs/throttler                                          | Đang dùng                                                                                                                      |
+| Băm mật khẩu                         | argon2                                                     | Đang dùng                                                                                                                      |
+| Phiên, xác minh email, quên mật khẩu | Better Auth                                                | Đang dùng (ADR 0008), chỉ có bản ESM nên nạp bằng `import()`                                                                   |
+| Gửi mail                             | nodemailer qua SMTP                                        | Đang dùng. Production: Resend; local, CI: Mailpit                                                                              |
+| Đăng nhập Google, Apple              | openid-client                                              | Đang dùng, chỉ có bản ESM nên nạp bằng `import()`                                                                              |
+| Xác thực hai lớp                     | Better Auth (plugin `two-factor`)                          | Đang dùng                                                                                                                      |
+| Passkey                              | `@better-auth/passkey`; web dùng `@simplewebauthn/browser` | Đang dùng                                                                                                                      |
+| Log                                  | nestjs-pino, Pino                                          | Đang dùng                                                                                                                      |
+| Redis                                | @upstash/redis                                             | Đang dùng                                                                                                                      |
+| Tìm toạ độ từ địa chỉ                | US Census Geocoder qua `fetch`                             | Đang dùng, API công khai miễn phí, không cần gói                                                                               |
+| Việc chạy định kỳ                    | `@nestjs/schedule` 6                                       | Đang dùng. Bản 12 chỉ có ESM. Chống chạy trùng bằng Postgres                                                                   |
+| Nhận và xử lý ảnh                    | `@fastify/multipart`, `sharp`, `p-limit` 3                 | Đang dùng. `p-limit` từ bản 4 chỉ có ESM                                                                                       |
+| Kho ảnh                              | `@aws-sdk/client-s3`                                       | Đang dùng với mọi kho S3-compatible; gợi ý Cloudflare R2. Chưa cần Cloudinary hay imgix vì `next/image` đã đổi cỡ và định dạng |
+| Hàng đợi                             | BullMQ                                                     | Chờ chốt: cần Redis qua TCP, hiện chỉ dùng Upstash REST                                                                        |
 
 ## Chất lượng và vận hành
 
@@ -77,5 +79,5 @@ Trạng thái: **Đang dùng**; **Đã cài** (có trong `package.json`, code ch
 `npm run lint` so danh sách này với `dependencies` của từng `package.json` (`scripts/check-tech-stack.mjs`). Thêm hoặc gỡ gói thì sửa ở đây cùng commit.
 
 - **apps/web:** `@hookform/resolvers`, `@marsidev/react-turnstile`, `@radix-ui/react-alert-dialog`, `@radix-ui/react-dialog`, `@radix-ui/react-popover`, `@radix-ui/react-select`, `@radix-ui/react-slider`, `@radix-ui/react-slot`, `@simplewebauthn/browser`, `@t3-oss/env-nextjs`, `@tanstack/react-query`, `class-variance-authority`, `clsx`, `cmdk`, `i18next`, `lucide-react`, `maplibre-gl`, `next`, `nuqs`, `openapi-fetch`, `qrcode.react`, `react`, `react-dom`, `react-hook-form`, `react-i18next`, `react-map-gl`, `server-only`, `sonner`, `tailwind-merge`, `use-debounce`, `zod`
-- **apps/api:** `@better-auth/passkey`, `@fastify/compress`, `@fastify/cookie`, `@fastify/helmet`, `@fastify/static`, `@nestjs/common`, `@nestjs/config`, `@nestjs/core`, `@nestjs/jwt`, `@nestjs/platform-fastify`, `@nestjs/schedule`, `@nestjs/swagger`, `@nestjs/throttler`, `@prisma/adapter-pg`, `@prisma/client`, `@upstash/redis`, `argon2`, `better-auth`, `dotenv`, `fastify`, `nestjs-pino`, `nodemailer`, `openid-client`, `pino`, `pino-http`, `reflect-metadata`, `rxjs`, `zod`
+- **apps/api:** `@aws-sdk/client-s3`, `@better-auth/passkey`, `@fastify/compress`, `@fastify/cookie`, `@fastify/helmet`, `@fastify/multipart`, `@fastify/static`, `@nestjs/common`, `@nestjs/config`, `@nestjs/core`, `@nestjs/jwt`, `@nestjs/platform-fastify`, `@nestjs/schedule`, `@nestjs/swagger`, `@nestjs/throttler`, `@prisma/adapter-pg`, `@prisma/client`, `@upstash/redis`, `argon2`, `better-auth`, `dotenv`, `fastify`, `nestjs-pino`, `nodemailer`, `openid-client`, `p-limit`, `pino`, `pino-http`, `reflect-metadata`, `rxjs`, `sharp`, `zod`
 - **packages/shared:** `zod`

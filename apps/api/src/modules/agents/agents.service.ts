@@ -14,21 +14,29 @@ import { AppError } from '../../common/errors/app-error';
 import type { Env } from '../../config/env';
 import { webPageUrl } from '../../config/web-url';
 import { AuditService } from '../../infrastructure/audit/audit.service';
+import { StorageService } from '../../infrastructure/storage/storage.service';
 import { WebCacheService } from '../../infrastructure/web-cache/web-cache.service';
 import { BrokeragesService } from '../brokerages/brokerages.service';
 import { AgentsRepository } from './agents.repository';
 
 type ProfileRow = NonNullable<Awaited<ReturnType<AgentsRepository['findProfile']>>>;
 
-function toProfile({ displayName, licenseNumber, agentProfile }: ProfileRow): AgentProfile {
+function toProfile(
+  { displayName, licenseNumber, agentProfile }: ProfileRow,
+  canUploadPhoto: boolean,
+): AgentProfile {
   return {
     name: displayName,
     licenseNumber,
     photoUrl: agentProfile?.photoUrl ?? null,
     bio: agentProfile?.bio ?? '',
     isPublished: agentProfile?.isPublished ?? false,
+    canUploadPhoto,
   };
 }
+
+/** Ảnh chân dung hiện nhỏ, không cần cỡ như ảnh nhà. */
+const PHOTO_EDGE = 1200;
 
 const nameCursor = ({ displayName, id }: { displayName: string; id: string }) => ({
   name: displayName,
@@ -48,6 +56,7 @@ export class AgentsService {
     private readonly webCache: WebCacheService,
     private readonly mail: AccountMailer,
     private readonly config: ConfigService<Env, true>,
+    private readonly storage: StorageService,
   ) {}
 
   /** ADMIN thấy mọi nhân viên, quản lý thấy công ty mình. */
@@ -112,7 +121,7 @@ export class AgentsService {
   async profile(userId: string) {
     const row = await this.agents.findProfile(userId);
     if (!row) throw new AppError(ERROR_CODES.NOT_FOUND, 'User not found', HttpStatus.NOT_FOUND);
-    return ok(toProfile(row));
+    return ok(toProfile(row, this.storage.isAvailable));
   }
 
   /** Tên agent còn hiện ở trang nhà, nên làm mới cả hai nhóm trang. */
@@ -127,6 +136,21 @@ export class AgentsService {
       meta: { isPublished: input.isPublished },
     });
     await this.webCache.refresh(['agents', 'listings']);
-    return ok(toProfile(row));
+    return ok(toProfile(row, this.storage.isAvailable));
+  }
+
+  /** `file` là `null` thì gỡ ảnh. */
+  async updatePhoto(file: Buffer | null, user: CurrentUserData) {
+    const photo = file && (await this.storage.savePhoto(file, PHOTO_EDGE));
+    const row = await this.agents.savePhoto(user.id, photo);
+    await this.audit.record({
+      actorId: user.id,
+      brokerageId: user.brokerageId,
+      action: photo ? 'agent.photo.update' : 'agent.photo.delete',
+      entity: 'user',
+      entityId: user.id,
+    });
+    await this.webCache.refresh(['agents']);
+    return ok(toProfile(row, this.storage.isAvailable));
   }
 }

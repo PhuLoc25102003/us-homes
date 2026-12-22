@@ -1,8 +1,11 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
+import { mkdir } from 'node:fs/promises';
 import compress from '@fastify/compress';
 import cookie from '@fastify/cookie';
 import helmet from '@fastify/helmet';
+import multipart from '@fastify/multipart';
+import serveStatic from '@fastify/static';
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
@@ -10,9 +13,16 @@ import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify
 import { config as loadEnvFile } from 'dotenv';
 import { Logger as PinoLogger } from 'nestjs-pino';
 import { AppModule } from './app.module';
-import { Env, parseCorsOrigins, parseTrustedProxies, validateEnv } from './config/env';
+import {
+  Env,
+  localPhotoDir,
+  parseCorsOrigins,
+  parseTrustedProxies,
+  validateEnv,
+} from './config/env';
 import { buildLoggerOptions } from './config/logger';
 import { setupSwagger } from './config/swagger';
+import { LOCAL_PHOTO_PATH } from './infrastructure/storage/photo-store';
 
 async function bootstrap(): Promise<void> {
   // Fastify cần giá trị này ngay khi tạo, trước khi ConfigModule chạy.
@@ -36,6 +46,19 @@ async function bootstrap(): Promise<void> {
   await app.register(helmet);
   await app.register(compress, { threshold: 1024 });
   await app.register(cookie);
+  await app.register(multipart);
+  const photoDir = localPhotoDir(env);
+  if (photoDir) {
+    await mkdir(photoDir, { recursive: true });
+    await app.register(serveStatic, {
+      root: photoDir,
+      prefix: LOCAL_PHOTO_PATH,
+      decorateReply: false,
+      index: false,
+      immutable: true,
+      maxAge: '365d',
+    });
+  }
   app.enableCors({
     origin: parseCorsOrigins(config.get('CORS_ORIGINS', { infer: true })),
     credentials: true,

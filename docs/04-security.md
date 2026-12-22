@@ -93,3 +93,10 @@ Turnstile bật khi có `TURNSTILE_SECRET` (API) và `NEXT_PUBLIC_TURNSTILE_SITE
 - Yêu cầu bán nhà: form không hỏi email nên không biết là của ai.
 - Tên, số điện thoại, IP trong tin gửi agent. Tin được tìm theo email **đã xác minh** của tài khoản, nhưng form không cần đăng nhập nên có thể người khác gõ nhầm email.
 - Dữ liệu công việc của agent (nhà, khách hỏi mua): thuộc công ty, có thông tin của người khác.
+
+## File tải lên
+
+- Chỉ nhân viên tải được ảnh. API đọc nội dung thật của file, không tin tên file hay `Content-Type`; chỉ mở bộ đọc JPEG, PNG, WebP của `sharp`, SVG và PDF không bao giờ được đọc.
+- Mọi ảnh được mã hoá lại ở API: bỏ EXIF (có toạ độ GPS), không giữ byte nào của file gốc. Vì vậy trình duyệt không tải thẳng lên kho.
+- Tối đa 15 MB và 120 triệu điểm ảnh, mã hoá hai ảnh cùng lúc.
+- Tên file ngẫu nhiên, không lộ địa chỉ nhà hay tên người. Kho chỉ cho đọc công khai, không cho liệt kê.

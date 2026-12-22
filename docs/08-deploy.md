@@ -29,6 +29,17 @@ Email báo nhà mới do chính API gửi, mỗi giờ một lượt từ 15 t�
 
 Đổi nhà cung cấp thì chỉ đổi `SMTP_URL` và `MAIL_FROM`. Ở máy local, mail vào Mailpit: http://localhost:8025.
 
+## Kho ảnh (Cloudflare R2)
+
+Có kho thì agent mới tải được ảnh; thiếu một biến thì nút tải ảnh không hiện. Mỗi môi trường **một bucket riêng**: việc dọn file mỗi ngày xoá mọi ảnh trong thư mục `photos/` mà database của môi trường đó không biết.
+
+1. Trong [Cloudflare R2](https://dash.cloudflare.com/?to=/:account/r2) tạo bucket, gắn tên miền riêng (Custom Domain) để có CDN. Tên miền `r2.dev` bị giới hạn tốc độ, chỉ dùng để thử.
+2. Tạo API token quyền Object Read & Write, chỉ cho bucket đó.
+3. Ở API đặt `STORAGE_ENDPOINT=https://<account id>.r2.cloudflarestorage.com`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY` và `STORAGE_PUBLIC_URL=https://<tên miền ảnh>`.
+4. Ở web đặt cùng `STORAGE_PUBLIC_URL` rồi build lại: `next/image` chỉ nhận ảnh từ tên miền đã khai báo.
+
+Dùng AWS S3 thì đặt thêm `STORAGE_REGION`. Máy chủ có ổ đĩa giữ lâu dài thì có thể dùng `STORAGE_LOCAL_DIR` thay cho kho S3.
+
 ## Khoá Turnstile (chống bot)
 
 Miễn phí. Trong [Cloudflare Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile) tạo widget kiểu Managed, khai báo domain của web. Site key đặt vào `NEXT_PUBLIC_TURNSTILE_SITE_KEY` rồi build lại web; secret key đặt vào `TURNSTILE_SECRET` ở API. Đưa web lên trước API: chỉ API có khoá thì mọi form bị từ chối.

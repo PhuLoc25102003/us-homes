@@ -4,6 +4,10 @@ import { buildSecurityHeaders } from './src/lib/security-headers';
 
 const withBundleAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === 'true' });
 
+/** Nơi giữ ảnh đã tải lên: kho S3 khi có, ngược lại là API. */
+const photoOrigin =
+  process.env.STORAGE_PUBLIC_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+
 const nextConfig: NextConfig = {
   // Bật ngay từ đầu khi codebase còn nhỏ: không cần viết useMemo, useCallback.
   reactCompiler: true,
@@ -12,11 +16,14 @@ const nextConfig: NextConfig = {
   agentRules: false,
   images: {
     formats: ['image/avif', 'image/webp'],
-    // Thêm host CDN ảnh thật (Cloudinary, imgix) khi có. Chỉ cho host có trong danh sách (chống SSRF).
+    // Chỉ cho host có trong danh sách (chống SSRF).
     remotePatterns: [
       { protocol: 'https', hostname: 'images.unsplash.com' },
       { protocol: 'https', hostname: 'res.cloudinary.com' },
+      new URL('/**', photoOrigin),
     ],
+    // Next chặn ảnh từ máy nội bộ. Chỉ mở khi chính API trên máy này phục vụ ảnh đã tải lên.
+    dangerouslyAllowLocalIP: new URL(photoOrigin).hostname === 'localhost',
   },
   experimental: {
     optimizePackageImports: ['lucide-react'],

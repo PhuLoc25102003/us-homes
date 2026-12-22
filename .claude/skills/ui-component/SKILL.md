@@ -26,6 +26,7 @@ Tên file kebab-case, tên component PascalCase. Chỉ thêm `'use client'` khi 
 | Trường trong form               | `Field`, `FieldLabel`, `FieldError` với `Input`, `Textarea`, `Select`                                                          |
 | Ô lọc gắn với URL               | `DebouncedInput` trong `features/listings/components`                                                                          |
 | Bảng chọn mở từ nút             | `Popover`, `PopoverTrigger`, `PopoverContent`                                                                                  |
+| Nút chọn ảnh từ máy             | `PhotoPicker`; gửi bằng `photoRequest()`, lỗi bằng `photoErrorKey()`                                                           |
 | Hộp thoại phủ kín màn hình      | `Dialog`, `FullScreenDialogContent`, xem `photo-viewer.tsx`                                                                    |
 | Trạng thái, ghi chú của một tin | `FollowUp` với `useFollowUp`                                                                                                   |
 | Thanh kéo một hay hai đầu       | `Slider`                                                                                                                       |

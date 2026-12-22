@@ -14,6 +14,8 @@ PostgreSQL 17 + PostGIS (`postgis/postgis:17-3.5`). Prisma 7 với driver adapte
 
 `ListingPhoto.light` (`day`, `night`, có thể trống) đánh dấu ảnh ngày và đêm chụp cùng một góc. Nhà đang bán mới nhất có đủ hai ảnh được lên đầu trang chủ.
 
+`ListingPhoto.storageKey` và `AgentProfile.photoKey` là tên file trong kho ảnh. Trống nghĩa là ảnh nằm ở nơi khác (demo, MLS). Xoá bản ghi không xoá file ngay: việc chạy mỗi ngày dọn file quá 24 giờ mà không bản ghi nào trỏ tới.
+
 `AgentProfile` là phần công khai của một `User`: ảnh, lời giới thiệu, `isPublished` (mặc định tắt). Tên và số giấy phép lấy từ `User`. Email không bao giờ trả ra ngoài.
 
 `Session`, `Account`, `Verification` do Better Auth ghi (ADR 0008), xoá theo `User` trừ `Verification` (tự hết hạn). `Account` là một cách đăng nhập: `credential` (mật khẩu băm argon2), `google` hoặc `apple` qua `accountId` (mã không đổi của họ, không lưu token). `User.emailVerified` chỉ là `true` khi chủ hộp thư đã mở link trong mail, hoặc Google, Apple xác nhận.

@@ -586,6 +586,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/listings/{id}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Photos of a listing the caller may edit, in order */
+        get: operations["ListingPhotosController_list"];
+        put?: never;
+        /** Add a JPEG, PNG or WebP photo, up to 15 MB */
+        post: operations["ListingPhotosController_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set the order, alt text and light of the photos */
+        patch: operations["ListingPhotosController_update"];
+        trace?: never;
+    };
+    "/api/v1/listings/{id}/photos/{photoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a photo */
+        delete: operations["ListingPhotosController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/saved-homes": {
         parameters: {
             query?: never;
@@ -755,6 +791,24 @@ export interface paths {
         put: operations["AgentsController_updateProfile"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/me/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the photo of the caller: JPEG, PNG or WebP, up to 15 MB */
+        put: operations["AgentsController_updatePhoto"];
+        post?: never;
+        /** Remove the photo of the caller */
+        delete: operations["AgentsController_removePhoto"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2245,6 +2299,125 @@ export interface operations {
             };
         };
     };
+    ListingPhotosController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            canUpload: boolean;
+                            photos: {
+                                url: string;
+                                alt: string;
+                                width: number | null;
+                                height: number | null;
+                                id: string;
+                                light: ("day" | "night") | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ListingPhotosController_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            url: string;
+                            alt: string;
+                            width: number | null;
+                            height: number | null;
+                            id: string;
+                            light: ("day" | "night") | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ListingPhotosController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    photos: {
+                        id: string;
+                        alt: string;
+                        light: ("day" | "night") | null;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ListingPhotosController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     SavedHomesController_list: {
         parameters: {
             query?: never;
@@ -2657,6 +2830,7 @@ export interface operations {
                             bio: string;
                             licenseNumber: string | null;
                             isPublished: boolean;
+                            canUploadPhoto: boolean;
                         };
                     };
                 };
@@ -2693,6 +2867,70 @@ export interface operations {
                             bio: string;
                             licenseNumber: string | null;
                             isPublished: boolean;
+                            canUploadPhoto: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    AgentsController_updatePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            name: string;
+                            photoUrl: string | null;
+                            bio: string;
+                            licenseNumber: string | null;
+                            isPublished: boolean;
+                            canUploadPhoto: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    AgentsController_removePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            name: string;
+                            photoUrl: string | null;
+                            bio: string;
+                            licenseNumber: string | null;
+                            isPublished: boolean;
+                            canUploadPhoto: boolean;
                         };
                     };
                 };

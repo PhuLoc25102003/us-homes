@@ -18,6 +18,8 @@ export const listingKeys = {
   managed: [...accountKey, 'homes'] as const,
   managedList: (status: ListingStatus | null) => [...listingKeys.managed, 'list', status] as const,
   managedDetail: (id: string) => [...listingKeys.managed, 'detail', id] as const,
+  photos: (id: string) => [...accountKey, 'home-photos', id] as const,
+  photoUploads: (id: string) => [...listingKeys.photos(id), 'upload'] as const,
 };
 
 /**
@@ -136,6 +138,21 @@ export function managedListingOptions(id: string, api: Api) {
     queryKey: listingKeys.managedDetail(id),
     queryFn: async ({ signal }) => {
       const { data, error, response } = await api.GET('/api/v1/listings/managed/{id}', {
+        params: { path: { id } },
+        signal,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+  });
+}
+
+/** Ảnh trong trang sửa nhà, kèm việc máy chủ có nhận ảnh mới hay không. */
+export function photosOptions(id: string, api: Api) {
+  return queryOptions({
+    queryKey: listingKeys.photos(id),
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/listings/{id}/photos', {
         params: { path: { id } },
         signal,
       });

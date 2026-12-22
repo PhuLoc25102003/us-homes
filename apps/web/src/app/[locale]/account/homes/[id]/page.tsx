@@ -3,7 +3,7 @@ import { PageHeading } from '@/components/common/page-heading';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
 import { EditListing } from '@/features/listings/components/edit-listing';
-import { managedListingOptions } from '@/features/listings/queries';
+import { managedListingOptions, photosOptions } from '@/features/listings/queries';
 import { sessionApi } from '@/lib/api/server';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
@@ -22,7 +22,11 @@ export default async function EditHomePage({ params }: PageProps<'/[locale]/acco
   const { id } = await params;
   const { t } = await getT(locale);
   const queryClient = getQueryClient();
-  await queryClient.prefetchQuery(managedListingOptions(id, await sessionApi()));
+  const api = await sessionApi();
+  await Promise.all([
+    queryClient.prefetchQuery(managedListingOptions(id, api)),
+    queryClient.prefetchQuery(photosOptions(id, api)),
+  ]);
   return (
     <>
       <PageHeading title={t('manage.editTitle')} back={<BackToHomes locale={locale} t={t} />} />

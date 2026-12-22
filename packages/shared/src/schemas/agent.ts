@@ -16,9 +16,11 @@ export type Agent = z.infer<typeof agentSchema>;
 export const agentPageSchema = z.object({ data: z.array(agentSchema), meta: cursorMetaSchema });
 
 /** Hồ sơ của chính agent, kể cả khi chưa đăng. */
-export const agentProfileSchema = agentSchema
-  .omit({ id: true })
-  .extend({ isPublished: z.boolean() });
+export const agentProfileSchema = agentSchema.omit({ id: true }).extend({
+  isPublished: z.boolean(),
+  /** `false` khi máy chủ chưa có kho ảnh. */
+  canUploadPhoto: z.boolean(),
+});
 export type AgentProfile = z.infer<typeof agentProfileSchema>;
 export const agentProfileResponseSchema = envelope(agentProfileSchema);
 

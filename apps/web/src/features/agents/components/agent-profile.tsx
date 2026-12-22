@@ -21,6 +21,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { useAgentProfile, useSaveAgentProfile } from '../hooks';
+import { ProfilePhoto } from './profile-photo';
 
 function ProfileForm({ profile }: { profile: Profile }) {
   const { t } = useTranslation();
@@ -105,5 +106,10 @@ export function AgentProfile() {
   if (!profile.data) {
     return <AccountError error={profile.error} onRetry={() => void profile.refetch()} />;
   }
-  return <ProfileForm profile={profile.data} />;
+  return (
+    <>
+      <ProfilePhoto profile={profile.data} />
+      <ProfileForm profile={profile.data} />
+    </>
+  );
 }

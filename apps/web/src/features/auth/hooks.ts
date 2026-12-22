@@ -53,7 +53,19 @@ export function useLogin() {
     // `null` là còn phải nhập mã xác thực hai lớp.
     onSuccess: (user) => user && startSession(queryClient, user),
   });
-  return { ...login, isUnverified: hasCode(login.error, 'EMAIL_NOT_VERIFIED') };
+  const { error } = login;
+  const status = error instanceof HttpError ? error.status : 0;
+  /** Khoá i18n nói vì sao không vào được. Mất mạng hay thử quá nhiều lần không phải sai mật khẩu. */
+  const errorKey = !error
+    ? null
+    : hasCode(error, 'EMAIL_NOT_VERIFIED')
+      ? 'login.unverified'
+      : status === 429
+        ? 'login.tooMany'
+        : status >= 400 && status < 500
+          ? 'login.error'
+          : 'login.failed';
+  return { ...login, errorKey } as const;
 }
 
 /** Bước hai của đăng nhập. */
