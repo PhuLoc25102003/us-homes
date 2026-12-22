@@ -22,18 +22,20 @@
 - Đăng nhập bằng mật khẩu, Google hay Apple đều qua bước nhập mã. Bước này sống 10 phút, sai 5 lần thì phải đăng nhập lại; sai 10 lần liên tiếp thì khoá bước này 15 phút.
 - Bật, tắt và đổi mã dự phòng cần mật khẩu hiện tại (nếu có) và ghi `AuditLog`: `mfa.enable`, `mfa.disable`, `mfa.backup-codes.renew`.
 - `STAFF_MFA_REQUIRED=false` tắt việc bắt buộc, chỉ dùng ở máy local và E2E.
-- Mất cả điện thoại lẫn mã dự phòng thì chưa có nút tự phục hồi: sau khi xác minh đúng người, quản trị hệ thống xoá dòng `TwoFactor` và đặt `User.mfaEnabled = false`.
+- Mất cả điện thoại lẫn mã dự phòng: BROKER_ADMIN (trong công ty mình) hoặc ADMIN gỡ ở trang "Staff", sau khi gọi điện hoặc gặp để chắc đúng người. Người bị gỡ bị đăng xuất khỏi mọi thiết bị, nhận mail báo và phải bật lại mới vào được khu làm việc. Ghi `AuditLog` `mfa.reset`.
+- Không ai gỡ được cho chính mình theo cách này, và BROKER_ADMIN không gỡ được cho ADMIN. Người mua bị mất thì quản trị hệ thống xoá dòng `TwoFactor` và đặt `User.mfaEnabled = false`.
 
 ## Phân quyền
 
 `AuthGuard` mặc định chặn mọi route. `@Public()` mở route. `@Roles` và `@CheckOwnership` cho vai trò và quyền sở hữu, kèm `brokerageId` để tách tenant. Mỗi route có test "B không đọc được của A".
 
-| Việc                | AGENT              | BROKER_ADMIN | ADMIN      |
-| ------------------- | ------------------ | ------------ | ---------- |
-| Xem nhà để quản lý  | Cả công ty         | Cả công ty   | Mọi nhà    |
-| Sửa, gỡ nhà         | Nhà mình đứng tên  | Cả công ty   | Mọi nhà    |
-| Đọc khách hỏi mua   | Khách gửi cho mình | Cả công ty   | Không được |
-| Đọc yêu cầu bán nhà | Cả công ty         | Cả công ty   | Không được |
+| Việc                      | AGENT              | BROKER_ADMIN | ADMIN      |
+| ------------------------- | ------------------ | ------------ | ---------- |
+| Xem nhà để quản lý        | Cả công ty         | Cả công ty   | Mọi nhà    |
+| Sửa, gỡ nhà               | Nhà mình đứng tên  | Cả công ty   | Mọi nhà    |
+| Đọc khách hỏi mua         | Khách gửi cho mình | Cả công ty   | Không được |
+| Đọc yêu cầu bán nhà       | Cả công ty         | Cả công ty   | Không được |
+| Xem nhân viên, gỡ hai lớp | Không được         | Cả công ty   | Mọi người  |
 
 Mỗi lần đọc hộp thư ghi `AuditLog`. ADMIN là hỗ trợ kỹ thuật nên không đọc thông tin cá nhân của khách. Nhà không tồn tại trả 404 cho mọi vai trò.
 

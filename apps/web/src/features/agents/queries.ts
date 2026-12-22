@@ -1,4 +1,4 @@
-import { queryOptions } from '@tanstack/react-query';
+import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 import type { Agent } from '@homes/shared';
 import { accountKey } from '@/lib/api/account-key';
 import { toHttpError } from '@/lib/api/http-error';
@@ -25,7 +25,10 @@ export async function fetchAgents(api: Api): Promise<Agent[] | null> {
   return agents;
 }
 
-export const agentKeys = { profile: [...accountKey, 'agent-profile'] as const };
+export const agentKeys = {
+  profile: [...accountKey, 'agent-profile'] as const,
+  staff: [...accountKey, 'staff'] as const,
+};
 
 /** Hồ sơ của người đang đăng nhập, kể cả khi chưa đăng. */
 export function agentProfileOptions(api: Api) {
@@ -36,5 +39,22 @@ export function agentProfileOptions(api: Api) {
       if (!data) throw toHttpError(response.status, error);
       return data.data;
     },
+  });
+}
+
+/** Nhân viên mà người đang đăng nhập quản lý. */
+export function staffOptions(api: Api) {
+  return infiniteQueryOptions({
+    queryKey: agentKeys.staff,
+    initialPageParam: undefined as string | undefined,
+    queryFn: async ({ pageParam, signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/agents/staff', {
+        params: { query: { cursor: pageParam } },
+        signal,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data;
+    },
+    getNextPageParam: (last) => last.meta.nextCursor ?? undefined,
   });
 }

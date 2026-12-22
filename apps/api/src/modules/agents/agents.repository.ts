@@ -9,6 +9,12 @@ interface PageQuery {
   take: number;
 }
 
+/** Phần sau cursor của danh sách xếp theo tên, rồi `id`. */
+const afterName = (after: PageQuery['after']) =>
+  after && {
+    OR: [{ displayName: { gt: after.name } }, { displayName: after.name, id: { gt: after.id } }],
+  };
+
 const PROFILE_SELECT = {
   displayName: true,
   licenseNumber: true,
@@ -41,6 +47,44 @@ export class AgentsRepository extends BaseRepository {
     });
   }
 
+  /** Nhân viên một công ty, hoặc mọi nhân viên kể cả ADMIN khi `brokerageId` là `null`. */
+  listStaff({
+    brokerageId,
+    after,
+    take,
+  }: Omit<PageQuery, 'brokerageId'> & { brokerageId: string | null }) {
+    return this.prisma.user.findMany({
+      where: {
+        ...(brokerageId === null
+          ? { role: { not: 'BUYER' } }
+          : { brokerageId, role: { in: ['AGENT', 'BROKER_ADMIN'] } }),
+        deletedAt: null,
+        ...afterName(after),
+      },
+      orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
+      take,
+      select: { id: true, displayName: true, email: true, role: true, mfaEnabled: true },
+    });
+  }
+
+  /** Gỡ xác thực hai lớp và mọi phiên. Trả email, hoặc `null` nếu người này chưa bật. */
+  removeMfa(userId: string): Promise<string | null> {
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.user.updateMany({
+        where: { id: userId, mfaEnabled: true },
+        data: { mfaEnabled: false },
+      });
+      if (count === 0) return null;
+      await tx.twoFactor.deleteMany({ where: { userId } });
+      await tx.session.deleteMany({ where: { userId } });
+      const { email } = await tx.user.findUniqueOrThrow({
+        where: { id: userId },
+        select: { email: true },
+      });
+      return email;
+    });
+  }
+
   /** Người đã đăng hồ sơ, còn hoạt động và còn vai trò agent, xếp theo tên. */
   listPublished({ brokerageId, after, take }: PageQuery) {
     return this.prisma.user.findMany({
@@ -49,12 +93,7 @@ export class AgentsRepository extends BaseRepository {
         role: { in: ['AGENT', 'BROKER_ADMIN'] },
         deletedAt: null,
         agentProfile: { isPublished: true },
-        ...(after && {
-          OR: [
-            { displayName: { gt: after.name } },
-            { displayName: after.name, id: { gt: after.id } },
-          ],
-        }),
+        ...afterName(after),
       },
       orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
       take,

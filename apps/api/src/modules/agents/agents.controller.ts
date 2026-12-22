@@ -1,15 +1,29 @@
-import { Body, Controller, Get, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Ip,
+  Param,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   agentPageSchema,
   agentProfileResponseSchema,
   cursorPaginationSchema,
+  resetStaffMfaSchema,
+  staffPageSchema,
   updateAgentProfileSchema,
 } from '@homes/shared';
-import type { CursorPagination, UpdateAgentProfileInput } from '@homes/shared';
+import type { CursorPagination, ResetStaffMfaInput, UpdateAgentProfileInput } from '@homes/shared';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
 import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
+import { CheckOwnership } from '../../common/decorators/check-ownership.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -54,5 +68,34 @@ export class AgentsController {
     @CurrentUser() user: CurrentUserData,
   ) {
     return this.agents.updateProfile(dto, user);
+  }
+
+  @Get('staff')
+  @Roles('BROKER_ADMIN', 'ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Staff of the brokerage and whether they use two-step login' })
+  @ApiZodQuery(cursorPaginationSchema)
+  @ApiZodResponse(staffPageSchema)
+  listStaff(
+    @Query(new ZodValidationPipe(cursorPaginationSchema)) query: CursorPagination,
+    @CurrentUser() user: CurrentUserData,
+  ) {
+    return this.agents.listStaff(query, user);
+  }
+
+  @Post('staff/:id/mfa/reset')
+  @Roles('BROKER_ADMIN', 'ADMIN')
+  @CheckOwnership('staff')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Remove two-step login for someone who lost their phone' })
+  @ApiZodBody(resetStaffMfaSchema)
+  resetMfa(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(resetStaffMfaSchema)) { locale }: ResetStaffMfaInput,
+    @CurrentUser() user: CurrentUserData,
+    @Ip() ip: string,
+  ) {
+    return this.agents.resetMfa(id, locale, user, ip);
   }
 }

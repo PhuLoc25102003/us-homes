@@ -7,10 +7,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { AccountError } from './account-error';
 import { EmptyState, LoadingState } from './state-views';
 
-export function MessageListSkeleton() {
+export function MessageListSkeleton({ label }: { label?: string }) {
   const { t } = useTranslation();
   return (
-    <LoadingState label={t('inbox.loading')}>
+    <LoadingState label={label ?? t('inbox.loading')}>
       {Array.from({ length: 4 }, (_, index) => (
         <Skeleton key={index} className="h-28" />
       ))}
@@ -31,13 +31,23 @@ interface Props<T> {
   };
   emptyTitle: string;
   emptyHint: string;
+  /** Mặc định nói về tin nhắn. */
+  loadingLabel?: string;
+  moreLabel?: string;
   children: (item: T) => ReactNode;
 }
 
-/** Danh sách tin của khách, đủ 4 trạng thái. Mỗi phần tử do `children` dựng là một `li`. */
-export function MessageList<T>({ query, emptyTitle, emptyHint, children }: Props<T>) {
+/** Danh sách tin của khách hay nhân viên, đủ 4 trạng thái. Mỗi phần tử do `children` dựng là một `li`. */
+export function MessageList<T>({
+  query,
+  emptyTitle,
+  emptyHint,
+  loadingLabel,
+  moreLabel,
+  children,
+}: Props<T>) {
   const { t } = useTranslation();
-  if (query.isPending) return <MessageListSkeleton />;
+  if (query.isPending) return <MessageListSkeleton label={loadingLabel} />;
   const items = query.data?.pages.flatMap((page) => page.data);
   if (!items) {
     return (
@@ -58,7 +68,7 @@ export function MessageList<T>({ query, emptyTitle, emptyHint, children }: Props
           onClick={() => void query.fetchNextPage()}
           className="self-center"
         >
-          {t('inbox.loadMore')}
+          {moreLabel ?? t('inbox.loadMore')}
         </Button>
       ) : null}
     </div>

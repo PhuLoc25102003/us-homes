@@ -307,7 +307,8 @@
     "settings": "Tu cuenta",
     "mfaTitle": "Activa primero el acceso en dos pasos",
     "mfaHint": "Tus páginas de trabajo tienen datos de clientes, así que tu cuenta necesita un código de tu teléfono además de la contraseña.",
-    "mfaAction": "Configurar el acceso en dos pasos"
+    "mfaAction": "Configurar el acceso en dos pasos",
+    "staff": "Personal"
   },
   "manage": {
     "title": "Administrar casas",
@@ -506,5 +507,30 @@
     "copied": "Códigos copiados.",
     "copyFailed": "No se pudo copiar. Anota los códigos.",
     "renew": "Obtener códigos nuevos"
+  },
+  "staff": {
+    "title": "Personal",
+    "intro": "Todas las personas de tu agencia. Si alguien pierde su teléfono y sus códigos de respaldo, quita su acceso en dos pasos para que pueda entrar y configurarlo de nuevo.",
+    "loading": "Cargando el personal",
+    "loadMore": "Ver más personas",
+    "emptyTitle": "Todavía no hay personal",
+    "emptyHint": "Tu cuenta no está vinculada a una agencia, o nadie se ha unido todavía.",
+    "you": "{{name}} (tú)",
+    "roles": {
+      "BUYER": "Comprador",
+      "AGENT": "Agente",
+      "BROKER_ADMIN": "Gerente",
+      "ADMIN": "Soporte del sitio"
+    },
+    "mfaOn": "Acceso en dos pasos activado",
+    "mfaOff": "Acceso en dos pasos desactivado",
+    "reset": "Quitar el acceso en dos pasos",
+    "resetFor": "Quitar el acceso en dos pasos de {{name}}",
+    "resetTitle": "¿Quitar el acceso en dos pasos de {{name}}?",
+    "resetHint": "Primero llama o habla en persona para confirmar que la solicitud es suya. Se cerrará su sesión en todos los dispositivos, recibirá un correo y tendrá que configurarlo de nuevo antes de abrir las páginas de trabajo.",
+    "resetConfirm": "Quitar",
+    "keep": "Mantenerlo activado",
+    "resetError": "No se quitó. Inténtalo de nuevo.",
+    "resetDone": "Se quitó el acceso en dos pasos de {{name}}."
   }
 }

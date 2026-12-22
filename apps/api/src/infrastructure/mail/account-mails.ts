@@ -24,6 +24,12 @@ const CONTENT: Record<AppLocale, Record<AccountMail, Content>> = {
       button: 'Reset password',
       note: 'If this was not you, ignore this email. Nothing has changed.',
     },
+    mfaRemoved: {
+      subject: 'Two-step login was removed from your account',
+      body: 'Your brokerage removed two-step login from your account and logged you out on every device. Log in with your password, then set it up again with your phone.',
+      button: 'Log in',
+      note: 'If you did not ask for this, reset your password now and tell your brokerage.',
+    },
   },
   es: {
     verifyEmail: {
@@ -43,6 +49,12 @@ const CONTENT: Record<AppLocale, Record<AccountMail, Content>> = {
       body: 'Alguien intentó registrarse con este correo, pero ya tiene una cuenta. Si fuiste tú y no puedes entrar, restablece tu contraseña.',
       button: 'Restablecer contraseña',
       note: 'Si no fuiste tú, ignora este correo. No ha cambiado nada.',
+    },
+    mfaRemoved: {
+      subject: 'Se quitó el acceso en dos pasos de tu cuenta',
+      body: 'Tu agencia quitó el acceso en dos pasos de tu cuenta y cerró tu sesión en todos los dispositivos. Inicia sesión con tu contraseña y vuelve a configurarlo con tu teléfono.',
+      button: 'Iniciar sesión',
+      note: 'Si no lo pediste, restablece tu contraseña ahora y avisa a tu agencia.',
     },
   },
 };

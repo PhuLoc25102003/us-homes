@@ -6,7 +6,7 @@ import { PrismaClient, type PropertyType } from '../src/generated/prisma/client'
 /**
  * Dữ liệu demo cho môi trường dev và E2E. Chạy lại an toàn (upsert theo khoá tự nhiên).
  * Ảnh dùng Unsplash để có hình ngay; thay bằng ảnh thật khi có nguồn dữ liệu.
- * Tài khoản demo: agent@example.com và buyer@example.com, mật khẩu `Password-12345!`.
+ * Tài khoản demo: agent@example.com, manager@example.com (quản lý công ty) và buyer@example.com, mật khẩu `Password-12345!`.
  */
 const PHOTOS = [
   'photo-1568605114967-8130f3a36994',
@@ -263,6 +263,17 @@ async function main() {
       });
     }
     await prisma.user.upsert({
+      where: { email: 'manager@example.com' },
+      update: {},
+      create: {
+        email: 'manager@example.com',
+        emailVerified: true,
+        displayName: 'Demo Manager',
+        role: 'BROKER_ADMIN',
+        brokerageId: brokerage.id,
+      },
+    });
+    await prisma.user.upsert({
       where: { email: 'buyer@example.com' },
       update: {},
       create: {
@@ -277,7 +288,11 @@ async function main() {
     const demoUsers = await prisma.user.findMany({
       where: {
         email: {
-          in: ['agent@example.com', 'buyer@example.com', ...DEMO_AGENTS.map(({ email }) => email)],
+          in: [
+            'manager@example.com',
+            'buyer@example.com',
+            ...DEMO_AGENTS.map(({ email }) => email),
+          ],
         },
       },
       select: { id: true },
