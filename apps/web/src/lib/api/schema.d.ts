@@ -13,7 +13,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Register with email and password */
+        /** Register with email and password, then confirm by email */
         post: operations["AuthController_register"];
         delete?: never;
         options?: never;
@@ -38,7 +38,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/refresh": {
+    "/api/v1/auth/verify-email": {
         parameters: {
             query?: never;
             header?: never;
@@ -47,8 +47,42 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Issue a new access token from the refresh cookie */
-        post: operations["AuthController_refresh"];
+        /** Confirm an email address with the link that was sent to it */
+        post: operations["AuthController_verifyEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/forgot-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Email a link for choosing a new password */
+        post: operations["AuthController_forgotPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set a new password and log out of every device */
+        post: operations["AuthController_resetPassword"];
         delete?: never;
         options?: never;
         head?: never;
@@ -564,6 +598,8 @@ export interface operations {
                     email: string;
                     password: string;
                     displayName: string;
+                    /** @enum {string} */
+                    locale?: "en" | "es";
                     turnstileToken?: string;
                 };
             };
@@ -589,6 +625,8 @@ export interface operations {
                 "application/json": {
                     email: string;
                     password: string;
+                    /** @enum {string} */
+                    locale?: "en" | "es";
                 };
             };
         };
@@ -607,40 +645,82 @@ export interface operations {
                                 /** @enum {string} */
                                 role: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
                             };
-                            accessToken: string;
                         };
                     };
                 };
             };
         };
     };
-    AuthController_refresh: {
+    AuthController_verifyEmail: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                };
+            };
+        };
         responses: {
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: {
-                            user: {
-                                id: string;
-                                email: string;
-                                displayName: string;
-                                /** @enum {string} */
-                                role: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
-                            };
-                            accessToken: string;
-                        };
-                    };
+                content?: never;
+            };
+        };
+    };
+    AuthController_forgotPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    email: string;
+                    /** @enum {string} */
+                    locale?: "en" | "es";
+                    turnstileToken?: string;
                 };
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_resetPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -792,7 +872,6 @@ export interface operations {
                                 ip: string | null;
                                 userAgent: string | null;
                                 expiresAt: string;
-                                revokedAt: string | null;
                             }[];
                             savedHomes: {
                                 listingId: string;

@@ -6,7 +6,7 @@ Xem bản đồ thư mục trong `CLAUDE.md`.
 
 ```text
 URL (nuqs) → queries.ts (queryOptions, nhận Api) → server: publicApi/sessionApi prefetch
-                                                   → browser: browserApi (cookie httpOnly, tự refresh khi 401)
+                                                   → browser: browserApi (cookie httpOnly)
 ```
 
 `listingsInfiniteOptions(filters, api)` dùng chung cho server và browser; key chỉ khai báo ở `listingKeys`.

@@ -1,6 +1,6 @@
 # Dùng Better Auth cho đăng nhập
 
-Trạng thái: chấp nhận, chưa chuyển đổi.
+Trạng thái: chấp nhận, đã chuyển đổi (#35). Thay ADR 0003.
 
 ## Bối cảnh
 
@@ -39,3 +39,13 @@ Người dùng phải đăng nhập lại một lần khi chuyển đổi. Khi x
 ## Bổ sung 22/12/2026: Google và Apple làm trước
 
 Đăng nhập Google, Apple được thêm trên code phiên hiện tại, là ngoại lệ của quyết định trên. Hai cách này không cần hạ tầng gửi mail vì email đã được hãng xác minh, còn Better Auth đang phải chờ hạ tầng đó. Phần giao thức do `openid-client` lo, code của dự án chỉ nối tài khoản. Khi chuyển đổi, chép `OAuthAccount` sang bảng `account` của Better Auth; người dùng không phải nối lại.
+
+## Bổ sung 22/12/2026: đã chuyển đổi
+
+Khác với quyết định ban đầu ở ba điểm:
+
+- **Không gắn handler vào Fastify.** Controller của dự án gọi `auth.api`, nên giữ được Turnstile, rate limit, dạng lỗi và OpenAPI, và không lộ các endpoint chưa dùng của thư viện.
+- **Google, Apple vẫn dùng `openid-client`.** Luồng này đã có đủ test; Better Auth chỉ mở phiên sau khi xác thực xong.
+- **Gửi mail qua SMTP** (Resend), không dùng SDK, để đổi nhà cung cấp chỉ bằng biến môi trường.
+
+Migration `add_better_auth_tables` chép mật khẩu băm và liên kết Google, Apple sang `Account`. Tài khoản mật khẩu cũ phải xác minh email ở lần đăng nhập kế tiếp. Ai đăng ký trong lúc API cũ còn chạy sau migration thì chưa có dòng `Account`: dùng quên mật khẩu, hoặc chạy lại hai câu `INSERT` ở cuối file.

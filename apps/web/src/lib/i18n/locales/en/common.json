@@ -146,7 +146,9 @@
     "intro": "See the homes you saved. Agents manage homes and messages here.",
     "show": "Show password",
     "hide": "Hide password",
-    "noAccount": "New here?"
+    "noAccount": "New here?",
+    "forgot": "Forgot your password?",
+    "unverified": "Confirm your email first. We just sent you a new link."
   },
   "saved": {
     "title": "Saved homes",
@@ -409,13 +411,39 @@
     "submit": "Create account",
     "legal": "By creating an account you agree to:",
     "haveAccount": "Already have an account?",
-    "taken": "This email may already have an account. Log in, or use another email.",
     "error": "We could not create your account. Please wait a minute and try again.",
     "errors": {
       "displayName": "Enter your name.",
       "email": "Enter a full email address, like name@example.com.",
       "password": "Use at least {{count}} characters."
-    }
+    },
+    "checkEmail": "Check your email to finish signing up.",
+    "checkEmailHint": "Open the link we sent you, then log in. No email after a few minutes? Check spam, or log in to get a new link."
+  },
+  "verifyEmail": {
+    "title": "Confirm your email",
+    "intro": "One more step and your account is ready.",
+    "submit": "Confirm email",
+    "done": "Your email is confirmed. You can log in now.",
+    "error": "This link is invalid or has expired. Log in to get a new one."
+  },
+  "forgotPassword": {
+    "title": "Forgot your password?",
+    "intro": "Enter your email and we will send you a link to choose a new one.",
+    "submit": "Send link",
+    "sent": "If this email has an account, a link is on its way. It works for 1 hour.",
+    "error": "We could not send the link. Please wait a few minutes and try again.",
+    "back": "Back to log in"
+  },
+  "resetPassword": {
+    "title": "Choose a new password",
+    "intro": "This also logs you out on every device.",
+    "password": "New password",
+    "submit": "Save password",
+    "done": "Your password is changed. Log in with the new one.",
+    "linkInvalid": "This link is invalid or has expired. Ask for a new one below.",
+    "error": "We could not save your password. Please try again.",
+    "newLink": "Send a new link"
   },
   "oauth": {
     "google": "Continue with Google",

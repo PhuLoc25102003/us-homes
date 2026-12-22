@@ -1,5 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { parseTrustedProxies } from '../src/config/env';
+import { parseTrustedProxies, validateEnv } from '../src/config/env';
+
+describe('validateEnv', () => {
+  const env = {
+    DATABASE_URL: 'postgresql://localhost/x',
+    AUTH_SECRET: 'x'.repeat(32),
+    SMTP_URL: 'smtps://resend:key@smtp.resend.com:2465',
+    MAIL_FROM: 'Homes <no-reply@example.com>',
+  };
+
+  it('production thiếu cấu hình mail thì dừng, vì không ai xác minh được email', () => {
+    const production = { ...env, NODE_ENV: 'production' };
+    expect(validateEnv(production).SMTP_URL).toBe(env.SMTP_URL);
+    expect(() => validateEnv({ ...production, SMTP_URL: '' })).toThrow(/SMTP_URL/);
+    expect(() => validateEnv({ ...production, MAIL_FROM: undefined })).toThrow(/MAIL_FROM/);
+  });
+
+  it('SMTP_URL phải là địa chỉ SMTP', () => {
+    expect(() => validateEnv({ ...env, SMTP_URL: 'https://smtp.resend.com' })).toThrow(/SMTP_URL/);
+  });
+});
 
 describe('parseTrustedProxies', () => {
   it('để trống thì không tin proxy nào', () => {

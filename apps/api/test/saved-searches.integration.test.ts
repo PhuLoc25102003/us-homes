@@ -18,7 +18,7 @@ afterAll(() => app.close());
 
 const URL = '/api/v1/saved-searches';
 const http = () => request(app.getHttpServer());
-type Auth = { authorization: string };
+type Auth = { cookie: string; origin: string };
 const list = async (auth: Auth) =>
   (await http().get(URL).set(auth).expect(200)).body.data as {
     id: string;

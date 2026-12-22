@@ -67,7 +67,7 @@ describe('danh sách nhà của công ty', () => {
 
   it('công ty B không thấy nhà của công ty A, canEdit đúng theo người gọi', async () => {
     const { home, agentA, colleagueA, managerA, agentB, managerB, admin } = await twoBrokerages();
-    const seen = async ({ auth }: { auth: { authorization: string } }) => {
+    const seen = async ({ auth }: { auth: { cookie: string; origin: string } }) => {
       const { body } = await http().get(`${URL}/managed`).set(auth).expect(200);
       return (body.data as { id: string; canEdit: boolean }[]).map((row) => [row.id, row.canEdit]);
     };

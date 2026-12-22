@@ -39,8 +39,7 @@ if (process.env.OPENAPI_URL) {
       PORT,
       NODE_ENV: 'development',
       LOG_LEVEL: 'error',
-      JWT_ACCESS_SECRET: 'contract-only-access-secret-at-least-32-chars',
-      JWT_REFRESH_SECRET: 'contract-only-refresh-secret-at-least-32-chars',
+      AUTH_SECRET: 'contract-only-auth-secret-at-least-32-chars',
     },
     stdio: 'inherit',
   });

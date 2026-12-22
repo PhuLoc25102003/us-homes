@@ -15,3 +15,7 @@ export function forbiddenError(): AppError {
     HttpStatus.FORBIDDEN,
   );
 }
+
+export function unauthorizedError(): AppError {
+  return new AppError(ERROR_CODES.UNAUTHORIZED, 'Authentication required', HttpStatus.UNAUTHORIZED);
+}

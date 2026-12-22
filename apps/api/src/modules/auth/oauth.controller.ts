@@ -27,10 +27,10 @@ import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorat
 import { Public } from '../../common/decorators/public.decorator';
 import { SkipApiRateLimit } from '../../common/decorators/skip-api-rate-limit.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
+import { applyCookies } from '../../common/auth/session.service';
 import { AuthThrottlerGuard } from './auth-throttler.guard';
 import { OAuthFlowCookie } from './oauth-flow-cookie';
 import { OAuthService, type CallbackParams } from './oauth.service';
-import { RefreshCookie, sessionClientOf } from './refresh-cookie';
 
 const providerPipe = new ZodValidationPipe(oauthProviderSchema);
 
@@ -41,7 +41,6 @@ export class OAuthController {
   constructor(
     private readonly oauth: OAuthService,
     private readonly flowCookie: OAuthFlowCookie,
-    private readonly refreshCookie: RefreshCookie,
   ) {}
 
   @Public()
@@ -113,11 +112,8 @@ export class OAuthController {
     reply: FastifyReply,
   ) {
     const flow = this.flowCookie.take(request, reply);
-    const result = await this.oauth.finish(provider, params, flow, sessionClientOf(request));
-    if (result.session) {
-      this.refreshCookie.set(reply, result.session.refreshToken, result.session.refreshExpiresAt);
-      this.refreshCookie.setAccess(reply, result.session.accessToken);
-    }
+    const result = await this.oauth.finish(provider, params, flow, request);
+    if (result.session) applyCookies(reply, result.session.cookies);
     // 303 để trình duyệt mở trang web bằng GET, kể cả khi Apple gọi về bằng POST.
     return { url: result.url, statusCode: HttpStatus.SEE_OTHER };
   }

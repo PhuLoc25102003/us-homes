@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Mail } from '../src/infrastructure/mail/mail.service';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { TurnstileService } from '../src/infrastructure/turnstile/turnstile.service';
 import { createTestApp } from './support/app';
@@ -10,39 +11,55 @@ import { createUser, freshIp } from './support/factories';
 
 let app: NestFastifyApplication;
 let prisma: PrismaService;
+const outbox: Mail[] = [];
 const http = () => request(app.getHttpServer());
 
 beforeAll(async () => {
-  app = await createTestApp();
+  app = await createTestApp({}, {}, { outbox });
   prisma = app.get(PrismaService);
 });
-beforeEach(() => resetDatabase(prisma));
+beforeEach(async () => {
+  outbox.length = 0;
+  await resetDatabase(prisma);
+});
 afterAll(() => app.close());
 
 const ORIGIN = 'http://localhost:3000';
-const ACCOUNT = {
-  email: 'jane@example.com',
-  password: 'correct-horse-battery',
-  displayName: 'Jane',
-};
-const { displayName: _displayName, ...CREDENTIALS } = ACCOUNT;
+/** Mỗi ca một email, vì số mail gửi tới một địa chỉ bị giới hạn. */
+let ACCOUNT: { email: string; password: string; displayName: string };
+let CREDENTIALS: { email: string; password: string };
+let sequence = 0;
+beforeEach(() => {
+  CREDENTIALS = { email: `jane-${(sequence += 1)}@example.com`, password: 'correct-horse-battery' };
+  ACCOUNT = { ...CREDENTIALS, displayName: 'Jane' };
+});
 
-const register = () => http().post('/api/v1/auth/register').set(freshIp()).send(ACCOUNT);
-const login = (body: object = CREDENTIALS) =>
-  http().post('/api/v1/auth/login').set(freshIp()).send(body);
-const refresh = (cookie: string) =>
-  http()
-    .post('/api/v1/auth/refresh')
-    .set({ ...freshIp(), cookie, origin: ORIGIN });
+const post = (path: string, body: object, headers: Record<string, string> = freshIp()) =>
+  http().post(`/api/v1/auth/${path}`).set(headers).send(body);
+const register = (body: object = ACCOUNT) => post('register', body);
+const login = (body: object = CREDENTIALS) => post('login', body);
 
-/** Trả `tên=giá trị` của cookie trong response. */
-function cookieOf(response: request.Response, name: string): string {
-  const cookies = response.headers['set-cookie'] as unknown as string[];
-  const cookie = cookies.find((value) => value.startsWith(`${name}=`));
-  if (!cookie) throw new Error(`Response không đặt cookie ${name}`);
+/** Mã trong link của mail gần nhất. */
+function tokenOf(mail: Mail | undefined): string {
+  const url = /https?:\S+/.exec(mail?.text ?? '')?.[0];
+  if (!url) throw new Error('Không có mail nào chứa link');
+  return new URL(url).searchParams.get('token') ?? '';
+}
+/** Đăng ký rồi bấm link xác minh. */
+async function signUp() {
+  await register().expect(202);
+  await post('verify-email', { token: tokenOf(outbox.at(-1)) }).expect(204);
+  outbox.length = 0;
+}
+
+const pair = (cookie: string) => cookie.split(';')[0] ?? '';
+function sessionCookie(response: request.Response): string {
+  const cookies = (response.headers['set-cookie'] ?? []) as unknown as string[];
+  const cookie = cookies.find((value) => value.startsWith('homes.session_token='));
+  if (!cookie) throw new Error('Response không đặt cookie phiên');
   return cookie;
 }
-const pair = (cookie: string) => cookie.split(';')[0] ?? '';
+const me = (cookie: string) => http().get('/api/v1/users/me').set('cookie', cookie);
 
 describe('đăng ký và đăng nhập', () => {
   it('không qua bước chống bot thì không tạo tài khoản', async () => {
@@ -60,13 +77,12 @@ describe('đăng ký và đăng nhập', () => {
   });
 
   it('đăng ký, đăng nhập, đọc tài khoản bằng cookie httpOnly', async () => {
-    await register().expect(202);
-    const session = await login().expect(200);
-    const access = cookieOf(session, 'access_token');
-    expect(access).toMatch(/HttpOnly/i);
-    expect(cookieOf(session, 'refresh_token')).toMatch(/HttpOnly/i);
+    await signUp();
+    const cookie = sessionCookie(await login().expect(200));
+    expect(cookie).toMatch(/HttpOnly/i);
+    expect(cookie).toMatch(/SameSite=Lax/i);
 
-    const { body } = await http().get('/api/v1/users/me').set('cookie', pair(access)).expect(200);
+    const { body } = await http().get('/api/v1/users/me').set('cookie', pair(cookie)).expect(200);
     expect(body.data.user).toEqual({
       id: expect.any(String),
       email: ACCOUNT.email,
@@ -76,6 +92,8 @@ describe('đăng ký và đăng nhập', () => {
   });
 
   it('email đã có trả kết quả y hệt, không lộ và không ghi đè tài khoản cũ', async () => {
+    await signUp();
+    const [user] = await prisma.user.findMany();
     const first = await register().expect(202);
     const again = await http()
       .post('/api/v1/auth/register')
@@ -83,6 +101,7 @@ describe('đăng ký và đăng nhập', () => {
       .send({ ...ACCOUNT, password: 'another-long-password' })
       .expect(202);
     expect(again.body).toEqual(first.body);
+    expect(await prisma.user.findMany()).toEqual([user]);
     await login().expect(200);
   });
 
@@ -96,7 +115,7 @@ describe('đăng ký và đăng nhập', () => {
   });
 
   it('sai mật khẩu và email lạ trả cùng một lỗi', async () => {
-    await register();
+    await signUp();
     const wrong = await login({ ...CREDENTIALS, password: 'wrong' }).expect(401);
     const unknown = await login({ email: 'nobody@example.com', password: 'wrong' }).expect(401);
     const { requestId: _a, ...wrongError } = wrong.body.error;
@@ -106,7 +125,7 @@ describe('đăng ký và đăng nhập', () => {
   });
 
   it('tài khoản bị khoá không đăng nhập được', async () => {
-    await register();
+    await signUp();
     await prisma.user.updateMany({ data: { lockedAt: new Date() } });
     const { body } = await login().expect(403);
     expect(body.error.code).toBe('ACCOUNT_LOCKED');
@@ -126,62 +145,155 @@ describe('đăng ký và đăng nhập', () => {
   });
 });
 
-describe('phiên', () => {
-  it('refresh quá 60 lần mỗi phút từ một IP trả 429', async () => {
-    const ip = freshIp();
-    const statuses: number[] = [];
-    for (let attempt = 0; attempt < 61; attempt += 1) {
-      const response = await http()
-        .post('/api/v1/auth/refresh')
-        .set({ ...ip, origin: ORIGIN });
-      statuses.push(response.status);
-    }
-    expect(statuses.slice(0, 60)).toEqual(Array(60).fill(401));
-    expect(statuses[60]).toBe(429);
+describe('xác minh email', () => {
+  it('chưa xác minh thì không vào được; đúng mật khẩu thì gửi lại mail', async () => {
+    await register({ ...ACCOUNT, locale: 'es' }).expect(202);
+    expect(outbox).toMatchObject([{ to: ACCOUNT.email, subject: 'Confirma tu correo' }]);
+    expect(outbox[0]?.text).toContain(`${ORIGIN}/es/verify-email?token=`);
+
+    await login({ ...CREDENTIALS, password: 'wrong' }).expect(401);
+    expect(outbox).toHaveLength(1);
+    const { body } = await login().expect(403);
+    expect(body.error.code).toBe('EMAIL_NOT_VERIFIED');
+    expect(outbox).toHaveLength(2);
+
+    await post('verify-email', { token: tokenOf(outbox[1]) }).expect(204);
+    await login().expect(200);
   });
 
-  const start = async () => {
-    await register();
-    const session = await login();
-    return {
-      access: pair(cookieOf(session, 'access_token')),
-      refresh: pair(cookieOf(session, 'refresh_token')),
-    };
-  };
+  it('link sai trả LINK_INVALID', async () => {
+    const { body } = await post('verify-email', { token: 'forged' }).expect(400);
+    expect(body.error.code).toBe('LINK_INVALID');
+  });
 
-  it('refresh xoay vòng; token cũ dùng lại sau đó thu hồi cả họ', async () => {
-    const session = await start();
-    const rotated = pair(cookieOf(await refresh(session.refresh).expect(200), 'refresh_token'));
-    expect(rotated).not.toBe(session.refresh);
+  it('mail không chứa tên người đăng ký nhập, vì có thể gửi tới người lạ', async () => {
+    await register({ ...ACCOUNT, displayName: 'Click evil.example' }).expect(202);
+    expect(JSON.stringify(outbox)).not.toContain('evil.example');
+  });
 
-    // Vừa xoay xong: coi là hai tab gửi cùng lúc, chưa phải bị đánh cắp.
-    await refresh(session.refresh).expect(409);
+  it('đăng ký lại email đã có thì chủ hộp thư nhận mail báo', async () => {
+    await signUp();
+    await register().expect(202);
+    expect(outbox).toMatchObject([{ to: ACCOUNT.email, subject: 'You already have an account' }]);
+  });
+});
 
-    await prisma.refreshSession.updateMany({
-      where: { revokedAt: { not: null } },
-      data: { revokedAt: new Date(Date.now() - 60_000) },
-    });
-    await refresh(session.refresh).expect(401);
-    await refresh(rotated).expect(401);
+describe('quên mật khẩu', () => {
+  const NEW_PASSWORD = 'a-brand-new-password';
+  const forgot = (email: string) => post('forgot-password', { email });
+
+  it('đổi mật khẩu, đăng xuất phiên cũ, link chỉ dùng một lần', async () => {
+    await signUp();
+    const cookie = pair(sessionCookie(await login()));
+    await forgot(ACCOUNT.email).expect(202);
+    const token = tokenOf(outbox[0]);
+    await post('reset-password', { token, password: NEW_PASSWORD }).expect(204);
+
+    await me(cookie).expect(401);
+    await login().expect(401);
+    await login({ ...CREDENTIALS, password: NEW_PASSWORD }).expect(200);
+    const again = await post('reset-password', { token, password: NEW_PASSWORD }).expect(400);
+    expect(again.body.error.code).toBe('LINK_INVALID');
+  });
+
+  it('email lạ trả y hệt và không gửi mail; tài khoản đã xoá cũng vậy', async () => {
+    await signUp();
+    const known = await forgot(ACCOUNT.email).expect(202);
+    outbox.length = 0;
+    const unknown = await forgot('nobody@example.com').expect(202);
+    expect(unknown.body).toEqual(known.body);
+    await prisma.user.updateMany({ data: { deletedAt: new Date() } });
+    await forgot(ACCOUNT.email).expect(202);
+    expect(outbox).toEqual([]);
+  });
+
+  it('link hết hạn sau 1 giờ', async () => {
+    await signUp();
+    await forgot(ACCOUNT.email);
+    const [row] = await prisma.verification.findMany();
+    const minutes = (row!.expiresAt.getTime() - Date.now()) / 60_000;
+    expect(minutes).toBeGreaterThan(58);
+    expect(minutes).toBeLessThanOrEqual(60);
+    await prisma.verification.updateMany({ data: { expiresAt: new Date(Date.now() - 1) } });
+    await post('reset-password', { token: tokenOf(outbox[0]), password: NEW_PASSWORD }).expect(400);
+    await login().expect(200);
+  });
+
+  it('người đăng ký trước bằng email của người khác mất quyền khi chủ thật đặt lại', async () => {
+    await register({ ...ACCOUNT, password: 'attacker-password' });
+    await forgot(ACCOUNT.email);
+    await post('reset-password', {
+      token: tokenOf(outbox.at(-1)),
+      password: NEW_PASSWORD,
+    }).expect(204);
+    await login({ ...CREDENTIALS, password: 'attacker-password' }).expect(401);
+    await login({ ...CREDENTIALS, password: NEW_PASSWORD }).expect(200);
+  });
+
+  it('database không giữ mã dùng được', async () => {
+    await signUp();
+    await forgot(ACCOUNT.email);
+    const rows = await prisma.verification.findMany();
+    expect(JSON.stringify(rows)).not.toContain(tokenOf(outbox[0]));
+  });
+
+  it('một địa chỉ chỉ nhận 3 mail trong 15 phút, dù gọi từ nhiều IP', async () => {
+    const statuses: number[] = [];
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      statuses.push((await forgot('flood@example.com')).status);
+    }
+    expect(statuses).toEqual([202, 202, 202, 429]);
+  });
+});
+
+describe('phiên', () => {
+  it('IP lấy từ Fastify, không từ header khách tự đặt', async () => {
+    await signUp();
+    await post('login', CREDENTIALS, {
+      'x-forwarded-for': '10.8.8.8',
+      'x-homes-client-ip': '6.6.6.6',
+    }).expect(200);
+    expect(await prisma.session.findMany()).toMatchObject([{ ipAddress: '10.8.8.8' }]);
+  });
+
+  it('dùng sau hơn một ngày thì được gia hạn, hết hạn thì bị từ chối', async () => {
+    const user = await createUser(app);
+    const inDays = (days: number) => new Date(Date.now() + days * 86_400_000);
+    await prisma.session.updateMany({ data: { expiresAt: inDays(20) } });
+    expect(sessionCookie(await me(user.auth.cookie).expect(200))).toMatch(/Max-Age=2592000/i);
+    const [session] = await prisma.session.findMany();
+    expect(session!.expiresAt.getTime()).toBeGreaterThan(inDays(29).getTime());
+
+    await prisma.session.updateMany({ data: { expiresAt: inDays(-1) } });
+    await me(user.auth.cookie).expect(401);
+  });
+
+  it('cookie bị sửa không dùng được', async () => {
+    const { auth } = await createUser(app);
+    const [session] = await prisma.session.findMany();
+    await me(`homes.session_token=${session!.token}`).expect(401);
+    await me(auth.cookie.replace(/=.{4}/, '=AAAA')).expect(401);
   });
 
   it('CSRF: đổi dữ liệu bằng cookie cần Origin tin cậy', async () => {
-    const { access } = await start();
-    const logout = () => http().post('/api/v1/auth/logout').set('cookie', access);
+    const { auth } = await createUser(app);
+    const logout = () => http().post('/api/v1/auth/logout').set('cookie', auth.cookie);
     await logout().expect(403);
     await logout().set('origin', 'https://evil.example').expect(403);
     await logout().set('origin', ORIGIN).expect(204);
+    await me(auth.cookie).expect(401);
   });
 
-  it('đăng xuất mọi nơi vô hiệu access token đang lưu hành', async () => {
-    const user = await createUser(app);
-    await http().post('/api/v1/auth/logout-all').set(user.auth).expect(204);
-    await http().get('/api/v1/users/me').set(user.auth).expect(401);
+  it('đăng xuất mọi nơi chỉ xoá phiên của mình', async () => {
+    const [ann, bob] = [await createUser(app), await createUser(app)];
+    await http().post('/api/v1/auth/logout-all').set(ann.auth).expect(204);
+    await me(ann.auth.cookie).expect(401);
+    await me(bob.auth.cookie).expect(200);
   });
 
-  it('tài khoản đã xoá mất quyền ngay', async () => {
+  it.each(['deletedAt', 'lockedAt'])('tài khoản có %s mất quyền ngay', async (field) => {
     const user = await createUser(app);
-    await prisma.user.update({ where: { id: user.id }, data: { deletedAt: new Date() } });
-    await http().get('/api/v1/users/me').set(user.auth).expect(401);
+    await prisma.user.update({ where: { id: user.id }, data: { [field]: new Date() } });
+    await me(user.auth.cookie).expect(401);
   });
 });

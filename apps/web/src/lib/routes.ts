@@ -11,6 +11,7 @@ export const routes = {
   agents: '/agents',
   login: '/login',
   signup: '/signup',
+  forgotPassword: '/forgot-password',
   account: '/account',
   savedHomes: '/account/saved',
   manageHomes: '/account/homes',

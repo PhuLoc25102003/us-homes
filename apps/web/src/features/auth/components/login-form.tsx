@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { AppLink } from '@/components/common/app-link';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -64,7 +65,15 @@ export function LoginForm() {
         />
         <FieldError id={`${id}-password-error`}>{errors.password?.message}</FieldError>
       </Field>
-      <FieldError>{login.isError ? t('login.error') : null}</FieldError>
+      <AppLink
+        href={toPath(routes.forgotPassword)}
+        className="-my-3 inline-flex min-h-11 items-center self-start text-small underline underline-offset-4"
+      >
+        {t('login.forgot')}
+      </AppLink>
+      <FieldError>
+        {login.isUnverified ? t('login.unverified') : login.isError ? t('login.error') : null}
+      </FieldError>
       <Button type="submit" loading={login.isPending || login.isSuccess} className="mt-2">
         {t('login.submit')}
       </Button>

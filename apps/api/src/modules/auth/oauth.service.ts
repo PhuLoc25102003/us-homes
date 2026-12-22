@@ -8,13 +8,15 @@ import {
   type OAuthProvider,
   type OAuthStartQuery,
 } from '@homes/shared';
+import type { FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { ok } from '../../common/base/pagination';
 import { AppError } from '../../common/errors/app-error';
-import { parseCorsOrigins, type Env } from '../../config/env';
+import type { Env } from '../../config/env';
+import { webPageUrl } from '../../config/web-url';
+import { SessionService, type SessionResult } from '../../common/auth/session.service';
 import { OidcService, type OidcIdentity } from '../../infrastructure/oidc/oidc.service';
 import { UsersRepository, type Account } from '../users/users.repository';
-import { AuthSessionService, type IssuedSession, type SessionClient } from './auth-session.service';
 import type { OAuthFlow } from './oauth-flow-cookie';
 
 const PROVIDERS: OAuthProvider[] = ['google', 'apple'];
@@ -26,7 +28,7 @@ type SignInResult = { account: Account } | { error: OAuthError };
 export interface CallbackResult {
   /** Trang của web để đưa người dùng tới. */
   url: string;
-  session?: IssuedSession;
+  session?: SessionResult;
 }
 
 /** Apple chỉ gửi tên ở lần đầu, trong trường `user`, không nằm trong ID token. */
@@ -48,17 +50,16 @@ function appleName(user: unknown): string | null {
 export class OAuthService {
   private readonly logger = new Logger(OAuthService.name);
   private readonly apiUrl: string;
-  private readonly webUrl: string;
+  private readonly corsOrigins: string;
 
   constructor(
     private readonly oidc: OidcService,
     private readonly users: UsersRepository,
-    private readonly sessions: AuthSessionService,
+    private readonly sessions: SessionService,
     config: ConfigService<Env, true>,
   ) {
     this.apiUrl = config.get('API_PUBLIC_URL', { infer: true });
-    // Origin đầu tiên là web chính.
-    this.webUrl = parseCorsOrigins(config.get('CORS_ORIGINS', { infer: true }))[0] ?? '';
+    this.corsOrigins = config.get('CORS_ORIGINS', { infer: true });
   }
 
   providers() {
@@ -81,7 +82,7 @@ export class OAuthService {
     name: OAuthProvider,
     params: CallbackParams,
     flow: OAuthFlow | null,
-    client: SessionClient,
+    request: FastifyRequest,
   ): Promise<CallbackResult> {
     const provider = this.configured(name);
     const locale = flow?.locale ?? 'en';
@@ -110,13 +111,13 @@ export class OAuthService {
     if (result.account.lockedAt) return { url: this.loginUrl(locale, 'locked') };
     return {
       url: this.pageUrl(locale, '/account/saved'),
-      session: await this.sessions.start(result.account, client),
+      session: await this.sessions.start(result.account.id, request),
     };
   }
 
   /**
-   * Email đã có tài khoản mật khẩu thì không tự nối: email đó chưa từng được xác minh, người khác
-   * có thể đã đăng ký trước để chờ chủ thật đăng nhập vào.
+   * Email có tài khoản nhưng chưa xác minh thì không tự nối: người khác có thể đã đăng ký trước để
+   * chờ chủ thật đăng nhập vào.
    */
   private async signIn(provider: OAuthProvider, identity: OidcIdentity): Promise<SignInResult> {
     const { subject, isEmailVerified } = identity;
@@ -126,7 +127,7 @@ export class OAuthService {
     const email = emailSchema.safeParse(identity.email).data;
     if (!email || !isEmailVerified) return { error: 'email_unverified' };
 
-    const linked = await this.users.linkOAuthIfPasswordless(email, provider, subject);
+    const linked = await this.users.linkOAuthIfVerified(email, provider, subject);
     if (linked) return { account: linked };
 
     const displayName =
@@ -158,7 +159,7 @@ export class OAuthService {
   }
 
   private pageUrl(locale: OAuthStartQuery['locale'], path: string) {
-    return new URL(locale === 'en' ? path : `/${locale}${path}`, this.webUrl).href;
+    return webPageUrl(this.corsOrigins, locale, path);
   }
 
   private loginUrl(locale: OAuthStartQuery['locale'], error: OAuthError) {

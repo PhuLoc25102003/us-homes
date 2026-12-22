@@ -5,13 +5,23 @@ Gợi ý khởi đầu (đổi được): web trên Vercel, API trên Render ho�
 ## Quy tắc
 
 - Đặt vùng (region) API và database gần nhau và gần người dùng Mỹ (ví dụ `us-east`).
-- Web và API cùng site (ví dụ `www.` và `api.` của một domain) để cookie phiên `SameSite=Lax` hoạt động; đặt `REFRESH_COOKIE_DOMAIN` và `CORS_ORIGINS`.
+- Web và API cùng site (ví dụ `www.` và `api.` của một domain) để cookie phiên `SameSite=Lax` hoạt động; đặt `SESSION_COOKIE_DOMAIN` và `CORS_ORIGINS`.
 - `DATABASE_URL` dùng pooler, `DIRECT_URL` dùng cho migrate.
 - Chạy `npm run prisma:deploy -w @homes/api` trước khi chuyển lưu lượng.
+- `AUTH_SECRET` (từ 32 ký tự) ký cookie phiên, thay cho `JWT_*`. Đổi giá trị thì mọi người phải đăng nhập lại.
+- `SMTP_URL` và `MAIL_FROM` bắt buộc ở production: thiếu thì API không khởi động.
 - `SITE_BROKERAGE_ID` là `id` của công ty môi giới đứng tên trang; để trống được khi database chỉ có một công ty. Sai thì form bán nhà báo lỗi 503.
 - `SITE_URL` đúng domain thật (canonical, sitemap, hreflang dựa vào đây).
 - `REVALIDATE_SECRET` (từ 32 ký tự) đặt giống nhau ở API và web; `WEB_REVALIDATE_URL` ở API là `https://<web>/api/revalidate`. Thiếu thì trang công khai chỉ cập nhật theo chu kỳ, tối đa 5 phút.
 - `GEOCODER_URL` để mặc định (US Census); máy chủ API cần gọi được ra ngoài.
+
+## Gửi mail (Resend)
+
+1. Tạo tài khoản ở [Resend](https://resend.com), thêm tên miền và đặt các bản ghi DNS họ đưa (SPF, DKIM).
+2. Tạo API key chỉ có quyền gửi.
+3. Đặt `SMTP_URL=smtps://resend:<API key>@smtp.resend.com:2465` và `MAIL_FROM=Homes <no-reply@<tên miền>>`. Cổng 2465 dùng được cả khi máy chủ chặn 465 và 587.
+
+Đổi nhà cung cấp thì chỉ đổi hai biến này. Ở máy local, mail vào Mailpit: http://localhost:8025.
 
 ## Khoá Turnstile (chống bot)
 

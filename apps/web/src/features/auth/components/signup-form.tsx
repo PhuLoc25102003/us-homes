@@ -2,7 +2,6 @@
 
 import { PASSWORD_MIN_LENGTH, registerSchema, type RegisterInput } from '@homes/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter } from 'next/navigation';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -23,7 +22,6 @@ type FieldName = 'displayName' | 'email' | 'password';
 export function SignupForm() {
   const { t } = useTranslation();
   const id = useId();
-  const router = useRouter();
   const toPath = useLocalePath();
   const signup = useSignup();
   const form = useForm<RegisterInput>({
@@ -35,10 +33,7 @@ export function SignupForm() {
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
-      const user = await withBotToken((turnstileToken) =>
-        signup.mutateAsync({ ...values, turnstileToken }),
-      );
-      if (user) router.push(toPath(routes.savedHomes));
+      await withBotToken((turnstileToken) => signup.mutateAsync({ ...values, turnstileToken }));
     } catch {
       /* hiển thị qua signup.isError */
     }
@@ -57,7 +52,15 @@ export function SignupForm() {
       {errors[name] ? t(`signup.errors.${name}`, { count: PASSWORD_MIN_LENGTH }) : null}
     </FieldError>
   );
-  const isTaken = signup.isSuccess && signup.data === null;
+
+  if (signup.isSuccess) {
+    return (
+      <div role="status">
+        <p className="font-medium">{t('signup.checkEmail')}</p>
+        <p className="mt-2 text-text-muted">{t('signup.checkEmailHint')}</p>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
@@ -95,16 +98,10 @@ export function SignupForm() {
           </p>
         )}
       </Field>
-      <FieldError>
-        {isTaken ? t('signup.taken') : signup.isError ? t('signup.error') : null}
-      </FieldError>
+      <FieldError>{signup.isError ? t('signup.error') : null}</FieldError>
       <div>
         {botCheck}
-        <Button
-          type="submit"
-          loading={isSubmitting || Boolean(signup.data)}
-          className="mt-2 w-full"
-        >
+        <Button type="submit" loading={isSubmitting} className="mt-2 w-full">
           {t('signup.submit')}
         </Button>
         <div className="mt-4 text-small text-text-muted">

@@ -7,6 +7,9 @@ import type { FastifyServerOptions } from 'fastify';
 import { AppModule } from '../../src/app.module';
 import { GeocodingService } from '../../src/infrastructure/geocoding/geocoding.service';
 import { OIDC_PROVIDERS, type OidcProviders } from '../../src/infrastructure/oidc/oidc-providers';
+import { AccountMailer } from '../../src/common/auth/account-mailer';
+import { accountMail } from '../../src/infrastructure/mail/account-mails';
+import type { Mail } from '../../src/infrastructure/mail/mail.service';
 import { WebCacheService } from '../../src/infrastructure/web-cache/web-cache.service';
 import { REDIS_CLIENT, type RedisClient } from '../../src/infrastructure/redis/redis-client';
 
@@ -23,11 +26,14 @@ export async function createTestApp(
     geocoding = { locate: () => Promise.resolve(null) },
     webCache = { refresh: () => Promise.resolve() },
     oidc = {},
+    outbox = [],
   }: {
     redis?: RedisClient | null;
     geocoding?: Pick<GeocodingService, 'locate'>;
     webCache?: Pick<WebCacheService, 'refresh'>;
     oidc?: OidcProviders;
+    /** Nhận mọi mail mà app gửi. */
+    outbox?: Mail[];
   } = {},
 ): Promise<NestFastifyApplication> {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule], ...extra })
@@ -39,6 +45,11 @@ export async function createTestApp(
     .useValue(webCache)
     .overrideProvider(OIDC_PROVIDERS)
     .useValue(oidc)
+    .overrideProvider(AccountMailer)
+    .useValue({
+      sendAccountMail: (...args: Parameters<typeof accountMail>) =>
+        void outbox.push(accountMail(...args)),
+    })
     .compile();
 
   const adapter = new FastifyAdapter({

@@ -17,7 +17,7 @@ beforeAll(async () => {
 beforeEach(() => resetDatabase(prisma));
 afterAll(() => app.close());
 
-const savedIds = async (auth: { authorization: string }) => {
+const savedIds = async (auth: { cookie: string; origin: string }) => {
   const { body } = await http().get('/api/v1/saved-homes').set(auth).expect(200);
   return (body.data as { id: string }[]).map((home) => home.id);
 };

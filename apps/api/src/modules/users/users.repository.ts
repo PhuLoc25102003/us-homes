@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { AuthUser, OAuthProvider, RegisterInput } from '@homes/shared';
+import { oauthProviderSchema, type AuthUser, type OAuthProvider } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
@@ -14,13 +14,10 @@ const ACCOUNT_SELECT = {
   email: true,
   displayName: true,
   role: true,
-  tokenVersion: true,
   lockedAt: true,
 } as const;
 
-type NewUser = Pick<RegisterInput, 'email' | 'displayName'> & { passwordHash: string };
-export type Account = AuthUser & { tokenVersion: number; lockedAt: Date | null };
-export type UserCredentials = Account & { passwordHash: string | null };
+export type Account = AuthUser & { lockedAt: Date | null };
 
 export function toAuthUser({ id, email, displayName, role }: AuthUser): AuthUser {
   return { id, email, displayName, role };
@@ -30,24 +27,6 @@ export function toAuthUser({ id, email, displayName, role }: AuthUser): AuthUser
 export class UsersRepository extends BaseRepository {
   constructor(prisma: PrismaService) {
     super(prisma);
-  }
-
-  /** Trả `false` nếu email đã tồn tại. Người đăng ký luôn là BUYER, vai trò khác do ADMIN cấp. */
-  async createIfEmailFree(data: NewUser): Promise<boolean> {
-    try {
-      await this.prisma.user.create({ data: { ...data, role: 'BUYER' }, select: { id: true } });
-      return true;
-    } catch (error) {
-      if (isUniqueViolation(error)) return false;
-      throw error;
-    }
-  }
-
-  findCredentialsByEmail(email: string): Promise<UserCredentials | null> {
-    return this.prisma.user.findFirst({
-      where: { email, deletedAt: null },
-      select: { ...ACCOUNT_SELECT, passwordHash: true },
-    });
   }
 
   findAccount(id: string): Promise<Account | null> {
@@ -70,10 +49,14 @@ export class UsersRepository extends BaseRepository {
         licenseNumber: true,
         createdAt: true,
         agentProfile: { select: { photoUrl: true, bio: true, isPublished: true } },
-        oauthAccounts: { ...newestFirst, select: { provider: true, createdAt: true } },
-        refreshSessions: {
-          orderBy: { expiresAt: 'desc' },
-          select: { ip: true, userAgent: true, expiresAt: true, revokedAt: true },
+        accounts: {
+          ...newestFirst,
+          where: { providerId: { in: oauthProviderSchema.options } },
+          select: { providerId: true, createdAt: true },
+        },
+        sessions: {
+          ...newestFirst,
+          select: { ipAddress: true, userAgent: true, expiresAt: true },
         },
         savedHomes: {
           ...newestFirst,
@@ -93,26 +76,26 @@ export class UsersRepository extends BaseRepository {
 
   /** Tìm theo mã của nhà cung cấp, không theo email: email của họ có thể đổi. */
   async findByOAuth(provider: OAuthProvider, subject: string): Promise<Account | null> {
-    const link = await this.prisma.oAuthAccount.findFirst({
-      where: { provider, subject, user: { deletedAt: null } },
+    const link = await this.prisma.account.findFirst({
+      where: { providerId: provider, accountId: subject, user: { deletedAt: null } },
       select: { user: { select: ACCOUNT_SELECT } },
     });
     return link?.user ?? null;
   }
 
-  /** Nối thêm nơi đăng nhập cho tài khoản chỉ dùng Google hoặc Apple, tức email đã xác minh. */
-  async linkOAuthIfPasswordless(
+  /** Nối thêm nơi đăng nhập, chỉ khi chủ tài khoản đã xác minh cùng email này. */
+  async linkOAuthIfVerified(
     email: string,
     provider: OAuthProvider,
     subject: string,
   ): Promise<Account | null> {
     const user = await this.prisma.user.findFirst({
-      where: { email, deletedAt: null, passwordHash: null, oauthAccounts: { some: {} } },
+      where: { email, deletedAt: null, emailVerified: true },
       select: ACCOUNT_SELECT,
     });
     if (!user) return null;
-    await this.prisma.oAuthAccount.create({
-      data: { userId: user.id, provider, subject },
+    await this.prisma.account.create({
+      data: { userId: user.id, providerId: provider, accountId: subject },
       select: { id: true },
     });
     return user;
@@ -126,7 +109,12 @@ export class UsersRepository extends BaseRepository {
   ): Promise<Account | null> {
     try {
       return await this.prisma.user.create({
-        data: { ...data, role: 'BUYER', oauthAccounts: { create: { provider, subject } } },
+        data: {
+          ...data,
+          role: 'BUYER',
+          emailVerified: true,
+          accounts: { create: { providerId: provider, accountId: subject } },
+        },
         select: ACCOUNT_SELECT,
       });
     } catch (error) {

@@ -56,16 +56,6 @@ test('a buyer downloads a copy of their own data', async ({ page }) => {
   await expect(page.getByText('Your data was downloaded.')).toBeVisible();
 });
 
-test('an expired access cookie is renewed instead of asking to log in again', async ({ page }) => {
-  await logInAsAgent(page);
-  const cookies = await page.context().cookies();
-  const session = cookies.filter((cookie) => cookie.path === '/' && cookie.httpOnly);
-  expect(session.length).toBeGreaterThan(0);
-  for (const { name } of session) await page.context().clearCookies({ name });
-  await page.goto('/account/homes');
-  await expect(page.getByRole('link', { name: 'Edit 88 Almaden Ct' })).toBeVisible();
-});
-
 test('an agent adds, edits and removes a home and the public site follows', async ({ page }) => {
   const street = `${Date.now()} Test Ln`;
   await logInAsAgent(page);

@@ -221,7 +221,7 @@ async function main() {
     adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
   });
   try {
-    const passwordHash = await hash('Password-12345!');
+    const password = await hash('Password-12345!');
     const brokerage = await prisma.brokerage.upsert({
       where: { id: 'demo-brokerage' },
       update: { licenseState: 'CA' },
@@ -237,7 +237,7 @@ async function main() {
       update: {},
       create: {
         email: 'agent@example.com',
-        passwordHash,
+        emailVerified: true,
         displayName: 'Demo Agent',
         role: 'AGENT',
         brokerageId: brokerage.id,
@@ -249,7 +249,7 @@ async function main() {
         update: { licenseNumber },
         create: {
           email,
-          passwordHash,
+          emailVerified: true,
           displayName,
           licenseNumber,
           role: 'AGENT',
@@ -267,11 +267,29 @@ async function main() {
       update: {},
       create: {
         email: 'buyer@example.com',
-        passwordHash,
+        emailVerified: true,
         displayName: 'Demo Buyer',
         role: 'BUYER',
       },
     });
+
+    // `accountId` của cách đăng nhập bằng mật khẩu là `id` người dùng, nên tạo sau khi đã có họ.
+    const demoUsers = await prisma.user.findMany({
+      where: {
+        email: {
+          in: ['agent@example.com', 'buyer@example.com', ...DEMO_AGENTS.map(({ email }) => email)],
+        },
+      },
+      select: { id: true },
+    });
+    for (const { id } of demoUsers) {
+      await prisma.user.update({ where: { id }, data: { emailVerified: true } });
+      await prisma.account.upsert({
+        where: { providerId_accountId: { providerId: 'credential', accountId: id } },
+        update: {},
+        create: { userId: id, providerId: 'credential', accountId: id, password },
+      });
+    }
 
     for (const [index, demo] of DEMOS.entries()) {
       const externalId = `demo-${index + 1}`;

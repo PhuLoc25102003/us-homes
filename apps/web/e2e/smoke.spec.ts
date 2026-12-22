@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { listingPath, type ListingPage } from '@homes/shared';
 import { expect, test, type Page } from '@playwright/test';
+import { linkFromMail, logIn, signUp } from './mail';
 
 /** Kiểu bản đồ rỗng, để test không phụ thuộc máy chủ tile bên ngoài. */
 const stubTiles = (page: Page) =>
@@ -31,7 +32,19 @@ const pickPlace = async (page: Page, text: string) => {
 };
 
 /** Smoke test: các trang công khai render được và không có lỗi truy cập nghiêm trọng (axe). */
-const PAGES = ['/', '/homes', '/es', '/sell', '/agents', '/privacy', '/login', '/signup'];
+const PAGES = [
+  '/',
+  '/homes',
+  '/es',
+  '/sell',
+  '/agents',
+  '/privacy',
+  '/login',
+  '/signup',
+  '/verify-email',
+  '/forgot-password',
+  '/reset-password',
+];
 
 for (const path of PAGES) {
   test(`${path} renders and passes axe`, async ({ page }) => {
@@ -230,22 +243,54 @@ test('filters show what is applied, pass axe when open and can be cleared', asyn
   await expect(page.getByText('12 homes', { exact: true })).toBeVisible();
 });
 
-test('a visitor can sign up, and a used email asks them to log in', async ({ page }) => {
+test('a visitor signs up, confirms the email and resets a forgotten password', async ({ page }) => {
   await page.goto('/login');
   await page.locator('main').getByRole('link', { name: 'Sign up' }).click();
   await expect(page).toHaveURL(/\/signup$/);
-  const fill = async (email: string) => {
-    await page.getByLabel('Your name').fill('Ann Lee');
-    await page.getByLabel('Email').fill(email);
-    await page.getByLabel('Password', { exact: true }).fill('a-new-test-password');
-    await page.getByRole('button', { name: 'Create account' }).click();
-  };
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByText('Enter your name.')).toBeVisible();
-  await fill('buyer@example.com');
-  await expect(page.getByText(/may already have an account/)).toBeVisible();
-  await fill(`signup-${Date.now()}@example.com`);
+
+  const email = `signup-${Date.now()}@example.com`;
+  await signUp(page, email, 'a-new-test-password');
+  await page.context().clearCookies();
+
+  await page.goto('/login');
+  await page.getByRole('link', { name: 'Forgot your password?' }).click();
+  await expect(page).toHaveURL(/\/forgot-password$/);
+  await page.getByLabel('Email').fill(email);
+  await page.getByRole('button', { name: 'Send link' }).click();
+  await expect(page.getByText(/a link is on its way/)).toBeVisible();
+  const link = await linkFromMail(page, email, 'Reset your password');
+  expect(link).toContain('/reset-password?token=');
+  await page.goto(link);
+  await page.getByLabel('New password').fill('short');
+  await page.getByRole('button', { name: 'Save password' }).click();
+  await expect(page.getByText('Use at least 12 characters.')).toBeVisible();
+  await page.getByLabel('New password').fill('another-test-password');
+  await page.getByRole('button', { name: 'Save password' }).click();
+  await expect(page.getByText(/Your password is changed/)).toBeVisible();
+
+  await page.goto('/login');
+  await logIn(page, email, 'a-new-test-password');
+  await expect(page.getByText('Incorrect email or password.')).toBeVisible();
+  await logIn(page, email, 'another-test-password');
   await expect(page).toHaveURL(/\/account\/saved$/);
+});
+
+test('an unconfirmed account cannot log in and gets a new link', async ({ page }) => {
+  const email = `unconfirmed-${Date.now()}@example.com`;
+  await page.goto('/signup');
+  await page.getByLabel('Your name').fill('Ann Lee');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill('a-new-test-password');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByText(/^Check your email/)).toBeVisible();
+  await page.goto('/login');
+  await logIn(page, email, 'a-new-test-password');
+  await expect(page.getByText(/^Confirm your email first/)).toBeVisible();
+  await page.goto('/verify-email?token=forged');
+  await page.getByRole('button', { name: 'Confirm email' }).click();
+  await expect(page.getByText(/invalid or has expired/)).toBeVisible();
 });
 
 test('guest saving a home is asked to log in', async ({ page }) => {
@@ -265,12 +310,7 @@ test('a buyer saves a search, opens it again and removes it', async ({ page }) =
   await expect(page.getByText('Log in to save searches.')).toBeVisible();
 
   // Tài khoản mới: lần chạy trước hỏng giữa chừng cũng không để lại tìm kiếm đã lưu.
-  await page.goto('/signup');
-  await page.getByLabel('Your name').fill('Ann Lee');
-  await page.getByLabel('Email').fill(`searches-${Date.now()}@example.com`);
-  await page.getByLabel('Password', { exact: true }).fill('a-new-test-password');
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page).toHaveURL(/\/account\/saved$/);
+  await signUp(page, `searches-${Date.now()}@example.com`, 'a-new-test-password');
   await page.goto('/homes?city=Austin&state=TX&beds=2');
   await saveSearch.click();
   await expect(page.getByText(/^Search saved/)).toBeVisible();
@@ -538,6 +578,9 @@ test.describe('phone', () => {
     '/agents',
     '/login',
     '/es/signup',
+    '/es/verify-email',
+    '/es/forgot-password',
+    '/es/reset-password',
     '/es/homes?beds=3&maxPrice=1500000',
   ]) {
     test(`${path} does not scroll sideways`, async ({ page }) => {

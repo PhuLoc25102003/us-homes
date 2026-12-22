@@ -24,7 +24,7 @@ const leadFor = (listingId: string) => ({
   message: 'Is it still available?',
 });
 
-const leadNames = async (auth: { authorization: string }) => {
+const leadNames = async (auth: { cookie: string; origin: string }) => {
   const { body } = await http().get('/api/v1/leads').set(auth).expect(200);
   return (body.data as { name: string }[]).map((lead) => lead.name).sort();
 };
