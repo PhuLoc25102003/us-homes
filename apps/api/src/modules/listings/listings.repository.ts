@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type {
   CreateListingInput,
+  ListingArea,
   ListingFilters,
   ListingMapQuery,
   UpdateListingInput,
@@ -49,6 +50,16 @@ const DETAIL_SELECT = {
 } satisfies Prisma.ListingSelect;
 
 export type DetailRow = Prisma.ListingGetPayload<{ select: typeof DETAIL_SELECT }>;
+
+const FEATURED_SELECT = {
+  ...CARD_SELECT,
+  photos: { select: { url: true, light: true }, orderBy: { position: 'asc' as const } },
+} satisfies Prisma.ListingSelect;
+
+type FeaturedRow = Prisma.ListingGetPayload<{ select: typeof FEATURED_SELECT }>;
+
+/** Nhà khách xem được và đang bán. */
+const ACTIVE = { status: 'active', deletedAt: null } satisfies Prisma.ListingWhereInput;
 
 function filtersToWhere(filters: Partial<ListingFilters>): Prisma.ListingWhereInput {
   const { state, city, zip, minPrice, maxPrice, beds, baths, type, status } = filters;
@@ -133,6 +144,53 @@ export class ListingsRepository extends BaseRepository {
       take: limit,
       select: CARD_SELECT,
     });
+  }
+
+  /** Nhà mới nhất có đủ ảnh ngày và đêm; chưa nhà nào có thì lấy nhà mới nhất có ảnh. */
+  async findFeatured(): Promise<FeaturedRow | null> {
+    const newest = (where: Prisma.ListingWhereInput) =>
+      this.prisma.listing.findFirst({
+        where: { ...ACTIVE, ...where },
+        orderBy: ORDER_BY.newest,
+        select: FEATURED_SELECT,
+      });
+    return (
+      (await newest({
+        AND: [{ photos: { some: { light: 'day' } } }, { photos: { some: { light: 'night' } } }],
+      })) ?? newest({ photos: { some: {} } })
+    );
+  }
+
+  /** Thành phố đang có nhà bán, nhiều nhà xếp trước, kèm ảnh của nhà mới nhất ở đó. */
+  async activeAreas(take: number): Promise<{ areas: ListingArea[]; totalHomes: number }> {
+    const [groups, totalHomes] = await Promise.all([
+      this.prisma.listing.groupBy({
+        by: ['state', 'city'],
+        where: ACTIVE,
+        _count: { id: true },
+        _min: { priceUsd: true },
+        orderBy: [{ _count: { id: 'desc' } }, { city: 'asc' }, { state: 'asc' }],
+        take,
+      }),
+      this.prisma.listing.count({ where: ACTIVE }),
+    ]);
+    const areas = await Promise.all(
+      groups.map(async ({ state, city, _count, _min }) => {
+        const photo = await this.prisma.listingPhoto.findFirst({
+          where: { listing: { ...ACTIVE, state, city } },
+          orderBy: [{ listing: { listedAt: 'desc' } }, { listingId: 'desc' }, { position: 'asc' }],
+          select: { url: true },
+        });
+        return {
+          city,
+          state,
+          count: _count.id,
+          minPriceUsd: _min.priceUsd ?? 0,
+          photoUrl: photo?.url ?? null,
+        };
+      }),
+    );
+    return { areas, totalHomes };
   }
 
   findDetail(id: string): Promise<DetailRow | null> {

@@ -115,6 +115,23 @@ export const listingDetailSchema = listingCardSchema.extend({
 });
 export type ListingDetail = z.infer<typeof listingDetailSchema>;
 
+/** Nhà ở đầu trang chủ. `photos` chỉ có khi nhà đủ cặp ảnh ngày và đêm chụp cùng một góc. */
+export const featuredHomeSchema = z.object({
+  home: listingCardSchema,
+  photos: z.object({ day: z.string(), night: z.string() }).nullable(),
+});
+export type FeaturedHome = z.infer<typeof featuredHomeSchema>;
+
+/** Một thành phố đang có nhà bán. `photoUrl` là ảnh của nhà mới nhất ở đó. */
+export const listingAreaSchema = z.object({
+  city: z.string(),
+  state: z.string(),
+  count: z.number(),
+  minPriceUsd: z.number(),
+  photoUrl: z.string().nullable(),
+});
+export type ListingArea = z.infer<typeof listingAreaSchema>;
+
 export const createListingSchema = z.object({
   type: propertyTypeSchema,
   priceUsd: z.number().int().min(1),
@@ -148,4 +165,11 @@ export const listingPageSchema = z.object({
 export type ListingPage = z.infer<typeof listingPageSchema>;
 export const listingListResponseSchema = envelope(z.array(listingCardSchema));
 export const listingDetailResponseSchema = envelope(listingDetailSchema);
+/** `data` là `null` khi chưa có nhà nào đang bán. */
+export const featuredHomeResponseSchema = envelope(featuredHomeSchema.nullable());
+/** `meta.totalHomes` đếm mọi nhà đang bán, kể cả ở thành phố không có trong `data`. */
+export const listingAreasResponseSchema = z.object({
+  data: z.array(listingAreaSchema),
+  meta: z.object({ totalHomes: z.number() }),
+});
 export const listingCreatedResponseSchema = envelope(z.object({ id: z.string() }));

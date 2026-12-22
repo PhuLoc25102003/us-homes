@@ -14,6 +14,8 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   createListingSchema,
+  featuredHomeResponseSchema,
+  listingAreasResponseSchema,
   listingCreatedResponseSchema,
   listingDetailResponseSchema,
   listingListResponseSchema,
@@ -64,6 +66,24 @@ export class ListingsController {
   @ApiZodResponse(listingListResponseSchema)
   map(@Query(new ZodValidationPipe(listingMapQuerySchema)) query: ListingMapQuery) {
     return this.listings.inBbox(query);
+  }
+
+  @Public()
+  @PublicCache()
+  @Get('featured')
+  @ApiOperation({ summary: 'Home shown at the top of the home page' })
+  @ApiZodResponse(featuredHomeResponseSchema)
+  featured() {
+    return this.listings.featured();
+  }
+
+  @Public()
+  @PublicCache()
+  @Get('areas')
+  @ApiOperation({ summary: 'Cities with active listings, most homes first' })
+  @ApiZodResponse(listingAreasResponseSchema)
+  areas() {
+    return this.listings.areas();
   }
 
   @Public()

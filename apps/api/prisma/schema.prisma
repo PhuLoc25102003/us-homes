@@ -40,6 +40,12 @@ enum ListingStatus {
   off_market
 }
 
+/// Ảnh chụp ban ngày hay ban đêm. Nhà có đủ hai ảnh cùng góc máy thì được lên đầu trang chủ.
+enum PhotoLight {
+  day
+  night
+}
+
 /// Công ty môi giới. Mọi bảng nghiệp vụ có `brokerageId` để tách dữ liệu giữa các công ty.
 model Brokerage {
   id            String   @id @default(cuid())
@@ -148,6 +154,7 @@ model ListingPhoto {
   width     Int?
   height    Int?
   position  Int     @default(0)
+  light     PhotoLight?
 
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
