@@ -8,32 +8,25 @@ import { publicApi } from '@/lib/api/server';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
 import { getQueryClient } from '@/lib/query-client';
+import { routes } from '@/lib/routes';
 import { alternatesFor } from '@/lib/seo';
 
 const searchParamsCache = createSearchParamsCache(searchParsers);
 
 export async function generateMetadata({
   params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
+}: PageProps<'/[locale]/homes'>): Promise<Metadata> {
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
   // Mọi biến thể bộ lọc đều trỏ canonical về /homes và không đánh chỉ mục, tránh trùng nội dung.
   return {
     title: t('search.title'),
-    alternates: alternatesFor(locale, '/homes'),
+    alternates: alternatesFor(locale, routes.homes),
     robots: { index: false, follow: true },
   };
 }
 
-export default async function HomesPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ locale: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default async function HomesPage({ params, searchParams }: PageProps<'/[locale]/homes'>) {
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
   const filters = toFilters(await searchParamsCache.parse(searchParams));

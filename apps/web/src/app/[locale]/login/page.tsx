@@ -6,15 +6,13 @@ import { getT } from '@/lib/i18n/server';
 
 export async function generateMetadata({
   params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
+}: PageProps<'/[locale]/login'>): Promise<Metadata> {
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
   return { title: t('login.title'), robots: { index: false, follow: false } };
 }
 
-export default async function LoginPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function LoginPage({ params }: PageProps<'/[locale]/login'>) {
   // CSP của trang này cần nonce mới cho mỗi request, nên không được render tĩnh.
   await connection();
   const locale = await requireLocale(params);

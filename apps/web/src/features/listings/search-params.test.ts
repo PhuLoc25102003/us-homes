@@ -11,6 +11,7 @@ const empty: SearchState = {
   beds: null,
   baths: null,
   sort: 'newest',
+  view: 'list',
 };
 
 describe('toFilters', () => {

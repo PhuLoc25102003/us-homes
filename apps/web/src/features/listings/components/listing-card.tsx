@@ -1,9 +1,10 @@
 'use client';
 
-import { listingPath, type ListingCard as Card } from '@homes/shared';
+import type { ListingCard as Card } from '@homes/shared';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { cn, formatNumber, formatUsd } from '@/lib/utils';
 import { usePrefetchListing } from '../hooks';
@@ -26,7 +27,7 @@ export function ListingCard({ listing, priority = false }: { listing: Card; prio
   return (
     <article className="relative flex flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
       <Link
-        href={toPath(listingPath(listing))}
+        href={toPath(routes.listing(listing))}
         onMouseEnter={() => prefetch(listing.id)}
         onFocus={() => prefetch(listing.id)}
         className="flex flex-col"

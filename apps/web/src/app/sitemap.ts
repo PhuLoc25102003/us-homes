@@ -1,10 +1,10 @@
-import { listingPath } from '@homes/shared';
 import type { MetadataRoute } from 'next';
 import { connection } from 'next/server';
 import { publicApi } from '@/lib/api/server';
 import { env } from '@/env';
 import { LOCALES } from '@/lib/i18n/config';
 import { localePath } from '@/lib/locale-path';
+import { routes } from '@/lib/routes';
 
 /** Mỗi sitemap tối đa 50.000 URL: khi nhiều nhà hơn thì chuyển sang `generateSitemaps`. */
 const MAX_PAGES = 20;
@@ -24,13 +24,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const home of data.data) {
       for (const locale of LOCALES) {
         homes.push({
-          url: new URL(localePath(locale, listingPath(home)), env.SITE_URL).toString(),
+          url: new URL(localePath(locale, routes.listing(home)), env.SITE_URL).toString(),
           lastModified: home.listedAt,
           alternates: {
             languages: Object.fromEntries(
               LOCALES.map((item) => [
                 item,
-                new URL(localePath(item, listingPath(home)), env.SITE_URL).toString(),
+                new URL(localePath(item, routes.listing(home)), env.SITE_URL).toString(),
               ]),
             ),
           },
@@ -42,7 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const statics = LOCALES.map((locale) => ({
-    url: new URL(localePath(locale, '/'), env.SITE_URL).toString(),
+    url: new URL(localePath(locale, routes.home), env.SITE_URL).toString(),
   }));
   return [...statics, ...homes];
 }

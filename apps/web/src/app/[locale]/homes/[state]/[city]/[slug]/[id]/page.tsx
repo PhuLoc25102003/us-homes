@@ -1,4 +1,4 @@
-import { buildBreadcrumbJsonLd, buildListingJsonLd, listingPath } from '@homes/shared';
+import { buildBreadcrumbJsonLd, buildListingJsonLd } from '@homes/shared';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -13,12 +13,21 @@ import { publicApi } from '@/lib/api/server';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
 import { localePath } from '@/lib/locale-path';
+import { routes } from '@/lib/routes';
 import { absoluteUrl, alternatesFor } from '@/lib/seo';
 import { formatNumber, formatUsd } from '@/lib/utils';
 
-type Params = Promise<{ locale: string; state: string; city: string; slug: string; id: string }>;
+type Props = PageProps<'/[locale]/homes/[state]/[city]/[slug]/[id]'>;
 
 const NOT_FOUND = 404;
+
+/**
+ * Không dựng trước trang nào lúc build (build không cần API). Trang được dựng ở lượt xem đầu tiên
+ * rồi cache theo `revalidate` của `publicApi` (ISR). Bỏ hàm này thì route thành động.
+ */
+export function generateStaticParams() {
+  return [];
+}
 
 /** `cache` gộp lần gọi của `generateMetadata` và trang thành một request. */
 const getListing = cache(async (id: string) => {
@@ -31,7 +40,7 @@ const getListing = cache(async (id: string) => {
   return data.data;
 });
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const locale = await requireLocale(params);
   const listing = await getListing(id);
@@ -43,7 +52,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title,
     description,
-    alternates: alternatesFor(locale, listingPath(listing)),
+    alternates: alternatesFor(locale, routes.listing(listing)),
     openGraph: { title, description, images: listing.photos.slice(0, 1).map((photo) => photo.url) },
     // Nhà đã bán hoặc gỡ vẫn giữ trang nhưng không cần Google lập chỉ mục.
     ...(listing.status === 'sold' || listing.status === 'off_market'
@@ -52,14 +61,14 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-export default async function ListingPage({ params }: { params: Params }) {
+export default async function ListingPage({ params }: Props) {
   const { id, state, city, slug } = await params;
   const locale = await requireLocale(params);
   const listing = await getListing(id);
   if (!listing) notFound();
 
   // Một nhà một URL: sai slug (đổi địa chỉ, gõ tay) thì 308 về URL chuẩn.
-  const canonical = listingPath(listing);
+  const canonical = routes.listing(listing);
   if (canonical !== `/homes/${state}/${city}/${slug}/${id}`) {
     permanentRedirect(localePath(locale, canonical));
   }
@@ -68,9 +77,12 @@ export default async function ListingPage({ params }: { params: Params }) {
   const address = `${listing.addressLine}, ${listing.city}, ${listing.state} ${listing.postalCode}`;
   const [cover, ...rest] = listing.photos;
   const crumbs = [
-    { name: t('listing.breadcrumbHome'), url: absoluteUrl(locale, '/') },
-    { name: t('search.title'), url: absoluteUrl(locale, '/homes') },
-    { name: `${listing.city}, ${listing.state}`, url: absoluteUrl(locale, `/${state}/${city}`) },
+    { name: t('listing.breadcrumbHome'), url: absoluteUrl(locale, routes.home) },
+    { name: t('search.title'), url: absoluteUrl(locale, routes.homes) },
+    {
+      name: `${listing.city}, ${listing.state}`,
+      url: absoluteUrl(locale, routes.area(state, city)),
+    },
     { name: listing.addressLine, url: absoluteUrl(locale, canonical) },
   ];
 

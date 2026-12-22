@@ -27,7 +27,8 @@
     "errorTitle": "No pudimos cargar las casas",
     "errorHint": "Revisa tu conexión e inténtalo de nuevo.",
     "list": "Lista",
-    "map": "Mapa"
+    "map": "Mapa",
+    "view": "Vista"
   },
   "filters": {
     "label": "Filtros",
@@ -111,12 +112,15 @@
     "title": "Casas guardadas",
     "emptyTitle": "Aún no has guardado casas",
     "emptyHint": "Toca el corazón en una casa para guardarla aquí.",
-    "browse": "Buscar casas"
+    "browse": "Buscar casas",
+    "loginRequired": "Inicia sesión para guardar casas.",
+    "updateFailed": "No pudimos actualizar tus casas guardadas. Inténtalo de nuevo."
   },
   "states": {
     "loading": "Cargando",
     "retry": "Reintentar",
-    "slow": "Esto está tardando más de lo normal."
+    "slow": "Esto está tardando más de lo normal.",
+    "notifications": "Notificaciones"
   },
   "errors": {
     "title": "Algo salió mal",
@@ -177,6 +181,13 @@
     "tooMany": "Demasiadas solicitudes. Espera un minuto e inténtalo de nuevo."
   },
   "map": {
-    "label": "Mapa de casas"
+    "label": "Mapa de casas",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "marker": "Casa en el mapa",
+    "attribution": "Mostrar créditos del mapa",
+    "scrollZoom": "Usa Ctrl + desplazamiento para hacer zoom en el mapa",
+    "scrollZoomMac": "Usa ⌘ + desplazamiento para hacer zoom en el mapa",
+    "touchMove": "Usa dos dedos para mover el mapa"
   }
 }

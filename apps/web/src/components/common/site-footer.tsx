@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Locale } from '@/lib/i18n/config';
 import { localePath } from '@/lib/locale-path';
+import { routes } from '@/lib/routes';
 
 interface Props {
   locale: Locale;
@@ -8,9 +9,9 @@ interface Props {
 }
 
 const LINKS = [
-  ['/privacy', 'legal.privacy'],
-  ['/terms', 'legal.terms'],
-  ['/privacy/choices', 'legal.choices'],
+  [routes.privacy, 'legal.privacy'],
+  [routes.terms, 'legal.terms'],
+  [routes.privacyChoices, 'legal.choices'],
 ] as const;
 
 export function SiteFooter({ locale, t }: Props) {

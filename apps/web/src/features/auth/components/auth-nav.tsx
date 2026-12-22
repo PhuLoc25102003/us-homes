@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { useLogout, useMe } from '../hooks';
 
@@ -17,7 +18,7 @@ export function AuthNav() {
     return (
       <>
         <Button asChild variant="ghost">
-          <Link href={toPath('/account/saved')}>{t('nav.saved')}</Link>
+          <Link href={toPath(routes.savedHomes)}>{t('nav.saved')}</Link>
         </Button>
         <Button variant="ghost" loading={logout.isPending} onClick={() => logout.mutate()}>
           {t('nav.logout')}
@@ -27,7 +28,7 @@ export function AuthNav() {
   }
   return (
     <Button asChild variant="secondary">
-      <Link href={toPath('/login')}>{t('nav.login')}</Link>
+      <Link href={toPath(routes.login)}>{t('nav.login')}</Link>
     </Button>
   );
 }

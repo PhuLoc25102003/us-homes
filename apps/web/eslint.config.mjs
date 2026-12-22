@@ -28,6 +28,17 @@ const designTokens = [
   ),
 ];
 
+const PATH_HELPERS =
+  'CallExpression[callee.name=/^(localePath|toPath|alternatesFor|absoluteUrl)$/]';
+// `\u002F` là dấu `/`: cú pháp selector không cho viết dấu này trong biểu thức chính quy.
+const routesOnly = [
+  'Literal[value=/^\\u002F/]',
+  'TemplateLiteral[quasis.0.value.raw=/^\\u002F/]',
+].map((node) => ({
+  selector: `${PATH_HELPERS} > ${node}`,
+  message: 'Không viết đường dẫn trực tiếp. Khai báo và dùng `routes` trong lib/routes.ts.',
+}));
+
 const noQueryKey = {
   selector: 'Property[key.name="queryKey"]',
   message: 'Component không tự viết queryKey. Khai báo trong features/<tên>/queries.ts.',
@@ -49,7 +60,7 @@ export default defineConfig([
     files: ['src/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': ['error', { paths: [reactCompiler] }],
-      'no-restricted-syntax': ['error', ...designTokens],
+      'no-restricted-syntax': ['error', ...designTokens, ...routesOnly],
     },
   },
   {
@@ -66,7 +77,7 @@ export default defineConfig([
     // Component chỉ import hook, không gọi client API trực tiếp.
     files: ['src/**/components/**/*.{ts,tsx}', 'src/components/**/*.{ts,tsx}'],
     rules: {
-      'no-restricted-syntax': ['error', ...designTokens, noQueryKey],
+      'no-restricted-syntax': ['error', ...designTokens, ...routesOnly, noQueryKey],
       'no-restricted-imports': [
         'error',
         {
@@ -81,6 +92,11 @@ export default defineConfig([
         },
       ],
     },
+  },
+  {
+    // Test được giả lập client API và viết đường dẫn, key trực tiếp.
+    files: ['src/**/*.test.{ts,tsx}'],
+    rules: { 'no-restricted-syntax': 'off', 'no-restricted-imports': 'off' },
   },
   globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'src/lib/api/schema.d.ts']),
 ]);

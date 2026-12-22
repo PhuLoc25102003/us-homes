@@ -27,7 +27,8 @@
     "errorTitle": "We could not load homes",
     "errorHint": "Check your connection and try again.",
     "list": "List",
-    "map": "Map"
+    "map": "Map",
+    "view": "View"
   },
   "filters": {
     "label": "Filters",
@@ -111,12 +112,15 @@
     "title": "Saved homes",
     "emptyTitle": "You have not saved any homes",
     "emptyHint": "Tap the heart on a home to save it here.",
-    "browse": "Search homes"
+    "browse": "Search homes",
+    "loginRequired": "Log in to save homes.",
+    "updateFailed": "We could not update your saved homes. Please try again."
   },
   "states": {
     "loading": "Loading",
     "retry": "Try again",
-    "slow": "This is taking longer than usual."
+    "slow": "This is taking longer than usual.",
+    "notifications": "Notifications"
   },
   "errors": {
     "title": "Something went wrong",
@@ -177,6 +181,13 @@
     "tooMany": "Too many requests. Please wait a minute and try again."
   },
   "map": {
-    "label": "Map of homes"
+    "label": "Map of homes",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "marker": "Home on map",
+    "attribution": "Show map credits",
+    "scrollZoom": "Use Ctrl + scroll to zoom the map",
+    "scrollZoomMac": "Use ⌘ + scroll to zoom the map",
+    "touchMove": "Use two fingers to move the map"
   }
 }
