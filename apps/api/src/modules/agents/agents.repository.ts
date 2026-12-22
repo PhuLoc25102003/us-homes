@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { UpdateAgentProfileInput } from '@homes/shared';
+import type { StaffRole, UpdateAgentProfileInput } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
@@ -110,6 +110,48 @@ export class AgentsRepository extends BaseRepository {
         select: { email: true },
       });
       return email;
+    });
+  }
+
+  async changeRole(id: string, role: StaffRole): Promise<void> {
+    await this.prisma.user.update({ where: { id }, data: { role }, select: { id: true } });
+  }
+
+  /**
+   * Người bị gỡ thành người mua và bị đăng xuất; nhà và khách của công ty sang tên người nhận.
+   * Trả `null`, không đổi gì, nếu người nhận không phải nhân viên khác của công ty này.
+   */
+  removeFromStaff(
+    id: string,
+    brokerageId: string,
+    transferToId: string,
+  ): Promise<{ listings: number; leads: number } | null> {
+    return this.prisma.$transaction(async (tx) => {
+      const heirs = await tx.user.count({
+        where: {
+          id: { equals: transferToId, not: id },
+          brokerageId,
+          role: { in: ['AGENT', 'BROKER_ADMIN'] },
+          deletedAt: null,
+        },
+      });
+      if (heirs === 0) return null;
+      const listings = await tx.listing.updateMany({
+        where: { agentId: id, brokerageId },
+        data: { agentId: transferToId },
+      });
+      const leads = await tx.lead.updateMany({
+        where: { assignedAgentId: id, brokerageId },
+        data: { assignedAgentId: transferToId },
+      });
+      await tx.agentProfile.updateMany({ where: { userId: id }, data: { isPublished: false } });
+      await tx.session.deleteMany({ where: { userId: id } });
+      await tx.user.update({
+        where: { id },
+        data: { role: 'BUYER', brokerageId: null },
+        select: { id: true },
+      });
+      return { listings: listings.count, leads: leads.count };
     });
   }
 

@@ -119,7 +119,7 @@ function PhotoRow({ listingId, photo, index, count, onChange, onMove }: RowProps
   const id = useId();
   const number = index + 1;
   return (
-    <li className="grid gap-4 border-b border-border py-5 sm:grid-cols-[12rem_minmax(0,1fr)]">
+    <li className="grid gap-4 border-b border-border py-5 @sm:grid-cols-[8rem_minmax(0,1fr)] @xl:grid-cols-[12rem_minmax(0,1fr)]">
       <div className="relative aspect-[3/2] self-start overflow-hidden rounded-md bg-surface-muted">
         <Image
           src={photo.url}
@@ -239,7 +239,7 @@ export function PhotoEditor({ listingId }: { listingId: string }) {
     <section
       id="photos"
       aria-labelledby="photos-title"
-      className="flex max-w-3xl scroll-mt-24 flex-col gap-4"
+      className="@container flex min-w-0 scroll-mt-24 flex-col gap-4"
     >
       <h2 id="photos-title" className="text-h2">
         {t('photoEditor.title')}

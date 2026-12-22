@@ -17,26 +17,29 @@ export function EditListing({ id }: { id: string }) {
   if (home.isPending) {
     return (
       <LoadingState label={t('states.loading')}>
-        <Skeleton className="h-24 max-w-3xl" />
-        <Skeleton className="h-48 max-w-3xl" />
+        <Skeleton className="h-24" />
+        <Skeleton className="h-48" />
       </LoadingState>
     );
   }
   // Tải lại lỗi mà đã có dữ liệu thì giữ form, để không mất chữ đang gõ.
   if (!home.data) return <AccountError error={home.error} onRetry={() => void home.refetch()} />;
   return (
-    <div className="flex flex-col gap-12">
-      <div className="flex flex-wrap gap-x-6">
-        <a href="#photos" className={JUMP_LINK}>
-          {t('photoEditor.goTo')}
-        </a>
+    // Màn hình rộng: ảnh đứng cạnh form, nên không cần link nhảy xuống.
+    <div className="grid gap-12 xl:grid-cols-[minmax(0,1fr)_26rem]">
+      <div className="flex flex-wrap gap-x-6 xl:hidden">
         <a href="#open-houses" className={JUMP_LINK}>
           {t('openHouse.goTo')}
         </a>
+        <a href="#photos" className={JUMP_LINK}>
+          {t('photoEditor.goTo')}
+        </a>
       </div>
-      <ListingForm home={home.data} />
+      <div className="flex min-w-0 flex-col gap-12">
+        <ListingForm home={home.data} />
+        <OpenHouseEditor listingId={id} state={home.data.state} />
+      </div>
       <PhotoEditor listingId={id} />
-      <OpenHouseEditor listingId={id} state={home.data.state} />
     </div>
   );
 }

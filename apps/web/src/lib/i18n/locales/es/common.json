@@ -669,7 +669,71 @@
     "resetConfirm": "Quitar",
     "keep": "Mantenerlo activado",
     "resetError": "No se quitó. Inténtalo de nuevo.",
-    "resetDone": "Se quitó el acceso en dos pasos de {{name}}."
+    "resetDone": "Se quitó el acceso en dos pasos de {{name}}.",
+    "cancel": "Cancelar",
+    "changeError": "No cambió nada. Inténtalo de nuevo.",
+    "make": {
+      "BROKER_ADMIN": {
+        "action": "Hacer gerente",
+        "for": "Hacer gerente: {{name}}",
+        "title": "¿Hacer gerente a {{name}}?",
+        "hint": "Los gerentes ven todas las casas y clientes de la agencia, y pueden invitar, cambiar y quitar personal.",
+        "done": "{{name}} ahora es gerente."
+      },
+      "AGENT": {
+        "action": "Hacer agente",
+        "for": "Hacer agente: {{name}}",
+        "title": "¿Hacer agente a {{name}}?",
+        "hint": "Los agentes solo ven a los clientes que les escribieron y solo cambian sus propias casas. Ya no podrá administrar el equipo.",
+        "done": "{{name}} ahora es agente."
+      }
+    },
+    "remove": "Quitar del equipo",
+    "removeFor": "Quitar del equipo: {{name}}",
+    "removeTitle": "¿Quitar a {{name}} del equipo?",
+    "removeHint": "Se cierra su sesión y ya no podrá abrir las páginas de trabajo. Su perfil público se oculta. Conserva una cuenta normal.",
+    "transferTo": "¿Quién se encarga de sus casas y clientes?",
+    "removeDone": "{{name}} ya no está en tu equipo.",
+    "invite": "Invitar a alguien",
+    "inviteHint": "Recibirá un correo con un enlace para unirse. El enlace funciona durante 7 días.",
+    "inviteEmail": "Su correo",
+    "inviteRole": "Función",
+    "inviteSend": "Enviar invitación",
+    "roleHints": {
+      "AGENT": "Agrega y cambia sus propias casas, y responde a los clientes que le escriben.",
+      "BROKER_ADMIN": "Ve todas las casas y clientes de la agencia, y administra el equipo."
+    },
+    "inviteSent": "Invitación enviada a {{email}}.",
+    "inviteOnStaff": "Esta persona ya está en tu equipo.",
+    "inviteTooMany": "Demasiadas invitaciones a esta dirección. Espera 15 minutos e inténtalo de nuevo.",
+    "inviteError": "No se envió la invitación. Inténtalo de nuevo.",
+    "invites": "Invitaciones sin respuesta",
+    "invitesLoading": "Cargando las invitaciones",
+    "invitesError": "No pudimos cargar tus invitaciones.",
+    "inviteExpired": "Vencida",
+    "resend": "Enviar de nuevo",
+    "resendFor": "Enviar de nuevo: {{email}}",
+    "cancelInvite": "Cancelar invitación",
+    "cancelInviteFor": "Cancelar invitación: {{email}}",
+    "inviteCancelled": "Se canceló la invitación de {{email}}."
+  },
+  "join": {
+    "pageTitle": "Únete a una agencia",
+    "loading": "Abriendo tu invitación",
+    "title": "Únete a {{brokerage}}",
+    "intro": {
+      "AGENT": "Te invitaron a trabajar aquí como agente, con {{email}}.",
+      "BROKER_ADMIN": "Te invitaron a trabajar aquí como gerente, con {{email}}."
+    },
+    "create": "Crear cuenta y unirme",
+    "accept": "Unirme",
+    "doneTitle": "Te damos la bienvenida a {{brokerage}}",
+    "done": "Inicia sesión como {{email}}. Tendrás que activar el acceso en dos pasos antes de abrir tus páginas de trabajo.",
+    "open": "Abrir tus páginas de trabajo",
+    "errorTitle": "Esta invitación no se puede usar",
+    "invalid": "El enlace venció o ya se usó. Pide a tu agencia que envíe uno nuevo.",
+    "unavailable": "Este correo ya trabaja para una agencia, o su cuenta está cerrada. Pide a tu agencia que invite otro correo.",
+    "failed": "No pudimos abrir la invitación. Revisa tu conexión e inténtalo de nuevo."
   },
   "passkeys": {
     "title": "Llaves de acceso",

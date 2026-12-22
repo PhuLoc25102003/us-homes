@@ -10,6 +10,7 @@ const PRIVATE_PATHS = [
   '/reset-password',
   '/two-factor',
   '/unsubscribe',
+  '/join',
 ];
 
 export default function robots(): MetadataRoute.Robots {

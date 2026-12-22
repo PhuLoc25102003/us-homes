@@ -8,7 +8,8 @@ import { weekendIn } from '../src/modules/listings/open-house-times';
 /**
  * Dữ liệu demo cho môi trường dev và E2E. Chạy lại an toàn (upsert theo khoá tự nhiên).
  * Ảnh dùng Unsplash để có hình ngay; thay bằng ảnh thật khi có nguồn dữ liệu.
- * Tài khoản demo: agent@example.com, manager@example.com (quản lý công ty) và buyer@example.com, mật khẩu `Password-12345!`.
+ * Tài khoản demo: agent@example.com, manager@example.com (quản lý công ty),
+ * admin@example.com (hỗ trợ hệ thống) và buyer@example.com, mật khẩu `Password-12345!`.
  */
 const PHOTOS = [
   'photo-1568605114967-8130f3a36994',
@@ -285,12 +286,23 @@ async function main() {
         role: 'BUYER',
       },
     });
+    await prisma.user.upsert({
+      where: { email: 'admin@example.com' },
+      update: {},
+      create: {
+        email: 'admin@example.com',
+        emailVerified: true,
+        displayName: 'Demo Support',
+        role: 'ADMIN',
+      },
+    });
 
     // `accountId` của cách đăng nhập bằng mật khẩu là `id` người dùng, nên tạo sau khi đã có họ.
     const demoUsers = await prisma.user.findMany({
       where: {
         email: {
           in: [
+            'admin@example.com',
             'manager@example.com',
             'buyer@example.com',
             ...DEMO_AGENTS.map(({ email }) => email),

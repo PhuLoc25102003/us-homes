@@ -4,11 +4,11 @@ PostgreSQL 17 + PostGIS (`postgis/postgis:17-3.5`). Prisma 7 với driver adapte
 
 ## Phân loại dữ liệu
 
-| Loại      | Bảng                                                                                                                                    | Quy tắc                                                             |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Công khai | `Listing`, `ListingPhoto`, `OpenHouse`, `Brokerage`, `AgentProfile`                                                                     | Cache được, trả qua endpoint `@Public()`.                           |
-| Cá nhân   | `User`, `Lead`, `SellerRequest`, `SavedHome`, `SavedSearch`, `PriceAlert`, `Account`, `Session`, `Verification`, `TwoFactor`, `Passkey` | Không log, không trả ngoài chủ sở hữu hoặc brokerage.               |
-| Nhạy cảm  | (chưa có)                                                                                                                               | Không lưu SSN, số thẻ, số tài khoản. Dùng bên thứ ba có chứng nhận. |
+| Loại      | Bảng                                                                                                                                                   | Quy tắc                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| Công khai | `Listing`, `ListingPhoto`, `OpenHouse`, `Brokerage`, `AgentProfile`                                                                                    | Cache được, trả qua endpoint `@Public()`.                           |
+| Cá nhân   | `User`, `Lead`, `SellerRequest`, `StaffInvite`, `SavedHome`, `SavedSearch`, `PriceAlert`, `Account`, `Session`, `Verification`, `TwoFactor`, `Passkey` | Không log, không trả ngoài chủ sở hữu hoặc brokerage.               |
+| Nhạy cảm  | (chưa có)                                                                                                                                              | Không lưu SSN, số thẻ, số tài khoản. Dùng bên thứ ba có chứng nhận. |
 
 `AuditLog` chỉ thêm, không sửa, không xoá.
 
@@ -39,6 +39,8 @@ Không còn dùng, xoá ở lần deploy sau: `RefreshSession`, `OAuthAccount`, 
 `PriceAlert` là người đã bật email báo giảm giá, không có dòng là không nhận. `checkedAt` giữ nhịp một ngày và là khoá chống gửi trùng, như `emailCheckedAt`.
 
 `SellerRequest` là chủ nhà hỏi giá bán, tách khỏi `Lead` vì lead luôn gắn với một nhà đang đăng. Mọi agent của công ty nhận yêu cầu đều đọc được. Không xoá được công ty khi còn yêu cầu (`onDelete: Restrict`).
+
+`StaffInvite` là lời mời làm nhân viên, mỗi email một lời mời trong một công ty. Chỉ lưu SHA-256 của mã trong link (`tokenHash`). Nhận lời hoặc huỷ thì xoá dòng, lịch sử nằm ở `AuditLog`.
 
 `Lead` và `SellerRequest` có `status` (`new`, `contacted`, `closed`) và `note`. `note` là ghi chú nội bộ về khách, nên cũng là dữ liệu cá nhân: không log, không trả cho khách. `Lead.tourDate` và `tourPart` là ngày, buổi khách muốn xem nhà, theo giờ nơi có nhà; có cả hai hoặc không có gì.
 

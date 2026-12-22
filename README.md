@@ -17,7 +17,7 @@ npm run dev
 ```
 
 Web `http://localhost:3000`, API `http://localhost:4000/api/v1`, tài liệu API `http://localhost:4000/api/docs`.
-Tài khoản demo sau khi seed: `buyer@example.com`, `agent@example.com` hoặc `manager@example.com` (quản lý công ty), mật khẩu `Password-12345!`.
+Tài khoản demo sau khi seed: `buyer@example.com`, `agent@example.com`, `manager@example.com` (quản lý công ty) hoặc `admin@example.com` (hỗ trợ hệ thống), mật khẩu `Password-12345!`.
 
 Tên làm việc là `homes`: đổi bằng cách tìm và thay `@homes` và `us-homes`.
 Đọc `CLAUDE.md` rồi `docs/` trước khi làm tiếp; việc còn lại ở `docs/07-progress.md`.

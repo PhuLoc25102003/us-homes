@@ -56,10 +56,10 @@ function AddOpenHouse({ listingId, state }: { listingId: string; state: string }
     <form
       noValidate
       onSubmit={onSubmit}
-      className="grid gap-4 rounded-lg border border-border bg-surface p-5 sm:grid-cols-3"
+      className="grid gap-4 rounded-lg border grid-cols-2 border-border bg-surface p-5 @xl:grid-cols-3"
     >
       {TIMES.map(({ name, type }) => (
-        <Field key={name}>
+        <Field key={name} className={type === 'date' ? 'col-span-2 @xl:col-span-1' : undefined}>
           <FieldLabel htmlFor={`${id}-${name}`}>{t(`openHouse.${name}`)}</FieldLabel>
           <Input
             id={`${id}-${name}`}
@@ -74,7 +74,7 @@ function AddOpenHouse({ listingId, state }: { listingId: string; state: string }
           </FieldError>
         </Field>
       ))}
-      <Field className="sm:col-span-3">
+      <Field className="col-span-2 @xl:col-span-3">
         <FieldLabel htmlFor={`${id}-timeZone`}>{t('openHouse.timeZone')}</FieldLabel>
         <Controller
           control={form.control}
@@ -94,7 +94,7 @@ function AddOpenHouse({ listingId, state }: { listingId: string; state: string }
           )}
         />
       </Field>
-      <div className="flex flex-col items-start gap-2 sm:col-span-3">
+      <div className="flex flex-col col-span-2 items-start gap-2 @xl:col-span-3">
         <FieldError>{add.problem ? t(`openHouse.errors.${add.problem}`) : null}</FieldError>
         <Button type="submit" variant="secondary" loading={add.isPending}>
           {t('openHouse.add')}
@@ -162,7 +162,7 @@ export function OpenHouseEditor({ listingId, state }: { listingId: string; state
     <section
       id="open-houses"
       aria-labelledby="open-house-editor-title"
-      className="flex max-w-3xl scroll-mt-24 flex-col gap-4"
+      className="@container flex scroll-mt-24 flex-col gap-4"
     >
       <h2 id="open-house-editor-title" className="text-h2">
         {t('openHouse.title')}

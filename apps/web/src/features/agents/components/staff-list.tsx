@@ -5,9 +5,12 @@ import { useTranslation } from 'react-i18next';
 import { MessageItem, MessageList } from '@/components/common/message-list';
 import { cn } from '@/lib/utils';
 import { useStaff } from '../hooks';
+import { ChangeStaffRole } from './change-staff-role';
+import { RemoveStaff } from './remove-staff';
 import { ResetStaffMfa } from './reset-staff-mfa';
 
-export function StaffList() {
+/** `canManage`: quản lý công ty. ADMIN chỉ xem và gỡ xác thực hai lớp. */
+export function StaffList({ canManage }: { canManage: boolean }) {
   const { t } = useTranslation();
   return (
     <MessageList
@@ -37,9 +40,19 @@ export function StaffList() {
                   />
                   {t(mfaEnabled ? 'staff.mfaOn' : 'staff.mfaOff')}
                 </p>
-                {mfaEnabled && !isSelf ? <ResetStaffMfa id={id} name={name} /> : null}
               </div>
             </div>
+            {isSelf || !(canManage || mfaEnabled) ? null : (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {canManage ? (
+                  <>
+                    <ChangeStaffRole id={id} name={name} role={role} />
+                    <RemoveStaff id={id} name={name} />
+                  </>
+                ) : null}
+                {mfaEnabled ? <ResetStaffMfa id={id} name={name} /> : null}
+              </div>
+            )}
           </MessageItem>
         );
       }}

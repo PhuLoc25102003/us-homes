@@ -1,6 +1,13 @@
 import { z } from 'zod';
 import { envelope } from './api';
-import { appLocaleSchema, displayNameSchema, roleSchema } from './auth';
+import {
+  appLocaleSchema,
+  displayNameSchema,
+  emailSchema,
+  linkTokenSchema,
+  newPasswordSchema,
+  roleSchema,
+} from './auth';
 import { cursorMetaSchema } from './pagination';
 
 /** Hồ sơ công khai của agent. Không có email hay dữ liệu riêng. */
@@ -58,3 +65,52 @@ export const staffPageSchema = z.object({
 /** `locale` là ngôn ngữ của mail báo cho người bị gỡ. */
 export const resetStaffMfaSchema = z.object({ locale: appLocaleSchema.default('en') });
 export type ResetStaffMfaInput = z.infer<typeof resetStaffMfaSchema>;
+
+/** Vai trò mà quản lý công ty giao được. ADMIN chỉ đặt trong database. */
+export const staffRoleSchema = z.enum(['AGENT', 'BROKER_ADMIN']);
+export type StaffRole = z.infer<typeof staffRoleSchema>;
+
+export const changeStaffRoleSchema = z.object({ role: staffRoleSchema });
+export type ChangeStaffRoleInput = z.infer<typeof changeStaffRoleSchema>;
+
+/** Người nhận nhà và khách của người bị gỡ, phải cùng công ty. */
+export const removeStaffSchema = z.object({ transferToId: z.string().min(1).max(100) });
+export type RemoveStaffInput = z.infer<typeof removeStaffSchema>;
+
+/** `locale` là ngôn ngữ của mail mời. */
+export const createStaffInviteSchema = z.object({
+  email: emailSchema,
+  role: staffRoleSchema,
+  locale: appLocaleSchema.default('en'),
+});
+export type CreateStaffInviteInput = z.infer<typeof createStaffInviteSchema>;
+
+export const staffInviteSchema = z.object({
+  id: z.string(),
+  email: z.string(),
+  role: staffRoleSchema,
+  isExpired: z.boolean(),
+});
+export type StaffInvite = z.infer<typeof staffInviteSchema>;
+export const staffInviteResponseSchema = envelope(staffInviteSchema);
+export const staffInvitesResponseSchema = envelope(z.array(staffInviteSchema));
+
+export const staffInviteTokenSchema = z.object({ token: linkTokenSchema });
+export type StaffInviteTokenInput = z.infer<typeof staffInviteTokenSchema>;
+
+/** Nội dung lời mời, cho người cầm link trong mail. */
+export const staffInviteOfferSchema = z.object({
+  brokerageName: z.string(),
+  email: z.string(),
+  role: staffRoleSchema,
+  /** Email này chưa có tài khoản dùng được: phải đặt tên và mật khẩu. */
+  needsAccount: z.boolean(),
+});
+export type StaffInviteOffer = z.infer<typeof staffInviteOfferSchema>;
+export const staffInviteOfferResponseSchema = envelope(staffInviteOfferSchema);
+
+/** `account` bắt buộc khi `needsAccount`. */
+export const acceptStaffInviteSchema = staffInviteTokenSchema.extend({
+  account: z.object({ displayName: displayNameSchema, password: newPasswordSchema }).optional(),
+});
+export type AcceptStaffInviteInput = z.infer<typeof acceptStaffInviteSchema>;

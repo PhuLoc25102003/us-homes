@@ -20,7 +20,7 @@ export const emailSchema = z
   .max(254, vm('emailTooLong'))
   .pipe(z.email(vm('emailInvalid')));
 
-const newPasswordSchema = z
+export const newPasswordSchema = z
   .string(vm('required', { field: 'password' }))
   .min(PASSWORD_MIN_LENGTH, vm('passwordTooShort', { min: PASSWORD_MIN_LENGTH }))
   .max(PASSWORD_MAX_LENGTH, vm('tooLong', { field: 'password', max: PASSWORD_MAX_LENGTH }));
@@ -80,7 +80,7 @@ export const loginCodeSchema = z.object({
 export type LoginCodeInput = z.infer<typeof loginCodeSchema>;
 
 /** Mã trong link gửi qua mail. */
-const linkTokenSchema = z.string().min(1).max(1_000);
+export const linkTokenSchema = z.string().min(1).max(1_000);
 export const verifyEmailSchema = z.object({ token: linkTokenSchema });
 export type VerifyEmailInput = z.infer<typeof verifyEmailSchema>;
 

@@ -3,7 +3,7 @@ import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { BaseRepository } from '../base/base.repository';
 import type { ResourceOwner } from './can-manage-listing';
 
-export type OwnedResource = 'listing' | 'lead' | 'staff';
+export type OwnedResource = 'listing' | 'lead' | 'staff' | 'staffInvite';
 
 @Injectable()
 export class OwnershipRepository extends BaseRepository {
@@ -30,6 +30,14 @@ export class OwnershipRepository extends BaseRepository {
       });
       // ADMIN không thuộc công ty nào, để quản lý công ty không đụng tới được.
       return user && { agentId: id, brokerageId: user.role === 'ADMIN' ? null : user.brokerageId };
+    }
+
+    if (resource === 'staffInvite') {
+      const invite = await this.prisma.staffInvite.findUnique({
+        where: { id },
+        select: { brokerageId: true },
+      });
+      return invite && { agentId: null, brokerageId: invite.brokerageId };
     }
 
     const lead = await this.prisma.lead.findUnique({

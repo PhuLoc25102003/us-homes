@@ -1,14 +1,13 @@
 'use client';
 
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { UpdateAgentProfileInput } from '@homes/shared';
+import type { CreateStaffInviteInput, StaffRole, UpdateAgentProfileInput } from '@homes/shared';
 import { useRouter } from 'next/navigation';
-import { useTranslation } from 'react-i18next';
 import { browserApi, photoRequest } from '@/lib/api/client';
-import { toHttpError } from '@/lib/api/http-error';
-import { DEFAULT_LOCALE, isLocale } from '@/lib/i18n/config';
+import { HttpError, toHttpError } from '@/lib/api/http-error';
 import { assertPhotoFile } from '@/lib/photo-file';
-import { agentKeys, agentProfileOptions, staffOptions } from './queries';
+import { useLocale } from '@/lib/use-locale';
+import { agentKeys, agentProfileOptions, staffInvitesOptions, staffOptions } from './queries';
 
 export function useAgentProfile() {
   return useQuery(agentProfileOptions(browserApi));
@@ -56,8 +55,7 @@ export const useStaff = () => useInfiniteQuery(staffOptions(browserApi));
 /** Gỡ xác thực hai lớp của một nhân viên. Người đó nhận mail bằng ngôn ngữ đang xem. */
 export function useResetStaffMfa(id: string) {
   const queryClient = useQueryClient();
-  const { i18n } = useTranslation();
-  const locale = isLocale(i18n.language) ? i18n.language : DEFAULT_LOCALE;
+  const locale = useLocale();
   return useMutation({
     mutationFn: async () => {
       const { error, response } = await browserApi.POST('/api/v1/agents/staff/{id}/mfa/reset', {
@@ -69,6 +67,85 @@ export function useResetStaffMfa(id: string) {
     // Không chờ tải lại: danh sách mới bỏ nút này đi, khi đó lời báo thành công sẽ không chạy.
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: agentKeys.staff });
+    },
+  });
+}
+
+export function useChangeStaffRole(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (role: StaffRole) => {
+      const { error, response } = await browserApi.PATCH('/api/v1/agents/staff/{id}', {
+        params: { path: { id } },
+        body: { role },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: agentKeys.staff });
+    },
+  });
+}
+
+/** Gỡ một người, nhà và khách của họ sang tên `transferToId`. */
+export function useRemoveStaff(id: string) {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  return useMutation({
+    mutationFn: async (transferToId: string) => {
+      const { error, response } = await browserApi.POST('/api/v1/agents/staff/{id}/remove', {
+        params: { path: { id } },
+        body: { transferToId },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: agentKeys.staff });
+      // Bỏ bản trang công khai mà router đang giữ.
+      router.refresh();
+    },
+  });
+}
+
+export const useStaffInvites = () => useQuery(staffInvitesOptions(browserApi));
+
+/** Mời một người, hoặc gửi lại lời mời. Mail viết bằng ngôn ngữ đang xem. */
+export function useInviteStaff() {
+  const queryClient = useQueryClient();
+  const locale = useLocale();
+  const invite = useMutation({
+    mutationFn: async (input: Omit<CreateStaffInviteInput, 'locale'>) => {
+      const { error, response } = await browserApi.POST('/api/v1/agents/staff/invites', {
+        body: { ...input, locale },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: agentKeys.staffInvites });
+    },
+  });
+  const status = invite.error instanceof HttpError ? invite.error.status : 0;
+  const errorKey = !invite.error
+    ? null
+    : status === 409
+      ? 'staff.inviteOnStaff'
+      : status === 429
+        ? 'staff.inviteTooMany'
+        : 'staff.inviteError';
+  return { ...invite, errorKey } as const;
+}
+
+export function useCancelStaffInvite(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { error, response } = await browserApi.DELETE('/api/v1/agents/staff/invites/{id}', {
+        params: { path: { id } },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: agentKeys.staffInvites });
     },
   });
 }

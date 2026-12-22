@@ -13,6 +13,7 @@ export const routes = {
   login: '/login',
   signup: '/signup',
   forgotPassword: '/forgot-password',
+  joinStaff: '/join',
   twoFactor: '/two-factor',
   account: '/account',
   savedHomes: '/account/saved',

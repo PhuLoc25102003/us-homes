@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 
 /** Hộp thoại, theo shadcn/ui. Radix lo giữ focus, phím Esc và ARIA. */
 export const Dialog = DialogPrimitive.Root;
+export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 export const DialogTitle = DialogPrimitive.Title;
 export const DialogDescription = DialogPrimitive.Description;

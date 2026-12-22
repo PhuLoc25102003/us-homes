@@ -59,6 +59,23 @@ model Brokerage {
   listings       Listing[]
   leads          Lead[]
   sellerRequests SellerRequest[]
+  staffInvites   StaffInvite[]
+}
+
+/// Lời mời làm nhân viên, gửi qua mail. Nhận lời hoặc huỷ thì xoá dòng, không giữ email lại.
+model StaffInvite {
+  id          String   @id @default(cuid())
+  brokerageId String
+  email       String
+  role        Role
+  /// SHA-256 của mã trong link: đọc được database cũng không nhận lời thay được.
+  tokenHash   String   @unique
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  brokerage Brokerage @relation(fields: [brokerageId], references: [id], onDelete: Cascade)
+
+  @@unique([brokerageId, email])
 }
 
 model User {

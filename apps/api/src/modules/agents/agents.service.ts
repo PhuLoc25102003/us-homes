@@ -6,12 +6,13 @@ import {
   type AgentProfile,
   type AppLocale,
   type CursorPagination,
+  type StaffRole,
   type UpdateAgentProfileInput,
 } from '@homes/shared';
 import { AccountMailer } from '../../common/auth/account-mailer';
 import { cursorPage, decodeCursor, ok } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
-import { AppError } from '../../common/errors/app-error';
+import { AppError, forbiddenError } from '../../common/errors/app-error';
 import type { Env } from '../../config/env';
 import { webPageUrl } from '../../config/web-url';
 import { AuditService } from '../../infrastructure/audit/audit.service';
@@ -102,6 +103,42 @@ export class AgentsService {
     });
     const origins = this.config.get('CORS_ORIGINS', { infer: true });
     this.mail.sendAccountMail('mfaRemoved', email, locale, webPageUrl(origins, locale, '/login'));
+  }
+
+  async changeRole(id: string, role: StaffRole, user: CurrentUserData, ip: string) {
+    await this.agents.changeRole(id, role);
+    await this.audit.record({
+      actorId: user.id,
+      brokerageId: user.brokerageId,
+      action: 'staff.role',
+      entity: 'user',
+      entityId: id,
+      ip,
+      meta: { role },
+    });
+  }
+
+  /** Thẻ agent còn hiện ở trang nhà, nên làm mới cả hai nhóm trang. */
+  async removeFromStaff(id: string, transferToId: string, user: CurrentUserData, ip: string) {
+    if (!user.brokerageId) throw forbiddenError();
+    const moved = await this.agents.removeFromStaff(id, user.brokerageId, transferToId);
+    if (!moved) {
+      throw new AppError(
+        ERROR_CODES.NOT_FOUND,
+        'Choose someone else on your staff',
+        HttpStatus.NOT_FOUND,
+      );
+    }
+    await this.audit.record({
+      actorId: user.id,
+      brokerageId: user.brokerageId,
+      action: 'staff.remove',
+      entity: 'user',
+      entityId: id,
+      ip,
+      meta: { transferToId, ...moved },
+    });
+    await this.webCache.refresh(['agents', 'listings']);
   }
 
   /** Agent của công ty đứng tên trang. Cursor hỏng thì trả từ đầu, như danh sách nhà. */

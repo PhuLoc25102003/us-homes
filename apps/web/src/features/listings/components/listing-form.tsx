@@ -123,7 +123,7 @@ export function ListingForm({ home }: { home?: ListingDetail }) {
     );
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex max-w-3xl flex-col gap-8">
+    <form onSubmit={onSubmit} noValidate className="flex min-w-0 flex-col gap-8">
       <fieldset className="grid gap-4 sm:grid-cols-3">
         <legend className="mb-3 text-h2">{t('manage.sections.price')}</legend>
         {number('priceUsd')}
