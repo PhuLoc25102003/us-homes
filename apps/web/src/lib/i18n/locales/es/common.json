@@ -180,7 +180,9 @@
   "area": {
     "title": "Casas en venta en {{place}}",
     "description": "Explora casas en venta en {{place}}.",
-    "nearby": "Ciudades cercanas"
+    "nearby": "Ciudades cercanas",
+    "zips": "Casas por código ZIP",
+    "wholeCity": "Todas las casas en {{place}}"
   },
   "footer": {
     "equal": "Igualdad de oportunidades de vivienda",

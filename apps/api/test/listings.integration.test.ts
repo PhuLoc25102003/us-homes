@@ -202,12 +202,66 @@ describe('GET /listings/areas/:state/:city', () => {
     await createListing(app, { city: 'St. Louis', state: 'MO' });
     await createListing(app, { city: 'St. Louis', state: 'MO', status: 'sold' });
     await createListing(app, { city: 'McAllen', state: 'TX' });
-    expect(await name('mo/st-louis')).toEqual({ city: 'St. Louis', state: 'MO' });
-    expect(await name('TX/mcallen')).toEqual({ city: 'McAllen', state: 'TX' });
+    expect(await name('mo/st-louis')).toEqual({
+      city: 'St. Louis',
+      state: 'MO',
+      zips: [{ zip: '95112', count: 2 }],
+    });
+    expect(await name('TX/mcallen')).toMatchObject({ city: 'McAllen', state: 'TX' });
     expect(await name('ca/mcallen')).toBeNull();
   });
 
+  it('ZIP nhiều nhà xếp trước, chỉ tính nhà đang bán ở đúng thành phố', async () => {
+    await createListing(app, { postalCode: '95113' });
+    await createListing(app, { postalCode: '95125' });
+    await createListing(app, { postalCode: '95125' });
+    await createListing(app, { postalCode: '95118', status: 'sold' });
+    await createListing(app, { city: 'Campbell', postalCode: '95008' });
+    expect(await name('ca/san-jose')).toMatchObject({
+      zips: [
+        { zip: '95125', count: 2 },
+        { zip: '95113', count: 1 },
+      ],
+    });
+  });
+
   it('bang sai dạng trả 400', () => http().get('/api/v1/listings/areas/texas/austin').expect(400));
+});
+
+describe('GET /listings/sitemap', () => {
+  it('chỉ có nhà được lập chỉ mục, lô vượt quá thì rỗng', async () => {
+    const active = await createListing(app);
+    const pending = await createListing(app, { status: 'pending' });
+    await createListing(app, { status: 'sold' });
+    await createListing(app, { status: 'off_market' });
+    await createListing(app, { deletedAt: new Date() });
+
+    const { body } = await http().get('/api/v1/listings/sitemap').expect(200);
+    expect(body.meta).toEqual({ pages: 1 });
+    expect(body.data.map((home: { id: string }) => home.id).sort()).toEqual(
+      [active.id, pending.id].sort(),
+    );
+    const next = await http().get('/api/v1/listings/sitemap?page=1').expect(200);
+    expect(next.body).toEqual({ data: [], meta: { pages: 1 } });
+    await http().get('/api/v1/listings/sitemap?page=-1').expect(400);
+  });
+
+  it('khu vực đủ 3 nhà đang bán, gộp các cách viết cùng một URL', async () => {
+    const mo = { state: 'MO', postalCode: '63101' };
+    await createListing(app, { ...mo, city: 'St Louis' });
+    await createListing(app, { ...mo, city: 'St. Louis' });
+    await createListing(app, { ...mo, city: 'St. Louis', postalCode: '63102' });
+    await createListing(app);
+    await createListing(app);
+    await createListing(app, { status: 'sold' });
+    const { body } = await http().get('/api/v1/listings/sitemap/areas').expect(200);
+    expect(body.data).toEqual([{ state: 'MO', city: 'St Louis', zip: null }]);
+
+    await createListing(app);
+    const more = await http().get('/api/v1/listings/sitemap/areas').expect(200);
+    expect(more.body.data).toContainEqual({ state: 'CA', city: 'San Jose', zip: null });
+    expect(more.body.data).toContainEqual({ state: 'CA', city: 'San Jose', zip: '95112' });
+  });
 });
 
 describe('GET /listings/:id/similar', () => {

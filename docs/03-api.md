@@ -8,7 +8,9 @@ Tiền tố `/api/v1`. Tài liệu sống ở `/api/docs` (OpenAPI). Web sinh ki
 | GET               | /listings/map                                      | Công khai           | Theo `bbox`, tối đa 200                                                                              |
 | GET               | /listings/featured                                 | Công khai           | Nhà đầu trang chủ, kèm ảnh ngày và đêm                                                               |
 | GET               | /listings/areas                                    | Công khai           | Thành phố có nhà bán, tối đa 6                                                                       |
-| GET               | /listings/areas/:state/:city                       | Công khai           | Tên thật của thành phố theo slug, `null` nếu chưa có nhà nào                                         |
+| GET               | /listings/areas/:state/:city                       | Công khai           | Tên thật của thành phố theo slug kèm tối đa 12 ZIP có nhà bán, `null` nếu chưa có nhà nào            |
+| GET               | /listings/sitemap                                  | Công khai           | Trang nhà được lập chỉ mục, `page` từ 0, mỗi lô 5.000                                                |
+| GET               | /listings/sitemap/areas                            | Công khai           | Thành phố và ZIP có từ 3 nhà đang bán                                                                |
 | GET               | /listings/:id/similar                              | Công khai           | Tối đa 3 nhà cùng thành phố, cùng loại trước rồi giá gần nhất                                        |
 | GET               | /listings/:id                                      | Công khai           | Kèm ảnh, nguồn, agent                                                                                |
 | GET               | /listings/managed                                  | AGENT+              | Nhà của công ty mình (ADMIN: mọi nhà), mọi trạng thái, cursor, lọc `status`; kèm `canEdit`           |
@@ -43,5 +45,5 @@ Sau khi thêm, sửa, gỡ nhà hoặc sửa hồ sơ agent, API gọi `POST /ap
 ## Quy ước
 
 - Lỗi: `{ error: { code, message, details, requestId } }`, mã ở `packages/shared/src/errors.ts`.
-- Danh sách cursor: `?cursor=&limit=` (tối đa 50), trả `{ data, meta: { nextCursor, limit } }`.
+- Danh sách cursor: `?cursor=&limit=` (tối đa 50), trả `{ data, meta: { nextCursor, limit } }`. Ngoại lệ: `/listings/sitemap` chia lô theo số trang, vì sitemap con phải mở được mà không cần đọc lô trước.
 - Mọi response khai báo bằng `@ApiZodResponse(schema)`.

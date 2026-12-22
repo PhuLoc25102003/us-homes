@@ -70,6 +70,11 @@ type FeaturedRow = Prisma.ListingGetPayload<{ select: typeof FEATURED_SELECT }>;
 
 /** Nhà khách xem được và đang bán. */
 const ACTIVE = { status: 'active', deletedAt: null } satisfies Prisma.ListingWhereInput;
+/** Nhà được Google lập chỉ mục. Đã bán hoặc gỡ vẫn có trang, nhưng trang đó đặt `noindex`. */
+const INDEXED = {
+  status: { in: ['active', 'pending'] },
+  deletedAt: null,
+} satisfies Prisma.ListingWhereInput;
 
 function filtersToWhere(filters: Partial<ListingFilters>): Prisma.ListingWhereInput {
   const { state, city, zip, minPrice, maxPrice, beds, baths, type, status } = filters;
@@ -213,6 +218,22 @@ export class ListingsRepository extends BaseRepository {
     return rows.map((row) => row.city);
   }
 
+  /** Số nhà đang bán theo từng ZIP. Không truyền `area` thì lấy cả nước. */
+  async activeZips(area?: { state: string; cities: string[] }) {
+    const rows = await this.prisma.listing.groupBy({
+      by: ['state', 'city', 'postalCode'],
+      where: { ...ACTIVE, ...(area && { state: area.state, city: { in: area.cities } }) },
+      _count: { id: true },
+      orderBy: [{ state: 'asc' }, { city: 'asc' }, { postalCode: 'asc' }],
+    });
+    return rows.map(({ state, city, postalCode, _count }) => ({
+      state,
+      city,
+      zip: postalCode,
+      count: _count.id,
+    }));
+  }
+
   findSimilarBase(id: string) {
     return this.prisma.listing.findFirst({
       where: { id, deletedAt: null },
@@ -308,20 +329,25 @@ export class ListingsRepository extends BaseRepository {
     });
   }
 
-  /** Dùng cho sitemap: mọi trang nhà công khai, chia lô theo id. */
-  async sitemapBatch(cursor: string | undefined, take: number) {
-    return this.prisma.listing.findMany({
-      where: { deletedAt: null, ...(cursor ? { id: { gt: cursor } } : {}) },
-      orderBy: { id: 'asc' },
-      take,
-      select: {
-        id: true,
-        addressLine: true,
-        city: true,
-        state: true,
-        postalCode: true,
-        updatedAt: true,
-      },
-    });
+  /** Trang nhà được lập chỉ mục. Xếp theo id để một nhà không đổi lô khi giá hay ngày đăng đổi. */
+  async sitemapPage(page: number, take: number) {
+    const [rows, total] = await Promise.all([
+      this.prisma.listing.findMany({
+        where: INDEXED,
+        orderBy: { id: 'asc' },
+        skip: page * take,
+        take,
+        select: {
+          id: true,
+          addressLine: true,
+          city: true,
+          state: true,
+          postalCode: true,
+          updatedAt: true,
+        },
+      }),
+      this.prisma.listing.count({ where: INDEXED }),
+    ]);
+    return { rows, total };
   }
 }

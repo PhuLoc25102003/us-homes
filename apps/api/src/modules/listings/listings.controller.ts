@@ -24,14 +24,18 @@ import {
   listingPageSchema,
   listingMapQuerySchema,
   listingSearchSchema,
+  listingSitemapQuerySchema,
+  listingSitemapResponseSchema,
   managedListingPageSchema,
   managedListingQuerySchema,
+  sitemapAreasResponseSchema,
   updateListingSchema,
 } from '@homes/shared';
 import type {
   CreateListingInput,
   ListingMapQuery,
   ListingSearch,
+  ListingSitemapQuery,
   ManagedListingQuery,
   UpdateListingInput,
 } from '@homes/shared';
@@ -94,13 +98,32 @@ export class ListingsController {
   @Public()
   @PublicCache()
   @Get('areas/:state/:city')
-  @ApiOperation({ summary: 'Real city name for the slug used in area page URLs' })
+  @ApiOperation({ summary: 'Real city name and ZIPs for the slug used in area page URLs' })
   @ApiZodResponse(areaNameResponseSchema)
   areaName(
     @Param('state', new ZodValidationPipe(usStateSchema)) state: string,
     @Param('city') city: string,
   ) {
     return this.listings.areaName(state, city);
+  }
+
+  @Public()
+  @PublicCache()
+  @Get('sitemap')
+  @ApiOperation({ summary: 'Listing pages for the sitemap, in fixed batches' })
+  @ApiZodQuery(listingSitemapQuerySchema)
+  @ApiZodResponse(listingSitemapResponseSchema)
+  sitemap(@Query(new ZodValidationPipe(listingSitemapQuerySchema)) { page }: ListingSitemapQuery) {
+    return this.listings.sitemap(page);
+  }
+
+  @Public()
+  @PublicCache()
+  @Get('sitemap/areas')
+  @ApiOperation({ summary: 'City and ZIP pages with enough homes to be indexed' })
+  @ApiZodResponse(sitemapAreasResponseSchema)
+  sitemapAreas() {
+    return this.listings.sitemapAreas();
   }
 
   @Get('managed')

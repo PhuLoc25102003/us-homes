@@ -1,6 +1,8 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
+  areaPath,
   ERROR_CODES,
+  MIN_LISTINGS_TO_INDEX,
   slugify,
   type CreateListingInput,
   type ListingCard,
@@ -84,6 +86,10 @@ function notFound(): AppError {
 /** Số thành phố tối đa ở phần "Theo khu vực" của trang chủ. */
 const MAX_AREAS = 6;
 const MAX_SIMILAR = 3;
+/** Số ZIP tối đa ở trang thành phố. */
+const MAX_ZIPS = 12;
+/** Mỗi nhà có một URL cho mỗi ngôn ngữ, nên 5.000 nhà còn xa trần 50.000 URL của một sitemap. */
+const SITEMAP_PAGE_SIZE = 5000;
 /** Lấy dư ở mỗi phía giá để còn chọn nhà cùng loại. */
 const SIMILAR_CANDIDATES = 12;
 
@@ -127,8 +133,44 @@ export class ListingsService {
   /** URL bỏ dấu chấm và chữ hoa, nên phải so với tên có thật thay vì suy ngược. */
   async areaName(state: string, citySlug: string) {
     const names = await this.listings.cityNames(state);
-    const city = names.find((name) => slugify(name) === citySlug);
-    return ok(city ? { city, state } : null);
+    const spellings = names.filter((name) => slugify(name) === citySlug);
+    const [city] = spellings;
+    if (!city) return ok(null);
+    const counts = new Map<string, number>();
+    for (const { zip, count } of await this.listings.activeZips({ state, cities: spellings })) {
+      counts.set(zip, (counts.get(zip) ?? 0) + count);
+    }
+    const zips = [...counts]
+      .map(([zip, count]) => ({ zip, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, MAX_ZIPS);
+    return ok({ city, state, zips });
+  }
+
+  async sitemap(page: number) {
+    const { rows, total } = await this.listings.sitemapPage(page, SITEMAP_PAGE_SIZE);
+    return {
+      data: rows.map((row) => ({ ...row, updatedAt: row.updatedAt.toISOString() })),
+      meta: { pages: Math.ceil(total / SITEMAP_PAGE_SIZE) },
+    };
+  }
+
+  /** Gộp theo URL, vì hai cách viết một tên thành phố dẫn tới cùng một trang. */
+  async sitemapAreas() {
+    const areas = new Map<string, { state: string; city: string; zip: string | null; n: number }>();
+    for (const { state, city, zip, count } of await this.listings.activeZips()) {
+      for (const area of [null, zip]) {
+        const path = areaPath(state, city, area ?? undefined);
+        const known = areas.get(path);
+        if (known) known.n += count;
+        else areas.set(path, { state, city, zip: area, n: count });
+      }
+    }
+    return ok(
+      [...areas.values()]
+        .filter((area) => area.n >= MIN_LISTINGS_TO_INDEX)
+        .map(({ state, city, zip }) => ({ state, city, zip })),
+    );
   }
 
   /** Nhà cùng thành phố: cùng loại trước, rồi giá gần nhất. */

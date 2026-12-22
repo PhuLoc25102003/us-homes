@@ -216,8 +216,42 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Real city name for the slug used in area page URLs */
+        /** Real city name and ZIPs for the slug used in area page URLs */
         get: operations["ListingsController_areaName"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/sitemap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listing pages for the sitemap, in fixed batches */
+        get: operations["ListingsController_sitemap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/sitemap/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** City and ZIP pages with enough homes to be indexed */
+        get: operations["ListingsController_sitemapAreas"];
         put?: never;
         post?: never;
         delete?: never;
@@ -899,7 +933,69 @@ export interface operations {
                         data: {
                             city: string;
                             state: string;
+                            zips: {
+                                zip: string;
+                                count: number;
+                            }[];
                         } | null;
+                    };
+                };
+            };
+        };
+    };
+    ListingsController_sitemap: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            addressLine: string;
+                            city: string;
+                            state: string;
+                            postalCode: string;
+                            updatedAt: string;
+                        }[];
+                        meta: {
+                            pages: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ListingsController_sitemapAreas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            state: string;
+                            city: string;
+                            zip: string | null;
+                        }[];
                     };
                 };
             };

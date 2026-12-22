@@ -139,6 +139,65 @@ export async function fetchSimilarHomes(id: string, api: Api) {
   return (await orNull(request))?.data ?? [];
 }
 
+/** Một lô trang nhà cho sitemap, và tổng số lô. Lỗi thì ném, để Google giữ bản cũ. */
+export async function fetchSitemapHomes(page: number, api: Api) {
+  const { data, error, response } = await api.GET('/api/v1/listings/sitemap', {
+    params: { query: { page } },
+  });
+  if (!data) throw toHttpError(response.status, error);
+  return data;
+}
+
+/** Trang thành phố và ZIP đủ nhà để lập chỉ mục. */
+export async function fetchSitemapAreas(api: Api) {
+  const { data, error, response } = await api.GET('/api/v1/listings/sitemap/areas');
+  if (!data) throw toHttpError(response.status, error);
+  return data.data;
+}
+
+/** Số nhà ở trang khu vực; còn lại xem ở trang tìm nhà. */
+const AREA_COUNT = 24;
+
+/** Dùng khi chưa từng có nhà ở thành phố đó, nên không có tên thật để lấy. */
+const titleCase = (slug: string) =>
+  slug
+    .split('-')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+
+/** Trang khu vực: thành phố theo slug trên URL, hoặc một ZIP của thành phố đó. Gọi ở server. */
+export async function fetchArea(state: string, citySlug: string, zip: string | null, api: Api) {
+  const name = await api.GET('/api/v1/listings/areas/{state}/{city}', {
+    params: { path: { state, city: citySlug } },
+  });
+  if (!name.data) throw toHttpError(name.response.status, name.error);
+  const stateCode = state.toUpperCase();
+  const city = name.data.data?.city ?? titleCase(citySlug);
+  const { data, error, response } = await api.GET('/api/v1/listings', {
+    params: {
+      query: {
+        state: stateCode,
+        city,
+        zip: zip ?? undefined,
+        status: 'active',
+        sort: 'newest',
+        limit: AREA_COUNT,
+      },
+    },
+  });
+  if (!data) throw toHttpError(response.status, error);
+  return {
+    city,
+    state: stateCode,
+    zip,
+    cityPlace: `${city}, ${stateCode}`,
+    place: zip ? `${city}, ${stateCode} ${zip}` : `${city}, ${stateCode}`,
+    zips: name.data.data?.zips ?? [],
+    listings: data.data,
+  };
+}
+export type Area = Awaited<ReturnType<typeof fetchArea>>;
+
 /** Số nhà ở phần "Nhà mới nhất" của trang chủ. */
 const NEWEST_COUNT = 3;
 

@@ -22,5 +22,5 @@ export const routes = {
   privacyChoices: '/privacy/choices',
   terms: '/terms',
   listing: listingPath,
-  area: (state: string, city: string) => areaPath(state, city),
+  area: areaPath,
 } as const;
