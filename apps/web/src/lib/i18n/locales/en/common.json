@@ -319,7 +319,11 @@
     "seeAll_other": "See all {{count}} agents",
     "emptyTitle": "No agent profiles yet",
     "emptyHint": "Profiles appear here once they are published.",
-    "errorTitle": "We could not load our agents"
+    "errorTitle": "We could not load our agents",
+    "listedBy": "Listed by",
+    "homes": "Homes listed by {{name}}",
+    "noHomes": "No homes for sale right now.",
+    "browse": "See all homes"
   },
   "sell": {
     "title": "What could your home sell for?",
@@ -776,6 +780,42 @@
       "pending": "Sale pending",
       "sold": "Sold",
       "off_market": "Taken off the market"
+    }
+  },
+  "openHouse": {
+    "label": "Open house:",
+    "title": "Open houses",
+    "hint": "Drop in during these hours. Times are local to the home.",
+    "filter": "Open house",
+    "thisWeekend": "This weekend",
+    "weekend": "Open house this weekend",
+    "eventName": "Open house at {{address}}",
+    "goTo": "Go to open houses",
+    "empty": "No open houses planned. Add one and it shows on the home page and in search.",
+    "date": "Date",
+    "startTime": "Starts",
+    "endTime": "Ends",
+    "timeZone": "Time zone of the home",
+    "add": "Add open house",
+    "added": "Open house added.",
+    "remove": "Remove",
+    "removed": "Open house removed.",
+    "errors": {
+      "date": "Choose a time that has not passed, within 90 days.",
+      "startTime": "Enter a start time.",
+      "endTime": "Enter an end time after the start.",
+      "limit": "This home already has 10 open houses. Remove one first.",
+      "add": "We could not add the open house. Try again.",
+      "remove": "We could not remove the open house. Try again."
+    },
+    "zones": {
+      "America/New_York": "Eastern",
+      "America/Chicago": "Central",
+      "America/Denver": "Mountain",
+      "America/Phoenix": "Arizona (no daylight saving)",
+      "America/Los_Angeles": "Pacific",
+      "America/Anchorage": "Alaska",
+      "Pacific/Honolulu": "Hawaii"
     }
   }
 }

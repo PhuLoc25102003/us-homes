@@ -1,6 +1,7 @@
 import {
   buildBreadcrumbJsonLd,
   buildListingJsonLd,
+  buildOpenHouseJsonLd,
   listingCardSchema,
   listingDetailSchema,
 } from '@homes/shared';
@@ -10,12 +11,14 @@ import { cache } from 'react';
 import { AppLink } from '@/components/common/app-link';
 import { JsonLd } from '@/components/common/json-ld';
 import { Button } from '@/components/ui/button';
+import { AgentCard } from '@/features/agents/components/agent-card';
 import { ContactAgentForm } from '@/features/listings/components/contact-agent-form';
 import { MortgageCalculator } from '@/features/listings/components/mortgage-calculator';
 import { HomeFacts } from '@/features/listings/components/home-facts';
 import { HomeLocation } from '@/features/listings/components/home-location';
 import { PhotoGallery } from '@/features/listings/components/photo-gallery';
 import { ShareButton } from '@/features/listings/components/share-button';
+import { OpenHouses } from '@/features/listings/components/open-houses';
 import { PriceCut } from '@/features/listings/components/price-cut';
 import { PriceHistory } from '@/features/listings/components/price-history';
 import { SaveButton } from '@/features/listings/components/save-button';
@@ -115,6 +118,15 @@ export default async function ListingPage({ params }: Props) {
     <article className="flex flex-col gap-6">
       <JsonLd data={buildListingJsonLd(listing, absoluteUrl(locale, canonical))} />
       <JsonLd data={buildBreadcrumbJsonLd(crumbs)} />
+      {listing.openHouses.map((openHouse) => (
+        <JsonLd
+          key={openHouse.id}
+          data={buildOpenHouseJsonLd(openHouse, listing, {
+            url: absoluteUrl(locale, canonical),
+            name: t('openHouse.eventName', { address: listing.addressLine }),
+          })}
+        />
+      ))}
       <nav aria-label="Breadcrumb" className="text-small text-text-muted">
         <ol className="flex flex-wrap gap-x-2">
           {crumbs.slice(0, -1).map((crumb, index) => (
@@ -152,6 +164,7 @@ export default async function ListingPage({ params }: Props) {
               <SaveButton listing={card} />
             </div>
           </header>
+          <OpenHouses openHouses={listing.openHouses} />
           <HomeFacts listing={listing} t={t} />
           {listing.description ? (
             <section>
@@ -183,6 +196,7 @@ export default async function ListingPage({ params }: Props) {
         </div>
 
         <aside className="flex flex-col gap-4">
+          <AgentCard agent={listing.agent} locale={locale} t={t} />
           <div id="contact">
             <ContactAgentForm listingId={listing.id} />
           </div>

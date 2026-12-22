@@ -1,4 +1,4 @@
-import { areaPath, listingPath } from '@homes/shared';
+import { agentPath, areaPath, listingPath } from '@homes/shared';
 
 /**
  * Mọi đường dẫn nội bộ của web, chưa có tiền tố ngôn ngữ (thêm bằng `localePath`, `useLocalePath`).
@@ -28,4 +28,5 @@ export const routes = {
   terms: '/terms',
   listing: listingPath,
   area: areaPath,
+  agent: agentPath,
 } as const;

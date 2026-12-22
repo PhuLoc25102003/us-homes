@@ -18,6 +18,7 @@ interface Words {
   year: (year: number) => string;
   hoa: (price: string) => string;
   noHoa: string;
+  openHouse: string;
   types: Record<PropertyType, string>;
   reason: string;
 }
@@ -36,6 +37,7 @@ const WORDS: Record<AppLocale, Words> = {
     year: (year) => `Built ${year} or later`,
     hoa: (price) => `HOA up to ${price}/mo`,
     noHoa: 'No HOA fee',
+    openHouse: 'Open house this weekend',
     types: {
       single_family: 'House',
       condo: 'Condo',
@@ -59,6 +61,7 @@ const WORDS: Record<AppLocale, Words> = {
     year: (year) => `Construida en ${year} o después`,
     hoa: (price) => `HOA hasta ${price}/mes`,
     noHoa: 'Sin cuota de HOA',
+    openHouse: 'Casa abierta este fin de semana',
     types: {
       single_family: 'Casa',
       condo: 'Condominio',
@@ -81,7 +84,8 @@ function describePrice({ minPrice, maxPrice }: SavedSearchFilters, words: Words)
 
 /** "Austin, TX · Up to $750,000 · 2+ beds". */
 function describeSearch(filters: SavedSearchFilters, words: Words): string {
-  const { city, state, zip, beds, baths, type, minSqft, minYear, maxHoa, keyword } = filters;
+  const { city, state, zip, beds, baths, type, minSqft, minYear, maxHoa, keyword, openHouse } =
+    filters;
   return [
     zip ?? ([city, state].filter(Boolean).join(', ') || words.anywhere),
     describePrice(filters, words),
@@ -92,6 +96,7 @@ function describeSearch(filters: SavedSearchFilters, words: Words): string {
     minYear ? words.year(minYear) : null,
     maxHoa === undefined ? null : maxHoa ? words.hoa(usd.format(maxHoa)) : words.noHoa,
     keyword ? `“${keyword}”` : null,
+    openHouse ? words.openHouse : null,
   ]
     .filter(Boolean)
     .join(' · ');

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { envelope } from './api';
+import { openHouseSchema } from './open-house';
 import { cursorMetaSchema, cursorPaginationSchema } from './pagination';
 
 export const PROPERTY_TYPES = [
@@ -74,6 +75,8 @@ export const listingFiltersSchema = z.object({
     .max(50)
     .refine((text) => !text.includes('\0'), 'Invalid keyword')
     .optional(),
+  /** Có buổi mở cửa cuối tuần này, tính theo múi giờ của căn nhà. */
+  openHouse: z.enum(['weekend']).optional(),
   status: listingStatusSchema.default('active'),
   sort: listingSortSchema.default('newest'),
 });
@@ -90,11 +93,16 @@ export const FILTER_FIELDS = {
   year: ['minYear'],
   hoa: ['maxHoa'],
   keyword: ['keyword'],
+  openHouse: ['openHouse'],
 } as const satisfies Record<string, readonly (keyof ListingFilters)[]>;
 export type FilterName = keyof typeof FILTER_FIELDS;
 export const FILTER_NAMES = Object.keys(FILTER_FIELDS) as FilterName[];
 
-export const listingSearchSchema = listingFiltersSchema.extend(cursorPaginationSchema.shape);
+export const listingSearchSchema = listingFiltersSchema.extend({
+  ...cursorPaginationSchema.shape,
+  /** Nhà của một agent, cho trang của agent. Không phải điều kiện khách chọn được. */
+  agentId: z.string().max(64).optional(),
+});
 export type ListingSearch = z.infer<typeof listingSearchSchema>;
 
 export const listingMapQuerySchema = listingFiltersSchema
@@ -127,6 +135,8 @@ export const listingCardSchema = z.object({
   listedAt: z.string(),
   /** Số tiền đã giảm so với giá 14 ngày trước, `null` khi không giảm hoặc nhà không còn bán. */
   priceCutUsd: z.number().nullable().default(null),
+  /** Buổi mở cửa gần nhất chưa kết thúc. */
+  nextOpenHouse: openHouseSchema.nullable().default(null),
 });
 export type ListingCard = z.infer<typeof listingCardSchema>;
 
@@ -164,7 +174,17 @@ export const listingDetailSchema = listingCardSchema.extend({
     listingBrokerage: z.string().nullable(),
     updatedAt: z.string(),
   }),
-  agent: z.object({ id: z.string(), displayName: z.string() }).nullable(),
+  /** Gần nhất trước. */
+  openHouses: z.array(openHouseSchema).default([]),
+  /** `null` khi agent chưa đăng hồ sơ: người chưa đồng ý thì không nêu tên. */
+  agent: z
+    .object({
+      id: z.string(),
+      displayName: z.string(),
+      photoUrl: z.string().nullable().default(null),
+      licenseNumber: z.string().nullable().default(null),
+    })
+    .nullable(),
 });
 export type ListingDetail = z.infer<typeof listingDetailSchema>;
 

@@ -240,6 +240,7 @@ model Listing {
   leads       Lead[]
   saved       SavedHome[]
   priceEvents ListingPriceEvent[]
+  openHouses  OpenHouse[]
 
   @@unique([source, externalId])
   @@index([state, city, status, priceUsd])
@@ -279,6 +280,22 @@ model ListingPriceEvent {
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
   @@index([listingId, createdAt])
+}
+
+/// Một buổi mở cửa cho khách tới xem nhà.
+model OpenHouse {
+  id        String   @id @default(cuid())
+  listingId String
+  startsAt  DateTime
+  endsAt    DateTime
+  /// Tên IANA của múi giờ nơi có nhà, như `America/Chicago`. Giờ luôn hiện theo múi giờ này.
+  timeZone  String
+  createdAt DateTime @default(now())
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, endsAt])
+  @@index([endsAt])
 }
 
 /// Người đã bật email báo giảm giá các nhà đã lưu. Không có dòng là không nhận.

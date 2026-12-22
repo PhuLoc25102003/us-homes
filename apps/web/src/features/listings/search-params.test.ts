@@ -14,6 +14,7 @@ const empty: SearchState = {
   minYear: null,
   maxHoa: null,
   keyword: null,
+  openHouse: null,
   sort: 'newest',
   view: 'list',
   bbox: null,

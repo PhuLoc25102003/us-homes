@@ -1,12 +1,6 @@
 'use client';
 
-import {
-  createLeadSchema,
-  isoDay,
-  MAX_TOUR_DAYS,
-  TOUR_PARTS,
-  type CreateLeadInput,
-} from '@homes/shared';
+import { createLeadSchema, MAX_TOUR_DAYS, TOUR_PARTS, type CreateLeadInput } from '@homes/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useId } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -16,14 +10,9 @@ import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { localDay } from '@/lib/utils';
 import { useCreateLead } from '../hooks';
 import { ChoicePills } from './choice-pills';
-
-/** Ngày theo lịch của khách: buổi tối ở Mỹ thì UTC đã sang ngày hôm sau. */
-const localDay = (offset: number) => {
-  const now = new Date();
-  return isoDay(offset, new Date(now.getTime() - now.getTimezoneOffset() * 60_000));
-};
 
 /** Ô không bắt buộc mà để trống là không có, không phải số điện thoại sai. */
 const orUndefined = (value?: string) => value || undefined;

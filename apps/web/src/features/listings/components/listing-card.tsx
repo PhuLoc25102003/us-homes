@@ -10,6 +10,7 @@ import { formatNumber, formatUsd } from '@/lib/utils';
 import { usePrefetchListing } from '../hooks';
 import { HomePhotoTransition } from './home-photo-transition';
 import { ListingStatus } from './listing-status';
+import { NextOpenHouse } from './open-houses';
 import { PriceCut } from './price-cut';
 import { SaveButton } from './save-button';
 
@@ -58,6 +59,7 @@ export function ListingCard({ listing, priority = false }: { listing: Card; prio
             {listing.sqft ? ` · ${t('listing.sqft', { value: formatNumber(listing.sqft) })}` : ''}
           </p>
           <p className="text-small">{address}</p>
+          <NextOpenHouse openHouse={listing.nextOpenHouse} />
         </div>
       </AppLink>
       <SaveButton listing={listing} className="absolute top-2 right-2" />

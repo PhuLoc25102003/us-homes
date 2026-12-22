@@ -122,11 +122,11 @@ Issue #60.
 
 **Tiêu chí**
 
-- [ ] `/agents/<tên>-<id>`: ảnh, giấy phép, giới thiệu, nhà đang bán của agent đó. Chỉ có khi hồ sơ đã đăng; gỡ thì 404. Có trong sitemap.
-- [ ] Trang nhà có thẻ nhỏ của agent, link tới trang đó.
-- [ ] Agent thêm lịch mở cửa cho nhà: ngày, giờ bắt đầu, giờ kết thúc. Lịch đã qua tự ẩn.
-- [ ] Hiện trên thẻ nhà, trang nhà, JSON-LD `Event`, và lọc được "Open house this weekend".
-- [ ] Giờ hiện theo múi giờ của căn nhà, có ghi tên múi giờ.
+- [x] `/agents/<tên>-<id>`: ảnh, giấy phép, giới thiệu, nhà đang bán của agent đó. Chỉ có khi hồ sơ đã đăng; gỡ thì 404. Có trong sitemap.
+- [x] Trang nhà có thẻ nhỏ của agent, link tới trang đó.
+- [x] Agent thêm lịch mở cửa cho nhà: ngày, giờ bắt đầu, giờ kết thúc. Lịch đã qua tự ẩn.
+- [x] Hiện trên thẻ nhà, trang nhà, JSON-LD `Event`, và lọc được "Open house this weekend".
+- [x] Giờ hiện theo múi giờ của căn nhà, có ghi tên múi giờ.
 
 **Kỹ thuật:** bảng `OpenHouse(id, listingId, startsAt, endsAt, timeZone)`. Múi giờ do agent chọn, gợi ý sẵn theo bang.
 

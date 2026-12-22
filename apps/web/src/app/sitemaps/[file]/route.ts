@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { fetchAgents } from '@/features/agents/queries';
 import { fetchSitemapAreas, fetchSitemapHomes } from '@/features/listings/queries';
 import { publicApi } from '@/lib/api/server';
 import { LOCALES } from '@/lib/i18n/config';
@@ -23,13 +24,17 @@ export async function GET(_request: Request, { params }: RouteContext<'/sitemaps
   const api = publicApi({ revalidate: 3600, tags: ['listings'] });
 
   if (file === 'pages.xml') {
-    const areas = await fetchSitemapAreas(api);
+    const [areas, agents] = await Promise.all([
+      fetchSitemapAreas(api),
+      fetchAgents(publicApi({ revalidate: 3600, tags: ['agents'] })),
+    ]);
     const paths = [
       routes.home,
       routes.homes,
       routes.sell,
       routes.agents,
       routes.areas,
+      ...(agents ?? []).map((agent) => routes.agent(agent)),
       ...areas.map(({ state, city, zip }) => routes.area(state, city, zip ?? undefined)),
     ];
     return xmlResponse(buildSitemap(paths.flatMap((path) => inEveryLocale(path))));

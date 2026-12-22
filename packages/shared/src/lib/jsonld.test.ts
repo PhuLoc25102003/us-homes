@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ListingDetail } from '../schemas/listing';
-import { buildBreadcrumbJsonLd, buildListingJsonLd } from './jsonld';
+import { buildBreadcrumbJsonLd, buildListingJsonLd, buildOpenHouseJsonLd } from './jsonld';
 
 const listing: ListingDetail = {
   id: 'abc',
@@ -28,6 +28,8 @@ const listing: ListingDetail = {
   photos: [{ url: 'https://cdn.example.com/1.jpg', alt: 'Front', width: 1600, height: 1067 }],
   attribution: { source: 'Demo MLS', listingBrokerage: 'Demo Realty', updatedAt: '2026-01-03' },
   agent: null,
+  nextOpenHouse: null,
+  openHouses: [],
 };
 
 /** Các trường JSON-LD mà test đọc. */
@@ -56,6 +58,27 @@ describe('buildListingJsonLd', () => {
     ) as unknown as ListingLd;
     expect(ld.offers.availability).toBe('https://schema.org/SoldOut');
     expect(ld.about.floorSize).toBeUndefined();
+  });
+});
+
+describe('buildOpenHouseJsonLd', () => {
+  it('là sự kiện diễn ra tại căn nhà, ảnh có URL đầy đủ', () => {
+    const event = buildOpenHouseJsonLd(
+      {
+        id: 'o1',
+        startsAt: '2026-01-10T19:00:00.000Z',
+        endsAt: '2026-01-10T21:00:00.000Z',
+        timeZone: 'America/Chicago',
+      },
+      listing,
+      { url: 'https://example.com/x', name: 'Open house' },
+    );
+    expect(event).toMatchObject({
+      '@type': 'Event',
+      startDate: '2026-01-10T19:00:00.000Z',
+      endDate: '2026-01-10T21:00:00.000Z',
+      location: { address: { streetAddress: listing.addressLine } },
+    });
   });
 });
 

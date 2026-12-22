@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { UpdateAgentProfileInput } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
+import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 interface PageQuery {
@@ -14,6 +15,22 @@ const afterName = (after: PageQuery['after']) =>
   after && {
     OR: [{ displayName: { gt: after.name } }, { displayName: after.name, id: { gt: after.id } }],
   };
+
+const published = (brokerageId: string) =>
+  ({
+    brokerageId,
+    role: { in: ['AGENT', 'BROKER_ADMIN'] },
+    deletedAt: null,
+    agentProfile: { isPublished: true },
+  }) satisfies Prisma.UserWhereInput;
+
+const AGENT_SELECT = {
+  id: true,
+  displayName: true,
+  licenseNumber: true,
+  agentProfile: { select: { photoUrl: true, bio: true } },
+} satisfies Prisma.UserSelect;
+export type AgentRow = Prisma.UserGetPayload<{ select: typeof AGENT_SELECT }>;
 
 const PROFILE_SELECT = {
   displayName: true,
@@ -96,24 +113,21 @@ export class AgentsRepository extends BaseRepository {
     });
   }
 
-  /** Người đã đăng hồ sơ, còn hoạt động và còn vai trò agent, xếp theo tên. */
+  /** Người đã đăng hồ sơ, còn hoạt động và còn vai trò agent. */
+  findPublished(id: string, brokerageId: string) {
+    return this.prisma.user.findFirst({
+      where: { id, ...published(brokerageId) },
+      select: AGENT_SELECT,
+    });
+  }
+
+  /** Như `findPublished` cho cả công ty, xếp theo tên. */
   listPublished({ brokerageId, after, take }: PageQuery) {
     return this.prisma.user.findMany({
-      where: {
-        brokerageId,
-        role: { in: ['AGENT', 'BROKER_ADMIN'] },
-        deletedAt: null,
-        agentProfile: { isPublished: true },
-        ...afterName(after),
-      },
+      where: { ...published(brokerageId), ...afterName(after) },
       orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
       take,
-      select: {
-        id: true,
-        displayName: true,
-        licenseNumber: true,
-        agentProfile: { select: { photoUrl: true, bio: true } },
-      },
+      select: AGENT_SELECT,
     });
   }
 }

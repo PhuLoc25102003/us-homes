@@ -13,6 +13,7 @@ export const agentSchema = z.object({
 });
 export type Agent = z.infer<typeof agentSchema>;
 
+export const agentResponseSchema = envelope(agentSchema);
 export const agentPageSchema = z.object({ data: z.array(agentSchema), meta: cursorMetaSchema });
 
 /** Hồ sơ của chính agent, kể cả khi chưa đăng. */

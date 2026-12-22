@@ -24,6 +24,11 @@ export function listingPath({ id, addressLine, city, state, postalCode }: Listin
   return `/homes/${slugify(state)}/${slugify(city)}/${slugify(`${addressLine} ${postalCode}`)}/${id}`;
 }
 
+/** Trang của agent: `/agents/demo-agent-<id>`. `id` không có gạch ngang, nên tách ra lại được. */
+export function agentPath({ id, name }: { id: string; name: string }): string {
+  return `/agents/${[slugify(name), id].filter(Boolean).join('-')}`;
+}
+
 /** Trang khu vực: thành phố, hoặc ZIP của thành phố. */
 export function areaPath(state: string, city: string, zip?: string): string {
   const base = `/${slugify(state)}/${slugify(city)}`;

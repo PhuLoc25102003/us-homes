@@ -102,7 +102,9 @@ test('sitemap lists the seeded homes', async ({ request }) => {
   expect(index).toContain('/sitemaps/pages.xml');
   expect(index).toContain('/sitemaps/homes-0.xml');
   expect(await text('/sitemaps/homes-0.xml')).toContain('/homes/ca/san-jose/');
-  expect(await text('/sitemaps/pages.xml')).toContain('/es/tx/austin<');
+  const pages = await text('/sitemaps/pages.xml');
+  expect(pages).toContain('/es/tx/austin<');
+  expect(pages).toContain('/agents/sample-agent-');
   for (const file of ['homes-9.xml', 'other.xml']) {
     expect((await request.get(`/sitemaps/${file}`)).status()).toBe(404);
   }
@@ -475,6 +477,27 @@ test.describe('home page', () => {
     const agents = page.getByRole('region', { name: 'Our agents' });
     await expect(agents.getByRole('heading', { level: 3 })).toHaveCount(3);
     await expect(page.getByRole('contentinfo')).toContainText('Demo Realty, CA license DEMO-0001');
+  });
+
+  test('an agent card opens a page of their own with their homes', async ({ page, request }) => {
+    await page.goto('/agents');
+    await page.getByRole('link', { name: 'Demo Agent' }).click();
+    await expect(page).toHaveURL(/\/agents\/demo-agent-\w+$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Demo Agent' })).toBeVisible();
+    const homes = page.getByRole('region', { name: 'Homes listed by Demo Agent' });
+    await expect(homes.locator('article').first()).toBeVisible();
+    await settle(page);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+    expect(serious, serious.map((v) => v.id).join(', ')).toEqual([]);
+    const url = new URL(page.url()).pathname;
+    await homes.locator('article a').first().click();
+    await page.getByRole('link', { name: /^Listed by Demo Agent/ }).click();
+    await expect(page).toHaveURL(url);
+    // Tên cũ trong URL dẫn về URL mới, id lạ là 404.
+    const old = await request.get(url.replace('demo-agent', 'old-name'), { maxRedirects: 0 });
+    expect(old.status()).toBe(308);
+    expect((await request.get('/agents/nobody-abc123')).status()).toBe(404);
   });
 
   test('a homeowner can ask for a price, in Spanish too', async ({ page }) => {

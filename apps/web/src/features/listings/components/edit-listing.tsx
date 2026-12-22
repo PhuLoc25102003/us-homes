@@ -6,7 +6,10 @@ import { LoadingState } from '@/components/common/state-views';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useManagedListing } from '../hooks';
 import { ListingForm } from './listing-form';
+import { OpenHouseEditor } from './open-house-editor';
 import { PhotoEditor } from './photo-editor';
+
+const JUMP_LINK = 'inline-flex min-h-11 items-center font-medium underline underline-offset-4';
 
 export function EditListing({ id }: { id: string }) {
   const { t } = useTranslation();
@@ -23,14 +26,17 @@ export function EditListing({ id }: { id: string }) {
   if (!home.data) return <AccountError error={home.error} onRetry={() => void home.refetch()} />;
   return (
     <div className="flex flex-col gap-12">
-      <a
-        href="#photos"
-        className="inline-flex min-h-11 items-center self-start font-medium underline underline-offset-4"
-      >
-        {t('photoEditor.goTo')}
-      </a>
+      <div className="flex flex-wrap gap-x-6">
+        <a href="#photos" className={JUMP_LINK}>
+          {t('photoEditor.goTo')}
+        </a>
+        <a href="#open-houses" className={JUMP_LINK}>
+          {t('openHouse.goTo')}
+        </a>
+      </div>
       <ListingForm home={home.data} />
       <PhotoEditor listingId={id} />
+      <OpenHouseEditor listingId={id} state={home.data.state} />
     </div>
   );
 }

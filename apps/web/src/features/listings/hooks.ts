@@ -14,6 +14,7 @@ import type {
   Bbox,
   CreateLeadInput,
   CreateListingInput,
+  CreateOpenHouseInput,
   ListingCard,
   ListingFilters,
   ListingStatus,
@@ -35,6 +36,7 @@ import {
   managedListingsOptions,
   savedHomesOptions,
   savedSearchesOptions,
+  openHousesOptions,
   photosOptions,
   priceEmailOptions,
   relaxOptions,
@@ -430,6 +432,54 @@ export function useRemovePhoto(id: string, photoId: string) {
       setPhotos((photos) => photos.filter((photo) => photo.id !== photoId));
       void refresh();
     },
+  });
+}
+
+export const useOpenHouses = (id: string) => useQuery(openHousesOptions(id, browserApi));
+
+/** Xong thì đọc lại danh sách, để đúng thứ tự và bỏ buổi vừa qua. */
+function useRefreshOpenHouses(id: string) {
+  const queryClient = useQueryClient();
+  const refresh = useRefreshListings();
+  return async () => {
+    void refresh();
+    await queryClient.invalidateQueries({ queryKey: listingKeys.openHouses(id) });
+  };
+}
+
+/** Lý do chưa thêm được, để form chỉ đúng cách sửa. */
+function openHouseProblem(error: Error): 'date' | 'limit' | 'add' {
+  const code = error instanceof HttpError ? error.code : null;
+  if (code === ERROR_CODES.OPEN_HOUSE_DATE) return 'date';
+  return code === ERROR_CODES.OPEN_HOUSE_LIMIT ? 'limit' : 'add';
+}
+
+export function useAddOpenHouse(id: string) {
+  const refresh = useRefreshOpenHouses(id);
+  const mutation = useMutation({
+    mutationFn: async (body: CreateOpenHouseInput) => {
+      const { error, response } = await browserApi.POST('/api/v1/listings/{id}/open-houses', {
+        params: { path: { id } },
+        body,
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: refresh,
+  });
+  return { ...mutation, problem: mutation.isError ? openHouseProblem(mutation.error) : null };
+}
+
+export function useRemoveOpenHouse(id: string) {
+  const refresh = useRefreshOpenHouses(id);
+  return useMutation({
+    mutationFn: async (openHouseId: string) => {
+      const { error, response } = await browserApi.DELETE(
+        '/api/v1/listings/{id}/open-houses/{openHouseId}',
+        { params: { path: { id, openHouseId } } },
+      );
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: refresh,
   });
 }
 
