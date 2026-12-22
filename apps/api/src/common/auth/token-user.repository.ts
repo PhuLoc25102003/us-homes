@@ -24,10 +24,14 @@ export class TokenUserRepository extends BaseRepository {
     });
   }
 
-  findStatus(id: string): Promise<{ deletedAt: Date | null; lockedAt: Date | null } | null> {
+  findStatus(id: string): Promise<{
+    deletedAt: Date | null;
+    lockedAt: Date | null;
+    emailVerified: boolean;
+  } | null> {
     return this.prisma.user.findUnique({
       where: { id },
-      select: { deletedAt: true, lockedAt: true },
+      select: { deletedAt: true, lockedAt: true, emailVerified: true },
     });
   }
 

@@ -66,6 +66,7 @@ export class UsersRepository extends BaseRepository {
           where: { providerId: { in: oauthProviderSchema.options } },
           select: { providerId: true, createdAt: true },
         },
+        passkeys: { ...newestFirst, select: { name: true, createdAt: true } },
         sessions: {
           ...newestFirst,
           select: { ipAddress: true, userAgent: true, expiresAt: true },

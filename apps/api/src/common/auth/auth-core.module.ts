@@ -5,6 +5,7 @@ import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { AccountMailer } from './account-mailer';
 import { createBetterAuth } from './better-auth';
 import { OwnershipRepository } from './ownership.repository';
+import { PasskeyAuthService } from './passkey-auth.service';
 import { BETTER_AUTH, SessionService } from './session.service';
 import { TokenUserRepository } from './token-user.repository';
 
@@ -15,6 +16,7 @@ import { TokenUserRepository } from './token-user.repository';
     OwnershipRepository,
     TokenUserRepository,
     SessionService,
+    PasskeyAuthService,
     {
       provide: BETTER_AUTH,
       inject: [ConfigService, PrismaService, TokenUserRepository, AccountMailer],
@@ -41,6 +43,6 @@ import { TokenUserRepository } from './token-user.repository';
       },
     },
   ],
-  exports: [OwnershipRepository, TokenUserRepository, SessionService],
+  exports: [OwnershipRepository, TokenUserRepository, SessionService, PasskeyAuthService],
 })
 export class AuthCoreModule {}

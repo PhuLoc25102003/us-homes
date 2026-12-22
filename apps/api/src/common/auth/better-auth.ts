@@ -22,6 +22,7 @@ export const CLIENT_IP_HEADER = 'x-homes-client-ip';
 
 /** Chỉ để nhận ra endpoint này trong hook, không có đường dẫn nào được mở ra ngoài. */
 const START_SESSION_PATH = '/homes/start-session';
+const PASSKEY_LOGIN_PATH = '/passkey/verify-authentication';
 
 /** Ngôn ngữ của người đang gọi, để hàm gửi mail do Better Auth gọi lại biết viết tiếng gì. */
 export const mailLocale = new AsyncLocalStorage<AppLocale>();
@@ -53,18 +54,35 @@ export async function createBetterAuth({ env, prisma, users, mail }: Dependencie
     { APIError, createAuthEndpoint },
     { setSessionCookie },
     { twoFactor },
+    { getAuthenticatorName, passkey },
   ] = await Promise.all([
     import('better-auth'),
     import('better-auth/adapters/prisma'),
     import('better-auth/api'),
     import('better-auth/cookies'),
     import('better-auth/plugins/two-factor'),
+    import('@better-auth/passkey'),
   ]);
   const logger = new Logger('BetterAuth');
   const mfa = twoFactor({
     // Tài khoản chỉ dùng Google hoặc Apple không có mật khẩu để hỏi.
     allowPasswordless: true,
     schema: { user: { fields: { twoFactorEnabled: 'mfaEnabled' } } },
+  });
+  const webOrigins = parseCorsOrigins(env.CORS_ORIGINS);
+  const passkeys = passkey({
+    // Passkey gắn với tên miền này: đổi tên miền của web thì passkey cũ hết dùng được.
+    rpID: new URL(webOrigins[0] ?? env.API_PUBLIC_URL).hostname,
+    rpName: 'Homes',
+    origin: webOrigins,
+    // Luôn đòi vân tay, khuôn mặt hoặc PIN: có máy và có người, nên không hỏi thêm mã hai lớp.
+    authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
+    advanced: { webAuthnChallengeCookie: 'passkey' },
+    registration: {
+      afterVerification: ({ verification }) => ({
+        name: getAuthenticatorName(verification.registrationInfo?.aaguid),
+      }),
+    },
   });
   const isSecure = env.NODE_ENV === 'production' || env.SESSION_COOKIE_SAME_SITE === 'none';
 
@@ -79,10 +97,11 @@ export async function createBetterAuth({ env, prisma, users, mail }: Dependencie
     appName: 'Homes',
     baseURL: env.API_PUBLIC_URL,
     secret: env.AUTH_SECRET,
-    trustedOrigins: parseCorsOrigins(env.CORS_ORIGINS),
+    trustedOrigins: webOrigins,
     database: prismaAdapter(prisma, { provider: 'postgresql', transaction: true }),
     user: { fields: { name: 'displayName' } },
-    session: { expiresIn: SESSION_SECONDS, updateAge: DAY_SECONDS },
+    // `freshAge` tắt vì `PasskeysService` tự hỏi lại mật khẩu, hoặc xem phiên có mới không.
+    session: { expiresIn: SESSION_SECONDS, updateAge: DAY_SECONDS, freshAge: 0 },
     verification: { storeIdentifier: 'hashed' },
     emailAndPassword: {
       enabled: true,
@@ -109,11 +128,15 @@ export async function createBetterAuth({ env, prisma, users, mail }: Dependencie
       session: {
         create: {
           /** Chặn ở đây để mọi cách đăng nhập đều qua. Lúc này mật khẩu đã đúng. */
-          before: async ({ userId }) => {
+          before: async ({ userId }, context) => {
             const status = await users.findStatus(userId);
             if (!status || status.deletedAt) throw new APIError('UNAUTHORIZED');
             if (status.lockedAt) {
               throw new APIError('FORBIDDEN', { code: ERROR_CODES.ACCOUNT_LOCKED });
+            }
+            // Thư viện chỉ tự kiểm tra email khi đăng nhập bằng mật khẩu.
+            if (context?.path === PASSKEY_LOGIN_PATH && !status.emailVerified) {
+              throw new APIError('UNAUTHORIZED');
             }
           },
         },
@@ -137,6 +160,7 @@ export async function createBetterAuth({ env, prisma, users, mail }: Dependencie
     logger: { level: 'error', log: (_level, message) => logger.error(message) },
     plugins: [
       mfa,
+      passkeys,
       {
         id: 'homes-session',
         endpoints: {

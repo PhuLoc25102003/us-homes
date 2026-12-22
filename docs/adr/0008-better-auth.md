@@ -49,3 +49,7 @@ Khác với quyết định ban đầu ở ba điểm:
 - **Gửi mail qua SMTP** (Resend), không dùng SDK, để đổi nhà cung cấp chỉ bằng biến môi trường.
 
 Migration `add_better_auth_tables` chép mật khẩu băm và liên kết Google, Apple sang `Account`. Tài khoản mật khẩu cũ phải xác minh email ở lần đăng nhập kế tiếp. Ai đăng ký trong lúc API cũ còn chạy sau migration thì chưa có dòng `Account`: dùng quên mật khẩu, hoặc chạy lại hai câu `INSERT` ở cuối file.
+
+## Bổ sung 22/12/2026: passkey
+
+Dùng plugin `@better-auth/passkey`, cũng chỉ gọi qua `auth.api`. Ba điểm thư viện không tự lo, dự án tự thêm: hỏi lại mật khẩu trước khi thêm, chặn tài khoản chưa xác nhận email, và báo qua mail. `freshAge` của Better Auth đặt bằng 0 vì `PasskeysService` tự kiểm tra; bật route nào của thư viện dựa vào `freshAge` thì phải xem lại chỗ này.

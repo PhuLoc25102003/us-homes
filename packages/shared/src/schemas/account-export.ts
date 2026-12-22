@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { envelope } from './api';
 import { oauthProviderSchema, roleSchema } from './auth';
+import { passkeySchema } from './passkey';
 import { savedSearchSchema } from './saved-search';
 
 /**
@@ -21,6 +22,7 @@ export const accountExportSchema = z.object({
     .object({ photoUrl: z.string().nullable(), bio: z.string(), isPublished: z.boolean() })
     .nullable(),
   linkedLogins: z.array(z.object({ provider: oauthProviderSchema, linkedAt: z.string() })),
+  passkeys: z.array(passkeySchema.omit({ id: true })),
   sessions: z.array(
     z.object({
       ip: z.string().nullable(),

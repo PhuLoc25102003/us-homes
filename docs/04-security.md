@@ -25,6 +25,17 @@
 - Mất cả điện thoại lẫn mã dự phòng: BROKER_ADMIN (trong công ty mình) hoặc ADMIN gỡ ở trang "Staff", sau khi gọi điện hoặc gặp để chắc đúng người. Người bị gỡ bị đăng xuất khỏi mọi thiết bị, nhận mail báo và phải bật lại mới vào được khu làm việc. Ghi `AuditLog` `mfa.reset`.
 - Không ai gỡ được cho chính mình theo cách này, và BROKER_ADMIN không gỡ được cho ADMIN. Người mua bị mất thì quản trị hệ thống xoá dòng `TwoFactor` và đặt `User.mfaEnabled = false`.
 
+### Passkey
+
+- Luôn đòi vân tay, khuôn mặt hoặc PIN của máy (`userVerification: required`), nên passkey đã là hai lớp và không hỏi thêm mã. Nhân viên vẫn phải bật xác thực hai lớp, vì mật khẩu của họ vẫn dùng được.
+- Thêm passkey cần mật khẩu hiện tại. Tài khoản chỉ dùng Google, Apple thì phiên phải mở trong 1 giờ qua. Thêm xong gửi mail báo.
+- Xoá chỉ cần đang đăng nhập và xác nhận trong hộp thoại: xoá không mở thêm đường vào nào.
+- Tài khoản bị khoá, đã xoá hoặc chưa xác nhận email không vào được bằng passkey (chặn lúc tạo phiên trong `better-auth.ts`).
+- Mã thử thách sống 5 phút, dùng một lần. Chỉ nhận `Origin` trong `CORS_ORIGINS`.
+- Gỡ hai lớp cho nhân viên cũng xoá mọi passkey, vì passkey có thể nằm trong máy bị mất.
+- Đặt lại mật khẩu **không** xoá passkey. Nghi bị chiếm tài khoản thì xoá cả passkey lạ.
+- Ghi `AuditLog`: `passkey.add`, `passkey.remove`.
+
 ## Phân quyền
 
 `AuthGuard` mặc định chặn mọi route. `@Public()` mở route. `@Roles` và `@CheckOwnership` cho vai trò và quyền sở hữu, kèm `brokerageId` để tách tenant. Mỗi route có test "B không đọc được của A".

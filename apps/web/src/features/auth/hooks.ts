@@ -12,6 +12,7 @@ import type {
   ResetPasswordInput,
   VerifyEmailInput,
 } from '@homes/shared';
+import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
 import { useTranslation } from 'react-i18next';
 import { accountKey } from '@/lib/api/account-key';
 import { browserApi } from '@/lib/api/client';
@@ -19,7 +20,7 @@ import { HttpError, toHttpError } from '@/lib/api/http-error';
 import { downloadJson } from '@/lib/download-json';
 import { DEFAULT_LOCALE, isLocale } from '@/lib/i18n/config';
 import { listingKeys } from '@/features/listings/queries';
-import { authKeys, meOptions, mfaOptions } from './queries';
+import { authKeys, meOptions, mfaOptions, passkeysOptions } from './queries';
 
 export function useMe() {
   return useQuery(meOptions(browserApi));
@@ -133,6 +134,73 @@ export function useRenewBackupCodes() {
     gcTime: 0,
   });
   return { ...renew, isPasswordWrong: hasCode(renew.error, 'PASSWORD_INVALID') };
+}
+
+export const usePasskeys = () => useQuery(passkeysOptions(browserApi));
+
+/** Người dùng đóng hộp thoại của máy, hoặc để quá giờ. Không phải lỗi của web. */
+const isDismissed = (error: Error | null) => error?.name === 'NotAllowedError';
+
+/** Hỏi lại mật khẩu, rồi để máy của người dùng tạo passkey. */
+export function useAddPasskey() {
+  const queryClient = useQueryClient();
+  const locale = useMailLocale();
+  const add = useMutation({
+    mutationFn: async (body: MfaPasswordInput) => {
+      const start = await browserApi.POST('/api/v1/auth/passkeys/options', { body });
+      if (!start.data) throw toHttpError(start.response.status, start.error);
+      const credential = await startRegistration({ optionsJSON: start.data.data });
+      const { response, error } = await browserApi.POST('/api/v1/auth/passkeys', {
+        body: { credential, locale },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: authKeys.passkeys }),
+  });
+  return {
+    ...add,
+    isDismissed: isDismissed(add.error),
+    isPasswordWrong: hasCode(add.error, 'PASSWORD_INVALID'),
+    isLoginOld: hasCode(add.error, 'LOGIN_AGAIN'),
+    // Trình duyệt báo máy này đã có passkey của tài khoản.
+    isAlreadyAdded: add.error?.name === 'InvalidStateError',
+  };
+}
+
+export function useRemovePasskey(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { response, error } = await browserApi.DELETE('/api/v1/auth/passkeys/{id}', {
+        params: { path: { id } },
+      });
+      // 404 là đã xoá ở tab khác.
+      if (!response.ok && response.status !== 404) throw toHttpError(response.status, error);
+    },
+    // Không chờ tải lại: danh sách mới bỏ dòng này đi, khi đó lời báo thành công sẽ không chạy.
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: authKeys.passkeys });
+    },
+  });
+}
+
+/** Đăng nhập không cần email: trình duyệt cho chọn passkey đã lưu. */
+export function usePasskeyLogin() {
+  const queryClient = useQueryClient();
+  const login = useMutation({
+    mutationFn: async () => {
+      const start = await browserApi.POST('/api/v1/auth/login/passkey/options');
+      if (!start.data) throw toHttpError(start.response.status, start.error);
+      const credential = await startAuthentication({ optionsJSON: start.data.data });
+      const { data, error, response } = await browserApi.POST('/api/v1/auth/login/passkey', {
+        body: { credential },
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data.user;
+    },
+    onSuccess: (user) => startSession(queryClient, user),
+  });
+  return { ...login, isDismissed: isDismissed(login.error) };
 }
 
 /**

@@ -21,7 +21,7 @@ export interface SessionResult {
 }
 
 /** Chỉ đưa cho Better Auth những header nó cần. */
-function headersOf(request: FastifyRequest): Headers {
+export function headersOf(request: FastifyRequest): Headers {
   const { cookie, 'user-agent': userAgent } = request.headers;
   return new Headers({
     [CLIENT_IP_HEADER]: request.ip,
@@ -50,7 +50,7 @@ const codeInvalid = () =>
   new AppError(ERROR_CODES.MFA_CODE_INVALID, 'This code is not right', HttpStatus.BAD_REQUEST);
 const codeExpired = () =>
   new AppError(ERROR_CODES.MFA_EXPIRED, 'Please log in again', HttpStatus.BAD_REQUEST);
-const accountLocked = () =>
+export const accountLocked = () =>
   new AppError(
     ERROR_CODES.ACCOUNT_LOCKED,
     'This account is locked. Contact support.',
@@ -58,7 +58,7 @@ const accountLocked = () =>
   );
 
 /** Mã lỗi của Better Auth. `instanceof` không dùng được vì gói này chỉ có bản ESM. */
-function codeOf(error: unknown): string | null {
+export function codeOf(error: unknown): string | null {
   if (!(error instanceof Error) || error.name !== 'APIError') return null;
   return (error as { body?: { code?: string } }).body?.code ?? '';
 }

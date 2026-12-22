@@ -79,7 +79,7 @@ Theo `docs/09-tech-stack.md`.
 - [ ] Lần deploy sau: xoá `RefreshSession`, `OAuthAccount`, `User.passwordHash`, `User.tokenVersion` (mất dữ liệu cũ, cần khách xác nhận).
 - [x] Xác thực hai lớp (TOTP), bắt buộc với AGENT, BROKER_ADMIN, ADMIN (#38).
 - [x] Quản trị công ty gỡ xác thực hai lớp cho nhân viên bị mất điện thoại (#42).
-- [ ] Passkeys.
+- [x] Passkey: thêm, xoá, đăng nhập (#46).
 - [x] Turnstile widget ở form liên hệ, form bán nhà và đăng ký (#28).
 - [ ] Lấy khoá Turnstile thật theo `docs/08-deploy.md` (cần khách).
 - [x] Quên mật khẩu, xác minh email (#36).

@@ -67,7 +67,7 @@ export class AgentsRepository extends BaseRepository {
     });
   }
 
-  /** Gỡ xác thực hai lớp và mọi phiên. Trả email, hoặc `null` nếu người này chưa bật. */
+  /** Gỡ xác thực hai lớp, passkey (có thể nằm trong máy bị mất) và mọi phiên. Trả email, hoặc `null` nếu người này chưa bật. */
   removeMfa(userId: string): Promise<string | null> {
     return this.prisma.$transaction(async (tx) => {
       const { count } = await tx.user.updateMany({
@@ -76,6 +76,7 @@ export class AgentsRepository extends BaseRepository {
       });
       if (count === 0) return null;
       await tx.twoFactor.deleteMany({ where: { userId } });
+      await tx.passkey.deleteMany({ where: { userId } });
       await tx.session.deleteMany({ where: { userId } });
       const { email } = await tx.user.findUniqueOrThrow({
         where: { id: userId },

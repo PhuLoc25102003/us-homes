@@ -12,6 +12,8 @@ import { MfaService } from './mfa.service';
 import { OAuthFlowCookie } from './oauth-flow-cookie';
 import { OAuthController } from './oauth.controller';
 import { OAuthService } from './oauth.service';
+import { PasskeysController } from './passkeys.controller';
+import { PasskeysService } from './passkeys.service';
 
 @Module({
   imports: [
@@ -25,7 +27,7 @@ import { OAuthService } from './oauth.service';
     UsersDataModule,
     OidcModule,
   ],
-  controllers: [AuthController, MfaController, OAuthController],
-  providers: [AuthService, MfaService, OAuthFlowCookie, OAuthService],
+  controllers: [AuthController, MfaController, OAuthController, PasskeysController],
+  providers: [AuthService, MfaService, OAuthFlowCookie, OAuthService, PasskeysService],
 })
 export class AuthModule {}

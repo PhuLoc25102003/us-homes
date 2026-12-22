@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useDownloadMyData, useMe } from '../hooks';
 import { signedOutError } from '../queries';
 import { MfaSection } from './mfa-section';
+import { PasskeySection } from './passkey-section';
 
 export function AccountSettings() {
   const { t } = useTranslation();
@@ -45,6 +46,7 @@ export function AccountSettings() {
           <dd className="break-all">{me.data.email}</dd>
         </div>
       </dl>
+      <PasskeySection />
       <MfaSection />
       <section aria-labelledby="your-data" className="flex max-w-[65ch] flex-col gap-3">
         <h2 id="your-data" className="text-h2 font-semibold">
