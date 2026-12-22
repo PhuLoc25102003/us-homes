@@ -2,20 +2,28 @@
 
 Tiền tố `/api/v1`. Tài liệu sống ở `/api/docs` (OpenAPI). Web sinh kiểu từ OpenAPI bằng `npm run api:contract`.
 
-| Method            | Đường dẫn                                          | Quyền     | Ghi chú                                  |
-| ----------------- | -------------------------------------------------- | --------- | ---------------------------------------- |
-| GET               | /listings                                          | Công khai | Cursor, bộ lọc, `Cache-Control` + ETag   |
-| GET               | /listings/map                                      | Công khai | Theo `bbox`, tối đa 200                  |
-| GET               | /listings/featured                                 | Công khai | Nhà đầu trang chủ, kèm ảnh ngày và đêm   |
-| GET               | /listings/areas                                    | Công khai | Thành phố có nhà bán, tối đa 6           |
-| GET               | /listings/:id                                      | Công khai | Kèm ảnh, nguồn, agent                    |
-| POST/PATCH/DELETE | /listings                                          | AGENT+    | Chỉ listing của brokerage mình           |
-| GET/PUT/DELETE    | /saved-homes(/:id)                                 | Đăng nhập | Giới hạn số nhà lưu                      |
-| POST              | /leads                                             | Công khai | Rate limit, Turnstile, bằng chứng đồng ý |
-| GET               | /leads                                             | AGENT+    | Ghi AuditLog                             |
-| POST              | /auth/register, login, refresh, logout, logout-all | Xem 04    | Cookie httpOnly                          |
-| GET               | /users/me                                          | Đăng nhập |                                          |
-| GET               | /health                                            | Công khai |                                          |
+| Method            | Đường dẫn                                          | Quyền     | Ghi chú                                                                           |
+| ----------------- | -------------------------------------------------- | --------- | --------------------------------------------------------------------------------- |
+| GET               | /listings                                          | Công khai | Cursor, bộ lọc, `Cache-Control` + ETag                                            |
+| GET               | /listings/map                                      | Công khai | Theo `bbox`, tối đa 200                                                           |
+| GET               | /listings/featured                                 | Công khai | Nhà đầu trang chủ, kèm ảnh ngày và đêm                                            |
+| GET               | /listings/areas                                    | Công khai | Thành phố có nhà bán, tối đa 6                                                    |
+| GET               | /listings/:id                                      | Công khai | Kèm ảnh, nguồn, agent                                                             |
+| POST/PATCH/DELETE | /listings                                          | AGENT+    | Chỉ listing của brokerage mình                                                    |
+| GET/PUT/DELETE    | /saved-homes(/:id)                                 | Đăng nhập | Giới hạn số nhà lưu                                                               |
+| POST              | /leads                                             | Công khai | Rate limit, Turnstile, bằng chứng đồng ý                                          |
+| GET               | /leads                                             | AGENT+    | Ghi AuditLog                                                                      |
+| POST              | /seller-requests                                   | Công khai | Chủ nhà hỏi giá. Rate limit, bằng chứng đồng ý. 503 nếu chưa rõ công ty của trang |
+| GET               | /seller-requests                                   | AGENT+    | Yêu cầu của công ty mình, ghi AuditLog                                            |
+| GET               | /agents                                            | Công khai | Hồ sơ đã đăng của công ty, cursor                                                 |
+| GET               | /brokerages/site                                   | Công khai | Tên và giấy phép ở footer, `null` nếu chưa rõ                                     |
+| POST              | /auth/register, login, refresh, logout, logout-all | Xem 04    | Cookie httpOnly                                                                   |
+| GET               | /users/me                                          | Đăng nhập |                                                                                   |
+| GET               | /health                                            | Công khai |                                                                                   |
+
+## Công ty đứng tên trang
+
+Một trang web phục vụ một công ty môi giới. API lấy theo `SITE_BROKERAGE_ID`; để trống thì dùng công ty duy nhất trong database. Có nhiều công ty mà chưa cấu hình thì không đoán, để thông tin khách không gửi nhầm chỗ. Client không gửi được `brokerageId`.
 
 ## Quy ước
 

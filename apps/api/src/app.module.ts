@@ -20,6 +20,9 @@ import { HealthModule } from './modules/health/health.module';
 import { LeadsModule } from './modules/leads/leads.module';
 import { ListingsModule } from './modules/listings/listings.module';
 import { SavedHomesModule } from './modules/saved-homes/saved-homes.module';
+import { SellerRequestsModule } from './modules/seller-requests/seller-requests.module';
+import { AgentsModule } from './modules/agents/agents.module';
+import { BrokeragesModule } from './modules/brokerages/brokerages.module';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -43,6 +46,9 @@ import { UsersModule } from './modules/users/users.module';
     ListingsModule,
     SavedHomesModule,
     LeadsModule,
+    SellerRequestsModule,
+    AgentsModule,
+    BrokeragesModule,
     HealthModule,
   ],
   providers: [

@@ -30,14 +30,14 @@ npm run api:contract                 # sinh lại apps/web/src/lib/api/schema.d.
 
 ```text
 apps/web/src
-  app/[locale]/        Routing: trang chủ, homes, [state]/[city], account, login, pháp lý
+  app/[locale]/        Routing: trang chủ, homes, sell, agents, [state]/[city], account, login, pháp lý
   proxy.ts             Ngôn ngữ trong URL, CSP có nonce cho /account và /login
-  features/<tên>/      queries.ts, hooks.ts, components/: listings, auth
+  features/<tên>/      queries.ts, hooks.ts, components/: listings, agents, seller-requests, auth
   components/ui|common Thành phần cơ bản và dùng chung
   lib/api/             client openapi-fetch có kiểu (browser và server)
   lib/i18n/            en, es; mỗi ngôn ngữ một URL
 apps/api/src
-  config/ common/ infrastructure/ modules/{auth,users,listings,saved-homes,leads,health}
+  config/ common/ infrastructure/ modules/{auth,users,listings,saved-homes,leads,seller-requests,agents,brokerages,health}
 packages/shared/src    Zod schema, mã lỗi, logic dùng chung (mortgage, slug, JSON-LD)
 docs/                  Tài liệu và ADR
 ```

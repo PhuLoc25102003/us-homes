@@ -79,9 +79,10 @@ Lề 64px ở 1440px; màn rộng hơn thì nội dung giữ 1312px và nằm gi
 3. **Nhà mới nhất:** một nhà lớn, hai nhà nhỏ, thẳng lề. Giá rồi địa chỉ luôn nằm ngay dưới ảnh, canh trái. Màn hẹp xếp một cột.
 4. **Theo khu vực:** danh sách thành phố kèm số nhà và giá thấp nhất; rê chuột hoặc focus thì đổi ảnh. Không cố định thành phố: lấy từ nhà đang bán, xếp theo số nhà giảm dần, tối đa 6. Chỉ có một thành phố thì ẩn phần này. Ảnh: ảnh khu vực khách cung cấp, chưa có thì dùng ảnh nhà mới nhất ở đó. Khai báo ở `features/listings/area-photos.ts`.
 5. **Bán nhà:** form bên trái, ảnh phòng khách có nắng trong hình tròn bên phải.
-6. **Footer:** tên công ty có giấy phép, số giấy phép, Equal Housing Opportunity.
+6. **Agent:** tối đa ba người, ảnh dọc 4:5, tên, số giấy phép, giới thiệu. Chưa có hồ sơ nào được đăng thì ẩn.
+7. **Footer:** tên công ty có giấy phép, số giấy phép, Equal Housing Opportunity.
 
-Phần tính tiền trả hằng tháng chuyển sang trang chi tiết nhà. Phần giới thiệu agent thêm ở đợt 2, khi có dữ liệu thật.
+Phần tính tiền trả hằng tháng chuyển sang trang chi tiết nhà.
 
 ## Quy tắc
 

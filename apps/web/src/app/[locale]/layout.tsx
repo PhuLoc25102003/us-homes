@@ -2,12 +2,17 @@ import type { Metadata } from 'next';
 import { Providers } from '@/components/common/providers';
 import { SiteFooter } from '@/components/common/site-footer';
 import { env } from '@/env';
+import { fetchSiteBrokerage } from '@/features/agents/queries';
+import { publicApi } from '@/lib/api/server';
 import { fontVariables } from '@/lib/fonts';
 import { LOCALES } from '@/lib/i18n/config';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
 import '../globals.css';
 import { SiteHeader } from './_components/site-header';
+
+/** Tên công ty và giấy phép hiếm khi đổi. */
+const BROKERAGE_CACHE = { revalidate: 300, tags: ['brokerage'] };
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -26,6 +31,7 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
 export default async function LocaleLayout({ children, params }: LayoutProps<'/[locale]'>) {
   const locale = await requireLocale(params);
   const { t, resources } = await getT(locale);
+  const brokerage = await fetchSiteBrokerage(publicApi(BROKERAGE_CACHE));
   return (
     <html lang={locale} className={fontVariables}>
       <body className="group/body flex min-h-dvh flex-col bg-bg font-sans text-text">
@@ -44,7 +50,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
           >
             {children}
           </main>
-          <SiteFooter locale={locale} t={t} />
+          <SiteFooter brokerage={brokerage} locale={locale} t={t} />
         </Providers>
       </body>
     </html>

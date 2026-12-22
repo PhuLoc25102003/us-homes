@@ -19,13 +19,14 @@ Theo `docs/10-design-direction.md`. Mỗi đợt một PR, làm theo thứ tự.
 
 Đợt 2 (issue #13):
 
-- [ ] Yêu cầu bán nhà: bảng, API, form trên trang chủ và trang riêng.
-- [ ] Hồ sơ agent công khai; tên công ty và số giấy phép ở footer.
+- [x] Yêu cầu bán nhà: bảng, API, form trên trang chủ và trang riêng (#16).
+- [x] Hồ sơ agent công khai; tên công ty và số giấy phép ở footer (#16).
 
 Đợt 3 (issue #14):
 
 - [ ] Agent quản lý nhà: thêm, sửa, đổi trạng thái, gỡ.
-- [ ] Hộp thư khách mua và chủ nhà cần bán.
+- [ ] Hộp thư khách mua và chủ nhà cần bán (API đọc đã có).
+- [ ] Agent tự sửa hồ sơ công khai và ảnh.
 
 ## Chuyển sang thư viện chuẩn
 

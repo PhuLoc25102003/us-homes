@@ -17,7 +17,9 @@ export function SiteHeader({ locale, t }: Props) {
   const home = localePath(locale, routes.home);
   const links = [
     { href: localePath(locale, routes.homes), label: t('nav.buy') },
+    { href: localePath(locale, routes.sell), label: t('nav.sell') },
     { href: `${home}#areas`, label: t('nav.areas') },
+    { href: localePath(locale, routes.agents), label: t('nav.agents') },
   ];
   return (
     <header className="on-brand relative z-10 group-has-[[data-full-bleed]]/body:absolute group-has-[[data-full-bleed]]/body:inset-x-0 group-has-[[data-full-bleed]]/body:bg-transparent">
