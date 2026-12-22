@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { listingPath, type ListingPage } from '@homes/shared';
 import { expect, test, type Page } from '@playwright/test';
 import { expectAccessible } from './a11y';
-import { codeFromMail, linkFromMail, logIn, signUp } from './mail';
+import { codeFromMail, linkFromMail, logIn, logOut, signUp } from './mail';
 import { totp } from './totp';
 
 /** Kiểu bản đồ rỗng, để test không phụ thuộc máy chủ tile bên ngoài. */
@@ -213,7 +213,6 @@ test('password can be shown and hidden', async ({ page }) => {
   await page.goto('/login');
   await page.getByLabel('Email', { exact: true }).fill('ann@example.com');
   await page.getByRole('main').getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: 'Continue with password' }).click();
   const password = page.getByLabel('Password', { exact: true });
   await password.fill('secret');
   await page.getByRole('button', { name: 'Show password' }).click();
@@ -293,7 +292,6 @@ test('a visitor signs up, confirms the email and resets a forgotten password', a
   await page.goto('/login');
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByRole('main').getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: 'Continue with password' }).click();
   await page.getByRole('link', { name: 'Forgot your password?' }).click();
   await expect(page).toHaveURL(/\/forgot-password$/);
   await page.getByLabel('Email').fill(email);
@@ -343,7 +341,7 @@ test('two-step login is turned on, asked for at login, and a backup code works o
   await page.getByRole('button', { name: 'I saved them' }).click();
   await expect(page.getByText('Two-step login is on.')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Log out' }).first().click();
+  await logOut(page);
   await expect(page).toHaveURL(/localhost:3100\/$/);
   const enterPassword = async () => {
     await page.goto('/login');
@@ -896,6 +894,8 @@ test('log in asks for the email first, keeps it on sign up, and leaves Back alon
   await expect(email).toBeFocused();
   await email.fill('ann@example.com');
   await email.press('Enter');
+  await expect(main.getByLabel('Password', { exact: true })).toBeFocused();
+  await main.getByRole('button', { name: 'Email me a code instead' }).click();
   await expect(main.getByRole('heading', { name: 'Check your inbox' })).toBeVisible();
   await expect(main.getByText('ann@example.com')).toBeVisible();
   await expect(main.getByLabel('Code')).toBeFocused();
@@ -920,7 +920,7 @@ test('log in asks for the email first, keeps it on sign up, and leaves Back alon
   await expect(page).toHaveURL(/\/sell$/);
 });
 
-test('the log in dialog keeps the page, asks for the emailed code elsewhere, and comes back', async ({
+test('the log in dialog keeps the page, asks for the password or a code elsewhere, and comes back', async ({
   page,
 }) => {
   const address = `dialog-${Date.now()}@example.com`;
@@ -960,6 +960,10 @@ test('the log in dialog keeps the page, asks for the emailed code elsewhere, and
   expect(response.request().isNavigationRequest()).toBe(true);
   expect(response.headers()['content-security-policy']).toContain("'nonce-");
   const main = page.getByRole('main');
+  const password = main.getByLabel('Password', { exact: true });
+  await expect(password).toBeFocused();
+  await expect(main.getByLabel('Email', { exact: true })).toHaveValue(address);
+  await main.getByRole('button', { name: 'Email me a code instead' }).click();
   const code = main.getByLabel('Code');
   await expect(code).toBeFocused();
   await expect(main.getByText(address)).toBeVisible();
@@ -970,7 +974,19 @@ test('the log in dialog keeps the page, asks for the emailed code elsewhere, and
   await code.fill(sent);
   await code.press('Enter');
   await expect(page).toHaveURL(/\/homes\?city=Austin&state=TX$/);
+
+  // Đăng xuất phải hỏi lại, và trả con trỏ về nút đã mở menu.
+  const menu = page.getByRole('button', { name: 'Your account menu' });
+  await menu.click();
+  await expectAccessible(page);
   await page.getByRole('button', { name: 'Log out' }).click();
+  const question = page.getByRole('alertdialog', { name: 'Log out?' });
+  await expect(question).toContainText(address);
+  await expectAccessible(page);
+  await question.getByRole('button', { name: 'Stay logged in' }).click();
+  await expect(question).toHaveCount(0);
+  await expect(menu).toBeFocused();
+  await logOut(page);
 
   // Lần sau chỉ cần chọn tài khoản, và bỏ nhớ được.
   await opener.click();
@@ -978,8 +994,8 @@ test('the log in dialog keeps the page, asks for the emailed code elsewhere, and
   await settle(page);
   await expectAccessible(page);
   await dialog.getByRole('button', { name: new RegExp(`^Ann Lee.*${address}`) }).click();
-  await expect(code).toBeFocused();
-  await expect(main.getByText(address)).toBeVisible();
+  await expect(password).toBeFocused();
+  await expect(main.getByLabel('Email', { exact: true })).toHaveValue(address);
   await page.goto('/homes');
   await opener.click();
   await dialog.getByRole('button', { name: `Remove ${address} from this device` }).click();

@@ -37,14 +37,19 @@ export async function signUp(page: Page, email: string, password: string): Promi
   await expect(page).toHaveURL(/\/account\/saved$/);
 }
 
-/** Email, bỏ qua mã gửi qua mail, rồi mật khẩu. Đang ở bước mật khẩu thì sửa lại email. */
+/** Hai bước: email, rồi mật khẩu. Đang ở bước mật khẩu thì sửa lại email. */
 export async function logIn(page: Page, email: string, password: string): Promise<void> {
   const main = page.getByRole('main');
   const edit = main.getByRole('button', { name: 'Edit email' });
   if (await edit.isVisible()) await edit.click();
   await main.getByLabel('Email', { exact: true }).fill(email);
   await main.getByRole('button', { name: 'Continue', exact: true }).click();
-  await main.getByRole('button', { name: 'Continue with password' }).click();
   await main.getByLabel('Password', { exact: true }).fill(password);
   await main.getByRole('button', { name: 'Log in', exact: true }).click();
+}
+
+export async function logOut(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Your account menu' }).click();
+  await page.getByRole('button', { name: 'Log out' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Log out' }).click();
 }

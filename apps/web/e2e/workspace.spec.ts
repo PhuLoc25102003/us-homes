@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { expectAccessible } from './a11y';
-import { linkFromMail, logIn as fillLogIn } from './mail';
+import { linkFromMail, logIn as fillLogIn, logOut } from './mail';
 import { totp } from './totp';
 
 /** Khu quản lý của agent: đăng nhập thật, API thật, database `homes_e2e`. */
@@ -43,10 +43,9 @@ test('a visitor is sent to log in, a buyer is told the page is for agents', asyn
   }
   await logIn(page, 'buyer@example.com');
   await expect(page).toHaveURL(/\/account\/saved$/);
-  await expect(page.getByRole('navigation', { name: 'Account' }).getByRole('link')).toHaveText([
-    'Saved homes',
-    'Your account',
-  ]);
+  await expect(page.getByRole('heading', { level: 1, name: 'Saved homes' })).toBeVisible();
+  // Menu bên là của nhân viên.
+  await expect(page.getByRole('navigation', { name: 'Account' })).toHaveCount(0);
   await page.goto('/account/homes');
   await expect(page.getByText('You cannot open this page')).toBeVisible();
 });
@@ -56,14 +55,34 @@ test('account pages arrive with their content, without a loading flash', async (
   await expect(page).toHaveURL(/\/account\/saved$/);
   const html = await (await page.request.get('/account/settings')).text();
   expect(html).toContain('>buyer@example.com<');
-  expect(html).toContain('aria-label="Account"');
+});
+
+test('a buyer finds the account and log out in the phone menu', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await logIn(page, 'buyer@example.com');
+  await expect(page).toHaveURL(/\/account\/saved$/);
+  const opener = page.getByRole('button', { name: 'Open menu' });
+  await opener.click();
+  await page.getByRole('link', { name: 'Your account' }).click();
+  await expect(page).toHaveURL(/\/account\/settings$/);
+  await opener.click();
+  await page.getByRole('button', { name: 'Log out' }).click();
+  const question = page.getByRole('alertdialog');
+  await expectAccessible(page);
+  await question.getByRole('button', { name: 'Stay logged in' }).click();
+  await expect(opener).toBeFocused();
+  await opener.click();
+  await page.getByRole('button', { name: 'Log out' }).click();
+  await question.getByRole('button', { name: 'Log out' }).click();
+  await expect(page).toHaveURL(/localhost:3100\/$/);
 });
 
 test('a buyer downloads a copy of their own data', async ({ page }) => {
   await logIn(page, 'buyer@example.com');
   await expect(page).toHaveURL(/\/account\/saved$/);
+  await page.getByRole('button', { name: 'Your account menu' }).click();
   await page.getByRole('link', { name: 'Your account' }).click();
-  await expect(page.getByText('buyer@example.com')).toBeVisible();
+  await expect(page.getByRole('main').getByText('buyer@example.com')).toBeVisible();
   await expectAccessible(page);
   const started = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download my data' }).click();
@@ -195,7 +214,7 @@ test('the inbox shows buyers and sellers, and closes on log out', async ({ page,
   await expect(page.getByRole('heading', { name: `${stamp} Seller St` })).toBeVisible();
   await expect(page.getByRole('link', { name: '(408) 555-0100' }).first()).toBeVisible();
 
-  await page.getByRole('button', { name: 'Log out' }).click();
+  await logOut(page);
   await expect(page).toHaveURL(/localhost:3100\/$/);
   await page.goto('/account/inbox');
   await expect(page).toHaveURL(/\/login$/);
