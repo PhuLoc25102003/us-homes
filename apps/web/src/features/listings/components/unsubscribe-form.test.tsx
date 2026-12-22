@@ -6,17 +6,20 @@ import { expect, it } from 'vitest';
 import { apiUrl, server } from '@/test/server';
 import { UnsubscribeForm } from './unsubscribe-form';
 
-it('chỉ huỷ sau khi bấm nút, gửi đúng mã trong link', async () => {
+it.each([
+  ['searches', '/saved-searches/unsubscribe'],
+  ['prices', '/saved-homes/unsubscribe'],
+] as const)('chỉ huỷ sau khi bấm nút, gửi đúng mã trong link: %s', async (list, path) => {
   const tokens: (string | null)[] = [];
   server.use(
-    http.post(apiUrl('/saved-searches/unsubscribe'), ({ request }) => {
+    http.post(apiUrl(path), ({ request }) => {
       tokens.push(new URL(request.url).searchParams.get('token'));
       return new HttpResponse(null, { status: 204 });
     }),
   );
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <UnsubscribeForm token="a-token" />
+      <UnsubscribeForm token="a-token" list={list} />
     </QueryClientProvider>,
   );
   expect(tokens).toEqual([]);

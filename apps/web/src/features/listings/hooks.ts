@@ -36,6 +36,7 @@ import {
   savedHomesOptions,
   savedSearchesOptions,
   photosOptions,
+  priceEmailOptions,
 } from './queries';
 
 /** Gợi ý nơi tìm. Không tải được thì khách vẫn gõ tay được, nên không cần báo lỗi. */
@@ -208,11 +209,38 @@ export function useSetSearchEmail(id: string) {
   });
 }
 
-/** Huỷ mọi email báo nhà mới bằng mã trong mail, không cần đăng nhập. */
-export function useUnsubscribe() {
+/** Không tải được thì nút không hiện, nên không cần báo lỗi. */
+export function usePriceEmail() {
+  return useQuery({ ...priceEmailOptions(browserApi), retry: false });
+}
+
+/** Bật hoặc tắt email báo giảm giá, viết bằng ngôn ngữ đang xem. */
+export function useSetPriceEmail() {
+  const queryClient = useQueryClient();
+  const locale = useLocale();
+  return useMutation({
+    mutationFn: async (isOn: boolean) => {
+      const { error, response } = await browserApi.PUT('/api/v1/saved-homes/price-emails', {
+        body: { isOn, locale },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: listingKeys.priceEmail }),
+  });
+}
+
+const UNSUBSCRIBE_PATHS = {
+  searches: '/api/v1/saved-searches/unsubscribe',
+  prices: '/api/v1/saved-homes/unsubscribe',
+} as const;
+/** Loại email đang huỷ: nhà mới theo tìm kiếm, hoặc giảm giá nhà đã lưu. */
+export type EmailList = keyof typeof UNSUBSCRIBE_PATHS;
+
+/** Huỷ mọi email của một loại bằng mã trong mail, không cần đăng nhập. */
+export function useUnsubscribe(list: EmailList) {
   return useMutation({
     mutationFn: async (token: string) => {
-      const { error, response } = await browserApi.POST('/api/v1/saved-searches/unsubscribe', {
+      const { error, response } = await browserApi.POST(UNSUBSCRIBE_PATHS[list], {
         params: { query: { token } },
       });
       if (!response.ok) throw toHttpError(response.status, error);

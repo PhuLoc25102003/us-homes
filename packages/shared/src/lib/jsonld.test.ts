@@ -18,6 +18,8 @@ const listing: ListingDetail = {
   longitude: -121.89,
   coverPhotoUrl: 'https://cdn.example.com/1.jpg',
   listedAt: '2026-01-02T00:00:00.000Z',
+  priceCutUsd: null,
+  priceHistory: [],
   description: 'Bright corner house.',
   lotSqft: null,
   yearBuilt: 1998,

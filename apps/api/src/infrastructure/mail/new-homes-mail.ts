@@ -1,6 +1,7 @@
 import type { AppLocale, SavedSearchFilters } from '@homes/shared';
-import { escapeHtml } from './account-mails';
+import { digestMail, type DigestFooter } from './digest-mail';
 import type { Mail } from './mail.service';
+import { usd } from './usd';
 
 type PropertyType = NonNullable<SavedSearchFilters['type']>;
 
@@ -15,7 +16,6 @@ interface Words {
   baths: (count: number) => string;
   types: Record<PropertyType, string>;
   reason: string;
-  unsubscribe: string;
 }
 
 const WORDS: Record<AppLocale, Words> = {
@@ -37,7 +37,6 @@ const WORDS: Record<AppLocale, Words> = {
       manufactured: 'Manufactured',
     },
     reason: 'You get this email because you turned it on for a saved search.',
-    unsubscribe: 'Stop these emails',
   },
   es: {
     subject: (count) => (count === 1 ? '1 casa nueva para ti' : `${count} casas nuevas para ti`),
@@ -57,15 +56,8 @@ const WORDS: Record<AppLocale, Words> = {
       manufactured: 'Prefabricada',
     },
     reason: 'Recibes este correo porque lo activaste en una búsqueda guardada.',
-    unsubscribe: 'Dejar de recibir estos correos',
   },
 };
-
-const usd = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  maximumFractionDigits: 0,
-});
 
 function describePrice({ minPrice, maxPrice }: SavedSearchFilters, words: Words): string | null {
   if (minPrice !== undefined && maxPrice !== undefined) {
@@ -95,47 +87,31 @@ export interface NewHomes {
   url: string;
 }
 
-/**
- * Chỉ nêu số nhà và link: hiện chi tiết nhà của MLS trong email phải theo quy định riêng của từng
- * nơi. CAN-SPAM buộc có địa chỉ bưu điện và cách huỷ nhận.
- */
+/** Chỉ nêu số nhà và link: hiện chi tiết nhà của MLS trong email phải theo quy định của từng nơi. */
 export function newHomesMail({
   to,
   locale,
   searches,
-  postalAddress,
-  unsubscribePageUrl,
-  unsubscribeUrl,
+  footer,
 }: {
   to: string;
   locale: AppLocale;
   searches: NewHomes[];
-  postalAddress: string;
-  unsubscribePageUrl: string;
-  unsubscribeUrl: string;
+  footer: DigestFooter;
 }): Mail {
   const words = WORDS[locale];
-  const rows = searches.map(({ filters, count, url }) => ({
-    name: describeSearch(filters, words),
-    homes: words.homes(count),
-    url,
-  }));
-  const items = rows.map(
-    ({ name, homes, url }) =>
-      `<li><a href="${escapeHtml(url)}">${escapeHtml(name)}</a>: ${homes}</li>`,
-  );
-  return {
+  return digestMail({
     to,
+    locale,
     // Một nhà có thể khớp nhiều tìm kiếm, nên lấy số lớn nhất thay vì cộng lại.
     subject: words.subject(Math.max(...searches.map(({ count }) => count))),
-    text: [
-      words.intro,
-      rows.map(({ name, homes, url }) => `- ${name}: ${homes}\n  ${url}`).join('\n'),
-      words.reason,
-      `${words.unsubscribe}: ${unsubscribePageUrl}`,
-      `${postalAddress}\n`,
-    ].join('\n\n'),
-    html: `<!doctype html><html lang="${locale}"><body style="font-family:sans-serif;line-height:1.5"><p>${words.intro}</p><ul>${items.join('')}</ul><p>${words.reason} <a href="${escapeHtml(unsubscribePageUrl)}">${words.unsubscribe}</a></p><p>${escapeHtml(postalAddress)}</p></body></html>`,
-    unsubscribeUrl,
-  };
+    intro: words.intro,
+    rows: searches.map(({ filters, count, url }) => ({
+      name: describeSearch(filters, words),
+      detail: words.homes(count),
+      url,
+    })),
+    reason: words.reason,
+    footer,
+  });
 }

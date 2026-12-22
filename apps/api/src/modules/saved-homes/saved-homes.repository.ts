@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import type { AppLocale } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
-import { CARD_SELECT } from '../listings/listings.repository';
+import { ACTIVE, cardSelect } from '../listings/listings.repository';
 
 const UNIQUE_VIOLATION = 'P2002';
 const FOREIGN_KEY_VIOLATION = 'P2003';
@@ -22,7 +23,7 @@ export class SavedHomesRepository extends BaseRepository {
       where: { userId, listing: { deletedAt: null } },
       orderBy: { createdAt: 'desc' },
       take: 200,
-      select: { listing: { select: CARD_SELECT } },
+      select: { listing: { select: cardSelect() } },
     });
     return rows.map((row) => row.listing);
   }
@@ -43,5 +44,82 @@ export class SavedHomesRepository extends BaseRepository {
 
   async remove(userId: string, listingId: string): Promise<void> {
     await this.prisma.savedHome.deleteMany({ where: { userId, listingId } });
+  }
+
+  findPriceAlert(userId: string): Promise<{ userId: string } | null> {
+    return this.prisma.priceAlert.findUnique({ where: { userId }, select: { userId: true } });
+  }
+
+  /** Bật lại khi đang bật chỉ đổi ngôn ngữ, giữ mốc cũ để không bỏ sót lần giảm giá nào. */
+  async startPriceEmails(userId: string, locale: AppLocale): Promise<void> {
+    await this.prisma.priceAlert.upsert({
+      where: { userId },
+      create: { userId, locale },
+      update: { locale },
+      select: { userId: true },
+    });
+  }
+
+  async stopPriceEmails(userId: string): Promise<void> {
+    await this.prisma.priceAlert.deleteMany({ where: { userId } });
+  }
+
+  /** Người nhận chưa được xét từ mốc `before`, theo thứ tự id để đọc từng trang. */
+  async priceAlertsToCheck(before: Date, afterId: string, take: number) {
+    const rows = await this.prisma.priceAlert.findMany({
+      where: {
+        userId: { gt: afterId },
+        checkedAt: { lt: before },
+        user: { emailVerified: true, deletedAt: null, lockedAt: null },
+      },
+      orderBy: { userId: 'asc' },
+      take,
+      select: { userId: true, locale: true, checkedAt: true, user: { select: { email: true } } },
+    });
+    return rows.map(({ userId, user, ...alert }) => ({ id: userId, email: user.email, ...alert }));
+  }
+
+  /** `false` khi một instance khác vừa nhận người này: câu UPDATE khoá dòng nên chỉ một bên thắng. */
+  async claimPriceAlert(userId: string, before: Date, now: Date): Promise<boolean> {
+    const { count } = await this.prisma.priceAlert.updateMany({
+      where: { userId, checkedAt: { lt: before } },
+      data: { checkedAt: now },
+    });
+    return count > 0;
+  }
+
+  /** Trả lại mốc cũ khi gửi hỏng, để lần chạy sau gửi lại. */
+  async releasePriceAlert(userId: string, checkedAt: Date): Promise<void> {
+    await this.prisma.priceAlert.updateMany({ where: { userId }, data: { checkedAt } });
+  }
+
+  /** Nhà đang bán mà người này lưu, có đổi giá trong khoảng `(since, until]`. Lần đổi cũ trước. */
+  async savedHomesWithPriceEvents(userId: string, since: Date, until: Date) {
+    const range = { createdAt: { gt: since, lte: until } };
+    const rows = await this.prisma.savedHome.findMany({
+      where: { userId, listing: { ...ACTIVE, priceEvents: { some: range } } },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        createdAt: true,
+        listing: {
+          select: {
+            id: true,
+            addressLine: true,
+            city: true,
+            state: true,
+            postalCode: true,
+            priceEvents: {
+              where: range,
+              orderBy: { createdAt: 'asc' },
+              select: { createdAt: true, priceUsd: true, previousPriceUsd: true },
+            },
+          },
+        },
+      },
+    });
+    return rows.map(({ createdAt, listing: { priceEvents, ...home } }) => ({
+      home,
+      events: priceEvents.filter((event) => event.createdAt > createdAt),
+    }));
   }
 }

@@ -10,6 +10,7 @@ import { useLocalePath } from '@/lib/use-locale-path';
 import { useSavedHomes } from '../hooks';
 import { ListingCard } from './listing-card';
 import { ListingGrid, ListingGridSkeleton } from './listing-grid';
+import { PriceEmailToggle } from './price-email-toggle';
 
 export function SavedHomes() {
   const { t } = useTranslation();
@@ -36,12 +37,15 @@ export function SavedHomes() {
     );
   }
   return (
-    <ListingGrid>
-      {saved.data.map((home) => (
-        <li key={home.id}>
-          <ListingCard listing={home} />
-        </li>
-      ))}
-    </ListingGrid>
+    <div className="flex flex-col gap-3">
+      <PriceEmailToggle />
+      <ListingGrid>
+        {saved.data.map((home) => (
+          <li key={home.id}>
+            <ListingCard listing={home} />
+          </li>
+        ))}
+      </ListingGrid>
+    </div>
   );
 }

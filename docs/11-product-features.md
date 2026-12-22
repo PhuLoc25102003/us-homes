@@ -91,15 +91,15 @@ Issue #58.
 
 **Tiêu chí**
 
-- [ ] Mỗi lần đổi giá hoặc trạng thái tạo một dòng lịch sử, trong cùng transaction. Lưu mà không đổi gì thì không tạo.
-- [ ] Trang nhà hiện lịch sử giá, mới nhất trước. Chỉ có lúc đăng thì không hiện phần này.
-- [ ] Thẻ nhà có nhãn "Price cut" kèm số tiền nếu giảm trong 14 ngày gần đây.
-- [ ] Người lưu nhà bật được email báo giảm giá, mặc định **tắt**, có link huỷ như email nhà mới. Tối đa một email mỗi ngày, gộp mọi nhà.
-- [ ] Tăng giá không gửi email. Giảm rồi tăng lại trong ngày thì không gửi.
+- [x] Mỗi lần đổi giá hoặc trạng thái tạo một dòng lịch sử, trong cùng transaction. Lưu mà không đổi gì thì không tạo.
+- [x] Trang nhà hiện lịch sử giá, mới nhất trước. Chỉ có lúc đăng thì không hiện phần này.
+- [x] Thẻ nhà có nhãn "Price cut" kèm số tiền nếu giảm trong 14 ngày gần đây.
+- [x] Người lưu nhà bật được email báo giảm giá, mặc định **tắt**, có link huỷ như email nhà mới. Tối đa một email mỗi ngày, gộp mọi nhà.
+- [x] Tăng giá không gửi email. Giảm rồi tăng lại trong ngày thì không gửi.
 
 **Kỹ thuật**
 
-- Bảng `ListingPriceEvent(id, listingId, priceUsd, status, createdAt)`. Migration tạo một dòng gốc cho nhà đang có, ngày là `listedAt`.
+- Bảng `ListingPriceEvent(id, listingId, priceUsd, previousPriceUsd, status, createdAt)`. Migration tạo một dòng gốc cho nhà đang có, ngày là `listedAt`.
 - Dùng lại lịch chạy, khoá Postgres và mẫu mail của email nhà mới. Bật được khi có `MAIL_POSTAL_ADDRESS`.
 
 ## D. Lọc sát nhu cầu hơn

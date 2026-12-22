@@ -121,6 +121,18 @@ test('an agent adds, edits and removes a home and the public site follows', asyn
   await expect(row).toContainText('$1,100,000');
   await expect(row).toContainText('Pending');
   expect(await publicHome()).not.toContain(street);
+  // Trang công khai của nhà có nhãn giảm giá và lịch sử, cập nhật ngay sau khi lưu.
+  const publicUrl = (await row
+    .getByRole('link', { name: street, exact: true })
+    .getAttribute('href'))!;
+  const publicPage = await page.context().newPage();
+  await publicPage.goto(publicUrl);
+  const history = publicPage.getByRole('region', { name: 'Price history' }).getByRole('listitem');
+  await expect(history).toHaveCount(2);
+  await expect(history.first()).toContainText('Price cut $134,000. Sale pending$1,100,000');
+  await expect(history.last()).toContainText('Listed$1,234,000');
+  await expectAccessible(publicPage);
+  await publicPage.close();
 
   await pick(page, 'Status', 'Sold');
   await expect(page).toHaveURL(/\?status=sold$/);

@@ -6,12 +6,11 @@ Khung sườn đã dựng và chạy được: lint, typecheck, test, build, E2E
 
 Mỗi việc còn lại có spec đầy đủ, ở `docs/11-product-features.md` hoặc trong issue. Làm lần lượt từ trên xuống, không cần hỏi lại:
 
-1. Lịch sử giá, email báo giảm giá: issue #58.
-2. Sentry, OpenTelemetry, cờ tính năng: issue #51.
-3. Thêm bộ lọc: issue #59.
-4. Trang riêng của agent, lịch mở cửa: issue #60.
-5. So sánh nhà, ghi chú: issue #61.
-6. Nhập nhà từ MLS: issue #52.
+1. Sentry, OpenTelemetry, cờ tính năng: issue #51.
+2. Thêm bộ lọc: issue #59.
+3. Trang riêng của agent, lịch mở cửa: issue #60.
+4. So sánh nhà, ghi chú: issue #61.
+5. Nhập nhà từ MLS: issue #52.
 
 Đang chờ khách hoặc luật sư: xoá tài khoản và tin đã gửi (#53), xoá bảng đăng nhập cũ (#54), khoá, nội dung và văn bản pháp lý (#55).
 
@@ -40,6 +39,7 @@ Theo `docs/10-design-direction.md`. Mỗi đợt một PR, làm theo thứ tự.
 - [x] Agent quản lý nhà: thêm, sửa, đổi trạng thái, gỡ; trang công khai làm mới ngay (#17).
 - [x] Hộp thư khách mua và chủ nhà cần bán (#17).
 - [x] Tải ảnh nhà và ảnh agent: mã hoá lại để bỏ GPS, sắp thứ tự, ảnh ngày đêm, dọn file (#65). Bật ở production cần khoá R2, xem `docs/08-deploy.md`.
+- [x] Lịch sử giá ở trang nhà, nhãn giảm giá trên thẻ nhà, email báo giảm giá các nhà đã lưu (#66).
 
 Đợt 4 (issue #19):
 

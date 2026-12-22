@@ -4,6 +4,7 @@ import type {
   ListingCity,
   ListingFilters,
   ListingMapQuery,
+  ListingStatus,
   ManagedListingQuery,
   UpdateListingInput,
 } from '@homes/shared';
@@ -12,62 +13,87 @@ import { decodeCursor } from '../../common/base/pagination';
 import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
-/** Card chỉ lấy đúng trường cần: không mô tả dài, chỉ một ảnh bìa. */
-export const CARD_SELECT = {
-  id: true,
-  status: true,
-  type: true,
-  priceUsd: true,
-  beds: true,
-  baths: true,
-  sqft: true,
-  addressLine: true,
-  city: true,
-  state: true,
-  postalCode: true,
-  latitude: true,
-  longitude: true,
-  listedAt: true,
-  photos: { select: { url: true }, orderBy: { position: 'asc' as const }, take: 1 },
-} satisfies Prisma.ListingSelect;
+/** Giảm giá trong từng này ngày thì thẻ nhà có nhãn. */
+const PRICE_CUT_DAYS = 14;
+export const priceCutSince = () => new Date(Date.now() - PRICE_CUT_DAYS * 86_400_000);
+/** Số lần đổi giá hiện ở trang nhà. */
+export const PRICE_HISTORY_LENGTH = 20;
 
-const MANAGED_SELECT = {
-  ...CARD_SELECT,
-  agentId: true,
-  brokerageId: true,
-  agent: { select: { displayName: true } },
-  _count: { select: { saved: true, leads: true } },
-} satisfies Prisma.ListingSelect;
+/**
+ * Card chỉ lấy đúng trường cần: không mô tả dài, chỉ một ảnh bìa. `priceEvents` là lần đổi đầu tiên
+ * trong 14 ngày qua, đủ để biết giá trước đó. Là hàm vì mốc 14 ngày tính theo lúc gọi.
+ */
+export const cardSelect = () =>
+  ({
+    id: true,
+    status: true,
+    type: true,
+    priceUsd: true,
+    beds: true,
+    baths: true,
+    sqft: true,
+    addressLine: true,
+    city: true,
+    state: true,
+    postalCode: true,
+    latitude: true,
+    longitude: true,
+    listedAt: true,
+    photos: { select: { url: true }, orderBy: { position: 'asc' }, take: 1 },
+    priceEvents: {
+      where: { createdAt: { gt: priceCutSince() } },
+      select: { priceUsd: true, previousPriceUsd: true },
+      orderBy: { createdAt: 'asc' },
+      take: 1,
+    },
+  }) satisfies Prisma.ListingSelect;
 
-export type ManagedRow = Prisma.ListingGetPayload<{ select: typeof MANAGED_SELECT }>;
+const managedSelect = () =>
+  ({
+    ...cardSelect(),
+    agentId: true,
+    brokerageId: true,
+    agent: { select: { displayName: true } },
+    _count: { select: { saved: true, leads: true } },
+  }) satisfies Prisma.ListingSelect;
 
-export type CardRow = Prisma.ListingGetPayload<{ select: typeof CARD_SELECT }>;
+export type ManagedRow = Prisma.ListingGetPayload<{ select: ReturnType<typeof managedSelect> }>;
 
-const DETAIL_SELECT = {
-  ...CARD_SELECT,
-  description: true,
-  lotSqft: true,
-  yearBuilt: true,
-  hoaMonthlyUsd: true,
-  propertyTaxYearlyUsd: true,
-  source: true,
-  listingBrokerageName: true,
-  updatedAt: true,
-  photos: {
-    select: { url: true, alt: true, width: true, height: true },
-    orderBy: { position: 'asc' as const },
-  },
-  agent: { select: { id: true, displayName: true } },
-} satisfies Prisma.ListingSelect;
+export type CardRow = Prisma.ListingGetPayload<{ select: ReturnType<typeof cardSelect> }>;
 
-export type DetailRow = Prisma.ListingGetPayload<{ select: typeof DETAIL_SELECT }>;
+const detailSelect = () =>
+  ({
+    ...cardSelect(),
+    description: true,
+    lotSqft: true,
+    yearBuilt: true,
+    hoaMonthlyUsd: true,
+    propertyTaxYearlyUsd: true,
+    source: true,
+    listingBrokerageName: true,
+    updatedAt: true,
+    photos: {
+      select: { url: true, alt: true, width: true, height: true },
+      orderBy: { position: 'asc' },
+    },
+    // Lấy dư một dòng để biết dòng cuối có đổi trạng thái hay không.
+    priceEvents: {
+      select: { createdAt: true, priceUsd: true, previousPriceUsd: true, status: true },
+      orderBy: { createdAt: 'desc' },
+      take: PRICE_HISTORY_LENGTH + 1,
+    },
+    agent: { select: { id: true, displayName: true } },
+  }) satisfies Prisma.ListingSelect;
 
-const FEATURED_SELECT = {
-  ...CARD_SELECT,
-  photos: { select: { url: true, light: true }, orderBy: { position: 'asc' as const } },
-} satisfies Prisma.ListingSelect;
+export type DetailRow = Prisma.ListingGetPayload<{ select: ReturnType<typeof detailSelect> }>;
 
-type FeaturedRow = Prisma.ListingGetPayload<{ select: typeof FEATURED_SELECT }>;
+const featuredSelect = () =>
+  ({
+    ...cardSelect(),
+    photos: { select: { url: true, light: true }, orderBy: { position: 'asc' } },
+  }) satisfies Prisma.ListingSelect;
+
+type FeaturedRow = Prisma.ListingGetPayload<{ select: ReturnType<typeof featuredSelect> }>;
 
 /** Nhà khách xem được và đang bán. */
 export const ACTIVE = { status: 'active', deletedAt: null } satisfies Prisma.ListingWhereInput;
@@ -137,7 +163,7 @@ export class ListingsRepository extends BaseRepository {
       where: { AND: [filtersToWhere(filters), keysetWhere(filters.sort, cursor)] },
       orderBy: ORDER_BY[filters.sort],
       take: limit + 1,
-      select: CARD_SELECT,
+      select: cardSelect(),
     });
   }
 
@@ -158,7 +184,7 @@ export class ListingsRepository extends BaseRepository {
       where: { AND: [filtersToWhere(filters), { id: { in: ids.map((row) => row.id) } }] },
       orderBy: ORDER_BY.newest,
       take: limit,
-      select: CARD_SELECT,
+      select: cardSelect(),
     });
   }
 
@@ -168,7 +194,7 @@ export class ListingsRepository extends BaseRepository {
       this.prisma.listing.findFirst({
         where: { ...ACTIVE, ...where },
         orderBy: ORDER_BY.newest,
-        select: FEATURED_SELECT,
+        select: featuredSelect(),
       });
     return (
       (await newest({
@@ -248,7 +274,7 @@ export class ListingsRepository extends BaseRepository {
         where: { ...ACTIVE, state, city, id: { not: id }, priceUsd: price },
         orderBy: [{ priceUsd: order }, { id: 'asc' }],
         take,
-        select: CARD_SELECT,
+        select: cardSelect(),
       });
     const [below, above] = await Promise.all([
       near({ lt: priceUsd }, 'desc'),
@@ -259,7 +285,10 @@ export class ListingsRepository extends BaseRepository {
 
   findDetail(id: string): Promise<DetailRow | null> {
     // Đã bán hoặc gỡ vẫn trả (SEO), chỉ xoá mềm mới ẩn.
-    return this.prisma.listing.findFirst({ where: { id, deletedAt: null }, select: DETAIL_SELECT });
+    return this.prisma.listing.findFirst({
+      where: { id, deletedAt: null },
+      select: detailSelect(),
+    });
   }
 
   /** Nhà của công ty và nhà của chính người gọi. `scope` là `null` thì lấy mọi nhà (ADMIN). */
@@ -278,7 +307,7 @@ export class ListingsRepository extends BaseRepository {
       },
       orderBy: ORDER_BY.newest,
       take: limit + 1,
-      select: MANAGED_SELECT,
+      select: managedSelect(),
     });
   }
 
@@ -301,19 +330,43 @@ export class ListingsRepository extends BaseRepository {
         })
       : null;
     return this.prisma.listing.create({
-      data: { ...data, ...owner, listingBrokerageName: brokerage?.name ?? null },
+      data: {
+        ...data,
+        ...owner,
+        listingBrokerageName: brokerage?.name ?? null,
+        priceEvents: { create: { priceUsd: data.priceUsd, status: data.status ?? 'active' } },
+      },
       select: { id: true },
     });
   }
 
+  /** Đổi giá hoặc trạng thái thì ghi thêm một dòng lịch sử trong cùng transaction. */
   update(
     id: string,
     data: UpdateListingInput,
   ): Promise<{ id: string; brokerageId: string | null }> {
-    return this.prisma.listing.update({
-      where: { id },
-      data,
-      select: { id: true, brokerageId: true },
+    return this.prisma.$transaction(async (tx) => {
+      // Khoá dòng: hai người sửa cùng lúc thì người sau thấy đúng giá người trước vừa đặt.
+      const [before] = await tx.$queryRaw<{ priceUsd: number; status: ListingStatus }[]>`
+        SELECT "priceUsd", "status"::text AS "status" FROM "Listing" WHERE "id" = ${id} FOR UPDATE
+      `;
+      const after = await tx.listing.update({
+        where: { id },
+        data,
+        select: { id: true, brokerageId: true, priceUsd: true, status: true },
+      });
+      if (before && (before.priceUsd !== after.priceUsd || before.status !== after.status)) {
+        await tx.listingPriceEvent.create({
+          data: {
+            listingId: id,
+            priceUsd: after.priceUsd,
+            previousPriceUsd: before.priceUsd,
+            status: after.status,
+          },
+          select: { id: true },
+        });
+      }
+      return { id: after.id, brokerageId: after.brokerageId };
     });
   }
 

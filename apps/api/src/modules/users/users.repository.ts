@@ -79,6 +79,7 @@ export class UsersRepository extends BaseRepository {
             listing: { select: { addressLine: true, city: true, state: true, postalCode: true } },
           },
         },
+        priceAlert: { select: { locale: true } },
         savedSearches: {
           ...newestFirst,
           select: { filters: true, createdAt: true, lastViewedAt: true, emailLocale: true },

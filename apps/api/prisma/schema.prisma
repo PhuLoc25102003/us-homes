@@ -89,6 +89,7 @@ model User {
   listings        Listing[]        @relation("ListingAgent")
   savedHomes      SavedHome[]
   savedSearches   SavedSearch[]
+  priceAlert      PriceAlert?
   assignedLeads   Lead[]           @relation("LeadAssignee")
   agentProfile    AgentProfile?
   oauthAccounts   OAuthAccount[]
@@ -233,11 +234,12 @@ model Listing {
   updatedAt            DateTime      @updatedAt
   deletedAt            DateTime?
 
-  agent     User?          @relation("ListingAgent", fields: [agentId], references: [id], onDelete: SetNull)
-  brokerage Brokerage?     @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
-  photos    ListingPhoto[]
-  leads     Lead[]
-  saved     SavedHome[]
+  agent       User?               @relation("ListingAgent", fields: [agentId], references: [id], onDelete: SetNull)
+  brokerage   Brokerage?          @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
+  photos      ListingPhoto[]
+  leads       Lead[]
+  saved       SavedHome[]
+  priceEvents ListingPriceEvent[]
 
   @@unique([source, externalId])
   @@index([state, city, status, priceUsd])
@@ -262,6 +264,32 @@ model ListingPhoto {
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
   @@index([listingId, position])
+}
+
+/// Một lần đổi giá hoặc trạng thái. Dòng đầu là lúc đăng.
+model ListingPriceEvent {
+  id               String        @id @default(cuid())
+  listingId        String
+  priceUsd         Int
+  /// Giá ngay trước đó, trống ở dòng đầu. Nhờ nó biết giá tại một mốc mà chỉ đọc một dòng.
+  previousPriceUsd Int?
+  status           ListingStatus
+  createdAt        DateTime      @default(now())
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, createdAt])
+}
+
+/// Người đã bật email báo giảm giá các nhà đã lưu. Không có dòng là không nhận.
+model PriceAlert {
+  userId    String   @id
+  /// Ngôn ngữ của email.
+  locale    String
+  /// Chỉ báo lần đổi giá sau mốc này. Đổi mỗi lần xét, kể cả khi không có gì để gửi.
+  checkedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model SavedHome {

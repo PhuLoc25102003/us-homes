@@ -4,11 +4,11 @@ PostgreSQL 17 + PostGIS (`postgis/postgis:17-3.5`). Prisma 7 với driver adapte
 
 ## Phân loại dữ liệu
 
-| Loại      | Bảng                                                                                                                      | Quy tắc                                                             |
-| --------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Công khai | `Listing`, `ListingPhoto`, `Brokerage`, `AgentProfile`                                                                    | Cache được, trả qua endpoint `@Public()`.                           |
-| Cá nhân   | `User`, `Lead`, `SellerRequest`, `SavedHome`, `SavedSearch`, `Account`, `Session`, `Verification`, `TwoFactor`, `Passkey` | Không log, không trả ngoài chủ sở hữu hoặc brokerage.               |
-| Nhạy cảm  | (chưa có)                                                                                                                 | Không lưu SSN, số thẻ, số tài khoản. Dùng bên thứ ba có chứng nhận. |
+| Loại      | Bảng                                                                                                                                    | Quy tắc                                                             |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Công khai | `Listing`, `ListingPhoto`, `Brokerage`, `AgentProfile`                                                                                  | Cache được, trả qua endpoint `@Public()`.                           |
+| Cá nhân   | `User`, `Lead`, `SellerRequest`, `SavedHome`, `SavedSearch`, `PriceAlert`, `Account`, `Session`, `Verification`, `TwoFactor`, `Passkey` | Không log, không trả ngoài chủ sở hữu hoặc brokerage.               |
+| Nhạy cảm  | (chưa có)                                                                                                                               | Không lưu SSN, số thẻ, số tài khoản. Dùng bên thứ ba có chứng nhận. |
 
 `AuditLog` chỉ thêm, không sửa, không xoá.
 
@@ -29,6 +29,10 @@ Không còn dùng, xoá ở lần deploy sau: `RefreshSession`, `OAuthAccount`, 
 `SavedSearch` giữ bộ lọc dạng JSON, đọc ra luôn qua `savedSearchFiltersSchema`. `filterKey` là cùng bộ lọc viết theo dạng cố định, unique theo người dùng để không lưu trùng. Nhà mới là nhà đang bán có `listedAt` sau `lastViewedAt`.
 
 `SavedSearch.emailLocale` là ngôn ngữ của email báo nhà mới, trống là không nhận. `emailCheckedAt` là lần cuối xét tìm kiếm đó để gửi, kể cả khi không có nhà mới; nó vừa giữ nhịp một ngày, vừa là khoá để nhiều instance không gửi trùng.
+
+`ListingPriceEvent` là lịch sử giá và trạng thái của một nhà, xoá theo nhà. Dòng đầu là lúc đăng, sau đó mỗi lần đổi một dòng, ghi trong cùng transaction với `Listing`. Mọi chỗ đổi giá phải đi qua `ListingsRepository.update`. `previousPriceUsd` là giá ngay trước đó: giá tại một mốc là `previousPriceUsd` của lần đổi đầu tiên sau mốc ấy, nên chỉ cần đọc một dòng.
+
+`PriceAlert` là người đã bật email báo giảm giá, không có dòng là không nhận. `checkedAt` giữ nhịp một ngày và là khoá chống gửi trùng, như `emailCheckedAt`.
 
 `SellerRequest` là chủ nhà hỏi giá bán, tách khỏi `Lead` vì lead luôn gắn với một nhà đang đăng. Mọi agent của công ty nhận yêu cầu đều đọc được. Không xoá được công ty khi còn yêu cầu (`onDelete: Restrict`).
 

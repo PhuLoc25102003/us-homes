@@ -57,6 +57,8 @@ export const accountExportSchema = z.object({
       sentAt: z.string(),
     }),
   ),
+  /** Ngôn ngữ của email báo giảm giá, `null` khi không nhận. */
+  priceEmailLocale: z.string().nullable(),
   savedSearches: z.array(
     z.object({
       filters: savedSearchSchema.shape.filters,

@@ -6,7 +6,15 @@ import { useTranslation } from 'react-i18next';
 const subscribe = () => () => {};
 
 /** Ngày giờ theo múi giờ của người xem. Server không biết múi giờ nên chỉ hiện ngày theo UTC. */
-export function LocalTime({ value, className }: { value: string; className?: string }) {
+export function LocalTime({
+  value,
+  dateOnly = false,
+  className,
+}: {
+  value: string;
+  dateOnly?: boolean;
+  className?: string;
+}) {
   const { i18n } = useTranslation();
   const format = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', ...options }).format(
@@ -14,7 +22,7 @@ export function LocalTime({ value, className }: { value: string; className?: str
     );
   const text = useSyncExternalStore(
     subscribe,
-    () => format({ timeStyle: 'short' }),
+    () => format(dateOnly ? {} : { timeStyle: 'short' }),
     () => format({ timeZone: 'UTC' }),
   );
   return (

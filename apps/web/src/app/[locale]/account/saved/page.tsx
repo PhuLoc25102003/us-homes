@@ -3,7 +3,11 @@ import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
 import { SavedHomes } from '@/features/listings/components/saved-homes';
 import { SavedSearches } from '@/features/listings/components/saved-searches';
-import { savedHomesOptions, savedSearchesOptions } from '@/features/listings/queries';
+import {
+  priceEmailOptions,
+  savedHomesOptions,
+  savedSearchesOptions,
+} from '@/features/listings/queries';
 import { sessionApi } from '@/lib/api/server';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
@@ -26,6 +30,7 @@ export default async function SavedPage({ params }: PageProps<'/[locale]/account
   await Promise.all([
     queryClient.prefetchQuery(savedHomesOptions(api)),
     queryClient.prefetchQuery(savedSearchesOptions(api)),
+    queryClient.prefetchQuery(priceEmailOptions(api)),
   ]);
   return (
     <>

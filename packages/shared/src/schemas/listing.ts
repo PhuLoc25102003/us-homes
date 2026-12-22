@@ -87,6 +87,8 @@ export const listingCardSchema = z.object({
   longitude: z.number(),
   coverPhotoUrl: z.string().nullable(),
   listedAt: z.string(),
+  /** Số tiền đã giảm so với giá 14 ngày trước, `null` khi không giảm hoặc nhà không còn bán. */
+  priceCutUsd: z.number().nullable().default(null),
 });
 export type ListingCard = z.infer<typeof listingCardSchema>;
 
@@ -98,6 +100,17 @@ export const listingPhotoSchema = z.object({
 });
 export type ListingPhoto = z.infer<typeof listingPhotoSchema>;
 
+/** Một lần đăng, đổi giá hoặc đổi trạng thái. */
+export const priceEventSchema = z.object({
+  at: z.string(),
+  priceUsd: z.number(),
+  /** Âm là giảm, `0` là chỉ đổi trạng thái, `null` là lúc đăng. */
+  changeUsd: z.number().nullable(),
+  /** Trạng thái mới, `null` khi lần này không đổi trạng thái. */
+  status: listingStatusSchema.nullable(),
+});
+export type PriceEvent = z.infer<typeof priceEventSchema>;
+
 export const listingDetailSchema = listingCardSchema.extend({
   description: z.string(),
   lotSqft: z.number().nullable(),
@@ -105,6 +118,8 @@ export const listingDetailSchema = listingCardSchema.extend({
   hoaMonthlyUsd: z.number().nullable(),
   propertyTaxYearlyUsd: z.number().nullable(),
   photos: z.array(listingPhotoSchema),
+  /** Mới nhất trước. */
+  priceHistory: z.array(priceEventSchema).default([]),
   /** Nguồn dữ liệu và môi giới niêm yết: quy định IDX của MLS bắt buộc hiển thị. */
   attribution: z.object({
     source: z.string(),

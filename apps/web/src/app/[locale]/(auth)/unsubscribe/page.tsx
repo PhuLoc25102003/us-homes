@@ -9,13 +9,18 @@ import { getT } from '@/lib/i18n/server';
 import { localePath } from '@/lib/locale-path';
 import { routes } from '@/lib/routes';
 
+/** `from` có trong link của mail, xem `DigestService` của API. */
+const listOf = (from: string | string[] | undefined) =>
+  from === 'prices' ? ('prices' as const) : ('searches' as const);
+
 export async function generateMetadata({
   params,
+  searchParams,
 }: PageProps<'/[locale]/unsubscribe'>): Promise<Metadata> {
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
   return {
-    title: t('unsubscribe.title'),
+    title: t(`unsubscribe.${listOf((await searchParams).from)}.title`),
     robots: { index: false, follow: false },
     // Địa chỉ có mã riêng của người nhận, không gửi sang trang khác.
     referrer: 'no-referrer',
@@ -30,18 +35,19 @@ export default async function UnsubscribePage({
   await connection();
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
-  const { token } = await searchParams;
+  const { token, from } = await searchParams;
+  const list = listOf(from);
   return (
     <>
-      <AuthHeading title={t('unsubscribe.title')} />
-      <AuthBody intro={t('unsubscribe.intro')}>
-        <UnsubscribeForm token={typeof token === 'string' ? token : ''} />
+      <AuthHeading title={t(`unsubscribe.${list}.title`)} />
+      <AuthBody intro={t(`unsubscribe.${list}.intro`)}>
+        <UnsubscribeForm token={typeof token === 'string' ? token : ''} list={list} />
         <p className="mt-6 text-small text-text-muted">
           <AppLink
             href={localePath(locale, routes.savedHomes)}
             className="inline-flex min-h-11 items-center font-medium text-text underline underline-offset-4"
           >
-            {t('unsubscribe.manage')}
+            {t(`unsubscribe.${list}.manage`)}
           </AppLink>
         </p>
       </AuthBody>

@@ -10,6 +10,7 @@ import { formatNumber, formatUsd } from '@/lib/utils';
 import { usePrefetchListing } from '../hooks';
 import { HomePhotoTransition } from './home-photo-transition';
 import { ListingStatus } from './listing-status';
+import { PriceCut } from './price-cut';
 import { SaveButton } from './save-button';
 
 /** Link thật tới trang chi tiết (Google đi theo được); nạp sẵn dữ liệu khi rê chuột hoặc focus. */
@@ -47,7 +48,10 @@ export function ListingCard({ listing, priority = false }: { listing: Card; prio
           </div>
         </HomePhotoTransition>
         <div className="flex flex-col gap-1 p-4">
-          <p className="text-h3 font-semibold">{formatUsd(listing.priceUsd)}</p>
+          <div className="flex flex-wrap items-center gap-x-3">
+            <p className="text-h3 font-semibold">{formatUsd(listing.priceUsd)}</p>
+            <PriceCut amount={listing.priceCutUsd} />
+          </div>
           <p className="text-small text-text-muted">
             {t('listing.beds', { count: listing.beds })} ·{' '}
             {t('listing.baths', { count: listing.baths })}
