@@ -1,9 +1,7 @@
 ---
 name: ship-task
-description: Chạy trọn một task của us-homes từ issue đến merge vào develop. Chỉ dùng khi người dùng ra lệnh làm task, ví dụ "/ship-task", "/ship-task 0.10", "/ship-task #8", "làm task tiếp theo", "làm việc 0.11".
+description: Chạy trọn một task của us-homes từ issue đến merge vào develop. Chỉ dùng khi người dùng ra lệnh làm task, ví dụ "/ship-task", "/ship-task #8", "/ship-task gom cụm marker", "làm task tiếp theo".
 ---
-
-> **Lưu ý:** dự án mới chưa có `docs/use-cases/`; việc cần làm lấy từ `docs/07-progress.md`. Repo remote chưa tạo: tạo trên GitHub rồi `git remote add origin` trước khi dùng flow issue/PR.
 
 # Làm trọn một task bằng một lệnh
 
@@ -25,18 +23,17 @@ Nếu `gh` chưa có trong PATH, dùng `"/c/Program Files/GitHub CLI/gh.exe"`.
 
 ### 1. Chọn task
 
-| Lệnh                | Task                                                          |
-| ------------------- | ------------------------------------------------------------- |
-| Không có tham số    | Mục đầu tiên trong "Việc tiếp theo" của `docs/07-progress.md` |
-| Mã việc, như `0.10` | Việc có mã đó                                                 |
-| Số issue, như `#8`  | Issue đó                                                      |
-| Mô tả tự do         | Việc khớp trong file tiến độ, nếu không có thì làm theo mô tả |
+| Lệnh               | Task                                                                    |
+| ------------------ | ----------------------------------------------------------------------- |
+| Không có tham số   | Mục đầu tiên chưa xong trong "Việc tiếp theo" của `docs/07-progress.md` |
+| Số issue, như `#8` | Issue đó                                                                |
+| Mô tả tự do        | Việc khớp trong `docs/07-progress.md`, nếu không có thì làm theo mô tả  |
 
 Kiểm tra: `gh auth status`, `git status --short`. Có thay đổi chưa commit không thuộc task thì dừng lại. Task phải chưa được đánh dấu xong và các việc nó phụ thuộc đã xong.
 
 ### 2. Issue
 
-Tìm issue đang mở của task bằng `gh issue list --state open`. Có rồi thì dùng lại. Chưa có thì tạo theo mẫu trong `git-workflow`, nội dung ghi rõ `Việc X.Y trong docs/07-progress.md`.
+Tìm issue đang mở của task bằng `gh issue list --state open`. Có rồi thì dùng lại. Chưa có thì tạo theo mẫu trong `git-workflow`, nội dung trích dòng việc tương ứng trong `docs/07-progress.md`.
 
 Label: dùng `type:*` nếu repo đã có. Nếu chưa, `feat` gắn `enhancement`, `fix` gắn `bug`, `docs` gắn `documentation`, loại khác không gắn.
 
@@ -74,17 +71,17 @@ Sau đó chạy skill `code-review` và sửa hết mục "Chưa đạt".
 Mỗi task **một commit chứa cả code lẫn docs**, nên mỗi task chỉ chờ CI một lần. Không mở PR docs riêng.
 
 1. Cập nhật docs trong cùng commit với code:
-   - `docs/07-progress.md`: dòng của task thành `[x]`, chạy `npm run progress`, sửa "Đang ở" và "Việc tiếp theo" nếu thay đổi.
-   - Docs khác mà task đụng tới (API, database, token, use case, skill).
+   - `docs/07-progress.md`: dòng của task thành `[x]`.
+   - Docs khác mà task đụng tới (API, database, token, thư viện, skill).
 2. Commit, rebase lên `origin/develop`, `git push -u origin HEAD`. Push nhánh task không chạy CI.
 3. Mở PR vào `develop` theo mẫu trong `git-workflow`, có `Closes #<số>`. CI bắt đầu chạy.
 4. **Ngay lập tức** ghi `(#<số-PR>)` vào dòng task, `git commit --amend --no-edit`, `git push --force-with-lease`. CI có `cancel-in-progress` nên lượt đầu bị huỷ sau vài giây, chỉ lượt sau tính.
 
 #### Docs và xung đột
 
-- Làm tuần tự nên không có PR task nào khác chạm `docs/07-progress.md`; PR của task được sửa cả bảng tổng quan, "Đang ở", "Việc tiếp theo".
-- Người dùng giao thêm việc giữa chừng: thêm dòng việc và use case vào commit của task đang làm (hoặc task kế tiếp nếu PR hiện tại đang chờ CI). Không mở PR docs riêng.
-- Nếu rebase xung đột chỉ ở file docs: giữ cả hai phía, chạy lại `npm run progress`, `git rebase --continue`, `git push --force-with-lease`, rồi merge ngay khi CI xanh, không cần hỏi.
+- Làm tuần tự nên không có PR task nào khác chạm `docs/07-progress.md`; PR của task được sửa cả file này.
+- Người dùng giao thêm việc giữa chừng: thêm dòng việc vào commit của task đang làm (hoặc task kế tiếp nếu PR hiện tại đang chờ CI). Không mở PR docs riêng.
+- Nếu rebase xung đột chỉ ở file docs: giữ cả hai phía, `git rebase --continue`, `git push --force-with-lease`, rồi merge ngay khi CI xanh, không cần hỏi.
 
 ### 7. Chờ CI rồi mới làm tiếp
 
@@ -107,7 +104,7 @@ Chỉ merge khi **tất cả** điều kiện đều đúng:
 
 - [ ] PR nhắm vào `develop`
 - [ ] `Verify` và `E2E` xanh trên commit mới nhất
-- [ ] `mergeStateStatus` là `CLEAN`, hoặc `UNSTABLE` chỉ vì check `Vercel` báo hết lượt deploy hoặc bị bỏ qua bởi `vercel-ignore-build.sh` (nhánh PR không build Preview) trong khi `Verify` và `E2E` xanh; ghi rõ điều này trong báo cáo
+- [ ] `mergeStateStatus` là `CLEAN`
 - [ ] Lệnh ở bước 5 đều qua và `code-review` không còn "Chưa đạt"
 - [ ] Không rơi vào mục "Dừng lại và hỏi"
 
@@ -129,7 +126,7 @@ Nói ngắn gọn: đã làm gì, link issue và PR, đã kiểm tra gì, điề
 
 Giữ nguyên nhánh và PR nếu đã có, nêu rõ cần người dùng quyết định gì, khi:
 
-- Task cần quyết định trong mục "Quyết định cần chốt" của `docs/07-progress.md` mà chưa chốt.
+- Task cần thư viện ghi "Chờ chốt" trong `docs/09-tech-stack.md`, hoặc chưa có trong bảng đó.
 - Cần tài khoản, secret hoặc thao tác ngoài repo: Neon, Render, Vercel, Google OAuth, Sentry, tên miền, cài đặt GitHub.
 - Migration xoá hoặc đổi tên cột, bảng, đổi `onDelete`, hoặc có thể mất dữ liệu.
 - Cần `migrate reset` hoặc xoá dữ liệu trong database local.

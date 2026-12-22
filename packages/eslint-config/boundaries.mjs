@@ -67,13 +67,13 @@ export const apiBoundaries = createBoundaries({
     { pattern: '**/src/app.module.ts', category: 'bootstrap' },
     { pattern: '**/src/modules/*/*.controller.ts', category: 'controller' },
     { pattern: '**/src/modules/*/*.service.ts', category: 'service' },
-    { pattern: '**/src/modules/*/*.repository.ts', category: 'repository' },
+    { pattern: '**/src/{modules,infrastructure}/*/*.repository.ts', category: 'repository' },
     { pattern: '**/src/modules/*/*.module.ts', category: 'nest-module' },
   ],
   policies: [
     allow('config', ['config']),
     allow('prisma', ['prisma', 'config', 'generated']),
-    allow('infrastructure', ['infrastructure', 'config']),
+    allow('infrastructure', ['infrastructure', 'common', 'config']),
     allow('common', ['common', 'config', 'prisma']),
     allow('module', ['module', 'common', 'config', 'infrastructure']),
     {

@@ -18,7 +18,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "knip": "knip",
-    "api:contract": "npm run contract:generate -w @homes/web",
+    "api:contract": "turbo run build --filter=@homes/api && npm run contract:generate -w @homes/web",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
     "db:migrate": "npm run prisma:migrate -w @homes/api",
@@ -34,5 +34,9 @@
   },
   "engines": {
     "node": "^24.11.0"
+  },
+  "overrides": {
+    "effect": "^3.22.1",
+    "mysql2": "^3.25.0"
   }
 }

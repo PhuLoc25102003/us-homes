@@ -9,7 +9,7 @@ import {
 } from '@tanstack/react-query';
 import type { CreateLeadInput, ListingCard, ListingFilters } from '@homes/shared';
 import { browserApi } from '@/lib/api/client';
-import { toHttpError } from '@/lib/api/http-error';
+import { HttpError, toHttpError } from '@/lib/api/http-error';
 import {
   listingDetailOptions,
   listingKeys,
@@ -66,10 +66,13 @@ export function useToggleSaved(listing: ListingCard) {
 }
 
 export function useCreateLead() {
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: async (input: CreateLeadInput) => {
       const { error, response } = await browserApi.POST('/api/v1/leads', { body: input });
       if (!response.ok) throw toHttpError(response.status, error);
     },
   });
+  /** Gửi quá nhiều lần trong thời gian ngắn, cần thông báo khác lỗi thường. */
+  const isRateLimited = mutation.error instanceof HttpError && mutation.error.status === 429;
+  return { ...mutation, isRateLimited };
 }

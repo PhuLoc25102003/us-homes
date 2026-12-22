@@ -5,9 +5,11 @@ import {
   parseAsString,
   parseAsStringLiteral,
   type inferParserType,
-} from 'nuqs';
+} from 'nuqs/server';
 
 /**
+ * Import từ `nuqs/server` vì cả server lẫn client đều đọc file này; bản `nuqs` chỉ chạy ở client.
+ *
  * Trạng thái tìm kiếm nằm trên URL: chia sẻ link, nút Back, SEO và SSR đều đúng không cần store.
  * Thứ tự khoá ở đây là thứ tự tham số trên URL, giữ cố định để không sinh URL trùng nhau.
  */

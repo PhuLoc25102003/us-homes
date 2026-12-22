@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { BaseRepository } from '../../common/base/base.repository';
-import type { Prisma } from '../../generated/prisma/client';
-import { PrismaService } from '../prisma/prisma.service';
+import { AuditRepository } from './audit.repository';
+
+type AuditMeta = Record<string, string | number | boolean | null | string[]>;
 
 export interface AuditEntry {
   actorId: string | null;
@@ -10,17 +10,15 @@ export interface AuditEntry {
   entity: string;
   entityId?: string;
   ip?: string;
-  meta?: Prisma.InputJsonValue;
+  meta?: AuditMeta;
 }
 
-/** Nhật ký thao tác nhạy cảm. Bảng chỉ thêm, không có hàm sửa hay xoá. */
+/** Nhật ký thao tác nhạy cảm. */
 @Injectable()
-export class AuditService extends BaseRepository {
-  constructor(prisma: PrismaService) {
-    super(prisma);
-  }
+export class AuditService {
+  constructor(private readonly audit: AuditRepository) {}
 
-  async record(entry: AuditEntry): Promise<void> {
-    await this.prisma.auditLog.create({ data: entry, select: { id: true } });
+  record(entry: AuditEntry): Promise<void> {
+    return this.audit.create(entry);
   }
 }

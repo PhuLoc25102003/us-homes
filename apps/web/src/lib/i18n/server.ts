@@ -10,6 +10,6 @@ export type Translate = (key: string, options?: Record<string, unknown>) => stri
 export async function getT(locale: Locale) {
   const resources: Resources = await loadResources(locale);
   const instance = createI18n(locale, resources);
-  const t: Translate = (key, options) => String(instance.t(key, options));
+  const t: Translate = (key, options = {}) => String(instance.t(key, options));
   return { t, locale, resources };
 }

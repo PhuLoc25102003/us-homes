@@ -7,7 +7,6 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { HttpError } from '@/lib/api/http-error';
 import { useCreateLead } from '../hooks';
 
 /**
@@ -67,12 +66,11 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
       </p>
     ) : null;
 
-  const serverMessage =
-    create.error instanceof HttpError && create.error.status === 429
-      ? t('lead.tooMany')
-      : create.isError
-        ? t('lead.error')
-        : null;
+  const serverMessage = create.isRateLimited
+    ? t('lead.tooMany')
+    : create.isError
+      ? t('lead.error')
+      : null;
 
   return (
     <form

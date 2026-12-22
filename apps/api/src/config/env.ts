@@ -19,7 +19,10 @@ const envSchema = z.object({
   TRUSTED_PROXIES: z.string().default(''),
   REFRESH_COOKIE_SAME_SITE: z.enum(['lax', 'strict', 'none']).default('lax'),
   REFRESH_COOKIE_DOMAIN: z.string().optional(),
-  /** Số request mỗi phút cho một người dùng và cho một IP chưa đăng nhập. */
+  /**
+   * Số request mỗi phút cho một người dùng và cho một IP chưa đăng nhập. IP cao hơn vì nhiều khách
+   * có thể dùng chung, kể cả server render trang công khai.
+   */
   RATE_LIMIT_USER_PER_MINUTE: z.coerce.number().int().min(1).default(100),
   RATE_LIMIT_GUEST_PER_MINUTE: z.coerce.number().int().min(1).default(300),
   /** Số lần đăng ký mỗi phút cho một IP. */

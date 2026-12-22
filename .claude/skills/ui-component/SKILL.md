@@ -3,98 +3,112 @@ name: ui-component
 description: Dùng khi tạo hoặc sửa component, trang, form, trạng thái giao diện trong apps/web của us-homes, kể cả chỉnh màu, chữ, khoảng cách, responsive và accessibility.
 ---
 
-> **Khác với ví dụ bên dưới (lấy từ vocab-app):** chữ hiển thị đi qua i18n (`t('...')`, en và es), không viết cứng; token ở `docs/05-ui-tokens.md`; mẫu 4 trạng thái ở `components/common/state-views.tsx`.
-
 # Tạo hoặc sửa component giao diện
 
-Đọc trước: `docs/05-ui-tokens.md`. Đây là nguồn chuẩn duy nhất cho token.
+Đọc trước: `docs/05-ui-tokens.md` (nguồn chuẩn của token) và `docs/09-tech-stack.md` (thư viện được dùng).
 
 ## Đặt file ở đâu
 
 | Loại                                  | Vị trí                                          |
 | ------------------------------------- | ----------------------------------------------- |
 | Thành phần cơ bản: nút, input, dialog | `apps/web/src/components/ui/<tên>.tsx`          |
-| Dùng nhiều tính năng: `empty-state`   | `apps/web/src/components/common/<tên>.tsx`      |
+| Dùng ở nhiều tính năng                | `apps/web/src/components/common/<tên>.tsx`      |
 | Thuộc một tính năng                   | `apps/web/src/features/<tính-năng>/components/` |
-| Route                                 | `apps/web/src/app`, chỉ gọi component           |
+| Route                                 | `apps/web/src/app/[locale]/`, chỉ gọi component |
 
-Tên file kebab-case, tên component PascalCase. Chỉ thêm `'use client'` khi cần state, effect hoặc API trình duyệt. Component không gọi `fetch`, dữ liệu đi qua hook của feature.
+Tên file kebab-case, tên component PascalCase. Chỉ thêm `'use client'` khi cần state, effect hoặc API trình duyệt.
 
-## Thành phần có sẵn
+## Đang có trong repo
 
-Dùng lại trước khi viết mới:
+| Cần                    | Dùng                                                                                         |
+| ---------------------- | -------------------------------------------------------------------------------------------- |
+| Nút, liên kết dạng nút | `Button`: `variant` (primary, secondary, ghost, danger), `size="icon"`, `loading`, `asChild` |
+| Ô nhập                 | `Input` với `invalid`                                                                        |
+| Giữ chỗ khi tải        | `LoadingState` bọc `Skeleton`                                                                |
+| Không có dữ liệu, lỗi  | `EmptyState`, `ErrorState` trong `components/common/state-views.tsx`                         |
+| Gộp class              | `cn()` trong `lib/utils.ts`                                                                  |
+| Tiền, số               | `formatUsd()`, `formatNumber()` trong `lib/utils.ts`                                         |
+| Link theo ngôn ngữ     | `useLocalePath()` trong `lib/use-locale-path.ts`                                             |
+| Icon                   | `lucide-react`                                                                               |
 
-| Cần                    | Dùng                                                       |
-| ---------------------- | ---------------------------------------------------------- |
-| Gộp class              | `cn()` trong `@/lib/utils`                                 |
-| Nút, liên kết dạng nút | `Button`: `variant`, `size="icon"`, `loading`, `asChild`   |
-| Ô nhập có nhãn và lỗi  | `FormField`, ô trần dùng `Input`                           |
-| Giữ chỗ khi tải        | `LoadingState` bọc `Skeleton`                              |
-| Tiêu đề trang          | `PageHeader`                                               |
-| Không có dữ liệu, lỗi  | `EmptyState`, `ErrorState`                                 |
-| Thông báo ngắn         | `toast()` của `sonner`, `Toaster` đã gắn trong `Providers` |
-| Đọc hoặc đổi giao diện | `useTheme()` trong `@/lib/use-theme`                       |
+## Cần thành phần chưa có
 
-Thêm component shadcn bằng `npx shadcn@latest add <tên>` trong `apps/web`, rồi đổi toàn bộ class sang token của dự án. Không để lệnh này sửa `globals.css`.
+Theo thứ tự:
+
+1. Tìm trong `components/ui` và `components/common`.
+2. Lấy từ shadcn/ui: đọc mã nguồn component đó, đặt vào `components/ui/<tên>.tsx`, đổi toàn bộ class sang token của dự án. Giữ nguyên phần Radix vì nó lo bàn phím, focus và ARIA. Repo chưa có `components.json`, nên chưa chạy lệnh `shadcn add`; không để công cụ này sửa `globals.css`.
+3. Tra `docs/09-tech-stack.md` cho nhu cầu lớn hơn: bản đồ, toast, danh sách dài.
+4. Không có ở cả ba nơi thì hỏi người dùng trước khi tự viết.
+
+Dialog, select tuỳ biến, combobox, menu, tooltip, date picker, carousel không tự viết từ đầu.
+
+## Tránh render thừa
+
+- React Compiler đã bật: không viết `useMemo`, `useCallback`, `memo`.
+- Đặt state ở component nhỏ nhất cần nó. Giá trị tính được từ props hoặc query thì tính khi render, không lưu vào state và không đồng bộ bằng `useEffect`.
+- Component lặp trong danh sách chỉ lấy phần cần từ query bằng `select`, ví dụ `select: (homes) => homes.some((home) => home.id === id)`.
+- Ô nhập chữ gắn với URL hoặc API: giữ chữ đang gõ ở state của riêng ô đó, chỉ ghi lên URL sau 300 ms ngừng gõ. Tuỳ chọn `limitUrlUpdates` của `nuqs` không đủ, vì nó chỉ trì hoãn URL còn state vẫn đổi theo từng phím.
+- Thư viện nặng như bản đồ tải bằng `next/dynamic`, xem `listing-map.tsx`.
 
 ## Quy tắc thiết kế
 
-- Màu: chỉ class từ token như `bg-surface`, `text-text-muted`, `border-border-strong`.
-- Chữ: `text-h1`, `text-h2`, `text-h3`, `text-body`, `text-small`, `text-tiny`, `text-card`, `text-card-long`.
-- Khoảng cách: `1 2 3 4 6 8 12 16`. Bo góc: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`.
-- Danh sách là các dòng kẻ. Không tạo lưới thẻ bo góc có đổ bóng.
-- `shadow-raised` và `rounded-lg` dành cho flashcard và dialog.
-- Viền điều khiển dùng `border-border-strong`, chữ trên highlight dùng `text-highlight-fg`.
-- Không có token phù hợp thì đề xuất thêm vào `docs/05-ui-tokens.md`, không tự viết giá trị.
+- Màu, cỡ chữ, bo góc, bóng: chỉ class sinh từ token trong `docs/05-ui-tokens.md`. Không có token phù hợp thì đề xuất thêm, không tự viết giá trị.
+- Chữ hiển thị đi qua `t('...')`, thêm key vào cả `en` và `es`. Client dùng `useTranslation()`, Server Component dùng `await getT(locale)`.
+- Nút nói rõ việc sẽ xảy ra: "Save home", không dùng "OK" hay "Submit". Một hành động giữ một tên.
+- Lỗi nói sai gì và cách sửa. Trang trống mời một hành động.
 
 ## Mẫu
 
-```tsx
-import type { ButtonHTMLAttributes } from 'react';
+Danh sách đủ bốn trạng thái, rút gọn từ `features/listings/components/saved-homes.tsx`:
 
-export function SecondaryButton({
-  className = '',
-  type = 'button',
-  ...props
-}: ButtonHTMLAttributes<HTMLButtonElement>) {
+```tsx
+export function SavedHomes() {
+  const { t } = useTranslation();
+  const saved = useSavedHomes();
+
+  if (saved.isPending) {
+    return (
+      <LoadingState label={t('states.loading')}>
+        <Skeleton className="h-72" />
+      </LoadingState>
+    );
+  }
+  if (saved.isError) {
+    return (
+      <ErrorState
+        title={t('errors.title')}
+        description={t('errors.hint')}
+        onRetry={() => void saved.refetch()}
+      />
+    );
+  }
+  if (saved.data.length === 0) {
+    return <EmptyState title={t('saved.emptyTitle')} description={t('saved.emptyHint')} />;
+  }
   return (
-    <button
-      type={type}
-      className={`min-h-11 rounded-md border border-border-strong bg-surface px-4 font-medium transition-colors duration-fast ease-standard hover:bg-primary-soft disabled:opacity-50 ${className}`}
-      {...props}
-    />
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {saved.data.map((home) => (
+        <li key={home.id}>
+          <ListingCard listing={home} />
+        </li>
+      ))}
+    </ul>
   );
 }
 ```
 
-```tsx
-export function SetListEmpty() {
-  return (
-    <div className="flex max-w-[65ch] flex-col items-start gap-3 py-12">
-      <h2 className="text-h2">Chưa có bộ từ nào</h2>
-      <p className="text-text-muted">Tạo bộ đầu tiên hoặc nhập từ file.</p>
-      <Button>Tạo bộ từ</Button>
-    </div>
-  );
-}
-```
-
-## Chữ tiếng Việt
-
-- Nút nói rõ việc sẽ xảy ra: "Lưu bộ từ", không dùng "OK" hay "Submit".
-- Một hành động giữ một tên: "Lưu bộ từ" rồi "Đã lưu bộ từ".
-- Lỗi nói sai gì và cách sửa. Trang trống mời một hành động.
-- Xưng "bạn", câu ngắn, viết hoa chữ đầu câu.
+Form dùng React Hook Form với `zodResolver` và schema từ `@homes/shared`: xem `features/listings/components/contact-agent-form.tsx`.
 
 ## Checklist cuối
 
 - [ ] Không có hex, class màu mặc định, cỡ chữ mặc định, `style={{ color }}`
+- [ ] Không có chữ cứng, đủ key ở `en` và `es`
 - [ ] Có loading, empty, error, success nếu component hiển thị dữ liệu
-- [ ] Đúng ở light và dark (thêm class `dark` vào `<html>` để kiểm tra)
+- [ ] Đúng ở light và dark (dark theo `prefers-color-scheme`, giả lập trong DevTools)
 - [ ] Dùng được bằng bàn phím, vòng focus thấy rõ, thứ tự tab hợp lý
 - [ ] Vùng bấm tối thiểu 44 × 44 px
-- [ ] Không tràn ngang ở 360 px, chữ dài và dấu tiếng Việt không bị cắt
+- [ ] Không tràn ngang ở 360 px, kể cả bản tiếng Tây Ban Nha dài hơn
 - [ ] Với `prefers-reduced-motion`, chuyển động về 0 và chức năng vẫn đủ
 - [ ] Input có `label`, lỗi nối bằng `aria-describedby`, nút chỉ có icon có `aria-label`
-- [ ] Đúng sai có icon và chữ, không chỉ dựa vào màu
+- [ ] Trạng thái có icon hoặc chữ, không chỉ dựa vào màu
 - [ ] Đã xem trên trình duyệt thật
