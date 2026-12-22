@@ -6,15 +6,14 @@ Khung sườn đã dựng và chạy được: lint, typecheck, test, build, E2E
 
 Mỗi việc còn lại có spec đầy đủ, ở `docs/11-product-features.md` hoặc trong issue. Làm lần lượt từ trên xuống, không cần hỏi lại:
 
-1. Email báo agent khi có khách, trạng thái từng khách: issue #56.
-2. Trang nhà đủ thông tin, xem hết ảnh, bản đồ, hẹn xem nhà: issue #57.
-3. Tải ảnh nhà và ảnh agent, ảnh qua CDN: issue #50.
-4. Lịch sử giá, email báo giảm giá: issue #58.
-5. Sentry, OpenTelemetry, cờ tính năng: issue #51.
-6. Thêm bộ lọc: issue #59.
-7. Trang riêng của agent, lịch mở cửa: issue #60.
-8. So sánh nhà, ghi chú: issue #61.
-9. Nhập nhà từ MLS: issue #52.
+1. Trang nhà đủ thông tin, xem hết ảnh, bản đồ, hẹn xem nhà: issue #57.
+2. Tải ảnh nhà và ảnh agent, ảnh qua CDN: issue #50.
+3. Lịch sử giá, email báo giảm giá: issue #58.
+4. Sentry, OpenTelemetry, cờ tính năng: issue #51.
+5. Thêm bộ lọc: issue #59.
+6. Trang riêng của agent, lịch mở cửa: issue #60.
+7. So sánh nhà, ghi chú: issue #61.
+8. Nhập nhà từ MLS: issue #52.
 
 Đang chờ khách hoặc luật sư: xoá tài khoản và tin đã gửi (#53), xoá bảng đăng nhập cũ (#54), khoá, nội dung và văn bản pháp lý (#55).
 
@@ -83,6 +82,8 @@ Theo `docs/10-design-direction.md`. Mỗi đợt một PR, làm theo thứ tự.
 - [x] Trang `/areas`: mọi thành phố có nhà bán, xếp theo bang, có ô lọc (#62).
 - [x] Mọi trang chung một lề với header, tiêu đề chung một kiểu chữ; nút liên hệ dính đáy ở trang nhà trên điện thoại (#62).
 - [x] Đánh giá tính năng và spec cho sáu đợt tiếp theo (#62).
+- [x] Email báo agent và quản lý khi có khách, không kèm dữ liệu của khách (#63).
+- [x] Trạng thái, ghi chú nội bộ, bộ lọc và số tin mới trong hộp thư; số khách và số lượt lưu của mỗi nhà (#63).
 
 ## Chuyển sang thư viện chuẩn
 

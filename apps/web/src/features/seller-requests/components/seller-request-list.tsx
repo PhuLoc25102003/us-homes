@@ -1,22 +1,34 @@
 'use client';
 
+import type { LeadStatus, SellerRequest } from '@homes/shared';
 import { Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LocalTime } from '@/components/common/local-time';
 import { MessageItem, MessageList } from '@/components/common/message-list';
 import { Button } from '@/components/ui/button';
+import { FollowUp } from '@/components/common/follow-up';
 import { formatUsPhone } from '@/lib/utils';
-import { useSellerRequests } from '../hooks';
+import { useSellerRequestFollowUp, useSellerRequests } from '../hooks';
 
-export function SellerRequestList() {
+function RequestFollowUp({
+  id,
+  address,
+  status,
+  note,
+}: Pick<SellerRequest, 'id' | 'address' | 'status' | 'note'>) {
+  const followUp = useSellerRequestFollowUp(id);
+  return <FollowUp about={address} status={status} note={note} followUp={followUp} />;
+}
+
+export function SellerRequestList({ status }: { status?: LeadStatus }) {
   const { t } = useTranslation();
   return (
     <MessageList
-      query={useSellerRequests()}
-      emptyTitle={t('inbox.sellersEmptyTitle')}
-      emptyHint={t('inbox.sellersEmptyHint')}
+      query={useSellerRequests(status)}
+      emptyTitle={t(status ? 'inbox.emptyStatusTitle' : 'inbox.sellersEmptyTitle')}
+      emptyHint={t(status ? 'inbox.emptyStatusHint' : 'inbox.sellersEmptyHint')}
     >
-      {({ id, address, phone, createdAt }) => (
+      {({ id, address, phone, createdAt, ...rest }) => (
         <MessageItem key={id}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-4">
             <h2 className="text-h3 font-semibold break-words">{address}</h2>
@@ -28,6 +40,7 @@ export function SellerRequestList() {
               {formatUsPhone(phone)}
             </a>
           </Button>
+          <RequestFollowUp id={id} address={address} {...rest} />
         </MessageItem>
       )}
     </MessageList>

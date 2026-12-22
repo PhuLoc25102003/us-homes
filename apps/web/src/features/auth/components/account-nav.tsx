@@ -11,7 +11,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -29,6 +29,7 @@ interface Item {
   short: string;
   Icon: LucideIcon;
   isCurrent: boolean;
+  badge?: ReactNode;
 }
 
 /** Số ô vừa một màn hình 360 px. */
@@ -38,7 +39,7 @@ const ROW = 'flex min-h-11 items-center gap-3 rounded-md px-3 transition-colors'
 const SLOT =
   'flex min-h-14 w-full flex-col items-center justify-center gap-1 px-1 text-tiny transition-colors';
 
-function RowLink({ href, label, Icon, isCurrent }: Item) {
+function RowLink({ href, label, Icon, isCurrent, badge }: Item) {
   return (
     <AppLink
       href={href}
@@ -52,15 +53,22 @@ function RowLink({ href, label, Icon, isCurrent }: Item) {
     >
       <Icon aria-hidden className="size-5 shrink-0" />
       {label}
+      {badge ? <span className="ml-auto">{badge}</span> : null}
     </AppLink>
   );
 }
 
-function SlotContent({ Icon, label, isCurrent }: Pick<Item, 'Icon' | 'isCurrent' | 'label'>) {
+function SlotContent({
+  Icon,
+  label,
+  isCurrent,
+  badge,
+}: Pick<Item, 'Icon' | 'isCurrent' | 'label' | 'badge'>) {
   return (
     <>
-      <span className={cn('rounded-full px-4 py-1', isCurrent && 'bg-primary-soft')}>
+      <span className={cn('relative rounded-full px-4 py-1', isCurrent && 'bg-primary-soft')}>
         <Icon aria-hidden className="size-5" />
+        {badge ? <span className="absolute -top-1 left-7">{badge}</span> : null}
       </span>
       <span className="max-w-full truncate">{label}</span>
     </>
@@ -84,14 +92,14 @@ function BottomBar({ items }: { items: Item[] }) {
       className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <ul className="mx-auto flex max-w-xl">
-        {shown.map(({ href, short, Icon, isCurrent }) => (
+        {shown.map(({ href, short, Icon, isCurrent, badge }) => (
           <li key={href} className="min-w-0 flex-1">
             <AppLink
               href={href}
               aria-current={isCurrent ? 'page' : undefined}
               className={cn(SLOT, slotColor(isCurrent))}
             >
-              <SlotContent Icon={Icon} label={short} isCurrent={isCurrent} />
+              <SlotContent Icon={Icon} label={short} isCurrent={isCurrent} badge={badge} />
             </AppLink>
           </li>
         ))}
@@ -123,7 +131,7 @@ function BottomBar({ items }: { items: Item[] }) {
  * Menu của khu tài khoản, mỗi vai trò chỉ thấy trang mình mở được. Màn rộng là cột bên trái, tách
  * việc của công ty khỏi đồ cá nhân; màn hẹp là thanh dưới đáy.
  */
-export function AccountNav() {
+export function AccountNav({ inboxBadge }: { inboxBadge: ReactNode }) {
   const { t } = useTranslation();
   const toPath = useLocalePath();
   const pathname = usePathname();
@@ -140,7 +148,10 @@ export function AccountNav() {
       : []),
     ...(isAgent(user)
       ? [
-          item(routes.inbox, t('account.inbox'), t('account.inbox'), Mail),
+          {
+            ...item(routes.inbox, t('account.inbox'), t('account.inbox'), Mail),
+            badge: inboxBadge,
+          },
           item(routes.profile, t('account.profile'), t('account.short.profile'), IdCard),
         ]
       : []),

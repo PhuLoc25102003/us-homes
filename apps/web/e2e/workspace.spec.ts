@@ -25,7 +25,7 @@ test('on a phone every account page is one tap away in the bottom bar', async ({
   await logIn(page, 'manager@example.com');
   await expect(page).toHaveURL(/\/account\/homes$/);
   const bar = page.getByRole('navigation', { name: 'Account' });
-  await expect(bar.getByRole('link')).toHaveText(['Homes', 'Inbox', 'Profile', 'Staff']);
+  await expect(bar.getByRole('link')).toHaveText(['Homes', /Inbox$/, 'Profile', 'Staff']);
   await bar.getByRole('link', { name: 'Staff' }).click();
   await expect(page).toHaveURL(/\/account\/staff$/);
   await expect(bar.getByRole('link', { name: 'Staff' })).toHaveAttribute('aria-current', 'page');
@@ -156,6 +156,27 @@ test('the inbox shows buyers and sellers, and closes on log out', async ({ page,
   await page.getByRole('link', { name: 'Inbox' }).click();
   await expect(page.getByRole('heading', { name: `Buyer ${stamp}` })).toBeVisible();
   await expectAccessible(page);
+
+  const status = page.getByRole('group', { name: `Status of Buyer ${stamp}` });
+  const saved = page.waitForResponse(
+    (response) => response.request().method() === 'PATCH' && response.ok(),
+  );
+  await status.getByText('Contacted').click();
+  await saved;
+  await page.getByRole('button', { name: `Add note about Buyer ${stamp}` }).click();
+  await page.getByLabel('Note for your team').fill('Call on Monday');
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Save note' }).click();
+  await expect(page.getByLabel('Note for your team')).toHaveCount(0);
+  const filter = page.getByRole('navigation', { name: 'Filter by status' });
+  await filter.getByRole('link', { name: 'New' }).click();
+  await expect(page).toHaveURL(/\?status=new$/);
+  await expect(page.getByRole('heading', { name: `Buyer ${stamp}` })).toHaveCount(0);
+  await filter.getByRole('link', { name: 'Contacted' }).click();
+  await expect(page.getByRole('heading', { name: `Buyer ${stamp}` })).toBeVisible();
+  await expect(page.getByText('Call on Monday')).toBeVisible();
+  await linkFromMail(page, 'agent@example.com', 'New message about');
+
   await page.getByRole('link', { name: 'Sellers' }).click();
   await expect(page.getByRole('heading', { name: `${stamp} Seller St` })).toBeVisible();
   await expect(page.getByRole('link', { name: '(408) 555-0100' }).first()).toBeVisible();

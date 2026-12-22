@@ -1,5 +1,10 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
-import { ERROR_CODES, type CreateSellerRequestInput, type CursorPagination } from '@homes/shared';
+import {
+  ERROR_CODES,
+  type CreateSellerRequestInput,
+  type InboxQuery,
+  type UpdateFollowUpInput,
+} from '@homes/shared';
 import { newestPage, ok } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
@@ -32,22 +37,22 @@ export class SellerRequestsService {
       );
     }
     const { address, phone, consentText } = input;
-    return ok(
-      await this.requests.create({
-        brokerageId: brokerage.id,
-        address,
-        phone,
-        consentText,
-        consentAt: new Date(),
-        consentIp: ip,
-      }),
-    );
+    const created = await this.requests.create({
+      brokerageId: brokerage.id,
+      address,
+      phone,
+      consentText,
+      consentAt: new Date(),
+      consentIp: ip,
+    });
+    await this.notify(brokerage.id);
+    return ok(created);
   }
 
   /** Mọi agent và quản lý của công ty nhận yêu cầu đều đọc được, vì yêu cầu chưa giao cho ai. */
-  async list({ cursor, limit }: CursorPagination, user: CurrentUserData, ip: string) {
+  async list({ cursor, limit, status }: InboxQuery, user: CurrentUserData, ip: string) {
     const rows = user.brokerageId
-      ? await this.requests.listByBrokerage(user.brokerageId, limit + 1, cursor)
+      ? await this.requests.listByBrokerage(user.brokerageId, status, limit + 1, cursor)
       : [];
     const page = newestPage(rows, limit);
     await this.audit.record({
@@ -62,5 +67,39 @@ export class SellerRequestsService {
       ...page,
       data: page.data.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() })),
     };
+  }
+
+  async countNew(user: CurrentUserData): Promise<number> {
+    return user.brokerageId ? this.requests.countNew(user.brokerageId) : 0;
+  }
+
+  async update(id: string, input: UpdateFollowUpInput, user: CurrentUserData, ip: string) {
+    const updated = user.brokerageId
+      ? await this.requests.update(id, user.brokerageId, input)
+      : null;
+    if (!updated) {
+      throw new AppError(ERROR_CODES.NOT_FOUND, 'Request not found', HttpStatus.NOT_FOUND);
+    }
+    await this.audit.record({
+      actorId: user.id,
+      brokerageId: user.brokerageId,
+      action: 'seller-request.update',
+      entity: 'seller-request',
+      entityId: id,
+      ip,
+      meta: { fields: Object.keys(input), status: updated.status },
+    });
+    return ok(updated);
+  }
+
+  /** Các quản lý chia việc; công ty không có quản lý thì báo mọi agent. */
+  private notify(brokerageId: string): Promise<void> {
+    return this.brokerages.notifyStaff(
+      async () => {
+        const managers = await this.brokerages.managerEmails(brokerageId);
+        return managers.length > 0 ? managers : this.brokerages.agentEmails(brokerageId);
+      },
+      { kind: 'seller' },
+    );
   }
 }

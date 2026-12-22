@@ -74,6 +74,8 @@ function toManaged(row: ManagedRow, user: CurrentUserData): ManagedListing {
     ...toCard(row),
     agentName: row.agent?.displayName ?? null,
     canEdit: canManageListing(row, user),
+    savedCount: row._count.saved,
+    leadCount: row._count.leads,
   };
 }
 

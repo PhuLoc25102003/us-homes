@@ -36,6 +36,7 @@ const MANAGED_SELECT = {
   agentId: true,
   brokerageId: true,
   agent: { select: { displayName: true } },
+  _count: { select: { saved: true, leads: true } },
 } satisfies Prisma.ListingSelect;
 
 export type ManagedRow = Prisma.ListingGetPayload<{ select: typeof MANAGED_SELECT }>;

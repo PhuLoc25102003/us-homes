@@ -24,9 +24,12 @@ Tiền tố `/api/v1`. Tài liệu sống ở `/api/docs` (OpenAPI). Web sinh ki
 | POST              | /saved-searches/unsubscribe?token=                  | Công khai              | Huỷ mọi email báo nhà mới bằng mã trong mail; hộp thư gọi thẳng (RFC 8058). Mã sai trả 400 `LINK_INVALID`                           |
 | DELETE            | /saved-searches/:id                                 | Đăng nhập              | Id của người khác coi như không có                                                                                                  |
 | POST              | /leads                                              | Công khai              | Rate limit, Turnstile, bằng chứng đồng ý                                                                                            |
-| GET               | /leads                                              | AGENT+                 | Khách hỏi mua kèm tóm tắt căn nhà, cursor. Ghi AuditLog                                                                             |
+| GET               | /leads                                              | AGENT+                 | Khách hỏi mua kèm tóm tắt căn nhà, cursor, lọc `status`. Ghi AuditLog                                                               |
+| GET               | /leads/counts                                       | AGENT, BROKER_ADMIN    | Số tin mới: khách mua và chủ nhà                                                                                                    |
+| PATCH             | /leads/:id                                          | AGENT, BROKER_ADMIN    | Đổi `status`, `note`. Ngoài phạm vi được xem trả 404. Ghi AuditLog                                                                  |
 | POST              | /seller-requests                                    | Công khai              | Chủ nhà hỏi giá. Rate limit, bằng chứng đồng ý. 503 nếu chưa rõ công ty của trang                                                   |
-| GET               | /seller-requests                                    | AGENT+                 | Yêu cầu của công ty mình, cursor. Ghi AuditLog                                                                                      |
+| GET               | /seller-requests                                    | AGENT+                 | Yêu cầu của công ty mình, cursor, lọc `status`. Ghi AuditLog                                                                        |
+| PATCH             | /seller-requests/:id                                | AGENT, BROKER_ADMIN    | Như `PATCH /leads/:id`, trong công ty mình                                                                                          |
 | GET               | /agents                                             | Công khai              | Hồ sơ đã đăng của công ty, cursor                                                                                                   |
 | GET, PUT          | /agents/me                                          | AGENT, BROKER_ADMIN    | Hồ sơ công khai của chính mình; đăng cần số giấy phép. Ghi AuditLog                                                                 |
 | GET               | /agents/staff                                       | BROKER_ADMIN, ADMIN    | Nhân viên công ty mình (ADMIN: mọi nhân viên) và ai đã bật xác thực hai lớp, cursor                                                 |
@@ -54,6 +57,10 @@ Một trang web phục vụ một công ty môi giới. API lấy theo `SITE_BRO
 ## Toạ độ của nhà
 
 Thêm nhà hoặc đổi địa chỉ thì API tự tìm toạ độ bằng US Census Geocoder (`GEOCODER_URL`, miễn phí, không cần khoá). Không tìm được thì trả `ADDRESS_NOT_LOCATED` và client gửi lại kèm `latitude`, `longitude` nhập tay.
+
+## Báo nhân viên có tin mới
+
+Có tin hỏi mua thì gửi email cho agent phụ trách; nhà không có agent đang hoạt động thì gửi các quản lý của công ty. Có yêu cầu bán nhà thì gửi các quản lý, không có quản lý thì gửi mọi agent. Email không có dữ liệu của khách. Gửi hỏng chỉ ghi log, khách vẫn gửi tin được.
 
 ## Làm mới trang công khai
 

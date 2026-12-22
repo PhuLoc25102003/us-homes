@@ -1,6 +1,7 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import type { Mail } from '../src/infrastructure/mail/mail.service';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { createTestApp } from './support/app';
 import { resetDatabase } from './support/database';
@@ -8,13 +9,17 @@ import { createBrokerage, createListing, createUser, freshIp } from './support/f
 
 let app: NestFastifyApplication;
 let prisma: PrismaService;
+const outbox: Mail[] = [];
 const http = () => request(app.getHttpServer());
 
 beforeAll(async () => {
-  app = await createTestApp();
+  app = await createTestApp({}, {}, { outbox });
   prisma = app.get(PrismaService);
 });
-beforeEach(() => resetDatabase(prisma));
+beforeEach(async () => {
+  outbox.length = 0;
+  await resetDatabase(prisma);
+});
 afterAll(() => app.close());
 
 const leadFor = (listingId: string) => ({
@@ -153,5 +158,126 @@ describe('đọc lead', () => {
     expect(logs).toEqual([
       expect.objectContaining({ action: 'lead.list', actorId: agent.id, meta: { count: 0 } }),
     ]);
+  });
+});
+
+describe('báo nhân viên có khách', () => {
+  const send = (listingId: string) =>
+    http().post('/api/v1/leads').set(freshIp()).send(leadFor(listingId)).expect(202);
+
+  it('báo agent phụ trách, mail không có dữ liệu của khách', async () => {
+    const { id: brokerageId } = await createBrokerage(app);
+    const agent = await createUser(app, { role: 'AGENT', brokerageId });
+    await createUser(app, { role: 'BROKER_ADMIN', brokerageId });
+    const listing = await createListing(app, { agentId: agent.id, brokerageId });
+    await send(listing.id);
+
+    expect(outbox.map(({ to }) => to)).toEqual([agent.email]);
+    const mail = JSON.stringify(outbox);
+    expect(mail).toContain(listing.addressLine);
+    expect(mail).toContain('/account/inbox');
+    for (const secret of ['Jane', 'jane@example.com', 'still available']) {
+      expect(mail).not.toContain(secret);
+    }
+  });
+
+  it('agent đã khoá hoặc nhà không có agent thì báo quản lý của đúng công ty', async () => {
+    const [one, two] = [await createBrokerage(app), await createBrokerage(app)];
+    const locked = await createUser(app, {
+      role: 'AGENT',
+      brokerageId: one.id,
+      lockedAt: new Date(),
+    });
+    const manager = await createUser(app, { role: 'BROKER_ADMIN', brokerageId: one.id });
+    await createUser(app, { role: 'BROKER_ADMIN', brokerageId: two.id });
+    await send((await createListing(app, { agentId: locked.id, brokerageId: one.id })).id);
+    await send((await createListing(app, { brokerageId: one.id })).id);
+    expect(outbox.map(({ to }) => to)).toEqual([manager.email, manager.email]);
+  });
+});
+
+describe('theo dõi lead', () => {
+  const seed = async (brokerageId: string, assignedAgentId?: string) => {
+    const listing = await createListing(app, { brokerageId, agentId: assignedAgentId ?? null });
+    return prisma.lead.create({
+      data: { ...leadFor(listing.id), brokerageId, assignedAgentId: assignedAgentId ?? null },
+    });
+  };
+  const patch = (id: string, auth: Record<string, string>, body: object) =>
+    http().patch(`/api/v1/leads/${id}`).set(auth).send(body);
+
+  it('agent và quản lý đổi được trạng thái, ghi chú; nhật ký không chứa ghi chú', async () => {
+    const { id: brokerageId } = await createBrokerage(app);
+    const agent = await createUser(app, { role: 'AGENT', brokerageId });
+    const manager = await createUser(app, { role: 'BROKER_ADMIN', brokerageId });
+    const lead = await seed(brokerageId, agent.id);
+
+    await patch(lead.id, agent.auth, { status: 'contacted' }).expect(200);
+    const { body } = await patch(lead.id, manager.auth, { note: ' Call Monday ' }).expect(200);
+    expect(body.data).toEqual({ status: 'contacted', note: 'Call Monday' });
+
+    const logs = await prisma.auditLog.findMany({ where: { action: 'lead.update' } });
+    expect(logs).toHaveLength(2);
+    expect(logs[0]).toMatchObject({ entityId: lead.id });
+    expect(JSON.stringify(logs)).not.toContain('Call Monday');
+  });
+
+  it('người ngoài phạm vi nhận 404, người mua 403, khách 401, và không gì thay đổi', async () => {
+    const [one, two] = [await createBrokerage(app), await createBrokerage(app)];
+    const owner = await createUser(app, { role: 'AGENT', brokerageId: one.id });
+    const lead = await seed(one.id, owner.id);
+    const others = [
+      await createUser(app, { role: 'AGENT', brokerageId: one.id }),
+      await createUser(app, { role: 'AGENT', brokerageId: two.id }),
+      await createUser(app, { role: 'BROKER_ADMIN', brokerageId: two.id }),
+    ];
+    for (const { auth } of others) await patch(lead.id, auth, { status: 'closed' }).expect(404);
+    await patch(lead.id, (await createUser(app)).auth, { status: 'closed' }).expect(403);
+    await patch(lead.id, {}, { status: 'closed' }).expect(401);
+    expect(await prisma.lead.findFirstOrThrow()).toMatchObject({ status: 'new', note: '' });
+  });
+
+  it.each([{}, { status: 'lost' }, { note: 'x'.repeat(1001) }])('từ chối %j', async (body) => {
+    const agent = await createUser(app, { role: 'AGENT' });
+    await patch('any', agent.auth, body).expect(400);
+  });
+
+  it('lọc theo trạng thái và đếm tin mới đúng phạm vi', async () => {
+    const [one, two] = [await createBrokerage(app), await createBrokerage(app)];
+    const agent = await createUser(app, { role: 'AGENT', brokerageId: one.id });
+    const manager = await createUser(app, { role: 'BROKER_ADMIN', brokerageId: one.id });
+    const done = await seed(one.id, agent.id);
+    await patch(done.id, agent.auth, { status: 'closed' }).expect(200);
+    const mine = await seed(one.id, agent.id);
+    await seed(one.id);
+    await seed(two.id);
+    for (const brokerageId of [one.id, two.id]) {
+      await prisma.sellerRequest.create({
+        data: {
+          brokerageId,
+          address: '12 Main St',
+          phone: '+14085550100',
+          consentText: 'ok',
+          consentAt: new Date(),
+          consentIp: '10.0.0.1',
+        },
+      });
+    }
+
+    const { body } = await http()
+      .get('/api/v1/leads')
+      .query({ status: 'new' })
+      .set(agent.auth)
+      .expect(200);
+    expect(body.data.map(({ id }: { id: string }) => id)).toEqual([mine.id]);
+
+    const counts = async (auth: Record<string, string>) =>
+      (await http().get('/api/v1/leads/counts').set(auth).expect(200)).body.data;
+    expect(await counts(agent.auth)).toEqual({ leads: 1, sellerRequests: 1 });
+    expect(await counts(manager.auth)).toEqual({ leads: 2, sellerRequests: 1 });
+    await http()
+      .get('/api/v1/leads/counts')
+      .set((await createUser(app)).auth)
+      .expect(403);
   });
 });

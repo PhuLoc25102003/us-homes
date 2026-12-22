@@ -219,6 +219,9 @@ export const managedListingSchema = listingCardSchema.extend({
   agentName: z.string().nullable(),
   /** Agent thấy nhà của cả công ty nhưng chỉ sửa được nhà của mình. */
   canEdit: z.boolean(),
+  /** Số người đang lưu nhà. Không cho biết là ai. */
+  savedCount: z.number(),
+  leadCount: z.number(),
 });
 export type ManagedListing = z.infer<typeof managedListingSchema>;
 export const managedListingPageSchema = z.object({

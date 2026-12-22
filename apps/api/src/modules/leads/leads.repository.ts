@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { BaseRepository } from '../../common/base/base.repository';
 import { olderThan } from '../../common/base/pagination';
+import type { LeadStatus, UpdateFollowUpInput } from '@homes/shared';
 import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
@@ -10,6 +11,8 @@ const LEAD_SELECT = {
   email: true,
   phone: true,
   message: true,
+  status: true,
+  note: true,
   createdAt: true,
   listing: {
     select: {
@@ -23,17 +26,27 @@ const LEAD_SELECT = {
   },
 } satisfies Prisma.LeadSelect;
 
+/** Agent chỉ thấy lead được giao; quản lý công ty thấy lead của cả công ty. */
+export type LeadScope = { assignedAgentId: string } | { brokerageId: string };
+
 @Injectable()
 export class LeadsRepository extends BaseRepository {
   constructor(prisma: PrismaService) {
     super(prisma);
   }
 
-  /** Agent và công ty của listing, để giao lead. `null` nếu listing không còn. */
+  /** Agent và công ty của listing, để giao lead và báo tin. `null` nếu listing không còn. */
   findListingOwner(listingId: string) {
     return this.prisma.listing.findFirst({
       where: { id: listingId, deletedAt: null },
-      select: { agentId: true, brokerageId: true },
+      select: {
+        agentId: true,
+        brokerageId: true,
+        addressLine: true,
+        city: true,
+        state: true,
+        agent: { select: { email: true, deletedAt: true, lockedAt: true } },
+      },
     });
   }
 
@@ -41,15 +54,26 @@ export class LeadsRepository extends BaseRepository {
     return this.prisma.lead.create({ data, select: { id: true } });
   }
 
-  /** Agent chỉ thấy lead được giao; quản lý công ty thấy lead của cả công ty. */
-  list(scope: { agentId: string } | { brokerageId: string }, take: number, cursor?: string) {
-    const where: Prisma.LeadWhereInput =
-      'agentId' in scope ? { assignedAgentId: scope.agentId } : { brokerageId: scope.brokerageId };
+  list(scope: LeadScope, status: LeadStatus | undefined, take: number, cursor?: string) {
     return this.prisma.lead.findMany({
-      where: { AND: [where, olderThan(cursor)] },
+      where: { AND: [scope, { status }, olderThan(cursor)] },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take,
       select: LEAD_SELECT,
     });
+  }
+
+  countNew(scope: LeadScope): Promise<number> {
+    return this.prisma.lead.count({ where: { ...scope, status: 'new' } });
+  }
+
+  /** `null` khi không có lead này trong phạm vi được xem. */
+  async update(id: string, scope: LeadScope, data: UpdateFollowUpInput) {
+    const [row] = await this.prisma.lead.updateManyAndReturn({
+      where: { id, ...scope },
+      data,
+      select: { status: true, note: true },
+    });
+    return row ?? null;
   }
 }

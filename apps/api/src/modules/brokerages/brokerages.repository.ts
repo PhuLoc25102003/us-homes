@@ -19,4 +19,13 @@ export class BrokeragesRepository extends BaseRepository {
       select: { id: true, name: true, licenseNumber: true, licenseState: true },
     });
   }
+
+  /** Email nhân viên đang hoạt động của một công ty. */
+  async staffEmails(brokerageId: string, role: 'AGENT' | 'BROKER_ADMIN'): Promise<string[]> {
+    const staff = await this.prisma.user.findMany({
+      where: { brokerageId, role, deletedAt: null, lockedAt: null },
+      select: { email: true },
+    });
+    return staff.map(({ email }) => email);
+  }
 }

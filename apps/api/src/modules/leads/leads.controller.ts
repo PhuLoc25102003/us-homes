@@ -4,6 +4,8 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Param,
+  Patch,
   Post,
   Query,
   Req,
@@ -12,11 +14,14 @@ import {
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   createLeadSchema,
-  cursorPaginationSchema,
+  followUpResponseSchema,
+  inboxQuerySchema,
+  inboxCountsResponseSchema,
   leadCreatedResponseSchema,
   leadListResponseSchema,
+  updateFollowUpSchema,
 } from '@homes/shared';
-import type { CreateLeadInput, CursorPagination } from '@homes/shared';
+import type { CreateLeadInput, InboxQuery, UpdateFollowUpInput } from '@homes/shared';
 import type { FastifyRequest } from 'fastify';
 import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
@@ -54,13 +59,37 @@ export class LeadsController {
   @Roles('AGENT', 'BROKER_ADMIN')
   @ApiCookieAuth()
   @ApiOperation({ summary: 'Leads assigned to the agent, or the whole brokerage for its admin' })
-  @ApiZodQuery(cursorPaginationSchema)
+  @ApiZodQuery(inboxQuerySchema)
   @ApiZodResponse(leadListResponseSchema)
   list(
-    @Query(new ZodValidationPipe(cursorPaginationSchema)) query: CursorPagination,
+    @Query(new ZodValidationPipe(inboxQuerySchema)) query: InboxQuery,
     @CurrentUser() user: CurrentUserData,
     @Req() request: FastifyRequest,
   ) {
     return this.leads.list(query, user, request.ip);
+  }
+
+  @Get('counts')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'New leads and seller requests the caller can open' })
+  @ApiZodResponse(inboxCountsResponseSchema)
+  counts(@CurrentUser() user: CurrentUserData) {
+    return this.leads.counts(user);
+  }
+
+  @Patch(':id')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Change the status or the internal note of a lead' })
+  @ApiZodBody(updateFollowUpSchema)
+  @ApiZodResponse(followUpResponseSchema)
+  update(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(updateFollowUpSchema)) dto: UpdateFollowUpInput,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.leads.update(id, dto, user, request.ip);
   }
 }

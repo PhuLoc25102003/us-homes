@@ -9,5 +9,6 @@ import { SellerRequestsService } from './seller-requests.service';
   imports: [AuthModule, BrokeragesModule],
   controllers: [SellerRequestsController],
   providers: [SellerRequestsService, SellerRequestsRepository],
+  exports: [SellerRequestsService],
 })
 export class SellerRequestsModule {}

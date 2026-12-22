@@ -1,11 +1,25 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { ERROR_CODES, type CreateLeadInput, type CursorPagination } from '@homes/shared';
+import {
+  ERROR_CODES,
+  type CreateLeadInput,
+  type InboxQuery,
+  type UpdateFollowUpInput,
+} from '@homes/shared';
 import { newestPage, ok } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
 import { TurnstileService } from '../../infrastructure/turnstile/turnstile.service';
-import { LeadsRepository } from './leads.repository';
+import { BrokeragesService } from '../brokerages/brokerages.service';
+import { SellerRequestsService } from '../seller-requests/seller-requests.service';
+import { LeadsRepository, type LeadScope } from './leads.repository';
+
+type ListingOwner = NonNullable<Awaited<ReturnType<LeadsRepository['findListingOwner']>>>;
+
+const scopeOf = (user: CurrentUserData): LeadScope =>
+  user.role === 'BROKER_ADMIN' && user.brokerageId
+    ? { brokerageId: user.brokerageId }
+    : { assignedAgentId: user.id };
 
 @Injectable()
 export class LeadsService {
@@ -13,6 +27,8 @@ export class LeadsService {
     private readonly leads: LeadsRepository,
     private readonly audit: AuditService,
     private readonly turnstile: TurnstileService,
+    private readonly brokerages: BrokeragesService,
+    private readonly sellerRequests: SellerRequestsService,
   ) {}
 
   async create(input: CreateLeadInput, ip: string) {
@@ -33,15 +49,13 @@ export class LeadsService {
         ? { consentText: consentText ?? null, consentAt: new Date(), consentIp: ip }
         : {}),
     });
+    await this.notify(owner);
     return ok(lead);
   }
 
-  async list({ cursor, limit }: CursorPagination, user: CurrentUserData, ip: string) {
-    const scope =
-      user.role === 'BROKER_ADMIN' && user.brokerageId
-        ? { brokerageId: user.brokerageId }
-        : { agentId: user.id };
-    const page = newestPage(await this.leads.list(scope, limit + 1, cursor), limit);
+  async list({ cursor, limit, status }: InboxQuery, user: CurrentUserData, ip: string) {
+    const rows = await this.leads.list(scopeOf(user), status, limit + 1, cursor);
+    const page = newestPage(rows, limit);
     // Xem danh sách lead là thao tác nhạy cảm nên ghi nhật ký.
     await this.audit.record({
       actorId: user.id,
@@ -59,5 +73,41 @@ export class LeadsService {
         listing: { ...listing, isRemoved: deletedAt !== null },
       })),
     };
+  }
+
+  async counts(user: CurrentUserData) {
+    const [leads, sellerRequests] = await Promise.all([
+      this.leads.countNew(scopeOf(user)),
+      this.sellerRequests.countNew(user),
+    ]);
+    return ok({ leads, sellerRequests });
+  }
+
+  async update(id: string, input: UpdateFollowUpInput, user: CurrentUserData, ip: string) {
+    const updated = await this.leads.update(id, scopeOf(user), input);
+    if (!updated) {
+      throw new AppError(ERROR_CODES.LEAD_NOT_FOUND, 'Lead not found', HttpStatus.NOT_FOUND);
+    }
+    await this.audit.record({
+      actorId: user.id,
+      brokerageId: user.brokerageId,
+      action: 'lead.update',
+      entity: 'lead',
+      entityId: id,
+      ip,
+      meta: { fields: Object.keys(input), status: updated.status },
+    });
+    return ok(updated);
+  }
+
+  /** Agent phụ trách; nhà không có agent đang hoạt động thì các quản lý của công ty. */
+  private notify({ agent, brokerageId, addressLine, city, state }: ListingOwner): Promise<void> {
+    return this.brokerages.notifyStaff(
+      async () => {
+        if (agent && !agent.deletedAt && !agent.lockedAt) return [agent.email];
+        return brokerageId ? this.brokerages.managerEmails(brokerageId) : [];
+      },
+      { kind: 'buyer', address: `${addressLine}, ${city}, ${state}` },
+    );
   }
 }

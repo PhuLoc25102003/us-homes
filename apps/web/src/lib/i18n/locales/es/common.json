@@ -409,7 +409,11 @@
       "description": "Usa 5,000 caracteres o menos."
     },
     "fairHousing": "Revisa estas palabras: {{phrases}}. Según las normas de vivienda justa, describe la casa, no quién debería vivir en ella.",
-    "back": "Todas las casas"
+    "back": "Todas las casas",
+    "leads_one": "{{count}} mensaje",
+    "leads_other": "{{count}} mensajes",
+    "saves_one": "Guardada {{count}} vez",
+    "saves_other": "Guardada {{count}} veces"
   },
   "inbox": {
     "title": "Mensajes",
@@ -421,7 +425,28 @@
     "buyersEmptyHint": "Cuando alguien te escriba por una casa, el mensaje aparecerá aquí.",
     "sellersEmptyTitle": "Todavía no hay solicitudes de vendedores",
     "sellersEmptyHint": "Cuando un propietario pida un precio, la solicitud aparecerá aquí.",
-    "removedHome": "{{address}} (quitada)"
+    "removedHome": "{{address}} (quitada)",
+    "filter": "Filtrar por estado",
+    "all": "Todos",
+    "status": {
+      "new": "Nuevo",
+      "contacted": "Contactado",
+      "closed": "Cerrado"
+    },
+    "statusOf": "Estado de {{about}}",
+    "note": "Nota",
+    "noteLabel": "Nota para tu equipo. El cliente nunca la ve.",
+    "addNote": "Agregar nota",
+    "editNote": "Editar nota",
+    "addNoteOf": "Agregar nota sobre {{about}}",
+    "editNoteOf": "Editar nota sobre {{about}}",
+    "saveNote": "Guardar nota",
+    "cancelNote": "Cancelar",
+    "updateFailed": "No pudimos guardar el cambio. Inténtalo de nuevo.",
+    "emptyStatusTitle": "No hay mensajes con este estado",
+    "emptyStatusHint": "Elige Todos para ver todos los mensajes.",
+    "newCount_one": "{{count}} mensaje nuevo",
+    "newCount_other": "{{count}} mensajes nuevos"
   },
   "profile": {
     "title": "Tu perfil público",

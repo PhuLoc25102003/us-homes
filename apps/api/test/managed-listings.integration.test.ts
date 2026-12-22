@@ -79,6 +79,20 @@ describe('danh sách nhà của công ty', () => {
     expect(await seen(managerB)).toEqual([]);
   });
 
+  it('kèm số người lưu và số khách, không cho biết là ai', async () => {
+    const { home, agentA } = await twoBrokerages();
+    const buyer = await createUser(app);
+    await prisma.savedHome.create({ data: { userId: buyer.id, listingId: home.id } });
+    for (const name of ['Ann', 'Bob']) {
+      await prisma.lead.create({
+        data: { listingId: home.id, name, email: 'secret@example.com' },
+      });
+    }
+    const { body } = await http().get(`${URL}/managed`).set(agentA.auth).expect(200);
+    expect(body.data[0]).toMatchObject({ savedCount: 1, leadCount: 2 });
+    expect(JSON.stringify(body)).not.toMatch(/secret|Ann|user-\d/);
+  });
+
   it('hai người chưa thuộc công ty nào không thấy nhà của nhau', async () => {
     const [one, two] = [
       await createUser(app, { role: 'AGENT' }),

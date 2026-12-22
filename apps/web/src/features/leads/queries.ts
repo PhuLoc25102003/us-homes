@@ -1,22 +1,38 @@
-import { infiniteQueryOptions } from '@tanstack/react-query';
-import { accountKey } from '@/lib/api/account-key';
+import type { InboxCounts, LeadStatus } from '@homes/shared';
+import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
+import { accountKey, inboxCountsKey } from '@/lib/api/account-key';
 import { toHttpError } from '@/lib/api/http-error';
 import type { Api } from '@/lib/api/types';
 
-const leadKeys = { list: [...accountKey, 'leads'] as const };
+export const leadKeys = {
+  lists: [...accountKey, 'leads'] as const,
+};
 
-export function leadsOptions(api: Api) {
+export function leadsOptions(status: LeadStatus | undefined, api: Api) {
   return infiniteQueryOptions({
-    queryKey: leadKeys.list,
+    queryKey: [...leadKeys.lists, status ?? 'all'],
     initialPageParam: undefined as string | undefined,
     queryFn: async ({ pageParam, signal }) => {
       const { data, error, response } = await api.GET('/api/v1/leads', {
-        params: { query: { cursor: pageParam } },
+        params: { query: { cursor: pageParam, status } },
         signal,
       });
       if (!data) throw toHttpError(response.status, error);
       return data;
     },
     getNextPageParam: (last) => last.meta.nextCursor ?? undefined,
+  });
+}
+
+/** Số tin chưa ai trả lời. Không ghi nhật ký vì không có dữ liệu của khách. */
+export function inboxCountsOptions(api: Api) {
+  return queryOptions({
+    queryKey: inboxCountsKey,
+    queryFn: async (): Promise<InboxCounts> => {
+      const { data, error, response } = await api.GET('/api/v1/leads/counts');
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+    retry: false,
   });
 }

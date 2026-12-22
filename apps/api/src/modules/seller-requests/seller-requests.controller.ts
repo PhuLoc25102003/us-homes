@@ -4,6 +4,8 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Param,
+  Patch,
   Post,
   Query,
   Req,
@@ -12,11 +14,13 @@ import {
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   createSellerRequestSchema,
-  cursorPaginationSchema,
+  followUpResponseSchema,
+  inboxQuerySchema,
   sellerRequestCreatedResponseSchema,
   sellerRequestListResponseSchema,
+  updateFollowUpSchema,
 } from '@homes/shared';
-import type { CreateSellerRequestInput, CursorPagination } from '@homes/shared';
+import type { CreateSellerRequestInput, InboxQuery, UpdateFollowUpInput } from '@homes/shared';
 import type { FastifyRequest } from 'fastify';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
 import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
@@ -54,13 +58,28 @@ export class SellerRequestsController {
   @Roles('AGENT', 'BROKER_ADMIN')
   @ApiCookieAuth()
   @ApiOperation({ summary: 'Seller requests of the caller brokerage' })
-  @ApiZodQuery(cursorPaginationSchema)
+  @ApiZodQuery(inboxQuerySchema)
   @ApiZodResponse(sellerRequestListResponseSchema)
   list(
-    @Query(new ZodValidationPipe(cursorPaginationSchema)) query: CursorPagination,
+    @Query(new ZodValidationPipe(inboxQuerySchema)) query: InboxQuery,
     @CurrentUser() user: CurrentUserData,
     @Req() request: FastifyRequest,
   ) {
     return this.requests.list(query, user, request.ip);
+  }
+
+  @Patch(':id')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Change the status or the internal note of a seller request' })
+  @ApiZodBody(updateFollowUpSchema)
+  @ApiZodResponse(followUpResponseSchema)
+  update(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(updateFollowUpSchema)) dto: UpdateFollowUpInput,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.requests.update(id, dto, user, request.ip);
   }
 }

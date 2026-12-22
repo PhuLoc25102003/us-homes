@@ -1,9 +1,12 @@
-import { PageHeading } from '@/components/common/page-heading';
+import { leadStatusSchema, type LeadStatus } from '@homes/shared';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
+import { PageHeading } from '@/components/common/page-heading';
 import { TabNav } from '@/components/common/tab-nav';
+import { InboxFilter } from '@/features/leads/components/inbox-filter';
 import { LeadList } from '@/features/leads/components/lead-list';
-import { leadsOptions } from '@/features/leads/queries';
+import { NewCount } from '@/features/leads/components/new-count';
+import { inboxCountsOptions, leadsOptions } from '@/features/leads/queries';
 import { SellerRequestList } from '@/features/seller-requests/components/seller-request-list';
 import { sellerRequestsOptions } from '@/features/seller-requests/queries';
 import { sessionApi } from '@/lib/api/server';
@@ -21,6 +24,8 @@ export async function generateMetadata({
   return { title: t('inbox.title'), robots: { index: false, follow: false } };
 }
 
+const TABS = ['buyers', 'sellers'] as const;
+
 /** Chỉ tải danh sách đang mở, vì mỗi lần đọc thông tin khách đều ghi nhật ký. */
 export default async function InboxPage({
   params,
@@ -28,24 +33,48 @@ export default async function InboxPage({
 }: PageProps<'/[locale]/account/inbox'>) {
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
-  const isSellers = (await searchParams).tab === 'sellers';
+  const query = await searchParams;
+  const isSellers = query.tab === 'sellers';
+  const status = leadStatusSchema.safeParse(query.status).data;
   const queryClient = getQueryClient();
   const api = await sessionApi();
-  if (isSellers) await queryClient.prefetchInfiniteQuery(sellerRequestsOptions(api));
-  else await queryClient.prefetchInfiniteQuery(leadsOptions(api));
-  const path = localePath(locale, routes.inbox);
+  await Promise.all([
+    queryClient.prefetchQuery(inboxCountsOptions(api)),
+    isSellers
+      ? queryClient.prefetchInfiniteQuery(sellerRequestsOptions(status, api))
+      : queryClient.prefetchInfiniteQuery(leadsOptions(status, api)),
+  ]);
+  const current = isSellers ? 'sellers' : 'buyers';
+  const hrefOf = (tab: (typeof TABS)[number], value?: LeadStatus) => {
+    const search = new URLSearchParams({
+      ...(tab === 'sellers' && { tab }),
+      ...(value && { status: value }),
+    }).toString();
+    return localePath(locale, routes.inbox) + (search && `?${search}`);
+  };
   return (
     <>
       <PageHeading title={t('inbox.title')} />
-      <TabNav
-        label={t('inbox.title')}
-        tabs={[
-          { href: path, label: t('inbox.buyers'), isCurrent: !isSellers },
-          { href: `${path}?tab=sellers`, label: t('inbox.sellers'), isCurrent: isSellers },
-        ]}
-      />
       <HydrationBoundary state={dehydrate(queryClient)}>
-        {isSellers ? <SellerRequestList /> : <LeadList />}
+        <div className="flex flex-col gap-4">
+          <TabNav
+            label={t('inbox.title')}
+            tabs={TABS.map((tab) => ({
+              href: hrefOf(tab),
+              label: t(`inbox.${tab}`),
+              isCurrent: tab === current,
+              badge: <NewCount of={tab === 'sellers' ? 'sellerRequests' : 'leads'} />,
+            }))}
+          />
+          <InboxFilter
+            label={t('inbox.filter')}
+            allLabel={t('inbox.all')}
+            statusLabel={(value) => t(`inbox.status.${value}`)}
+            hrefOf={(value) => hrefOf(current, value)}
+            current={status}
+          />
+        </div>
+        {isSellers ? <SellerRequestList status={status} /> : <LeadList status={status} />}
       </HydrationBoundary>
     </>
   );
