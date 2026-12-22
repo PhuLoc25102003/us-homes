@@ -5,7 +5,7 @@ description: Dùng khi tạo hoặc sửa component, trang, form, trạng thái 
 
 # Tạo hoặc sửa component giao diện
 
-Đọc trước: `docs/05-ui-tokens.md` (nguồn chuẩn của token) và `docs/09-tech-stack.md` (thư viện được dùng).
+Đọc trước: `docs/05-ui-tokens.md` (nguồn chuẩn của token), `docs/10-design-direction.md` (phong cách, bố cục) và `docs/09-tech-stack.md` (thư viện được dùng).
 
 ## Đặt file ở đâu
 

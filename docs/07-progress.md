@@ -8,6 +8,25 @@ Khung sườn đã dựng và chạy được: lint, typecheck, test, build, E2E
 - [x] Integration test API: luồng auth, saved-homes, leads, listings, kể cả ca "B không đọc được của A".
 - [x] Rào chắn tự động: luật ESLint cho token và React Compiler, danh sách thư viện, commitlint, `npm run gen`.
 
+## Trang chủ mới
+
+Theo `docs/10-design-direction.md`. Mỗi đợt một PR, làm theo thứ tự. Hướng làm: khách là agent hoặc công ty môi giới (chưa xác nhận).
+
+Đợt 1 (issue #12):
+
+- [ ] Bảng màu, font, header và footer mới cho toàn web.
+- [ ] Trang chủ: đầu trang có tìm kiếm, nhà mới nhất, theo thành phố, tiền trả hằng tháng.
+
+Đợt 2 (issue #13):
+
+- [ ] Yêu cầu bán nhà: bảng, API, form trên trang chủ và trang riêng.
+- [ ] Hồ sơ agent công khai; tên công ty và số giấy phép ở footer.
+
+Đợt 3 (issue #14):
+
+- [ ] Agent quản lý nhà: thêm, sửa, đổi trạng thái, gỡ.
+- [ ] Hộp thư khách mua và chủ nhà cần bán.
+
 ## Chuyển sang thư viện chuẩn
 
 Theo `docs/09-tech-stack.md`.
