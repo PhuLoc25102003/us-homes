@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { envelope } from './api';
-import { displayNameSchema } from './auth';
+import { appLocaleSchema, displayNameSchema, roleSchema } from './auth';
 import { cursorMetaSchema } from './pagination';
 
 /** Hồ sơ công khai của agent. Không có email hay dữ liệu riêng. */
@@ -35,3 +35,23 @@ export const updateAgentProfileSchema = z
     message: 'Add your license number to publish',
   });
 export type UpdateAgentProfileInput = z.infer<typeof updateAgentProfileSchema>;
+
+/** Một nhân viên, chỉ cho người quản lý công ty xem. */
+export const staffMemberSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  email: z.string(),
+  role: roleSchema,
+  mfaEnabled: z.boolean(),
+  /** Chính người đang xem: tự tắt ở trang tài khoản, cần mật khẩu. */
+  isSelf: z.boolean(),
+});
+export type StaffMember = z.infer<typeof staffMemberSchema>;
+export const staffPageSchema = z.object({
+  data: z.array(staffMemberSchema),
+  meta: cursorMetaSchema,
+});
+
+/** `locale` là ngôn ngữ của mail báo cho người bị gỡ. */
+export const resetStaffMfaSchema = z.object({ locale: appLocaleSchema.default('en') });
+export type ResetStaffMfaInput = z.infer<typeof resetStaffMfaSchema>;

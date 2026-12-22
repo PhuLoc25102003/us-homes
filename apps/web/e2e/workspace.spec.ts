@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { expectAccessible } from './a11y';
+import { linkFromMail } from './mail';
+import { totp } from './totp';
 
 /** Khu quản lý của agent: đăng nhập thật, API thật, database `homes_e2e`. */
 async function logIn(page: Page, email: string) {
@@ -206,4 +208,41 @@ test('workspace pages do not scroll sideways, even in Spanish', async ({ page })
       expect(extra, `${path} at ${width}px`).toBe(0);
     }
   }
+});
+
+test('a manager removes two-step login for an agent who lost their phone', async ({ browser }) => {
+  const agentPage = await (await browser.newContext()).newPage();
+  const managerPage = await (await browser.newContext()).newPage();
+  await logIn(agentPage, 'agent3@example.com');
+  await expect(agentPage).toHaveURL(/\/account\/homes$/);
+  await expect(agentPage.getByRole('link', { name: 'Staff' })).toHaveCount(0);
+  await agentPage.goto('/account/settings');
+  await agentPage.getByRole('button', { name: 'Turn on' }).click();
+  await agentPage.locator('main input[type="password"]').fill('Password-12345!');
+  await agentPage.getByRole('button', { name: 'Continue' }).click();
+  const secret = await agentPage.locator('main code').innerText();
+  await agentPage.getByLabel('Code').fill(totp(secret));
+  await agentPage.getByRole('button', { name: 'Turn on' }).click();
+  await expect(agentPage.getByRole('heading', { name: 'Save your backup codes' })).toBeVisible();
+
+  await logIn(managerPage, 'manager@example.com');
+  await expect(managerPage).toHaveURL(/\/account\/homes$/);
+  await managerPage.getByRole('link', { name: 'Staff' }).click();
+  await expect(managerPage.getByRole('heading', { name: 'Demo Manager (you)' })).toBeVisible();
+  await expectAccessible(managerPage);
+  const remove = managerPage.getByRole('button', {
+    name: 'Remove two-step login for Test Agent',
+  });
+  await remove.click();
+  await managerPage.getByRole('button', { name: 'Remove', exact: true }).click();
+  await expect(managerPage.getByText('Two-step login was removed for Test Agent.')).toBeVisible();
+  await expect(remove).toHaveCount(0);
+
+  await agentPage.goto('/account/homes');
+  await expect(agentPage).toHaveURL(/\/login$/);
+  await agentPage.goto(
+    await linkFromMail(agentPage, 'agent3@example.com', 'Two-step login was removed'),
+  );
+  await logIn(agentPage, 'agent3@example.com');
+  await expect(agentPage).toHaveURL(/\/account\/homes$/);
 });

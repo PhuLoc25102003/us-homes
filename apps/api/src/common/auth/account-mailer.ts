@@ -1,6 +1,6 @@
 import type { AppLocale } from '@homes/shared';
 
-export type AccountMail = 'verifyEmail' | 'resetPassword' | 'accountExists';
+export type AccountMail = 'verifyEmail' | 'resetPassword' | 'accountExists' | 'mfaRemoved';
 
 /** Phần đăng nhập chỉ biết cần gửi mail gì. `infrastructure/mail` lo nội dung và cách gửi. */
 export abstract class AccountMailer {

@@ -2,7 +2,7 @@ import { CanActivate, ExecutionContext, HttpStatus, Injectable } from '@nestjs/c
 import { Reflector } from '@nestjs/core';
 import { ERROR_CODES, type ErrorCode } from '@homes/shared';
 import type { FastifyRequest } from 'fastify';
-import { canManageListing, type ResourceOwner } from '../auth/can-manage-listing';
+import { canManageListing, canManageStaff, type ResourceOwner } from '../auth/can-manage-listing';
 import { OwnershipRepository, type OwnedResource } from '../auth/ownership.repository';
 import { CHECK_OWNERSHIP_KEY, type OwnershipCheck } from '../decorators/check-ownership.decorator';
 import { AppError, forbiddenError, unauthorizedError } from '../errors/app-error';
@@ -26,6 +26,11 @@ const RESOURCES: Record<
     canAccess: (owner, user) => owner.agentId === user.id,
     notFoundCode: ERROR_CODES.LEAD_NOT_FOUND,
     notFoundMessage: 'Lead not found',
+  },
+  staff: {
+    canAccess: canManageStaff,
+    notFoundCode: ERROR_CODES.NOT_FOUND,
+    notFoundMessage: 'Staff member not found',
   },
 };
 

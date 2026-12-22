@@ -6,7 +6,7 @@ import { TabNav } from '@/components/common/tab-nav';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { useMe } from '../hooks';
-import { isAgent, isStaff } from '../queries';
+import { isAgent, isManager, isStaff } from '../queries';
 
 /** Menu của khu tài khoản, mỗi vai trò chỉ thấy trang mình mở được. */
 export function AccountNav() {
@@ -23,6 +23,7 @@ export function AccountNav() {
           { href: toPath(routes.profile), label: t('account.profile') },
         ]
       : []),
+    ...(isManager(user) ? [{ href: toPath(routes.staff), label: t('account.staff') }] : []),
     { href: toPath(routes.savedHomes), label: t('nav.saved') },
     { href: toPath(routes.settings), label: t('account.settings') },
   ];

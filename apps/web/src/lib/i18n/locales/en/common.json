@@ -307,7 +307,8 @@
     "settings": "Your account",
     "mfaTitle": "Turn on two-step login first",
     "mfaHint": "Your work pages hold client details, so your account needs a code from your phone as well as your password.",
-    "mfaAction": "Set up two-step login"
+    "mfaAction": "Set up two-step login",
+    "staff": "Staff"
   },
   "manage": {
     "title": "Manage homes",
@@ -506,5 +507,30 @@
     "copied": "Codes copied.",
     "copyFailed": "Could not copy. Please write the codes down.",
     "renew": "Get new backup codes"
+  },
+  "staff": {
+    "title": "Staff",
+    "intro": "Everyone in your brokerage. If someone loses their phone and their backup codes, remove their two-step login so they can log in and set it up again.",
+    "loading": "Loading staff",
+    "loadMore": "Show more staff",
+    "emptyTitle": "No staff yet",
+    "emptyHint": "Your account is not linked to a brokerage, or nobody has joined it yet.",
+    "you": "{{name}} (you)",
+    "roles": {
+      "BUYER": "Buyer",
+      "AGENT": "Agent",
+      "BROKER_ADMIN": "Manager",
+      "ADMIN": "Site support"
+    },
+    "mfaOn": "Two-step login is on",
+    "mfaOff": "Two-step login is off",
+    "reset": "Remove two-step login",
+    "resetFor": "Remove two-step login for {{name}}",
+    "resetTitle": "Remove two-step login for {{name}}?",
+    "resetHint": "First call or meet them to make sure the request is really theirs. They will be logged out on every device, get an email, and need to set it up again before opening work pages.",
+    "resetConfirm": "Remove",
+    "keep": "Keep it on",
+    "resetError": "It was not removed. Try again.",
+    "resetDone": "Two-step login was removed for {{name}}."
   }
 }
