@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { AppLink } from '@/components/common/app-link';
 import { Button } from '@/components/ui/button';
 import { DEFAULT_LOCALE } from '@/lib/i18n/config';
 import { getT } from '@/lib/i18n/server';
@@ -11,7 +11,7 @@ export default async function NotFound() {
       <h1 className="text-h1 font-semibold">{t('errors.notFoundTitle')}</h1>
       <p className="text-text-muted">{t('errors.notFoundHint')}</p>
       <Button asChild>
-        <Link href="/">{t('errors.back')}</Link>
+        <AppLink href="/">{t('errors.back')}</AppLink>
       </Button>
     </div>
   );

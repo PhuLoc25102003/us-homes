@@ -1,20 +1,29 @@
-import { RedisClient, type RedisCommand } from '../../src/infrastructure/redis/redis-client';
+import { createRedisClient } from '../../src/infrastructure/redis/redis-client';
 
 interface Entry {
-  value: string | Set<string>;
+  value: string;
   expiresAt: number | null;
 }
 
-/** Redis giả trong bộ nhớ, chỉ có các lệnh API dùng. Nhiều app dùng chung một bản để giả lập nhiều instance. */
-export class FakeRedis extends RedisClient {
+/**
+ * Máy chủ Upstash giả trong bộ nhớ, chỉ có các lệnh API dùng. Đặt `fetch` này vào `globalThis.fetch`
+ * để chạy client `@upstash/redis` thật, gồm cả cách nó đóng gói lệnh và đọc kết quả.
+ */
+export class FakeRedis {
   private readonly data = new Map<string, Entry>();
   failing = false;
   now = () => Date.now();
 
-  exec(commands: readonly RedisCommand[]): Promise<unknown[]> {
+  readonly client = createRedisClient('https://redis.example.com', 'test-token');
+
+  readonly fetch = (_url: string | URL | Request, init?: RequestInit): Promise<Response> => {
     if (this.failing) return Promise.reject(new Error('Redis không phản hồi'));
-    return Promise.resolve(commands.map((command) => this.run(command.map(String))));
-  }
+    const body = JSON.parse(String(init?.body)) as unknown[];
+    // `/pipeline` và `/multi-exec` nhận một mảng lệnh.
+    const isBatch = Array.isArray(body[0]);
+    const run = (command: unknown) => ({ result: this.run((command as unknown[]).map(String)) });
+    return Promise.resolve(Response.json(isBatch ? body.map(run) : run(body)));
+  };
 
   private live(key: string): Entry | undefined {
     const entry = this.data.get(key);
@@ -25,11 +34,13 @@ export class FakeRedis extends RedisClient {
     return entry;
   }
 
-  private run([name, key = '', ...args]: string[]): unknown {
+  private run([command = '', key = '', ...rest]: string[]): unknown {
     const entry = this.live(key);
+    const name = command.toUpperCase();
+    const args = rest.map((arg, index) => (index === 0 ? arg : arg.toUpperCase()));
     switch (name) {
       case 'GET':
-        return typeof entry?.value === 'string' ? entry.value : null;
+        return entry?.value ?? null;
       case 'INCR': {
         const value = String(Number(entry?.value ?? 0) + 1);
         this.data.set(key, { value, expiresAt: entry?.expiresAt ?? null });
@@ -45,15 +56,6 @@ export class FakeRedis extends RedisClient {
         entry.expiresAt = this.now() + Number(args[0]) * unit;
         return 1;
       }
-      case 'SADD': {
-        const members = entry?.value instanceof Set ? entry.value : new Set<string>();
-        const before = members.size;
-        args.forEach((member) => members.add(member));
-        this.data.set(key, { value: members, expiresAt: entry?.expiresAt ?? null });
-        return members.size - before;
-      }
-      case 'SMEMBERS':
-        return entry?.value instanceof Set ? [...entry.value] : [];
       case 'SET': {
         if (args.includes('NX') && entry) return null;
         const px = args.indexOf('PX');
@@ -65,8 +67,6 @@ export class FakeRedis extends RedisClient {
         });
         return 'OK';
       }
-      case 'DEL':
-        return [key, ...args].filter((item) => this.data.delete(item)).length;
       default:
         throw new Error(`FakeRedis chưa hỗ trợ ${name}`);
     }

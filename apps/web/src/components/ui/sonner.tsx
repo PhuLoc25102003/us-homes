@@ -1,0 +1,18 @@
+'use client';
+
+import type { CSSProperties } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Toaster as Sonner } from 'sonner';
+
+const TOKENS = {
+  '--normal-bg': 'var(--surface)',
+  '--normal-text': 'var(--text)',
+  '--normal-border': 'var(--border-strong)',
+  '--border-radius': 'var(--radius-md)',
+} as CSSProperties;
+
+/** Vùng hiện thông báo, đặt một lần trong `Providers`. Gọi bằng `toast()` của sonner. */
+export function Toaster() {
+  const { t } = useTranslation();
+  return <Sonner theme="system" style={TOKENS} containerAriaLabel={t('states.notifications')} />;
+}

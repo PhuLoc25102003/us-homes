@@ -1,6 +1,7 @@
-import Link from 'next/link';
+import { AppLink } from '@/components/common/app-link';
 import type { Locale } from '@/lib/i18n/config';
 import { localePath } from '@/lib/locale-path';
+import { routes } from '@/lib/routes';
 
 interface Props {
   locale: Locale;
@@ -8,9 +9,9 @@ interface Props {
 }
 
 const LINKS = [
-  ['/privacy', 'legal.privacy'],
-  ['/terms', 'legal.terms'],
-  ['/privacy/choices', 'legal.choices'],
+  [routes.privacy, 'legal.privacy'],
+  [routes.terms, 'legal.terms'],
+  [routes.privacyChoices, 'legal.choices'],
 ] as const;
 
 export function SiteFooter({ locale, t }: Props) {
@@ -20,12 +21,12 @@ export function SiteFooter({ locale, t }: Props) {
         <ul className="flex flex-wrap gap-x-4">
           {LINKS.map(([path, key]) => (
             <li key={path}>
-              <Link
+              <AppLink
                 href={localePath(locale, path)}
                 className="inline-flex min-h-11 items-center underline"
               >
                 {t(key)}
-              </Link>
+              </AppLink>
             </li>
           ))}
         </ul>

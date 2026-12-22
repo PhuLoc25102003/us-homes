@@ -129,6 +129,41 @@ body {
   outline-offset: 2px;
 }
 
+/* Thanh tiến trình khi chuyển trang (AppLink). Trễ 150 ms để trang tải nhanh không bị nháy. */
+@keyframes route-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
+.route-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: 3px;
+  background: var(--primary);
+  transform-origin: left;
+  animation: route-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) 150ms both;
+}
+
+/* Popup của MapLibre có nền trắng cố định: đưa về token để đọc được ở chế độ tối. */
+.maplibregl-popup .maplibregl-popup-content {
+  background: var(--surface);
+  color: var(--text);
+  border-radius: var(--radius-md);
+}
+
+.maplibregl-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+  border-top-color: var(--surface);
+}
+
+.maplibregl-popup.maplibregl-popup-anchor-top .maplibregl-popup-tip {
+  border-bottom-color: var(--surface);
+}
+
 /* Chuyển cảnh ảnh card sang trang chi tiết: cùng tên ở hai nơi thì trình duyệt tự nối. */
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-group(*) {

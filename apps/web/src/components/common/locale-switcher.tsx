@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
+import { AppLink } from '@/components/common/app-link';
 import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from '@/lib/i18n/config';
 import { localePath } from '@/lib/locale-path';
 
@@ -17,7 +17,7 @@ export function LocaleSwitcher() {
   return (
     <nav aria-label="Language" className="flex gap-1">
       {LOCALES.map((locale) => (
-        <Link
+        <AppLink
           key={locale}
           href={localePath(locale, bare)}
           hrefLang={locale}
@@ -26,7 +26,7 @@ export function LocaleSwitcher() {
           className="inline-flex min-h-11 items-center rounded-md px-3 text-small hover:bg-surface-muted aria-[current=true]:font-semibold"
         >
           {LABEL[locale]}
-        </Link>
+        </AppLink>
       ))}
     </nav>
   );

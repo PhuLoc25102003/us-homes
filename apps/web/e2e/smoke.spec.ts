@@ -52,3 +52,50 @@ test('demo buyer can log in', async ({ page }) => {
   await page.locator('main button[type="submit"]').click();
   await expect(page).toHaveURL(/\/account\/saved$/);
 });
+
+test('public listing page is cached (ISR)', async ({ request }) => {
+  const api = await request.get('http://localhost:4100/api/v1/listings?limit=1');
+  const [listing] = ((await api.json()) as ListingPage).data;
+  if (!listing) throw new Error('Seed data is missing');
+  await request.get(listingPath(listing));
+  const second = await request.get(listingPath(listing));
+  expect(second.headers()['x-nextjs-cache']).toBe('HIT');
+});
+
+test('map view shows homes, opens a popup and passes axe', async ({ page }) => {
+  // Kiểu bản đồ rỗng, để test không phụ thuộc máy chủ tile bên ngoài.
+  await page.route('https://tiles.openfreemap.org/**', (route) =>
+    route.fulfill({ json: { version: 8, sources: {}, layers: [] } }),
+  );
+  await page.goto('/homes?city=San+Jose');
+  await page.getByRole('button', { name: 'Map', exact: true }).click();
+  await expect(page).toHaveURL(/view=map/);
+  const marker = page.getByRole('region', { name: 'Map of homes' }).getByRole('button', {
+    name: /^\$/,
+  });
+  await marker.first().focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.maplibregl-popup a')).toHaveAttribute(
+    'href',
+    /\/homes\/ca\/san-jose/,
+  );
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+  expect(serious, serious.map((v) => v.id).join(', ')).toEqual([]);
+});
+
+test('typing in a filter keeps the text and updates the results', async ({ page }) => {
+  await page.goto('/homes');
+  const city = page.getByRole('textbox', { name: 'City' });
+  await city.pressSequentially('Austin', { delay: 40 });
+  await expect(page).toHaveURL(/city=Austin/);
+  await expect(city).toHaveValue('Austin');
+  await expect(page.locator('article').first()).toContainText('Austin, TX');
+});
+
+test('guest saving a home is asked to log in', async ({ page }) => {
+  await page.goto('/homes');
+  await page.getByRole('button', { name: 'Save home' }).first().click();
+  await expect(page.getByText('Log in to save homes.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Remove from saved' })).toHaveCount(0);
+});

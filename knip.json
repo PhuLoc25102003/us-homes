@@ -7,8 +7,8 @@
       "ignoreBinaries": ["playwright"]
     },
     "apps/web": {
-      "entry": ["scripts/*.mjs", "e2e/*.mjs", "src/features/listings/components/listing-map.tsx"],
-      "ignoreDependencies": ["@tailwindcss/turbopack", "openapi-typescript", "react-map-gl"]
+      "entry": ["scripts/*.mjs", "e2e/*.mjs"],
+      "ignoreDependencies": ["@tailwindcss/turbopack", "openapi-typescript"]
     },
     "apps/api": {
       "entry": ["src/main.ts"],

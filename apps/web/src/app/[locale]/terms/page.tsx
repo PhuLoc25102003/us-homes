@@ -1,20 +1,19 @@
 import type { Metadata } from 'next';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
+import { routes } from '@/lib/routes';
 import { alternatesFor } from '@/lib/seo';
 
 export async function generateMetadata({
   params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
+}: PageProps<'/[locale]/terms'>): Promise<Metadata> {
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
-  return { title: t('legal.terms'), alternates: alternatesFor(locale, '/terms') };
+  return { title: t('legal.terms'), alternates: alternatesFor(locale, routes.terms) };
 }
 
 /** Placeholder: thay bằng văn bản đã được luật sư duyệt trước khi ra mắt (CCPA, TCPA, Fair Housing). */
-export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+export default async function Page({ params }: PageProps<'/[locale]/terms'>) {
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
   return (

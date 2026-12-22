@@ -1,13 +1,14 @@
 'use client';
 
-import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { EmptyState, ErrorState, LoadingState } from '@/components/common/state-views';
+import { AppLink } from '@/components/common/app-link';
+import { EmptyState, ErrorState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { useSavedHomes } from '../hooks';
 import { ListingCard } from './listing-card';
+import { ListingGrid, ListingGridSkeleton } from './listing-grid';
 
 export function SavedHomes() {
   const { t } = useTranslation();
@@ -15,15 +16,7 @@ export function SavedHomes() {
   const saved = useSavedHomes();
 
   if (saved.isPending) {
-    return (
-      <LoadingState label={t('states.loading')}>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 3 }, (_, index) => (
-            <Skeleton key={index} className="h-72" />
-          ))}
-        </div>
-      </LoadingState>
-    );
+    return <ListingGridSkeleton count={3} />;
   }
   if (saved.isError) {
     return (
@@ -41,19 +34,19 @@ export function SavedHomes() {
         description={t('saved.emptyHint')}
         action={
           <Button asChild>
-            <Link href={toPath('/homes')}>{t('saved.browse')}</Link>
+            <AppLink href={toPath(routes.homes)}>{t('saved.browse')}</AppLink>
           </Button>
         }
       />
     );
   }
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ListingGrid>
       {saved.data.map((home) => (
         <li key={home.id}>
           <ListingCard listing={home} />
         </li>
       ))}
-    </ul>
+    </ListingGrid>
   );
 }

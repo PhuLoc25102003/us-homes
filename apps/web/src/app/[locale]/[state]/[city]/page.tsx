@@ -1,19 +1,30 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { AppLink } from '@/components/common/app-link';
 import { ListingCard } from '@/features/listings/components/listing-card';
+import { ListingGrid } from '@/features/listings/components/listing-grid';
+import { serializeSearch } from '@/features/listings/search-params';
 import { publicApi } from '@/lib/api/server';
 import { toHttpError } from '@/lib/api/http-error';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
 import { localePath } from '@/lib/locale-path';
+import { routes } from '@/lib/routes';
 import { alternatesFor } from '@/lib/seo';
 
-type Params = Promise<{ locale: string; state: string; city: string }>;
+type Props = PageProps<'/[locale]/[state]/[city]'>;
 
 /** Trang khu vực chỉ được lập chỉ mục khi đủ nhà, tránh trang mỏng (thin content). */
 const MIN_LISTINGS_TO_INDEX = 3;
 const US_STATE = /^[a-z]{2}$/;
+
+/**
+ * Không dựng trước trang nào lúc build (build không cần API). Trang được dựng ở lượt xem đầu tiên
+ * rồi cache theo `revalidate` của `publicApi` (ISR). Bỏ hàm này thì route thành động.
+ */
+export function generateStaticParams() {
+  return [];
+}
 
 const titleCase = (slug: string) =>
   slug
@@ -42,7 +53,7 @@ async function loadArea(state: string, city: string) {
   return { cityName, stateCode: state.toUpperCase(), listings: data.data };
 }
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { state, city } = await params;
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
@@ -51,21 +62,18 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title: t('area.title', { place }),
     description: t('area.description', { place }),
-    alternates: alternatesFor(locale, `/${state}/${city}`),
+    alternates: alternatesFor(locale, routes.area(state, city)),
     ...(listings.length < MIN_LISTINGS_TO_INDEX ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
-export default async function AreaPage({ params }: { params: Params }) {
+export default async function AreaPage({ params }: Props) {
   const { state, city } = await params;
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
   const { cityName, stateCode, listings } = await loadArea(state, city);
   const place = `${cityName}, ${stateCode}`;
-  const searchHref = localePath(
-    locale,
-    `/homes?state=${state}&city=${encodeURIComponent(cityName)}`,
-  );
+  const searchHref = localePath(locale, serializeSearch(routes.homes, { state, city: cityName }));
 
   return (
     <div className="flex flex-col gap-4">
@@ -73,17 +81,17 @@ export default async function AreaPage({ params }: { params: Params }) {
       {listings.length === 0 ? (
         <p className="text-text-muted">{t('search.emptyHint')}</p>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ListingGrid>
           {listings.map((home, index) => (
             <li key={home.id}>
               <ListingCard listing={home} priority={index < 3} />
             </li>
           ))}
-        </ul>
+        </ListingGrid>
       )}
-      <Link href={searchHref} className="inline-flex min-h-11 items-center underline">
+      <AppLink href={searchHref} className="inline-flex min-h-11 items-center underline">
         {t('search.loadMore')}
-      </Link>
+      </AppLink>
     </div>
   );
 }

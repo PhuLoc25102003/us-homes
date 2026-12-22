@@ -1,14 +1,23 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { UpstashRedisClient } from '../src/infrastructure/redis/redis-client';
 import { SharedThrottlerStorage } from '../src/infrastructure/redis/shared-throttler.storage';
 import { FakeRedis } from './support/fake-redis';
 
+function startRedis() {
+  const redis = new FakeRedis();
+  vi.stubGlobal('fetch', redis.fetch);
+  return redis;
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 describe('SharedThrottlerStorage', () => {
   it('đếm theo cửa sổ, chặn khi vượt giới hạn rồi mở lại sau thời gian chặn', async () => {
-    const redis = new FakeRedis();
+    const redis = startRedis();
     let now = 1_000_000;
     redis.now = () => now;
-    const storage = new SharedThrottlerStorage(redis);
+    const storage = new SharedThrottlerStorage(redis.client);
     const hit = () => storage.increment('k', 60_000, 2, 30_000, 'ip');
 
     expect(await hit()).toEqual({
@@ -28,7 +37,7 @@ describe('SharedThrottlerStorage', () => {
   });
 
   it('không có thời gian chặn thì chặn tới hết cửa sổ', async () => {
-    const storage = new SharedThrottlerStorage(new FakeRedis());
+    const storage = new SharedThrottlerStorage(startRedis().client);
 
     await storage.increment('k', 60_000, 1, 0, 'ip');
 
@@ -48,46 +57,27 @@ describe('SharedThrottlerStorage', () => {
     });
     storage.onApplicationShutdown();
   });
-});
 
-describe('UpstashRedisClient', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
+  it('hai instance dùng chung một bộ đếm', async () => {
+    const { client } = startRedis();
+    const hit = (storage: SharedThrottlerStorage) =>
+      storage.increment('k', 60_000, 1, 60_000, 'ip');
+
+    await hit(new SharedThrottlerStorage(client));
+
+    expect(await hit(new SharedThrottlerStorage(client))).toMatchObject({ isBlocked: true });
   });
 
-  it('gửi lệnh tới /multi-exec kèm token và trả kết quả theo thứ tự', async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(
-        new Response(JSON.stringify([{ result: 1 }, { result: 'OK' }]), { status: 200 }),
-      );
-    vi.stubGlobal('fetch', fetchMock);
+  it('Redis lỗi thì vẫn chặn được bằng bộ đếm trong bộ nhớ', async () => {
+    const redis = startRedis();
+    redis.failing = true;
+    const storage = new SharedThrottlerStorage(redis.client);
 
-    const client = new UpstashRedisClient('https://redis.example.com/', 'bi-mat');
-    const replies = await client.exec([
-      ['INCR', 'a'],
-      ['SET', 'b', '1', 'PX', 1000],
-    ]);
+    await storage.increment('k', 60_000, 1, 60_000, 'ip');
 
-    expect(replies).toEqual([1, 'OK']);
-    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe('https://redis.example.com/multi-exec');
-    expect(init.headers).toMatchObject({ authorization: 'Bearer bi-mat' });
-    expect(JSON.parse(String(init.body))).toEqual([
-      ['INCR', 'a'],
-      ['SET', 'b', '1', 'PX', 1000],
-    ]);
-  });
-
-  it('báo lỗi khi Upstash trả mã lỗi hoặc một lệnh lỗi', async () => {
-    const client = new UpstashRedisClient('https://redis.example.com', 'bi-mat');
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 401 })));
-    await expect(client.exec([['GET', 'a']])).rejects.toThrow('Upstash trả 401');
-
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue(new Response(JSON.stringify([{ error: 'WRONGTYPE' }]))),
-    );
-    await expect(client.exec([['INCR', 'a']])).rejects.toThrow('WRONGTYPE');
+    expect(await storage.increment('k', 60_000, 1, 60_000, 'ip')).toMatchObject({
+      isBlocked: true,
+    });
+    storage.onApplicationShutdown();
   });
 });

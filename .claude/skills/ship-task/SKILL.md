@@ -5,7 +5,7 @@ description: Chạy trọn một đợt việc của us-homes (gộp các task l
 
 # Làm trọn một đợt việc bằng một lệnh
 
-Lệnh của người dùng là sự đồng ý cho toàn bộ flow dưới đây: tạo issue, tạo nhánh, code, commit, push, mở PR và squash merge vào `develop`, nếu đủ điều kiện ở bước 8. Không hỏi lại giữa chừng.
+Lệnh của người dùng là sự đồng ý cho toàn bộ flow dưới đây: tạo issue, tạo nhánh, code, commit, push, mở PR và merge vào `develop`, nếu đủ điều kiện ở bước 8. Không hỏi lại giữa chừng.
 
 Đơn vị làm việc là **đợt**: nhiều task liên quan, chung một issue, một nhánh, một PR, một lần chờ CI. Làm **tuần tự từng đợt**: merge xong đợt này mới bắt đầu đợt sau, tới khi các việc còn lại đều phải chờ người dùng. Chi tiết về đặt tên và mẫu issue, PR nằm trong skill `git-workflow`.
 
@@ -93,7 +93,7 @@ Sau đó chạy skill `code-review` và sửa hết mục "Chưa đạt".
 
 ### 6. Commit, push, PR
 
-Mỗi đợt **một PR chứa cả code lẫn docs**, nên chỉ chờ CI một lần. Trong nhánh có thể tách commit theo task cho dễ đọc; squash merge sẽ gộp lại. Không mở PR docs riêng.
+Mỗi đợt **một PR chứa cả code lẫn docs**, nên chỉ chờ CI một lần. Đợt có nhiều task thì tách mỗi task một commit và merge bằng `--merge` để giữ từng commit; đợt một task thì dùng `--squash`. Không mở PR docs riêng.
 
 1. Cập nhật docs trong cùng commit với code:
    - `docs/07-progress.md`: dòng của mọi task trong đợt thành `[x]`.
@@ -134,7 +134,7 @@ Chỉ merge khi **tất cả** điều kiện đều đúng:
 - [ ] Không chứa việc thuộc mục "Việc phải chờ người dùng"
 
 ```bash
-gh pr merge <số-pr> --squash --delete-branch --match-head-commit "$(git rev-parse HEAD)"
+gh pr merge <số-pr> --merge --delete-branch --match-head-commit "$(git rev-parse HEAD)"
 git switch develop
 git pull --ff-only origin develop
 git fetch --prune origin

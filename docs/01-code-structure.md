@@ -21,3 +21,5 @@ Chưa có: danh sách trong `docs/07-progress.md`.
 ## Ranh giới
 
 ESLint `boundaries` chặn `components/` import `features/`, và web import API. Thêm ranh giới mới ở `packages/eslint-config`.
+
+Đường dẫn nội bộ khai báo ở `apps/web/src/lib/routes.ts`; link dùng `components/common/app-link.tsx`. Lý do ở ADR 0007.

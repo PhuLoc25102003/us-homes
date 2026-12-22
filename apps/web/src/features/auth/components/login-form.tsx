@@ -7,7 +7,9 @@ import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { useLogin } from '../hooks';
 
@@ -26,7 +28,7 @@ export function LoginForm() {
   const onSubmit = form.handleSubmit(async (values) => {
     try {
       await login.mutateAsync(values);
-      router.push(toPath('/account/saved'));
+      router.push(toPath(routes.savedHomes));
     } catch {
       /* hiển thị qua login.isError */
     }
@@ -34,42 +36,32 @@ export function LoginForm() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex max-w-sm flex-col gap-4">
-      <label className="flex flex-col gap-1 text-small font-medium" htmlFor={`${id}-email`}>
-        {t('login.email')}
+      <Field>
+        <FieldLabel htmlFor={`${id}-email`}>{t('login.email')}</FieldLabel>
         <Input
           id={`${id}-email`}
           type="email"
           autoComplete="email"
+          aria-describedby={errors.email ? `${id}-email-error` : undefined}
           invalid={Boolean(errors.email)}
           {...form.register('email')}
         />
-        {errors.email ? (
-          <span role="alert" className="text-danger">
-            {errors.email.message}
-          </span>
-        ) : null}
-      </label>
-      <label className="flex flex-col gap-1 text-small font-medium" htmlFor={`${id}-password`}>
-        {t('login.password')}
+        <FieldError id={`${id}-email-error`}>{errors.email?.message}</FieldError>
+      </Field>
+      <Field>
+        <FieldLabel htmlFor={`${id}-password`}>{t('login.password')}</FieldLabel>
         <Input
           id={`${id}-password`}
           type="password"
           autoComplete="current-password"
+          aria-describedby={errors.password ? `${id}-password-error` : undefined}
           invalid={Boolean(errors.password)}
           {...form.register('password')}
         />
-        {errors.password ? (
-          <span role="alert" className="text-danger">
-            {errors.password.message}
-          </span>
-        ) : null}
-      </label>
-      {login.isError ? (
-        <p role="alert" className="text-small text-danger">
-          {t('login.error')}
-        </p>
-      ) : null}
-      <Button type="submit" loading={login.isPending}>
+        <FieldError id={`${id}-password-error`}>{errors.password?.message}</FieldError>
+      </Field>
+      <FieldError>{login.isError ? t('login.error') : null}</FieldError>
+      <Button type="submit" loading={login.isPending || login.isSuccess}>
         {t('login.submit')}
       </Button>
     </form>

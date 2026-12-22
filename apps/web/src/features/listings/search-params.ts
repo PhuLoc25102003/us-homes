@@ -1,11 +1,15 @@
 import { LISTING_SORTS, PROPERTY_TYPES, type ListingFilters } from '@homes/shared';
 import {
+  createSerializer,
   parseAsFloat,
   parseAsInteger,
   parseAsString,
   parseAsStringLiteral,
   type inferParserType,
 } from 'nuqs/server';
+
+/** Cách xem kết quả. Chỉ đổi giao diện, không gửi lên API. */
+export const SEARCH_VIEWS = ['list', 'map'] as const;
 
 /**
  * Import từ `nuqs/server` vì cả server lẫn client đều đọc file này; bản `nuqs` chỉ chạy ở client.
@@ -23,7 +27,11 @@ export const searchParsers = {
   beds: parseAsInteger,
   baths: parseAsFloat,
   sort: parseAsStringLiteral(LISTING_SORTS).withDefault('newest'),
+  view: parseAsStringLiteral(SEARCH_VIEWS).withDefault('list'),
 };
+
+/** Tạo link tới trang tìm kiếm với bộ lọc có sẵn: `serializeSearch(routes.homes, { city })`. */
+export const serializeSearch = createSerializer(searchParsers);
 
 export type SearchState = inferParserType<typeof searchParsers>;
 

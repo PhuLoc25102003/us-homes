@@ -12,14 +12,18 @@ Khung sườn đã dựng và chạy được: lint, typecheck, test, build, E2E
 
 Theo `docs/09-tech-stack.md`.
 
-- [ ] Bản đồ dùng react-map-gl, không tạo lại bản đồ khi `listings` đổi. Gắn vào trang rồi thì bỏ ngoại lệ bản đồ trong `knip.json`.
-- [ ] Redis dùng @upstash/redis; log dùng nestjs-pino.
-- [ ] Bộ component shadcn/ui (select, dialog, form field) và sonner.
-- [ ] Trì hoãn ô nhập chữ trong `search-filters.tsx`; nút lưu nhà lấy dữ liệu bằng `select`.
-- [ ] Chốt Better Auth hay mở rộng auth hiện có, trước khi làm MFA và quên mật khẩu.
+- [x] Bản đồ dùng react-map-gl, không tạo lại bản đồ khi `listings` đổi, gắn vào trang tìm kiếm (#11).
+- [x] Redis dùng @upstash/redis; log dùng nestjs-pino (#11).
+- [x] Field, select, textarea theo shadcn/ui; thông báo dùng sonner. Dialog thêm khi có màn hình cần (#11).
+- [x] Trì hoãn ô nhập chữ trong `search-filters.tsx`; nút lưu nhà lấy dữ liệu bằng `select` (#11).
+- [x] Chốt Better Auth hay mở rộng auth hiện có: dùng Better Auth (ADR 0008) (#11).
+- [ ] Gom cụm marker khi nhiều nhà nằm sát nhau (clustering của MapLibre).
+- [x] Routing: ISR cho trang nhà và khu vực, đường dẫn tập trung (ADR 0007) (#11).
+- [x] Loading đồng bộ toàn web: khung chờ chung, thanh tiến trình khi chuyển trang (#11).
 
 ## Bảo mật và pháp lý
 
+- [ ] Chuyển đăng nhập sang Better Auth theo ADR 0008 (cần hạ tầng gửi mail). Làm trước ba việc dưới.
 - [ ] MFA (TOTP) cho AGENT, BROKER_ADMIN, ADMIN; passkeys.
 - [ ] Turnstile widget ở form lead và đăng ký.
 - [ ] Quên mật khẩu, xác minh email (cần hạ tầng gửi mail).

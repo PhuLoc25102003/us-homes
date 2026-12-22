@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { AppLink } from '@/components/common/app-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
 import { localePath } from '@/lib/locale-path';
+import { routes } from '@/lib/routes';
 import { alternatesFor } from '@/lib/seo';
 
 /** Thành phố gợi ý trên trang chủ. Thay bằng dữ liệu thật khi có số liệu. */
@@ -15,16 +16,12 @@ const POPULAR: ReadonlyArray<readonly [state: string, city: string, label: strin
   ['fl', 'miami', 'Miami, FL'],
 ];
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<'/[locale]'>): Promise<Metadata> {
   const locale = await requireLocale(params);
-  return { alternates: alternatesFor(locale, '/') };
+  return { alternates: alternatesFor(locale, routes.home) };
 }
 
-export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
   return (
@@ -34,7 +31,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <p className="text-text-muted">{t('home.subtitle')}</p>
         {/* Form HTML thường (GET): chạy cả khi chưa có JS. */}
         <form
-          action={localePath(locale, '/homes')}
+          action={localePath(locale, routes.homes)}
           role="search"
           className="flex flex-col gap-2 sm:flex-row"
         >
@@ -57,12 +54,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <ul className="mt-3 flex flex-wrap gap-2">
           {POPULAR.map(([state, city, label]) => (
             <li key={city}>
-              <Link
-                href={localePath(locale, `/${state}/${city}`)}
+              <AppLink
+                href={localePath(locale, routes.area(state, city))}
                 className="inline-flex min-h-11 items-center rounded-full border border-border-strong bg-surface px-4 hover:bg-surface-muted"
               >
                 {label}
-              </Link>
+              </AppLink>
             </li>
           ))}
         </ul>

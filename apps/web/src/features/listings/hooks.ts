@@ -29,17 +29,32 @@ export function useSavedHomes() {
   return useQuery({ ...savedHomesOptions(browserApi), retry: false });
 }
 
+/** `select` trả boolean, nên nút chỉ render lại khi trạng thái của chính nhà đó đổi. */
+function useIsSaved(listingId: string) {
+  const { data = false } = useQuery({
+    ...savedHomesOptions(browserApi),
+    retry: false,
+    select: (homes) => homes.some((home) => home.id === listingId),
+  });
+  return data;
+}
+
 /** Hàm nạp sẵn dữ liệu trang chi tiết, gọi khi rê chuột hoặc focus vào card. */
 export function usePrefetchListing() {
   const queryClient = useQueryClient();
   return (id: string) => void queryClient.prefetchQuery(listingDetailOptions(id, browserApi));
 }
 
-/** Lưu hoặc bỏ lưu một nhà: cập nhật danh sách ngay (optimistic), lỗi thì hoàn lại. */
-export function useToggleSaved(listing: ListingCard) {
+/**
+ * Lưu hoặc bỏ lưu một nhà: cập nhật danh sách ngay (optimistic), lỗi thì hoàn lại rồi gọi
+ * `onFailed`. `needsLogin` đúng khi lỗi vì chưa đăng nhập.
+ */
+export function useToggleSaved(
+  listing: ListingCard,
+  onFailed: (reason: { needsLogin: boolean }) => void,
+) {
   const queryClient = useQueryClient();
-  const saved = useSavedHomes();
-  const isSaved = saved.data?.some((home) => home.id === listing.id) ?? false;
+  const isSaved = useIsSaved(listing.id);
 
   const mutation = useMutation({
     mutationFn: async (nextSaved: boolean) => {
@@ -57,8 +72,12 @@ export function useToggleSaved(listing: ListingCard) {
       );
       return { previous };
     },
-    onError: (_error, _next, context) =>
-      queryClient.setQueryData(listingKeys.saved, context?.previous),
+    onError: (error, _next, context) => {
+      // Chưa từng tải được danh sách (khách): `setQueryData(undefined)` không xoá được bản tạm.
+      if (context?.previous) queryClient.setQueryData(listingKeys.saved, context.previous);
+      else void queryClient.resetQueries({ queryKey: listingKeys.saved });
+      onFailed({ needsLogin: error instanceof HttpError && error.status === 401 });
+    },
     onSettled: () => queryClient.invalidateQueries({ queryKey: listingKeys.saved }),
   });
 
