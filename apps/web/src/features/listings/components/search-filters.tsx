@@ -1,125 +1,153 @@
 'use client';
 
-import { LISTING_SORTS, PROPERTY_TYPES } from '@homes/shared';
+import { PROPERTY_TYPES } from '@homes/shared';
+import { ChevronDown } from 'lucide-react';
 import { useQueryStates } from 'nuqs';
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
-import { NativeSelect } from '@/components/ui/native-select';
-import { searchParsers } from '../search-params';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { cn, formatUsdShort } from '@/lib/utils';
+import { NO_FILTERS, searchParsers, toPlace, toPriceRange } from '../search-params';
+import { ChoicePills } from './choice-pills';
 import { DebouncedInput } from './debounced-input';
+import { PlaceSearch } from './place-search';
+import { PriceRange } from './price-range';
+
+const ROOMS = [1, 2, 3, 4, 5];
 
 const numberOrNull = (value: string) => (value === '' ? null : Number(value));
+
+/** Nút mở bảng chọn. Đang lọc thì nút hiện luôn điều kiện, khỏi phải mở ra xem lại. */
+function FilterMenu({
+  name,
+  value,
+  children,
+}: {
+  name: string;
+  value: string | null;
+  children: ReactNode;
+}) {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button
+          variant="secondary"
+          className={cn(
+            'group/menu',
+            value && 'border-primary bg-primary-soft hover:bg-primary-soft',
+          )}
+        >
+          {value ? <span className="sr-only">{name}: </span> : null}
+          {value ?? name}
+          <ChevronDown
+            aria-hidden
+            className="size-4 transition-transform group-data-[state=open]/menu:rotate-180"
+          />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent aria-label={name} className="flex flex-col gap-5">
+        {children}
+      </PopoverContent>
+    </Popover>
+  );
+}
 
 export function SearchFilters() {
   const { t } = useTranslation();
   const id = useId();
-  const [filters, setFilters] = useQueryStates(searchParsers);
+  const [state, setState] = useQueryStates(searchParsers);
+  const { beds, baths, type, bbox } = state;
+  const { minPrice, maxPrice } = toPriceRange(state);
+  const place = toPlace(state);
+
+  let price = null;
+  if (minPrice != null && maxPrice != null) {
+    price = t('filters.priceRange', {
+      min: formatUsdShort(minPrice),
+      max: formatUsdShort(maxPrice),
+    });
+  } else if (maxPrice != null) {
+    price = t('filters.priceUpTo', { price: formatUsdShort(maxPrice) });
+  } else if (minPrice != null) {
+    price = t('filters.priceFrom', { price: formatUsdShort(minPrice) });
+  }
+  const rooms = [
+    beds ? t('filters.bedsMin', { count: beds }) : null,
+    baths ? t('filters.bathsMin', { count: baths }) : null,
+  ].filter(Boolean);
+  const roomOptions = [
+    { value: null, label: t('filters.any') },
+    ...ROOMS.map((count) => ({ value: count, label: `${count}+` })),
+  ];
+  const isFiltered = Boolean(
+    place.city || place.state || place.zip || price || rooms.length || type || bbox,
+  );
+
   return (
-    <form
-      role="search"
-      aria-label={t('filters.label')}
-      onSubmit={(event) => event.preventDefault()}
-      className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-7"
-    >
-      <Field>
-        <FieldLabel htmlFor={`${id}-city`}>{t('filters.city')}</FieldLabel>
-        <DebouncedInput
-          id={`${id}-city`}
-          value={filters.city ?? ''}
-          onCommit={(city) => void setFilters({ city: city || null })}
+    <div role="search" aria-label={t('filters.label')} className="flex flex-wrap gap-2">
+      <PlaceSearch place={place} onChange={(next) => void setState({ ...next, bbox: null })} />
+      <FilterMenu name={t('filters.price')} value={price}>
+        <PriceRange
+          minPrice={minPrice}
+          maxPrice={maxPrice}
+          onChange={(next) => void setState(next)}
         />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-min`}>{t('filters.minPrice')}</FieldLabel>
-        <DebouncedInput
-          id={`${id}-min`}
-          numeric
-          value={filters.minPrice?.toString() ?? ''}
-          onCommit={(value) => void setFilters({ minPrice: numberOrNull(value) })}
+        <div className="grid grid-cols-2 gap-3">
+          <Field>
+            <FieldLabel htmlFor={`${id}-min`}>{t('filters.minPrice')}</FieldLabel>
+            <DebouncedInput
+              id={`${id}-min`}
+              numeric
+              value={state.minPrice?.toString() ?? ''}
+              onCommit={(value) => void setState({ minPrice: numberOrNull(value) })}
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${id}-max`}>{t('filters.maxPrice')}</FieldLabel>
+            <DebouncedInput
+              id={`${id}-max`}
+              numeric
+              value={state.maxPrice?.toString() ?? ''}
+              onCommit={(value) => void setState({ maxPrice: numberOrNull(value) })}
+            />
+          </Field>
+        </div>
+      </FilterMenu>
+      <FilterMenu name={t('filters.rooms')} value={rooms.join(', ') || null}>
+        <ChoicePills
+          name={`${id}-beds`}
+          legend={t('filters.beds')}
+          value={beds}
+          options={roomOptions}
+          onChange={(value) => void setState({ beds: value })}
         />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-max`}>{t('filters.maxPrice')}</FieldLabel>
-        <DebouncedInput
-          id={`${id}-max`}
-          numeric
-          value={filters.maxPrice?.toString() ?? ''}
-          onCommit={(value) => void setFilters({ maxPrice: numberOrNull(value) })}
+        <ChoicePills
+          name={`${id}-baths`}
+          legend={t('filters.baths')}
+          value={baths}
+          options={roomOptions}
+          onChange={(value) => void setState({ baths: value })}
         />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-beds`}>{t('filters.beds')}</FieldLabel>
-        <NativeSelect
-          id={`${id}-beds`}
-          value={filters.beds ?? ''}
-          onChange={(event) => void setFilters({ beds: numberOrNull(event.target.value) })}
-        >
-          <option value="">{t('filters.any')}</option>
-          {[1, 2, 3, 4, 5].map((count) => (
-            <option key={count} value={count}>
-              {count}+
-            </option>
-          ))}
-        </NativeSelect>
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-type`}>{t('filters.type')}</FieldLabel>
-        <NativeSelect
-          id={`${id}-type`}
-          value={filters.type ?? ''}
-          onChange={(event) =>
-            void setFilters({
-              type: PROPERTY_TYPES.find((type) => type === event.target.value) ?? null,
-            })
-          }
-        >
-          <option value="">{t('filters.any')}</option>
-          {PROPERTY_TYPES.map((type) => (
-            <option key={type} value={type}>
-              {t(`filters.types.${type}`)}
-            </option>
-          ))}
-        </NativeSelect>
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-sort`}>{t('filters.sort')}</FieldLabel>
-        <NativeSelect
-          id={`${id}-sort`}
-          value={filters.sort}
-          onChange={(event) =>
-            void setFilters({
-              sort: LISTING_SORTS.find((sort) => sort === event.target.value) ?? 'newest',
-            })
-          }
-        >
-          {LISTING_SORTS.map((sort) => (
-            <option key={sort} value={sort}>
-              {t(`filters.sorts.${sort}`)}
-            </option>
-          ))}
-        </NativeSelect>
-      </Field>
-      <Button
-        variant="ghost"
-        className="self-end"
-        onClick={() =>
-          void setFilters({
-            city: null,
-            state: null,
-            zip: null,
-            type: null,
-            minPrice: null,
-            maxPrice: null,
-            beds: null,
-            baths: null,
-            sort: null,
-          })
-        }
-      >
-        {t('filters.reset')}
-      </Button>
-    </form>
+      </FilterMenu>
+      <FilterMenu name={t('filters.type')} value={type ? t(`filters.types.${type}`) : null}>
+        <ChoicePills
+          name={`${id}-type`}
+          legend={t('filters.type')}
+          value={type}
+          options={[
+            { value: null, label: t('filters.any') },
+            ...PROPERTY_TYPES.map((value) => ({ value, label: t(`filters.types.${value}`) })),
+          ]}
+          onChange={(value) => void setState({ type: value })}
+        />
+      </FilterMenu>
+      {isFiltered ? (
+        <Button variant="ghost" onClick={() => void setState(NO_FILTERS)}>
+          {t('filters.reset')}
+        </Button>
+      ) : null}
+    </div>
   );
 }

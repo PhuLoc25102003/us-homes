@@ -10,6 +10,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { ERROR_CODES } from '@homes/shared';
 import type {
+  Bbox,
   CreateLeadInput,
   CreateListingInput,
   ListingCard,
@@ -20,20 +21,60 @@ import type {
 import { browserApi } from '@/lib/api/client';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
 import {
+  areasOptions,
   listingDetailOptions,
   listingKeys,
   listingsInfiniteOptions,
+  listingsInMapOptions,
   managedListingOptions,
   managedListingsOptions,
   savedHomesOptions,
 } from './queries';
 
-/** Đổi bộ lọc không làm mất danh sách cũ, chỉ mờ đi trong lúc tải bản mới. */
-export function useListingsSearch(filters: ListingFilters) {
-  return useInfiniteQuery({
+/** Gợi ý nơi tìm. Không tải được thì khách vẫn gõ tay được, nên không cần báo lỗi. */
+export function useAreas() {
+  return useQuery(areasOptions(browserApi));
+}
+
+const SORTERS: Record<ListingFilters['sort'], (a: ListingCard, b: ListingCard) => number> = {
+  newest: () => 0,
+  price_asc: (a, b) => a.priceUsd - b.priceUsd,
+  price_desc: (a, b) => b.priceUsd - a.priceUsd,
+};
+
+/**
+ * Kết quả tìm nhà: theo bộ lọc và phân trang, hoặc theo khung bản đồ khi có `bbox`. Đổi điều kiện
+ * không làm mất danh sách cũ, chỉ mờ đi trong lúc tải bản mới. `homes` là `undefined` khi chưa có gì.
+ */
+export function useHomeSearch(filters: ListingFilters, bbox: Bbox | null) {
+  const list = useInfiniteQuery({
     ...listingsInfiniteOptions(filters, browserApi),
+    enabled: bbox === null,
     placeholderData: keepPreviousData,
   });
+  const area = useQuery({
+    ...listingsInMapOptions(filters, bbox, browserApi),
+    placeholderData: keepPreviousData,
+  });
+  const listed = list.data?.pages.flatMap((page) => page.data);
+  if (bbox) {
+    return {
+      homes: area.data ? [...area.data].sort(SORTERS[filters.sort]) : listed,
+      isError: area.isError,
+      isStale: area.isPlaceholderData || area.isPending,
+      refetch: () => void area.refetch(),
+      more: null,
+    };
+  }
+  return {
+    homes: listed,
+    isError: list.isError,
+    isStale: list.isPlaceholderData,
+    refetch: () => void list.refetch(),
+    more: list.hasNextPage
+      ? { isLoading: list.isFetchingNextPage, load: () => void list.fetchNextPage() }
+      : null,
+  };
 }
 
 export function useSavedHomes() {

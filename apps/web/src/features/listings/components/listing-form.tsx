@@ -2,6 +2,7 @@
 
 import {
   createListingSchema,
+  findFairHousingPhrases,
   LISTING_STATUSES,
   PROPERTY_TYPES,
   type CreateListingFields,
@@ -11,7 +12,7 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useId, type ComponentProps, type ReactNode } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AppLink } from '@/components/common/app-link';
@@ -47,6 +48,23 @@ type NumberName =
   | 'propertyTaxYearlyUsd'
   | 'latitude'
   | 'longitude';
+
+type FormControl = Control<CreateListingFields, unknown, CreateListingInput>;
+
+/** Nhắc, không chặn: cụm từ có thể hợp lệ tuỳ ngữ cảnh. Tách riêng để gõ phím chỉ render phần này. */
+function FairHousingNotice({ control }: { control: FormControl }) {
+  const { t } = useTranslation();
+  const phrases = findFairHousingPhrases(useWatch({ control, name: 'description' }) ?? '');
+  return (
+    <div role="status">
+      {phrases.length > 0 ? (
+        <p className="mt-2 rounded-md bg-warning-soft p-4 text-small text-warning">
+          {t('manage.fairHousing', { phrases: phrases.map((phrase) => `“${phrase}”`).join(', ') })}
+        </p>
+      ) : null}
+    </div>
+  );
+}
 
 /** Thêm nhà, hoặc sửa nhà khi có `home`. */
 export function ListingForm({ home }: { home?: ListingDetail }) {
@@ -159,6 +177,7 @@ export function ListingForm({ home }: { home?: ListingDetail }) {
             'description',
             <Textarea rows={6} {...control('description')} {...form.register('description')} />,
           )}
+          <FairHousingNotice control={form.control} />
         </div>
       </fieldset>
 

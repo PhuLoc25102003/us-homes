@@ -28,7 +28,7 @@ export function HomeSearch({ locale, t }: { locale: Locale; t: Translate }) {
       className="on-brand gutter grid grid-cols-2 items-end gap-x-8 gap-y-6 pt-6 pb-10 lg:grid-cols-[2fr_1fr_1fr_1.35fr]"
     >
       <div className="col-span-2 lg:col-span-1">
-        <Label htmlFor="home-city">{t('filters.city')}</Label>
+        <Label htmlFor="home-city">{t('filters.place')}</Label>
         <Input
           id="home-city"
           name="city"

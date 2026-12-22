@@ -26,7 +26,16 @@ Theo `docs/10-design-direction.md`. Mỗi đợt một PR, làm theo thứ tự.
 
 - [x] Agent quản lý nhà: thêm, sửa, đổi trạng thái, gỡ; trang công khai làm mới ngay (#17).
 - [x] Hộp thư khách mua và chủ nhà cần bán (#17).
-- [ ] Agent tự sửa hồ sơ công khai; tải ảnh nhà và ảnh agent (cần dịch vụ lưu ảnh).
+- [ ] Tải ảnh nhà và ảnh agent (cần dịch vụ lưu ảnh).
+
+Đợt 4 (issue #19):
+
+- [x] Agent tự sửa hồ sơ công khai; thiếu số giấy phép thì không đăng được (#20).
+- [x] Trang đăng nhập làm lại: cân hai cột, có nút hiện mật khẩu, nhà lên đèn khi điền form (#20).
+- [x] Trang đăng ký bằng email (#20).
+- [x] Bộ lọc tìm nhà mới: một ô nơi chốn có gợi ý, bảng chọn giá và phòng (#20).
+- [x] Chuyển động toàn web, tắt khi người dùng chọn giảm chuyển động (#20).
+- [ ] Đăng ký và đăng nhập bằng Google, Apple (cần tài khoản nhà phát triển, làm cùng Better Auth).
 
 ## Chuyển sang thư viện chuẩn
 
@@ -37,7 +46,7 @@ Theo `docs/09-tech-stack.md`.
 - [x] Field, select, textarea theo shadcn/ui; thông báo dùng sonner. Dialog thêm khi có màn hình cần (#11).
 - [x] Trì hoãn ô nhập chữ trong `search-filters.tsx`; nút lưu nhà lấy dữ liệu bằng `select` (#11).
 - [x] Chốt Better Auth hay mở rộng auth hiện có: dùng Better Auth (ADR 0008) (#11).
-- [ ] Gom cụm marker khi nhiều nhà nằm sát nhau (clustering của MapLibre).
+- [x] Gom cụm marker khi nhiều nhà nằm sát nhau (clustering của MapLibre) (#20).
 - [x] Routing: ISR cho trang nhà và khu vực, đường dẫn tập trung (ADR 0007) (#11).
 - [x] Loading đồng bộ toàn web: khung chờ chung, thanh tiến trình khi chuyển trang (#11).
 
@@ -48,7 +57,8 @@ Theo `docs/09-tech-stack.md`.
 - [ ] Turnstile widget ở form lead và đăng ký.
 - [ ] Quên mật khẩu, xác minh email (cần hạ tầng gửi mail).
 - [ ] CCPA: nút "Do Not Sell or Share", đọc Global Privacy Control.
-- [ ] Fair Housing: lọc từ ngữ phân biệt trong mô tả listing.
+- [x] Fair Housing: nhắc khi mô tả listing có từ ngữ dễ phân biệt, không chặn lưu (#20).
+- [ ] Fair Housing: luật sư duyệt danh sách từ trong `packages/shared/src/lib/fair-housing.ts`.
 - [ ] Văn bản pháp lý thật (privacy, terms) do luật sư duyệt.
 - [ ] Xoá và xuất dữ liệu cá nhân theo yêu cầu.
 
@@ -63,8 +73,9 @@ Theo `docs/09-tech-stack.md`.
 
 ## Trải nghiệm
 
-- [ ] Bản đồ: tìm khi kéo (`/listings/map` theo bbox), cụm marker.
-- [ ] View Transitions: nối chuyển cảnh ảnh card → chi tiết (đã đặt `viewTransitionName`).
+- [x] Bản đồ: tìm khi kéo (`/listings/map` theo bbox) (#20).
+- [x] View Transitions: nối chuyển cảnh ảnh card → chi tiết (#20).
 - [ ] Tìm kiếm đã lưu và thông báo nhà mới.
-- [ ] Trang khu vực: tên thành phố suy từ URL nên sai với tên có dấu chấm hoặc viết hoa giữa chừng (St. Louis, McAllen), trang ra trống.
-- [ ] Trang "nhà tương tự", khu vực theo ZIP.
+- [x] Trang khu vực lấy tên thành phố thật từ API, đúng với St. Louis, McAllen (#20).
+- [x] Nhà tương tự ở trang chi tiết (#20).
+- [ ] Khu vực theo ZIP.

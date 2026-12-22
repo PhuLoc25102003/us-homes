@@ -7,7 +7,10 @@ import { AppLink } from '@/components/common/app-link';
 import { JsonLd } from '@/components/common/json-ld';
 import { ContactAgentForm } from '@/features/listings/components/contact-agent-form';
 import { MortgageCalculator } from '@/features/listings/components/mortgage-calculator';
+import { HomePhotoTransition } from '@/features/listings/components/home-photo-transition';
 import { SaveButton } from '@/features/listings/components/save-button';
+import { SimilarHomes } from '@/features/listings/components/similar-homes';
+import { fetchSimilarHomes } from '@/features/listings/queries';
 import { toHttpError } from '@/lib/api/http-error';
 import { publicApi } from '@/lib/api/server';
 import { requireLocale } from '@/lib/i18n/params';
@@ -73,7 +76,10 @@ export default async function ListingPage({ params }: Props) {
     permanentRedirect(localePath(locale, canonical));
   }
 
-  const { t } = await getT(locale);
+  const [{ t }, similar] = await Promise.all([
+    getT(locale),
+    fetchSimilarHomes(id, publicApi({ revalidate: 300, tags: ['listings'] })),
+  ]);
   const address = `${listing.addressLine}, ${listing.city}, ${listing.state} ${listing.postalCode}`;
   const [cover, ...rest] = listing.photos;
   const crumbs = [
@@ -105,19 +111,18 @@ export default async function ListingPage({ params }: Props) {
 
       <div className="grid gap-2 sm:grid-cols-3">
         {cover ? (
-          <div
-            className="relative aspect-[3/2] overflow-hidden rounded-lg sm:col-span-2 sm:row-span-2"
-            style={{ viewTransitionName: `listing-photo-${listing.id}` }}
-          >
-            <Image
-              src={cover.url}
-              alt={cover.alt || address}
-              fill
-              priority
-              sizes="(min-width: 1152px) 768px, 100vw"
-              className="object-cover"
-            />
-          </div>
+          <HomePhotoTransition id={listing.id}>
+            <div className="relative aspect-[3/2] overflow-hidden rounded-lg sm:col-span-2 sm:row-span-2">
+              <Image
+                src={cover.url}
+                alt={cover.alt || address}
+                fill
+                priority
+                sizes="(min-width: 1152px) 768px, 100vw"
+                className="object-cover"
+              />
+            </div>
+          </HomePhotoTransition>
         ) : null}
         {rest.slice(0, 2).map((photo) => (
           <div
@@ -182,6 +187,13 @@ export default async function ListingPage({ params }: Props) {
           />
         </aside>
       </div>
+
+      <SimilarHomes
+        homes={similar}
+        title={t('listing.similar', { city: listing.city })}
+        areaHref={localePath(locale, routes.area(state, city))}
+        areaLabel={t('area.title', { place: `${listing.city}, ${listing.state}` })}
+      />
     </article>
   );
 }

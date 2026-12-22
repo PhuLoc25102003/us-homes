@@ -1,9 +1,32 @@
 import AxeBuilder from '@axe-core/playwright';
 import { listingPath, type ListingPage } from '@homes/shared';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+/** Kiểu bản đồ rỗng, để test không phụ thuộc máy chủ tile bên ngoài. */
+const stubTiles = (page: Page) =>
+  page.route('https://tiles.openfreemap.org/**', (route) =>
+    route.fulfill({ json: { version: 8, sources: {}, layers: [] } }),
+  );
+
+/** Chờ các chuyển động lúc mở trang chạy xong, bỏ qua chuyển động gắn với tay cuộn. */
+const settle = (page: Page) =>
+  page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.timeline === document.timeline)
+        .map((animation) => animation.finished.catch(() => undefined)),
+    ).then(() => undefined),
+  );
+
+const pickPlace = async (page: Page, text: string) => {
+  await page.getByRole('button', { name: /^City, state or ZIP/ }).click();
+  await page.getByRole('combobox', { name: 'City, state or ZIP' }).fill(text);
+  await page.keyboard.press('Enter');
+};
 
 /** Smoke test: các trang công khai render được và không có lỗi truy cập nghiêm trọng (axe). */
-const PAGES = ['/', '/homes', '/es', '/sell', '/agents', '/privacy', '/login'];
+const PAGES = ['/', '/homes', '/es', '/sell', '/agents', '/privacy', '/login', '/signup'];
 
 for (const path of PAGES) {
   test(`${path} renders and passes axe`, async ({ page }) => {
@@ -63,10 +86,7 @@ test('public listing page is cached (ISR)', async ({ request }) => {
 });
 
 test('map view shows homes, opens a popup and passes axe', async ({ page }) => {
-  // Kiểu bản đồ rỗng, để test không phụ thuộc máy chủ tile bên ngoài.
-  await page.route('https://tiles.openfreemap.org/**', (route) =>
-    route.fulfill({ json: { version: 8, sources: {}, layers: [] } }),
-  );
+  await stubTiles(page);
   await page.goto('/homes?city=San+Jose');
   await page.getByRole('button', { name: 'Map', exact: true }).click();
   await expect(page).toHaveURL(/view=map/);
@@ -84,13 +104,106 @@ test('map view shows homes, opens a popup and passes axe', async ({ page }) => {
   expect(serious, serious.map((v) => v.id).join(', ')).toEqual([]);
 });
 
-test('typing in a filter keeps the text and updates the results', async ({ page }) => {
-  await page.goto('/homes');
-  const city = page.getByRole('textbox', { name: 'City' });
-  await city.pressSequentially('Austin', { delay: 40 });
+test('map groups nearby homes and searches the area in view', async ({ page }) => {
+  await stubTiles(page);
+  await page.goto('/homes?view=map');
+  const map = page.getByRole('region', { name: 'Map of homes' });
+  const clusters = map.getByRole('button', { name: /homes here/ });
+  const prices = map.getByRole('button', { name: /^\$/ });
+  await clusters.first().click();
+  await expect(page).toHaveURL(/bbox=/);
+  await expect(prices).not.toHaveCount(0);
+  await expect(page.getByText(/\d homes? in this map area/)).toBeVisible();
+
+  // Kéo sang nơi không có nhà: bản đồ còn đó để kéo về.
+  const box = (await map.first().boundingBox())!;
+  for (let i = 0; i < 2; i += 1) {
+    await page.mouse.move(box.x + 60, box.y + 200);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width - 60, box.y + 200, { steps: 6 });
+    await page.mouse.up();
+  }
+  await expect(page.getByText('No homes in this map area.')).toBeVisible();
+  await expect(map.first()).toBeVisible();
+
+  // Tìm theo thành phố thì bỏ khung bản đồ, kể cả khi bản đồ còn đang trôi.
+  await pickPlace(page, 'Austin');
   await expect(page).toHaveURL(/city=Austin/);
-  await expect(city).toHaveValue('Austin');
-  await expect(page.locator('article').first()).toContainText('Austin, TX');
+  await expect(page).not.toHaveURL(/bbox=/);
+  await expect(page.getByText('3 homes', { exact: true })).toBeVisible();
+});
+
+test('listing detail shows similar homes in the same city', async ({ page, request }) => {
+  const api = await request.get('http://localhost:4100/api/v1/listings?limit=1&city=Austin');
+  const [listing] = ((await api.json()) as ListingPage).data;
+  if (!listing) throw new Error('Seed data is missing');
+  await page.goto(listingPath(listing));
+  const similar = page.getByRole('region', { name: 'Similar homes in Austin' });
+  await expect(similar.locator('article')).toHaveCount(2);
+  await expect(similar).not.toContainText(listing.addressLine);
+});
+
+test('password can be shown and hidden', async ({ page }) => {
+  await page.goto('/login');
+  const password = page.getByLabel('Password', { exact: true });
+  await password.fill('secret');
+  await page.getByRole('button', { name: 'Show password' }).click();
+  await expect(password).toHaveAttribute('type', 'text');
+  await page.getByRole('button', { name: 'Hide password' }).click();
+  await expect(password).toHaveAttribute('type', 'password');
+});
+
+test('place search understands a city, a state and a ZIP code', async ({ page }) => {
+  await page.goto('/homes');
+  const cards = page.locator('article');
+  await pickPlace(page, 'aus');
+  await expect(page).toHaveURL(/city=Austin&state=TX$/);
+  await expect(cards.first()).toContainText('Austin, TX');
+  await pickPlace(page, 'florida');
+  await expect(page).toHaveURL(/state=FL$/);
+  await expect(cards.first()).toContainText('Miami, FL');
+  await pickPlace(page, '95125');
+  await expect(page).toHaveURL(/zip=95125$/);
+  await expect(cards.first()).toContainText('CA 95125');
+});
+
+test('filters show what is applied, pass axe when open and can be cleared', async ({ page }) => {
+  await page.goto('/homes');
+  await page.getByRole('button', { name: 'Price' }).click();
+  const max = page.getByRole('slider', { name: 'Max price' });
+  const thumb = (await max.boundingBox())!;
+  await page.mouse.move(thumb.x + 12, thumb.y + 12);
+  await page.mouse.down();
+  await page.mouse.move(thumb.x - 100, thumb.y + 12, { steps: 8 });
+  await expect(page).not.toHaveURL(/maxPrice/);
+  await page.mouse.up();
+  await expect(page).toHaveURL(/maxPrice=\d+/);
+  await settle(page);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+  expect(serious, serious.map((v) => v.id).join(', ')).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: /^Price: Up to \$/ })).toBeFocused();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page.getByText('12 homes', { exact: true })).toBeVisible();
+});
+
+test('a visitor can sign up, and a used email asks them to log in', async ({ page }) => {
+  await page.goto('/login');
+  await page.locator('main').getByRole('link', { name: 'Sign up' }).click();
+  await expect(page).toHaveURL(/\/signup$/);
+  const fill = async (email: string) => {
+    await page.getByLabel('Your name').fill('Ann Lee');
+    await page.getByLabel('Email').fill(email);
+    await page.getByLabel('Password', { exact: true }).fill('a-new-test-password');
+    await page.getByRole('button', { name: 'Create account' }).click();
+  };
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByText('Enter your name.')).toBeVisible();
+  await fill('buyer@example.com');
+  await expect(page.getByText(/may already have an account/)).toBeVisible();
+  await fill(`signup-${Date.now()}@example.com`);
+  await expect(page).toHaveURL(/\/account\/saved$/);
 });
 
 test('guest saving a home is asked to log in', async ({ page }) => {
@@ -117,6 +230,7 @@ test.describe('home page', () => {
 
   test('the sun moves by drag and by keyboard', async ({ page }) => {
     await page.goto('/');
+    await settle(page);
     const slider = page.getByRole('slider', { name: 'Sun position' });
     const sun = page.getByTestId('sun');
     const box = (await sun.boundingBox())!;
@@ -162,10 +276,35 @@ test.describe('home page', () => {
   });
 });
 
+test.describe('reduced motion', () => {
+  test('nothing moves on its own', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const moving = await page.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter((animation) => Number(animation.effect?.getComputedTiming().duration) > 1).length,
+    );
+    expect(moving).toBe(0);
+  });
+});
+
 test.describe('phone', () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
-  for (const path of ['/', '/es', '/homes', '/sell', '/es/sell', '/agents', '/login']) {
+  for (const path of [
+    '/',
+    '/es',
+    '/homes',
+    '/sell',
+    '/es/sell',
+    '/agents',
+    '/login',
+    '/es/signup',
+    '/es/homes?beds=3&maxPrice=1500000',
+  ]) {
     test(`${path} does not scroll sideways`, async ({ page }) => {
       await page.goto(path);
       const extra = await page.evaluate(
@@ -194,10 +333,10 @@ test.describe('without JavaScript', () => {
 
   test('home search form opens filtered results', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('textbox', { name: 'City', exact: true }).fill('Austin');
+    await page.getByRole('textbox', { name: 'City, state or ZIP' }).fill('Austin, TX');
     await page.getByRole('combobox', { name: 'Max price' }).selectOption('750000');
     await page.getByRole('button', { name: 'Search homes' }).click();
-    await expect(page).toHaveURL(/\/homes\?city=Austin&maxPrice=750000&beds=$/);
+    await expect(page).toHaveURL(/\/homes\?city=Austin%2C\+TX&maxPrice=750000&beds=$/);
     expect(await page.content()).toContain('9 Mueller Loop');
     expect(await page.content()).not.toContain('2201 Barton Springs Rd');
   });

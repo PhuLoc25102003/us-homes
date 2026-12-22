@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toFilters, type SearchState } from './search-params';
+import { searchParsers, toFilters, type SearchState } from './search-params';
 
 const empty: SearchState = {
   state: null,
@@ -12,6 +12,7 @@ const empty: SearchState = {
   baths: null,
   sort: 'newest',
   view: 'list',
+  bbox: null,
 };
 
 describe('toFilters', () => {
@@ -29,4 +30,30 @@ describe('toFilters', () => {
       beds: 0,
     });
   });
+});
+
+describe('nơi và giá viết tắt', () => {
+  it('hiểu câu gõ ở trang chủ, đổi chỗ khoảng giá nhập ngược', () => {
+    expect(toFilters({ ...empty, city: 'Austin, TX', minPrice: 9, maxPrice: 5 })).toEqual({
+      status: 'active',
+      sort: 'newest',
+      city: 'Austin',
+      state: 'TX',
+      minPrice: 5,
+      maxPrice: 9,
+    });
+  });
+});
+
+describe('khung bản đồ trên URL', () => {
+  const { bbox } = searchParsers;
+
+  it('đọc được, làm tròn khi ghi', () => {
+    expect(bbox.parse('-122,37,-121.5,37.5')).toEqual([-122, 37, -121.5, 37.5]);
+    expect(bbox.serialize([-122.123456, 37, -121.5, 37.5])).toBe('-122.1235,37,-121.5,37.5');
+  });
+
+  it.each(['', 'a,b,c,d', '1,2,3', '-121,37,-122,38', '-200,0,0,10'])('bỏ khung sai: %s', (text) =>
+    expect(bbox.parse(text)).toBeNull(),
+  );
 });
