@@ -3,31 +3,24 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Profiler } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { Toaster } from '@/components/ui/sonner';
-import { browserApi } from '@/lib/api/client';
+import { apiUrl, server } from '@/test/server';
 import { listingKeys } from '../queries';
 import { SaveButton } from './save-button';
 
-vi.mock('@/lib/api/client', () => ({
-  browserApi: { GET: vi.fn(), PUT: vi.fn(), DELETE: vi.fn() },
-}));
-
 const home = (id: string) => ({ id, addressLine: id }) as ListingCard;
 const [a, b] = [home('a'), home('b')];
-const api = vi.mocked(browserApi);
-const reply = (status: number, data?: unknown) =>
-  ({ data, error: undefined, response: { ok: status < 400, status } }) as never;
 
 let client: QueryClient;
 beforeEach(() => {
   client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
 });
-afterEach(() => vi.clearAllMocks());
 
 describe('SaveButton', () => {
   it('lưu một nhà không render lại nút của nhà khác', async () => {
-    api.GET.mockResolvedValue(reply(200, { data: [] }));
+    server.use(http.get(apiUrl('/saved-homes'), () => HttpResponse.json({ data: [] })));
     const renders = { a: 0, b: 0 };
     render(
       <QueryClientProvider client={client}>
@@ -49,8 +42,7 @@ describe('SaveButton', () => {
   });
 
   it('khách bấm lưu: tim trở lại như cũ và hiện lời mời đăng nhập', async () => {
-    api.GET.mockResolvedValue(reply(401));
-    api.PUT.mockResolvedValue(reply(401));
+    server.use(http.all(apiUrl('/*'), () => new HttpResponse(null, { status: 401 })));
     render(
       <QueryClientProvider client={client}>
         <SaveButton listing={a} />

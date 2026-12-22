@@ -94,7 +94,8 @@ Theo `docs/09-tech-stack.md`.
 - [x] Webhook `revalidateTag` khi listing đổi (#17).
 - [x] Sitemap chia lô khi >50.000 URL (#24).
 - [ ] Sentry + OpenTelemetry; feature flags.
-- [ ] MSW và Testcontainers cho test.
+- [x] Nâng thư viện: MapLibre 6, knip 6, tsup 9, Next 16.5 và các bản nhỏ (#30).
+- [x] MSW cho test web, kèm test tự gia hạn phiên. Không dùng Testcontainers: `docker compose` và service Postgres của CI đã đủ (#30).
 - [ ] Ảnh qua CDN (Cloudinary/imgix), `opengraph-image` cho trang chi tiết.
 
 ## Trải nghiệm

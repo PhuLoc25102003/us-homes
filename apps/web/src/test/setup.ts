@@ -1,8 +1,9 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
-import { afterEach, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 import { createI18n } from '@/lib/i18n/config';
 import en from '@/lib/i18n/locales/en/common.json';
+import { server } from './server';
 
 // Component dùng `useTranslation` render được không cần bọc provider.
 createI18n('en', en);
@@ -22,4 +23,10 @@ window.ResizeObserver = class {
 };
 Element.prototype.scrollIntoView = vi.fn();
 
-afterEach(() => cleanup());
+// Test không ra mạng: request chưa khai báo thì báo lỗi.
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
+afterEach(() => {
+  cleanup();
+  server.resetHandlers();
+});
+afterAll(() => server.close());
