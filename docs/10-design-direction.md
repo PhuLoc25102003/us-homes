@@ -1,6 +1,6 @@
 # Định hướng thiết kế
 
-Nguồn chuẩn cho màu, chữ và bố cục trang chủ. Bản mẫu: `docs/design/a-day-night.html` (mở bằng trình duyệt, kéo được mặt trời) và [file Figma](https://www.figma.com/design/j1YzJP4POXccfdhwS3iCGo) để chỉnh sửa (khung "Trang chủ A - bản 4"). Hai bản khác nhau thì theo Figma. Token đang chạy trong code nằm ở `docs/05-ui-tokens.md`; hai bên khớp nhau sau khi xong đợt "Trang chủ mới" trong `docs/07-progress.md`.
+Nguồn chuẩn cho màu, chữ và bố cục trang chủ. Bản mẫu: `docs/design/a-day-night.html` (mở bằng trình duyệt, kéo được mặt trời) và [file Figma](https://www.figma.com/design/j1YzJP4POXccfdhwS3iCGo) để chỉnh sửa (khung "Trang chủ A - bản 4"). Hai bản khác nhau thì theo Figma. Cách dùng token trong code: `docs/05-ui-tokens.md`.
 
 ## Khách hàng giả định
 
@@ -28,27 +28,28 @@ Lý do chọn màu, theo các trang đã xem ngày 22/12/2026:
 
 ## Màu
 
-| Token             | Light     | Dark      | Dùng cho                            |
-| ----------------- | --------- | --------- | ----------------------------------- |
-| `bg`              | `#f5f8f6` | `#0c1411` | Nền trang                           |
-| `surface`         | `#ffffff` | `#141f1a` | Khối nổi, ô nhập, header            |
-| `surface-muted`   | `#e8eeea` | `#1c2a24` | Nền phụ, khung chờ                  |
-| `border`          | `#d5dfd9` | `#2a3b33` | Đường kẻ trang trí                  |
-| `border-strong`   | `#7d8f86` | `#64786e` | Viền ô nhập, nút phụ (đạt 3:1)      |
-| `text`            | `#10201a` | `#ebf2ee` | Chữ chính                           |
-| `text-muted`      | `#4a5a53` | `#a5b6ad` | Chữ phụ                             |
-| `primary`         | `#14523f` | `#7fcfae` | Nút chính, link, focus              |
-| `primary-hover`   | `#0e3d2f` | `#a0e0c6` | Rê chuột vào nút chính              |
-| `primary-fg`      | `#ffffff` | `#06241a` | Chữ trên `primary`                  |
-| `primary-soft`    | `#d8eae1` | `#1a3a2e` | Nền nhấn nhẹ, nhãn "For sale"       |
-| `brand`           | `#071a17` | `#071a17` | Dải tìm kiếm, tên thành phố, footer |
-| `brand-fg`        | `#f1f7f3` | `#f1f7f3` | Chữ trên `brand`                    |
-| `brand-muted`     | `#b5cbc0` | `#b5cbc0` | Chữ phụ trên `brand`                |
-| `highlight`       | `#f0c274` | `#f0c274` | Mặt trời, nút trên nền tối          |
-| `highlight-hover` | `#f7d394` | `#f7d394` | Rê chuột vào `highlight`            |
-| `highlight-fg`    | `#231a08` | `#231a08` | Chữ trên `highlight`                |
+| Token             | Light     | Dark      | Dùng cho                              |
+| ----------------- | --------- | --------- | ------------------------------------- |
+| `bg`              | `#f5f8f6` | `#0c1411` | Nền trang                             |
+| `surface`         | `#ffffff` | `#141f1a` | Khối nổi, ô nhập                      |
+| `surface-muted`   | `#e8eeea` | `#1c2a24` | Nền phụ, khung chờ                    |
+| `border`          | `#d5dfd9` | `#2a3b33` | Đường kẻ trang trí                    |
+| `border-strong`   | `#7d8f86` | `#64786e` | Viền ô nhập, nút phụ (đạt 3:1)        |
+| `text`            | `#10201a` | `#ebf2ee` | Chữ chính                             |
+| `text-muted`      | `#4a5a53` | `#a5b6ad` | Chữ phụ                               |
+| `primary`         | `#14523f` | `#7fcfae` | Nút chính, link, focus                |
+| `primary-hover`   | `#0e3d2f` | `#a0e0c6` | Rê chuột vào nút chính                |
+| `primary-fg`      | `#ffffff` | `#06241a` | Chữ trên `primary`                    |
+| `primary-soft`    | `#d8eae1` | `#1a3a2e` | Nền nhấn nhẹ, nhãn "For sale"         |
+| `brand`           | `#071a17` | `#071a17` | Header, dải tìm kiếm, khu vực, footer |
+| `brand-fg`        | `#f1f7f3` | `#f1f7f3` | Chữ trên `brand`                      |
+| `brand-muted`     | `#b5cbc0` | `#b5cbc0` | Chữ phụ trên `brand`                  |
+| `brand-border`    | `#6f877c` | `#6f877c` | Đường kẻ, viền ô nhập trên `brand`    |
+| `highlight`       | `#f0c274` | `#f0c274` | Mặt trời, nút trên nền tối            |
+| `highlight-hover` | `#f7d394` | `#f7d394` | Rê chuột vào `highlight`              |
+| `highlight-fg`    | `#231a08` | `#231a08` | Chữ trên `highlight`                  |
 
-- `danger`, `success`, `warning` giữ nguyên. Bỏ `accent` (cam) nếu không còn chỗ dùng.
+- `danger`, `success`, `warning` giữ nguyên.
 - Mọi cặp chữ và nền ở trên đạt ít nhất 4,5:1. Thấp nhất là `text-muted` trên `surface-muted`: 6,2:1.
 - `highlight` là ánh sáng, nên dùng ít: viền mặt trời, nửa sau tiêu đề đầu trang, nút trên nền tối. Không tô thành mảng lớn, không làm màu chữ trên nền sáng.
 
@@ -71,12 +72,12 @@ Không bật `tabular-nums` cho giá: font này làm dấu phẩy giãn ra.
 
 ## Bố cục trang chủ
 
-Lề 64px ở 1440px. Ảnh nhà vuông góc, được chạm mép màn hình. Nút bo tròn hết cỡ.
+Lề 64px ở 1440px; màn rộng hơn thì nội dung giữ 1312px và nằm giữa, ảnh vẫn chạm mép. Ảnh nhà vuông góc, được chạm mép màn hình. Nút bo tròn hết cỡ.
 
-1. **Đầu trang:** ảnh đêm, mặt trời kéo được, giá và link tới chính nhà đó. Phải dùng được bằng bàn phím (phím mũi tên). Nhà chỉ có một ảnh thì hiện ảnh đó, bỏ mặt trời.
+1. **Đầu trang:** ảnh đêm, mặt trời kéo được, giá và link tới chính nhà đó. Phải dùng được bằng bàn phím (phím mũi tên). Nhà được chọn là nhà đang bán mới nhất có đủ ảnh ngày và đêm (`ListingPhoto.light`). Chưa nhà nào có đủ thì hiện ảnh của nhà mới nhất, bỏ mặt trời.
 2. **Tìm nhà:** dải tối nối liền ảnh đầu trang, là form GET, chạy khi chưa có JS.
 3. **Nhà mới nhất:** một nhà lớn, hai nhà nhỏ, thẳng lề. Giá rồi địa chỉ luôn nằm ngay dưới ảnh, canh trái. Màn hẹp xếp một cột.
-4. **Theo khu vực:** danh sách thành phố kèm số nhà và giá thấp nhất; rê chuột hoặc focus thì đổi ảnh. Không cố định thành phố: lấy từ nhà đang bán, xếp theo số nhà giảm dần, tối đa 6. Chỉ có một thành phố thì ẩn phần này. Ảnh: ảnh khu vực khách cung cấp, chưa có thì dùng ảnh nhà mới nhất ở đó. API chưa có dữ liệu này, cần thêm khi làm đợt 1.
+4. **Theo khu vực:** danh sách thành phố kèm số nhà và giá thấp nhất; rê chuột hoặc focus thì đổi ảnh. Không cố định thành phố: lấy từ nhà đang bán, xếp theo số nhà giảm dần, tối đa 6. Chỉ có một thành phố thì ẩn phần này. Ảnh: ảnh khu vực khách cung cấp, chưa có thì dùng ảnh nhà mới nhất ở đó. Khai báo ở `features/listings/area-photos.ts`.
 5. **Bán nhà:** form bên trái, ảnh phòng khách có nắng trong hình tròn bên phải.
 6. **Footer:** tên công ty có giấy phép, số giấy phép, Equal Housing Opportunity.
 

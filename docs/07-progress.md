@@ -14,8 +14,8 @@ Theo `docs/10-design-direction.md`. Mỗi đợt một PR, làm theo thứ tự.
 
 Đợt 1 (issue #12):
 
-- [ ] Bảng màu, font, header và footer mới cho toàn web.
-- [ ] Trang chủ: đầu trang có mặt trời kéo được, tìm kiếm, nhà mới nhất, theo khu vực (lấy từ nhà đang bán).
+- [x] Bảng màu, font, header và footer mới cho toàn web (#15).
+- [x] Trang chủ: đầu trang có mặt trời kéo được, tìm kiếm, nhà mới nhất, theo khu vực (lấy từ nhà đang bán) (#15).
 
 Đợt 2 (issue #13):
 
@@ -64,4 +64,5 @@ Theo `docs/09-tech-stack.md`.
 - [ ] Bản đồ: tìm khi kéo (`/listings/map` theo bbox), cụm marker.
 - [ ] View Transitions: nối chuyển cảnh ảnh card → chi tiết (đã đặt `viewTransitionName`).
 - [ ] Tìm kiếm đã lưu và thông báo nhà mới.
+- [ ] Trang khu vực: tên thành phố suy từ URL nên sai với tên có dấu chấm hoặc viết hoa giữa chừng (St. Louis, McAllen), trang ra trống.
 - [ ] Trang "nhà tương tự", khu vực theo ZIP.
