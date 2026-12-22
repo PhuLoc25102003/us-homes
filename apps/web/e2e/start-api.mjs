@@ -25,6 +25,13 @@ const env = {
   REVALIDATE_SECRET: process.env.E2E_REVALIDATE_SECRET ?? '',
   // Test không ra mạng: địa chỉ mới luôn phải nhập toạ độ tay.
   GEOCODER_URL: '',
+  // Đủ để hiện nút Google, Apple; test không bấm sang trang của họ.
+  GOOGLE_CLIENT_ID: 'e2e',
+  GOOGLE_CLIENT_SECRET: 'e2e',
+  APPLE_CLIENT_ID: 'e2e',
+  APPLE_TEAM_ID: 'e2e',
+  APPLE_KEY_ID: 'e2e',
+  APPLE_PRIVATE_KEY: 'e2e',
   NODE_ENV: 'production',
 };
 const run = (cmd, args) =>

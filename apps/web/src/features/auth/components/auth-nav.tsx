@@ -7,10 +7,17 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
+import { cn } from '@/lib/utils';
 import { useLogout, useMe } from '../hooks';
 import { isStaff } from '../queries';
 
-export function AuthNav() {
+interface Props {
+  /** Trong menu điện thoại: hai nút rộng bằng nhau. */
+  inMenu?: boolean;
+}
+
+export function AuthNav({ inMenu = false }: Props) {
+  const quiet = inMenu ? 'border border-brand-border' : undefined;
   const { t } = useTranslation();
   const toPath = useLocalePath();
   const me = useMe();
@@ -25,17 +32,18 @@ export function AuthNav() {
       },
     });
 
-  if (me.isPending) return <Skeleton className="h-11 w-20 bg-brand-fg/10" />;
+  if (me.isPending)
+    return <Skeleton className={cn('h-11 bg-brand-fg/10', inMenu ? 'col-span-2' : 'w-20')} />;
   if (me.data) {
     const account = isStaff(me.data)
       ? { href: routes.manageHomes, label: t('account.homes') }
       : { href: routes.savedHomes, label: t('nav.saved') };
     return (
       <>
-        <Button asChild variant="onBrand">
+        <Button asChild variant="onBrand" className={quiet}>
           <AppLink href={toPath(account.href)}>{account.label}</AppLink>
         </Button>
-        <Button variant="onBrand" loading={logout.isPending} onClick={onLogout}>
+        <Button variant="onBrand" className={quiet} loading={logout.isPending} onClick={onLogout}>
           {t('nav.logout')}
         </Button>
       </>
@@ -43,10 +51,10 @@ export function AuthNav() {
   }
   return (
     <>
-      <Button asChild variant="onBrand">
+      <Button asChild variant="onBrand" className={quiet}>
         <AppLink href={toPath(routes.login)}>{t('nav.login')}</AppLink>
       </Button>
-      <Button asChild variant="highlight" className="mx-4 lg:ml-2">
+      <Button asChild variant="highlight" className={inMenu ? undefined : 'mr-4 ml-2'}>
         <AppLink href={toPath(routes.signup)}>{t('nav.signup')}</AppLink>
       </Button>
     </>

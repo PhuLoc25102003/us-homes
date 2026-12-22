@@ -1,3 +1,5 @@
+import { THEME_SCRIPT_HASH } from './theme';
+
 const DEFAULT_API_URL = 'http://localhost:4000';
 
 interface SecurityHeaderOptions {
@@ -25,7 +27,7 @@ export function buildContentSecurityPolicy({
 }: SecurityHeaderOptions): string {
   const apiOrigin = new URL(apiUrl || DEFAULT_API_URL).origin;
   const script = nonce
-    ? `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`
+    ? `script-src 'self' 'nonce-${nonce}' '${THEME_SCRIPT_HASH}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`
     : `script-src 'self' 'unsafe-inline' ${TURNSTILE}${isDev ? " 'unsafe-eval'" : ''}`;
   const directives = [
     "default-src 'self'",

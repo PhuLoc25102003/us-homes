@@ -1,6 +1,7 @@
 import { AppLink } from '@/components/common/app-link';
 import { LocaleSwitcher } from '@/components/common/locale-switcher';
 import { SiteMenu } from '@/components/common/site-menu';
+import { ThemeToggle } from '@/components/common/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { AuthNav } from '@/features/auth/components/auth-nav';
 import type { Locale } from '@/lib/i18n/config';
@@ -12,7 +13,7 @@ interface Props {
   t: (key: string) => string;
 }
 
-/** Nằm đè lên ảnh khi trang mở đầu bằng phần tràn viền (`data-full-bleed`), trừ khi giá trị là `below-header`. */
+/** Luôn dính ở trên khi cuộn. Nằm đè lên ảnh khi trang mở đầu bằng phần tràn viền (`data-full-bleed`), trừ khi giá trị là `below-header`. */
 export function SiteHeader({ locale, t }: Props) {
   const home = localePath(locale, routes.home);
   const links = [
@@ -22,8 +23,8 @@ export function SiteHeader({ locale, t }: Props) {
     { href: localePath(locale, routes.agents), label: t('nav.agents') },
   ];
   return (
-    <header className="on-brand relative z-10 group-has-[[data-full-bleed=true]]/body:absolute group-has-[[data-full-bleed=true]]/body:inset-x-0 group-has-[[data-full-bleed=true]]/body:bg-transparent">
-      <div className="gutter flex items-center justify-between gap-4 py-3 lg:py-6">
+    <header className="on-brand sticky top-0 z-30 [view-transition-name:site-header] group-has-[[data-full-bleed=true]]/body:fixed group-has-[[data-full-bleed=true]]/body:inset-x-0 group-has-[[data-full-bleed=true]]/body:header-over-photo">
+      <div className="gutter flex items-center justify-between gap-4 py-3 lg:py-4">
         <AppLink
           href={home}
           className="inline-flex min-h-11 items-center text-h2 font-bold tracking-tight"
@@ -38,13 +39,21 @@ export function SiteHeader({ locale, t }: Props) {
           ))}
         </nav>
         <div className="-mr-4 hidden items-center gap-1 lg:flex">
+          <ThemeToggle />
           <LocaleSwitcher />
           <AuthNav />
         </div>
-        <SiteMenu links={links}>
-          <LocaleSwitcher />
-          <AuthNav />
-        </SiteMenu>
+        <SiteMenu
+          links={links}
+          title={t('site.name')}
+          account={<AuthNav inMenu />}
+          settings={
+            <>
+              <ThemeToggle withLabel />
+              <LocaleSwitcher />
+            </>
+          }
+        />
       </div>
     </header>
   );

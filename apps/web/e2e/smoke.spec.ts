@@ -276,6 +276,73 @@ test.describe('home page', () => {
   });
 });
 
+test('buttons stay readable while the pointer is over them', async ({ page }) => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await page.goto('/login');
+    for (const name of ['Continue with Google', 'Continue with Apple', 'Log in']) {
+      const main = page.getByRole('main');
+      await main.getByRole('link', { name }).or(main.getByRole('button', { name })).hover();
+      const { violations } = await new AxeBuilder({ page }).withRules('color-contrast').analyze();
+      expect(violations, `${name}, ${colorScheme}`).toEqual([]);
+    }
+  }
+});
+
+test('the header stays in view while scrolling, and is solid over the content', async ({
+  page,
+}) => {
+  const header = page.getByRole('banner');
+  for (const path of ['/', '/homes', '/privacy']) {
+    for (const width of [360, 1280]) {
+      await page.setViewportSize({ width, height: 500 });
+      await page.goto(path);
+      await page.evaluate(() => window.scrollTo(0, 400));
+      await expect.poll(() => header.evaluate((el) => el.getBoundingClientRect().top)).toBe(0);
+      await expect(header).toHaveCSS('background-color', 'rgb(7, 26, 23)');
+    }
+  }
+});
+
+for (const path of ['/', '/login']) {
+  test(`theme choice on ${path} is kept after a reload and passes axe`, async ({ page }) => {
+    const blocked: string[] = [];
+    page.on('console', (message) => {
+      if (message.text().includes('Content Security Policy')) blocked.push(message.text());
+    });
+    const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    await page.goto(path);
+    const light = await background();
+    await page.getByRole('button', { name: 'Switch between light and dark' }).click();
+    await expect.poll(background).not.toBe(light);
+    const dark = await background();
+    await page.reload();
+    expect(await background()).toBe(dark);
+    expect(blocked).toEqual([]);
+
+    await settle(page);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+    expect(serious, serious.map((v) => v.id).join(', ')).toEqual([]);
+  });
+}
+
+test('Google and Apple are offered on both pages, and a failed sign-in is explained', async ({
+  page,
+}) => {
+  await page.goto('/es/signup');
+  for (const name of ['google', 'apple']) {
+    await expect(
+      page.getByRole('link', { name: new RegExp(`Continuar con ${name}`, 'i') }),
+    ).toHaveAttribute('href', new RegExp(`/api/v1/auth/oauth/${name}\\?locale=es$`));
+  }
+  await page.goto('/login?error=email_in_use');
+  await expect(page.getByText('Log in with your password below.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Continue with Google' })).toBeVisible();
+  await page.goto('/login?error=<b>x</b>');
+  await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0);
+});
+
 test.describe('reduced motion', () => {
   test('nothing moves on its own', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });

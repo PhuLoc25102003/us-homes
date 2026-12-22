@@ -14,7 +14,10 @@
     "closeMenu": "Cerrar menú",
     "sell": "Vender",
     "agents": "Agentes",
-    "signup": "Crear cuenta"
+    "signup": "Crear cuenta",
+    "theme": "Cambiar entre claro y oscuro",
+    "dark": "Modo oscuro",
+    "light": "Modo claro"
   },
   "home": {
     "title": "Encuentra la casa que te encantará",
@@ -395,6 +398,18 @@
       "displayName": "Escribe tu nombre.",
       "email": "Escribe un correo completo, como nombre@example.com.",
       "password": "Usa al menos {{count}} caracteres."
+    }
+  },
+  "oauth": {
+    "google": "Continuar con Google",
+    "apple": "Continuar con Apple",
+    "orEmail": "o usa tu correo",
+    "errors": {
+      "cancelled": "Cerraste la ventana de acceso. Inténtalo de nuevo o usa tu correo.",
+      "failed": "No pudimos iniciar tu sesión. Inténtalo de nuevo o usa tu correo.",
+      "email_in_use": "Este correo ya tiene una cuenta con contraseña. Inicia sesión con tu contraseña abajo.",
+      "email_unverified": "Esa cuenta no tiene un correo confirmado. Usa otra cuenta o tu correo.",
+      "locked": "Esta cuenta está bloqueada. Contáctanos para recibir ayuda."
     }
   }
 }

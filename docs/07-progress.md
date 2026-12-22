@@ -35,7 +35,13 @@ Theo `docs/10-design-direction.md`. Mỗi đợt một PR, làm theo thứ tự.
 - [x] Trang đăng ký bằng email (#20).
 - [x] Bộ lọc tìm nhà mới: một ô nơi chốn có gợi ý, bảng chọn giá và phòng (#20).
 - [x] Chuyển động toàn web, tắt khi người dùng chọn giảm chuyển động (#20).
-- [ ] Đăng ký và đăng nhập bằng Google, Apple (cần tài khoản nhà phát triển, làm cùng Better Auth).
+
+Đợt 5 (issue #21):
+
+- [x] Nút đổi giao diện sáng, tối.
+- [x] Đăng ký và đăng nhập bằng Google, Apple; nút hiện khi có khoá.
+- [x] Ảnh trang đăng nhập làm lại: bỏ hình tròn, đặt trong khung, giao diện tối dùng ảnh đêm.
+- [ ] Lấy khoá Google và Apple theo `docs/08-deploy.md` rồi thử với tài khoản thật (cần khách).
 
 ## Chuyển sang thư viện chuẩn
 
@@ -52,7 +58,7 @@ Theo `docs/09-tech-stack.md`.
 
 ## Bảo mật và pháp lý
 
-- [ ] Chuyển đăng nhập sang Better Auth theo ADR 0008 (cần hạ tầng gửi mail). Làm trước ba việc dưới.
+- [ ] Chuyển đăng nhập sang Better Auth theo ADR 0008 (cần hạ tầng gửi mail), kèm dữ liệu `OAuthAccount`. Làm trước ba việc dưới.
 - [ ] MFA (TOTP) cho AGENT, BROKER_ADMIN, ADMIN; passkeys.
 - [ ] Turnstile widget ở form lead và đăng ký.
 - [ ] Quên mật khẩu, xác minh email (cần hạ tầng gửi mail).
