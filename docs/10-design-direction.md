@@ -2,6 +2,18 @@
 
 Nguồn chuẩn cho màu, chữ và bố cục trang chủ. Bản mẫu: `docs/design/home.html` (mở bằng trình duyệt). Token đang chạy trong code nằm ở `docs/05-ui-tokens.md`; hai bên khớp nhau sau khi xong đợt "Trang chủ mới" trong `docs/07-progress.md`.
 
+## Ba phương án đang chờ chọn
+
+Bản mẫu cho màn hình 1440px, cùng dữ liệu demo. Chọn xong thì giữ một bản, xoá hai bản kia và cập nhật các mục bên dưới theo bản được chọn. Màu và chữ bên dưới đang khớp phương án A.
+
+| Phương án                                         | Ý tưởng                                                                                           | Màu                        | Font                         | Cần thêm khi làm                                                             |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------- | ---------------------------- | ---------------------------------------------------------------------------- |
+| A. Ngày và đêm (`docs/design/a-day-night.html`)   | Một căn nhà, nửa ngày nửa đêm, kéo vạch để so sánh. Nửa sáng cho người mua, nửa tối cho người bán | Xanh lá đậm, vàng hổ phách | Schibsted Grotesk            | Hai ảnh cùng góc của căn nhà đầu trang. Thiếu thì dùng một ảnh, bỏ vạch kéo  |
+| B. Phòng tranh (`docs/design/b-gallery.html`)     | Nhà được treo như tranh, có nhãn tường. Tìm kiếm là một câu điền chỗ trống                        | Đỏ rượu vang, trắng xám    | Bodoni Moda, Instrument Sans | Ảnh chụp đẹp cho mọi căn. Câu tìm kiếm phải viết riêng cho tiếng Tây Ban Nha |
+| C. Mặt bằng nhà (`docs/design/c-floor-plan.html`) | Cả trang là bản vẽ mặt bằng, mỗi phần là một phòng, qua cửa để sang phần sau                      | Đen, xám nhạt, vàng đồng   | Jost                         | Bố cục riêng cho điện thoại, vì các phòng phải xếp dọc                       |
+
+Đề xuất: **A**. Tách rõ hai nhóm khách, có tương tác dễ nhớ và chuyển sang điện thoại đơn giản nhất.
+
 ## Khách hàng giả định
 
 Một agent hoặc một công ty môi giới, đăng nhà của chủ cần bán để tìm người mua. Chưa được khách xác nhận. Trang chủ có hai việc: người mua tìm nhà, chủ nhà gửi địa chỉ để hỏi giá bán.

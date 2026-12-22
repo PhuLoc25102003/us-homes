@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1440" />
+    <title>C. The floor plan</title>
+    <!-- Mẫu C: cả trang là một mặt bằng nhà. Mỗi phần là một căn phòng, đi qua cửa để sang phần sau. Ảnh là ảnh mẫu từ Unsplash. Xem docs/10-design-direction.md -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        width: 1440px;
+        margin: 0 auto;
+        position: relative;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      ul {
+        list-style: none;
+      }
+      img {
+        display: block;
+        object-fit: cover;
+      }
+      .abs {
+        position: absolute;
+      }
+
+      body {
+        font-family: 'Jost', sans-serif;
+        background: #dfe4e3;
+        color: #14181a;
+        font-size: 18px;
+        height: 3420px;
+      }
+      .w {
+        background: #14181a;
+      }
+      .g {
+        background: #dfe4e3;
+      }
+      h1 {
+        font-size: 92px;
+        line-height: 0.98;
+        letter-spacing: -0.04em;
+        font-weight: 400;
+      }
+      h2 {
+        font-size: 48px;
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+        font-weight: 400;
+      }
+      .m {
+        color: #465053;
+      }
+      .logo {
+        font-size: 30px;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+      }
+      .in {
+        height: 56px;
+        border: 2px solid #14181a;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        padding: 0 16px;
+        color: #465053;
+      }
+      label {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 6px;
+        font-size: 16px;
+      }
+      .btn {
+        height: 56px;
+        background: #14181a;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 500;
+      }
+      .btn.b {
+        background: #d9a441;
+        color: #14181a;
+      }
+      .p {
+        font-size: 32px;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+      }
+      .u {
+        font-weight: 500;
+        text-decoration: underline;
+        text-underline-offset: 6px;
+      }
+      .city {
+        font-size: 52px;
+        letter-spacing: -0.035em;
+        line-height: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="abs" style="left: 60px; top: 34px; width: 400px">
+      <span class="logo">Homes</span>
+    </div>
+    <nav
+      class="abs"
+      style="
+        left: 830px;
+        top: 40px;
+        width: 550px;
+        display: flex;
+        justify-content: space-between;
+        font-weight: 500;
+      "
+    >
+      <a>Buy</a><a>Sell</a><a>Areas</a><a>Our agents</a><a>Español</a><a>Log in</a>
+    </nav>
+    <i class="abs w" style="left: 48px; top: 104px; width: 1344px; height: 12px"></i
+    ><i class="abs w" style="left: 48px; top: 104px; width: 12px; height: 3080px"></i
+    ><i class="abs w" style="left: 1380px; top: 104px; width: 12px; height: 3080px"></i>
+    <div class="abs" style="left: 100px; top: 164px; width: 560px">
+      <h1>Come in and look around</h1>
+    </div>
+    <div class="abs" style="left: 100px; top: 500px; width: 500px">
+      <p class="m" style="font-size: 20px">
+        Homes for sale in San Jose, Austin, Seattle and Miami.
+      </p>
+      <div style="margin-top: 28px">
+        <label>City</label>
+        <div class="in">San Jose</div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0">
+        <div>
+          <label>Max price</label>
+          <div class="in">Any</div>
+        </div>
+        <div>
+          <label>Beds</label>
+          <div class="in">Any</div>
+        </div>
+      </div>
+      <a class="btn">Search homes</a>
+    </div>
+    <img
+      src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=991&h=1070&q=80"
+      alt="Living room open to a garden"
+      style="width: 708px; height: 764px; position: absolute; left: 672px; top: 116px"
+    /><i class="abs w" style="left: 660px; top: 104px; width: 12px; height: 776px"></i>
+    <a
+      class="abs"
+      style="
+        left: 1100px;
+        top: 740px;
+        width: 280px;
+        height: 140px;
+        background: #d9a441;
+        padding: 24px;
+      "
+      ><span class="p">$1,450,000</span><br />123 Willow Glen Way</a
+    >
+    <i class="abs w" style="left: 48px; top: 880px; width: 1344px; height: 12px"></i
+    ><i class="abs g" style="left: 300px; top: 880px; width: 120px; height: 12px"></i
+    ><svg
+      class="abs"
+      style="left: 300px; top: 892px"
+      width="120"
+      height="120"
+      viewBox="0 0 120 120"
+      fill="none"
+      stroke="#14181a"
+      stroke-width="2"
+    >
+      <path d="M 0 120 A 120 120 0 0 0 120 0" />
+      <path stroke-width="4" d="M 0 0 V 120" />
+    </svg>
+    <div class="abs" style="left: 100px; top: 1060px; width: 330px">
+      <h2>New rooms to walk through</h2>
+      <p class="m" style="margin: 16px 0 24px">Twelve homes are open now. These came in last.</p>
+      <a class="u">See all homes</a>
+    </div>
+    <i class="abs w" style="left: 480px; top: 880px; width: 12px; height: 620px"></i
+    ><i class="abs g" style="left: 480px; top: 1360px; width: 12px; height: 100px"></i>
+    <img
+      src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=784&h=616&q=80"
+      alt="White two-story house with a pool"
+      style="width: 560px; height: 440px; position: absolute; left: 492px; top: 892px"
+    />
+    <div class="abs" style="left: 516px; top: 1350px; width: 520px">
+      <span class="p">$2,450,000</span>
+      <p class="m">15 Palm Island Dr, Miami, FL. 5 bd, 4.5 ba</p>
+    </div>
+    <i class="abs w" style="left: 1052px; top: 880px; width: 12px; height: 620px"></i
+    ><i class="abs g" style="left: 1052px; top: 1360px; width: 12px; height: 100px"></i
+    ><img
+      src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=442&h=616&q=80"
+      alt="Timber-clad house"
+      style="width: 316px; height: 440px; position: absolute; left: 1064px; top: 892px"
+    />
+    <div class="abs" style="left: 1088px; top: 1350px; width: 290px">
+      <span class="p">$1,120,000</span>
+      <p class="m">88 Almaden Ct, San Jose, CA</p>
+    </div>
+    <i class="abs w" style="left: 48px; top: 1488px; width: 1344px; height: 12px"></i
+    ><i class="abs g" style="left: 1180px; top: 1488px; width: 120px; height: 12px"></i
+    ><svg
+      class="abs"
+      style="left: 1180px; top: 1500px"
+      width="120"
+      height="120"
+      viewBox="0 0 120 120"
+      fill="none"
+      stroke="#14181a"
+      stroke-width="2"
+    >
+      <path d="M 120 120 A 120 120 0 0 1 0 0" />
+      <path stroke-width="4" d="M 120 0 V 120" />
+    </svg>
+    <img
+      src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=840&h=840&q=80"
+      alt="Dining room with a long dark table"
+      style="width: 600px; height: 600px; position: absolute; left: 60px; top: 1500px"
+    /><i class="abs w" style="left: 660px; top: 1488px; width: 12px; height: 612px"></i>
+    <div class="abs" style="left: 720px; top: 1560px; width: 420px">
+      <h2>Which city is home?</h2>
+    </div>
+    <div class="abs" style="left: 720px; top: 1712px; width: 612px">
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: baseline;
+          border-top: 2px solid #14181a;
+          padding-top: 14px;
+        "
+      >
+        <span class="city">San Jose</span><span class="m">from $689,000</span>
+      </div>
+    </div>
+    <div class="abs" style="left: 720px; top: 1804px; width: 612px">
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: baseline;
+          border-top: 2px solid #14181a;
+          padding-top: 14px;
+        "
+      >
+        <span class="city">Austin</span><span class="m">from $540,000</span>
+      </div>
+    </div>
+    <div class="abs" style="left: 720px; top: 1896px; width: 612px">
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: baseline;
+          border-top: 2px solid #14181a;
+          padding-top: 14px;
+        "
+      >
+        <span class="city">Seattle</span><span class="m">from $615,000</span>
+      </div>
+    </div>
+    <div class="abs" style="left: 720px; top: 1988px; width: 612px">
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: baseline;
+          border-top: 2px solid #14181a;
+          padding-top: 14px;
+        "
+      >
+        <span class="city">Miami</span><span class="m">from $760,000</span>
+      </div>
+    </div>
+    <i class="abs w" style="left: 48px; top: 2100px; width: 1344px; height: 12px"></i
+    ><i class="abs g" style="left: 840px; top: 2100px; width: 120px; height: 12px"></i
+    ><svg
+      class="abs"
+      style="left: 840px; top: 2112px"
+      width="120"
+      height="120"
+      viewBox="0 0 120 120"
+      fill="none"
+      stroke="#14181a"
+      stroke-width="2"
+    >
+      <path d="M 0 120 A 120 120 0 0 0 120 0" />
+      <path stroke-width="4" d="M 0 0 V 120" />
+    </svg>
+    <div class="abs" style="left: 100px; top: 2176px; width: 420px">
+      <h2>What it costs each month</h2>
+    </div>
+    <div class="abs" style="left: 100px; top: 2310px; width: 500px">
+      <p style="font-size: 136px; line-height: 1; letter-spacing: -0.05em">$4,172</p>
+      <p class="m" style="margin-top: 16px">
+        On a $825,000 home, 20% down, 6.5% over 30 years. Principal and interest only; taxes and
+        insurance are extra.
+      </p>
+    </div>
+    <i class="abs w" style="left: 700px; top: 2100px; width: 12px; height: 540px"></i
+    ><i class="abs g" style="left: 700px; top: 2440px; width: 12px; height: 110px"></i
+    ><img
+      src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=560&h=739&q=80"
+      alt="Living room with a dog on the rug"
+      style="width: 400px; height: 528px; position: absolute; left: 980px; top: 2112px"
+    /><i class="abs w" style="left: 968px; top: 2100px; width: 12px; height: 540px"></i>
+    <div class="abs" style="left: 740px; top: 2400px; width: 200px">
+      <p style="font-weight: 500">Change the price, down payment or rate</p>
+      <a class="u" style="display: inline-block; margin-top: 14px">Open the calculator</a>
+    </div>
+    <i class="abs w" style="left: 48px; top: 2640px; width: 1344px; height: 12px"></i
+    ><i class="abs g" style="left: 300px; top: 2640px; width: 120px; height: 12px"></i
+    ><svg
+      class="abs"
+      style="left: 300px; top: 2652px"
+      width="120"
+      height="120"
+      viewBox="0 0 120 120"
+      fill="none"
+      stroke="#14181a"
+      stroke-width="2"
+    >
+      <path d="M 120 120 A 120 120 0 0 1 0 0" />
+      <path stroke-width="4" d="M 120 0 V 120" />
+    </svg>
+    <div class="abs" style="left: 100px; top: 2830px; width: 560px">
+      <h2 style="font-size: 72px">Selling? Leave by the front door</h2>
+    </div>
+    <div
+      class="abs"
+      style="left: 760px; top: 2652px; width: 620px; height: 520px; background: #d9a441"
+    ></div>
+    <div class="abs" style="left: 820px; top: 2730px; width: 500px">
+      <p style="font-size: 22px; line-height: 1.4">
+        Send the address. An agent checks recent sales nearby and calls you with a price range.
+      </p>
+      <div style="margin: 32px 0 16px">
+        <label>Home address</label>
+        <div class="in"></div>
+      </div>
+      <a class="btn">Request a price</a>
+    </div>
+    <i class="abs w" style="left: 48px; top: 3172px; width: 1344px; height: 12px"></i
+    ><i class="abs g" style="left: 560px; top: 3172px; width: 140px; height: 12px"></i
+    ><svg
+      class="abs"
+      style="left: 560px; top: 3184px"
+      width="140"
+      height="140"
+      viewBox="0 0 140 140"
+      fill="none"
+      stroke="#14181a"
+      stroke-width="2"
+    >
+      <path d="M 0 140 A 140 140 0 0 0 140 0" />
+      <path stroke-width="4" d="M 0 0 V 140" />
+    </svg>
+    <footer
+      class="abs"
+      style="
+        left: 60px;
+        top: 3340px;
+        width: 1320px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 15px;
+      "
+    >
+      <p>[Brokerage licensed name], [state] license [number]. Equal Housing Opportunity</p>
+      <div style="display: flex; gap: 32px">
+        <a>Privacy policy</a><a>Terms of use</a><a>Privacy choices</a>
+      </div>
+    </footer>
+  </body>
+</html>
