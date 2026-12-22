@@ -14,37 +14,38 @@ Trạng thái: **Đang dùng**; **Đã cài** (có trong `package.json`, code ch
 
 ## Web
 
-| Nhu cầu                       | Thư viện                              | Trạng thái                                                 |
-| ----------------------------- | ------------------------------------- | ---------------------------------------------------------- |
-| Dữ liệu server, cache         | TanStack Query                        | Đang dùng                                                  |
-| Gọi API có kiểu               | openapi-fetch, openapi-typescript     | Đang dùng                                                  |
-| Trạng thái trên URL           | nuqs                                  | Đang dùng                                                  |
-| Form                          | React Hook Form, Zod                  | Đang dùng                                                  |
-| Đa ngôn ngữ                   | i18next, react-i18next                | Đang dùng                                                  |
-| Style, biến thể               | Tailwind CSS 4, cva, tailwind-merge   | Đang dùng                                                  |
-| Icon                          | lucide-react                          | Đang dùng                                                  |
-| Dialog, select, menu, tooltip | shadcn/ui trên Radix                  | Đã chọn, mới có Radix Slot                                 |
-| Trì hoãn ô nhập (debounce)    | use-debounce                          | Đã chọn                                                    |
-| Toast                         | sonner                                | Đã chọn                                                    |
-| Bản đồ                        | react-map-gl (`/maplibre`), MapLibre  | Đã cài, `listing-map-inner.tsx` còn gọi MapLibre trực tiếp |
-| Gom cụm marker                | `cluster` của GeoJSON source MapLibre | Đã chọn                                                    |
-| Danh sách rất dài             | TanStack Virtual                      | Đã chọn, chỉ dùng khi đo thấy chậm                         |
-| State client dùng chung       | Không có                              | Dùng URL hoặc TanStack Query; cần store thì hỏi            |
+| Nhu cầu                    | Thư viện                                      | Trạng thái                                      |
+| -------------------------- | --------------------------------------------- | ----------------------------------------------- |
+| Dữ liệu server, cache      | TanStack Query                                | Đang dùng                                       |
+| Gọi API có kiểu            | openapi-fetch, openapi-typescript             | Đang dùng                                       |
+| Trạng thái trên URL        | nuqs                                          | Đang dùng                                       |
+| Form                       | React Hook Form, Zod                          | Đang dùng                                       |
+| Đa ngôn ngữ                | i18next, react-i18next                        | Đang dùng                                       |
+| Style, biến thể            | Tailwind CSS 4, cva, tailwind-merge           | Đang dùng                                       |
+| Icon                       | lucide-react                                  | Đang dùng                                       |
+| Field, select, textarea    | Mã nguồn theo shadcn/ui trong `components/ui` | Đang dùng                                       |
+| Dialog, menu, tooltip      | shadcn/ui trên Radix                          | Đã chọn, mới có Radix Slot                      |
+| Trì hoãn ô nhập (debounce) | use-debounce                                  | Đang dùng trong `debounced-input.tsx`           |
+| Toast                      | sonner                                        | Đang dùng                                       |
+| Bản đồ                     | react-map-gl (`/maplibre`), MapLibre          | Đang dùng                                       |
+| Gom cụm marker             | `cluster` của GeoJSON source MapLibre         | Đã chọn                                         |
+| Danh sách rất dài          | TanStack Virtual                              | Đã chọn, chỉ dùng khi đo thấy chậm              |
+| State client dùng chung    | Không có                                      | Dùng URL hoặc TanStack Query; cần store thì hỏi |
 
 ## API
 
-| Nhu cầu                     | Thư viện                              | Trạng thái                                              |
-| --------------------------- | ------------------------------------- | ------------------------------------------------------- |
-| Framework                   | NestJS 11, Fastify                    | Đang dùng                                               |
-| Database                    | Prisma 7, PostGIS                     | Đang dùng                                               |
-| Validate                    | Zod với `ZodValidationPipe`           | Đang dùng                                               |
-| Rate limit                  | @nestjs/throttler                     | Đang dùng                                               |
-| Băm mật khẩu                | argon2                                | Đang dùng                                               |
-| Phiên đăng nhập             | @nestjs/jwt và code của dự án         | Đang dùng (ADR 0003)                                    |
-| MFA, passkey, quên mật khẩu | Better Auth hoặc mở rộng auth hiện có | Chờ chốt trước khi làm các việc này                     |
-| Log                         | Pino                                  | Đang dùng; adapter tự viết sẽ thay bằng nestjs-pino     |
-| Redis                       | @upstash/redis                        | Đã chọn, thay `UpstashRedisClient` tự viết              |
-| Hàng đợi, cron              | BullMQ                                | Chờ chốt: cần Redis qua TCP, hiện chỉ dùng Upstash REST |
+| Nhu cầu                     | Thư viện                      | Trạng thái                                              |
+| --------------------------- | ----------------------------- | ------------------------------------------------------- |
+| Framework                   | NestJS 11, Fastify            | Đang dùng                                               |
+| Database                    | Prisma 7, PostGIS             | Đang dùng                                               |
+| Validate                    | Zod với `ZodValidationPipe`   | Đang dùng                                               |
+| Rate limit                  | @nestjs/throttler             | Đang dùng                                               |
+| Băm mật khẩu                | argon2                        | Đang dùng                                               |
+| Phiên đăng nhập             | @nestjs/jwt và code của dự án | Đang dùng (ADR 0003), sẽ thay bằng Better Auth          |
+| MFA, passkey, quên mật khẩu | Better Auth                   | Đã chọn (ADR 0008)                                      |
+| Log                         | nestjs-pino, Pino             | Đang dùng                                               |
+| Redis                       | @upstash/redis                | Đang dùng                                               |
+| Hàng đợi, cron              | BullMQ                        | Chờ chốt: cần Redis qua TCP, hiện chỉ dùng Upstash REST |
 
 ## Chất lượng và vận hành
 
@@ -64,6 +65,6 @@ Trạng thái: **Đang dùng**; **Đã cài** (có trong `package.json`, code ch
 
 `npm run lint` so danh sách này với `dependencies` của từng `package.json` (`scripts/check-tech-stack.mjs`). Thêm hoặc gỡ gói thì sửa ở đây cùng commit.
 
-- **apps/web:** `@hookform/resolvers`, `@radix-ui/react-slot`, `@t3-oss/env-nextjs`, `@tanstack/react-query`, `class-variance-authority`, `clsx`, `i18next`, `lucide-react`, `maplibre-gl`, `next`, `nuqs`, `openapi-fetch`, `react`, `react-dom`, `react-hook-form`, `react-i18next`, `react-map-gl`, `server-only`, `tailwind-merge`, `zod`
-- **apps/api:** `@fastify/compress`, `@fastify/cookie`, `@fastify/helmet`, `@fastify/static`, `@nestjs/common`, `@nestjs/config`, `@nestjs/core`, `@nestjs/jwt`, `@nestjs/platform-fastify`, `@nestjs/swagger`, `@nestjs/throttler`, `@prisma/adapter-pg`, `@prisma/client`, `argon2`, `dotenv`, `fastify`, `pino`, `reflect-metadata`, `rxjs`, `zod`
+- **apps/web:** `@hookform/resolvers`, `@radix-ui/react-slot`, `@t3-oss/env-nextjs`, `@tanstack/react-query`, `class-variance-authority`, `clsx`, `i18next`, `lucide-react`, `maplibre-gl`, `next`, `nuqs`, `openapi-fetch`, `react`, `react-dom`, `react-hook-form`, `react-i18next`, `react-map-gl`, `server-only`, `sonner`, `tailwind-merge`, `use-debounce`, `zod`
+- **apps/api:** `@fastify/compress`, `@fastify/cookie`, `@fastify/helmet`, `@fastify/static`, `@nestjs/common`, `@nestjs/config`, `@nestjs/core`, `@nestjs/jwt`, `@nestjs/platform-fastify`, `@nestjs/swagger`, `@nestjs/throttler`, `@prisma/adapter-pg`, `@prisma/client`, `@upstash/redis`, `argon2`, `dotenv`, `fastify`, `nestjs-pino`, `pino`, `pino-http`, `reflect-metadata`, `rxjs`, `zod`
 - **packages/shared:** `zod`
