@@ -1,6 +1,6 @@
 # Định hướng thiết kế
 
-Nguồn chuẩn cho màu, chữ và bố cục trang chủ. Bản mẫu: `docs/design/a-day-night.html` (mở bằng trình duyệt, kéo được mặt trời) và [file Figma](https://www.figma.com/design/j1YzJP4POXccfdhwS3iCGo) để chỉnh sửa (khung "Trang chủ A - bản 3"). Hai bản khác nhau thì theo Figma. Token đang chạy trong code nằm ở `docs/05-ui-tokens.md`; hai bên khớp nhau sau khi xong đợt "Trang chủ mới" trong `docs/07-progress.md`.
+Nguồn chuẩn cho màu, chữ và bố cục trang chủ. Bản mẫu: `docs/design/a-day-night.html` (mở bằng trình duyệt, kéo được mặt trời) và [file Figma](https://www.figma.com/design/j1YzJP4POXccfdhwS3iCGo) để chỉnh sửa (khung "Trang chủ A - bản 4"). Hai bản khác nhau thì theo Figma. Token đang chạy trong code nằm ở `docs/05-ui-tokens.md`; hai bên khớp nhau sau khi xong đợt "Trang chủ mới" trong `docs/07-progress.md`.
 
 ## Khách hàng giả định
 
@@ -8,7 +8,7 @@ Một agent hoặc một công ty môi giới, đăng nhà của chủ cần bá
 
 ## Ý tưởng: mặt trời là ô cửa
 
-Người dùng chọn hướng "Ngày và đêm" ngày 22/12/2026. Đầu trang là căn nhà ban đêm. Một mặt trời vàng nằm trên ảnh, nhìn qua đó thấy đúng căn nhà ấy lúc giữa trưa; kéo mặt trời tới đâu, chỗ đó thành ban ngày. Hình tròn đó lặp lại ở bầu trời bốn thành phố và ở ảnh phần bán nhà.
+Người dùng chọn hướng "Ngày và đêm" ngày 22/12/2026. Đầu trang là căn nhà ban đêm. Một mặt trời vàng nằm trên ảnh, nhìn qua đó thấy đúng căn nhà ấy lúc giữa trưa; kéo mặt trời tới đâu, chỗ đó thành ban ngày. Hình tròn đó lặp lại ở ảnh phần bán nhà.
 
 Học từ ERA Residence (vòng tròn lớn chuyển cảnh) và Elyse Residence (ảnh đêm tràn màn hình, chữ rất lớn), không chép bố cục hay hình của họ. Elyse dùng cùng ảnh mẫu nhà ban đêm với ta, nên phải thay bằng ảnh nhà thật trước khi lên production.
 
@@ -51,7 +51,6 @@ Lý do chọn màu, theo các trang đã xem ngày 22/12/2026:
 - `danger`, `success`, `warning` giữ nguyên. Bỏ `accent` (cam) nếu không còn chỗ dùng.
 - Mọi cặp chữ và nền ở trên đạt ít nhất 4,5:1. Thấp nhất là `text-muted` trên `surface-muted`: 6,2:1.
 - `highlight` là ánh sáng, nên dùng ít: viền mặt trời, nửa sau tiêu đề đầu trang, nút trên nền tối. Không tô thành mảng lớn, không làm màu chữ trên nền sáng.
-- Màu bốn bầu trời nằm trong bản mẫu, thêm thành token `sky-*` khi làm đợt 1.
 
 ## Chữ
 
@@ -76,8 +75,8 @@ Lề 64px ở 1440px. Ảnh nhà vuông góc, được chạm mép màn hình. N
 
 1. **Đầu trang:** ảnh đêm, mặt trời kéo được, giá và link tới chính nhà đó. Phải dùng được bằng bàn phím (phím mũi tên). Nhà chỉ có một ảnh thì hiện ảnh đó, bỏ mặt trời.
 2. **Tìm nhà:** dải tối nối liền ảnh đầu trang, là form GET, chạy khi chưa có JS.
-3. **Nhà mới nhất:** một nhà lớn, hai nhà nhỏ, giá nổi bật nhất trong thông tin nhà. Màn hẹp xếp một cột.
-4. **Bốn thành phố:** một dải trời liền từ tây sang đông, mỗi thành phố một mặt trời hoặc mặt trăng theo giờ thật, kèm giá thấp nhất. Trang vẫn tĩnh: server vẽ một trạng thái mặc định, trình duyệt cập nhật giờ sau.
+3. **Nhà mới nhất:** một nhà lớn, hai nhà nhỏ, thẳng lề. Giá rồi địa chỉ luôn nằm ngay dưới ảnh, canh trái. Màn hẹp xếp một cột.
+4. **Theo khu vực:** danh sách thành phố kèm số nhà và giá thấp nhất; rê chuột hoặc focus thì đổi ảnh. Không cố định thành phố: lấy từ nhà đang bán, xếp theo số nhà giảm dần, tối đa 6. Chỉ có một thành phố thì ẩn phần này. Ảnh: ảnh khu vực khách cung cấp, chưa có thì dùng ảnh nhà mới nhất ở đó. API chưa có dữ liệu này, cần thêm khi làm đợt 1.
 5. **Bán nhà:** form bên trái, ảnh phòng khách có nắng trong hình tròn bên phải.
 6. **Footer:** tên công ty có giấy phép, số giấy phép, Equal Housing Opportunity.
 

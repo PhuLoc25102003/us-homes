@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=1440" />
     <title>A. The sun is a window</title>
     <!-- Mẫu A, bản 2. Trang là ban đêm, mặt trời là ô cửa nhìn vào ban ngày. Kéo mặt trời để xem.
-     Ảnh mẫu từ Unsplash, ảnh trưa đã nắn khớp ảnh đêm. Xem docs/10-design-direction.md -->
+     Nguồn ảnh: assets/CREDITS.md. Xem docs/10-design-direction.md -->
     <link
       href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap"
       rel="stylesheet"
@@ -179,7 +179,10 @@
         padding-bottom: 10px;
       }
       .homes {
-        height: 1720px;
+        height: 1800px;
+      }
+      .info {
+        margin-top: 20px;
       }
       .price {
         font-size: 44px;
@@ -189,56 +192,34 @@
       }
       .m {
         color: #4a5a53;
-        margin-top: 10px;
+        margin-top: 8px;
       }
-      .sky {
-        height: 920px;
+      .areas {
+        height: 820px;
         background: #071a17;
         color: #f7f5ee;
       }
-      .air {
-        left: 0;
-        top: 0;
-        width: 1440px;
-        height: 700px;
-        background: linear-gradient(
-          90deg,
-          #8fbdd4 0%,
-          #c3d6d3 24%,
-          #eccf9b 42%,
-          #d3956a 57%,
-          #48605f 74%,
-          #0a2023 100%
-        );
+      .area {
+        list-style: none;
+        height: 112px;
+        border-top: 1px solid #38514a;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #a9beb4;
+        cursor: pointer;
       }
-      .haze {
-        left: 0;
-        top: 0;
-        width: 1440px;
-        height: 700px;
-        background: linear-gradient(
-          180deg,
-          rgba(16, 46, 58, 0.28) 0%,
-          rgba(16, 46, 58, 0) 45%,
-          rgba(255, 226, 170, 0.12) 100%
-        );
+      .area .city {
+        color: #f7f5ee;
       }
-      .orb {
-        border-radius: 50%;
-      }
-      .place {
-        top: 740px;
-        width: 300px;
+      .area.on .city {
+        color: #f0c274;
       }
       .city {
         font-size: 56px;
         line-height: 1.1;
       }
-      .place p + p {
-        margin-top: 10px;
-        color: #a9beb4;
-        font-size: 17px;
-      }
+
       .sell {
         height: 940px;
         background: #f3f6f4;
@@ -343,141 +324,74 @@
       <a class="btn">Search homes</a>
     </section>
     <section class="homes">
-      <h2 class="abs" style="left: 60px; top: 136px">Newest homes</h2>
-      <a class="abs u" style="right: 64px; top: 192px">See all 12 homes</a>
-      <img
-        class="abs"
-        style="left: 0; top: 288px; width: 1000px; height: 680px"
-        src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1500&h=1020&q=80"
-        alt="White two-story house with a pool"
-      />
-      <div class="abs" style="left: 1040px; top: 868px; width: 336px">
-        <p class="price">$2,450,000</p>
-        <p class="m">15 Palm Island Dr, Miami, FL<br />5 bd, 4.5 ba, 3,900 sqft</p>
+      <h2 class="abs" style="left: 60px; top: 128px">Newest homes</h2>
+      <a class="abs u" style="right: 64px; top: 182px">See all 12 homes</a>
+      <div class="abs home" style="left: 64px; top: 264px; width: 1312px">
+        <img
+          style="width: 1312px; height: 640px"
+          src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1968&h=960&q=80"
+          alt="White two-story house with a pool"
+        />
+        <div class="info">
+          <p class="price">$2,450,000</p>
+          <div class="m">
+            <p>15 Palm Island Dr, Miami, FL</p>
+            <p>5 bd, 4.5 ba, 3,900 sqft</p>
+          </div>
+        </div>
       </div>
-      <img
-        class="abs"
-        style="left: 64px; top: 1048px; width: 460px; height: 560px"
-        src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=690&h=840&q=80"
-        alt="Timber-clad house"
-      />
-      <div class="abs" style="left: 564px; top: 1048px; width: 300px">
-        <p class="price">$1,120,000</p>
-        <p class="m">88 Almaden Ct, San Jose, CA<br />3 bd, 2 ba, 1,620 sqft</p>
+      <div class="abs home" style="left: 64px; top: 1100px; width: 640px">
+        <img
+          style="width: 640px; height: 440px"
+          src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=960&h=660&q=80"
+          alt="Timber-clad house"
+        />
+        <div class="info">
+          <p class="price">$1,120,000</p>
+          <div class="m">
+            <p>88 Almaden Ct, San Jose, CA</p>
+            <p>3 bd, 2 ba, 1,620 sqft</p>
+          </div>
+        </div>
       </div>
-      <div class="abs" style="left: 564px; top: 1500px; width: 300px; text-align: right">
-        <p class="price">$825,000</p>
-        <p class="m">2201 Barton Springs Rd, Austin, TX<br />3 bd, 2.5 ba, 1,880 sqft</p>
+      <div class="abs home" style="left: 736px; top: 1100px; width: 640px">
+        <img
+          style="width: 640px; height: 440px"
+          src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=960&h=660&q=80"
+          alt="Living room with a gray sofa"
+        />
+        <div class="info">
+          <p class="price">$825,000</p>
+          <div class="m">
+            <p>2201 Barton Springs Rd, Austin, TX</p>
+            <p>3 bd, 2.5 ba, 1,880 sqft</p>
+          </div>
+        </div>
       </div>
-      <img
-        class="abs"
-        style="left: 904px; top: 1048px; width: 536px; height: 560px"
-        src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=804&h=840&q=80"
-        alt="Living room with a gray sofa"
-      />
     </section>
-    <section class="sky">
-      <div class="abs air"></div>
-      <div class="abs haze"></div>
-      <div
-        class="abs orb"
-        style="
-          left: 100px;
-          top: 246px;
-          width: 228px;
-          height: 228px;
-          background: radial-gradient(
-            circle closest-side,
-            rgba(255, 250, 228, 0.55) 0%,
-            rgba(255, 250, 228, 0.18) 50%,
-            rgba(255, 250, 228, 0) 100%
-          );
-        "
-      ></div>
-      <div
-        class="abs orb"
-        style="left: 176px; top: 322px; width: 76px; height: 76px; background: #fffdf4"
-      ></div>
-      <div
-        class="abs orb"
-        style="
-          left: 418px;
-          top: 362px;
-          width: 276px;
-          height: 276px;
-          background: radial-gradient(
-            circle closest-side,
-            rgba(255, 240, 196, 0.55) 0%,
-            rgba(255, 240, 196, 0.18) 50%,
-            rgba(255, 240, 196, 0) 100%
-          );
-        "
-      ></div>
-      <div
-        class="abs orb"
-        style="left: 510px; top: 454px; width: 92px; height: 92px; background: #fff3cf"
-      ></div>
-      <div
-        class="abs orb"
-        style="
-          left: 710px;
-          top: 510px;
-          width: 360px;
-          height: 360px;
-          background: radial-gradient(
-            circle closest-side,
-            rgba(255, 206, 140, 0.55) 0%,
-            rgba(255, 206, 140, 0.18) 50%,
-            rgba(255, 206, 140, 0) 100%
-          );
-        "
-      ></div>
-      <div
-        class="abs orb"
-        style="left: 830px; top: 630px; width: 120px; height: 120px; background: #ffd9a0"
-      ></div>
-      <div
-        class="abs orb"
-        style="
-          left: 1166px;
-          top: 246px;
-          width: 168px;
-          height: 168px;
-          background: radial-gradient(
-            circle closest-side,
-            rgba(200, 220, 214, 0.55) 0%,
-            rgba(200, 220, 214, 0.18) 50%,
-            rgba(200, 220, 214, 0) 100%
-          );
-        "
-      ></div>
-      <div
-        class="abs orb"
-        style="left: 1222px; top: 302px; width: 56px; height: 56px; background: #e6ece8"
-      ></div>
-      <div
+    <section class="areas">
+      <img
         class="abs"
-        style="left: 0; top: 700px; width: 1440px; height: 220px; background: #071a17"
-      ></div>
-      <h2 class="abs" style="left: 60px; top: 88px; color: #10201a">
-        The sky over<br />each city now
-      </h2>
-      <div class="abs place" style="left: 64px">
-        <p class="city">Seattle</p>
-        <p>5:40 pm, homes from $615,000</p>
-      </div>
-      <div class="abs place" style="left: 404px">
-        <p class="city">San Jose</p>
-        <p>5:40 pm, homes from $689,000</p>
-      </div>
-      <div class="abs place" style="left: 744px">
-        <p class="city">Austin</p>
-        <p>7:40 pm, homes from $540,000</p>
-      </div>
-      <div class="abs place" style="left: 1084px">
-        <p class="city">Miami</p>
-        <p>8:40 pm, homes from $760,000</p>
-      </div>
+        id="area"
+        style="left: 0; top: 0; width: 760px; height: 820px"
+        src="assets/area-seattle.jpg"
+        alt="Seattle skyline and Mount Rainier at sunset"
+      />
+      <h2 class="abs" style="left: 836px; top: 104px">Browse by area</h2>
+      <ul class="abs" style="left: 840px; top: 252px; width: 536px">
+        <li class="area on" data-area="seattle">
+          <a class="city">Seattle</a><span>3 homes from $615,000</span>
+        </li>
+        <li class="area" data-area="san-jose">
+          <a class="city">San Jose</a><span>3 homes from $689,000</span>
+        </li>
+        <li class="area" data-area="austin">
+          <a class="city">Austin</a><span>3 homes from $540,000</span>
+        </li>
+        <li class="area" data-area="miami">
+          <a class="city">Miami</a><span>3 homes from $760,000</span>
+        </li>
+      </ul>
     </section>
     <section class="sell">
       <div class="abs room">
@@ -538,6 +452,13 @@
       $('sun').onpointerup = () => {
         from = null;
       };
+      document.querySelectorAll('.area').forEach((li) => {
+        li.onpointerenter = () => {
+          document.querySelector('.area.on').classList.remove('on');
+          li.classList.add('on');
+          $('area').src = 'assets/area-' + li.dataset.area + '.jpg';
+        };
+      });
     </script>
   </body>
 </html>
