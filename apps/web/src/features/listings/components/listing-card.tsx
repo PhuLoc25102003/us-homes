@@ -8,6 +8,7 @@ import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { formatNumber, formatUsd } from '@/lib/utils';
 import { usePrefetchListing } from '../hooks';
+import { HomePhotoTransition } from './home-photo-transition';
 import { ListingStatus } from './listing-status';
 import { SaveButton } from './save-button';
 
@@ -19,33 +20,32 @@ export function ListingCard({ listing, priority = false }: { listing: Card; prio
   const address = `${listing.addressLine}, ${listing.city}, ${listing.state} ${listing.postalCode}`;
 
   return (
-    <article className="relative flex flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
+    <article className="group/card relative flex flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-sm transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-md">
       <AppLink
         href={toPath(routes.listing(listing))}
         onMouseEnter={() => prefetch(listing.id)}
         onFocus={() => prefetch(listing.id)}
         className="flex flex-col"
       >
-        <div
-          className="relative aspect-[3/2] bg-surface-muted"
-          style={{ viewTransitionName: `listing-photo-${listing.id}` }}
-        >
-          {listing.coverPhotoUrl ? (
-            <Image
-              src={listing.coverPhotoUrl}
-              alt={t('listing.photoAlt', { address })}
-              fill
-              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-              priority={priority}
-              className="object-cover"
-            />
-          ) : (
-            <span className="absolute inset-0 grid place-items-center text-small text-text-muted">
-              {t('listing.noPhoto')}
-            </span>
-          )}
-          <ListingStatus status={listing.status} className="absolute top-3 left-3" />
-        </div>
+        <HomePhotoTransition id={listing.id}>
+          <div className="relative aspect-[3/2] overflow-hidden bg-surface-muted">
+            {listing.coverPhotoUrl ? (
+              <Image
+                src={listing.coverPhotoUrl}
+                alt={t('listing.photoAlt', { address })}
+                fill
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                priority={priority}
+                className="object-cover transition-transform duration-500 group-hover/card:scale-[1.04]"
+              />
+            ) : (
+              <span className="absolute inset-0 grid place-items-center text-small text-text-muted">
+                {t('listing.noPhoto')}
+              </span>
+            )}
+            <ListingStatus status={listing.status} className="absolute top-3 left-3" />
+          </div>
+        </HomePhotoTransition>
         <div className="flex flex-col gap-1 p-4">
           <p className="text-h3 font-semibold">{formatUsd(listing.priceUsd)}</p>
           <p className="text-small text-text-muted">

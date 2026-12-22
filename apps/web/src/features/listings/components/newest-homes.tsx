@@ -7,6 +7,7 @@ import type { Translate } from '@/lib/i18n/server';
 import { localePath } from '@/lib/locale-path';
 import { routes } from '@/lib/routes';
 import { cn, formatNumber, formatUsd } from '@/lib/utils';
+import { HomePhotoTransition } from './home-photo-transition';
 
 interface Props {
   /** `null` khi không tải được. */
@@ -74,28 +75,30 @@ function HomeItem({
   return (
     <article>
       <AppLink href={localePath(locale, routes.listing(home))} className="group/home block">
-        <div
-          className={cn(
-            'relative aspect-[3/2] overflow-hidden bg-surface-muted',
-            isLarge && 'md:aspect-[2.05]',
-          )}
-        >
-          {home.coverPhotoUrl ? (
-            <Image
-              src={home.coverPhotoUrl}
-              alt={t('listing.photoAlt', { address })}
-              fill
-              sizes={
-                isLarge ? '(min-width: 1440px) 1312px, 100vw' : '(min-width: 768px) 50vw, 100vw'
-              }
-              className="object-cover transition-transform duration-500 group-hover/home:scale-[1.02]"
-            />
-          ) : (
-            <span className="absolute inset-0 grid place-items-center text-text-muted">
-              {t('listing.noPhoto')}
-            </span>
-          )}
-        </div>
+        <HomePhotoTransition id={home.id}>
+          <div
+            className={cn(
+              'unveil relative aspect-[3/2] overflow-hidden bg-surface-muted',
+              isLarge && 'md:aspect-[2.05]',
+            )}
+          >
+            {home.coverPhotoUrl ? (
+              <Image
+                src={home.coverPhotoUrl}
+                alt={t('listing.photoAlt', { address })}
+                fill
+                sizes={
+                  isLarge ? '(min-width: 1440px) 1312px, 100vw' : '(min-width: 768px) 50vw, 100vw'
+                }
+                className="object-cover transition-transform duration-700 group-hover/home:scale-[1.03]"
+              />
+            ) : (
+              <span className="absolute inset-0 grid place-items-center text-text-muted">
+                {t('listing.noPhoto')}
+              </span>
+            )}
+          </div>
+        </HomePhotoTransition>
         <p className="mt-5 text-price font-medium">{formatUsd(home.priceUsd)}</p>
         <p className="mt-2 text-text-muted underline-offset-4 group-hover/home:underline">
           {address}
