@@ -28,6 +28,7 @@ import {
   type PostalAddress,
 } from '../../infrastructure/geocoding/geocoding.service';
 import { WebCacheService } from '../../infrastructure/web-cache/web-cache.service';
+import { BrokeragesService } from '../brokerages/brokerages.service';
 import {
   type CardRow,
   type DetailRow,
@@ -36,15 +37,21 @@ import {
   PRICE_HISTORY_LENGTH,
   priceCutSince,
 } from './listings.repository';
+import { toOpenHouse } from './open-houses.service';
+
+const isOnMarket = ({ status }: CardRow) => status === 'active' || status === 'pending';
 
 /** So với giá 14 ngày trước, nên tăng rồi giảm về giá cũ không được tính là giảm giá. */
-function priceCut({ status, priceUsd, priceEvents: [first] }: CardRow): number | null {
-  if (!first || (status !== 'active' && status !== 'pending')) return null;
+function priceCut(row: CardRow): number | null {
+  const { priceUsd, priceEvents } = row;
+  const [first] = priceEvents;
+  if (!first || !isOnMarket(row)) return null;
   const cut = (first.previousPriceUsd ?? first.priceUsd) - priceUsd;
   return cut > 0 ? cut : null;
 }
 
 export function toCard(row: CardRow): ListingCard {
+  const [openHouse] = row.openHouses;
   return {
     id: row.id,
     status: row.status,
@@ -62,6 +69,7 @@ export function toCard(row: CardRow): ListingCard {
     coverPhotoUrl: row.photos[0]?.url ?? null,
     listedAt: row.listedAt.toISOString(),
     priceCutUsd: priceCut(row),
+    nextOpenHouse: openHouse && isOnMarket(row) ? toOpenHouse(openHouse) : null,
   };
 }
 
@@ -76,7 +84,17 @@ function toPriceHistory(events: DetailRow['priceEvents']): PriceEvent[] {
     .slice(0, PRICE_HISTORY_LENGTH);
 }
 
-function toDetail(row: DetailRow): ListingDetail {
+/** Cùng điều kiện với trang của agent, để thẻ ở trang nhà không dẫn tới trang 404. */
+function toPublicAgent(agent: DetailRow['agent'], siteId?: string): ListingDetail['agent'] {
+  if (!agent?.agentProfile?.isPublished || agent.deletedAt || agent.brokerageId !== siteId) {
+    return null;
+  }
+  if (agent.role !== 'AGENT' && agent.role !== 'BROKER_ADMIN') return null;
+  const { id, displayName, licenseNumber, agentProfile } = agent;
+  return { id, displayName, licenseNumber, photoUrl: agentProfile.photoUrl };
+}
+
+function toDetail(row: DetailRow, siteId?: string): ListingDetail {
   const since = priceCutSince();
   const recent = row.priceEvents.filter(({ createdAt }) => createdAt > since);
   return {
@@ -93,7 +111,8 @@ function toDetail(row: DetailRow): ListingDetail {
       listingBrokerage: row.listingBrokerageName,
       updatedAt: row.updatedAt.toISOString(),
     },
-    agent: row.agent,
+    openHouses: isOnMarket(row) ? row.openHouses.map(toOpenHouse) : [],
+    agent: toPublicAgent(row.agent, siteId),
   };
 }
 
@@ -132,13 +151,14 @@ export class ListingsService {
     private readonly audit: AuditService,
     private readonly geocoding: GeocodingService,
     private readonly webCache: WebCacheService,
+    private readonly brokerages: BrokeragesService,
   ) {}
 
-  async search({ cursor, limit, ...filters }: ListingSearch) {
-    const rows = await this.listings.search(filters, limit, cursor);
-    const page = cursorPage(rows, limit, (last) => ({
+  async search(query: ListingSearch) {
+    const rows = await this.listings.search(query);
+    const page = cursorPage(rows, query.limit, (last) => ({
       id: last.id,
-      v: filters.sort === 'newest' ? last.listedAt.toISOString() : last.priceUsd,
+      v: query.sort === 'newest' ? last.listedAt.toISOString() : last.priceUsd,
     }));
     return { data: page.data.map(toCard), meta: page.meta };
   }
@@ -245,9 +265,12 @@ export class ListingsService {
   }
 
   async detail(id: string) {
-    const row = await this.listings.findDetail(id);
+    const [row, site] = await Promise.all([
+      this.listings.findDetail(id),
+      this.brokerages.findSite(),
+    ]);
     if (!row) throw notFound();
-    return ok(toDetail(row));
+    return ok(toDetail(row, site?.id));
   }
 
   async managed(query: ManagedListingQuery, user: CurrentUserData) {

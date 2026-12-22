@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { FILTER_FIELDS } from '@homes/shared';
+import { FILTER_FIELDS, TIME_ZONES } from '@homes/shared';
 import type {
   Bbox,
   CreateListingInput,
@@ -8,6 +8,7 @@ import type {
   ListingFilters,
   ListingMapQuery,
   ListingRelaxQuery,
+  ListingSearch,
   ListingStatus,
   ManagedListingQuery,
   RelaxedFilter,
@@ -17,6 +18,8 @@ import { BaseRepository } from '../../common/base/base.repository';
 import { decodeCursor } from '../../common/base/pagination';
 import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { weekendIn } from './open-house-times';
+import { upcomingOpenHouses } from './open-houses.repository';
 
 /** Giảm giá trong từng này ngày thì thẻ nhà có nhãn. */
 const PRICE_CUT_DAYS = 14;
@@ -51,6 +54,7 @@ export const cardSelect = () =>
       orderBy: { createdAt: 'asc' },
       take: 1,
     },
+    openHouses: upcomingOpenHouses(1),
   }) satisfies Prisma.ListingSelect;
 
 const managedSelect = () =>
@@ -87,7 +91,18 @@ const detailSelect = () =>
       orderBy: { createdAt: 'desc' },
       take: PRICE_HISTORY_LENGTH + 1,
     },
-    agent: { select: { id: true, displayName: true } },
+    openHouses: upcomingOpenHouses(),
+    agent: {
+      select: {
+        id: true,
+        displayName: true,
+        licenseNumber: true,
+        brokerageId: true,
+        role: true,
+        deletedAt: true,
+        agentProfile: { select: { photoUrl: true, isPublished: true } },
+      },
+    },
   }) satisfies Prisma.ListingSelect;
 
 export type DetailRow = Prisma.ListingGetPayload<{ select: ReturnType<typeof detailSelect> }>;
@@ -113,7 +128,7 @@ const escapeLike = (text: string) => text.replace(/[\\%_]/g, '\\$&');
 
 export function filtersToWhere(filters: Partial<ListingFilters>): Prisma.ListingWhereInput {
   const { state, city, zip, minPrice, maxPrice, beds, baths, type, status } = filters;
-  const { minSqft, minYear, maxHoa, keyword } = filters;
+  const { minSqft, minYear, maxHoa, keyword, openHouse } = filters;
   return {
     deletedAt: null,
     ...(status ? { status } : {}),
@@ -138,6 +153,19 @@ export function filtersToWhere(filters: Partial<ListingFilters>): Prisma.Listing
       ? { OR: [{ hoaMonthlyUsd: null }, { hoaMonthlyUsd: { lte: maxHoa } }] }
       : {}),
     ...(keyword ? { description: { contains: escapeLike(keyword), mode: 'insensitive' } } : {}),
+    // Cuối tuần bắt đầu khác lúc nhau giữa các múi giờ.
+    ...(openHouse
+      ? {
+          openHouses: {
+            some: {
+              OR: TIME_ZONES.map((timeZone) => {
+                const { from, to } = weekendIn(timeZone);
+                return { timeZone, startsAt: { lt: to }, endsAt: { gt: from } };
+              }),
+            },
+          },
+        }
+      : {}),
   };
 }
 
@@ -174,9 +202,9 @@ export class ListingsRepository extends BaseRepository {
   }
 
   /** Lấy `limit + 1` để biết còn trang sau. */
-  search(filters: ListingFilters, limit: number, cursor?: string): Promise<CardRow[]> {
+  search({ limit, cursor, agentId, ...filters }: ListingSearch): Promise<CardRow[]> {
     return this.prisma.listing.findMany({
-      where: { AND: [filtersToWhere(filters), keysetWhere(filters.sort, cursor)] },
+      where: { AND: [filtersToWhere(filters), { agentId }, keysetWhere(filters.sort, cursor)] },
       orderBy: ORDER_BY[filters.sort],
       take: limit + 1,
       select: cardSelect(),

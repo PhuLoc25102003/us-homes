@@ -15,6 +15,7 @@ import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   agentPageSchema,
   agentProfileResponseSchema,
+  agentResponseSchema,
   cursorPaginationSchema,
   resetStaffMfaSchema,
   staffPageSchema,
@@ -119,5 +120,15 @@ export class AgentsController {
     @Ip() ip: string,
   ) {
     return this.agents.resetMfa(id, locale, user, ip);
+  }
+
+  /** Đứng cuối, sau `me` và `staff`. */
+  @Public()
+  @PublicCache()
+  @Get(':id')
+  @ApiOperation({ summary: 'One published agent profile' })
+  @ApiZodResponse(agentResponseSchema)
+  find(@Param('id') id: string) {
+    return this.agents.find(id);
   }
 }

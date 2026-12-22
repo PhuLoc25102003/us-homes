@@ -2,6 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   ERROR_CODES,
+  type Agent,
   type AgentProfile,
   type AppLocale,
   type CursorPagination,
@@ -17,7 +18,7 @@ import { AuditService } from '../../infrastructure/audit/audit.service';
 import { StorageService } from '../../infrastructure/storage/storage.service';
 import { WebCacheService } from '../../infrastructure/web-cache/web-cache.service';
 import { BrokeragesService } from '../brokerages/brokerages.service';
-import { AgentsRepository } from './agents.repository';
+import { type AgentRow, AgentsRepository } from './agents.repository';
 
 type ProfileRow = NonNullable<Awaited<ReturnType<AgentsRepository['findProfile']>>>;
 
@@ -34,6 +35,14 @@ function toProfile(
     canUploadPhoto,
   };
 }
+
+const toAgent = ({ id, displayName, licenseNumber, agentProfile }: AgentRow): Agent => ({
+  id,
+  name: displayName,
+  photoUrl: agentProfile?.photoUrl ?? null,
+  bio: agentProfile?.bio ?? '',
+  licenseNumber,
+});
 
 /** Ảnh chân dung hiện nhỏ, không cần cỡ như ảnh nhà. */
 const PHOTO_EDGE = 1200;
@@ -108,14 +117,15 @@ export class AgentsService {
     const page = cursorPage(rows, limit, nameCursor);
     return {
       ...page,
-      data: page.data.map(({ id, displayName, licenseNumber, agentProfile }) => ({
-        id,
-        name: displayName,
-        photoUrl: agentProfile?.photoUrl ?? null,
-        bio: agentProfile?.bio ?? '',
-        licenseNumber,
-      })),
+      data: page.data.map(toAgent),
     };
+  }
+
+  async find(id: string) {
+    const brokerage = await this.brokerages.findSite();
+    const row = brokerage && (await this.agents.findPublished(id, brokerage.id));
+    if (!row) throw new AppError(ERROR_CODES.NOT_FOUND, 'Agent not found', HttpStatus.NOT_FOUND);
+    return ok(toAgent(row));
   }
 
   async profile(userId: string) {
@@ -124,7 +134,7 @@ export class AgentsService {
     return ok(toProfile(row, this.storage.isAvailable));
   }
 
-  /** Tên agent còn hiện ở trang nhà, nên làm mới cả hai nhóm trang. */
+  /** Thẻ agent còn hiện ở trang nhà, nên làm mới cả hai nhóm trang. */
   async updateProfile(input: UpdateAgentProfileInput, user: CurrentUserData) {
     const row = await this.agents.saveProfile(user.id, input);
     await this.audit.record({
@@ -150,7 +160,7 @@ export class AgentsService {
       entity: 'user',
       entityId: user.id,
     });
-    await this.webCache.refresh(['agents']);
+    await this.webCache.refresh(['agents', 'listings']);
     return ok(toProfile(row, this.storage.isAvailable));
   }
 }

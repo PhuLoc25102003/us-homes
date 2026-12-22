@@ -639,6 +639,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/listings/{id}/open-houses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open houses that have not ended, soonest first */
+        get: operations["OpenHousesController_list"];
+        put?: never;
+        /** Add an open house, in the local time of the home */
+        post: operations["OpenHousesController_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/{id}/open-houses/{openHouseId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancel an open house */
+        delete: operations["OpenHousesController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brokerages/site": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Licensed brokerage behind this site */
+        get: operations["BrokeragesController_site"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/saved-homes": {
         parameters: {
             query?: never;
@@ -761,23 +813,6 @@ export interface paths {
         patch: operations["LeadsController_update"];
         trace?: never;
     };
-    "/api/v1/brokerages/site": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Licensed brokerage behind this site */
-        get: operations["BrokeragesController_site"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/seller-requests": {
         parameters: {
             query?: never;
@@ -894,6 +929,23 @@ export interface paths {
         put?: never;
         /** Remove two-step login for someone who lost their phone */
         post: operations["AgentsController_resetMfa"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One published agent profile */
+        get: operations["AgentsController_find"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1740,6 +1792,8 @@ export interface operations {
                                     minYear?: number;
                                     maxHoa?: number;
                                     keyword?: string;
+                                    /** @enum {string} */
+                                    openHouse?: "weekend";
                                 };
                                 createdAt: string;
                                 lastViewedAt: string;
@@ -1766,10 +1820,12 @@ export interface operations {
                 minYear?: number;
                 maxHoa?: number;
                 keyword?: string;
+                openHouse?: "weekend";
                 status?: "active" | "pending" | "sold" | "off_market";
                 sort?: "newest" | "price_asc" | "price_desc";
                 cursor?: string;
                 limit?: number;
+                agentId?: string;
             };
             header?: never;
             path?: never;
@@ -1803,6 +1859,14 @@ export interface operations {
                             listedAt: string;
                             /** @default null */
                             priceCutUsd: number | null;
+                            /** @default null */
+                            nextOpenHouse: {
+                                id: string;
+                                startsAt: string;
+                                endsAt: string;
+                                /** @enum {string} */
+                                timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                            } | null;
                         }[];
                         meta: {
                             nextCursor: string | null;
@@ -1876,6 +1940,7 @@ export interface operations {
                 minYear?: number;
                 maxHoa?: number;
                 keyword?: string;
+                openHouse?: "weekend";
                 status?: "active" | "pending" | "sold" | "off_market";
                 bbox: string;
                 limit?: number;
@@ -1912,6 +1977,14 @@ export interface operations {
                             listedAt: string;
                             /** @default null */
                             priceCutUsd: number | null;
+                            /** @default null */
+                            nextOpenHouse: {
+                                id: string;
+                                startsAt: string;
+                                endsAt: string;
+                                /** @enum {string} */
+                                timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                            } | null;
                         }[];
                     };
                 };
@@ -1933,6 +2006,7 @@ export interface operations {
                 minYear?: number;
                 maxHoa?: number;
                 keyword?: string;
+                openHouse?: "weekend";
                 status?: "active" | "pending" | "sold" | "off_market";
                 bbox?: string;
             };
@@ -1950,7 +2024,7 @@ export interface operations {
                     "application/json": {
                         data: {
                             /** @enum {string} */
-                            filter: "place" | "price" | "beds" | "baths" | "type" | "sqft" | "year" | "hoa" | "keyword";
+                            filter: "place" | "price" | "beds" | "baths" | "type" | "sqft" | "year" | "hoa" | "keyword" | "openHouse";
                             count: number;
                         }[];
                     };
@@ -1994,6 +2068,14 @@ export interface operations {
                                 listedAt: string;
                                 /** @default null */
                                 priceCutUsd: number | null;
+                                /** @default null */
+                                nextOpenHouse: {
+                                    id: string;
+                                    startsAt: string;
+                                    endsAt: string;
+                                    /** @enum {string} */
+                                    timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                                } | null;
                             };
                             photos: {
                                 day: string;
@@ -2190,6 +2272,14 @@ export interface operations {
                             listedAt: string;
                             /** @default null */
                             priceCutUsd: number | null;
+                            /** @default null */
+                            nextOpenHouse: {
+                                id: string;
+                                startsAt: string;
+                                endsAt: string;
+                                /** @enum {string} */
+                                timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                            } | null;
                             agentName: string | null;
                             canEdit: boolean;
                             savedCount: number;
@@ -2241,6 +2331,14 @@ export interface operations {
                             listedAt: string;
                             /** @default null */
                             priceCutUsd: number | null;
+                            /** @default null */
+                            nextOpenHouse: {
+                                id: string;
+                                startsAt: string;
+                                endsAt: string;
+                                /** @enum {string} */
+                                timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                            } | null;
                             description: string;
                             lotSqft: number | null;
                             yearBuilt: number | null;
@@ -2264,9 +2362,21 @@ export interface operations {
                                 listingBrokerage: string | null;
                                 updatedAt: string;
                             };
+                            /** @default [] */
+                            openHouses: {
+                                id: string;
+                                startsAt: string;
+                                endsAt: string;
+                                /** @enum {string} */
+                                timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                            }[];
                             agent: {
                                 id: string;
                                 displayName: string;
+                                /** @default null */
+                                photoUrl: string | null;
+                                /** @default null */
+                                licenseNumber: string | null;
                             } | null;
                         };
                     };
@@ -2311,6 +2421,14 @@ export interface operations {
                             listedAt: string;
                             /** @default null */
                             priceCutUsd: number | null;
+                            /** @default null */
+                            nextOpenHouse: {
+                                id: string;
+                                startsAt: string;
+                                endsAt: string;
+                                /** @enum {string} */
+                                timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                            } | null;
                             description: string;
                             lotSqft: number | null;
                             yearBuilt: number | null;
@@ -2334,9 +2452,21 @@ export interface operations {
                                 listingBrokerage: string | null;
                                 updatedAt: string;
                             };
+                            /** @default [] */
+                            openHouses: {
+                                id: string;
+                                startsAt: string;
+                                endsAt: string;
+                                /** @enum {string} */
+                                timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                            }[];
                             agent: {
                                 id: string;
                                 displayName: string;
+                                /** @default null */
+                                photoUrl: string | null;
+                                /** @default null */
+                                licenseNumber: string | null;
                             } | null;
                         };
                     };
@@ -2443,6 +2573,14 @@ export interface operations {
                             listedAt: string;
                             /** @default null */
                             priceCutUsd: number | null;
+                            /** @default null */
+                            nextOpenHouse: {
+                                id: string;
+                                startsAt: string;
+                                endsAt: string;
+                                /** @enum {string} */
+                                timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                            } | null;
                         }[];
                     };
                 };
@@ -2568,6 +2706,120 @@ export interface operations {
             };
         };
     };
+    OpenHousesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            startsAt: string;
+                            endsAt: string;
+                            /** @enum {string} */
+                            timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    OpenHousesController_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    date: string;
+                    startTime: string;
+                    endTime: string;
+                    /** @enum {string} */
+                    timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            startsAt: string;
+                            endsAt: string;
+                            /** @enum {string} */
+                            timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                        };
+                    };
+                };
+            };
+        };
+    };
+    OpenHousesController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                openHouseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BrokeragesController_site: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            name: string;
+                            licenseNumber: string | null;
+                            licenseState: string | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
     SavedHomesController_list: {
         parameters: {
             query?: never;
@@ -2603,6 +2855,14 @@ export interface operations {
                             listedAt: string;
                             /** @default null */
                             priceCutUsd: number | null;
+                            /** @default null */
+                            nextOpenHouse: {
+                                id: string;
+                                startsAt: string;
+                                endsAt: string;
+                                /** @enum {string} */
+                                timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                            } | null;
                         }[];
                     };
                 };
@@ -2863,31 +3123,6 @@ export interface operations {
                             status: "new" | "contacted" | "closed";
                             note: string;
                         };
-                    };
-                };
-            };
-        };
-    };
-    BrokeragesController_site: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: {
-                            name: string;
-                            licenseNumber: string | null;
-                            licenseState: string | null;
-                        } | null;
                     };
                 };
             };
@@ -3225,6 +3460,35 @@ export interface operations {
             };
         };
     };
+    AgentsController_find: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            photoUrl: string | null;
+                            bio: string;
+                            licenseNumber: string | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
     SavedSearchesController_list: {
         parameters: {
             query?: never;
@@ -3256,6 +3520,8 @@ export interface operations {
                                 minYear?: number;
                                 maxHoa?: number;
                                 keyword?: string;
+                                /** @enum {string} */
+                                openHouse?: "weekend";
                             };
                             newCount: number;
                             /** @enum {string} */
@@ -3290,6 +3556,8 @@ export interface operations {
                         minYear?: number;
                         maxHoa?: number;
                         keyword?: string;
+                        /** @enum {string} */
+                        openHouse?: "weekend";
                     };
                 };
             };

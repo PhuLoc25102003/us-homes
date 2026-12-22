@@ -1,7 +1,9 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { hash } from 'argon2';
+import { suggestTimeZone } from '@homes/shared';
 import { PrismaClient, type PropertyType } from '../src/generated/prisma/client';
+import { weekendIn } from '../src/modules/listings/open-house-times';
 
 /**
  * Dữ liệu demo cho môi trường dev và E2E. Chạy lại an toàn (upsert theo khoá tự nhiên).
@@ -357,6 +359,25 @@ async function main() {
             position: offset,
           })),
         });
+      }
+      // Vài căn mở cửa chiều chủ nhật này, từ 1 tới 4 giờ. Chạy lại thì thêm buổi mới nếu buổi cũ đã qua.
+      const timeZone = suggestTimeZone(demo.state);
+      const { to } = weekendIn(timeZone);
+      const endsAt = new Date(+to - 8 * 3_600_000);
+      if (index % 5 === 1 && endsAt > new Date()) {
+        const planned = await prisma.openHouse.count({
+          where: { listingId: listing.id, endsAt: { gt: new Date() } },
+        });
+        if (planned === 0) {
+          await prisma.openHouse.create({
+            data: {
+              listingId: listing.id,
+              startsAt: new Date(+endsAt - 3 * 3_600_000),
+              endsAt,
+              timeZone,
+            },
+          });
+        }
       }
       // Căn nhà ở đầu trang chủ: cặp ảnh ngày và đêm đã căn cùng góc, web tự phục vụ. Vị trí âm để
       // đứng trước ảnh đã có mà không phải sửa chúng.

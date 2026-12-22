@@ -69,8 +69,10 @@ export function SearchFilters() {
   const { t } = useTranslation();
   const id = useId();
   const [state, setState] = useQueryStates(searchParsers);
-  const { beds, baths, type, bbox, minSqft, minYear, maxHoa, keyword } = state;
-  const moreCount = [minSqft, minYear, maxHoa, keyword].filter((value) => value !== null).length;
+  const { beds, baths, type, bbox, minSqft, minYear, maxHoa, keyword, openHouse } = state;
+  const moreCount = [minSqft, minYear, maxHoa, keyword, openHouse].filter(
+    (value) => value !== null,
+  ).length;
   const { minPrice, maxPrice } = toPriceRange(state);
   const place = toPlace(state);
 
@@ -144,7 +146,7 @@ export function SearchFilters() {
       </FilterMenu>
       <FilterMenu name={t('filters.more')} count={moreCount}>
         <MoreFilters
-          value={{ minSqft, minYear, maxHoa, keyword }}
+          value={{ minSqft, minYear, maxHoa, keyword, openHouse }}
           onChange={(next) => void setState(next)}
         />
       </FilterMenu>

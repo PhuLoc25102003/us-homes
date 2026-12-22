@@ -3,6 +3,7 @@ import { EmptyState, ErrorState } from '@/components/common/state-views';
 import { AgentGrid } from '@/features/agents/components/agent-grid';
 import { fetchAgents } from '@/features/agents/queries';
 import { publicApi } from '@/lib/api/server';
+import type { Locale } from '@/lib/i18n/config';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT, type Translate } from '@/lib/i18n/server';
 import { routes } from '@/lib/routes';
@@ -29,12 +30,12 @@ export default async function AgentsPage({ params }: PageProps<'/[locale]/agents
   return (
     <div className="flex flex-col gap-8 py-6 lg:gap-12 lg:py-16">
       <h1 className="font-display text-section font-light text-balance">{t('agents.title')}</h1>
-      <Agents t={t} />
+      <Agents locale={locale} t={t} />
     </div>
   );
 }
 
-async function Agents({ t }: { t: Translate }) {
+async function Agents({ locale, t }: { locale: Locale; t: Translate }) {
   const agents = await fetchAgents(publicApi({ revalidate, tags: ['agents'] }));
   if (!agents) {
     return <ErrorState title={t('agents.errorTitle')} description={t('home.errorHint')} />;
@@ -42,5 +43,5 @@ async function Agents({ t }: { t: Translate }) {
   if (agents.length === 0) {
     return <EmptyState title={t('agents.emptyTitle')} description={t('agents.emptyHint')} />;
   }
-  return <AgentGrid agents={agents} nameAs="h2" t={t} />;
+  return <AgentGrid agents={agents} nameAs="h2" locale={locale} t={t} />;
 }

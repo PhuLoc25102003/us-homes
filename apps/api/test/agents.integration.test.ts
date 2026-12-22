@@ -4,7 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { createTestApp } from './support/app';
 import { resetDatabase } from './support/database';
-import { createBrokerage, createUser } from './support/factories';
+import { createBrokerage, createListing, createUser } from './support/factories';
 
 const webCache = { refresh: vi.fn() };
 let app: NestFastifyApplication;
@@ -50,6 +50,35 @@ describe('GET /agents', () => {
     await createUser(app, { displayName: 'No profile', role: 'AGENT', brokerageId });
     const { body } = await http().get('/api/v1/agents').expect(200);
     expect((body.data as { name: string }[]).map(({ name }) => name)).toEqual(['Shown']);
+  });
+
+  it('trang riêng chỉ có khi hồ sơ đã đăng, và trang nhà nêu tên theo cùng điều kiện', async () => {
+    const { id: brokerageId } = await createBrokerage(app);
+    const shown = await publish('Shown', { brokerageId, licenseNumber: 'L-1' });
+    const hidden = [
+      await publish('Draft', { brokerageId }, false),
+      await publish('Deleted', { brokerageId, deletedAt: new Date() }),
+      await publish('Buyer', { brokerageId, role: 'BUYER' }),
+      await publish('Outsider', {}),
+    ];
+    const agentOf = async (agentId: string) => {
+      const { id } = await createListing(app, { agentId });
+      return (await http().get(`/api/v1/listings/${id}`).expect(200)).body.data.agent;
+    };
+    const { body } = await http().get(`/api/v1/agents/${shown}`).expect(200);
+    expect(body.data).toMatchObject({ id: shown, name: 'Shown', bio: 'About Shown' });
+    expect(await agentOf(shown)).toEqual({
+      id: shown,
+      displayName: 'Shown',
+      licenseNumber: 'L-1',
+      photoUrl: null,
+    });
+    for (const id of hidden) {
+      await http().get(`/api/v1/agents/${id}`).expect(404);
+      expect(await agentOf(id)).toBeNull();
+    }
+    const homes = await http().get('/api/v1/listings').query({ agentId: shown }).expect(200);
+    expect(homes.body.data).toHaveLength(1);
   });
 
   it('phân trang không sót và không lặp, kể cả khi trùng tên', async () => {

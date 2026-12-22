@@ -39,7 +39,7 @@ export function describeEach(
   filters: SavedSearchFilters,
 ): Record<FilterName, string | null> {
   const { city = null, state = null, zip = null, type } = filters;
-  const { beds, baths, minSqft, minYear, maxHoa, keyword } = filters;
+  const { beds, baths, minSqft, minYear, maxHoa, keyword, openHouse } = filters;
   return {
     place: formatPlace({ city, state, zip }),
     price: describePrice(t, filters),
@@ -55,6 +55,7 @@ export function describeEach(
           ? t('filters.hoaMax', { price: formatUsd(maxHoa) })
           : t('filters.hoaNone'),
     keyword: keyword ? t('filters.keywordText', { keyword }) : null,
+    openHouse: openHouse ? t('openHouse.weekend') : null,
   };
 }
 

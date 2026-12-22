@@ -1,3 +1,4 @@
+import { isoDay } from '@homes/shared';
 import { clsx, type ClassValue } from 'clsx';
 import { extendTailwindMerge } from 'tailwind-merge';
 
@@ -36,3 +37,9 @@ export const formatUsPhone = (value: string) =>
   value.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '($1) $2-$3');
 /** Số có dấu phân cách hàng nghìn, ví dụ diện tích `1,500`. */
 export const formatNumber = (value: number) => integer.format(value);
+
+/** Ngày theo lịch của khách: buổi tối ở Mỹ thì UTC đã sang ngày hôm sau. */
+export const localDay = (offset: number) => {
+  const now = new Date();
+  return isoDay(offset, new Date(now.getTime() - now.getTimezoneOffset() * 60_000));
+};

@@ -61,6 +61,7 @@ export const searchParsers = {
   minYear: parseAsFilter('minYear'),
   maxHoa: parseAsFilter('maxHoa'),
   keyword: parseAsKeyword,
+  openHouse: parseAsStringLiteral(['weekend']),
   sort: parseAsStringLiteral(LISTING_SORTS).withDefault('newest'),
   view: parseAsStringLiteral(SEARCH_VIEWS).withDefault('list'),
   bbox: parseAsBbox,
@@ -88,6 +89,7 @@ export const NO_FILTERS = {
   minYear: null,
   maxHoa: null,
   keyword: null,
+  openHouse: null,
   bbox: null,
 };
 
@@ -112,7 +114,7 @@ export function toPriceRange({ minPrice, maxPrice }: SearchState) {
 
 /** Đổi state trên URL thành bộ lọc gửi API, bỏ các giá trị rỗng. */
 export function toFilters(state: SearchState): ListingFilters {
-  const { type, beds, baths, sort, minSqft, minYear, maxHoa, keyword } = state;
+  const { type, beds, baths, sort, minSqft, minYear, maxHoa, keyword, openHouse } = state;
   const { state: usState, city, zip } = toPlace(state);
   const { minPrice, maxPrice } = toPriceRange(state);
   return {
@@ -130,5 +132,6 @@ export function toFilters(state: SearchState): ListingFilters {
     ...(minYear != null ? { minYear } : {}),
     ...(maxHoa != null ? { maxHoa } : {}),
     ...(keyword ? { keyword } : {}),
+    ...(openHouse ? { openHouse } : {}),
   };
 }

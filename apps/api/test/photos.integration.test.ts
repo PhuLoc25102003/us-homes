@@ -213,7 +213,7 @@ describe('ảnh hồ sơ agent', () => {
     expect((await put()).body.data.photoUrl).not.toBe(first.photoUrl);
     const { body } = await http().delete(URL_ME).set(agent.auth).expect(200);
     expect(body.data).toMatchObject({ photoUrl: null, bio: 'Hi' });
-    expect(webCache.refresh).toHaveBeenCalledWith(['agents']);
+    expect(webCache.refresh).toHaveBeenCalledWith(['agents', 'listings']);
   });
 });
 

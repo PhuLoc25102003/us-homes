@@ -296,7 +296,7 @@ test('a manager removes two-step login for an agent who lost their phone', async
   await expect(agentPage).toHaveURL(/\/account\/homes$/);
 });
 
-test('an agent sets a profile photo, then uploads, orders and deletes home photos', async ({
+test('an agent sets a profile photo, then manages the photos and open houses of a home', async ({
   page,
 }) => {
   // Một lần đăng nhập cho cả hai loại ảnh: mỗi tài khoản có giới hạn số lần đăng nhập.
@@ -372,6 +372,20 @@ test('an agent sets a profile photo, then uploads, orders and deletes home photo
   await expect(page.getByText('Photo deleted.')).toBeVisible();
   await expect(rows).toHaveCount(1);
 
+  const openHouses = page.getByRole('region', { name: 'Open houses' });
+  await expect(openHouses.getByLabel('Time zone of the home')).toHaveText('Central');
+  const inTwoDays = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
+  await openHouses.getByLabel('Date').fill(inTwoDays);
+  await openHouses.getByLabel('Ends').fill('12:30');
+  await openHouses.getByRole('button', { name: 'Add open house' }).click();
+  await expect(openHouses.getByText('Enter an end time after the start.')).toBeVisible();
+  await openHouses.getByLabel('Ends').fill('15:30');
+  await openHouses.getByRole('button', { name: 'Add open house' }).click();
+  await expect(page.getByText('Open house added.')).toBeVisible();
+  const planned = openHouses.getByRole('listitem');
+  await expect(planned).toContainText(/1:00.*3:30\sPM C[SD]T/);
+  await expectAccessible(page);
+
   // Trang công khai có ảnh ngay.
   await page.goto('/account/homes');
   await page.getByRole('link', { name: street, exact: true }).click();
@@ -380,6 +394,8 @@ test('an agent sets a profile photo, then uploads, orders and deletes home photo
   await expect
     .poll(() => cover.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0);
+  await expect(page.getByRole('region', { name: 'Open houses' })).toContainText(/3:30\sPM C[SD]T/);
+  expect(await page.content()).toContain('"@type":"Event"');
 
   // Gỡ nhà thử, để các test đếm nhà không bị lệch.
   await page.goto('/account/homes');

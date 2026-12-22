@@ -1,5 +1,5 @@
 import { infiniteQueryOptions, queryOptions, skipToken } from '@tanstack/react-query';
-import type { Bbox, ListingFilters, ListingStatus } from '@homes/shared';
+import type { Bbox, ListingCard, ListingFilters, ListingStatus } from '@homes/shared';
 import { accountKey } from '@/lib/api/account-key';
 import { toHttpError } from '@/lib/api/http-error';
 import { orNull } from '@/lib/api/or-null';
@@ -22,6 +22,7 @@ export const listingKeys = {
   managedList: (status: ListingStatus | null) => [...listingKeys.managed, 'list', status] as const,
   managedDetail: (id: string) => [...listingKeys.managed, 'detail', id] as const,
   photos: (id: string) => [...accountKey, 'home-photos', id] as const,
+  openHouses: (id: string) => [...accountKey, 'open-houses', id] as const,
   photoUploads: (id: string) => [...listingKeys.photos(id), 'upload'] as const,
 };
 
@@ -196,6 +197,35 @@ export function photosOptions(id: string, api: Api) {
       return data.data;
     },
   });
+}
+
+export function openHousesOptions(id: string, api: Api) {
+  return queryOptions({
+    queryKey: listingKeys.openHouses(id),
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/listings/{id}/open-houses', {
+        params: { path: { id } },
+        signal,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+  });
+}
+
+/** Mọi nhà đang bán của một agent, gọi ở server. */
+export async function fetchAgentHomes(agentId: string, api: Api) {
+  const homes: ListingCard[] = [];
+  let cursor: string | undefined;
+  do {
+    const { data, error, response } = await api.GET('/api/v1/listings', {
+      params: { query: { agentId, status: 'active', sort: 'newest', limit: 50, cursor } },
+    });
+    if (!data) throw toHttpError(response.status, error);
+    homes.push(...data.data);
+    cursor = data.meta.nextCursor ?? undefined;
+  } while (cursor);
+  return homes;
 }
 
 /** Nhà tương tự ở trang chi tiết, gọi ở server. Không tải được thì là mảng rỗng. */

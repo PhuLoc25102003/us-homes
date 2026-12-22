@@ -34,7 +34,7 @@ export function HomeAgents({
           </AppLink>
         ) : null}
       </div>
-      <AgentGrid agents={agents.slice(0, SHOWN)} nameAs="h3" t={t} />
+      <AgentGrid agents={agents.slice(0, SHOWN)} nameAs="h3" locale={locale} t={t} />
     </section>
   );
 }

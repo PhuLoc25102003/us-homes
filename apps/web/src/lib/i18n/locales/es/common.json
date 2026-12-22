@@ -319,7 +319,11 @@
     "seeAll_other": "Ver los {{count}} agentes",
     "emptyTitle": "Aún no hay perfiles de agentes",
     "emptyHint": "Los perfiles aparecen aquí cuando se publican.",
-    "errorTitle": "No pudimos cargar los agentes"
+    "errorTitle": "No pudimos cargar los agentes",
+    "listedBy": "Publicada por",
+    "homes": "Casas publicadas por {{name}}",
+    "noHomes": "No hay casas en venta por ahora.",
+    "browse": "Ver todas las casas"
   },
   "sell": {
     "title": "¿En cuánto se vendería tu casa?",
@@ -776,6 +780,42 @@
       "pending": "Venta pendiente",
       "sold": "Vendida",
       "off_market": "Retirada del mercado"
+    }
+  },
+  "openHouse": {
+    "label": "Casa abierta:",
+    "title": "Casas abiertas",
+    "hint": "Visítala en este horario, sin cita. Las horas son las del lugar de la casa.",
+    "filter": "Casa abierta",
+    "thisWeekend": "Este fin de semana",
+    "weekend": "Casa abierta este fin de semana",
+    "eventName": "Casa abierta en {{address}}",
+    "goTo": "Ir a casas abiertas",
+    "empty": "No hay visitas abiertas programadas. Agrega una y aparecerá en la página de la casa y en la búsqueda.",
+    "date": "Fecha",
+    "startTime": "Empieza",
+    "endTime": "Termina",
+    "timeZone": "Zona horaria de la casa",
+    "add": "Agregar casa abierta",
+    "added": "Casa abierta agregada.",
+    "remove": "Quitar",
+    "removed": "Casa abierta quitada.",
+    "errors": {
+      "date": "Elige una hora que no haya pasado, dentro de 90 días.",
+      "startTime": "Escribe la hora de inicio.",
+      "endTime": "Escribe una hora posterior al inicio.",
+      "limit": "Esta casa ya tiene 10 visitas abiertas. Quita una primero.",
+      "add": "No pudimos agregar la casa abierta. Inténtalo de nuevo.",
+      "remove": "No pudimos quitar la casa abierta. Inténtalo de nuevo."
+    },
+    "zones": {
+      "America/New_York": "Este",
+      "America/Chicago": "Centro",
+      "America/Denver": "Montaña",
+      "America/Phoenix": "Arizona (sin horario de verano)",
+      "America/Los_Angeles": "Pacífico",
+      "America/Anchorage": "Alaska",
+      "Pacific/Honolulu": "Hawái"
     }
   }
 }

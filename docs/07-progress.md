@@ -6,9 +6,8 @@ Khung sườn đã dựng và chạy được: lint, typecheck, test, build, E2E
 
 Mỗi việc còn lại có spec đầy đủ, ở `docs/11-product-features.md` hoặc trong issue. Làm lần lượt từ trên xuống, không cần hỏi lại:
 
-1. Trang riêng của agent, lịch mở cửa: issue #60.
-2. So sánh nhà, ghi chú: issue #61.
-3. Nhập nhà từ MLS: issue #52.
+1. So sánh nhà, ghi chú: issue #61.
+2. Nhập nhà từ MLS: issue #52.
 
 Đang chờ khách hoặc luật sư: xoá tài khoản và tin đã gửi (#53), xoá bảng đăng nhập cũ (#54), khoá, nội dung và văn bản pháp lý (#55).
 
@@ -131,6 +130,7 @@ Theo `docs/09-tech-stack.md`.
 - [x] Trang dưới `/account` không còn chớp khung chờ khi mở; link chia sẻ luôn có ảnh (#40).
 - [x] Bản đồ: tìm khi kéo (`/listings/map` theo bbox) (#20).
 - [x] View Transitions: nối chuyển cảnh ảnh card → chi tiết (#20).
+- [x] Trang riêng của agent, thẻ agent ở trang nhà, lịch mở cửa và lọc theo cuối tuần (#69).
 - [x] Lọc theo diện tích, năm xây, HOA, từ khoá; không có nhà thì gợi ý bỏ điều kiện nào (#68).
 - [x] Tìm kiếm đã lưu, số nhà mới hiện trên web (#26).
 - [x] Email báo nhà mới cho tìm kiếm đã lưu, có link huỷ nhận (#48).

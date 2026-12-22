@@ -4,9 +4,13 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { searchParsers, type SearchState } from '../search-params';
+import { ChoicePills } from './choice-pills';
 import { DebouncedInput } from './debounced-input';
 
-type MoreFilterValues = Pick<SearchState, 'minSqft' | 'minYear' | 'maxHoa' | 'keyword'>;
+type MoreFilterValues = Pick<
+  SearchState,
+  'minSqft' | 'minYear' | 'maxHoa' | 'keyword' | 'openHouse'
+>;
 
 const NUMBERS = [
   { field: 'minSqft', maxLength: 9 },
@@ -14,7 +18,7 @@ const NUMBERS = [
   { field: 'maxHoa', maxLength: 6 },
 ] as const;
 
-/** Các điều kiện ít dùng hơn: diện tích, năm xây, HOA, từ khoá. */
+/** Các điều kiện ít dùng hơn: mở cửa cuối tuần, diện tích, năm xây, HOA, từ khoá. */
 export function MoreFilters({
   value,
   onChange,
@@ -26,6 +30,16 @@ export function MoreFilters({
   const id = useId();
   return (
     <>
+      <ChoicePills
+        name={`${id}-openHouse`}
+        legend={t('openHouse.filter')}
+        value={value.openHouse}
+        options={[
+          { value: null, label: t('filters.any') },
+          { value: 'weekend', label: t('openHouse.thisWeekend') },
+        ]}
+        onChange={(openHouse) => onChange({ openHouse })}
+      />
       {NUMBERS.map(({ field, maxLength }) => {
         const { parse } = searchParsers[field];
         return (
