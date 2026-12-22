@@ -1,7 +1,9 @@
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
 import { createSearchParamsCache } from 'nuqs/server';
+import { Suspense } from 'react';
 import { listingsInfiniteOptions } from '@/features/listings/queries';
+import { ListingGridSkeleton } from '@/features/listings/components/listing-grid';
 import { SearchResults } from '@/features/listings/components/search-results';
 import { searchParsers, toFilters } from '@/features/listings/search-params';
 import { publicApi } from '@/lib/api/server';
@@ -26,23 +28,35 @@ export async function generateMetadata({
   };
 }
 
-export default async function HomesPage({ params, searchParams }: PageProps<'/[locale]/homes'>) {
-  const locale = await requireLocale(params);
-  const { t } = await getT(locale);
-  const filters = toFilters(await searchParamsCache.parse(searchParams));
+type SearchParams = PageProps<'/[locale]/homes'>['searchParams'];
 
-  // Nạp sẵn trang đầu ở server: HTML đã có danh sách, client hydrate không gọi lại API.
+/** Nạp sẵn trang đầu ở server: HTML đã có danh sách, client hydrate không gọi lại API. */
+async function Results({ searchParams }: { searchParams: SearchParams }) {
+  const filters = toFilters(await searchParamsCache.parse(searchParams));
   const queryClient = getQueryClient();
   await queryClient.prefetchInfiniteQuery(
     listingsInfiniteOptions(filters, publicApi({ revalidate: 60, tags: ['listings'] })),
   );
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <SearchResults />
+    </HydrationBoundary>
+  );
+}
 
+/**
+ * Tiêu đề và khung chờ hiện ngay, danh sách tới sau. Dùng `Suspense` thay cho `loading.tsx`, vì
+ * `loading.tsx` ở đây bọc luôn trang chi tiết và làm nhà không tồn tại trả 200 thay vì 404.
+ */
+export default async function HomesPage({ params, searchParams }: PageProps<'/[locale]/homes'>) {
+  const locale = await requireLocale(params);
+  const { t } = await getT(locale);
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-h1 font-semibold">{t('search.title')}</h1>
-      <HydrationBoundary state={dehydrate(queryClient)}>
-        <SearchResults />
-      </HydrationBoundary>
+      <Suspense fallback={<ListingGridSkeleton />}>
+        <Results searchParams={searchParams} />
+      </Suspense>
     </div>
   );
 }

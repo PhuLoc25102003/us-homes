@@ -2,27 +2,15 @@
 
 import { useQueryStates } from 'nuqs';
 import { useTranslation } from 'react-i18next';
-import { EmptyState, ErrorState, LoadingState } from '@/components/common/state-views';
+import { EmptyState, ErrorState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useListingsSearch } from '../hooks';
 import { SEARCH_VIEWS, searchParsers, toFilters } from '../search-params';
 import { ListingCard } from './listing-card';
+import { ListingGrid, ListingGridSkeleton } from './listing-grid';
 import { ListingMap } from './listing-map';
 import { SearchFilters } from './search-filters';
-
-const GRID = 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3';
-
-function ResultsSkeleton() {
-  return (
-    <div className={GRID}>
-      {Array.from({ length: 6 }, (_, index) => (
-        <Skeleton key={index} className="h-72" />
-      ))}
-    </div>
-  );
-}
 
 /** Đủ 4 trạng thái: loading, empty, error, success. */
 export function SearchResults() {
@@ -33,11 +21,7 @@ export function SearchResults() {
 
   let body;
   if (query.isPending) {
-    body = (
-      <LoadingState label={t('search.loading')}>
-        <ResultsSkeleton />
-      </LoadingState>
-    );
+    body = <ListingGridSkeleton />;
   } else if (query.isError) {
     body = (
       <ErrorState
@@ -68,17 +52,20 @@ export function SearchResults() {
             ))}
           </div>
         </div>
-        <div className={cn(query.isPlaceholderData && 'opacity-60')}>
+        <div
+          aria-busy={query.isPlaceholderData}
+          className={cn('transition-opacity', query.isPlaceholderData && 'opacity-60')}
+        >
           {state.view === 'map' ? (
             <ListingMap listings={homes} />
           ) : (
-            <ul className={GRID}>
+            <ListingGrid>
               {homes.map((home, index) => (
                 <li key={home.id}>
                   <ListingCard listing={home} priority={index < 3} />
                 </li>
               ))}
-            </ul>
+            </ListingGrid>
           )}
         </div>
         {query.hasNextPage ? (

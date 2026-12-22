@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { AppLink } from '@/components/common/app-link';
 import { ListingCard } from '@/features/listings/components/listing-card';
+import { ListingGrid } from '@/features/listings/components/listing-grid';
 import { serializeSearch } from '@/features/listings/search-params';
 import { publicApi } from '@/lib/api/server';
 import { toHttpError } from '@/lib/api/http-error';
@@ -80,17 +81,17 @@ export default async function AreaPage({ params }: Props) {
       {listings.length === 0 ? (
         <p className="text-text-muted">{t('search.emptyHint')}</p>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ListingGrid>
           {listings.map((home, index) => (
             <li key={home.id}>
               <ListingCard listing={home} priority={index < 3} />
             </li>
           ))}
-        </ul>
+        </ListingGrid>
       )}
-      <Link href={searchHref} className="inline-flex min-h-11 items-center underline">
+      <AppLink href={searchHref} className="inline-flex min-h-11 items-center underline">
         {t('search.loadMore')}
-      </Link>
+      </AppLink>
     </div>
   );
 }

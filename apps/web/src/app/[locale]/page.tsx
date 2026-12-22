@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { AppLink } from '@/components/common/app-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { requireLocale } from '@/lib/i18n/params';
@@ -54,12 +54,12 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
         <ul className="mt-3 flex flex-wrap gap-2">
           {POPULAR.map(([state, city, label]) => (
             <li key={city}>
-              <Link
+              <AppLink
                 href={localePath(locale, routes.area(state, city))}
                 className="inline-flex min-h-11 items-center rounded-full border border-border-strong bg-surface px-4 hover:bg-surface-muted"
               >
                 {label}
-              </Link>
+              </AppLink>
             </li>
           ))}
         </ul>

@@ -61,7 +61,7 @@ export function LoginForm() {
         <FieldError id={`${id}-password-error`}>{errors.password?.message}</FieldError>
       </Field>
       <FieldError>{login.isError ? t('login.error') : null}</FieldError>
-      <Button type="submit" loading={login.isPending}>
+      <Button type="submit" loading={login.isPending || login.isSuccess}>
         {t('login.submit')}
       </Button>
     </form>

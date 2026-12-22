@@ -51,6 +51,11 @@ const reactCompiler = {
   message: 'React Compiler đã tự ghi nhớ kết quả, không cần viết tay.',
 };
 
+const nextLink = {
+  name: 'next/link',
+  message: 'Dùng AppLink trong components/common/app-link.tsx để có báo hiệu đang chuyển trang.',
+};
+
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -59,7 +64,7 @@ export default defineConfig([
   {
     files: ['src/**/*.{ts,tsx}'],
     rules: {
-      'no-restricted-imports': ['error', { paths: [reactCompiler] }],
+      'no-restricted-imports': ['error', { paths: [reactCompiler, nextLink] }],
       'no-restricted-syntax': ['error', ...designTokens, ...routesOnly],
     },
   },
@@ -81,7 +86,7 @@ export default defineConfig([
       'no-restricted-imports': [
         'error',
         {
-          paths: [reactCompiler],
+          paths: [reactCompiler, nextLink],
           patterns: [
             {
               group: ['**/api', '**/api/*', '@/features/*/api', '@/lib/api/*'],
@@ -92,6 +97,10 @@ export default defineConfig([
         },
       ],
     },
+  },
+  {
+    files: ['src/components/common/app-link.tsx'],
+    rules: { 'no-restricted-imports': ['error', { paths: [reactCompiler] }] },
   },
   {
     // Test được giả lập client API và viết đường dẫn, key trực tiếp.

@@ -2,10 +2,16 @@
 
 import type { ListingCard } from '@homes/shared';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import MapView, { Marker, NavigationControl, Popup, type MapRef } from 'react-map-gl/maplibre';
+import MapView, {
+  Marker,
+  NavigationControl,
+  Popup,
+  type MapRef,
+  type MarkerInstance,
+} from 'react-map-gl/maplibre';
+import { AppLink } from '@/components/common/app-link';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { formatUsd } from '@/lib/utils';
@@ -22,6 +28,13 @@ function boundsOf(listings: ListingCard[]): Bounds | null {
   const lngs = listings.map((home) => home.longitude);
   const lats = listings.map((home) => home.latitude);
   return [Math.min(...lngs), Math.min(...lats), Math.max(...lngs), Math.max(...lats)];
+}
+
+/** MapLibre tự gán vai trò nút cho khung marker nếu chưa có, nhưng nút thật nằm bên trong. */
+function clearMarkerRole(marker: MarkerInstance | null) {
+  const element = marker?.getElement();
+  element?.setAttribute('role', 'presentation');
+  element?.setAttribute('aria-label', '');
 }
 
 /** Bản đồ chỉ tạo một lần. Danh sách nhà đổi thì React thêm bớt marker và dời khung nhìn. */
@@ -50,7 +63,6 @@ export default function ListingMapInner({ listings }: { listings: ListingCard[] 
       cooperativeGestures
       locale={{
         'Map.Title': t('map.label'),
-        'Marker.Title': t('map.marker'),
         'NavigationControl.ZoomIn': t('map.zoomIn'),
         'NavigationControl.ZoomOut': t('map.zoomOut'),
         'AttributionControl.ToggleAttribution': t('map.attribution'),
@@ -63,6 +75,7 @@ export default function ListingMapInner({ listings }: { listings: ListingCard[] 
       {listings.map((home) => (
         <Marker
           key={home.id}
+          ref={clearMarkerRole}
           longitude={home.longitude}
           latitude={home.latitude}
           onClick={(event) => {
@@ -91,13 +104,13 @@ export default function ListingMapInner({ listings }: { listings: ListingCard[] 
           closeButton={false}
           onClose={() => setSelectedId(null)}
         >
-          <Link
+          <AppLink
             href={toPath(routes.listing(selected))}
             className="flex min-h-11 flex-col justify-center"
           >
             <span className="text-body font-semibold">{formatUsd(selected.priceUsd)}</span>
             <span className="text-small underline">{selected.addressLine}</span>
-          </Link>
+          </AppLink>
         </Popup>
       ) : null}
     </MapView>

@@ -65,6 +65,16 @@ describe('SearchFilters', () => {
     expect(city()).toHaveValue('');
   });
 
+  it('xoá bộ lọc ngay khi đang gõ thì chữ vừa gõ không quay lại', async () => {
+    renderFilters();
+    type(city(), 'Miami');
+    fireEvent.blur(city());
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    await wait(1000);
+    expect(city()).toHaveValue('');
+    expect(queries().at(-1)).toBe('');
+  });
+
   it('ô giá bỏ ký tự không phải số', async () => {
     renderFilters();
     const price = screen.getByRole('textbox', { name: 'Min price' });

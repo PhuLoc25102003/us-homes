@@ -184,7 +184,6 @@
     "label": "Map of homes",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
-    "marker": "Home on map",
     "attribution": "Show map credits",
     "scrollZoom": "Use Ctrl + scroll to zoom the map",
     "scrollZoomMac": "Use ⌘ + scroll to zoom the map",

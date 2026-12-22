@@ -2,9 +2,9 @@
 
 import type { ListingCard } from '@homes/shared';
 import { Heart } from 'lucide-react';
-import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { AppLink } from '@/components/common/app-link';
 import { Button } from '@/components/ui/button';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
@@ -22,7 +22,7 @@ export function SaveButton({ listing, className }: { listing: ListingCard; class
     toast(t('saved.loginRequired'), {
       action: (
         <Button asChild variant="secondary" className="ml-auto">
-          <Link href={toPath(routes.login)}>{t('nav.login')}</Link>
+          <AppLink href={toPath(routes.login)}>{t('nav.login')}</AppLink>
         </Button>
       ),
     });

@@ -184,7 +184,6 @@
     "label": "Mapa de casas",
     "zoomIn": "Acercar",
     "zoomOut": "Alejar",
-    "marker": "Casa en el mapa",
     "attribution": "Mostrar créditos del mapa",
     "scrollZoom": "Usa Ctrl + desplazamiento para hacer zoom en el mapa",
     "scrollZoomMac": "Usa ⌘ + desplazamiento para hacer zoom en el mapa",

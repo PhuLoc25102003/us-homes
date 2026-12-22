@@ -129,6 +129,26 @@ body {
   outline-offset: 2px;
 }
 
+/* Thanh tiến trình khi chuyển trang (AppLink). Trễ 150 ms để trang tải nhanh không bị nháy. */
+@keyframes route-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
+.route-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: 3px;
+  background: var(--primary);
+  transform-origin: left;
+  animation: route-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) 150ms both;
+}
+
 /* Popup của MapLibre có nền trắng cố định: đưa về token để đọc được ở chế độ tối. */
 .maplibregl-popup .maplibregl-popup-content {
   background: var(--surface);

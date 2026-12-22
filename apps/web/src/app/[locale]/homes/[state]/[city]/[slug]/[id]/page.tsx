@@ -1,9 +1,9 @@
 import { buildBreadcrumbJsonLd, buildListingJsonLd } from '@homes/shared';
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { cache } from 'react';
+import { AppLink } from '@/components/common/app-link';
 import { JsonLd } from '@/components/common/json-ld';
 import { ContactAgentForm } from '@/features/listings/components/contact-agent-form';
 import { MortgageCalculator } from '@/features/listings/components/mortgage-calculator';
@@ -94,9 +94,9 @@ export default async function ListingPage({ params }: Props) {
         <ol className="flex flex-wrap gap-x-2">
           {crumbs.slice(0, -1).map((crumb) => (
             <li key={crumb.url}>
-              <Link href={crumb.url} className="inline-flex min-h-11 items-center underline">
+              <AppLink href={crumb.url} className="inline-flex min-h-11 items-center underline">
                 {crumb.name}
-              </Link>
+              </AppLink>
               <span aria-hidden> /</span>
             </li>
           ))}
