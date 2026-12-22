@@ -83,6 +83,7 @@ model User {
   refreshSessions RefreshSession[]
   listings        Listing[]        @relation("ListingAgent")
   savedHomes      SavedHome[]
+  savedSearches   SavedSearch[]
   assignedLeads   Lead[]           @relation("LeadAssignee")
   agentProfile    AgentProfile?
   oauthAccounts   OAuthAccount[]
@@ -206,6 +207,23 @@ model SavedHome {
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
   @@id([userId, listingId])
+  @@index([userId, createdAt])
+}
+
+/// Bộ lọc người mua lưu lại để xem nhà mới.
+model SavedSearch {
+  id           String   @id @default(cuid())
+  userId       String
+  filters      Json
+  /// Bộ lọc viết theo một dạng cố định, để không lưu trùng.
+  filterKey    String
+  /// Nhà đăng sau mốc này là nhà mới.
+  lastViewedAt DateTime @default(now())
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, filterKey])
   @@index([userId, createdAt])
 }
 

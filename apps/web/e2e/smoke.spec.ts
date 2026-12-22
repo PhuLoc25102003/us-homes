@@ -255,6 +255,40 @@ test('guest saving a home is asked to log in', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Remove from saved' })).toHaveCount(0);
 });
 
+test('a buyer saves a search, opens it again and removes it', async ({ page }) => {
+  const saveSearch = page.getByRole('button', { name: 'Save search' });
+  await page.goto('/homes');
+  await expect(page.getByText('12 homes', { exact: true })).toBeVisible();
+  await expect(saveSearch).toHaveCount(0);
+  await page.goto('/homes?city=Austin&state=TX&beds=2');
+  await saveSearch.click();
+  await expect(page.getByText('Log in to save searches.')).toBeVisible();
+
+  await page.goto('/login');
+  await page.getByRole('textbox', { name: 'Email' }).fill('buyer@example.com');
+  await page.locator('input[type="password"]').fill('Password-12345!');
+  await page.locator('main button[type="submit"]').click();
+  await expect(page).toHaveURL(/\/account\/saved$/);
+  await page.goto('/homes?city=Austin&state=TX&beds=2');
+  await saveSearch.click();
+  await expect(page.getByText(/^Search saved/)).toBeVisible();
+
+  await page.goto('/account/saved');
+  const searches = page.getByRole('region', { name: 'Saved searches' });
+  await expect(searches.getByRole('listitem')).toHaveCount(1);
+  await settle(page);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations.filter((v) => /serious|critical/.test(v.impact ?? '')).map((v) => v.id),
+  ).toEqual([]);
+  await searches.getByRole('link', { name: 'Austin, TX · 2+ beds' }).click();
+  await expect(page).toHaveURL(/\/homes\?state=TX&city=Austin&beds=2$/);
+
+  await page.goto('/account/saved');
+  await searches.getByRole('button', { name: 'Remove search: Austin, TX · 2+ beds' }).click();
+  await expect(searches.getByText(/^No saved searches yet/)).toBeVisible();
+});
+
 test.describe('home page', () => {
   test('shows homes from the API and is cached (ISR)', async ({ page, request }) => {
     await page.goto('/');

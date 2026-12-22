@@ -156,6 +156,20 @@
     "loginRequired": "Inicia sesión para guardar casas.",
     "updateFailed": "No pudimos actualizar tus casas guardadas. Inténtalo de nuevo."
   },
+  "searches": {
+    "title": "Búsquedas guardadas",
+    "save": "Guardar búsqueda",
+    "saved": "Búsqueda guardada. Contaremos las casas nuevas por ti.",
+    "view": "Ver",
+    "loginRequired": "Inicia sesión para guardar búsquedas.",
+    "saveFailed": "No pudimos guardar esta búsqueda. Inténtalo de nuevo.",
+    "limit": "Puedes guardar hasta 20 búsquedas. Elimina una para guardar otra.",
+    "empty": "Aún no tienes búsquedas guardadas. Filtra casas y elige Guardar búsqueda.",
+    "newHomes_one": "{{count}} casa nueva",
+    "newHomes_other": "{{count}} casas nuevas",
+    "remove": "Eliminar búsqueda: {{name}}",
+    "removeFailed": "No pudimos eliminar esta búsqueda. Inténtalo de nuevo."
+  },
   "states": {
     "loading": "Cargando",
     "retry": "Reintentar",

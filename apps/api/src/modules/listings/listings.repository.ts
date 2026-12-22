@@ -69,14 +69,14 @@ const FEATURED_SELECT = {
 type FeaturedRow = Prisma.ListingGetPayload<{ select: typeof FEATURED_SELECT }>;
 
 /** Nhà khách xem được và đang bán. */
-const ACTIVE = { status: 'active', deletedAt: null } satisfies Prisma.ListingWhereInput;
+export const ACTIVE = { status: 'active', deletedAt: null } satisfies Prisma.ListingWhereInput;
 /** Nhà được Google lập chỉ mục. Đã bán hoặc gỡ vẫn có trang, nhưng trang đó đặt `noindex`. */
 const INDEXED = {
   status: { in: ['active', 'pending'] },
   deletedAt: null,
 } satisfies Prisma.ListingWhereInput;
 
-function filtersToWhere(filters: Partial<ListingFilters>): Prisma.ListingWhereInput {
+export function filtersToWhere(filters: Partial<ListingFilters>): Prisma.ListingWhereInput {
   const { state, city, zip, minPrice, maxPrice, beds, baths, type, status } = filters;
   return {
     deletedAt: null,

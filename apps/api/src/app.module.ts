@@ -25,6 +25,7 @@ import { SavedHomesModule } from './modules/saved-homes/saved-homes.module';
 import { SellerRequestsModule } from './modules/seller-requests/seller-requests.module';
 import { AgentsModule } from './modules/agents/agents.module';
 import { BrokeragesModule } from './modules/brokerages/brokerages.module';
+import { SavedSearchesModule } from './modules/saved-searches/saved-searches.module';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -53,6 +54,7 @@ import { UsersModule } from './modules/users/users.module';
     SellerRequestsModule,
     AgentsModule,
     BrokeragesModule,
+    SavedSearchesModule,
     HealthModule,
   ],
   providers: [

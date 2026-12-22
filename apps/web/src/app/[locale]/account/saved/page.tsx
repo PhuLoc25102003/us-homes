@@ -1,7 +1,8 @@
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
 import { SavedHomes } from '@/features/listings/components/saved-homes';
-import { savedHomesOptions } from '@/features/listings/queries';
+import { SavedSearches } from '@/features/listings/components/saved-searches';
+import { savedHomesOptions, savedSearchesOptions } from '@/features/listings/queries';
 import { sessionApi } from '@/lib/api/server';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
@@ -20,12 +21,22 @@ export default async function SavedPage({ params }: PageProps<'/[locale]/account
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
   const queryClient = getQueryClient();
-  await queryClient.prefetchQuery(savedHomesOptions(await sessionApi()));
+  const api = await sessionApi();
+  await Promise.all([
+    queryClient.prefetchQuery(savedHomesOptions(api)),
+    queryClient.prefetchQuery(savedSearchesOptions(api)),
+  ]);
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-h1 font-semibold">{t('saved.title')}</h1>
       <HydrationBoundary state={dehydrate(queryClient)}>
         <SavedHomes />
+        <section aria-labelledby="saved-searches" className="mt-6 flex flex-col gap-2">
+          <h2 id="saved-searches" className="text-h2 font-semibold">
+            {t('searches.title')}
+          </h2>
+          <SavedSearches />
+        </section>
       </HydrationBoundary>
     </div>
   );

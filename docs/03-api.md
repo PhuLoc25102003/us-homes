@@ -17,6 +17,9 @@ Tiền tố `/api/v1`. Tài liệu sống ở `/api/docs` (OpenAPI). Web sinh ki
 | GET               | /listings/managed/:id                              | AGENT+              | Chi tiết để sửa, chỉ người được sửa                                                                  |
 | POST/PATCH/DELETE | /listings(/:id)                                    | AGENT+              | Ai được sửa: xem 04. PATCH gửi `null` để xoá trường không bắt buộc                                   |
 | GET/PUT/DELETE    | /saved-homes(/:id)                                 | Đăng nhập           | Giới hạn số nhà lưu                                                                                  |
+| GET, POST         | /saved-searches                                    | Đăng nhập           | Bộ lọc đã lưu kèm số nhà mới từ lần xem cuối; tối đa 20, lưu trùng trả bản cũ                        |
+| POST              | /saved-searches/:id/viewed                         | Đăng nhập           | Đánh dấu đã xem, số nhà mới về 0                                                                     |
+| DELETE            | /saved-searches/:id                                | Đăng nhập           | Id của người khác coi như không có                                                                   |
 | POST              | /leads                                             | Công khai           | Rate limit, Turnstile, bằng chứng đồng ý                                                             |
 | GET               | /leads                                             | AGENT+              | Khách hỏi mua kèm tóm tắt căn nhà, cursor. Ghi AuditLog                                              |
 | POST              | /seller-requests                                   | Công khai           | Chủ nhà hỏi giá. Rate limit, bằng chứng đồng ý. 503 nếu chưa rõ công ty của trang                    |
