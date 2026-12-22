@@ -8,9 +8,10 @@ import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
 import { config as loadEnvFile } from 'dotenv';
+import { Logger as PinoLogger } from 'nestjs-pino';
 import { AppModule } from './app.module';
 import { Env, parseCorsOrigins, parseTrustedProxies, validateEnv } from './config/env';
-import { buildLoggerOptions, PinoLoggerService } from './config/logger';
+import { buildLoggerOptions } from './config/logger';
 import { setupSwagger } from './config/swagger';
 
 async function bootstrap(): Promise<void> {
@@ -27,7 +28,7 @@ async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestFastifyApplication>(AppModule, adapter, {
     bufferLogs: true,
   });
-  app.useLogger(new PinoLoggerService(app.getHttpAdapter().getInstance().log));
+  app.useLogger(app.get(PinoLogger));
   const config = app.get<ConfigService<Env, true>>(ConfigService);
 
   app.setGlobalPrefix('api/v1');
