@@ -39,7 +39,9 @@
     "areas": "Browse by area",
     "areaHomes_one": "{{count}} home from {{price}}",
     "areaHomes_other": "{{count}} homes from {{price}}",
-    "photoCredits": "Photos:"
+    "photoCredits": "Photos:",
+    "allAreas_one": "See {{count}} area",
+    "allAreas_other": "See all {{count}} areas"
   },
   "search": {
     "title": "Homes for sale",
@@ -146,9 +148,15 @@
     "intro": "See the homes you saved. Agents manage homes and messages here.",
     "show": "Show password",
     "hide": "Hide password",
-    "noAccount": "New here?",
     "forgot": "Forgot your password?",
-    "unverified": "Confirm your email first. We just sent you a new link."
+    "unverified": "Confirm your email first. We just sent you a new link.",
+    "noAccount": "New here?",
+    "edit": "Edit",
+    "editEmail": "Edit email",
+    "continue": "Continue",
+    "passwordTitle": "Enter your password",
+    "passwordIntro": "Almost there.",
+    "passwordRequired": "Enter your password."
   },
   "saved": {
     "title": "Saved homes",
@@ -206,7 +214,14 @@
     "description": "Browse homes for sale in {{place}}.",
     "nearby": "Nearby cities",
     "zips": "Homes by ZIP code",
-    "wholeCity": "All homes in {{place}}"
+    "wholeCity": "All homes in {{place}}",
+    "allTitle": "Homes by area",
+    "allDescription": "Every city with homes for sale, listed by state.",
+    "filter": "Find a city or state",
+    "noMatch": "No homes in “{{text}}” yet",
+    "noMatchHint": "Check the spelling, or try the state instead.",
+    "showAll": "Show all areas",
+    "errorTitle": "We could not load the areas"
   },
   "footer": {
     "equal": "Equal Housing Opportunity",
@@ -224,7 +239,7 @@
   },
   "mortgage": {
     "title": "Estimated monthly payment",
-    "down": "Down payment (%)",
+    "down": "Down (%)",
     "rate": "Rate (%)",
     "term": "Years",
     "perMonth": "per month",
@@ -311,12 +326,21 @@
     "signIn": "Your session ended. Opening the log in page.",
     "forbiddenTitle": "You cannot open this page",
     "forbiddenHint": "It is only for the agents who work on it. Ask your brokerage if you need access.",
-    "profile": "Profile",
+    "profile": "Public profile",
     "settings": "Your account",
     "mfaTitle": "Turn on two-step login first",
     "mfaHint": "Your work pages hold client details, so your account needs a code from your phone as well as your password.",
     "mfaAction": "Set up two-step login",
-    "staff": "Staff"
+    "staff": "Staff",
+    "work": "Work",
+    "personal": "Personal",
+    "more": "More",
+    "short": {
+      "homes": "Homes",
+      "profile": "Profile",
+      "saved": "Saved",
+      "settings": "Account"
+    }
   },
   "manage": {
     "title": "Manage homes",
@@ -384,7 +408,8 @@
       "propertyTaxYearlyUsd": "Enter whole dollars, or leave it empty.",
       "description": "Use 5,000 characters or fewer."
     },
-    "fairHousing": "Check this wording: {{phrases}}. Under Fair Housing rules, describe the home, not who should live in it."
+    "fairHousing": "Check this wording: {{phrases}}. Under Fair Housing rules, describe the home, not who should live in it.",
+    "back": "All homes"
   },
   "inbox": {
     "title": "Inbox",
@@ -422,7 +447,6 @@
     "passwordHint": "At least {{count}} characters.",
     "submit": "Create account",
     "legal": "By creating an account you agree to:",
-    "haveAccount": "Already have an account?",
     "error": "We could not create your account. Please wait a minute and try again.",
     "errors": {
       "displayName": "Enter your name.",
@@ -430,7 +454,10 @@
       "password": "Use at least {{count}} characters."
     },
     "checkEmail": "Check your email to finish signing up.",
-    "checkEmailHint": "Open the link we sent you, then log in. No email after a few minutes? Check spam, or log in to get a new link."
+    "checkEmailHint": "Open the link we sent you, then log in. No email after a few minutes? Check spam, or log in to get a new link.",
+    "haveAccount": "Already have an account?",
+    "detailsTitle": "Create your account",
+    "detailsIntro": "Two more things and you are in."
   },
   "verifyEmail": {
     "title": "Confirm your email",
@@ -460,14 +487,14 @@
   "oauth": {
     "google": "Continue with Google",
     "apple": "Continue with Apple",
-    "orEmail": "or use your email",
     "errors": {
       "cancelled": "You closed the sign-in window. Try again, or use your email.",
       "failed": "We could not sign you in. Try again, or use your email.",
       "email_in_use": "This email already has an account with a password. Log in with your password below.",
       "email_unverified": "That account has no confirmed email address. Use another account, or your email.",
       "locked": "This account is locked. Contact us for help."
-    }
+    },
+    "or": "or"
   },
   "settings": {
     "title": "Your account",
@@ -478,7 +505,8 @@
     "dataExcluded": "Requests you sent from the Sell page are not in this file, because that form does not ask for an email. Names and phone numbers typed into the forms are left out.",
     "download": "Download my data",
     "downloaded": "Your data was downloaded.",
-    "downloadFailed": "We could not prepare your data. Please try again."
+    "downloadFailed": "We could not prepare your data. Please try again.",
+    "details": "Your details"
   },
   "twoFactor": {
     "title": "Enter your code",

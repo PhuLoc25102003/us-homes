@@ -160,6 +160,14 @@ html {
   scroll-padding-top: 6rem;
 }
 
+/* Thanh dưới đáy của khu tài khoản: phần tử đang focus và thông báo không được nằm dưới nó. */
+@media (width < 64rem) {
+  html:has([data-bottom-nav]) {
+    --above-bottom-nav: 5rem;
+    scroll-padding-bottom: 6rem;
+  }
+}
+
 body {
   background: var(--bg);
   color: var(--text);

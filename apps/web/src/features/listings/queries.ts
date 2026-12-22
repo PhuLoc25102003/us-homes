@@ -160,6 +160,11 @@ export async function fetchSitemapHomes(page: number, api: Api) {
   return data;
 }
 
+/** Mọi thành phố đang có nhà bán, `null` khi không tải được. Gọi ở server. */
+export async function fetchCities(api: Api) {
+  return (await orNull(api.GET('/api/v1/listings/cities')))?.data ?? null;
+}
+
 /** Trang thành phố và ZIP đủ nhà để lập chỉ mục. */
 export async function fetchSitemapAreas(api: Api) {
   const { data, error, response } = await api.GET('/api/v1/listings/sitemap/areas');
@@ -233,5 +238,6 @@ export async function fetchHomePage(api: Api) {
       : null,
     areas: areas?.data ?? [],
     totalHomes: areas?.meta.totalHomes ?? null,
+    totalAreas: areas?.meta.totalAreas ?? 0,
   };
 }

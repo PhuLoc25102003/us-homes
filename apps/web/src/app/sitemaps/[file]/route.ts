@@ -29,6 +29,7 @@ export async function GET(_request: Request, { params }: RouteContext<'/sitemaps
       routes.homes,
       routes.sell,
       routes.agents,
+      routes.areas,
       ...areas.map(({ state, city, zip }) => routes.area(state, city, zip ?? undefined)),
     ];
     return xmlResponse(buildSitemap(paths.flatMap((path) => inEveryLocale(path))));

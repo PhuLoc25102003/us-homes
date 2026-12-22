@@ -1,5 +1,6 @@
 'use client';
 
+import { Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LocalTime } from '@/components/common/local-time';
 import { MessageItem, MessageList } from '@/components/common/message-list';
@@ -22,7 +23,10 @@ export function SellerRequestList() {
             <LocalTime value={createdAt} className="text-small text-text-muted" />
           </div>
           <Button asChild variant="secondary" className="self-start">
-            <a href={`tel:${phone}`}>{formatUsPhone(phone)}</a>
+            <a href={`tel:${phone}`}>
+              <Phone aria-hidden className="size-5" />
+              {formatUsPhone(phone)}
+            </a>
           </Button>
         </MessageItem>
       )}

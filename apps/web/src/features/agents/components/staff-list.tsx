@@ -1,7 +1,9 @@
 'use client';
 
+import { ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { MessageItem, MessageList } from '@/components/common/message-list';
+import { cn } from '@/lib/utils';
 import { useStaff } from '../hooks';
 import { ResetStaffMfa } from './reset-staff-mfa';
 
@@ -15,22 +17,32 @@ export function StaffList() {
       loadingLabel={t('staff.loading')}
       moreLabel={t('staff.loadMore')}
     >
-      {({ id, name, email, role, mfaEnabled, isSelf }) => (
-        <MessageItem key={id}>
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="min-w-0">
-              <h2 className="text-h3 font-semibold break-words">
-                {isSelf ? t('staff.you', { name }) : name}
-              </h2>
-              <p className="break-words text-text-muted">{email}</p>
-              <p className="text-small text-text-muted">
-                {t(`staff.roles.${role}`)} · {t(mfaEnabled ? 'staff.mfaOn' : 'staff.mfaOff')}
-              </p>
+      {({ id, name, email, role, mfaEnabled, isSelf }) => {
+        const Shield = mfaEnabled ? ShieldCheck : ShieldAlert;
+        return (
+          <MessageItem key={id}>
+            <div className="grid gap-x-6 gap-y-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_8rem_17rem]">
+              <div className="min-w-0">
+                <h2 className="text-h3 font-semibold break-words">
+                  {isSelf ? t('staff.you', { name }) : name}
+                </h2>
+                <p className="break-words text-text-muted">{email}</p>
+              </div>
+              <p className="xl:pt-0.5">{t(`staff.roles.${role}`)}</p>
+              <div className="flex flex-col items-start gap-2 sm:col-start-2 xl:col-start-3">
+                <p className="flex items-center gap-2 text-small">
+                  <Shield
+                    aria-hidden
+                    className={cn('size-5 shrink-0', mfaEnabled ? 'text-success' : 'text-warning')}
+                  />
+                  {t(mfaEnabled ? 'staff.mfaOn' : 'staff.mfaOff')}
+                </p>
+                {mfaEnabled && !isSelf ? <ResetStaffMfa id={id} name={name} /> : null}
+              </div>
             </div>
-            {mfaEnabled && !isSelf ? <ResetStaffMfa id={id} name={name} /> : null}
-          </div>
-        </MessageItem>
-      )}
+          </MessageItem>
+        );
+      }}
     </MessageList>
   );
 }

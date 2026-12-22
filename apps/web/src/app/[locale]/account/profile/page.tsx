@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/common/page-heading';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
 import { AgentProfile } from '@/features/agents/components/agent-profile';
@@ -22,10 +23,7 @@ export default async function ProfilePage({ params }: PageProps<'/[locale]/accou
   await queryClient.prefetchQuery(agentProfileOptions(await sessionApi()));
   return (
     <>
-      <div>
-        <h1 className="text-h1 font-semibold">{t('profile.title')}</h1>
-        <p className="mt-2 max-w-[65ch] text-text-muted">{t('profile.intro')}</p>
-      </div>
+      <PageHeading title={t('profile.title')} intro={t('profile.intro')} />
       <HydrationBoundary state={dehydrate(queryClient)}>
         <AgentProfile />
       </HydrationBoundary>

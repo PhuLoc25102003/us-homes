@@ -448,6 +448,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/listings/cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every city with active listings, most homes first */
+        get: operations["ListingsController_cities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/listings/areas/{state}/{city}": {
         parameters: {
             query?: never;
@@ -1777,7 +1794,34 @@ export interface operations {
                         }[];
                         meta: {
                             totalHomes: number;
+                            totalAreas: number;
                         };
+                    };
+                };
+            };
+        };
+    };
+    ListingsController_cities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            city: string;
+                            state: string;
+                            count: number;
+                            minPriceUsd: number;
+                        }[];
                     };
                 };
             };

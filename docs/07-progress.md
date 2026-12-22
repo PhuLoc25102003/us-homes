@@ -2,6 +2,22 @@
 
 Khung sườn đã dựng và chạy được: lint, typecheck, test, build, E2E đều qua (22/12/2026). Việc còn lại (theo playbook), đánh `[x]` khi xong kèm số PR.
 
+## Thứ tự làm
+
+Mỗi việc còn lại có spec đầy đủ, ở `docs/11-product-features.md` hoặc trong issue. Làm lần lượt từ trên xuống, không cần hỏi lại:
+
+1. Email báo agent khi có khách, trạng thái từng khách: issue #56.
+2. Trang nhà đủ thông tin, xem hết ảnh, bản đồ, hẹn xem nhà: issue #57.
+3. Tải ảnh nhà và ảnh agent, ảnh qua CDN: issue #50.
+4. Lịch sử giá, email báo giảm giá: issue #58.
+5. Sentry, OpenTelemetry, cờ tính năng: issue #51.
+6. Thêm bộ lọc: issue #59.
+7. Trang riêng của agent, lịch mở cửa: issue #60.
+8. So sánh nhà, ghi chú: issue #61.
+9. Nhập nhà từ MLS: issue #52.
+
+Đang chờ khách hoặc luật sư: xoá tài khoản và tin đã gửi (#53), xoá bảng đăng nhập cũ (#54), khoá, nội dung và văn bản pháp lý (#55).
+
 ## Việc tiếp theo
 
 - [x] Xác minh khung sườn: `npm install`, migrate, seed, `api:contract`, lint, typecheck, test, build, E2E.
@@ -26,7 +42,7 @@ Theo `docs/10-design-direction.md`. Mỗi đợt một PR, làm theo thứ tự.
 
 - [x] Agent quản lý nhà: thêm, sửa, đổi trạng thái, gỡ; trang công khai làm mới ngay (#17).
 - [x] Hộp thư khách mua và chủ nhà cần bán (#17).
-- [ ] Tải ảnh nhà và ảnh agent (cần dịch vụ lưu ảnh).
+- [ ] Tải ảnh nhà và ảnh agent (issue #50).
 
 Đợt 4 (issue #19):
 
@@ -59,6 +75,14 @@ Theo `docs/10-design-direction.md`. Mỗi đợt một PR, làm theo thứ tự.
 
 - [x] Turnstile ở form liên hệ, form bán nhà và đăng ký; tắt khi chưa có khoá (#28).
 - [x] Trang tài khoản cho mọi vai trò, có nút tải dữ liệu của mình (#28).
+
+Đợt 9 (issue #49):
+
+- [x] Đăng nhập và đăng ký làm lại: một cột ở giữa, hai bước email rồi mật khẩu, không ảnh (#62).
+- [x] Khu tài khoản: menu bên chia việc công ty và đồ cá nhân, thanh dưới đáy ở điện thoại, bỏ hàng tab (#62).
+- [x] Trang `/areas`: mọi thành phố có nhà bán, xếp theo bang, có ô lọc (#62).
+- [x] Mọi trang chung một lề với header, tiêu đề chung một kiểu chữ; nút liên hệ dính đáy ở trang nhà trên điện thoại (#62).
+- [x] Đánh giá tính năng và spec cho sáu đợt tiếp theo (#62).
 
 ## Chuyển sang thư viện chuẩn
 
@@ -95,13 +119,13 @@ Theo `docs/09-tech-stack.md`.
 
 ## Dữ liệu và hạ tầng
 
-- [ ] Nhập listing từ MLS/IDX (BullMQ + cron, đồng bộ tăng dần theo `source`, `externalId`).
+- [ ] Nhập listing từ MLS/IDX (đồng bộ tăng dần theo `source`, `externalId`; issue #52).
 - [x] Webhook `revalidateTag` khi listing đổi (#17).
 - [x] Sitemap chia lô khi >50.000 URL (#24).
-- [ ] Sentry + OpenTelemetry; feature flags.
+- [ ] Sentry + OpenTelemetry; feature flags (issue #51).
 - [x] Nâng thư viện: MapLibre 6, knip 6, tsup 9, Next 16.5 và các bản nhỏ (#30).
 - [x] MSW cho test web, kèm test tự gia hạn phiên. Không dùng Testcontainers: `docker compose` và service Postgres của CI đã đủ (#30).
-- [ ] Ảnh qua CDN (Cloudinary/imgix).
+- [ ] Ảnh qua CDN (issue #50).
 
 ## Trải nghiệm
 

@@ -23,7 +23,7 @@ describe('fetchHomePage', () => {
       apiWith({
         '/featured': { data: { home: home('b'), photos: null } },
         '': { data: ['a', 'b', 'c', 'd'].map(home), meta: { nextCursor: null, limit: 4 } },
-        '/areas': { data: [], meta: { totalHomes: 9 } },
+        '/areas': { data: [], meta: { totalHomes: 9, totalAreas: 0 } },
       }),
     );
     expect(page.newest?.map(({ id }) => id)).toEqual(['a', 'c', 'd']);

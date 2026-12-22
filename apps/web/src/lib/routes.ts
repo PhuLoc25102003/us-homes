@@ -9,6 +9,7 @@ export const routes = {
   homes: '/homes',
   sell: '/sell',
   agents: '/agents',
+  areas: '/areas',
   login: '/login',
   signup: '/signup',
   forgotPassword: '/forgot-password',

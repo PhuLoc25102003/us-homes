@@ -1,6 +1,7 @@
 'use client';
 
 import type { ManagedListing } from '@homes/shared';
+import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -34,8 +35,13 @@ export function RemoveListing({ listing }: { listing: ManagedListing }) {
   return (
     <AlertDialog open={isOpen} onOpenChange={setIsOpen}>
       <AlertDialogTrigger asChild>
-        <Button variant="danger" aria-label={t('manage.removeHome', { address })}>
-          {t('manage.remove')}
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t('manage.removeHome', { address })}
+          className="text-text-muted hover:text-danger"
+        >
+          <Trash2 aria-hidden className="size-5" />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>

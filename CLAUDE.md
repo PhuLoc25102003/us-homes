@@ -30,7 +30,7 @@ npm run api:contract                 # sinh lại apps/web/src/lib/api/schema.d.
 
 ```text
 apps/web/src
-  app/[locale]/        Routing: trang chủ, homes, sell, agents, [state]/[city], account, (auth)/{login,signup}, pháp lý
+  app/[locale]/        Routing: trang chủ, homes, areas, sell, agents, [state]/[city], account, (auth)/{login,signup}, pháp lý
   proxy.ts             Ngôn ngữ trong URL, CSP có nonce cho /account và các trang đăng nhập
   features/<tên>/      queries.ts, hooks.ts, components/: listings, leads, agents, seller-requests, auth
   components/ui|common Thành phần cơ bản và dùng chung
@@ -79,5 +79,6 @@ Dự án đang ở dạng khung sườn. Việc chưa làm nằm ở `docs/07-pr
 | Thêm hoặc chọn thư viện      | `docs/09-tech-stack.md`                               | Không có       |
 | Tên, test, Git, CI, env      | `docs/06-conventions.md`                              | `git-workflow` |
 | Deploy                       | `docs/08-deploy.md`                                   | Không có       |
+| Chọn việc tiếp theo          | `docs/07-progress.md`, `docs/11-product-features.md`  | `ship-task`    |
 | Quyết định kiến trúc         | `docs/adr/`                                           | Không có       |
 | Trước khi commit hoặc PR     | `docs/06-conventions.md`, `docs/04-security.md`       | `code-review`  |

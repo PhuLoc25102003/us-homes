@@ -19,7 +19,6 @@ export function CodeField({
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Input
         id={id}
-        placeholder=" "
         autoComplete="one-time-code"
         autoCapitalize="none"
         spellCheck={false}

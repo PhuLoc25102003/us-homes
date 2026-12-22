@@ -1,3 +1,5 @@
+import { BackToHomes } from '../_components/back-to-homes';
+import { PageHeading } from '@/components/common/page-heading';
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { ListingForm } from '@/features/listings/components/listing-form';
@@ -19,7 +21,7 @@ export default async function NewHomePage({ params }: PageProps<'/[locale]/accou
   const { t } = await getT(locale);
   return (
     <>
-      <h1 className="text-h1 font-semibold">{t('manage.addTitle')}</h1>
+      <PageHeading title={t('manage.addTitle')} back={<BackToHomes locale={locale} t={t} />} />
       <ListingForm />
     </>
   );

@@ -4,6 +4,7 @@ import { Download } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AccountError } from '@/components/common/account-error';
+import { SettingsSection } from '@/components/common/settings-section';
 import { LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -36,22 +37,21 @@ export function AccountSettings() {
 
   return (
     <>
-      <dl className="flex flex-col gap-4">
-        <div>
-          <dt className="text-small text-text-muted">{t('settings.name')}</dt>
-          <dd className="break-words">{me.data.displayName}</dd>
-        </div>
-        <div>
-          <dt className="text-small text-text-muted">{t('settings.email')}</dt>
-          <dd className="break-all">{me.data.email}</dd>
-        </div>
-      </dl>
+      <SettingsSection id="your-details" title={t('settings.details')}>
+        <dl className="flex flex-col gap-4">
+          <div>
+            <dt className="text-small text-text-muted">{t('settings.name')}</dt>
+            <dd className="break-words">{me.data.displayName}</dd>
+          </div>
+          <div>
+            <dt className="text-small text-text-muted">{t('settings.email')}</dt>
+            <dd className="break-all">{me.data.email}</dd>
+          </div>
+        </dl>
+      </SettingsSection>
       <PasskeySection />
       <MfaSection />
-      <section aria-labelledby="your-data" className="flex max-w-[65ch] flex-col gap-3">
-        <h2 id="your-data" className="text-h2 font-semibold">
-          {t('settings.dataTitle')}
-        </h2>
+      <SettingsSection id="your-data" title={t('settings.dataTitle')}>
         <p>{t('settings.dataHint')}</p>
         <p className="text-small text-text-muted">{t('settings.dataExcluded')}</p>
         <Button
@@ -63,7 +63,7 @@ export function AccountSettings() {
           <Download aria-hidden className="size-5" />
           {t('settings.download')}
         </Button>
-      </section>
+      </SettingsSection>
     </>
   );
 }

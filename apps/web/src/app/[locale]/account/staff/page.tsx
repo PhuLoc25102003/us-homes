@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/common/page-heading';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
 import { StaffList } from '@/features/agents/components/staff-list';
@@ -22,10 +23,7 @@ export default async function StaffPage({ params }: PageProps<'/[locale]/account
   await queryClient.prefetchInfiniteQuery(staffOptions(await sessionApi()));
   return (
     <>
-      <div>
-        <h1 className="text-h1 font-semibold">{t('staff.title')}</h1>
-        <p className="mt-2 max-w-[65ch] text-text-muted">{t('staff.intro')}</p>
-      </div>
+      <PageHeading title={t('staff.title')} intro={t('staff.intro')} />
       <HydrationBoundary state={dehydrate(queryClient)}>
         <StaffList />
       </HydrationBoundary>

@@ -12,9 +12,12 @@ export default async function AccountLayout({ children }: LayoutProps<'/[locale]
     .catch(() => null);
   return (
     <SeedMe user={user}>
-      <div className="flex flex-col gap-6">
+      <div
+        data-full-bleed="below-header"
+        className="gutter grid min-h-[70vh] gap-x-16 py-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:py-12"
+      >
         <AccountNav />
-        {children}
+        <div className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:gap-8">{children}</div>
       </div>
     </SeedMe>
   );

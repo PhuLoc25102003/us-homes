@@ -19,7 +19,7 @@ export default async function Page({ params }: PageProps<'/[locale]/privacy/choi
   const { t } = await getT(locale);
   return (
     <div className="flex max-w-[65ch] flex-col gap-4">
-      <h1 className="text-h1 font-semibold">{t('legal.choices')}</h1>
+      <h1 className="font-display text-city font-light text-balance">{t('legal.choices')}</h1>
       <p className="text-text-muted">{t('legal.placeholder')}</p>
       <p>{t('legal.gpc')}</p>
       <GpcStatus />

@@ -38,7 +38,6 @@ export function ForgotPasswordForm() {
         <Input
           id={`${id}-email`}
           type="email"
-          placeholder=" "
           autoComplete="email"
           aria-describedby={errors.email ? `${id}-email-error` : undefined}
           invalid={Boolean(errors.email)}

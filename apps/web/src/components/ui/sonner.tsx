@@ -14,5 +14,12 @@ const TOKENS = {
 /** Vùng hiện thông báo, đặt một lần trong `Providers`. Gọi bằng `toast()` của sonner. */
 export function Toaster() {
   const { t } = useTranslation();
-  return <Sonner theme="system" style={TOKENS} containerAriaLabel={t('states.notifications')} />;
+  return (
+    <Sonner
+      theme="system"
+      style={TOKENS}
+      mobileOffset={{ bottom: 'var(--above-bottom-nav, 16px)' }}
+      containerAriaLabel={t('states.notifications')}
+    />
+  );
 }

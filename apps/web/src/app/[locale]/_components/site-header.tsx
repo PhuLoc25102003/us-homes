@@ -19,15 +19,15 @@ export function SiteHeader({ locale, t }: Props) {
   const links = [
     { href: localePath(locale, routes.homes), label: t('nav.buy') },
     { href: localePath(locale, routes.sell), label: t('nav.sell') },
-    { href: `${home}#areas`, label: t('nav.areas') },
+    { href: localePath(locale, routes.areas), label: t('nav.areas') },
     { href: localePath(locale, routes.agents), label: t('nav.agents') },
   ];
   return (
     <header className="on-brand sticky top-0 z-30 [view-transition-name:site-header] group-has-[[data-full-bleed=true]]/body:fixed group-has-[[data-full-bleed=true]]/body:inset-x-0 group-has-[[data-full-bleed=true]]/body:header-over-photo">
-      <div className="gutter flex items-center justify-between gap-4 py-3 lg:py-4">
+      <div className="gutter flex items-center justify-between gap-4 py-3 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:py-4">
         <AppLink
           href={home}
-          className="inline-flex min-h-11 items-center text-h2 font-bold tracking-tight"
+          className="inline-flex min-h-11 items-center justify-self-start text-h2 font-bold tracking-tight"
         >
           {t('site.name')}
         </AppLink>
@@ -38,7 +38,7 @@ export function SiteHeader({ locale, t }: Props) {
             </Button>
           ))}
         </nav>
-        <div className="-mr-4 hidden items-center gap-1 lg:flex">
+        <div className="-mr-4 hidden items-center gap-1 justify-self-end lg:flex">
           <ThemeToggle />
           <LocaleSwitcher />
           <AuthNav />

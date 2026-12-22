@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/common/page-heading';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
 import { SavedHomes } from '@/features/listings/components/saved-homes';
@@ -27,17 +28,17 @@ export default async function SavedPage({ params }: PageProps<'/[locale]/account
     queryClient.prefetchQuery(savedSearchesOptions(api)),
   ]);
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-h1 font-semibold">{t('saved.title')}</h1>
+    <>
+      <PageHeading title={t('saved.title')} />
       <HydrationBoundary state={dehydrate(queryClient)}>
         <SavedHomes />
         <section aria-labelledby="saved-searches" className="mt-6 flex flex-col gap-2">
-          <h2 id="saved-searches" className="text-h2 font-semibold">
+          <h2 id="saved-searches" className="font-display text-h1 font-light">
             {t('searches.title')}
           </h2>
           <SavedSearches />
         </section>
       </HydrationBoundary>
-    </div>
+    </>
   );
 }

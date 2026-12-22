@@ -22,36 +22,36 @@ const LOGOS: Record<OAuthProvider, ReactNode> = {
 
 interface Props {
   providers: OAuthProvider[];
-  error?: OAuthError;
   locale: Locale;
   t: Translate;
 }
 
-/** Không nơi nào có khoá thì không hiện gì, form email vẫn dùng được. */
-export function OAuthButtons({ providers, error, locale, t }: Props) {
+/** Vì sao lần đăng nhập bằng Google, Apple vừa rồi không được. */
+export function OAuthErrorNote({ error, t }: { error: OAuthError; t: Translate }) {
   return (
-    <>
-      {error ? (
-        <div className="mb-6 rounded-md bg-danger-soft px-4 py-3">
-          <FieldError>{t(`oauth.errors.${error}`)}</FieldError>
-        </div>
-      ) : null}
-      {providers.length > 0 ? (
-        <div className="mb-6 flex flex-col gap-3">
-          {providers.map((provider) => (
-            <Button key={provider} asChild variant={provider}>
-              {/* Link thường, không phải `AppLink`: trình duyệt phải rời web sang API rồi sang hãng. */}
-              <a href={oauthStartUrl(provider, locale)}>
-                {LOGOS[provider]}
-                {t(`oauth.${provider}`)}
-              </a>
-            </Button>
-          ))}
-          <p className="mt-3 flex items-center gap-4 text-small text-text-muted before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
-            {t('oauth.orEmail')}
-          </p>
-        </div>
-      ) : null}
-    </>
+    <div className="mb-8 rounded-md bg-danger-soft px-4 py-3">
+      <FieldError>{t(`oauth.errors.${error}`)}</FieldError>
+    </div>
+  );
+}
+
+/** Không nơi nào có khoá thì không hiện gì, form email vẫn dùng được. */
+export function OAuthButtons({ providers, locale, t }: Props) {
+  if (providers.length === 0) return null;
+  return (
+    <div className="mt-3 flex flex-col gap-3">
+      <p className="mb-3 flex items-center gap-4 text-small text-text-muted before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+        {t('oauth.or')}
+      </p>
+      {providers.map((provider) => (
+        <Button key={provider} asChild variant={provider}>
+          {/* Link thường, không phải `AppLink`: trình duyệt phải rời web sang API rồi sang hãng. */}
+          <a href={oauthStartUrl(provider, locale)}>
+            {LOGOS[provider]}
+            {t(`oauth.${provider}`)}
+          </a>
+        </Button>
+      ))}
+    </div>
   );
 }

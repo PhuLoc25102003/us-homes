@@ -54,7 +54,7 @@ export default async function HomesPage({ params, searchParams }: PageProps<'/[l
   const { t } = await getT(locale);
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-h1 font-semibold">{t('search.title')}</h1>
+      <h1 className="font-display text-city font-light text-balance">{t('search.title')}</h1>
       <Suspense fallback={<ListingGridSkeleton />}>
         <Results searchParams={searchParams} />
       </Suspense>

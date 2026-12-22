@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type {
   CreateListingInput,
-  ListingArea,
+  ListingCity,
   ListingFilters,
   ListingMapQuery,
   ManagedListingQuery,
@@ -176,36 +176,31 @@ export class ListingsRepository extends BaseRepository {
     );
   }
 
-  /** Thành phố đang có nhà bán, nhiều nhà xếp trước, kèm ảnh của nhà mới nhất ở đó. */
-  async activeAreas(take: number): Promise<{ areas: ListingArea[]; totalHomes: number }> {
-    const [groups, totalHomes] = await Promise.all([
-      this.prisma.listing.groupBy({
-        by: ['state', 'city'],
-        where: ACTIVE,
-        _count: { id: true },
-        _min: { priceUsd: true },
-        orderBy: [{ _count: { id: 'desc' } }, { city: 'asc' }, { state: 'asc' }],
-        take,
-      }),
-      this.prisma.listing.count({ where: ACTIVE }),
-    ]);
-    const areas = await Promise.all(
-      groups.map(async ({ state, city, _count, _min }) => {
-        const photo = await this.prisma.listingPhoto.findFirst({
-          where: { listing: { ...ACTIVE, state, city } },
-          orderBy: [{ listing: { listedAt: 'desc' } }, { listingId: 'desc' }, { position: 'asc' }],
-          select: { url: true },
-        });
-        return {
-          city,
-          state,
-          count: _count.id,
-          minPriceUsd: _min.priceUsd ?? 0,
-          photoUrl: photo?.url ?? null,
-        };
-      }),
-    );
-    return { areas, totalHomes };
+  /** Mọi thành phố đang có nhà bán, nhiều nhà trước. */
+  async activeCities(): Promise<ListingCity[]> {
+    const groups = await this.prisma.listing.groupBy({
+      by: ['state', 'city'],
+      where: ACTIVE,
+      _count: { id: true },
+      _min: { priceUsd: true },
+      orderBy: [{ _count: { id: 'desc' } }, { city: 'asc' }, { state: 'asc' }],
+    });
+    return groups.map(({ state, city, _count, _min }) => ({
+      city,
+      state,
+      count: _count.id,
+      minPriceUsd: _min.priceUsd ?? 0,
+    }));
+  }
+
+  /** Ảnh bìa của căn mới nhất ở một thành phố. */
+  async cityPhoto({ state, city }: Pick<ListingCity, 'state' | 'city'>): Promise<string | null> {
+    const photo = await this.prisma.listingPhoto.findFirst({
+      where: { listing: { ...ACTIVE, state, city } },
+      orderBy: [{ listing: { listedAt: 'desc' } }, { listingId: 'desc' }, { position: 'asc' }],
+      select: { url: true },
+    });
+    return photo?.url ?? null;
   }
 
   /** Mọi cách viết tên thành phố của một bang, cách dùng nhiều nhất xếp trước. */
