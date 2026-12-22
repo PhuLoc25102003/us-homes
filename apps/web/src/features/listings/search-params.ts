@@ -1,8 +1,11 @@
 import {
   bboxSchema,
+  FILTER_FIELDS,
   LISTING_SORTS,
   LISTING_STATUSES,
+  listingFiltersSchema,
   PROPERTY_TYPES,
+  type FilterName,
   type ListingFilters,
 } from '@homes/shared';
 import {
@@ -26,6 +29,19 @@ const parseAsBbox = createParser({
   eq: (a, b) => a.every((degrees, index) => degrees === b[index]),
 });
 
+/** Số theo đúng giới hạn của API. Ngoài giới hạn thì coi như không lọc. */
+const parseAsFilter = (field: 'minSqft' | 'minYear' | 'maxHoa') =>
+  createParser<number>({
+    parse: (value) =>
+      value ? (listingFiltersSchema.shape[field].safeParse(value).data ?? null) : null,
+    serialize: String,
+  });
+
+const parseAsKeyword = createParser<string>({
+  parse: (value) => listingFiltersSchema.shape.keyword.safeParse(value).data ?? null,
+  serialize: String,
+});
+
 /**
  * Import từ `nuqs/server` vì cả server lẫn client đều đọc file này; bản `nuqs` chỉ chạy ở client.
  *
@@ -41,6 +57,10 @@ export const searchParsers = {
   maxPrice: parseAsInteger,
   beds: parseAsInteger,
   baths: parseAsFloat,
+  minSqft: parseAsFilter('minSqft'),
+  minYear: parseAsFilter('minYear'),
+  maxHoa: parseAsFilter('maxHoa'),
+  keyword: parseAsKeyword,
   sort: parseAsStringLiteral(LISTING_SORTS).withDefault('newest'),
   view: parseAsStringLiteral(SEARCH_VIEWS).withDefault('list'),
   bbox: parseAsBbox,
@@ -64,8 +84,18 @@ export const NO_FILTERS = {
   maxPrice: null,
   beds: null,
   baths: null,
+  minSqft: null,
+  minYear: null,
+  maxHoa: null,
+  keyword: null,
   bbox: null,
 };
+
+/** Bỏ một điều kiện. Vùng bản đồ cũng là nơi đang tìm. */
+export const withoutFilter = (filter: FilterName): Partial<typeof NO_FILTERS> => ({
+  ...Object.fromEntries(FILTER_FIELDS[filter].map((field) => [field, null])),
+  ...(filter === 'place' ? { bbox: null } : {}),
+});
 
 /** Nơi đang tìm. Form ở trang chủ gửi cả câu trong `city`, nên phải hiểu lại. */
 export function toPlace({ state, city, zip }: SearchState): Place {
@@ -82,7 +112,7 @@ export function toPriceRange({ minPrice, maxPrice }: SearchState) {
 
 /** Đổi state trên URL thành bộ lọc gửi API, bỏ các giá trị rỗng. */
 export function toFilters(state: SearchState): ListingFilters {
-  const { type, beds, baths, sort } = state;
+  const { type, beds, baths, sort, minSqft, minYear, maxHoa, keyword } = state;
   const { state: usState, city, zip } = toPlace(state);
   const { minPrice, maxPrice } = toPriceRange(state);
   return {
@@ -96,5 +126,9 @@ export function toFilters(state: SearchState): ListingFilters {
     ...(maxPrice != null ? { maxPrice } : {}),
     ...(beds != null ? { beds } : {}),
     ...(baths != null ? { baths } : {}),
+    ...(minSqft != null ? { minSqft } : {}),
+    ...(minYear != null ? { minYear } : {}),
+    ...(maxHoa != null ? { maxHoa } : {}),
+    ...(keyword ? { keyword } : {}),
   };
 }

@@ -55,7 +55,10 @@
     "errorHint": "Check your connection and try again.",
     "list": "List",
     "map": "Map",
-    "view": "View"
+    "view": "View",
+    "relaxHint": "Remove one filter to see homes:",
+    "mapArea": "Map area",
+    "relax": "Remove filter:"
   },
   "filters": {
     "label": "Filters",
@@ -92,7 +95,21 @@
     "bathsMin": "{{count}}+ baths",
     "noMin": "No min",
     "noMax": "No max",
-    "clearPlace": "Clear place"
+    "clearPlace": "Clear place",
+    "more": "More",
+    "minSqft": "Min square feet",
+    "minSqftHint": "Leaves out homes that do not list their size.",
+    "minYear": "Built in or after",
+    "minYearHint": "Four digits, like 1990. Leaves out homes that do not list a year.",
+    "maxHoa": "Max HOA fee per month",
+    "maxHoaHint": "Enter 0 for no HOA fee. Homes that list no fee always stay in.",
+    "keyword": "Words in the description",
+    "keywordHint": "2 to 50 characters, like pool or solar.",
+    "sqftMin": "{{size}}+ sqft",
+    "yearMin": "Built {{year}} or later",
+    "hoaMax": "HOA up to {{price}}/mo",
+    "hoaNone": "No HOA fee",
+    "keywordText": "“{{keyword}}”"
   },
   "listing": {
     "beds_one": "{{count}} bd",

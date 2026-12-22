@@ -414,6 +414,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/listings/relax": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Which single filter to drop to find homes, most homes first */
+        get: operations["ListingsController_relax"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/listings/featured": {
         parameters: {
             query?: never;
@@ -1719,6 +1736,10 @@ export interface operations {
                                     baths?: number;
                                     /** @enum {string} */
                                     type?: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                                    minSqft?: number;
+                                    minYear?: number;
+                                    maxHoa?: number;
+                                    keyword?: string;
                                 };
                                 createdAt: string;
                                 lastViewedAt: string;
@@ -1741,6 +1762,10 @@ export interface operations {
                 beds?: number;
                 baths?: number;
                 type?: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                minSqft?: number;
+                minYear?: number;
+                maxHoa?: number;
+                keyword?: string;
                 status?: "active" | "pending" | "sold" | "off_market";
                 sort?: "newest" | "price_asc" | "price_desc";
                 cursor?: string;
@@ -1847,6 +1872,10 @@ export interface operations {
                 beds?: number;
                 baths?: number;
                 type?: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                minSqft?: number;
+                minYear?: number;
+                maxHoa?: number;
+                keyword?: string;
                 status?: "active" | "pending" | "sold" | "off_market";
                 bbox: string;
                 limit?: number;
@@ -1883,6 +1912,46 @@ export interface operations {
                             listedAt: string;
                             /** @default null */
                             priceCutUsd: number | null;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    ListingsController_relax: {
+        parameters: {
+            query?: {
+                state?: string;
+                city?: string;
+                zip?: string;
+                minPrice?: number;
+                maxPrice?: number;
+                beds?: number;
+                baths?: number;
+                type?: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                minSqft?: number;
+                minYear?: number;
+                maxHoa?: number;
+                keyword?: string;
+                status?: "active" | "pending" | "sold" | "off_market";
+                bbox?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            filter: "place" | "price" | "beds" | "baths" | "type" | "sqft" | "year" | "hoa" | "keyword";
+                            count: number;
                         }[];
                     };
                 };
@@ -3183,6 +3252,10 @@ export interface operations {
                                 baths?: number;
                                 /** @enum {string} */
                                 type?: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                                minSqft?: number;
+                                minYear?: number;
+                                maxHoa?: number;
+                                keyword?: string;
                             };
                             newCount: number;
                             /** @enum {string} */
@@ -3213,6 +3286,10 @@ export interface operations {
                         baths?: number;
                         /** @enum {string} */
                         type?: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                        minSqft?: number;
+                        minYear?: number;
+                        maxHoa?: number;
+                        keyword?: string;
                     };
                 };
             };

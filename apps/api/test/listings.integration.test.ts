@@ -301,3 +301,64 @@ describe('GET /listings/:id/similar', () => {
     await http().get(`/api/v1/listings/${gone.id}/similar`).expect(404);
   });
 });
+
+describe('lọc theo diện tích, năm xây, HOA, từ khoá', () => {
+  const found = async (query: Record<string, string | number>, path = '') => {
+    const { body } = await http().get(`/api/v1/listings${path}`).query(query).expect(200);
+    return (body.data as { addressLine: string }[]).map((home) => home.addressLine).sort();
+  };
+  const homes = () =>
+    Promise.all([
+      createListing(app, { addressLine: 'A', sqft: 900, yearBuilt: 1980, hoaMonthlyUsd: 300 }),
+      createListing(app, { addressLine: 'B', sqft: 1500, yearBuilt: 2005, hoaMonthlyUsd: 0 }),
+      createListing(app, { addressLine: 'C' }),
+    ]);
+
+  it('thiếu diện tích hay năm xây thì bị loại, thiếu HOA thì được giữ', async () => {
+    await homes();
+    expect(await found({ minSqft: 900 })).toEqual(['A', 'B']);
+    expect(await found({ minYear: 1981 })).toEqual(['B']);
+    expect(await found({ maxHoa: 0 })).toEqual(['B', 'C']);
+    expect(await found({ maxHoa: 300, minSqft: 1000 })).toEqual(['B']);
+    expect(await found({ maxHoa: 0, bbox: '-122,37,-121,38' }, '/map')).toEqual(['B', 'C']);
+  });
+
+  it('HOA vẫn đúng khi sang trang sau', async () => {
+    await homes();
+    const query = { maxHoa: 0, limit: 1, sort: 'price_asc' };
+    const first = await http().get('/api/v1/listings').query(query).expect(200);
+    const cursor = first.body.meta.nextCursor as string;
+    const second = await found({ ...query, cursor });
+    expect([first.body.data[0].addressLine, ...second].sort()).toEqual(['B', 'C']);
+  });
+
+  it('từ khoá không phân biệt hoa thường, ký tự đại diện là chữ thường', async () => {
+    await createListing(app, { addressLine: 'A', description: 'Heated POOL, 100% solar' });
+    await createListing(app, { addressLine: 'B', description: 'Unit pool_house, 1000 solar' });
+    await createListing(app, { addressLine: 'C', description: 'C:\\docs' });
+    expect(await found({ keyword: 'Pool' })).toEqual(['A', 'B']);
+    expect(await found({ keyword: '100% s' })).toEqual(['A']);
+    expect(await found({ keyword: 'l_h' })).toEqual(['B']);
+    expect(await found({ keyword: ':\\d' })).toEqual(['C']);
+    expect(await found({ keyword: '%%' })).toEqual([]);
+    for (const keyword of ['a', 'a'.repeat(51), 'a\0b']) {
+      await http().get('/api/v1/listings').query({ keyword }).expect(400);
+    }
+  });
+
+  it('gợi ý bỏ điều kiện nào thì có nhà, nhiều nhà trước', async () => {
+    await homes();
+    await createListing(app, { city: 'Austin', state: 'TX', sqft: 3000, status: 'sold' });
+    const relax = async (query: object) =>
+      (await http().get('/api/v1/listings/relax').query(query).expect(200)).body.data;
+    expect(await relax({ city: 'San Jose', state: 'CA', minSqft: 5000 })).toEqual([
+      { filter: 'sqft', count: 3 },
+    ]);
+    expect(await relax({ city: 'Austin', minYear: 1980 })).toEqual([{ filter: 'place', count: 2 }]);
+    expect(await relax({ bbox: '-98,30,-97,31', maxHoa: 0 })).toEqual([
+      { filter: 'place', count: 2 },
+    ]);
+    expect(await relax({ minSqft: 5000, minYear: 2020 })).toEqual([]);
+    expect(await relax({})).toEqual([]);
+  });
+});

@@ -11,6 +11,8 @@ export const listingKeys = {
   search: (filters: ListingFilters) => [...listingKeys.all, 'search', filters] as const,
   map: (filters: Omit<ListingFilters, 'sort'>, bbox: Bbox | null) =>
     [...listingKeys.all, 'map', filters, bbox] as const,
+  relax: (filters: Omit<ListingFilters, 'sort'>, bbox: Bbox | null) =>
+    [...listingKeys.all, 'relax', filters, bbox] as const,
   areas: () => [...listingKeys.all, 'areas'] as const,
   detail: (id: string) => [...listingKeys.all, 'detail', id] as const,
   saved: ['saved-homes'] as const,
@@ -65,6 +67,25 @@ export function listingsInMapOptions(
           return data.data;
         }
       : skipToken,
+  });
+}
+
+/** Bỏ điều kiện nào thì có nhà. */
+export function relaxOptions(
+  { sort: _sort, ...filters }: ListingFilters,
+  bbox: Bbox | null,
+  api: Api,
+) {
+  return queryOptions({
+    queryKey: listingKeys.relax(filters, bbox),
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/listings/relax', {
+        params: { query: { ...filters, bbox: bbox?.join(',') } },
+        signal,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
   });
 }
 

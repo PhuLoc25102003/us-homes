@@ -25,7 +25,7 @@ export function PopoverContent({
         collisionPadding={16}
         className={cn(
           PANEL,
-          'w-80 max-w-[calc(100vw-2rem)] origin-(--radix-popover-content-transform-origin) p-4',
+          'max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain origin-(--radix-popover-content-transform-origin) p-4',
           className,
         )}
         {...props}

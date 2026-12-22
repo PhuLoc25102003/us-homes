@@ -55,7 +55,10 @@
     "errorHint": "Revisa tu conexión e inténtalo de nuevo.",
     "list": "Lista",
     "map": "Mapa",
-    "view": "Vista"
+    "view": "Vista",
+    "relaxHint": "Quita un filtro para ver casas:",
+    "mapArea": "Zona del mapa",
+    "relax": "Quitar filtro:"
   },
   "filters": {
     "label": "Filtros",
@@ -92,7 +95,21 @@
     "bathsMin": "{{count}}+ baños",
     "noMin": "Sin mínimo",
     "noMax": "Sin máximo",
-    "clearPlace": "Borrar lugar"
+    "clearPlace": "Borrar lugar",
+    "more": "Más",
+    "minSqft": "Mínimo de pies²",
+    "minSqftHint": "Excluye las casas que no indican su tamaño.",
+    "minYear": "Construida desde",
+    "minYearHint": "Cuatro dígitos, como 1990. Excluye las casas que no indican el año.",
+    "maxHoa": "Cuota máxima de HOA al mes",
+    "maxHoaHint": "Escribe 0 para casas sin cuota. Las que no indican cuota siempre aparecen.",
+    "keyword": "Palabras en la descripción",
+    "keywordHint": "De 2 a 50 caracteres, como piscina o solar.",
+    "sqftMin": "{{size}}+ pies²",
+    "yearMin": "Construida en {{year}} o después",
+    "hoaMax": "HOA hasta {{price}}/mes",
+    "hoaNone": "Sin cuota de HOA",
+    "keywordText": "“{{keyword}}”"
   },
   "listing": {
     "beds_one": "{{count}} rec.",

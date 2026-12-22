@@ -2,12 +2,15 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import {
   areaPath,
   ERROR_CODES,
+  FILTER_FIELDS,
+  FILTER_NAMES,
   MIN_LISTINGS_TO_INDEX,
   slugify,
   type CreateListingInput,
   type ListingCard,
   type ListingDetail,
   type ListingMapQuery,
+  type ListingRelaxQuery,
   type ListingSearch,
   type ManagedListing,
   type ManagedListingQuery,
@@ -113,6 +116,8 @@ function notFound(): AppError {
 /** Số thành phố tối đa ở phần "Theo khu vực" của trang chủ. */
 const MAX_AREAS = 6;
 const MAX_SIMILAR = 3;
+/** Số gợi ý bỏ điều kiện khi không tìm thấy nhà. */
+const MAX_RELAXED = 3;
 /** Số ZIP tối đa ở trang thành phố. */
 const MAX_ZIPS = 12;
 /** Mỗi nhà có một URL cho mỗi ngôn ngữ, nên 5.000 nhà còn xa trần 50.000 URL của một sitemap. */
@@ -140,6 +145,22 @@ export class ListingsService {
 
   async inBbox(query: ListingMapQuery) {
     return ok((await this.listings.inBbox(query)).map(toCard));
+  }
+
+  /** Bỏ riêng một điều kiện nào thì có nhà. Chỉ tính những điều kiện đang dùng. */
+  async relax(query: ListingRelaxQuery) {
+    const used = FILTER_NAMES.filter(
+      (name) =>
+        FILTER_FIELDS[name].some((field) => query[field] !== undefined) ||
+        (name === 'place' && query.bbox !== undefined),
+    );
+    const counts = await this.listings.countWithout(query, used);
+    return ok(
+      counts
+        .filter(({ count }) => count > 0)
+        .sort((a, b) => b.count - a.count)
+        .slice(0, MAX_RELAXED),
+    );
   }
 
   async featured() {

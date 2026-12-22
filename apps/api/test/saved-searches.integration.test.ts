@@ -40,6 +40,18 @@ describe('saved-searches', () => {
     await http().delete(`${URL}/any`).expect(401);
   });
 
+  it('lưu được điều kiện thêm, từ khoá khác hoa thường là một tìm kiếm', async () => {
+    const user = await createUser(app);
+    const id = await save(user.auth, { keyword: 'Pool', maxHoa: 0, minYear: 1990, minSqft: 900 });
+    expect(await save(user.auth, { keyword: 'pool', maxHoa: 0, minYear: 1990, minSqft: 900 })).toBe(
+      id,
+    );
+    const home = { listedAt: future(), sqft: 950, yearBuilt: 1995 };
+    await createListing(app, { ...home, description: 'Big pool' });
+    await createListing(app, { ...home, description: 'No water' });
+    expect(await list(user.auth)).toMatchObject([{ id, newCount: 1 }]);
+  });
+
   it('chỉ đếm nhà đang bán khớp bộ lọc và đăng sau lần xem cuối', async () => {
     const user = await createUser(app);
     await createListing(app, { listedAt: new Date('2026-01-01') });
