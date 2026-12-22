@@ -1,4 +1,5 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
+import { isoDay } from '@homes/shared';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Mail } from '../src/infrastructure/mail/mail.service';
@@ -91,6 +92,42 @@ describe('gửi lead', () => {
       statuses.push(response.status);
     }
     expect(statuses).toEqual([202, 202, 202, 429]);
+  });
+});
+
+describe('hẹn xem nhà', () => {
+  const send = async (tour: object) => {
+    const listing = await createListing(app);
+    return http()
+      .post('/api/v1/leads')
+      .set(freshIp())
+      .send({ ...leadFor(listing.id), ...tour });
+  };
+
+  it('lưu đúng ngày và buổi, mail nói là hẹn xem nhà', async () => {
+    const agent = await createUser(app, { role: 'AGENT' });
+    const listing = await createListing(app, { agentId: agent.id });
+    const tourDate = isoDay(3);
+    await http()
+      .post('/api/v1/leads')
+      .set(freshIp())
+      .send({ ...leadFor(listing.id), tourDate, tourPart: 'evening' })
+      .expect(202);
+    const { body } = await http().get('/api/v1/leads').set(agent.auth).expect(200);
+    expect(body.data[0]).toMatchObject({ tourDate, tourPart: 'evening' });
+    expect(outbox[0]?.subject).toContain('Visit request');
+  });
+
+  it.each([
+    ['thiếu buổi', { tourDate: isoDay(3) }],
+    ['thiếu ngày', { tourPart: 'morning' }],
+    ['ngày đã qua', { tourDate: isoDay(-3), tourPart: 'morning' }],
+    ['quá xa', { tourDate: isoDay(60), tourPart: 'morning' }],
+    ['ngày không có thật', { tourDate: '2027-02-30', tourPart: 'morning' }],
+    ['buổi lạ', { tourDate: isoDay(3), tourPart: 'night' }],
+  ])('%s thì trả 400', async (_case, tour) => {
+    expect((await send(tour)).status).toBe(400);
+    expect(await prisma.lead.count()).toBe(0);
   });
 });
 

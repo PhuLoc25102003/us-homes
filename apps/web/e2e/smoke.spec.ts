@@ -817,3 +817,42 @@ test('on a phone the contact button stays in reach until the form is on screen',
   await contact.click();
   await expect(page.getByLabel('Your name')).toBeInViewport();
 });
+
+test('all photos open full screen, move with the keyboard and return focus', async ({ page }) => {
+  await page.goto('/homes');
+  await page.getByRole('main').getByRole('listitem').getByRole('link').first().click();
+  const open = page.getByRole('button', { name: /^See all \d+ photos$/ });
+  await open.click();
+  const viewer = page.getByRole('dialog');
+  await expect(viewer.getByText(/^1 of \d+$/)).toBeVisible();
+  await expectAccessible(page);
+  await page.keyboard.press('ArrowRight');
+  await expect(viewer.getByText(/^2 of \d+$/)).toBeVisible();
+  await viewer.getByRole('button', { name: 'Previous photo' }).click();
+  await expect(viewer.getByText(/^1 of \d+$/)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(viewer).toHaveCount(0);
+  await expect(open).toBeFocused();
+});
+
+test('the home page of a listing shows facts, a map on scroll and directions', async ({ page }) => {
+  await stubTiles(page);
+  await page.goto('/homes');
+  await page.getByRole('main').getByRole('listitem').getByRole('link').first().click();
+  await expect(page.getByRole('heading', { name: 'Home facts' })).toBeVisible();
+  await expect(page.getByText('Price per sqft')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Map of homes' })).toHaveCount(0);
+  await page.getByRole('heading', { name: 'Location' }).scrollIntoViewIfNeeded();
+  await expect(page.getByRole('region', { name: 'Map of homes' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Get directions/ })).toHaveAttribute(
+    'href',
+    /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=/,
+  );
+  await page.getByRole('checkbox', { name: 'I want to see this home' }).check();
+  await expect(page.getByLabel('Day')).not.toHaveValue('');
+  await expectAccessible(page);
+  await page.getByLabel('Your name').fill('Ann Lee');
+  await page.getByLabel('Email').fill('ann@example.com');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByText('Message sent.')).toBeVisible();
+});

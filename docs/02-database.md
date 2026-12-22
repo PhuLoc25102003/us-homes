@@ -30,7 +30,7 @@ Không còn dùng, xoá ở lần deploy sau: `RefreshSession`, `OAuthAccount`, 
 
 `SellerRequest` là chủ nhà hỏi giá bán, tách khỏi `Lead` vì lead luôn gắn với một nhà đang đăng. Mọi agent của công ty nhận yêu cầu đều đọc được. Không xoá được công ty khi còn yêu cầu (`onDelete: Restrict`).
 
-`Lead` và `SellerRequest` có `status` (`new`, `contacted`, `closed`) và `note`. `note` là ghi chú nội bộ về khách, nên cũng là dữ liệu cá nhân: không log, không trả cho khách.
+`Lead` và `SellerRequest` có `status` (`new`, `contacted`, `closed`) và `note`. `note` là ghi chú nội bộ về khách, nên cũng là dữ liệu cá nhân: không log, không trả cho khách. `Lead.tourDate` và `tourPart` là ngày, buổi khách muốn xem nhà, theo giờ nơi có nhà; có cả hai hoặc không có gì.
 
 ## PostGIS
 

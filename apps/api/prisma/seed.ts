@@ -320,6 +320,10 @@ async function main() {
           listingBrokerageName: brokerage.name,
           description: `Demo listing in ${demo.city}, ${demo.state}. Bright rooms, updated kitchen and close to transit.`,
           propertyTaxYearlyUsd: Math.round(demo.priceUsd * 0.011),
+          yearBuilt: 1962 + index * 5,
+          ...(demo.type === 'single_family'
+            ? { lotSqft: demo.sqft * 3 }
+            : { hoaMonthlyUsd: 250 + index * 20 }),
           listedAt: new Date(Date.now() - index * 86_400_000),
         },
       });

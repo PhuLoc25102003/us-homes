@@ -164,7 +164,7 @@ test('the inbox shows buyers and sellers, and closes on log out', async ({ page,
   await status.getByText('Contacted').click();
   await saved;
   await page.getByRole('button', { name: `Add note about Buyer ${stamp}` }).click();
-  await page.getByLabel('Note for your team').fill('Call on Monday');
+  await page.getByLabel('Note for your team').fill(`Call ${stamp} on Monday`);
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Save note' }).click();
   await expect(page.getByLabel('Note for your team')).toHaveCount(0);
@@ -174,7 +174,7 @@ test('the inbox shows buyers and sellers, and closes on log out', async ({ page,
   await expect(page.getByRole('heading', { name: `Buyer ${stamp}` })).toHaveCount(0);
   await filter.getByRole('link', { name: 'Contacted' }).click();
   await expect(page.getByRole('heading', { name: `Buyer ${stamp}` })).toBeVisible();
-  await expect(page.getByText('Call on Monday')).toBeVisible();
+  await expect(page.getByText(`Call ${stamp} on Monday`)).toBeVisible();
   await linkFromMail(page, 'agent@example.com', 'New message about');
 
   await page.getByRole('link', { name: 'Sellers' }).click();

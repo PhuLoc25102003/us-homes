@@ -6,14 +6,13 @@ Khung sườn đã dựng và chạy được: lint, typecheck, test, build, E2E
 
 Mỗi việc còn lại có spec đầy đủ, ở `docs/11-product-features.md` hoặc trong issue. Làm lần lượt từ trên xuống, không cần hỏi lại:
 
-1. Trang nhà đủ thông tin, xem hết ảnh, bản đồ, hẹn xem nhà: issue #57.
-2. Tải ảnh nhà và ảnh agent, ảnh qua CDN: issue #50.
-3. Lịch sử giá, email báo giảm giá: issue #58.
-4. Sentry, OpenTelemetry, cờ tính năng: issue #51.
-5. Thêm bộ lọc: issue #59.
-6. Trang riêng của agent, lịch mở cửa: issue #60.
-7. So sánh nhà, ghi chú: issue #61.
-8. Nhập nhà từ MLS: issue #52.
+1. Tải ảnh nhà và ảnh agent, ảnh qua CDN: issue #50.
+2. Lịch sử giá, email báo giảm giá: issue #58.
+3. Sentry, OpenTelemetry, cờ tính năng: issue #51.
+4. Thêm bộ lọc: issue #59.
+5. Trang riêng của agent, lịch mở cửa: issue #60.
+6. So sánh nhà, ghi chú: issue #61.
+7. Nhập nhà từ MLS: issue #52.
 
 Đang chờ khách hoặc luật sư: xoá tài khoản và tin đã gửi (#53), xoá bảng đăng nhập cũ (#54), khoá, nội dung và văn bản pháp lý (#55).
 
@@ -84,6 +83,8 @@ Theo `docs/10-design-direction.md`. Mỗi đợt một PR, làm theo thứ tự.
 - [x] Đánh giá tính năng và spec cho sáu đợt tiếp theo (#62).
 - [x] Email báo agent và quản lý khi có khách, không kèm dữ liệu của khách (#63).
 - [x] Trạng thái, ghi chú nội bộ, bộ lọc và số tin mới trong hộp thư; số khách và số lượt lưu của mỗi nhà (#63).
+- [x] Trang nhà: thông tin căn nhà, xem mọi ảnh toàn màn hình, bản đồ, chỉ đường, chia sẻ (#64).
+- [x] Hẹn ngày và buổi xem nhà trong form liên hệ; sửa lỗi bỏ trống số điện thoại thì không gửi được tin (#64).
 
 ## Chuyển sang thư viện chuẩn
 

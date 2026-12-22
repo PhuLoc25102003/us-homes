@@ -11,6 +11,8 @@ const LEAD_SELECT = {
   email: true,
   phone: true,
   message: true,
+  tourDate: true,
+  tourPart: true,
   status: true,
   note: true,
   createdAt: true,

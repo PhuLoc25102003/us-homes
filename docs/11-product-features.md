@@ -71,18 +71,18 @@ Issue #57. Người nhận: người mua.
 
 **Tiêu chí**
 
-- [ ] Bảng thông tin: loại nhà, năm xây, diện tích, đất, giá mỗi sqft, HOA, thuế năm, số ngày trên web. Mục không có dữ liệu thì không hiện dòng đó.
-- [ ] Nút "See all N photos" mở toàn màn hình: phím mũi tên, vuốt, Esc, focus quay về nút, ảnh sau tải trước một tấm. Nhà có một ảnh thì không có nút.
-- [ ] Bản đồ vị trí, chỉ tải khi cuộn tới. Không có WebGL thì vẫn có địa chỉ và link chỉ đường.
-- [ ] Nút chia sẻ: dùng bảng chia sẻ của máy, không có thì chép link và báo đã chép.
-- [ ] Form liên hệ có lựa chọn "I want to see this home": ngày (từ mai tới 30 ngày tới) và buổi (sáng, chiều, tối). Ghi rõ đây là đề nghị, agent sẽ xác nhận.
-- [ ] Agent thấy ngày và buổi trong hộp thư.
-- [ ] Trang vẫn render tĩnh. JS tải lần đầu không tăng quá 10 KB gzip.
+- [x] Bảng thông tin: loại nhà, năm xây, diện tích, đất, giá mỗi sqft, HOA, thuế năm, số ngày trên web. Mục không có dữ liệu thì không hiện dòng đó.
+- [x] Nút "See all N photos" mở toàn màn hình: phím mũi tên, vuốt, Esc, focus quay về nút, ảnh sau tải trước một tấm. Nhà có một ảnh thì không có nút.
+- [x] Bản đồ vị trí, chỉ tải khi cuộn tới. Không có WebGL thì vẫn có địa chỉ và link chỉ đường.
+- [x] Nút chia sẻ: dùng bảng chia sẻ của máy, không có thì chép link và báo đã chép.
+- [x] Form liên hệ có lựa chọn "I want to see this home": ngày (từ mai tới 30 ngày tới) và buổi (sáng, chiều, tối). Ghi rõ đây là đề nghị, agent sẽ xác nhận.
+- [x] Agent thấy ngày và buổi trong hộp thư.
+- [x] Trang vẫn render tĩnh. JS tải lần đầu không tăng quá 10 KB gzip.
 
 **Kỹ thuật**
 
-- `Lead` thêm `tourDate Date?`, `tourPart String?`. Có một thì phải có cả hai. Ngày tính theo giờ nơi có nhà là quá chi tiết: API nhận từ hôm nay để không từ chối nhầm vì lệch múi giờ.
-- Hộp ảnh dùng `@radix-ui/react-dialog` (đã có trong cây phụ thuộc), cuộn ngang bằng `scroll-snap`, không thêm thư viện carousel.
+- `Lead` thêm `tourDate Date?`, `tourPart String?`. Có một thì phải có cả hai. Ngày tính theo giờ nơi có nhà là quá chi tiết: API nới một ngày ở hai đầu để không từ chối nhầm vì lệch múi giờ.
+- Hộp ảnh dùng `@radix-ui/react-dialog`, cuộn ngang bằng `scroll-snap`, không thêm thư viện carousel.
 - Bản đồ dùng lại `react-map-gl` qua `next/dynamic`.
 
 ## C. Giá thay đổi

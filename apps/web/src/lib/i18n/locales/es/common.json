@@ -260,7 +260,15 @@
     "submit": "Enviar mensaje",
     "success": "Mensaje enviado. El agente te contactará pronto.",
     "error": "No pudimos enviar tu mensaje. Inténtalo de nuevo.",
-    "tooMany": "Demasiadas solicitudes. Espera un minuto e inténtalo de nuevo."
+    "tooMany": "Demasiadas solicitudes. Espera un minuto e inténtalo de nuevo.",
+    "errors": {
+      "name": "Escribe tu nombre.",
+      "email": "Escribe un correo completo, como nombre@ejemplo.com.",
+      "phone": "Escribe un teléfono de EE. UU. de 10 dígitos.",
+      "message": "Usa como máximo 2,000 caracteres.",
+      "tourDate": "Elige un día entre mañana y los próximos 30 días.",
+      "contactConsent": "Marca esta casilla para que el agente pueda llamarte o escribirte."
+    }
   },
   "map": {
     "label": "Mapa de casas",
@@ -446,7 +454,8 @@
     "emptyStatusTitle": "No hay mensajes con este estado",
     "emptyStatusHint": "Elige Todos para ver todos los mensajes.",
     "newCount_one": "{{count}} mensaje nuevo",
-    "newCount_other": "{{count}} mensajes nuevos"
+    "newCount_other": "{{count}} mensajes nuevos",
+    "tour": "Quiere visitarla el {{day}}, {{part}}"
   },
   "profile": {
     "title": "Tu perfil público",
@@ -624,5 +633,52 @@
     "done": "Listo. Ya no te enviaremos estos correos.",
     "error": "Este enlace no funcionó. Puedes desactivar los correos en tus búsquedas guardadas.",
     "manage": "Ver tus búsquedas guardadas"
+  },
+  "photos": {
+    "seeAll_one": "Ver la foto",
+    "seeAll_other": "Ver las {{count}} fotos",
+    "open": "Abrir la foto {{number}} de {{count}}",
+    "all": "Todas las fotos",
+    "alt": "Foto {{number}} de {{address}}",
+    "position": "{{number}} de {{count}}",
+    "previous": "Foto anterior",
+    "next": "Foto siguiente",
+    "close": "Cerrar las fotos"
+  },
+  "facts": {
+    "title": "Datos de la casa",
+    "type": "Tipo de casa",
+    "yearBuilt": "Año de construcción",
+    "pricePerSqft": "Precio por pie²",
+    "lot": "Tamaño del terreno",
+    "hoa": "Cuota de HOA",
+    "tax": "Impuesto predial",
+    "listed": "En este sitio",
+    "monthly": "{{price}} al mes",
+    "yearly": "{{price}} al año",
+    "days_zero": "Nueva hoy",
+    "days_one": "{{count}} día",
+    "days_other": "{{count}} días"
+  },
+  "share": {
+    "home": "Compartir esta casa",
+    "copied": "Enlace copiado.",
+    "failed": "No pudimos copiar el enlace. Cópialo desde la barra de direcciones."
+  },
+  "location": {
+    "title": "Ubicación",
+    "directions": "Cómo llegar",
+    "newTab": "(se abre en otra pestaña)"
+  },
+  "tour": {
+    "want": "Quiero visitar esta casa",
+    "day": "Día",
+    "time": "Momento del día",
+    "parts": {
+      "morning": "Mañana",
+      "afternoon": "Tarde",
+      "evening": "Noche"
+    },
+    "hint": "Es una solicitud. El agente confirma contigo la hora exacta."
   }
 }

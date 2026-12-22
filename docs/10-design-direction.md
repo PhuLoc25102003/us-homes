@@ -95,6 +95,10 @@ Bước 1 không hỏi máy chủ, nên không ai dò được email nào có t�
 
 Đã thử và khách không chịu, đừng quay lại: ảnh nhà cạnh form, cảnh thành phố với chữ rất lớn, thẻ trắng có viền, vệt sáng cửa sổ, tranh ngôi nhà vẽ bằng mảng màu, chữ lớn trên một màu phẳng.
 
+## Trang nhà
+
+Ảnh, rồi giá và địa chỉ, bảng thông tin, mô tả, vị trí. Mục không có dữ liệu thì không hiện. Bấm ảnh nào mở đúng ảnh đó trên cả màn hình. Bản đồ chỉ tải khi cuộn tới. Form liên hệ có ô "I want to see this home"; bật lên thì chọn sẵn sáng mai. Trên điện thoại, nút liên hệ dính ở đáy cho tới form.
+
 ## Khu tài khoản
 
 Từ 1024 px: cột menu 13rem bên trái, dính khi cuộn, có tên và vai trò, chia hai nhóm "Work" và "Personal". Người mua chỉ có một nhóm nên không hiện tên nhóm. Hẹp hơn: thanh dưới đáy, tối đa 5 ô; nhiều hơn thì 4 ô và "More". Không dùng hàng tab cuộn ngang để đi giữa các trang: mục cuối bị khuất, không biết mình đang ở đâu.

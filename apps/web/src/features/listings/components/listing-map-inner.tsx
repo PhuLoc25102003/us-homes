@@ -87,8 +87,11 @@ export interface ListingMapProps {
   listings: ListingCard[];
   /** Vùng đang tìm. `null` thì bản đồ tự ôm vừa danh sách. */
   bbox: Bbox | null;
-  /** Gọi khi người dùng tự dời hoặc phóng bản đồ, không gọi khi bản đồ tự dời. */
-  onMove: (bbox: Bbox) => void;
+  /**
+   * Gọi khi người dùng tự dời hoặc phóng bản đồ, không gọi khi bản đồ tự dời. Bỏ trống ở trang của
+   * một căn nhà: điểm trên bản đồ là chính nhà đó nên không bấm được.
+   */
+  onMove?: (bbox: Bbox) => void;
 }
 
 /** Bản đồ chỉ tạo một lần. Danh sách nhà đổi thì React thêm bớt marker và dời khung nhìn. */
@@ -149,7 +152,7 @@ export default function ListingMapInner({ listings, bbox, onMove }: ListingMapPr
         refreshMarks();
         if (isAutoMoving.current) return;
         if ('originalEvent' in event && event.originalEvent && map.current) {
-          onMove(visibleBbox(map.current));
+          onMove?.(visibleBbox(map.current));
         }
       }}
       onSourceData={(event) => {
@@ -199,6 +202,23 @@ export default function ListingMapInner({ listings, bbox, onMove }: ListingMapPr
         }
         const home = homes.get(mark.id);
         if (!home) return null;
+        const price = (
+          <span className="rounded-full bg-primary px-2.5 py-1 text-tiny font-semibold text-primary-fg shadow-md">
+            {formatUsd(home.priceUsd)}
+          </span>
+        );
+        if (!onMove) {
+          return (
+            <Marker
+              key={home.id}
+              ref={clearMarkerRole}
+              longitude={home.longitude}
+              latitude={home.latitude}
+            >
+              {price}
+            </Marker>
+          );
+        }
         return (
           <Marker
             key={home.id}
@@ -216,9 +236,7 @@ export default function ListingMapInner({ listings, bbox, onMove }: ListingMapPr
               aria-label={`${formatUsd(home.priceUsd)}, ${home.addressLine}`}
               className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center"
             >
-              <span className="rounded-full bg-primary px-2.5 py-1 text-tiny font-semibold text-primary-fg shadow-md">
-                {formatUsd(home.priceUsd)}
-              </span>
+              {price}
             </button>
           </Marker>
         );

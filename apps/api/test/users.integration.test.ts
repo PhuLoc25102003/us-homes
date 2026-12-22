@@ -110,6 +110,8 @@ describe('tải dữ liệu cá nhân', () => {
         state: 'CA',
         postalCode: '95112',
         message: 'Is it still for sale?',
+        tourDate: null,
+        tourPart: null,
         sentAt: expect.any(String),
       },
     ]);

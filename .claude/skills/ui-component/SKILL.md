@@ -20,22 +20,24 @@ Tên file kebab-case, tên component PascalCase. Chỉ thêm `'use client'` khi 
 
 ## Đang có trong repo
 
-| Cần                        | Dùng                                                                                                                           |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Nút, liên kết dạng nút     | `Button`: `variant` (primary, secondary, ghost, danger; trên nền tối: highlight, onBrand), `size="icon"`, `loading`, `asChild` |
-| Trường trong form          | `Field`, `FieldLabel`, `FieldError` với `Input`, `Textarea`, `Select`                                                          |
-| Ô lọc gắn với URL          | `DebouncedInput` trong `features/listings/components`                                                                          |
-| Bảng chọn mở từ nút        | `Popover`, `PopoverTrigger`, `PopoverContent`                                                                                  |
-| Thanh kéo một hay hai đầu  | `Slider`                                                                                                                       |
-| Ô gõ có gợi ý              | `Command`, `CommandList`, `CommandItem`; ô nơi chốn: `PlaceSearch`, `HomePlaceField` trong `features/listings/components`      |
-| Chống bot ở form công khai | `useBotCheck` trong `components/common/bot-check.tsx`                                                                          |
-| Thông báo thoáng qua       | `toast()` của sonner, `Toaster` đã đặt trong `Providers`                                                                       |
-| Giữ chỗ khi tải            | `LoadingState` bọc `Skeleton`; danh sách nhà dùng `ListingGridSkeleton`                                                        |
-| Không có dữ liệu, lỗi      | `EmptyState`, `ErrorState` trong `components/common/state-views.tsx`                                                           |
-| Gộp class                  | `cn()` trong `lib/utils.ts`                                                                                                    |
-| Tiền, số                   | `formatUsd()`, `formatNumber()` trong `lib/utils.ts`                                                                           |
-| Link nội bộ                | `AppLink` với `toPath(routes.x)`: `useLocalePath()`, đường dẫn khai báo ở `lib/routes.ts`                                      |
-| Icon                       | `lucide-react`                                                                                                                 |
+| Cần                             | Dùng                                                                                                                           |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Nút, liên kết dạng nút          | `Button`: `variant` (primary, secondary, ghost, danger; trên nền tối: highlight, onBrand), `size="icon"`, `loading`, `asChild` |
+| Trường trong form               | `Field`, `FieldLabel`, `FieldError` với `Input`, `Textarea`, `Select`                                                          |
+| Ô lọc gắn với URL               | `DebouncedInput` trong `features/listings/components`                                                                          |
+| Bảng chọn mở từ nút             | `Popover`, `PopoverTrigger`, `PopoverContent`                                                                                  |
+| Hộp thoại phủ kín màn hình      | `Dialog`, `FullScreenDialogContent`, xem `photo-viewer.tsx`                                                                    |
+| Trạng thái, ghi chú của một tin | `FollowUp` với `useFollowUp`                                                                                                   |
+| Thanh kéo một hay hai đầu       | `Slider`                                                                                                                       |
+| Ô gõ có gợi ý                   | `Command`, `CommandList`, `CommandItem`; ô nơi chốn: `PlaceSearch`, `HomePlaceField` trong `features/listings/components`      |
+| Chống bot ở form công khai      | `useBotCheck` trong `components/common/bot-check.tsx`                                                                          |
+| Thông báo thoáng qua            | `toast()` của sonner, `Toaster` đã đặt trong `Providers`                                                                       |
+| Giữ chỗ khi tải                 | `LoadingState` bọc `Skeleton`; danh sách nhà dùng `ListingGridSkeleton`                                                        |
+| Không có dữ liệu, lỗi           | `EmptyState`, `ErrorState` trong `components/common/state-views.tsx`                                                           |
+| Gộp class                       | `cn()` trong `lib/utils.ts`                                                                                                    |
+| Tiền, số                        | `formatUsd()`, `formatNumber()` trong `lib/utils.ts`                                                                           |
+| Link nội bộ                     | `AppLink` với `toPath(routes.x)`: `useLocalePath()`, đường dẫn khai báo ở `lib/routes.ts`                                      |
+| Icon                            | `lucide-react`                                                                                                                 |
 
 ## Cần thành phần chưa có
 

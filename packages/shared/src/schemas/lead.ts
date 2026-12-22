@@ -40,6 +40,16 @@ export const inboxCountsSchema = z.object({ leads: z.number(), sellerRequests: z
 export type InboxCounts = z.infer<typeof inboxCountsSchema>;
 export const inboxCountsResponseSchema = envelope(inboxCountsSchema);
 
+export const TOUR_PARTS = ['morning', 'afternoon', 'evening'] as const;
+export const tourPartSchema = z.enum(TOUR_PARTS);
+export type TourPart = z.infer<typeof tourPartSchema>;
+export const MAX_TOUR_DAYS = 30;
+
+const DAY_MS = 86_400_000;
+/** Ngày dạng `2026-12-25`, cách ngày của `from` một số ngày, tính theo UTC. */
+export const isoDay = (offset: number, from = new Date()) =>
+  new Date(from.getTime() + offset * DAY_MS).toISOString().slice(0, 10);
+
 /**
  * Lead gửi cho agent. TCPA: gọi hoặc nhắn SMS cần đồng ý rõ ràng, nên lưu nguyên văn checkbox
  * (`consentText`) và thời điểm, IP do API ghi (không tin client).
@@ -55,7 +65,20 @@ export const createLeadSchema = z
     contactConsent: z.boolean().default(false),
     /** Nguyên văn câu người dùng đã tick, lưu làm bằng chứng. */
     consentText: z.string().trim().max(1000).optional(),
+    /**
+     * Ngày muốn tới xem. Nới một ngày ở hai đầu vì ngày của khách có thể lệch với UTC; web chỉ cho
+     * chọn từ ngày mai tới `MAX_TOUR_DAYS` ngày tới.
+     */
+    tourDate: z.iso
+      .date()
+      .refine((day) => day >= isoDay(-1) && day <= isoDay(MAX_TOUR_DAYS + 1), 'Choose another day')
+      .optional(),
+    tourPart: tourPartSchema.optional(),
     turnstileToken: turnstileTokenSchema,
+  })
+  .refine((value) => (value.tourDate === undefined) === (value.tourPart === undefined), {
+    path: ['tourDate'],
+    message: 'Choose both a day and a time of day',
   })
   .refine((value) => !value.phone || (value.contactConsent && value.consentText), {
     path: ['contactConsent'],
@@ -78,6 +101,8 @@ export const leadSchema = z.object({
   email: z.string(),
   phone: z.string().nullable(),
   message: z.string(),
+  tourDate: z.string().nullable(),
+  tourPart: tourPartSchema.nullable(),
   createdAt: z.string(),
   ...followUpSchema.shape,
 });

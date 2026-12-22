@@ -65,9 +65,11 @@ export class UsersService {
         ...listing,
         savedAt: createdAt.toISOString(),
       })),
-      sentMessages: messages.map(({ listing, message, createdAt }) => ({
+      sentMessages: messages.map(({ listing, message, tourDate, tourPart, createdAt }) => ({
         ...listing,
         message,
+        tourDate: tourDate?.toISOString().slice(0, 10) ?? null,
+        tourPart,
         sentAt: createdAt.toISOString(),
       })),
       savedSearches: savedSearches.map(({ filters, createdAt, lastViewedAt, emailLocale }) => ({

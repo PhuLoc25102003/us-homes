@@ -3,20 +3,27 @@ import type { Mail } from './mail.service';
 
 export type NewMessage =
   /** `address` là địa chỉ nhà đang đăng, vốn công khai. */
-  { kind: 'buyer'; address: string } | { kind: 'seller' };
+  { kind: 'buyer'; address: string; wantsTour: boolean } | { kind: 'seller' };
+
+function describe(message: NewMessage): { subject: string; body: string } {
+  if (message.kind === 'seller') {
+    return {
+      subject: 'A homeowner asked for a price',
+      body: 'A homeowner wants to know what their home could sell for.',
+    };
+  }
+  const { address } = message;
+  return message.wantsTour
+    ? { subject: `Visit request for ${address}`, body: `Someone wants to see ${address}.` }
+    : { subject: `New message about ${address}`, body: `Someone contacted you about ${address}.` };
+}
 
 /**
  * Báo nhân viên có tin mới. Không có tên, liên hệ, địa chỉ hay lời nhắn của khách: dữ liệu đó chỉ
  * xem được sau khi đăng nhập và có ghi nhật ký. Chưa lưu ngôn ngữ của nhân viên nên viết tiếng Anh.
  */
 export function newMessageMail(to: string, message: NewMessage, url: string): Mail {
-  const isBuyer = message.kind === 'buyer';
-  const subject = isBuyer
-    ? `New message about ${message.address}`
-    : 'A homeowner asked for a price';
-  const body = isBuyer
-    ? `Someone contacted you about ${message.address}.`
-    : 'A homeowner wants to know what their home could sell for.';
+  const { subject, body } = describe(message);
   const note = 'Their contact details are in your inbox. Log in to see them and reply.';
   return {
     to,
