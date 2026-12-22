@@ -4,13 +4,14 @@ import { LISTING_SORTS } from '@homes/shared';
 import { useQueryState, useQueryStates } from 'nuqs';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EmptyState, ErrorState } from '@/components/common/state-views';
+import { ErrorState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { useHomeSearch } from '../hooks';
 import { MAP_LIMIT } from '../queries';
-import { NO_FILTERS, SEARCH_VIEWS, searchParsers, toFilters } from '../search-params';
+import { SEARCH_VIEWS, searchParsers, toFilters } from '../search-params';
+import { EmptySearch } from './empty-search';
 import { ListingCard } from './listing-card';
 import { ListingGrid, ListingGridSkeleton } from './listing-grid';
 import { ListingMap } from './listing-map';
@@ -57,17 +58,7 @@ export function SearchResults() {
     body = <ListingGridSkeleton />;
   } else if (homes.length === 0 && !(bbox && view === 'map')) {
     // Đang xem một vùng bản đồ thì vẫn giữ bản đồ, để dời sang chỗ khác.
-    body = (
-      <EmptyState
-        title={t('search.emptyTitle')}
-        description={t('search.emptyHint')}
-        action={
-          <Button variant="secondary" onClick={() => void setState(NO_FILTERS)}>
-            {t('filters.reset')}
-          </Button>
-        }
-      />
-    );
+    body = <EmptySearch />;
   } else {
     body = (
       <div className="flex flex-col gap-6">

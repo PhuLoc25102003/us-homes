@@ -12,6 +12,10 @@ interface Props {
   onCommit: (value: string) => void;
   /** Chỉ nhận chữ số, mở bàn phím số trên điện thoại. */
   numeric?: boolean;
+  maxLength?: number;
+  /** Chưa hợp lệ, như năm mới gõ hai số, thì báo ra ngoài là rỗng và giữ nguyên chữ trong ô. */
+  isValid?: (value: string) => boolean;
+  'aria-describedby'?: string;
 }
 
 /**
@@ -19,7 +23,15 @@ interface Props {
  * gõ `DELAY_MS`, hoặc ngay khi rời ô hay nhấn Enter. Nhờ vậy gõ phím không render lại danh sách
  * và không gọi API theo từng phím.
  */
-export function DebouncedInput({ id, value, onCommit, numeric = false }: Props) {
+export function DebouncedInput({
+  id,
+  value,
+  onCommit,
+  numeric = false,
+  maxLength = numeric ? 9 : 100,
+  isValid = () => true,
+  'aria-describedby': describedBy,
+}: Props) {
   const [draft, setDraft] = useState(value);
   const [previous, setPrevious] = useState(value);
   const [sent, setSent] = useState<string | null>(null);
@@ -34,7 +46,8 @@ export function DebouncedInput({ id, value, onCommit, numeric = false }: Props) 
     }
   }
 
-  const commit = useDebouncedCallback((next: string) => {
+  const commit = useDebouncedCallback((typed: string) => {
+    const next = isValid(typed) ? typed : '';
     setSent(next);
     onCommit(next);
   }, DELAY_MS);
@@ -43,7 +56,8 @@ export function DebouncedInput({ id, value, onCommit, numeric = false }: Props) 
     <Input
       id={id}
       inputMode={numeric ? 'numeric' : undefined}
-      maxLength={numeric ? 9 : 100}
+      maxLength={maxLength}
+      aria-describedby={describedBy}
       autoComplete="off"
       value={draft}
       onChange={(event) => {

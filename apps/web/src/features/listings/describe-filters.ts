@@ -1,6 +1,6 @@
-import type { SavedSearchFilters } from '@homes/shared';
+import type { FilterName, SavedSearchFilters } from '@homes/shared';
 import type { TFunction } from 'i18next';
-import { formatUsdShort } from '@/lib/utils';
+import { formatNumber, formatUsd, formatUsdShort } from '@/lib/utils';
 import { formatPlace } from './place';
 
 type Nullable<T> = { [Key in keyof T]?: T[Key] | null };
@@ -33,15 +33,32 @@ export function describeRooms(
   return rooms.filter(Boolean).join(', ') || null;
 }
 
+/** Chữ của từng điều kiện. Điều kiện không dùng thì rỗng hoặc `null`. */
+export function describeEach(
+  t: TFunction,
+  filters: SavedSearchFilters,
+): Record<FilterName, string | null> {
+  const { city = null, state = null, zip = null, type } = filters;
+  const { beds, baths, minSqft, minYear, maxHoa, keyword } = filters;
+  return {
+    place: formatPlace({ city, state, zip }),
+    price: describePrice(t, filters),
+    beds: describeRooms(t, { beds }),
+    baths: describeRooms(t, { baths }),
+    type: type ? t(`filters.types.${type}`) : null,
+    sqft: minSqft ? t('filters.sqftMin', { size: formatNumber(minSqft) }) : null,
+    year: minYear ? t('filters.yearMin', { year: minYear }) : null,
+    hoa:
+      maxHoa === undefined
+        ? null
+        : maxHoa
+          ? t('filters.hoaMax', { price: formatUsd(maxHoa) })
+          : t('filters.hoaNone'),
+    keyword: keyword ? t('filters.keywordText', { keyword }) : null,
+  };
+}
+
 /** Tên của một tìm kiếm đã lưu: "Austin, TX · Up to $750K · 2+ beds". */
 export function describeFilters(t: TFunction, filters: SavedSearchFilters): string {
-  const { city = null, state = null, zip = null, type } = filters;
-  return [
-    formatPlace({ city, state, zip }),
-    describePrice(t, filters),
-    describeRooms(t, filters),
-    type ? t(`filters.types.${type}`) : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  return Object.values(describeEach(t, filters)).filter(Boolean).join(' · ');
 }

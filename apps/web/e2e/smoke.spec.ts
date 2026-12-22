@@ -254,6 +254,26 @@ test('filters show what is applied, pass axe when open and can be cleared', asyn
   await expect(page.getByText('12 homes', { exact: true })).toBeVisible();
 });
 
+test('more filters narrow the list, and an empty search says which filter to remove', async ({
+  page,
+}) => {
+  await page.goto('/homes?state=TX');
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByLabel('Min square feet').fill('9000');
+  await expect(page).toHaveURL(/minSqft=9000/);
+  await page.getByLabel('Words in the description').fill('KITCHEN');
+  await expect(page).toHaveURL(/keyword=KITCHEN/);
+  await settle(page);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+  expect(serious, serious.map((v) => v.id).join(', ')).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'More 2' })).toBeFocused();
+  await page.getByRole('button', { name: /^Remove filter: 9,000\+ sqft \(\d+ homes?\)$/ }).click();
+  await expect(page).not.toHaveURL(/minSqft/);
+  await expect(page.locator('article').first()).toContainText('TX');
+});
+
 test('a visitor signs up, confirms the email and resets a forgotten password', async ({ page }) => {
   await page.goto('/login');
   await page.locator('main').getByRole('link', { name: 'Sign up' }).click();

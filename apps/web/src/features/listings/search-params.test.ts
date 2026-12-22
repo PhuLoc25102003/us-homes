@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { searchParsers, toFilters, type SearchState } from './search-params';
+import { searchParsers, toFilters, withoutFilter, type SearchState } from './search-params';
 
 const empty: SearchState = {
   state: null,
@@ -10,6 +10,10 @@ const empty: SearchState = {
   maxPrice: null,
   beds: null,
   baths: null,
+  minSqft: null,
+  minYear: null,
+  maxHoa: null,
+  keyword: null,
   sort: 'newest',
   view: 'list',
   bbox: null,
@@ -42,6 +46,36 @@ describe('nơi và giá viết tắt', () => {
       minPrice: 5,
       maxPrice: 9,
     });
+  });
+});
+
+describe('điều kiện thêm', () => {
+  it('đọc từ URL, ngoài giới hạn của API thì coi như không lọc', () => {
+    expect(searchParsers.minSqft.parse('1500')).toBe(1500);
+    expect(searchParsers.maxHoa.parse('0')).toBe(0);
+    expect(searchParsers.keyword.parse(' 50% off ')).toBe('50% off');
+    for (const text of ['', '19', '1990.5', 'abc'])
+      expect(searchParsers.minYear.parse(text)).toBeNull();
+    for (const text of ['', 'a', 'a'.repeat(51)])
+      expect(searchParsers.keyword.parse(text)).toBeNull();
+  });
+
+  it('gửi lên API, kể cả HOA bằng 0', () => {
+    expect(
+      toFilters({ ...empty, minSqft: 900, minYear: 1990, maxHoa: 0, keyword: 'pool' }),
+    ).toEqual({
+      status: 'active',
+      sort: 'newest',
+      minSqft: 900,
+      minYear: 1990,
+      maxHoa: 0,
+      keyword: 'pool',
+    });
+  });
+
+  it('bỏ nơi chốn thì bỏ luôn vùng bản đồ', () => {
+    expect(withoutFilter('price')).toEqual({ minPrice: null, maxPrice: null });
+    expect(withoutFilter('place')).toEqual({ state: null, city: null, zip: null, bbox: null });
   });
 });
 

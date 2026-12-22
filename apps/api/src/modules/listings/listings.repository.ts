@@ -1,11 +1,16 @@
 import { Injectable } from '@nestjs/common';
+import { FILTER_FIELDS } from '@homes/shared';
 import type {
+  Bbox,
   CreateListingInput,
+  FilterName,
   ListingCity,
   ListingFilters,
   ListingMapQuery,
+  ListingRelaxQuery,
   ListingStatus,
   ManagedListingQuery,
+  RelaxedFilter,
   UpdateListingInput,
 } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
@@ -103,8 +108,12 @@ const INDEXED = {
   deletedAt: null,
 } satisfies Prisma.ListingWhereInput;
 
+/** `%` và `_` là ký tự đại diện của `LIKE`, Prisma không tự thoát chúng. */
+const escapeLike = (text: string) => text.replace(/[\\%_]/g, '\\$&');
+
 export function filtersToWhere(filters: Partial<ListingFilters>): Prisma.ListingWhereInput {
   const { state, city, zip, minPrice, maxPrice, beds, baths, type, status } = filters;
+  const { minSqft, minYear, maxHoa, keyword } = filters;
   return {
     deletedAt: null,
     ...(status ? { status } : {}),
@@ -122,6 +131,13 @@ export function filtersToWhere(filters: Partial<ListingFilters>): Prisma.Listing
           },
         }
       : {}),
+    // So sánh với NULL luôn sai, nên nhà thiếu diện tích hay năm xây tự bị loại.
+    ...(minSqft !== undefined ? { sqft: { gte: minSqft } } : {}),
+    ...(minYear !== undefined ? { yearBuilt: { gte: minYear } } : {}),
+    ...(maxHoa !== undefined
+      ? { OR: [{ hoaMonthlyUsd: null }, { hoaMonthlyUsd: { lte: maxHoa } }] }
+      : {}),
+    ...(keyword ? { description: { contains: escapeLike(keyword), mode: 'insensitive' } } : {}),
   };
 }
 
@@ -168,24 +184,47 @@ export class ListingsRepository extends BaseRepository {
   }
 
   /**
-   * Nhà trong khung bản đồ. Điều kiện `&&` với `ST_MakeEnvelope` dùng index GiST trên biểu thức
+   * Id các nhà trong khung bản đồ. Điều kiện `&&` với `ST_MakeEnvelope` dùng index GiST trên biểu thức
    * `ST_SetSRID(ST_MakePoint(longitude, latitude), 4326)` (tạo trong migration init).
    */
-  async inBbox({ bbox, limit, ...filters }: ListingMapQuery): Promise<CardRow[]> {
-    const [west, south, east, north] = bbox;
-    const ids = await this.prisma.$queryRaw<{ id: string }[]>`
+  private async idsInBbox([west, south, east, north]: Bbox): Promise<string[]> {
+    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
       SELECT id FROM "Listing"
       WHERE "deletedAt" IS NULL
         AND ST_SetSRID(ST_MakePoint(longitude, latitude), 4326)
             && ST_MakeEnvelope(${west}, ${south}, ${east}, ${north}, 4326)
       LIMIT ${BBOX_CANDIDATES}
     `;
+    return rows.map((row) => row.id);
+  }
+
+  async inBbox({ bbox, limit, ...filters }: ListingMapQuery): Promise<CardRow[]> {
+    const ids = await this.idsInBbox(bbox);
     return this.prisma.listing.findMany({
-      where: { AND: [filtersToWhere(filters), { id: { in: ids.map((row) => row.id) } }] },
+      where: { AND: [filtersToWhere(filters), { id: { in: ids } }] },
       orderBy: ORDER_BY.newest,
       take: limit,
       select: cardSelect(),
     });
+  }
+
+  /** Số nhà khi bỏ riêng từng điều kiện trong `names`. */
+  async countWithout(
+    { bbox, ...filters }: ListingRelaxQuery,
+    names: FilterName[],
+  ): Promise<RelaxedFilter[]> {
+    const inBox = bbox ? { id: { in: await this.idsInBbox(bbox) } } : {};
+    return Promise.all(
+      names.map(async (filter) => {
+        const dropped = Object.fromEntries(FILTER_FIELDS[filter].map((key) => [key, undefined]));
+        const count = await this.prisma.listing.count({
+          where: {
+            AND: [filtersToWhere({ ...filters, ...dropped }), filter === 'place' ? {} : inBox],
+          },
+        });
+        return { filter, count };
+      }),
+    );
   }
 
   /** Nhà mới nhất có đủ ảnh ngày và đêm; chưa nhà nào có thì lấy nhà mới nhất có ảnh. */

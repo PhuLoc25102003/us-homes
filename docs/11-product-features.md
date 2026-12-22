@@ -108,11 +108,11 @@ Issue #59.
 
 **Tiêu chí**
 
-- [ ] Thêm nút "More": diện tích từ, năm xây từ, HOA tối đa, từ khoá trong mô tả. Số điều kiện đang bật hiện trên nút.
-- [ ] Nằm trên URL, dùng được trong tìm kiếm đã lưu và trên bản đồ.
-- [ ] Nhà thiếu dữ liệu diện tích hay năm xây thì bị loại khi lọc theo mục đó, và có dòng chữ nói vậy. HOA trống coi như không có HOA.
-- [ ] Từ khoá: 2 đến 50 ký tự, không phân biệt hoa thường; ký tự `%` và `_` là chữ thường.
-- [ ] Không có kết quả thì gợi ý bỏ điều kiện nào.
+- [x] Thêm nút "More": diện tích từ, năm xây từ, HOA tối đa, từ khoá trong mô tả. Số điều kiện đang bật hiện trên nút.
+- [x] Nằm trên URL, dùng được trong tìm kiếm đã lưu và trên bản đồ.
+- [x] Nhà thiếu dữ liệu diện tích hay năm xây thì bị loại khi lọc theo mục đó, và có dòng chữ nói vậy. HOA trống coi như không có HOA.
+- [x] Từ khoá: 2 đến 50 ký tự, không phân biệt hoa thường; ký tự `%` và `_` là chữ thường.
+- [x] Không có kết quả thì gợi ý bỏ điều kiện nào.
 
 **Kỹ thuật:** thêm trường vào `listingFiltersSchema`; tìm kiếm đã lưu cũ vẫn đọc được. Từ khoá dùng `contains` trước; trên 50.000 nhà thì thêm chỉ mục `pg_trgm`.
 

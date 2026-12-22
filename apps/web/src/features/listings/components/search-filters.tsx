@@ -13,6 +13,7 @@ import { describePrice, describeRooms } from '../describe-filters';
 import { NO_FILTERS, searchParsers, toFilters, toPlace, toPriceRange } from '../search-params';
 import { ChoicePills } from './choice-pills';
 import { DebouncedInput } from './debounced-input';
+import { MoreFilters } from './more-filters';
 import { PlaceSearch } from './place-search';
 import { PriceRange } from './price-range';
 import { SaveSearchButton } from './save-search-button';
@@ -25,10 +26,13 @@ const numberOrNull = (value: string) => (value === '' ? null : Number(value));
 function FilterMenu({
   name,
   value,
+  count = 0,
   children,
 }: {
   name: string;
-  value: string | null;
+  value?: string | null;
+  /** Số điều kiện đang bật, cho bảng gom nhiều loại điều kiện. */
+  count?: number;
   children: ReactNode;
 }) {
   return (
@@ -38,11 +42,16 @@ function FilterMenu({
           variant="secondary"
           className={cn(
             'group/menu max-sm:px-3',
-            value && 'border-primary bg-primary-soft hover:bg-primary-soft',
+            (value || count > 0) && 'border-primary bg-primary-soft hover:bg-primary-soft',
           )}
         >
           {value ? <span className="sr-only">{name}: </span> : null}
-          {value ?? name}
+          {value ?? name}{' '}
+          {count > 0 ? (
+            <span className="grid size-5 place-items-center rounded-full bg-primary text-small leading-none text-primary-fg">
+              {count}
+            </span>
+          ) : null}
           <ChevronDown
             aria-hidden
             className="size-4 transition-transform group-data-[state=open]/menu:rotate-180"
@@ -60,7 +69,8 @@ export function SearchFilters() {
   const { t } = useTranslation();
   const id = useId();
   const [state, setState] = useQueryStates(searchParsers);
-  const { beds, baths, type, bbox } = state;
+  const { beds, baths, type, bbox, minSqft, minYear, maxHoa, keyword } = state;
+  const moreCount = [minSqft, minYear, maxHoa, keyword].filter((value) => value !== null).length;
   const { minPrice, maxPrice } = toPriceRange(state);
   const place = toPlace(state);
 
@@ -71,7 +81,7 @@ export function SearchFilters() {
     ...ROOMS.map((count) => ({ value: count, label: `${count}+` })),
   ];
   const isFiltered = Boolean(
-    place.city || place.state || place.zip || price || rooms || type || bbox,
+    place.city || place.state || place.zip || price || rooms || type || moreCount || bbox,
   );
 
   return (
@@ -130,6 +140,12 @@ export function SearchFilters() {
             ...PROPERTY_TYPES.map((value) => ({ value, label: t(`filters.types.${value}`) })),
           ]}
           onChange={(value) => void setState({ type: value })}
+        />
+      </FilterMenu>
+      <FilterMenu name={t('filters.more')} count={moreCount}>
+        <MoreFilters
+          value={{ minSqft, minYear, maxHoa, keyword }}
+          onChange={(next) => void setState(next)}
         />
       </FilterMenu>
       {/* Vùng bản đồ không lưu được: nó đổi theo từng lần kéo. */}

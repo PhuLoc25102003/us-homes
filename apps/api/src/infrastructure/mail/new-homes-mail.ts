@@ -14,6 +14,10 @@ interface Words {
   from: (price: string) => string;
   beds: (count: number) => string;
   baths: (count: number) => string;
+  sqft: (size: string) => string;
+  year: (year: number) => string;
+  hoa: (price: string) => string;
+  noHoa: string;
   types: Record<PropertyType, string>;
   reason: string;
 }
@@ -28,6 +32,10 @@ const WORDS: Record<AppLocale, Words> = {
     from: (price) => `From ${price}`,
     beds: (count) => `${count}+ beds`,
     baths: (count) => `${count}+ baths`,
+    sqft: (size) => `${size}+ sqft`,
+    year: (year) => `Built ${year} or later`,
+    hoa: (price) => `HOA up to ${price}/mo`,
+    noHoa: 'No HOA fee',
     types: {
       single_family: 'House',
       condo: 'Condo',
@@ -47,6 +55,10 @@ const WORDS: Record<AppLocale, Words> = {
     from: (price) => `Desde ${price}`,
     beds: (count) => `${count}+ habitaciones`,
     baths: (count) => `${count}+ baños`,
+    sqft: (size) => `${size}+ pies²`,
+    year: (year) => `Construida en ${year} o después`,
+    hoa: (price) => `HOA hasta ${price}/mes`,
+    noHoa: 'Sin cuota de HOA',
     types: {
       single_family: 'Casa',
       condo: 'Condominio',
@@ -69,13 +81,17 @@ function describePrice({ minPrice, maxPrice }: SavedSearchFilters, words: Words)
 
 /** "Austin, TX · Up to $750,000 · 2+ beds". */
 function describeSearch(filters: SavedSearchFilters, words: Words): string {
-  const { city, state, zip, beds, baths, type } = filters;
+  const { city, state, zip, beds, baths, type, minSqft, minYear, maxHoa, keyword } = filters;
   return [
     zip ?? ([city, state].filter(Boolean).join(', ') || words.anywhere),
     describePrice(filters, words),
     beds ? words.beds(beds) : null,
     baths ? words.baths(baths) : null,
     type ? words.types[type] : null,
+    minSqft ? words.sqft(minSqft.toLocaleString('en-US')) : null,
+    minYear ? words.year(minYear) : null,
+    maxHoa === undefined ? null : maxHoa ? words.hoa(usd.format(maxHoa)) : words.noHoa,
+    keyword ? `“${keyword}”` : null,
   ]
     .filter(Boolean)
     .join(' · ');

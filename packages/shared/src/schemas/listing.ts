@@ -43,6 +43,9 @@ export const bboxSchema = z
   );
 export type Bbox = z.infer<typeof bboxSchema>;
 
+/** Trần cho số tiền và diện tích, thấp hơn giới hạn cột `Int` của database. */
+export const MAX_INT = 1_000_000_000;
+
 export const LISTING_SORTS = ['newest', 'price_asc', 'price_desc'] as const;
 export const listingSortSchema = z.enum(LISTING_SORTS);
 export type ListingSort = z.infer<typeof listingSortSchema>;
@@ -57,10 +60,39 @@ export const listingFiltersSchema = z.object({
   beds: z.coerce.number().int().min(0).max(20).optional(),
   baths: z.coerce.number().min(0).max(20).optional(),
   type: propertyTypeSchema.optional(),
+  /** Nhà không ghi diện tích thì bị loại. */
+  minSqft: z.coerce.number().int().min(1).max(MAX_INT).optional(),
+  /** Nhà không ghi năm xây thì bị loại. */
+  minYear: z.coerce.number().int().min(1600).max(2100).optional(),
+  /** Mỗi tháng. Nhà không ghi HOA coi như không có HOA. */
+  maxHoa: z.coerce.number().int().min(0).max(MAX_INT).optional(),
+  /** Tìm trong mô tả, không phân biệt hoa thường. PostgreSQL không nhận ký tự NUL. */
+  keyword: z
+    .string()
+    .trim()
+    .min(2)
+    .max(50)
+    .refine((text) => !text.includes('\0'), 'Invalid keyword')
+    .optional(),
   status: listingStatusSchema.default('active'),
   sort: listingSortSchema.default('newest'),
 });
 export type ListingFilters = z.infer<typeof listingFiltersSchema>;
+
+/** Mỗi điều kiện khách thấy trên màn hình, và các trường của nó. */
+export const FILTER_FIELDS = {
+  place: ['state', 'city', 'zip'],
+  price: ['minPrice', 'maxPrice'],
+  beds: ['beds'],
+  baths: ['baths'],
+  type: ['type'],
+  sqft: ['minSqft'],
+  year: ['minYear'],
+  hoa: ['maxHoa'],
+  keyword: ['keyword'],
+} as const satisfies Record<string, readonly (keyof ListingFilters)[]>;
+export type FilterName = keyof typeof FILTER_FIELDS;
+export const FILTER_NAMES = Object.keys(FILTER_FIELDS) as FilterName[];
 
 export const listingSearchSchema = listingFiltersSchema.extend(cursorPaginationSchema.shape);
 export type ListingSearch = z.infer<typeof listingSearchSchema>;
@@ -69,6 +101,12 @@ export const listingMapQuerySchema = listingFiltersSchema
   .omit({ sort: true })
   .extend({ bbox: bboxSchema, limit: z.coerce.number().int().min(1).max(200).default(100) });
 export type ListingMapQuery = z.infer<typeof listingMapQuerySchema>;
+
+/** Tìm không ra nhà thì hỏi bỏ điều kiện nào sẽ có. `bbox` thuộc điều kiện nơi chốn. */
+export const listingRelaxQuerySchema = listingFiltersSchema
+  .omit({ sort: true })
+  .extend({ bbox: bboxSchema.optional() });
+export type ListingRelaxQuery = z.infer<typeof listingRelaxQuerySchema>;
 
 /** Dữ liệu card: không trả mô tả dài hay toàn bộ ảnh. */
 export const listingCardSchema = z.object({
@@ -171,8 +209,6 @@ export const listingSitemapQuerySchema = z.object({
 });
 export type ListingSitemapQuery = z.infer<typeof listingSitemapQuerySchema>;
 
-/** Trần cho số tiền và diện tích, thấp hơn giới hạn cột `Int` của database. */
-export const MAX_INT = 1_000_000_000;
 const wholeNumber = (min: number) => z.number().int().min(min).max(MAX_INT);
 
 const listingFieldsSchema = z.object({
@@ -288,6 +324,11 @@ export const listingPageSchema = z.object({
 });
 export type ListingPage = z.infer<typeof listingPageSchema>;
 export const listingListResponseSchema = envelope(z.array(listingCardSchema));
+/** Bỏ riêng `filter` thì có `count` nhà. Nhiều nhà trước, không có dòng nào bằng 0. */
+export const listingRelaxResponseSchema = envelope(
+  z.array(z.object({ filter: z.enum(FILTER_NAMES), count: z.number() })),
+);
+export type RelaxedFilter = z.infer<typeof listingRelaxResponseSchema>['data'][number];
 export const listingDetailResponseSchema = envelope(listingDetailSchema);
 /** `data` là `null` khi chưa có nhà nào đang bán. */
 export const featuredHomeResponseSchema = envelope(featuredHomeSchema.nullable());

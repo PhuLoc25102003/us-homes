@@ -37,6 +37,7 @@ import {
   savedSearchesOptions,
   photosOptions,
   priceEmailOptions,
+  relaxOptions,
 } from './queries';
 
 /** Gợi ý nơi tìm. Không tải được thì khách vẫn gõ tay được, nên không cần báo lỗi. */
@@ -83,6 +84,11 @@ export function useHomeSearch(filters: ListingFilters, bbox: Bbox | null) {
       ? { isLoading: list.isFetchingNextPage, load: () => void list.fetchNextPage() }
       : null,
   };
+}
+
+/** Gợi ý bỏ điều kiện nào. Không tải được thì khách vẫn còn nút xoá hết, nên không cần báo lỗi. */
+export function useRelaxedFilters(filters: ListingFilters, bbox: Bbox | null) {
+  return useQuery(relaxOptions(filters, bbox, browserApi));
 }
 
 export function useSavedHomes() {

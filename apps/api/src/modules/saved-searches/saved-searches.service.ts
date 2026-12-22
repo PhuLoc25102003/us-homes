@@ -11,7 +11,11 @@ export const SAVED_SEARCH_LIMIT = 20;
 
 /** Schema trả khoá theo thứ tự cố định, nên cùng bộ lọc luôn ra cùng một chuỗi. */
 const toFilterKey = (filters: SavedSearchFilters) =>
-  JSON.stringify({ ...filters, city: filters.city?.toLowerCase() });
+  JSON.stringify({
+    ...filters,
+    city: filters.city?.toLowerCase(),
+    keyword: filters.keyword?.toLowerCase(),
+  });
 
 @Injectable()
 export class SavedSearchesService {

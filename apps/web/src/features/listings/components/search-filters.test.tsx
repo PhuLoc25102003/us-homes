@@ -131,6 +131,23 @@ describe('SearchFilters', () => {
     expect(queries().at(-1)).toBe('?zip=95125');
   });
 
+  it('bảng More: năm gõ dở không lọc và không mất chữ, nút đếm điều kiện', async () => {
+    renderFilters('?maxHoa=0');
+    open('More 1');
+    const year = screen.getByRole('textbox', { name: 'Built in or after' });
+    type(year, '1990');
+    await wait(500);
+    expect(queries().at(-1)).toBe('?maxHoa=0&minYear=1990');
+    expect(screen.getByRole('button', { name: 'More 2' })).toBeInTheDocument();
+    type(year, '199');
+    await wait(500);
+    expect(queries().at(-1)).toBe('?maxHoa=0');
+    expect(year).toHaveValue('199');
+    type(screen.getByRole('textbox', { name: 'Words in the description' }), 'p');
+    await wait(500);
+    expect(queries().at(-1)).toBe('?maxHoa=0');
+  });
+
   it('nút xoá chỉ có khi đang lọc, giữ cách xem', async () => {
     renderFilters('?city=Austin&beds=3&view=map');
     fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));

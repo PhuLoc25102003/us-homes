@@ -24,6 +24,8 @@ import {
   listingListResponseSchema,
   listingPageSchema,
   listingMapQuerySchema,
+  listingRelaxQuerySchema,
+  listingRelaxResponseSchema,
   listingSearchSchema,
   listingSitemapQuerySchema,
   listingSitemapResponseSchema,
@@ -35,6 +37,7 @@ import {
 import type {
   CreateListingInput,
   ListingMapQuery,
+  ListingRelaxQuery,
   ListingSearch,
   ListingSitemapQuery,
   ManagedListingQuery,
@@ -76,6 +79,16 @@ export class ListingsController {
   @ApiZodResponse(listingListResponseSchema)
   map(@Query(new ZodValidationPipe(listingMapQuerySchema)) query: ListingMapQuery) {
     return this.listings.inBbox(query);
+  }
+
+  @Public()
+  @PublicCache()
+  @Get('relax')
+  @ApiOperation({ summary: 'Which single filter to drop to find homes, most homes first' })
+  @ApiZodQuery(listingRelaxQuerySchema)
+  @ApiZodResponse(listingRelaxResponseSchema)
+  relax(@Query(new ZodValidationPipe(listingRelaxQuerySchema)) query: ListingRelaxQuery) {
+    return this.listings.relax(query);
   }
 
   @Public()
