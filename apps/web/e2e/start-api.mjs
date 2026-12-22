@@ -31,8 +31,9 @@ const env = {
   MAIL_FROM: 'Homes <no-reply@localhost>',
   // Đủ để hiện nút nhận email báo nhà mới. Việc gửi do test của API kiểm tra.
   MAIL_POSTAL_ADDRESS: 'Demo Realty, 1 Demo Street, Austin, TX 78701',
-  // Cả bộ test chung một IP. Giới hạn thật do test của API kiểm tra.
+  // Cả bộ test chung một IP và vài tài khoản. Giới hạn thật do test của API kiểm tra.
   RATE_LIMIT_REGISTER_PER_MINUTE: '1000',
+  RATE_LIMIT_USER_PER_MINUTE: '1000',
   // Đủ để hiện nút Google, Apple; test không bấm sang trang của họ.
   GOOGLE_CLIENT_ID: 'e2e',
   GOOGLE_CLIENT_SECRET: 'e2e',
@@ -40,6 +41,10 @@ const env = {
   APPLE_TEAM_ID: 'e2e',
   APPLE_KEY_ID: 'e2e',
   APPLE_PRIVATE_KEY: 'e2e',
+  // Ảnh tải lên trong test nằm riêng, đã gitignore.
+  API_PUBLIC_URL: `http://localhost:${port}`,
+  STORAGE_BUCKET: '',
+  STORAGE_LOCAL_DIR: resolve(import.meta.dirname, '../test-uploads'),
   NODE_ENV: 'production',
 };
 const run = (cmd, args) =>

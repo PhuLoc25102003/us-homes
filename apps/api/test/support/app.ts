@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import cookie from '@fastify/cookie';
+import multipart from '@fastify/multipart';
 import type { ModuleMetadata } from '@nestjs/common';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
@@ -9,6 +10,8 @@ import { GeocodingService } from '../../src/infrastructure/geocoding/geocoding.s
 import { OIDC_PROVIDERS, type OidcProviders } from '../../src/infrastructure/oidc/oidc-providers';
 import { accountMail } from '../../src/infrastructure/mail/account-mails';
 import { MailService, type Mail } from '../../src/infrastructure/mail/mail.service';
+import type { PhotoStore } from '../../src/infrastructure/storage/photo-store';
+import { PHOTO_STORE } from '../../src/infrastructure/storage/storage.service';
 import { WebCacheService } from '../../src/infrastructure/web-cache/web-cache.service';
 import { REDIS_CLIENT, type RedisClient } from '../../src/infrastructure/redis/redis-client';
 
@@ -26,6 +29,7 @@ export async function createTestApp(
     webCache = { refresh: () => Promise.resolve() },
     oidc = {},
     outbox = [],
+    photoStore,
   }: {
     redis?: RedisClient | null;
     geocoding?: Pick<GeocodingService, 'locate'>;
@@ -33,6 +37,8 @@ export async function createTestApp(
     oidc?: OidcProviders;
     /** Nhận mọi mail mà app gửi. */
     outbox?: Mail[];
+    /** Mặc định không có kho ảnh. */
+    photoStore?: PhotoStore;
   } = {},
 ): Promise<NestFastifyApplication> {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule], ...extra })
@@ -44,6 +50,8 @@ export async function createTestApp(
     .useValue(webCache)
     .overrideProvider(OIDC_PROVIDERS)
     .useValue(oidc)
+    .overrideProvider(PHOTO_STORE)
+    .useValue(photoStore ?? null)
     .overrideProvider(MailService)
     .useValue({
       sendAccountMail: (...args: Parameters<typeof accountMail>) =>
@@ -62,6 +70,7 @@ export async function createTestApp(
   const app = moduleRef.createNestApplication<NestFastifyApplication>(adapter, { logger: false });
   app.setGlobalPrefix('api/v1');
   await app.register(cookie);
+  await app.register(multipart);
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
   return app;

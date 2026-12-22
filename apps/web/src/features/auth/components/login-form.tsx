@@ -96,9 +96,7 @@ export function LoginForm({ children }: { children: ReactNode }) {
               </AppLink>
             </Field>
           ) : null}
-          <FieldError>
-            {login.isUnverified ? t('login.unverified') : login.isError ? t('login.error') : null}
-          </FieldError>
+          <FieldError>{login.errorKey ? t(login.errorKey) : null}</FieldError>
           <Button type="submit" loading={login.isPending || login.isSuccess}>
             {t(hasEmail ? 'login.submit' : 'login.continue')}
           </Button>

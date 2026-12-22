@@ -17,6 +17,7 @@ import { GeocodingModule } from './infrastructure/geocoding/geocoding.module';
 import { MailModule } from './infrastructure/mail/mail.module';
 import { PrismaModule } from './infrastructure/prisma/prisma.module';
 import { RedisModule } from './infrastructure/redis/redis.module';
+import { StorageModule } from './infrastructure/storage/storage.module';
 import { TurnstileModule } from './infrastructure/turnstile/turnstile.module';
 import { WebCacheModule } from './infrastructure/web-cache/web-cache.module';
 import { AuthModule } from './modules/auth/auth.module';
@@ -49,6 +50,7 @@ import { UsersModule } from './modules/users/users.module';
     GeocodingModule,
     WebCacheModule,
     MailModule,
+    StorageModule,
     AuthCoreModule,
     AuthModule,
     UsersModule,

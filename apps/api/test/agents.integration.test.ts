@@ -97,6 +97,7 @@ describe('/agents/me', () => {
       photoUrl: null,
       bio: '',
       isPublished: false,
+      canUploadPhoto: false,
     });
     webCache.refresh.mockClear();
     await http().put(URL).set(agent.auth).send(PROFILE).expect(200);

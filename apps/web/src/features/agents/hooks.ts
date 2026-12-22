@@ -4,9 +4,10 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import type { UpdateAgentProfileInput } from '@homes/shared';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { browserApi } from '@/lib/api/client';
+import { browserApi, photoRequest } from '@/lib/api/client';
 import { toHttpError } from '@/lib/api/http-error';
 import { DEFAULT_LOCALE, isLocale } from '@/lib/i18n/config';
+import { assertPhotoFile } from '@/lib/photo-file';
 import { agentKeys, agentProfileOptions, staffOptions } from './queries';
 
 export function useAgentProfile() {
@@ -25,6 +26,26 @@ export function useSaveAgentProfile() {
     onSuccess: (profile) => {
       queryClient.setQueryData(agentKeys.profile, profile);
       // Bỏ bản trang công khai mà router đang giữ.
+      router.refresh();
+    },
+  });
+}
+
+/** Đổi ảnh hồ sơ, `null` là gỡ ảnh. */
+export function useSaveAgentPhoto() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  return useMutation({
+    mutationFn: async (file: File | null) => {
+      if (file) assertPhotoFile(file);
+      const { data, error, response } = file
+        ? await browserApi.PUT('/api/v1/agents/me/photo', photoRequest(file))
+        : await browserApi.DELETE('/api/v1/agents/me/photo');
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+    onSuccess: (profile) => {
+      queryClient.setQueryData(agentKeys.profile, profile);
       router.refresh();
     },
   });

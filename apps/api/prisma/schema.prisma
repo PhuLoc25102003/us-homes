@@ -104,6 +104,8 @@ model User {
 model AgentProfile {
   userId      String   @id
   photoUrl    String?
+  /// File trong kho ảnh, xem `ListingPhoto.storageKey`.
+  photoKey    String?  @unique
   bio         String   @default("")
   isPublished Boolean  @default(false)
   updatedAt   DateTime @updatedAt
@@ -246,14 +248,16 @@ model Listing {
 }
 
 model ListingPhoto {
-  id        String      @id @default(cuid())
-  listingId String
-  url       String
-  alt       String      @default("")
-  width     Int?
-  height    Int?
-  position  Int         @default(0)
-  light     PhotoLight?
+  id         String      @id @default(cuid())
+  listingId  String
+  url        String
+  alt        String      @default("")
+  width      Int?
+  height     Int?
+  position   Int         @default(0)
+  light      PhotoLight?
+  /// File trong kho ảnh. Trống với ảnh demo hoặc ảnh từ MLS: không phải file của mình.
+  storageKey String?     @unique
 
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 

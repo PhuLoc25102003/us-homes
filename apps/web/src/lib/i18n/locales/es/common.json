@@ -156,7 +156,9 @@
     "continue": "Continuar",
     "passwordTitle": "Escribe tu contraseña",
     "passwordIntro": "Ya casi está.",
-    "passwordRequired": "Escribe tu contraseña."
+    "passwordRequired": "Escribe tu contraseña.",
+    "tooMany": "Demasiados intentos. Espera un minuto y vuelve a entrar.",
+    "failed": "No pudimos iniciar tu sesión. Revisa tu conexión e inténtalo de nuevo."
   },
   "saved": {
     "title": "Casas guardadas",
@@ -472,6 +474,15 @@
       "name": "Escribe tu nombre, hasta 100 caracteres.",
       "licenseNumber": "Agrega tu número de licencia para mostrar tu perfil.",
       "bio": "Usa 1,000 caracteres o menos."
+    },
+    "photo": {
+      "alt": "Foto de {{name}}",
+      "add": "Subir una foto",
+      "replace": "Cambiar foto",
+      "remove": "Quitar foto",
+      "saved": "Foto guardada.",
+      "removed": "Foto quitada.",
+      "hint": "JPEG, PNG o WebP, hasta 15 MB. Queda mejor con la cara en el centro."
     }
   },
   "signup": {
@@ -680,5 +691,48 @@
       "evening": "Noche"
     },
     "hint": "Es una solicitud. El agente confirma contigo la hora exacta."
+  },
+  "photoFile": {
+    "type": "No es una foto JPEG, PNG o WebP.",
+    "size": "Esta foto pesa más de 15 MB. Elige una más pequeña.",
+    "limit": "Esta casa ya tiene 40 fotos. Elimina una primero.",
+    "failed": "No se subió esta foto. Revisa tu conexión e inténtalo de nuevo."
+  },
+  "photoEditor": {
+    "title": "Fotos",
+    "goTo": "Ir a las fotos",
+    "add": "Agregar fotos",
+    "rules": "O suéltalas aquí. JPEG, PNG o WebP, hasta 15 MB cada una. Quitamos los datos de ubicación de los archivos.",
+    "empty": "Esta casa aún no tiene fotos. La primera que agregues será la portada.",
+    "unavailable": "La subida de fotos aún no está activada en este sitio.",
+    "count_one": "{{count}} de {{max}} fotos. Los cambios en las fotos se guardan al momento.",
+    "count_other": "{{count}} de {{max}} fotos. Los cambios en las fotos se guardan al momento.",
+    "waiting": "está en espera",
+    "uploading": "se está subiendo",
+    "retry": "Reintentar",
+    "retryPhoto": "Reintentar {{name}}",
+    "dismiss": "Descartar",
+    "dismissPhoto": "Descartar {{name}}",
+    "photo": "Foto {{number}}",
+    "cover": "Portada",
+    "alt": "Qué muestra la foto",
+    "altHint": "Cocina con isla de piedra",
+    "position": "Posición",
+    "first": "1, portada",
+    "light": "Tomada",
+    "lights": {
+      "none": "Sin indicar",
+      "day": "De día",
+      "night": "De noche"
+    },
+    "saved": "Fotos guardadas.",
+    "saveError": "No pudimos guardar las fotos. Inténtalo de nuevo.",
+    "remove": "Eliminar",
+    "removePhoto": "Eliminar la foto {{number}}",
+    "removeTitle": "¿Eliminar la foto {{number}}?",
+    "removeHint": "Los compradores dejan de verla al momento. No se puede deshacer.",
+    "keep": "Conservar foto",
+    "removed": "Foto eliminada.",
+    "removeError": "No pudimos eliminar esta foto. Inténtalo de nuevo."
   }
 }

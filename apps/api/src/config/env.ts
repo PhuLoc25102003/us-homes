@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { z } from 'zod';
 
 /** Mailpit trong docker-compose. */
@@ -65,6 +66,22 @@ const envSchema = z.object({
    * không gửi loại email này.
    */
   MAIL_POSTAL_ADDRESS: z.string().trim().default(''),
+  /**
+   * Kho ảnh S3-compatible (Cloudflare R2, AWS S3). Đủ năm biến không có mặc định thì bật. Mỗi môi
+   * trường một bucket riêng: việc dọn file xoá mọi ảnh mà database của môi trường đó không biết.
+   */
+  STORAGE_ENDPOINT: z.union([z.literal(''), z.url()]).default(''),
+  STORAGE_REGION: z.string().trim().min(1).default('auto'),
+  STORAGE_BUCKET: z.string().trim().default(''),
+  STORAGE_ACCESS_KEY_ID: z.string().trim().default(''),
+  STORAGE_SECRET_ACCESS_KEY: z.string().trim().default(''),
+  /** Tên miền công khai của bucket, không có `/` ở cuối. */
+  STORAGE_PUBLIC_URL: z
+    .union([z.literal(''), z.url()])
+    .default('')
+    .transform((url) => url.replace(/\/+$/, '')),
+  /** Không có kho S3 thì lưu ảnh vào thư mục này. Trống ở production là tắt tải ảnh. */
+  STORAGE_LOCAL_DIR: z.string().trim().default(''),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 
@@ -93,6 +110,15 @@ function parseList(value: string): string[] {
     .split(',')
     .map((item) => item.trim())
     .filter(Boolean);
+}
+
+/** Thư mục ảnh ở máy local, `null` khi dùng kho S3 hoặc khi production không khai báo thư mục. */
+export function localPhotoDir(
+  env: Pick<Env, 'NODE_ENV' | 'STORAGE_BUCKET' | 'STORAGE_LOCAL_DIR'>,
+): string | null {
+  if (env.STORAGE_BUCKET) return null;
+  const dir = env.STORAGE_LOCAL_DIR || (env.NODE_ENV === 'production' ? '' : 'uploads');
+  return dir ? resolve(dir) : null;
 }
 
 export function parseCorsOrigins(value: string): string[] {

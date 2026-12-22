@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -20,12 +21,14 @@ import {
   updateAgentProfileSchema,
 } from '@homes/shared';
 import type { CursorPagination, ResetStaffMfaInput, UpdateAgentProfileInput } from '@homes/shared';
+import { ApiPhotoBody } from '../../common/decorators/api-photo-body.decorator';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
 import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
 import { CheckOwnership } from '../../common/decorators/check-ownership.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
+import { PhotoFile } from '../../common/decorators/photo-file.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { PublicCache } from '../../common/interceptors/public-cache.interceptor';
@@ -68,6 +71,25 @@ export class AgentsController {
     @CurrentUser() user: CurrentUserData,
   ) {
     return this.agents.updateProfile(dto, user);
+  }
+
+  @Put('me/photo')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Set the photo of the caller: JPEG, PNG or WebP, up to 15 MB' })
+  @ApiPhotoBody()
+  @ApiZodResponse(agentProfileResponseSchema)
+  updatePhoto(@PhotoFile() file: Buffer, @CurrentUser() user: CurrentUserData) {
+    return this.agents.updatePhoto(file, user);
+  }
+
+  @Delete('me/photo')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Remove the photo of the caller' })
+  @ApiZodResponse(agentProfileResponseSchema)
+  removePhoto(@CurrentUser() user: CurrentUserData) {
+    return this.agents.updatePhoto(null, user);
   }
 
   @Get('staff')

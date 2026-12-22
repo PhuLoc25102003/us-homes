@@ -47,6 +47,16 @@ export class AgentsRepository extends BaseRepository {
     });
   }
 
+  /** `null` là gỡ ảnh. */
+  savePhoto(userId: string, photo: { url: string; key: string } | null) {
+    const data = { photoUrl: photo?.url ?? null, photoKey: photo?.key ?? null };
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { agentProfile: { upsert: { create: data, update: data } } },
+      select: PROFILE_SELECT,
+    });
+  }
+
   /** Nhân viên một công ty, hoặc mọi nhân viên kể cả ADMIN khi `brokerageId` là `null`. */
   listStaff({
     brokerageId,

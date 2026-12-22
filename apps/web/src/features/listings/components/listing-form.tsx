@@ -85,9 +85,12 @@ export function ListingForm({ home }: { home?: ListingDetail }) {
 
   const onSubmit = form.handleSubmit((values) =>
     save.mutate(home ? { id: home.id, values: toUpdate(values) } : { id: null, values }, {
-      onSuccess: () => {
+      onSuccess: (homeId) => {
         toast.success(t('manage.saved', { address: values.addressLine }));
-        router.push(toPath(routes.manageHomes));
+        // Nhà mới chưa có ảnh, nên đưa thẳng tới chỗ thêm ảnh.
+        router.push(
+          home ? toPath(routes.manageHomes) : `${toPath(routes.editHome(homeId))}#photos`,
+        );
       },
     }),
   );

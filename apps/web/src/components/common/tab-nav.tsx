@@ -20,7 +20,7 @@ export function TabNav({ label, tabs }: Props) {
           href={tab.href}
           aria-current={tab.isCurrent ? 'page' : undefined}
           className={cn(
-            'inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-5 whitespace-nowrap transition-colors',
+            'inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-5 whitespace-nowrap max-sm:px-3 transition-colors',
             tab.isCurrent
               ? 'bg-surface font-medium text-text shadow-sm'
               : 'text-text-muted hover:text-text',

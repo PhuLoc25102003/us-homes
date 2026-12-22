@@ -102,6 +102,8 @@ test('an agent adds, edits and removes a home and the public site follows', asyn
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Add home' }).click();
 
+  await expect(page).toHaveURL(/#photos$/);
+  await page.getByRole('link', { name: 'All homes' }).click();
   await expect(page).toHaveURL(/\/account\/homes$/);
   const row = page.locator('#content').getByRole('listitem').filter({ hasText: street });
   await expect(row).toContainText('$1,234,000');
@@ -280,4 +282,96 @@ test('a manager removes two-step login for an agent who lost their phone', async
   );
   await logIn(agentPage, 'agent3@example.com');
   await expect(agentPage).toHaveURL(/\/account\/homes$/);
+});
+
+test('an agent sets a profile photo, then uploads, orders and deletes home photos', async ({
+  page,
+}) => {
+  // Một lần đăng nhập cho cả hai loại ảnh: mỗi tài khoản có giới hạn số lần đăng nhập.
+  test.slow();
+  const street = `${Date.now()} Photo Lane`;
+  await logInAsAgent(page);
+  await page.goto('/account/profile');
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'me.png',
+    mimeType: 'image/png',
+    buffer: await page.screenshot(),
+  });
+  await expect(page.getByText('Photo saved.')).toBeVisible();
+  await expect(page.getByRole('img', { name: /^Photo of / })).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Remove photo' }).click();
+  await expect(page.getByText('Photo removed.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Upload a photo' })).toBeVisible();
+
+  await page.goto('/account/homes/new');
+  for (const [label, value] of [
+    ['Price ($)', '510000'],
+    ['Street address and unit', street],
+    // Thành phố mà không test nào đếm nhà.
+    ['City', 'Marfa'],
+    ['State', 'TX'],
+    ['ZIP code', '79843'],
+    ['Bedrooms', '2'],
+    ['Bathrooms', '1'],
+  ] as const) {
+    await page.getByLabel(label, { exact: true }).fill(value);
+  }
+  await page.getByRole('button', { name: 'Add home' }).click();
+  await page.getByLabel('Latitude').fill('30.31');
+  await page.getByLabel('Longitude').fill('-104.02');
+  await page.getByRole('button', { name: 'Add home' }).click();
+
+  // Nhà mới mở thẳng chỗ thêm ảnh.
+  await expect(page).toHaveURL(/\/account\/homes\/[^/]+#photos$/);
+  const photos = page.getByRole('region', { name: 'Photos', exact: true });
+  await expect(photos.getByText('This home has no photos yet.')).toBeVisible();
+  const picker = photos.locator('input[type=file]');
+  const png = await page.screenshot();
+  await picker.setInputFiles([
+    { name: 'front.png', mimeType: 'image/png', buffer: png },
+    { name: 'kitchen.png', mimeType: 'image/png', buffer: png },
+    { name: 'fake.png', mimeType: 'image/png', buffer: Buffer.from('not a photo') },
+  ]);
+  await expect(photos.getByText('2 of 40 photos.')).toBeVisible();
+  await expect(photos.getByText('This is not a JPEG, PNG or WebP photo.')).toBeVisible();
+  await photos.getByRole('button', { name: 'Dismiss fake.png' }).click();
+  await expect(photos.getByText('fake.png')).toHaveCount(0);
+
+  const rows = photos.getByRole('list').last().getByRole('listitem');
+  await rows.nth(1).getByLabel('What the photo shows').fill('Kitchen');
+  await rows.nth(1).getByLabel('What the photo shows').blur();
+  await expect(page.getByText('Photos saved.')).toBeVisible();
+  // Đổi thứ tự chỉ bằng bàn phím, xong focus vẫn ở ô vị trí của đúng ảnh đó.
+  await rows.nth(1).getByLabel('Position').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('option', { name: '2', exact: true })).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(page.getByRole('option', { name: '1, cover' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(rows.nth(0).getByRole('img', { name: 'Kitchen' })).toBeVisible();
+  await expect(rows.nth(0).getByLabel('Position')).toBeFocused();
+  await expectAccessible(page);
+
+  await page.reload();
+  await expect(rows.nth(0).getByLabel('What the photo shows')).toHaveValue('Kitchen');
+  await rows.nth(1).getByRole('button', { name: 'Delete photo 2' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByText('Photo deleted.')).toBeVisible();
+  await expect(rows).toHaveCount(1);
+
+  // Trang công khai có ảnh ngay.
+  await page.goto('/account/homes');
+  await page.getByRole('link', { name: street, exact: true }).click();
+  const cover = page.getByRole('img', { name: 'Kitchen' });
+  await expect(cover).toBeVisible();
+  await expect
+    .poll(() => cover.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
+
+  // Gỡ nhà thử, để các test đếm nhà không bị lệch.
+  await page.goto('/account/homes');
+  await page.getByRole('button', { name: `Remove ${street}` }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Remove' }).click();
+  await expect(page.getByText(`${street} removed.`)).toBeVisible();
 });

@@ -4,6 +4,7 @@ import {
   keepPreviousData,
   useInfiniteQuery,
   useMutation,
+  useMutationState,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
@@ -16,12 +17,14 @@ import type {
   ListingCard,
   ListingFilters,
   ListingStatus,
+  ManagedPhoto,
   SavedSearchFilters,
   UpdateListingInput,
 } from '@homes/shared';
-import { browserApi } from '@/lib/api/client';
+import { browserApi, photoRequest } from '@/lib/api/client';
 import { useLocale } from '@/lib/use-locale';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
+import { assertPhotoFile } from '@/lib/photo-file';
 import {
   areasOptions,
   listingDetailOptions,
@@ -32,6 +35,7 @@ import {
   managedListingsOptions,
   savedHomesOptions,
   savedSearchesOptions,
+  photosOptions,
 } from './queries';
 
 /** Gợi ý nơi tìm. Không tải được thì khách vẫn gõ tay được, nên không cần báo lỗi. */
@@ -258,15 +262,21 @@ export type SaveListingInput =
 export function useSaveListing() {
   const refresh = useRefreshListings();
   const mutation = useMutation({
+    /** Trả về `id` của nhà vừa lưu. */
     mutationFn: async ({ id, values }: SaveListingInput) => {
-      const { error, response } =
-        id === null
-          ? await browserApi.POST('/api/v1/listings', { body: values })
-          : await browserApi.PATCH('/api/v1/listings/{id}', {
-              params: { path: { id } },
-              body: values,
-            });
+      if (id === null) {
+        const { data, error, response } = await browserApi.POST('/api/v1/listings', {
+          body: values,
+        });
+        if (!data) throw toHttpError(response.status, error);
+        return data.data.id;
+      }
+      const { error, response } = await browserApi.PATCH('/api/v1/listings/{id}', {
+        params: { path: { id } },
+        body: values,
+      });
       if (!response.ok) throw toHttpError(response.status, error);
+      return id;
     },
     onSuccess: refresh,
   });
@@ -286,6 +296,106 @@ export function useRemoveListing(id: string) {
       if (!response.ok) throw toHttpError(response.status, error);
     },
     onSuccess: refresh,
+  });
+}
+
+export const usePhotos = (id: string) => useQuery(photosOptions(id, browserApi));
+
+/** Sửa danh sách ảnh đang giữ, không cần tải lại. */
+function useSetPhotos(id: string) {
+  const queryClient = useQueryClient();
+  return (change: (photos: ManagedPhoto[]) => ManagedPhoto[]) =>
+    queryClient.setQueryData(
+      photosOptions(id, browserApi).queryKey,
+      (old) => old && { ...old, photos: change(old.photos) },
+    );
+}
+
+/**
+ * Tải ảnh lên lần lượt từng tấm, theo đúng thứ tự đã chọn. `uploads` là các ảnh đang chờ, đang tải
+ * và bị lỗi; chúng nằm ở bộ nhớ của TanStack Query nên sang trang khác rồi quay lại vẫn còn.
+ */
+export function usePhotoUploads(id: string) {
+  const queryClient = useQueryClient();
+  const refresh = useRefreshListings();
+  const setPhotos = useSetPhotos(id);
+  const mutationKey = listingKeys.photoUploads(id);
+  const cache = queryClient.getMutationCache();
+  const { mutate: upload } = useMutation({
+    mutationKey,
+    scope: { id: mutationKey.join() },
+    gcTime: 60 * 60_000,
+    mutationFn: async (file: File) => {
+      assertPhotoFile(file);
+      const { data, error, response } = await browserApi.POST('/api/v1/listings/{id}/photos', {
+        params: { path: { id } },
+        ...photoRequest(file),
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+    onSuccess: (photo) => {
+      setPhotos((photos) => [...photos, photo]);
+      // Chỉ làm mới các trang khác sau tấm cuối.
+      if (queryClient.isMutating({ mutationKey }) === 1) void refresh();
+    },
+  });
+  const uploads = useMutationState({
+    filters: { mutationKey, predicate: ({ state }) => state.status !== 'success' },
+    select: ({ mutationId, state }) => ({
+      id: mutationId,
+      file: state.variables as File,
+      error: state.error,
+      isWaiting: state.isPaused,
+    }),
+  });
+  const dismiss = (uploadId: number) => {
+    const failed = cache.find({ mutationKey, predicate: (item) => item.mutationId === uploadId });
+    if (failed) cache.remove(failed);
+  };
+  return { uploads, upload, dismiss };
+}
+
+/** Lưu thứ tự, mô tả và ngày đêm. Màn hình đổi ngay; các lần lưu chạy lần lượt để không đè nhau. */
+export function useUpdatePhotos(id: string) {
+  const queryClient = useQueryClient();
+  const refresh = useRefreshListings();
+  const setPhotos = useSetPhotos(id);
+  return useMutation({
+    scope: { id: listingKeys.photos(id).join() },
+    mutationFn: async (photos: ManagedPhoto[]) => {
+      const { error, response } = await browserApi.PATCH('/api/v1/listings/{id}/photos', {
+        params: { path: { id } },
+        body: {
+          photos: photos.map(({ id: photoId, alt, light }) => ({ id: photoId, alt, light })),
+        },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onMutate: (photos) => {
+      setPhotos(() => photos);
+    },
+    onSuccess: refresh,
+    onError: () => queryClient.invalidateQueries({ queryKey: listingKeys.photos(id) }),
+  });
+}
+
+export function useRemovePhoto(id: string, photoId: string) {
+  const refresh = useRefreshListings();
+  const setPhotos = useSetPhotos(id);
+  return useMutation({
+    scope: { id: listingKeys.photos(id).join() },
+    mutationFn: async () => {
+      const { error, response } = await browserApi.DELETE(
+        '/api/v1/listings/{id}/photos/{photoId}',
+        { params: { path: { id, photoId } } },
+      );
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => {
+      setPhotos((photos) => photos.filter((photo) => photo.id !== photoId));
+      void refresh();
+    },
   });
 }
 
