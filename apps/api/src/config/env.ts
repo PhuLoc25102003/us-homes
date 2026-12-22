@@ -38,6 +38,8 @@ const envSchema = z.object({
   UPSTASH_REDIS_REST_TOKEN: z.string().trim().default(''),
   /** Cloudflare Turnstile secret. Để trống thì không kiểm token chống bot. */
   TURNSTILE_SECRET: z.string().trim().default(''),
+  /** `id` của công ty môi giới đứng tên trang. Để trống khi database chỉ có một công ty. */
+  SITE_BROKERAGE_ID: z.string().trim().default(''),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 

@@ -191,6 +191,31 @@ const DEMOS: Demo[] = [
   },
 ];
 
+/** Hồ sơ mẫu: tên, số giấy phép và lời giới thiệu đều không có thật. */
+const DEMO_AGENTS = [
+  {
+    email: 'agent@example.com',
+    displayName: 'Demo Agent',
+    licenseNumber: 'DEMO-1001',
+    photo: 'photo-1560250097-0b93528c311a',
+    bio: 'Sample profile. Works with buyers and sellers in San Jose.',
+  },
+  {
+    email: 'agent2@example.com',
+    displayName: 'Sample Agent',
+    licenseNumber: 'DEMO-1002',
+    photo: 'photo-1573496359142-b8d87734a5a2',
+    bio: 'Sample profile. Condos and townhouses in Austin.',
+  },
+  {
+    email: 'agent3@example.com',
+    displayName: 'Test Agent',
+    licenseNumber: 'DEMO-1003',
+    photo: 'photo-1580489944761-15a19d654956',
+    bio: 'Sample profile. First-time buyers in Seattle and Miami.',
+  },
+];
+
 async function main() {
   const prisma = new PrismaClient({
     adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
@@ -199,8 +224,13 @@ async function main() {
     const passwordHash = await hash('Password-12345!');
     const brokerage = await prisma.brokerage.upsert({
       where: { id: 'demo-brokerage' },
-      update: {},
-      create: { id: 'demo-brokerage', name: 'Demo Realty', licenseNumber: 'DEMO-0001' },
+      update: { licenseState: 'CA' },
+      create: {
+        id: 'demo-brokerage',
+        name: 'Demo Realty',
+        licenseNumber: 'DEMO-0001',
+        licenseState: 'CA',
+      },
     });
     const agent = await prisma.user.upsert({
       where: { email: 'agent@example.com' },
@@ -213,6 +243,25 @@ async function main() {
         brokerageId: brokerage.id,
       },
     });
+    for (const { email, displayName, licenseNumber, photo, bio } of DEMO_AGENTS) {
+      const { id: userId } = await prisma.user.upsert({
+        where: { email },
+        update: { licenseNumber },
+        create: {
+          email,
+          passwordHash,
+          displayName,
+          licenseNumber,
+          role: 'AGENT',
+          brokerageId: brokerage.id,
+        },
+      });
+      await prisma.agentProfile.upsert({
+        where: { userId },
+        update: {},
+        create: { userId, bio, photoUrl: photoUrl(photo), isPublished: true },
+      });
+    }
     await prisma.user.upsert({
       where: { email: 'buyer@example.com' },
       update: {},

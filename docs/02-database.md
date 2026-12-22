@@ -4,15 +4,19 @@ PostgreSQL 17 + PostGIS (`postgis/postgis:17-3.5`). Prisma 7 với driver adapte
 
 ## Phân loại dữ liệu
 
-| Loại      | Bảng                        | Quy tắc                                                             |
-| --------- | --------------------------- | ------------------------------------------------------------------- |
-| Công khai | `Listing`, `ListingPhoto`   | Cache được, trả qua endpoint `@Public()`.                           |
-| Cá nhân   | `User`, `Lead`, `SavedHome` | Không log, không trả ngoài chủ sở hữu hoặc brokerage.               |
-| Nhạy cảm  | (chưa có)                   | Không lưu SSN, số thẻ, số tài khoản. Dùng bên thứ ba có chứng nhận. |
+| Loại      | Bảng                                                   | Quy tắc                                                             |
+| --------- | ------------------------------------------------------ | ------------------------------------------------------------------- |
+| Công khai | `Listing`, `ListingPhoto`, `Brokerage`, `AgentProfile` | Cache được, trả qua endpoint `@Public()`.                           |
+| Cá nhân   | `User`, `Lead`, `SellerRequest`, `SavedHome`           | Không log, không trả ngoài chủ sở hữu hoặc brokerage.               |
+| Nhạy cảm  | (chưa có)                                              | Không lưu SSN, số thẻ, số tài khoản. Dùng bên thứ ba có chứng nhận. |
 
 `AuditLog` chỉ thêm, không sửa, không xoá.
 
 `ListingPhoto.light` (`day`, `night`, có thể trống) đánh dấu ảnh ngày và đêm chụp cùng một góc. Nhà đang bán mới nhất có đủ hai ảnh được lên đầu trang chủ.
+
+`AgentProfile` là phần công khai của một `User`: ảnh, lời giới thiệu, `isPublished` (mặc định tắt). Tên và số giấy phép lấy từ `User`. Email không bao giờ trả ra ngoài.
+
+`SellerRequest` là chủ nhà hỏi giá bán, tách khỏi `Lead` vì lead luôn gắn với một nhà đang đăng. Mọi agent của công ty nhận yêu cầu đều đọc được. Không xoá được công ty khi còn yêu cầu (`onDelete: Restrict`).
 
 ## PostGIS
 

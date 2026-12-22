@@ -51,11 +51,14 @@ model Brokerage {
   id            String   @id @default(cuid())
   name          String
   licenseNumber String?
+  /// Bang cấp giấy phép, mã hai chữ như `CA`. Hiện ở footer cùng số giấy phép.
+  licenseState  String?
   createdAt     DateTime @default(now())
 
-  users    User[]
-  listings Listing[]
-  leads    Lead[]
+  users          User[]
+  listings       Listing[]
+  leads          Lead[]
+  sellerRequests SellerRequest[]
 }
 
 model User {
@@ -81,8 +84,20 @@ model User {
   listings        Listing[]        @relation("ListingAgent")
   savedHomes      SavedHome[]
   assignedLeads   Lead[]           @relation("LeadAssignee")
+  agentProfile    AgentProfile?
 
   @@index([brokerageId])
+}
+
+/// Phần công khai của một agent. Mặc định chưa đăng, để không lộ ai ngoài ý muốn.
+model AgentProfile {
+  userId      String   @id
+  photoUrl    String?
+  bio         String   @default("")
+  isPublished Boolean  @default(false)
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model RefreshSession {
@@ -196,6 +211,23 @@ model Lead {
   @@index([assignedAgentId, createdAt])
   @@index([brokerageId, createdAt])
   @@index([listingId])
+}
+
+/// Chủ nhà hỏi giá bán. Tách khỏi `Lead` vì lead luôn gắn với một nhà đang đăng.
+model SellerRequest {
+  id          String   @id @default(cuid())
+  brokerageId String
+  address     String
+  phone       String
+  /// Bằng chứng TCPA: nguyên văn câu đồng ý, thời điểm và IP do server ghi.
+  consentText String
+  consentAt   DateTime
+  consentIp   String
+  createdAt   DateTime @default(now())
+
+  brokerage Brokerage @relation(fields: [brokerageId], references: [id], onDelete: Restrict)
+
+  @@index([brokerageId, createdAt])
 }
 
 /// Chỉ thêm, không sửa, không xoá: đổi quyền, xem hay xuất lead, xoá listing...

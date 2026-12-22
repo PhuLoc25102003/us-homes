@@ -1,0 +1,28 @@
+import { z } from 'zod';
+import { envelope } from './api';
+import { usPhoneSchema } from './lead';
+
+/**
+ * Chủ nhà hỏi giá bán. TCPA: gọi hoặc nhắn SMS cần đồng ý rõ ràng, nên luôn bắt buộc tick và lưu
+ * nguyên văn câu đồng ý. Thời điểm và IP do API ghi.
+ */
+export const createSellerRequestSchema = z.object({
+  address: z.string().trim().min(5).max(200),
+  phone: usPhoneSchema,
+  contactConsent: z.boolean().refine((value) => value, 'Consent is required to be contacted'),
+  /** Nguyên văn câu người dùng đã tick, lưu làm bằng chứng. */
+  consentText: z.string().trim().min(1).max(1000),
+  /** Chống bot: token Cloudflare Turnstile (chưa bật, xem docs/07-progress.md). */
+  turnstileToken: z.string().max(2048).optional(),
+});
+export type CreateSellerRequestInput = z.infer<typeof createSellerRequestSchema>;
+
+export const sellerRequestSchema = z.object({
+  id: z.string(),
+  address: z.string(),
+  phone: z.string(),
+  createdAt: z.string(),
+});
+
+export const sellerRequestCreatedResponseSchema = envelope(z.object({ id: z.string() }));
+export const sellerRequestListResponseSchema = envelope(z.array(sellerRequestSchema));
