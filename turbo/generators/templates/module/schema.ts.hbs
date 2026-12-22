@@ -1,0 +1,10 @@
+import { z } from 'zod';
+import { envelope } from './api';
+
+// TODO: thêm các trường thật.
+export const {{camelCase item}}Schema = z.object({
+  id: z.string(),
+});
+export type {{pascalCase item}} = z.infer<typeof {{camelCase item}}Schema>;
+
+export const {{camelCase item}}ListResponseSchema = envelope(z.array({{camelCase item}}Schema));

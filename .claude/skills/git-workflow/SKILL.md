@@ -30,7 +30,7 @@ develop → PR phát hành vào main → Merge commit → Deploy
 
 ## 1. Issue
 
-Chọn việc từ `docs/07-progress.md`, theo mục "Việc tiếp theo". Mỗi việc có một issue, đủ nhỏ để xong trong một PR. Ngoại lệ: sửa tài liệu hoặc cấu hình nhỏ dưới khoảng 20 dòng có thể bỏ qua issue.
+Chọn việc từ `docs/07-progress.md`, theo mục "Việc tiếp theo". Gộp các việc liên quan (cùng tính năng, cùng nhóm file) vào một issue và một PR, không tách nhỏ từng dòng. Ngoại lệ: sửa tài liệu hoặc cấu hình nhỏ dưới khoảng 20 dòng có thể bỏ qua issue.
 
 Tiêu đề viết tiếng Việt theo dạng `<type>(<scope>): <kết quả mong muốn>`:
 
@@ -95,7 +95,7 @@ Nội dung cho lỗi:
 gh issue create --title "feat(listings): thêm gom cụm marker trên bản đồ" --label "type:feat" --body-file <file>
 ```
 
-Label chưa có thì hỏi người dùng rồi tạo một lần bằng `gh label create <tên> --force`.
+Label chưa có thì bỏ qua hoặc dùng label tương đương có sẵn.
 
 ## 2. Nhánh
 
@@ -126,7 +126,7 @@ Dùng đúng skill theo loại việc:
 | Giao diện         | `ui-component` |
 | Đổi schema        | `db-migration` |
 
-Chỉ làm trong phạm vi issue. Việc phát sinh thì tạo issue khác.
+Việc phát sinh nhỏ hoặc liên quan thì làm luôn trong nhánh. Việc lớn không liên quan thì thêm dòng vào `docs/07-progress.md`.
 
 ## 4. Kiểm tra và commit
 
@@ -165,7 +165,7 @@ Nếu `develop` có migration mới, rebase rồi kiểm tra thứ tự migratio
 ## 6. Pull request
 
 - Tiêu đề PR là commit sẽ vào `develop`, nên phải đúng định dạng commit ở trên.
-- Một PR giải quyết một việc, khoảng dưới 400 dòng, không tính lockfile và migration sinh tự động.
+- Một PR giải quyết một nhóm việc liên quan, thường dưới khoảng 1.500 dòng, không tính lockfile, code sinh tự động và migration. Ưu tiên ít PR hơn là PR nhỏ.
 - Chưa xong thì mở Draft.
 - Trong PR, cập nhật `docs/07-progress.md`: đánh `[x]` kèm số PR ở dòng của việc, nằm luôn trong commit của việc, không mở PR docs riêng.
 - `Closes #12` chỉ tự đóng issue khi PR vào nhánh mặc định của repo. Nếu nhánh mặc định không phải `develop`, đóng issue thủ công sau khi merge.
@@ -176,6 +176,10 @@ Closes #12
 ## Thay đổi
 
 ## Lý do
+
+## Quyết định
+
+Lựa chọn đã tự quyết, lý do và cách đổi lại. Ghi "Không có" nếu không có.
 
 ## Cách kiểm tra
 

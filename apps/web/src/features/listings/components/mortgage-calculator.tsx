@@ -1,7 +1,7 @@
 'use client';
 
 import { estimateMonthlyPayment } from '@homes/shared';
-import { useId, useMemo, useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
 import { formatUsd } from '@/lib/utils';
@@ -17,6 +17,15 @@ const toNumber = (value: string, fallback: number) => {
   return Number.isFinite(parsed) ? parsed : fallback;
 };
 
+/** `null` khi người dùng nhập giá trị không hợp lệ. */
+function estimate(input: Parameters<typeof estimateMonthlyPayment>[0]) {
+  try {
+    return estimateMonthlyPayment(input);
+  } catch {
+    return null;
+  }
+}
+
 /** Ước tính trả góp, chạy hoàn toàn ở trình duyệt bằng logic dùng chung với API. */
 export function MortgageCalculator({ priceUsd, propertyTaxYearlyUsd, hoaMonthlyUsd }: Props) {
   const { t } = useTranslation();
@@ -25,20 +34,14 @@ export function MortgageCalculator({ priceUsd, propertyTaxYearlyUsd, hoaMonthlyU
   const [rate, setRate] = useState('6.75');
   const [years, setYears] = useState('30');
 
-  const result = useMemo(() => {
-    try {
-      return estimateMonthlyPayment({
-        priceUsd,
-        downPaymentPct: toNumber(down, 20),
-        rateApr: toNumber(rate, 0),
-        termYears: toNumber(years, 30),
-        ...(propertyTaxYearlyUsd !== null && { propertyTaxYearlyUsd }),
-        ...(hoaMonthlyUsd !== null && { hoaMonthlyUsd }),
-      });
-    } catch {
-      return null;
-    }
-  }, [priceUsd, down, rate, years, propertyTaxYearlyUsd, hoaMonthlyUsd]);
+  const result = estimate({
+    priceUsd,
+    downPaymentPct: toNumber(down, 20),
+    rateApr: toNumber(rate, 0),
+    termYears: toNumber(years, 30),
+    ...(propertyTaxYearlyUsd !== null && { propertyTaxYearlyUsd }),
+    ...(hoaMonthlyUsd !== null && { hoaMonthlyUsd }),
+  });
 
   const rows = result
     ? ([

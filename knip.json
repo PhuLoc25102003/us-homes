@@ -3,6 +3,7 @@
   "ignoreExportsUsedInFile": true,
   "workspaces": {
     ".": {
+      "entry": ["turbo/generators/config.ts"],
       "ignoreBinaries": ["playwright"]
     },
     "apps/web": {

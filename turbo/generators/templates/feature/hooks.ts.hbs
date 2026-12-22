@@ -1,0 +1,9 @@
+'use client';
+
+import { useQuery } from '@tanstack/react-query';
+import { browserApi } from '@/lib/api/client';
+import { {{camelCase name}}Options } from './queries';
+
+export function use{{pascalCase name}}() {
+  return useQuery({{camelCase name}}Options(browserApi));
+}
