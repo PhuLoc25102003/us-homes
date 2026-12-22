@@ -15,6 +15,15 @@
 - Đăng ký và quên mật khẩu luôn trả cùng một câu. Email đã có tài khoản thì chủ hộp thư nhận mail báo.
 - Một địa chỉ nhận tối đa 3 mail mỗi loại trong 15 phút từ hai form này, tính chung mọi IP. Mail không chứa chữ do người đăng ký nhập.
 
+### Xác thực hai lớp
+
+- Ai cũng bật được ở "Your account": quét mã QR bằng ứng dụng, nhập mã 6 số, cất 10 mã dự phòng (mỗi mã dùng một lần).
+- AGENT, BROKER_ADMIN, ADMIN **phải** bật: `RolesGuard` trả 403 `MFA_REQUIRED` ở mọi route có `@Roles()` cho tới khi bật. Route mới của nhân viên chỉ cần `@Roles()` là được bảo vệ. Chưa bật thì vẫn đăng nhập được, để có chỗ mà bật.
+- Đăng nhập bằng mật khẩu, Google hay Apple đều qua bước nhập mã. Bước này sống 10 phút, sai 5 lần thì phải đăng nhập lại; sai 10 lần liên tiếp thì khoá bước này 15 phút.
+- Bật, tắt và đổi mã dự phòng cần mật khẩu hiện tại (nếu có) và ghi `AuditLog`: `mfa.enable`, `mfa.disable`, `mfa.backup-codes.renew`.
+- `STAFF_MFA_REQUIRED=false` tắt việc bắt buộc, chỉ dùng ở máy local và E2E.
+- Mất cả điện thoại lẫn mã dự phòng thì chưa có nút tự phục hồi: sau khi xác minh đúng người, quản trị hệ thống xoá dòng `TwoFactor` và đặt `User.mfaEnabled = false`.
+
 ## Phân quyền
 
 `AuthGuard` mặc định chặn mọi route. `@Public()` mở route. `@Roles` và `@CheckOwnership` cho vai trò và quyền sở hữu, kèm `brokerageId` để tách tenant. Mỗi route có test "B không đọc được của A".

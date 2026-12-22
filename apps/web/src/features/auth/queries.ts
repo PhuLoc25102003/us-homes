@@ -1,11 +1,13 @@
 import { queryOptions } from '@tanstack/react-query';
-import type { AuthUser, OAuthProvider } from '@homes/shared';
+import type { AuthUser, MfaStatus, OAuthProvider } from '@homes/shared';
 import { env } from '@/env';
+import { accountKey } from '@/lib/api/account-key';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
 import { orNull } from '@/lib/api/or-null';
 import type { Api } from '@/lib/api/types';
+import { routes } from '@/lib/routes';
 
-export const authKeys = { me: ['auth', 'me'] as const };
+export const authKeys = { me: ['auth', 'me'] as const, mfa: [...accountKey, 'mfa'] as const };
 
 /** Người dùng hiện tại, `null` khi chưa đăng nhập (401 không phải lỗi). */
 export function meOptions(api: Api) {
@@ -22,6 +24,17 @@ export function meOptions(api: Api) {
   });
 }
 
+export function mfaOptions(api: Api) {
+  return queryOptions({
+    queryKey: authKeys.mfa,
+    queryFn: async (): Promise<MfaStatus> => {
+      const { data, error, response } = await api.GET('/api/v1/auth/mfa');
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+  });
+}
+
 /** Trang dưới `/account` gặp `null` thì coi như hết phiên, để `AccountError` đưa về đăng nhập. */
 export const signedOutError = new HttpError('Signed out', 401, 'UNAUTHORIZED');
 
@@ -29,6 +42,9 @@ export const signedOutError = new HttpError('Signed out', 401, 'UNAUTHORIZED');
 export const isStaff = (user: AuthUser) => user.role !== 'BUYER';
 /** Người làm việc với khách. ADMIN chỉ hỗ trợ kỹ thuật: không đọc hộp thư, không có hồ sơ. */
 export const isAgent = (user: AuthUser) => isStaff(user) && user.role !== 'ADMIN';
+
+/** Trang mở ra sau khi đăng nhập. */
+export const homeOf = (user: AuthUser) => (isStaff(user) ? routes.manageHomes : routes.savedHomes);
 
 /** Google, Apple: chỉ những nơi API đã có khoá. Không tải được thì coi như không có. */
 export async function fetchOAuthProviders(api: Api): Promise<OAuthProvider[]> {

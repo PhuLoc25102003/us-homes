@@ -4,7 +4,7 @@ import { DEFAULT_LOCALE, LOCALES } from '@/lib/i18n/config';
 
 const PREFIXED = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
 const NONCE_PATHS =
-  /^(?:\/(?:es))?\/(?:account|login|signup|verify-email|forgot-password|reset-password)(?:\/|$)/;
+  /^(?:\/(?:es))?\/(?:account|login|signup|verify-email|forgot-password|reset-password|two-factor)(?:\/|$)/;
 
 /**
  * 1. Ngôn ngữ mặc định không có tiền tố: `/homes` được rewrite nội bộ thành `/en/homes`, còn

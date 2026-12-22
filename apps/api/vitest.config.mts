@@ -19,6 +19,7 @@ export default defineConfig({
       NODE_ENV: 'test',
       DATABASE_URL: toTestDatabaseUrl(process.env.DATABASE_URL),
       AUTH_SECRET: 'test-only-auth-secret-at-least-32-chars',
+      STAFF_MFA_REQUIRED: 'true',
       GOOGLE_CLIENT_ID: 'test-google-client-id',
       JOBS_SECRET: 'test-only-jobs-secret-at-least-32-characters',
     },

@@ -7,9 +7,11 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   DATABASE_URL: z.string().min(1),
-  /** Ký cookie phiên và link xác minh email. Đổi giá trị này thì mọi người phải đăng nhập lại. */
+  /** Ký cookie phiên và link trong mail, mã hoá khoá xác thực hai lớp. Đổi giá trị này xem docs/08-deploy.md. */
   AUTH_SECRET: z.string().min(32),
   CORS_ORIGINS: z.string().min(1).default('http://localhost:3000'),
+  /** Bắt nhân viên bật xác thực hai lớp. Chỉ tắt ở máy local và E2E. */
+  STAFF_MFA_REQUIRED: z.stringbool().default(true),
   /**
    * IP hoặc CIDR của proxy đứng trước API, hoặc số tầng proxy khi IP của proxy thay đổi liên tục.
    * Thiếu thì rate limit gộp mọi người vào IP của proxy.

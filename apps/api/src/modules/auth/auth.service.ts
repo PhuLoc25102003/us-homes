@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { ForgotPasswordInput, LoginInput, RegisterInput } from '@homes/shared';
+import type { ForgotPasswordInput, LoginInput, MfaCodeInput, RegisterInput } from '@homes/shared';
 import type { FastifyRequest } from 'fastify';
 import { ok } from '../../common/base/pagination';
 import { unauthorizedError } from '../../common/errors/app-error';
@@ -26,14 +26,24 @@ export class AuthService {
 
   async login(input: LoginInput, request: FastifyRequest) {
     const { userId, cookies } = await this.sessions.login(input, input.locale ?? 'en', request);
-    const account = await this.users.findAccount(userId);
-    if (!account) throw unauthorizedError();
-    return { body: ok({ user: toAuthUser(account) }), cookies };
+    if (!userId) return { body: ok({ user: null, needsCode: true }), cookies };
+    return { body: ok({ user: await this.signedIn(userId), needsCode: false }), cookies };
+  }
+
+  async finishLogin({ code }: MfaCodeInput, request: FastifyRequest) {
+    const { userId, cookies } = await this.sessions.finishLogin(code, request);
+    return { body: ok({ user: await this.signedIn(userId) }), cookies };
   }
 
   async forgotPassword({ email, locale = 'en', turnstileToken }: ForgotPasswordInput, ip: string) {
     await this.turnstile.assertHuman(turnstileToken, ip);
     await this.sessions.requestPasswordReset(email, locale);
     return accepted();
+  }
+
+  private async signedIn(userId: string | null) {
+    const account = userId && (await this.users.findAccount(userId));
+    if (!account) throw unauthorizedError();
+    return toAuthUser(account);
   }
 }

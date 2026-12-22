@@ -304,7 +304,10 @@
     "forbiddenTitle": "You cannot open this page",
     "forbiddenHint": "It is only for the agents who work on it. Ask your brokerage if you need access.",
     "profile": "Profile",
-    "settings": "Your account"
+    "settings": "Your account",
+    "mfaTitle": "Turn on two-step login first",
+    "mfaHint": "Your work pages hold client details, so your account needs a code from your phone as well as your password.",
+    "mfaAction": "Set up two-step login"
   },
   "manage": {
     "title": "Manage homes",
@@ -467,5 +470,41 @@
     "download": "Download my data",
     "downloaded": "Your data was downloaded.",
     "downloadFailed": "We could not prepare your data. Please try again."
+  },
+  "twoFactor": {
+    "title": "Enter your code",
+    "intro": "Your account asks for a code as well as your password.",
+    "hint": "6 digits from your authenticator app, or one of your backup codes.",
+    "invalid": "Enter the 6 digits from your app, or a backup code like aB3dE-fG4hI.",
+    "expired": "This login took too long or had too many wrong codes. Please log in again.",
+    "back": "Back to log in"
+  },
+  "mfa": {
+    "title": "Two-step login",
+    "intro": "After your password, you also enter a code from an app on your phone. Someone who learns your password still cannot log in.",
+    "required": "Your role needs this before you can open homes, messages and your profile.",
+    "on": "Two-step login is on.",
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "turnedOff": "Two-step login is off.",
+    "disableStaff": "If you turn this off, your work pages close until you turn it on again.",
+    "password": "Your current password",
+    "passwordWrong": "Incorrect password.",
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "scan": "Scan this with an authenticator app, such as Google Authenticator or 1Password. Then enter the code it shows.",
+    "qrTitle": "QR code for your authenticator app",
+    "manual": "Cannot scan it? Enter this key in the app:",
+    "code": "Code",
+    "codeInvalid": "Enter the 6 digits from your app.",
+    "codeWrong": "This code is not right. Check the newest one in your app.",
+    "failed": "That did not work. Please wait a minute and try again.",
+    "backupTitle": "Save your backup codes",
+    "backupHint": "Each code logs you in once if you lose your phone. We cannot show them again.",
+    "backupDone": "I saved them",
+    "copy": "Copy codes",
+    "copied": "Codes copied.",
+    "copyFailed": "Could not copy. Please write the codes down.",
+    "renew": "Get new backup codes"
   }
 }

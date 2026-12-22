@@ -304,7 +304,10 @@
     "forbiddenTitle": "No puedes abrir esta página",
     "forbiddenHint": "Es solo para los agentes que trabajan en ella. Pide acceso a tu agencia si lo necesitas.",
     "profile": "Perfil",
-    "settings": "Tu cuenta"
+    "settings": "Tu cuenta",
+    "mfaTitle": "Activa primero el acceso en dos pasos",
+    "mfaHint": "Tus páginas de trabajo tienen datos de clientes, así que tu cuenta necesita un código de tu teléfono además de la contraseña.",
+    "mfaAction": "Configurar el acceso en dos pasos"
   },
   "manage": {
     "title": "Administrar casas",
@@ -467,5 +470,41 @@
     "download": "Descargar mis datos",
     "downloaded": "Tus datos se descargaron.",
     "downloadFailed": "No pudimos preparar tus datos. Inténtalo de nuevo."
+  },
+  "twoFactor": {
+    "title": "Escribe tu código",
+    "intro": "Tu cuenta pide un código además de la contraseña.",
+    "hint": "6 dígitos de tu aplicación de autenticación o uno de tus códigos de respaldo.",
+    "invalid": "Escribe los 6 dígitos de tu aplicación o un código de respaldo como aB3dE-fG4hI.",
+    "expired": "El acceso tardó demasiado o hubo demasiados códigos incorrectos. Inicia sesión de nuevo.",
+    "back": "Volver a iniciar sesión"
+  },
+  "mfa": {
+    "title": "Acceso en dos pasos",
+    "intro": "Después de la contraseña, escribes un código de una aplicación de tu teléfono. Quien conozca tu contraseña no podrá entrar.",
+    "required": "Tu función lo necesita antes de abrir casas, mensajes y tu perfil.",
+    "on": "El acceso en dos pasos está activado.",
+    "turnOn": "Activar",
+    "turnOff": "Desactivar",
+    "turnedOff": "El acceso en dos pasos está desactivado.",
+    "disableStaff": "Si lo desactivas, tus páginas de trabajo se cierran hasta que lo actives de nuevo.",
+    "password": "Tu contraseña actual",
+    "passwordWrong": "Contraseña incorrecta.",
+    "continue": "Continuar",
+    "cancel": "Cancelar",
+    "scan": "Escanéalo con una aplicación de autenticación, como Google Authenticator o 1Password. Luego escribe el código que muestra.",
+    "qrTitle": "Código QR para tu aplicación de autenticación",
+    "manual": "¿No puedes escanearlo? Escribe esta clave en la aplicación:",
+    "code": "Código",
+    "codeInvalid": "Escribe los 6 dígitos de tu aplicación.",
+    "codeWrong": "Este código no es correcto. Mira el más reciente en tu aplicación.",
+    "failed": "No funcionó. Espera un minuto e inténtalo de nuevo.",
+    "backupTitle": "Guarda tus códigos de respaldo",
+    "backupHint": "Cada código te deja entrar una vez si pierdes el teléfono. No podemos mostrarlos de nuevo.",
+    "backupDone": "Ya los guardé",
+    "copy": "Copiar códigos",
+    "copied": "Códigos copiados.",
+    "copyFailed": "No se pudo copiar. Anota los códigos.",
+    "renew": "Obtener códigos nuevos"
   }
 }

@@ -10,7 +10,7 @@ import { useLocalePath } from './use-locale-path';
  * Phân loại lỗi tải dữ liệu dưới `/account`. 401 là hết phiên, nên chuyển
  * sang trang đăng nhập.
  */
-export function useAccountError(error: Error): 'signed-out' | 'forbidden' | 'failed' {
+export function useAccountError(error: Error): 'signed-out' | 'needs-mfa' | 'forbidden' | 'failed' {
   const router = useRouter();
   const loginPath = useLocalePath()(routes.login);
   const status = error instanceof HttpError ? error.status : null;
@@ -20,5 +20,6 @@ export function useAccountError(error: Error): 'signed-out' | 'forbidden' | 'fai
   }, [status, router, loginPath]);
 
   if (status === 401) return 'signed-out';
+  if (error instanceof HttpError && error.code === 'MFA_REQUIRED') return 'needs-mfa';
   return status === 403 ? 'forbidden' : 'failed';
 }

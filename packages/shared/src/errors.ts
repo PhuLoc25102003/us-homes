@@ -7,6 +7,12 @@ export const ERROR_CODES = {
   ACCOUNT_LOCKED: 'ACCOUNT_LOCKED',
   EMAIL_NOT_VERIFIED: 'EMAIL_NOT_VERIFIED',
   LINK_INVALID: 'LINK_INVALID',
+  /** Nhân viên phải bật xác thực hai lớp trước. */
+  MFA_REQUIRED: 'MFA_REQUIRED',
+  MFA_CODE_INVALID: 'MFA_CODE_INVALID',
+  /** Bước nhập mã đã hết hạn hoặc sai quá nhiều lần, phải đăng nhập lại. */
+  MFA_EXPIRED: 'MFA_EXPIRED',
+  PASSWORD_INVALID: 'PASSWORD_INVALID',
   FORBIDDEN: 'FORBIDDEN',
   NOT_FOUND: 'NOT_FOUND',
   LISTING_NOT_FOUND: 'LISTING_NOT_FOUND',

@@ -1,7 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { listingPath, type ListingPage } from '@homes/shared';
 import { expect, test, type Page } from '@playwright/test';
+import { expectAccessible } from './a11y';
 import { linkFromMail, logIn, signUp } from './mail';
+import { totp } from './totp';
 
 /** Kiểu bản đồ rỗng, để test không phụ thuộc máy chủ tile bên ngoài. */
 const stubTiles = (page: Page) =>
@@ -274,6 +276,56 @@ test('a visitor signs up, confirms the email and resets a forgotten password', a
   await logIn(page, email, 'a-new-test-password');
   await expect(page.getByText('Incorrect email or password.')).toBeVisible();
   await logIn(page, email, 'another-test-password');
+  await expect(page).toHaveURL(/\/account\/saved$/);
+});
+
+test('two-step login is turned on, asked for at login, and a backup code works once', async ({
+  page,
+}) => {
+  const email = `two-step-${Date.now()}@example.com`;
+  const password = 'a-new-test-password';
+  await signUp(page, email, password);
+  await page.goto('/account/settings');
+  await page.getByRole('button', { name: 'Turn on' }).click();
+  await page.locator('main input[type="password"]').fill('wrong-password-123');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByText('Incorrect password.')).toBeVisible();
+  await page.locator('main input[type="password"]').fill(password);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByRole('img', { name: /QR code/ })).toBeVisible();
+  await expectAccessible(page);
+  const secret = await page.locator('main code').innerText();
+  await page.getByLabel('Code').fill(totp(secret));
+  await page.getByRole('button', { name: 'Turn on' }).click();
+  await expect(page.getByRole('heading', { name: 'Save your backup codes' })).toBeVisible();
+  const backupCode = await page
+    .locator('main li')
+    .filter({ hasText: /^\w{5}-\w{5}$/ })
+    .first()
+    .innerText();
+  await page.getByRole('button', { name: 'I saved them' }).click();
+  await expect(page.getByText('Two-step login is on.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Log out' }).first().click();
+  await expect(page).toHaveURL(/localhost:3100\/$/);
+  const enterPassword = async () => {
+    await page.goto('/login');
+    await logIn(page, email, password);
+    await expect(page).toHaveURL(/\/two-factor$/);
+  };
+  await enterPassword();
+  await expectAccessible(page);
+  await page.getByLabel('Code').fill('000000');
+  await page.locator('main button[type="submit"]').click();
+  await expect(page.getByText(/This code is not right/)).toBeVisible();
+  await page.getByLabel('Code').fill(totp(secret));
+  await page.locator('main button[type="submit"]').click();
+  await expect(page).toHaveURL(/\/account\/saved$/);
+
+  await page.context().clearCookies();
+  await enterPassword();
+  await page.getByLabel('Code').fill(backupCode);
+  await page.locator('main button[type="submit"]').click();
   await expect(page).toHaveURL(/\/account\/saved$/);
 });
 
