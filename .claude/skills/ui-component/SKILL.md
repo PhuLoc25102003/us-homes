@@ -23,12 +23,14 @@ Tên file kebab-case, tên component PascalCase. Chỉ thêm `'use client'` khi 
 | Cần                    | Dùng                                                                                         |
 | ---------------------- | -------------------------------------------------------------------------------------------- |
 | Nút, liên kết dạng nút | `Button`: `variant` (primary, secondary, ghost, danger), `size="icon"`, `loading`, `asChild` |
-| Ô nhập                 | `Input` với `invalid`                                                                        |
-| Giữ chỗ khi tải        | `LoadingState` bọc `Skeleton`                                                                |
+| Trường trong form      | `Field`, `FieldLabel`, `FieldError` với `Input`, `Textarea`, `NativeSelect`                  |
+| Ô lọc gắn với URL      | `DebouncedInput` trong `features/listings/components`                                        |
+| Thông báo thoáng qua   | `toast()` của sonner, `Toaster` đã đặt trong `Providers`                                     |
+| Giữ chỗ khi tải        | `LoadingState` bọc `Skeleton`; danh sách nhà dùng `ListingGridSkeleton`                      |
 | Không có dữ liệu, lỗi  | `EmptyState`, `ErrorState` trong `components/common/state-views.tsx`                         |
 | Gộp class              | `cn()` trong `lib/utils.ts`                                                                  |
 | Tiền, số               | `formatUsd()`, `formatNumber()` trong `lib/utils.ts`                                         |
-| Link theo ngôn ngữ     | `useLocalePath()` trong `lib/use-locale-path.ts`                                             |
+| Link nội bộ            | `AppLink` với `toPath(routes.x)`: `useLocalePath()`, đường dẫn khai báo ở `lib/routes.ts`    |
 | Icon                   | `lucide-react`                                                                               |
 
 ## Cần thành phần chưa có
@@ -47,8 +49,19 @@ Dialog, select tuỳ biến, combobox, menu, tooltip, date picker, carousel khô
 - React Compiler đã bật: không viết `useMemo`, `useCallback`, `memo`.
 - Đặt state ở component nhỏ nhất cần nó. Giá trị tính được từ props hoặc query thì tính khi render, không lưu vào state và không đồng bộ bằng `useEffect`.
 - Component lặp trong danh sách chỉ lấy phần cần từ query bằng `select`, ví dụ `select: (homes) => homes.some((home) => home.id === id)`.
-- Ô nhập chữ gắn với URL hoặc API: giữ chữ đang gõ ở state của riêng ô đó, chỉ ghi lên URL sau 300 ms ngừng gõ. Tuỳ chọn `limitUrlUpdates` của `nuqs` không đủ, vì nó chỉ trì hoãn URL còn state vẫn đổi theo từng phím.
+- Ô nhập chữ gắn với URL hoặc API: giữ chữ đang gõ ở state của riêng ô đó, chỉ ghi lên URL sau 300 ms ngừng gõ. Dùng `DebouncedInput`. Tuỳ chọn `limitUrlUpdates` của `nuqs` không đủ, vì nó chỉ trì hoãn URL còn state vẫn đổi theo từng phím.
 - Thư viện nặng như bản đồ tải bằng `next/dynamic`, xem `listing-map.tsx`.
+
+## Loading
+
+| Lúc chờ                      | Dùng                                                  |
+| ---------------------------- | ----------------------------------------------------- |
+| Tải dữ liệu lần đầu          | Skeleton đúng hình nội dung, bọc trong `LoadingState` |
+| Đổi bộ lọc, đã có dữ liệu cũ | Giữ dữ liệu cũ, làm mờ và đặt `aria-busy`             |
+| Bấm nút gửi, lưu             | `loading` của `Button`                                |
+| Chuyển trang                 | Có sẵn trong `AppLink`                                |
+
+Không đặt `loading.tsx` ở route có trang con gọi `notFound()`: trang không tồn tại sẽ trả 200. Dùng `Suspense` trong trang.
 
 ## Quy tắc thiết kế
 
