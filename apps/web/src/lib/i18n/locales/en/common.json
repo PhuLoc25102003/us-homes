@@ -3,18 +3,37 @@
     "name": "Homes"
   },
   "nav": {
-    "search": "Search homes",
     "saved": "Saved homes",
     "login": "Log in",
     "logout": "Log out",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "buy": "Buy",
+    "areas": "Areas",
+    "main": "Main",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "home": {
     "title": "Find a home you will love",
     "subtitle": "Search homes for sale across the United States.",
-    "placeholder": "City, e.g. San Jose",
+    "placeholder": "San Jose",
     "submit": "Search homes",
-    "browse": "Browse by city"
+    "night": "See it by night",
+    "day": "and by day",
+    "dragSun": "Drag the sun across the house",
+    "sun": "Sun position",
+    "viewHome": "View this home",
+    "newest": "Newest homes",
+    "seeAll": "See all homes",
+    "seeAllCount_one": "See {{count}} home",
+    "seeAllCount_other": "See all {{count}} homes",
+    "emptyTitle": "No homes for sale right now",
+    "emptyHint": "New homes appear here as soon as they are listed.",
+    "errorHint": "Please try again in a minute.",
+    "areas": "Browse by area",
+    "areaHomes_one": "{{count}} home from {{price}}",
+    "areaHomes_other": "{{count}} homes from {{price}}",
+    "photoCredits": "Photos:"
   },
   "search": {
     "title": "Homes for sale",

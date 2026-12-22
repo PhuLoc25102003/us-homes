@@ -3,7 +3,11 @@ import { extendTailwindMerge } from 'tailwind-merge';
 
 // Khai báo token cỡ chữ riêng để `text-small` không bị hiểu nhầm là màu chữ.
 const twMerge = extendTailwindMerge({
-  extend: { theme: { text: ['hero', 'h1', 'h2', 'h3', 'body', 'small', 'tiny'] } },
+  extend: {
+    theme: {
+      text: ['hero', 'section', 'city', 'price', 'h1', 'h2', 'h3', 'body', 'small', 'tiny'],
+    },
+  },
 });
 
 export function cn(...inputs: ClassValue[]): string {

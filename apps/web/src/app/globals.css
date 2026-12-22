@@ -8,51 +8,57 @@
  * Light là mặc định, dark theo `prefers-color-scheme`. Mọi cặp chữ/nền đạt tương phản AA.
  */
 :root {
-  --bg: #f8f7f4;
+  --bg: #f5f8f6;
   --surface: #ffffff;
-  --surface-muted: #f0eee9;
-  --border: #e2dfd8;
-  --border-strong: #c9c5bb;
-  --text: #16201e;
-  --text-muted: #4b5754;
-  --primary: #0b6b5d;
-  --primary-hover: #095548;
+  --surface-muted: #e8eeea;
+  --border: #d5dfd9;
+  --border-strong: #7d8f86;
+  --text: #10201a;
+  --text-muted: #4a5a53;
+  --primary: #14523f;
+  --primary-hover: #0e3d2f;
   --primary-fg: #ffffff;
-  --primary-soft: #dcefeb;
-  --accent: #b4561b;
+  --primary-soft: #d8eae1;
   --danger: #b42318;
   --danger-soft: #fde8e6;
   --success: #17663a;
   --success-soft: #def3e6;
   --warning: #8a5a00;
   --warning-soft: #fdf0d2;
-  --focus: #0b6b5d;
+  --focus: #14523f;
   --overlay: rgb(22 32 30 / 0.5);
   --scrim: rgb(10 18 16);
   --on-scrim: #f8f7f4;
+  /* Mảng tối thương hiệu và màu ánh sáng: giống nhau ở cả hai chế độ. */
+  --brand: #071a17;
+  --brand-fg: #f1f7f3;
+  --brand-muted: #b5cbc0;
+  --brand-border: #6f877c;
+  --highlight: #f0c274;
+  --highlight-hover: #f7d394;
+  --highlight-fg: #231a08;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0e1513;
-    --surface: #16201d;
-    --surface-muted: #1d2925;
-    --border: #2a3833;
-    --border-strong: #3b4c46;
-    --text: #edf1ef;
-    --text-muted: #a8b5b0;
-    --primary: #4cc2ad;
-    --primary-hover: #7ad8c6;
-    --primary-fg: #06201b;
-    --primary-soft: #14332d;
-    --accent: #f0a066;
+    --bg: #0c1411;
+    --surface: #141f1a;
+    --surface-muted: #1c2a24;
+    --border: #2a3b33;
+    --border-strong: #64786e;
+    --text: #ebf2ee;
+    --text-muted: #a5b6ad;
+    --primary: #7fcfae;
+    --primary-hover: #a0e0c6;
+    --primary-fg: #06241a;
+    --primary-soft: #1a3a2e;
     --danger: #ff8f84;
     --danger-soft: #3a1815;
     --success: #6fd49a;
     --success-soft: #11301f;
     --warning: #f0c25e;
     --warning-soft: #33270b;
-    --focus: #7ad8c6;
+    --focus: #a0e0c6;
     --overlay: rgb(0 0 0 / 0.6);
   }
 }
@@ -70,7 +76,6 @@
   --color-primary-hover: var(--primary-hover);
   --color-primary-fg: var(--primary-fg);
   --color-primary-soft: var(--primary-soft);
-  --color-accent: var(--accent);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-success: var(--success);
@@ -81,6 +86,13 @@
   --color-overlay: var(--overlay);
   --color-scrim: var(--scrim);
   --color-on-scrim: var(--on-scrim);
+  --color-brand: var(--brand);
+  --color-brand-fg: var(--brand-fg);
+  --color-brand-muted: var(--brand-muted);
+  --color-brand-border: var(--brand-border);
+  --color-highlight: var(--highlight);
+  --color-highlight-hover: var(--highlight-hover);
+  --color-highlight-fg: var(--highlight-fg);
 
   --radius-*: initial;
   --radius-sm: 4px;
@@ -94,8 +106,18 @@
   --shadow-md: 0 6px 16px -4px rgb(0 0 0 / 0.14);
 
   --text-*: initial;
-  --text-hero: clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem);
-  --text-hero--line-height: 1.08;
+  --text-hero: clamp(2.75rem, 8.47vw, 7.625rem);
+  --text-hero--line-height: 1;
+  --text-hero--letter-spacing: -0.035em;
+  --text-section: clamp(2.5rem, 6.1vw, 5.5rem);
+  --text-section--line-height: 1;
+  --text-section--letter-spacing: -0.035em;
+  --text-city: clamp(2rem, 3.9vw, 3.5rem);
+  --text-city--line-height: 1.1;
+  --text-city--letter-spacing: -0.035em;
+  --text-price: clamp(1.75rem, 3.05vw, 2.75rem);
+  --text-price--line-height: 1.1;
+  --text-price--letter-spacing: -0.045em;
   --text-h1: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
   --text-h1--line-height: 1.15;
   --text-h2: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
@@ -109,7 +131,9 @@
   --text-tiny: 0.75rem;
   --text-tiny--line-height: 1.4;
 
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans:
+    var(--font-schibsted), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
 }
 
 html {
@@ -119,9 +143,20 @@ html {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-sans);
   font-size: 1rem;
   line-height: 1.55;
+}
+
+/* Lề trang tràn viền: 64px ở 1440px, co theo màn hình, nội dung không rộng quá 1312px. */
+@utility gutter {
+  padding-inline: max(clamp(1rem, 4.45vw, 4rem), calc(50% - 41rem));
+}
+
+/* Mảng tối thương hiệu. Đổi luôn màu viền focus để thấy rõ trên nền tối. */
+@utility on-brand {
+  --focus: var(--highlight);
+  background-color: var(--brand);
+  color: var(--brand-fg);
 }
 
 :focus-visible {

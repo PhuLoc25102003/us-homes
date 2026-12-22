@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   // Bật ngay từ đầu khi codebase còn nhỏ: không cần viết useMemo, useCallback.
   reactCompiler: true,
   poweredByHeader: false,
+  // Hướng dẫn cho AI nằm ở CLAUDE.md gốc, không để `next dev` tự sinh AGENTS.md.
+  agentRules: false,
   images: {
     formats: ['image/avif', 'image/webp'],
     // Thêm host CDN ảnh thật (Cloudinary, imgix) khi có. Chỉ cho host có trong danh sách (chống SSRF).

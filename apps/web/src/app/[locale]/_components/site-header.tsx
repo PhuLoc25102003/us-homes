@@ -1,5 +1,6 @@
 import { AppLink } from '@/components/common/app-link';
 import { LocaleSwitcher } from '@/components/common/locale-switcher';
+import { SiteMenu } from '@/components/common/site-menu';
 import { Button } from '@/components/ui/button';
 import { AuthNav } from '@/features/auth/components/auth-nav';
 import type { Locale } from '@/lib/i18n/config';
@@ -11,23 +12,37 @@ interface Props {
   t: (key: string) => string;
 }
 
+/** Nằm đè lên ảnh khi trang mở đầu bằng phần tràn viền (`data-full-bleed`). */
 export function SiteHeader({ locale, t }: Props) {
+  const home = localePath(locale, routes.home);
+  const links = [
+    { href: localePath(locale, routes.homes), label: t('nav.buy') },
+    { href: `${home}#areas`, label: t('nav.areas') },
+  ];
   return (
-    <header className="border-b border-border bg-surface">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2">
+    <header className="on-brand relative z-10 group-has-[[data-full-bleed]]/body:absolute group-has-[[data-full-bleed]]/body:inset-x-0 group-has-[[data-full-bleed]]/body:bg-transparent">
+      <div className="gutter flex items-center justify-between gap-4 py-3 lg:py-6">
         <AppLink
-          href={localePath(locale, routes.home)}
-          className="inline-flex min-h-11 items-center text-h3 font-semibold"
+          href={home}
+          className="inline-flex min-h-11 items-center text-h2 font-bold tracking-tight"
         >
           {t('site.name')}
         </AppLink>
-        <nav aria-label="Main" className="flex flex-wrap items-center gap-1">
-          <Button asChild variant="ghost">
-            <AppLink href={localePath(locale, routes.homes)}>{t('nav.search')}</AppLink>
-          </Button>
-          <AuthNav />
-          <LocaleSwitcher />
+        <nav aria-label={t('nav.main')} className="hidden items-center gap-1 md:flex">
+          {links.map(({ href, label }) => (
+            <Button key={href} asChild variant="onBrand">
+              <AppLink href={href}>{label}</AppLink>
+            </Button>
+          ))}
         </nav>
+        <div className="-mr-4 hidden items-center gap-1 md:flex">
+          <LocaleSwitcher />
+          <AuthNav />
+        </div>
+        <SiteMenu links={links}>
+          <LocaleSwitcher />
+          <AuthNav />
+        </SiteMenu>
       </div>
     </header>
   );
