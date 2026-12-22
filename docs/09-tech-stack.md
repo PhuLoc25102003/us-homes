@@ -30,6 +30,7 @@ Trạng thái: **Đang dùng**; **Đã cài** (có trong `package.json`, code ch
 | Sáng, tối                  | CSS `light-dark()` và `lib/theme.ts`          | Không dùng next-themes: script của nó cần nonce, trang công khai sẽ mất bản tĩnh |
 | Trì hoãn ô nhập (debounce) | use-debounce                                  | Đang dùng trong `debounced-input.tsx`                                            |
 | Toast                      | sonner                                        | Đang dùng                                                                        |
+| Chống bot ở form           | @marsidev/react-turnstile                     | Đang dùng qua `components/common/bot-check.tsx`                                  |
 | Bản đồ                     | react-map-gl (`/maplibre`), MapLibre          | Đang dùng                                                                        |
 | Gom cụm marker             | `cluster` của GeoJSON source MapLibre         | Đang dùng                                                                        |
 | Danh sách rất dài          | TanStack Virtual                              | Đã chọn, chỉ dùng khi đo thấy chậm                                               |
@@ -70,6 +71,6 @@ Trạng thái: **Đang dùng**; **Đã cài** (có trong `package.json`, code ch
 
 `npm run lint` so danh sách này với `dependencies` của từng `package.json` (`scripts/check-tech-stack.mjs`). Thêm hoặc gỡ gói thì sửa ở đây cùng commit.
 
-- **apps/web:** `@hookform/resolvers`, `@radix-ui/react-alert-dialog`, `@radix-ui/react-popover`, `@radix-ui/react-select`, `@radix-ui/react-slider`, `@radix-ui/react-slot`, `@t3-oss/env-nextjs`, `@tanstack/react-query`, `class-variance-authority`, `clsx`, `cmdk`, `i18next`, `lucide-react`, `maplibre-gl`, `next`, `nuqs`, `openapi-fetch`, `react`, `react-dom`, `react-hook-form`, `react-i18next`, `react-map-gl`, `server-only`, `sonner`, `tailwind-merge`, `use-debounce`, `zod`
+- **apps/web:** `@hookform/resolvers`, `@marsidev/react-turnstile`, `@radix-ui/react-alert-dialog`, `@radix-ui/react-popover`, `@radix-ui/react-select`, `@radix-ui/react-slider`, `@radix-ui/react-slot`, `@t3-oss/env-nextjs`, `@tanstack/react-query`, `class-variance-authority`, `clsx`, `cmdk`, `i18next`, `lucide-react`, `maplibre-gl`, `next`, `nuqs`, `openapi-fetch`, `react`, `react-dom`, `react-hook-form`, `react-i18next`, `react-map-gl`, `server-only`, `sonner`, `tailwind-merge`, `use-debounce`, `zod`
 - **apps/api:** `@fastify/compress`, `@fastify/cookie`, `@fastify/helmet`, `@fastify/static`, `@nestjs/common`, `@nestjs/config`, `@nestjs/core`, `@nestjs/jwt`, `@nestjs/platform-fastify`, `@nestjs/swagger`, `@nestjs/throttler`, `@prisma/adapter-pg`, `@prisma/client`, `@upstash/redis`, `argon2`, `dotenv`, `fastify`, `nestjs-pino`, `openid-client`, `pino`, `pino-http`, `reflect-metadata`, `rxjs`, `zod`
 - **packages/shared:** `zod`

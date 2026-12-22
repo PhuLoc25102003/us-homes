@@ -2,6 +2,7 @@ import type { ConfigService } from '@nestjs/config';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../src/config/env';
 import { GeocodingService } from '../src/infrastructure/geocoding/geocoding.service';
+import { TurnstileService } from '../src/infrastructure/turnstile/turnstile.service';
 import { WebCacheService } from '../src/infrastructure/web-cache/web-cache.service';
 
 const config = (values: Partial<Env>) =>
@@ -44,6 +45,36 @@ describe('GeocodingService', () => {
     expect(await service.locate(address)).toBeNull();
     const fetchMock = answer(match('CA'));
     expect(await new GeocodingService(config({ GEOCODER_URL: '' })).locate(address)).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('TurnstileService', () => {
+  const service = new TurnstileService(config({ TURNSTILE_SECRET: 'secret' }));
+  const answer = (success: boolean) => stubFetch(() => Promise.resolve(Response.json({ success })));
+
+  it('gửi secret, token và IP cho Cloudflare', async () => {
+    const fetchMock = answer(true);
+    await expect(service.assertHuman('token', '10.0.0.1')).resolves.toBeUndefined();
+    expect(String(fetchMock.mock.calls[0]?.[1]?.body)).toBe(
+      'secret=secret&response=token&remoteip=10.0.0.1',
+    );
+  });
+
+  it('token sai, thiếu token hoặc Cloudflare lỗi thì chặn', async () => {
+    answer(false);
+    await expect(service.assertHuman('token', '10.0.0.1')).rejects.toThrow('Bot check failed');
+    stubFetch(() => Promise.reject(new Error('down')));
+    await expect(service.assertHuman('token', '10.0.0.1')).rejects.toThrow('Bot check failed');
+    const fetchMock = answer(true);
+    await expect(service.assertHuman(undefined, '10.0.0.1')).rejects.toThrow('Bot check failed');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('chưa có secret thì bỏ qua', async () => {
+    const fetchMock = answer(false);
+    const off = new TurnstileService(config({ TURNSTILE_SECRET: '' }));
+    await expect(off.assertHuman(undefined, '10.0.0.1')).resolves.toBeUndefined();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

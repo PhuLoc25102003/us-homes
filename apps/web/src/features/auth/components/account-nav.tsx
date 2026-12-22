@@ -8,15 +8,15 @@ import { useLocalePath } from '@/lib/use-locale-path';
 import { useMe } from '../hooks';
 import { isAgent, isStaff } from '../queries';
 
-/** Menu của khu tài khoản. Người mua chỉ có một trang nên không cần. */
+/** Menu của khu tài khoản, mỗi vai trò chỉ thấy trang mình mở được. */
 export function AccountNav() {
   const { t } = useTranslation();
   const toPath = useLocalePath();
   const pathname = usePathname();
   const { data: user } = useMe();
-  if (!user || !isStaff(user)) return null;
+  if (!user) return null;
   const links = [
-    { href: toPath(routes.manageHomes), label: t('account.homes') },
+    ...(isStaff(user) ? [{ href: toPath(routes.manageHomes), label: t('account.homes') }] : []),
     ...(isAgent(user)
       ? [
           { href: toPath(routes.inbox), label: t('account.inbox') },
@@ -24,6 +24,7 @@ export function AccountNav() {
         ]
       : []),
     { href: toPath(routes.savedHomes), label: t('nav.saved') },
+    { href: toPath(routes.settings), label: t('account.settings') },
   ];
   return (
     <TabNav

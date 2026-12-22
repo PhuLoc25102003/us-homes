@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import type { AuthUser, OAuthProvider } from '@homes/shared';
 import { env } from '@/env';
-import { toHttpError } from '@/lib/api/http-error';
+import { HttpError, toHttpError } from '@/lib/api/http-error';
 import { orNull } from '@/lib/api/or-null';
 import type { Api } from '@/lib/api/types';
 
@@ -21,6 +21,9 @@ export function meOptions(api: Api) {
     staleTime: 5 * 60_000,
   });
 }
+
+/** Trang dưới `/account` gặp `null` thì coi như hết phiên, để `AccountError` đưa về đăng nhập. */
+export const signedOutError = new HttpError('Signed out', 401, 'UNAUTHORIZED');
 
 /** Người làm ở công ty môi giới, có khu quản lý nhà. */
 export const isStaff = (user: AuthUser) => user.role !== 'BUYER';

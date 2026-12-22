@@ -301,7 +301,8 @@
     "signIn": "Tu sesión terminó. Abriendo la página para iniciar sesión.",
     "forbiddenTitle": "No puedes abrir esta página",
     "forbiddenHint": "Es solo para los agentes que trabajan en ella. Pide acceso a tu agencia si lo necesitas.",
-    "profile": "Perfil"
+    "profile": "Perfil",
+    "settings": "Tu cuenta"
   },
   "manage": {
     "title": "Administrar casas",
@@ -427,5 +428,16 @@
       "email_unverified": "Esa cuenta no tiene un correo confirmado. Usa otra cuenta o tu correo.",
       "locked": "Esta cuenta está bloqueada. Contáctanos para recibir ayuda."
     }
+  },
+  "settings": {
+    "title": "Tu cuenta",
+    "name": "Nombre",
+    "email": "Correo electrónico",
+    "dataTitle": "Tus datos",
+    "dataHint": "Descarga una copia de los datos de tu cuenta, tus casas guardadas, búsquedas guardadas e inicios de sesión.",
+    "dataExcluded": "Este archivo no incluye los mensajes que enviaste a un agente desde la página de una casa o la de vender.",
+    "download": "Descargar mis datos",
+    "downloaded": "Tus datos se descargaron.",
+    "downloadFailed": "No pudimos preparar tus datos. Inténtalo de nuevo."
   }
 }

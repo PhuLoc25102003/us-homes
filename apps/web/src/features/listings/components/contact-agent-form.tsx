@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { useBotCheck } from '@/components/common/bot-check';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -32,7 +33,8 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
       contactConsent: false,
     },
   });
-  const { errors } = form.formState;
+  const { errors, isDirty, isSubmitting } = form.formState;
+  const { botCheck, withBotToken } = useBotCheck(isDirty);
 
   const onSubmit = form.handleSubmit(async (values) => {
     const input: CreateLeadInput = {
@@ -41,7 +43,7 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
       consentText: values.contactConsent ? consentText : undefined,
     };
     try {
-      await create.mutateAsync(input);
+      await withBotToken((turnstileToken) => create.mutateAsync({ ...input, turnstileToken }));
     } catch {
       /* hiển thị qua create.error */
     }
@@ -108,9 +110,12 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
       </label>
       {error('contactConsent')}
       <FieldError>{serverMessage}</FieldError>
-      <Button type="submit" loading={create.isPending}>
-        {t('lead.submit')}
-      </Button>
+      <div className="flex flex-col">
+        {botCheck}
+        <Button type="submit" loading={isSubmitting}>
+          {t('lead.submit')}
+        </Button>
+      </div>
     </form>
   );
 }

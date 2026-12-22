@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { envelope } from './api';
 import { emailSchema } from './auth';
+import { turnstileTokenSchema } from './bot-check';
 import { cursorMetaSchema } from './pagination';
 
 /** Chuẩn hoá số điện thoại Mỹ về dạng +1XXXXXXXXXX, chỉ nhận 10 chữ số (hoặc 1 + 10). */
@@ -26,8 +27,7 @@ export const createLeadSchema = z
     contactConsent: z.boolean().default(false),
     /** Nguyên văn câu người dùng đã tick, lưu làm bằng chứng. */
     consentText: z.string().trim().max(1000).optional(),
-    /** Chống bot: token Cloudflare Turnstile (chưa bật, xem docs/07-progress.md). */
-    turnstileToken: z.string().max(2048).optional(),
+    turnstileToken: turnstileTokenSchema,
   })
   .refine((value) => !value.phone || (value.contactConsent && value.consentText), {
     path: ['contactConsent'],

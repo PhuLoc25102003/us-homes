@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { useBotCheck } from '@/components/common/bot-check';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -22,7 +23,15 @@ export function SellerRequestForm() {
     resolver: zodResolver(createSellerRequestSchema),
     defaultValues: { address: '', phone: '', contactConsent: false, consentText },
   });
-  const { errors } = form.formState;
+  const { errors, isDirty, isSubmitting } = form.formState;
+  const { botCheck, withBotToken } = useBotCheck(isDirty);
+  const onSubmit = form.handleSubmit(async (values) => {
+    try {
+      await withBotToken((turnstileToken) => create.mutateAsync({ ...values, turnstileToken }));
+    } catch {
+      /* hiển thị qua create.isError */
+    }
+  });
 
   if (create.isSuccess) {
     return (
@@ -49,12 +58,7 @@ export function SellerRequestForm() {
 
   return (
     // `method="post"`: bấm gửi trước khi JS tải xong cũng không đưa số điện thoại lên URL.
-    <form
-      method="post"
-      onSubmit={form.handleSubmit((values) => create.mutate(values))}
-      noValidate
-      className="flex flex-col gap-5"
-    >
+    <form method="post" onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
       <Field>
         <FieldLabel htmlFor={`${id}-address`}>{t('sell.address')}</FieldLabel>
         <Input autoComplete="address-line1" {...field('address')} />
@@ -79,9 +83,12 @@ export function SellerRequestForm() {
         {error('contactConsent')}
       </div>
       <FieldError>{create.isError ? failure : null}</FieldError>
-      <Button type="submit" loading={create.isPending} className="px-8 sm:self-start">
-        {t('sell.submit')}
-      </Button>
+      <div className="flex flex-col">
+        {botCheck}
+        <Button type="submit" loading={isSubmitting} className="px-8 sm:self-start">
+          {t('sell.submit')}
+        </Button>
+      </div>
     </form>
   );
 }

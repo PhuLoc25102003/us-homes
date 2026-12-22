@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { vm } from '../validation';
+import { turnstileTokenSchema } from './bot-check';
 
 /** NIST 800-63B: ưu tiên độ dài, không ép ký tự đặc biệt. */
 export const PASSWORD_MIN_LENGTH = 12;
@@ -41,6 +42,7 @@ export const registerSchema = z.object({
   email: emailSchema,
   password: newPasswordSchema,
   displayName: displayNameSchema,
+  turnstileToken: turnstileTokenSchema,
 });
 export type RegisterInput = z.infer<typeof registerSchema>;
 

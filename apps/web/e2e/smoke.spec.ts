@@ -264,10 +264,12 @@ test('a buyer saves a search, opens it again and removes it', async ({ page }) =
   await saveSearch.click();
   await expect(page.getByText('Log in to save searches.')).toBeVisible();
 
-  await page.goto('/login');
-  await page.getByRole('textbox', { name: 'Email' }).fill('buyer@example.com');
-  await page.locator('input[type="password"]').fill('Password-12345!');
-  await page.locator('main button[type="submit"]').click();
+  // Tài khoản mới: lần chạy trước hỏng giữa chừng cũng không để lại tìm kiếm đã lưu.
+  await page.goto('/signup');
+  await page.getByLabel('Your name').fill('Ann Lee');
+  await page.getByLabel('Email').fill(`searches-${Date.now()}@example.com`);
+  await page.getByLabel('Password', { exact: true }).fill('a-new-test-password');
+  await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page).toHaveURL(/\/account\/saved$/);
   await page.goto('/homes?city=Austin&state=TX&beds=2');
   await saveSearch.click();

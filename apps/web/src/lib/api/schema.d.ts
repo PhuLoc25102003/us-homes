@@ -140,6 +140,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Copy of the personal data kept for this account */
+        get: operations["UsersController_exportMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/listings": {
         parameters: {
             query?: never;
@@ -547,6 +564,7 @@ export interface operations {
                     email: string;
                     password: string;
                     displayName: string;
+                    turnstileToken?: string;
                 };
             };
         };
@@ -728,6 +746,77 @@ export interface operations {
                                 /** @enum {string} */
                                 role: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
                             };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    UsersController_exportMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            exportedAt: string;
+                            account: {
+                                id: string;
+                                email: string;
+                                displayName: string;
+                                /** @enum {string} */
+                                role: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
+                                licenseNumber: string | null;
+                                createdAt: string;
+                            };
+                            agentProfile: {
+                                photoUrl: string | null;
+                                bio: string;
+                                isPublished: boolean;
+                            } | null;
+                            linkedLogins: {
+                                /** @enum {string} */
+                                provider: "google" | "apple";
+                                linkedAt: string;
+                            }[];
+                            sessions: {
+                                ip: string | null;
+                                userAgent: string | null;
+                                expiresAt: string;
+                                revokedAt: string | null;
+                            }[];
+                            savedHomes: {
+                                listingId: string;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                savedAt: string;
+                            }[];
+                            savedSearches: {
+                                filters: {
+                                    state?: string;
+                                    city?: string;
+                                    zip?: string;
+                                    minPrice?: number;
+                                    maxPrice?: number;
+                                    beds?: number;
+                                    baths?: number;
+                                    /** @enum {string} */
+                                    type?: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                                };
+                                createdAt: string;
+                                lastViewedAt: string;
+                            }[];
                         };
                     };
                 };

@@ -1,7 +1,9 @@
+import { BadRequestException } from '@nestjs/common';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
+import { TurnstileService } from '../src/infrastructure/turnstile/turnstile.service';
 import { createTestApp } from './support/app';
 import { resetDatabase } from './support/database';
 import { createUser, freshIp } from './support/factories';
@@ -43,6 +45,20 @@ function cookieOf(response: request.Response, name: string): string {
 const pair = (cookie: string) => cookie.split(';')[0] ?? '';
 
 describe('đăng ký và đăng nhập', () => {
+  it('không qua bước chống bot thì không tạo tài khoản', async () => {
+    const check = vi
+      .spyOn(app.get(TurnstileService), 'assertHuman')
+      .mockRejectedValueOnce(new BadRequestException());
+    await http()
+      .post('/api/v1/auth/register')
+      .set({ 'x-forwarded-for': '10.9.9.9' })
+      .send({ ...ACCOUNT, turnstileToken: 'token' })
+      .expect(400);
+    expect(check).toHaveBeenCalledWith('token', '10.9.9.9');
+    expect(await prisma.user.count()).toBe(0);
+    check.mockRestore();
+  });
+
   it('đăng ký, đăng nhập, đọc tài khoản bằng cookie httpOnly', async () => {
     await register().expect(202);
     const session = await login().expect(200);

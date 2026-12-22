@@ -1,4 +1,14 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, Req, Res, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Ip,
+  Post,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import { loginSchema, sessionResponseSchema, registerSchema } from '@homes/shared';
@@ -32,8 +42,8 @@ export class AuthController {
   @RegisterThrottle()
   @ApiOperation({ summary: 'Register with email and password' })
   @ApiZodBody(registerSchema)
-  register(@Body(new ZodValidationPipe(registerSchema)) dto: RegisterInput) {
-    return this.auth.register(dto);
+  register(@Body(new ZodValidationPipe(registerSchema)) dto: RegisterInput, @Ip() ip: string) {
+    return this.auth.register(dto, ip);
   }
 
   @Public()
