@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { BaseRepository } from '../../common/base/base.repository';
+import { olderThan } from '../../common/base/pagination';
 import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
@@ -13,9 +14,9 @@ export class SellerRequestsRepository extends BaseRepository {
     return this.prisma.sellerRequest.create({ data, select: { id: true } });
   }
 
-  listByBrokerage(brokerageId: string, take: number) {
+  listByBrokerage(brokerageId: string, take: number, cursor?: string) {
     return this.prisma.sellerRequest.findMany({
-      where: { brokerageId },
+      where: { brokerageId, ...olderThan(cursor) },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take,
       select: { id: true, address: true, phone: true, createdAt: true },

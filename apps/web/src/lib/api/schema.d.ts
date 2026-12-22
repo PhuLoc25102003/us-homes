@@ -175,6 +175,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/listings/managed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listings of the caller brokerage in every status, newest first */
+        get: operations["ListingsController_managed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/managed/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listing the caller may edit */
+        get: operations["ListingsController_managedDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/listings/{id}": {
         parameters: {
             query?: never;
@@ -186,11 +220,11 @@ export interface paths {
         get: operations["ListingsController_detail"];
         put?: never;
         post?: never;
-        /** Soft-delete a listing the caller owns */
+        /** Soft-delete a listing the caller may edit */
         delete: operations["ListingsController_remove"];
         options?: never;
         head?: never;
-        /** Update a listing the caller owns */
+        /** Update a listing the caller may edit */
         patch: operations["ListingsController_update"];
         trace?: never;
     };
@@ -550,6 +584,8 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
+                    status?: "active" | "pending" | "sold" | "off_market";
+                    /** @enum {string} */
                     type: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
                     priceUsd: number;
                     beds: number;
@@ -563,8 +599,8 @@ export interface operations {
                     city: string;
                     state: string;
                     postalCode: string;
-                    latitude: number;
-                    longitude: number;
+                    latitude?: number;
+                    longitude?: number;
                     /** @default  */
                     description?: string;
                 };
@@ -711,6 +747,116 @@ export interface operations {
             };
         };
     };
+    ListingsController_managed: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+                status?: "active" | "pending" | "sold" | "off_market";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            /** @enum {string} */
+                            status: "active" | "pending" | "sold" | "off_market";
+                            /** @enum {string} */
+                            type: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                            priceUsd: number;
+                            beds: number;
+                            baths: number;
+                            sqft: number | null;
+                            addressLine: string;
+                            city: string;
+                            state: string;
+                            postalCode: string;
+                            latitude: number;
+                            longitude: number;
+                            coverPhotoUrl: string | null;
+                            listedAt: string;
+                            agentName: string | null;
+                            canEdit: boolean;
+                        }[];
+                        meta: {
+                            nextCursor: string | null;
+                            limit: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ListingsController_managedDetail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            /** @enum {string} */
+                            status: "active" | "pending" | "sold" | "off_market";
+                            /** @enum {string} */
+                            type: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                            priceUsd: number;
+                            beds: number;
+                            baths: number;
+                            sqft: number | null;
+                            addressLine: string;
+                            city: string;
+                            state: string;
+                            postalCode: string;
+                            latitude: number;
+                            longitude: number;
+                            coverPhotoUrl: string | null;
+                            listedAt: string;
+                            description: string;
+                            lotSqft: number | null;
+                            yearBuilt: number | null;
+                            hoaMonthlyUsd: number | null;
+                            propertyTaxYearlyUsd: number | null;
+                            photos: {
+                                url: string;
+                                alt: string;
+                                width: number | null;
+                                height: number | null;
+                            }[];
+                            attribution: {
+                                source: string;
+                                listingBrokerage: string | null;
+                                updatedAt: string;
+                            };
+                            agent: {
+                                id: string;
+                                displayName: string;
+                            } | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
     ListingsController_detail: {
         parameters: {
             query?: never;
@@ -804,25 +950,24 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
+                    status?: "active" | "pending" | "sold" | "off_market";
+                    /** @enum {string} */
                     type?: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
                     priceUsd?: number;
                     beds?: number;
                     baths?: number;
-                    sqft?: number;
-                    lotSqft?: number;
-                    yearBuilt?: number;
-                    hoaMonthlyUsd?: number;
-                    propertyTaxYearlyUsd?: number;
+                    sqft?: number | null;
+                    lotSqft?: number | null;
+                    yearBuilt?: number | null;
+                    hoaMonthlyUsd?: number | null;
+                    propertyTaxYearlyUsd?: number | null;
                     addressLine?: string;
                     city?: string;
                     state?: string;
                     postalCode?: string;
                     latitude?: number;
                     longitude?: number;
-                    /** @default  */
                     description?: string;
-                    /** @enum {string} */
-                    status?: "active" | "pending" | "sold" | "off_market";
                 };
             };
         };
@@ -914,7 +1059,10 @@ export interface operations {
     };
     LeadsController_list: {
         parameters: {
-            query?: never;
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -929,13 +1077,24 @@ export interface operations {
                     "application/json": {
                         data: {
                             id: string;
-                            listingId: string;
+                            listing: {
+                                id: string;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                isRemoved: boolean;
+                            };
                             name: string;
                             email: string;
                             phone: string | null;
                             message: string;
                             createdAt: string;
                         }[];
+                        meta: {
+                            nextCursor: string | null;
+                            limit: number;
+                        };
                     };
                 };
             };
@@ -981,7 +1140,10 @@ export interface operations {
     };
     SellerRequestsController_list: {
         parameters: {
-            query?: never;
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1000,6 +1162,10 @@ export interface operations {
                             phone: string;
                             createdAt: string;
                         }[];
+                        meta: {
+                            nextCursor: string | null;
+                            limit: number;
+                        };
                     };
                 };
             };

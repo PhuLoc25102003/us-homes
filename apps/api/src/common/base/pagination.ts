@@ -20,6 +20,19 @@ export function decodeCursor(cursor: string): Record<string, string | number> | 
   }
 }
 
+/** Điều kiện `where` cho danh sách mới nhất trước, đọc cursor của `newestPage`. */
+export function olderThan(cursor?: string) {
+  const { t, id } = (cursor && decodeCursor(cursor)) || {};
+  const at = new Date(typeof t === 'string' ? t : NaN);
+  if (Number.isNaN(at.getTime()) || typeof id !== 'string') return {};
+  return { OR: [{ createdAt: { lt: at } }, { createdAt: at, id: { lt: id } }] };
+}
+
+/** `cursorPage` cho danh sách xếp theo `createdAt`, rồi `id`, giảm dần. */
+export function newestPage<T extends { id: string; createdAt: Date }>(rows: T[], limit: number) {
+  return cursorPage(rows, limit, ({ id, createdAt }) => ({ t: createdAt.toISOString(), id }));
+}
+
 /**
  * Cắt trang theo cursor: repository lấy `limit + 1` bản ghi, bản ghi thừa chỉ để biết còn trang sau.
  * `cursorOf` tạo cursor từ bản ghi cuối của trang.

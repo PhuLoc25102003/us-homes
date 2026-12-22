@@ -119,6 +119,33 @@ describe('đọc lead', () => {
     expect(await leadNames(adminOne.auth)).toEqual(['A', 'B']);
   });
 
+  it('kèm địa chỉ nhà, báo nhà đã gỡ, cursor đi hết danh sách', async () => {
+    const agent = await createUser(app, { role: 'AGENT' });
+    const listing = await createListing(app, { deletedAt: new Date() });
+    const createdAt = new Date('2026-01-01');
+    for (const name of ['1', '2', '3']) {
+      await prisma.lead.create({
+        data: { ...leadFor(listing.id), name, createdAt, assignedAgentId: agent.id },
+      });
+    }
+    const page = async (cursor?: string) =>
+      (await http().get('/api/v1/leads').query({ limit: 2, cursor }).set(agent.auth).expect(200))
+        .body;
+    const first = await page();
+    const second = await page(first.meta.nextCursor);
+    expect(first.data[0].listing).toEqual({
+      id: listing.id,
+      addressLine: listing.addressLine,
+      city: 'San Jose',
+      state: 'CA',
+      postalCode: '95112',
+      isRemoved: true,
+    });
+    const names = [...first.data, ...second.data].map((lead: { name: string }) => lead.name);
+    expect(names.sort()).toEqual(['1', '2', '3']);
+    expect(second.meta.nextCursor).toBeNull();
+  });
+
   it('mỗi lần xem ghi AuditLog, không chứa dữ liệu cá nhân', async () => {
     const agent = await createUser(app, { role: 'AGENT' });
     await leadNames(agent.auth);

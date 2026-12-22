@@ -11,6 +11,17 @@
 
 `AuthGuard` mặc định chặn mọi route. `@Public()` mở route. `@Roles` và `@CheckOwnership` cho vai trò và quyền sở hữu, kèm `brokerageId` để tách tenant. Mỗi route có test "B không đọc được của A".
 
+| Việc                | AGENT              | BROKER_ADMIN | ADMIN      |
+| ------------------- | ------------------ | ------------ | ---------- |
+| Xem nhà để quản lý  | Cả công ty         | Cả công ty   | Mọi nhà    |
+| Sửa, gỡ nhà         | Nhà mình đứng tên  | Cả công ty   | Mọi nhà    |
+| Đọc khách hỏi mua   | Khách gửi cho mình | Cả công ty   | Không được |
+| Đọc yêu cầu bán nhà | Cả công ty         | Cả công ty   | Không được |
+
+Mỗi lần đọc hộp thư ghi `AuditLog`. ADMIN là hỗ trợ kỹ thuật nên không đọc thông tin cá nhân của khách. Nhà không tồn tại trả 404 cho mọi vai trò.
+
+Cookie phiên ngắn hạn hết khi đang ở `/account` thì trình duyệt tự gia hạn, không được mới chuyển sang `/login`. Đăng xuất ở `/account` tải lại hẳn trang để dữ liệu khách rời bộ nhớ.
+
 ## CSP
 
 Trang công khai: CSP trong `next.config.ts` (cho `unsafe-inline` để vẫn tĩnh). `/account` và `/login`: `src/proxy.ts` đặt CSP nonce + `strict-dynamic`. Xem ADR 0006.

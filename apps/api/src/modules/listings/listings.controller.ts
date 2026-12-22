@@ -22,12 +22,15 @@ import {
   listingPageSchema,
   listingMapQuerySchema,
   listingSearchSchema,
+  managedListingPageSchema,
+  managedListingQuerySchema,
   updateListingSchema,
 } from '@homes/shared';
 import type {
   CreateListingInput,
   ListingMapQuery,
   ListingSearch,
+  ManagedListingQuery,
   UpdateListingInput,
 } from '@homes/shared';
 import type { FastifyRequest } from 'fastify';
@@ -86,6 +89,30 @@ export class ListingsController {
     return this.listings.areas();
   }
 
+  @Get('managed')
+  @Roles('AGENT', 'BROKER_ADMIN', 'ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Listings of the caller brokerage in every status, newest first' })
+  @ApiZodQuery(managedListingQuerySchema)
+  @ApiZodResponse(managedListingPageSchema)
+  managed(
+    @Query(new ZodValidationPipe(managedListingQuerySchema)) query: ManagedListingQuery,
+    @CurrentUser() user: CurrentUserData,
+  ) {
+    return this.listings.managed(query, user);
+  }
+
+  /** Bản đầy đủ cho form sửa: không qua cache, chỉ người sửa được nhà mới đọc. */
+  @Get('managed/:id')
+  @Roles('AGENT', 'BROKER_ADMIN', 'ADMIN')
+  @CheckOwnership('listing')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Listing the caller may edit' })
+  @ApiZodResponse(listingDetailResponseSchema)
+  managedDetail(@Param('id') id: string) {
+    return this.listings.detail(id);
+  }
+
   @Public()
   @PublicCache()
   @Get(':id')
@@ -112,7 +139,7 @@ export class ListingsController {
   @Roles('AGENT', 'BROKER_ADMIN', 'ADMIN')
   @CheckOwnership('listing')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Update a listing the caller owns' })
+  @ApiOperation({ summary: 'Update a listing the caller may edit' })
   @ApiZodBody(updateListingSchema)
   update(
     @Param('id') id: string,
@@ -127,7 +154,7 @@ export class ListingsController {
   @Roles('AGENT', 'BROKER_ADMIN', 'ADMIN')
   @CheckOwnership('listing')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Soft-delete a listing the caller owns' })
+  @ApiOperation({ summary: 'Soft-delete a listing the caller may edit' })
   remove(
     @Param('id') id: string,
     @CurrentUser() user: CurrentUserData,

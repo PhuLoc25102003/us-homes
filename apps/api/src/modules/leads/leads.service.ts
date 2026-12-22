@@ -1,13 +1,11 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { ERROR_CODES, type CreateLeadInput } from '@homes/shared';
-import { ok } from '../../common/base/pagination';
+import { ERROR_CODES, type CreateLeadInput, type CursorPagination } from '@homes/shared';
+import { newestPage, ok } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
 import { TurnstileService } from '../../infrastructure/turnstile/turnstile.service';
 import { LeadsRepository } from './leads.repository';
-
-const LIST_LIMIT = 100;
 
 @Injectable()
 export class LeadsService {
@@ -38,12 +36,12 @@ export class LeadsService {
     return ok(lead);
   }
 
-  async list(user: CurrentUserData, ip: string) {
+  async list({ cursor, limit }: CursorPagination, user: CurrentUserData, ip: string) {
     const scope =
       user.role === 'BROKER_ADMIN' && user.brokerageId
         ? { brokerageId: user.brokerageId }
         : { agentId: user.id };
-    const rows = await this.leads.list(scope, LIST_LIMIT);
+    const page = newestPage(await this.leads.list(scope, limit + 1, cursor), limit);
     // Xem danh sách lead là thao tác nhạy cảm nên ghi nhật ký.
     await this.audit.record({
       actorId: user.id,
@@ -51,8 +49,15 @@ export class LeadsService {
       action: 'lead.list',
       entity: 'lead',
       ip,
-      meta: { count: rows.length },
+      meta: { count: page.data.length },
     });
-    return ok(rows.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() })));
+    return {
+      ...page,
+      data: page.data.map(({ listing: { deletedAt, ...listing }, ...lead }) => ({
+        ...lead,
+        createdAt: lead.createdAt.toISOString(),
+        listing: { ...listing, isRemoved: deletedAt !== null },
+      })),
+    };
   }
 }

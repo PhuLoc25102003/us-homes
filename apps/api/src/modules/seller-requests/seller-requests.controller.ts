@@ -1,13 +1,25 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   createSellerRequestSchema,
+  cursorPaginationSchema,
   sellerRequestCreatedResponseSchema,
   sellerRequestListResponseSchema,
 } from '@homes/shared';
-import type { CreateSellerRequestInput } from '@homes/shared';
+import type { CreateSellerRequestInput, CursorPagination } from '@homes/shared';
 import type { FastifyRequest } from 'fastify';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
+import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
@@ -42,8 +54,13 @@ export class SellerRequestsController {
   @Roles('AGENT', 'BROKER_ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Seller requests of the caller brokerage' })
+  @ApiZodQuery(cursorPaginationSchema)
   @ApiZodResponse(sellerRequestListResponseSchema)
-  list(@CurrentUser() user: CurrentUserData, @Req() request: FastifyRequest) {
-    return this.requests.list(user, request.ip);
+  list(
+    @Query(new ZodValidationPipe(cursorPaginationSchema)) query: CursorPagination,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.requests.list(query, user, request.ip);
   }
 }

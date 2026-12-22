@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { envelope } from './api';
 import { usPhoneSchema } from './lead';
+import { cursorMetaSchema } from './pagination';
 
 /**
  * Chủ nhà hỏi giá bán. TCPA: gọi hoặc nhắn SMS cần đồng ý rõ ràng, nên luôn bắt buộc tick và lưu
@@ -24,5 +25,10 @@ export const sellerRequestSchema = z.object({
   createdAt: z.string(),
 });
 
+export type SellerRequest = z.infer<typeof sellerRequestSchema>;
+
 export const sellerRequestCreatedResponseSchema = envelope(z.object({ id: z.string() }));
-export const sellerRequestListResponseSchema = envelope(z.array(sellerRequestSchema));
+export const sellerRequestListResponseSchema = z.object({
+  data: z.array(sellerRequestSchema),
+  meta: cursorMetaSchema,
+});

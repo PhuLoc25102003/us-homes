@@ -40,6 +40,14 @@ const envSchema = z.object({
   TURNSTILE_SECRET: z.string().trim().default(''),
   /** `id` của công ty môi giới đứng tên trang. Để trống khi database chỉ có một công ty. */
   SITE_BROKERAGE_ID: z.string().trim().default(''),
+  /** Dịch vụ tìm toạ độ theo địa chỉ (US Census, miễn phí). Để trống thì tắt. */
+  GEOCODER_URL: z
+    .union([z.literal(''), z.url()])
+    .default('https://geocoding.geo.census.gov/geocoder/locations/onelineaddress'),
+  /** Địa chỉ web nhận lệnh làm mới trang công khai, dạng `https://.../api/revalidate`. */
+  WEB_REVALIDATE_URL: z.union([z.literal(''), z.url()]).default(''),
+  /** Cùng giá trị với biến `REVALIDATE_SECRET` của web. */
+  REVALIDATE_SECRET: z.union([z.literal(''), z.string().min(32)]).default(''),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 

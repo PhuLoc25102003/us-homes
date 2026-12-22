@@ -4,6 +4,7 @@ import type {
   ListingArea,
   ListingFilters,
   ListingMapQuery,
+  ManagedListingQuery,
   UpdateListingInput,
 } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
@@ -29,6 +30,15 @@ export const CARD_SELECT = {
   listedAt: true,
   photos: { select: { url: true }, orderBy: { position: 'asc' as const }, take: 1 },
 } satisfies Prisma.ListingSelect;
+
+const MANAGED_SELECT = {
+  ...CARD_SELECT,
+  agentId: true,
+  brokerageId: true,
+  agent: { select: { displayName: true } },
+} satisfies Prisma.ListingSelect;
+
+export type ManagedRow = Prisma.ListingGetPayload<{ select: typeof MANAGED_SELECT }>;
 
 export type CardRow = Prisma.ListingGetPayload<{ select: typeof CARD_SELECT }>;
 
@@ -198,11 +208,48 @@ export class ListingsRepository extends BaseRepository {
     return this.prisma.listing.findFirst({ where: { id, deletedAt: null }, select: DETAIL_SELECT });
   }
 
-  create(
-    data: CreateListingInput,
+  /** Nhà của công ty và nhà của chính người gọi. `scope` là `null` thì lấy mọi nhà (ADMIN). */
+  listManaged(
+    scope: { agentId: string; brokerageId: string | null } | null,
+    { status, cursor, limit }: ManagedListingQuery,
+  ): Promise<ManagedRow[]> {
+    const { agentId, brokerageId } = scope ?? {};
+    return this.prisma.listing.findMany({
+      where: {
+        AND: [
+          { deletedAt: null, ...(status && { status }) },
+          scope ? { OR: [{ agentId }, ...(brokerageId ? [{ brokerageId }] : [])] } : {},
+          keysetWhere('newest', cursor),
+        ],
+      },
+      orderBy: ORDER_BY.newest,
+      take: limit + 1,
+      select: MANAGED_SELECT,
+    });
+  }
+
+  findAddress(id: string) {
+    return this.prisma.listing.findFirst({
+      where: { id, deletedAt: null },
+      select: { addressLine: true, city: true, state: true, postalCode: true },
+    });
+  }
+
+  /** Lưu cả tên công ty lúc đăng, vì trang nhà phải ghi rõ môi giới niêm yết. */
+  async create(
+    data: CreateListingInput & { latitude: number; longitude: number },
     owner: { agentId: string; brokerageId: string | null },
   ): Promise<{ id: string }> {
-    return this.prisma.listing.create({ data: { ...data, ...owner }, select: { id: true } });
+    const brokerage = owner.brokerageId
+      ? await this.prisma.brokerage.findUnique({
+          where: { id: owner.brokerageId },
+          select: { name: true },
+        })
+      : null;
+    return this.prisma.listing.create({
+      data: { ...data, ...owner, listingBrokerageName: brokerage?.name ?? null },
+      select: { id: true },
+    });
   }
 
   update(
