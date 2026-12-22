@@ -40,6 +40,19 @@ Có kho thì agent mới tải được ảnh; thiếu một biến thì nút t�
 
 Dùng AWS S3 thì đặt thêm `STORAGE_REGION`. Máy chủ có ổ đĩa giữ lâu dài thì có thể dùng `STORAGE_LOCAL_DIR` thay cho kho S3.
 
+## Theo dõi lỗi (Sentry)
+
+1. Trong [Sentry](https://sentry.io) tạo hai project: Next.js cho web, NestJS cho API. Chọn vùng dữ liệu US khi tạo tổ chức.
+2. API: đặt `SENTRY_DSN`. Web: đặt `NEXT_PUBLIC_SENTRY_DSN` rồi build lại.
+3. Để đọc được lỗi của web: tạo Organization Token, đặt `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` ở nơi build web. Source map được tải lên rồi xoá khỏi bản build. API không cần bước này vì `npm start` chạy với `--enable-source-maps`.
+4. Mặc định ghi trace 10% request. Đổi bằng `SENTRY_TRACES_SAMPLE_RATE` (API) và `NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE` (web, phải build lại).
+
+Người dùng báo lỗi kèm mã request thì tìm trong Sentry bằng `requestId:<mã>`.
+
+## Cờ tính năng
+
+Khai báo ở `packages/shared/src/lib/feature-flags.ts`, mặc định tắt. Bật bằng `FEATURE_FLAGS=ten1,ten2` ở API rồi khởi động lại API; web nhận trong khoảng một phút, tối đa vài phút nếu CDN đang giữ bản cũ. Tên lạ thì API không khởi động, nên trước khi deploy bản đã xoá một cờ, hãy bỏ tên cờ đó khỏi biến.
+
 ## Khoá Turnstile (chống bot)
 
 Miễn phí. Trong [Cloudflare Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile) tạo widget kiểu Managed, khai báo domain của web. Site key đặt vào `NEXT_PUBLIC_TURNSTILE_SITE_KEY` rồi build lại web; secret key đặt vào `TURNSTILE_SECRET` ở API. Đưa web lên trước API: chỉ API có khoá thì mọi form bị từ chối.

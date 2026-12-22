@@ -1,4 +1,5 @@
 import bundleAnalyzer from '@next/bundle-analyzer';
+import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
 import { buildSecurityHeaders } from './src/lib/security-headers';
 
@@ -37,6 +38,7 @@ const nextConfig: NextConfig = {
         headers: buildSecurityHeaders({
           apiUrl: process.env.NEXT_PUBLIC_API_URL,
           isDev: process.env.NODE_ENV === 'development',
+          sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
         }),
       },
     ];
@@ -48,4 +50,21 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withBundleAnalyzer(nextConfig);
+/** Không có DSN thì giữ nguyên cấu hình Next: bản build không đụng tới Sentry. */
+function withMonitoring(config: NextConfig): NextConfig {
+  if (!process.env.NEXT_PUBLIC_SENTRY_DSN) return config;
+  const authToken = process.env.SENTRY_AUTH_TOKEN;
+  return withSentryConfig(config, {
+    org: process.env.SENTRY_ORG,
+    project: process.env.SENTRY_PROJECT,
+    authToken,
+    silent: !process.env.CI,
+    telemetry: false,
+    // Tải source map lên rồi xoá khỏi bản build, để không ai tải được mã nguồn từ web.
+    sourcemaps: { upload: Boolean(authToken), delete: true },
+    // Trang tĩnh dựng lại mà nội dung không đổi thì phải y hệt, để CDN không ghi lại.
+    deterministicPrerenders: true,
+  });
+}
+
+export default withBundleAnalyzer(withMonitoring(nextConfig));

@@ -5,7 +5,7 @@
   "scripts": {
     "build": "prisma generate && nest build",
     "dev": "prisma generate && nest start --watch",
-    "start": "node dist/main.js",
+    "start": "node --enable-source-maps dist/main.js",
     "lint": "eslint .",
     "typecheck": "prisma generate && tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "prisma:generate": "prisma generate",
@@ -33,6 +33,7 @@
     "@nestjs/throttler": "^6.8.0",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@sentry/nestjs": "^11.29.0",
     "@upstash/redis": "^1.41.1",
     "argon2": "^0.45.3",
     "better-auth": "^1.7.31",

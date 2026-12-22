@@ -15,7 +15,7 @@ Không đặt `loading.tsx` phía trên trang công khai: Next sẽ gửi mã 20
 
 ## Hiện trạng
 
-Đã có: web (trang chủ, `/homes`, chi tiết, khu vực, bán nhà, agent, khu quản lý nhà, hộp thư và hồ sơ agent, saved, đăng nhập, đăng ký, pháp lý), API (auth, users, listings, saved-homes, leads, seller-requests, agents, brokerages, health), shared (schema, mortgage, slug, JSON-LD, nhắc từ ngữ Fair Housing).
+Đã có: web (trang chủ, `/homes`, chi tiết, khu vực, bán nhà, agent, khu quản lý nhà, hộp thư và hồ sơ agent, saved, đăng nhập, đăng ký, pháp lý), API (auth, users, listings, saved-homes, leads, seller-requests, agents, brokerages, feature-flags, health), shared (schema, mortgage, slug, JSON-LD, nhắc từ ngữ Fair Housing).
 Chưa có: danh sách trong `docs/07-progress.md`.
 
 ## Ranh giới

@@ -21,6 +21,7 @@ import { StorageModule } from './infrastructure/storage/storage.module';
 import { TurnstileModule } from './infrastructure/turnstile/turnstile.module';
 import { WebCacheModule } from './infrastructure/web-cache/web-cache.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { FeatureFlagsModule } from './modules/feature-flags/feature-flags.module';
 import { HealthModule } from './modules/health/health.module';
 import { LeadsModule } from './modules/leads/leads.module';
 import { ListingsModule } from './modules/listings/listings.module';
@@ -62,6 +63,7 @@ import { UsersModule } from './modules/users/users.module';
     BrokeragesModule,
     SavedSearchesModule,
     HealthModule,
+    FeatureFlagsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

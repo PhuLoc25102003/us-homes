@@ -1,3 +1,4 @@
+import './instrument';
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
@@ -10,7 +11,6 @@ import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
-import { config as loadEnvFile } from 'dotenv';
 import { Logger as PinoLogger } from 'nestjs-pino';
 import { AppModule } from './app.module';
 import {
@@ -25,8 +25,7 @@ import { setupSwagger } from './config/swagger';
 import { LOCAL_PHOTO_PATH } from './infrastructure/storage/photo-store';
 
 async function bootstrap(): Promise<void> {
-  // Fastify cần giá trị này ngay khi tạo, trước khi ConfigModule chạy.
-  loadEnvFile({ quiet: true });
+  // Fastify cần giá trị này ngay khi tạo, trước khi ConfigModule chạy. `instrument` đã nạp `.env`.
   const env = validateEnv(process.env);
 
   const adapter = new FastifyAdapter({
@@ -63,6 +62,8 @@ async function bootstrap(): Promise<void> {
     origin: parseCorsOrigins(config.get('CORS_ORIGINS', { infer: true })),
     credentials: true,
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    // Header theo dõi của Sentry làm mọi request phải hỏi trước. Hai giờ là mức Chrome cho phép.
+    maxAge: 7200,
   });
 
   if (config.get('NODE_ENV', { infer: true }) !== 'production') {

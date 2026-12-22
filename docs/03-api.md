@@ -55,6 +55,7 @@ Tiền tố `/api/v1`. Tài liệu sống ở `/api/docs` (OpenAPI). Web sinh ki
 | GET               | /auth/oauth/:provider                               | Công khai              | Chuyển trình duyệt sang Google, Apple; `locale` để quay về đúng ngôn ngữ. Gọi về `/callback`, xem 04                                          |
 | GET               | /users/me                                           | Đăng nhập              |                                                                                                                                               |
 | GET               | /users/me/export                                    | Đăng nhập              | Bản sao dữ liệu của chính mình, xem 04. Ghi AuditLog                                                                                          |
+| GET               | /feature-flags                                      | Công khai, CDN 60 giây | Trạng thái các cờ dành cho web, ví dụ `{ "compareHomes": false }`                                                                             |
 | GET               | /health                                             | Công khai              |                                                                                                                                               |
 
 ## Công ty đứng tên trang
