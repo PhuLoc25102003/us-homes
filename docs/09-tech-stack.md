@@ -55,5 +55,15 @@ Trạng thái: **Đang dùng**; **Đã cài** (có trong `package.json`, code ch
 | Giả lập API ở web   | MSW                                | Đã chọn    |
 | Ranh giới import    | eslint-plugin-boundaries           | Đang dùng  |
 | Code thừa           | knip                               | Đang dùng  |
+| Sinh khung code     | @turbo/gen                         | Đang dùng  |
+| Kiểm tra commit     | commitlint, husky, lint-staged     | Đang dùng  |
 | Ngân sách hiệu năng | Lighthouse CI                      | Đã chọn    |
 | Theo dõi lỗi        | Sentry                             | Đã chọn    |
+
+## Gói runtime được phép
+
+`npm run lint` so danh sách này với `dependencies` của từng `package.json` (`scripts/check-tech-stack.mjs`). Thêm hoặc gỡ gói thì sửa ở đây cùng commit.
+
+- **apps/web:** `@hookform/resolvers`, `@radix-ui/react-slot`, `@t3-oss/env-nextjs`, `@tanstack/react-query`, `class-variance-authority`, `clsx`, `i18next`, `lucide-react`, `maplibre-gl`, `next`, `nuqs`, `openapi-fetch`, `react`, `react-dom`, `react-hook-form`, `react-i18next`, `react-map-gl`, `server-only`, `tailwind-merge`, `zod`
+- **apps/api:** `@fastify/compress`, `@fastify/cookie`, `@fastify/helmet`, `@fastify/static`, `@nestjs/common`, `@nestjs/config`, `@nestjs/core`, `@nestjs/jwt`, `@nestjs/platform-fastify`, `@nestjs/swagger`, `@nestjs/throttler`, `@prisma/adapter-pg`, `@prisma/client`, `argon2`, `dotenv`, `fastify`, `pino`, `reflect-metadata`, `rxjs`, `zod`
+- **packages/shared:** `zod`

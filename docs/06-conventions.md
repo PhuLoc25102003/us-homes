@@ -2,7 +2,29 @@
 
 ## Git
 
-`main` là production, `develop` là nhánh tích hợp. Nhánh `<type>/<số-issue>-<mô-tả>`, PR vào `develop` dùng squash merge. Commit theo Conventional Commits (tiêu đề tiếng Anh, thể mệnh lệnh).
+`main` là production, `develop` là nhánh tích hợp. Nhánh `<type>/<số-issue>-<mô-tả>`, PR vào `develop` dùng squash merge. Commit theo Conventional Commits (tiêu đề tiếng Anh, thể mệnh lệnh, tối đa 72 ký tự); hook `commit-msg` chạy commitlint và chặn tiêu đề sai dạng.
+
+## Sinh khung code
+
+Mẫu nằm ở `turbo/generators/templates`. Đổi cấu trúc module hoặc feature thì sửa mẫu cùng commit.
+
+```bash
+npm run gen -- module --args saved-searches saved-search    # API: schema, 4 file, integration test
+npm run gen -- feature --args saved-searches saved-search   # web: queries, hooks, danh sách, key i18n
+```
+
+## Luật được kiểm tra tự động
+
+| Luật                                                | Nơi kiểm tra                            |
+| --------------------------------------------------- | --------------------------------------- |
+| Ranh giới import giữa các lớp                       | `packages/eslint-config/boundaries.mjs` |
+| Mã hex, màu và cỡ chữ mặc định của Tailwind         | `apps/web/eslint.config.mjs`            |
+| `useMemo`, `useCallback`, `memo` viết tay           | `apps/web/eslint.config.mjs`            |
+| `fetch` ngoài `lib/api`, `queryKey` trong component | `apps/web/eslint.config.mjs`            |
+| Chữ cứng trong JSX                                  | `scripts/check-hardcoded-text.mjs`      |
+| Dependency runtime ngoài danh sách                  | `scripts/check-tech-stack.mjs`          |
+
+Không tắt luật bằng `eslint-disable`. Luật bắt nhầm thì sửa luật.
 
 ## Test
 

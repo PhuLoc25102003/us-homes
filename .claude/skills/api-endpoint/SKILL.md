@@ -16,7 +16,7 @@ description: Dùng khi thêm hoặc sửa một endpoint REST trong apps/api c�
 | Form công khai chống spam, danh sách theo công ty | `apps/api/src/modules/leads/`            |
 | Schema request và response                        | `packages/shared/src/schemas/listing.ts` |
 
-Mỗi module có đúng bốn file: `<tên>.module.ts`, `<tên>.controller.ts`, `<tên>.service.ts`, `<tên>.repository.ts`. Module mới đăng ký trong `apps/api/src/app.module.ts`.
+Mỗi module có đúng bốn file: `<tên>.module.ts`, `<tên>.controller.ts`, `<tên>.service.ts`, `<tên>.repository.ts`. Module mới tạo bằng `npm run gen -- module --args <tên-số-nhiều> <tên-số-ít>` (kebab-case): lệnh này tạo cả schema, integration test và đăng ký vào `apps/api/src/app.module.ts`. Sau đó sửa các chỗ `TODO`.
 
 ## Nền có sẵn
 
@@ -68,10 +68,10 @@ Mỗi module có đúng bốn file: `<tên>.module.ts`, `<tên>.controller.ts`, 
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
-import { AccessTokenService } from '../src/common/auth/access-token.service';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { createTestApp } from './support/app';
 import { resetDatabase } from './support/database';
+import { createListing, createUser } from './support/factories';
 
 let app: NestFastifyApplication;
 let prisma: PrismaService;
@@ -83,33 +83,14 @@ beforeAll(async () => {
 beforeEach(() => resetDatabase(prisma));
 afterAll(() => app.close());
 
-async function createAgent(email: string) {
-  const user = await prisma.user.create({ data: { email, displayName: email, role: 'AGENT' } });
-  return { user, token: await app.get(AccessTokenService).sign(user) };
-}
-
 it('agent B không sửa được listing của agent A', async () => {
-  const a = await createAgent('a@example.com');
-  const b = await createAgent('b@example.com');
-  const listing = await prisma.listing.create({
-    data: {
-      agentId: a.user.id,
-      type: 'condo',
-      priceUsd: 500_000,
-      beds: 2,
-      baths: 1,
-      addressLine: '1 Main St',
-      city: 'San Jose',
-      state: 'CA',
-      postalCode: '95112',
-      latitude: 37.3,
-      longitude: -121.9,
-    },
-  });
+  const a = await createUser(app, { role: 'AGENT' });
+  const b = await createUser(app, { role: 'AGENT' });
+  const listing = await createListing(app, { agentId: a.id });
 
   await request(app.getHttpServer())
     .patch(`/api/v1/listings/${listing.id}`)
-    .set('authorization', `Bearer ${b.token}`)
+    .set(b.auth)
     .send({ priceUsd: 1 })
     .expect(403);
 
@@ -117,6 +98,8 @@ it('agent B không sửa được listing của agent A', async () => {
   expect(after.priceUsd).toBe(500_000);
 });
 ```
+
+Endpoint giới hạn theo IP (đăng ký, đăng nhập, gửi lead): thêm `.set(freshIp())` để các ca không chặn lẫn nhau.
 
 ## Checklist cuối
 

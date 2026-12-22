@@ -1,0 +1,16 @@
+import { queryOptions } from '@tanstack/react-query';
+import { toHttpError } from '@/lib/api/http-error';
+import type { Api } from '@/lib/api/types';
+
+export const {{camelCase item}}Keys = { all: ['{{name}}'] as const };
+
+export function {{camelCase name}}Options(api: Api) {
+  return queryOptions({
+    queryKey: {{camelCase item}}Keys.all,
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/{{name}}', { signal });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+  });
+}

@@ -27,6 +27,8 @@ Không tạo thư mục hoặc lớp ngoài các loại trên. Thấy cần lo�
 
 ## Các bước, làm đúng thứ tự
 
+Khung file tạo bằng lệnh, không chép tay. Chạy `npm run gen -- module --args <tên-số-nhiều> <tên-số-ít>` trước bước 1 và `npm run gen -- feature --args <tên-số-nhiều> <tên-số-ít>` trước bước 5, rồi sửa các chỗ `TODO`.
+
 1. **Schema:** tạo `packages/shared/src/schemas/<tên>.ts`, export từ `packages/shared/src/index.ts`, thêm mã lỗi vào `packages/shared/src/errors.ts`, chạy `npm run build -w @homes/shared`.
 2. **Database:** nếu đổi dữ liệu, dùng skill `db-migration`.
 3. **API và integration test:** dùng skill `api-endpoint`.

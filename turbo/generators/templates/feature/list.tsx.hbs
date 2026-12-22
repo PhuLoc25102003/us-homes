@@ -1,0 +1,44 @@
+'use client';
+
+import { useTranslation } from 'react-i18next';
+import { EmptyState, ErrorState, LoadingState } from '@/components/common/state-views';
+import { Skeleton } from '@/components/ui/skeleton';
+import { use{{pascalCase name}} } from '../hooks';
+
+export function {{pascalCase item}}List() {
+  const { t } = useTranslation();
+  const {{camelCase name}} = use{{pascalCase name}}();
+
+  if ({{camelCase name}}.isPending) {
+    return (
+      <LoadingState label={t('states.loading')}>
+        <Skeleton className="h-24" />
+      </LoadingState>
+    );
+  }
+  if ({{camelCase name}}.isError) {
+    return (
+      <ErrorState
+        title={t('errors.title')}
+        description={t('errors.hint')}
+        onRetry={() => void {{camelCase name}}.refetch()}
+      />
+    );
+  }
+  if ({{camelCase name}}.data.length === 0) {
+    return (
+      <EmptyState
+        title={t('{{camelCase name}}.emptyTitle')}
+        description={t('{{camelCase name}}.emptyHint')}
+      />
+    );
+  }
+  return (
+    <ul className="flex flex-col gap-3">
+      {/* TODO: thay bằng nội dung thật. */}
+      { {{camelCase name}}.data.map((item) => (
+        <li key={item.id}>{item.id}</li>
+      ))}
+    </ul>
+  );
+}

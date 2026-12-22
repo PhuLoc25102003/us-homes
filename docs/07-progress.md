@@ -5,7 +5,8 @@ Khung sườn đã dựng và chạy được: lint, typecheck, test, build, E2E
 ## Việc tiếp theo
 
 - [x] Xác minh khung sườn: `npm install`, migrate, seed, `api:contract`, lint, typecheck, test, build, E2E.
-- [ ] Integration test API: luồng auth, saved-homes, leads, listings (mới có ca sửa listing của người khác, 401, 403).
+- [x] Integration test API: luồng auth, saved-homes, leads, listings, kể cả ca "B không đọc được của A".
+- [x] Rào chắn tự động: luật ESLint cho token và React Compiler, danh sách thư viện, commitlint, `npm run gen`.
 
 ## Chuyển sang thư viện chuẩn
 

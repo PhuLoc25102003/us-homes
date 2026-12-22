@@ -16,6 +16,7 @@ npm run lint
 npm run typecheck
 npm run knip         # code và dependency thừa
 npm run format
+npm run gen -- module --args <tên-số-nhiều> <tên-số-ít>    # khung module API; `feature` cho web
 
 npm run db:up        # docker compose up -d (Postgres + PostGIS, Redis)
 npm run db:down
@@ -63,7 +64,7 @@ Dự án đang ở dạng khung sườn. Việc chưa làm nằm ở `docs/07-pr
 16. Hành động nhạy cảm (xem hay xuất lead, đổi quyền, xoá listing) ghi `AuditLog`.
 17. Không commit `.env`. Biến mới phải có trong `.env.example` và `apps/api/src/config/env.ts` hoặc `apps/web/src/env.ts`.
 18. Không tự viết thứ đã có thư viện: tra `docs/09-tech-stack.md` và dùng đúng thư viện trong bảng. Nhu cầu chưa có trong bảng thì hỏi trước khi cài hoặc tự viết.
-19. Không tạo loại thư mục hoặc lớp mới. Module API theo `modules/listings`, tính năng web theo `features/listings`; thấy cần khác thì hỏi trước.
+19. Không tạo loại thư mục hoặc lớp mới. Module API theo `modules/listings`, tính năng web theo `features/listings`, tạo mới bằng `npm run gen`; thấy cần khác thì hỏi trước.
 20. Commit theo Conventional Commits. Đổi API, database hoặc token thì cập nhật `docs/` cùng commit.
 
 ## Khi làm việc gì

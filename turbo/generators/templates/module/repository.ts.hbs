@@ -1,0 +1,16 @@
+import { Injectable } from '@nestjs/common';
+import type { {{pascalCase item}} } from '@homes/shared';
+import { BaseRepository } from '../../common/base/base.repository';
+import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+
+@Injectable()
+export class {{pascalCase name}}Repository extends BaseRepository {
+  constructor(prisma: PrismaService) {
+    super(prisma);
+  }
+
+  // TODO: thay bằng truy vấn thật sau khi có bảng, dùng `select` và lọc theo `userId`.
+  list(_userId: string): Promise<{{pascalCase item}}[]> {
+    return Promise.resolve([]);
+  }
+}
