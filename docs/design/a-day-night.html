@@ -3,8 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=1440" />
-    <title>A. Day and night</title>
-    <!-- Mẫu A: một căn nhà, ngày và đêm. Nửa sáng cho người mua, nửa tối cho người bán. Ảnh là ảnh mẫu từ Unsplash. Xem docs/10-design-direction.md -->
+    <title>A. The sun is a window</title>
+    <!-- Mẫu A, bản 2. Trang là ban đêm, mặt trời là ô cửa nhìn vào ban ngày. Kéo mặt trời để xem.
+     Ảnh mẫu từ Unsplash, ảnh trưa đã nắn khớp ảnh đêm. Xem docs/10-design-direction.md -->
     <link
       href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap"
       rel="stylesheet"
@@ -18,16 +19,15 @@
       body {
         width: 1440px;
         margin: 0 auto;
-        position: relative;
-        font-size: 16px;
-        line-height: 1.5;
+        font:
+          400 16px/1.5 'Schibsted Grotesk',
+          sans-serif;
+        background: #f3f6f4;
+        color: #10201a;
       }
       a {
         color: inherit;
         text-decoration: none;
-      }
-      ul {
-        list-style: none;
       }
       img {
         display: block;
@@ -36,360 +36,442 @@
       .abs {
         position: absolute;
       }
-
-      body {
-        font-family: 'Schibsted Grotesk', sans-serif;
-        background: #f3f6f4;
-        color: #10201a;
+      section,
+      footer {
+        position: relative;
+        width: 1440px;
       }
-      .split {
-        display: grid;
-        grid-template-columns: 720px 720px;
+      h1,
+      h2,
+      .big {
+        font-weight: 500;
+        letter-spacing: -0.05em;
+        white-space: nowrap;
       }
-      .d {
-        background: #f3f6f4;
-        color: #10201a;
+      .hero {
+        height: 960px;
+        background: #0a1f1b;
+        color: #f4f7f2;
       }
-      .n {
-        background: #0d2a21;
-        color: #eef5f1;
+      .shade {
+        left: 0;
+        top: 0;
+        width: 1440px;
+        height: 960px;
+        background: linear-gradient(
+          180deg,
+          rgba(5, 20, 20, 0.86) 0%,
+          rgba(5, 20, 20, 0.45) 38%,
+          rgba(5, 20, 20, 0.1) 62%,
+          rgba(5, 20, 20, 0.72) 100%
+        );
       }
-      .top {
-        height: 88px;
+      .nav {
+        left: 64px;
+        top: 32px;
+        width: 1312px;
+        height: 44px;
         display: flex;
-        align-items: center;
         justify-content: space-between;
-        padding: 0 64px;
+        align-items: center;
         font-weight: 500;
       }
-      .top nav {
+      .nav div {
         display: flex;
-        gap: 32px;
+        gap: 36px;
       }
       .logo {
         font-size: 26px;
         font-weight: 700;
         letter-spacing: -0.04em;
       }
-      .h {
-        height: 236px;
-        padding: 20px 64px 0;
-        font-size: 84px;
-        line-height: 0.98;
-        letter-spacing: -0.045em;
-        font-weight: 500;
+      h1 {
+        font-size: 148px;
+        line-height: 0.92;
       }
-      .n .h {
-        color: #f5b840;
+      .sun {
+        left: 236px;
+        top: 290px;
+        width: 540px;
+        height: 540px;
+        border-radius: 270px;
+        overflow: hidden;
+        cursor: grab;
+        touch-action: none;
       }
-      .hero {
-        position: relative;
-        height: 520px;
-        display: flex;
+      .ring {
+        left: 226px;
+        top: 280px;
+        width: 560px;
+        height: 560px;
+        border-radius: 280px;
+        border: 3px solid #f5b840;
+        pointer-events: none;
       }
-      .knob {
-        left: 692px;
-        top: 170px;
-        width: 56px;
-        height: 56px;
-        border-radius: 28px;
+      .grip {
+        left: 476px;
+        top: 810px;
+        width: 60px;
+        height: 60px;
+        border-radius: 30px;
         background: #f5b840;
         color: #2a1c00;
         display: grid;
         place-items: center;
-        font-size: 22px;
+        font-size: 24px;
         font-weight: 600;
-      }
-      .line {
-        left: 719px;
-        top: 0;
-        width: 2px;
-        height: 520px;
-        background: #f5b840;
+        pointer-events: none;
       }
       .tag {
-        left: 1120px;
-        top: 150px;
-        background: #f5b840;
-        color: #2a1c00;
-        border-radius: 12px;
-        padding: 12px 18px;
-      }
-      .tag b {
-        display: block;
-        font-size: 24px;
-        line-height: 1.2;
-        letter-spacing: -0.02em;
-      }
-      .tag span {
-        font-size: 14px;
-      }
-      .dock {
-        left: 64px;
-        top: 420px;
-        width: 1312px;
-        height: 136px;
-        background: #fff;
-        border-radius: 16px;
-        padding: 0 32px;
-        display: grid;
-        align-content: center;
-        grid-template-columns: 2fr 1fr 1fr 190px;
-        gap: 20px;
-        align-items: end;
-        color: #10201a;
-      }
-      .dock label,
-      .form label {
-        display: block;
-        font-size: 14px;
-        font-weight: 600;
-        margin-bottom: 8px;
-      }
-      .in {
-        height: 52px;
-        border: 1px solid #7d8f86;
-        border-radius: 10px;
-        padding: 0 16px;
+        right: 64px;
+        top: 884px;
         display: flex;
-        align-items: center;
-        color: #4a5a53;
-        background: #fff;
+        gap: 28px;
+        align-items: baseline;
+        white-space: nowrap;
       }
-      .btn {
-        height: 52px;
-        border-radius: 10px;
-        background: #14523f;
-        color: #fff;
-        font-weight: 600;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0 24px;
-      }
-      .btn.y {
-        background: #f5b840;
-        color: #2a1c00;
-      }
-      h2 {
-        font-size: 56px;
-        line-height: 1.02;
-        letter-spacing: -0.04em;
+      .tag .p {
+        font-size: 40px;
+        line-height: 1.1;
         font-weight: 500;
-      }
-      .homes {
-        padding: 148px 64px 120px;
-      }
-      .head {
-        display: flex;
-        justify-content: space-between;
-        align-items: end;
-        margin-bottom: 48px;
+        letter-spacing: -0.045em;
       }
       .u {
         font-weight: 600;
         text-decoration: underline;
         text-underline-offset: 6px;
       }
-      .row {
+      .dock {
+        height: 168px;
+        background: #f5b840;
+        color: #2a1c00;
         display: grid;
-        grid-template-columns: 860px 412px;
-        gap: 40px;
+        grid-template-columns: 480px 220px 220px 1fr;
+        gap: 24px;
+        align-items: center;
+        padding: 0 64px;
+      }
+      .dock label {
+        display: block;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .dock .v {
+        font-size: 34px;
+        line-height: 1.25;
+        font-weight: 500;
+        letter-spacing: -0.035em;
+        border-bottom: 2px solid #2a1c00;
+        padding-bottom: 6px;
+      }
+      .btn {
+        height: 64px;
+        border-radius: 32px;
+        background: #0d2a21;
+        color: #fff;
+        font-weight: 600;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .homes {
+        height: 1760px;
+      }
+      h2 {
+        font-size: 104px;
+        line-height: 0.95;
       }
       .price {
-        font-size: 26px;
-        font-weight: 600;
-        letter-spacing: -0.025em;
-        margin-top: 16px;
+        font-size: 64px;
+        line-height: 1.05;
+        font-weight: 500;
+        letter-spacing: -0.05em;
       }
       .m {
         color: #4a5a53;
-        font-size: 15px;
+        margin-top: 8px;
       }
-      .home img {
-        border-radius: 12px;
+      .sky {
+        height: 1000px;
+        overflow: hidden;
+        background: #071a17;
       }
-      .cities {
-        background: #fff;
-        padding: 112px 64px;
-      }
-      .cities ul {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        margin-top: 56px;
-      }
-      .cities li {
-        border-left: 1px solid #c5d1ca;
-        padding: 4px 0 24px 24px;
-      }
-      .cities b {
-        display: block;
-        font-size: 44px;
-        font-weight: 500;
-        letter-spacing: -0.04em;
-        line-height: 1.1;
-      }
-      .deal > div {
-        height: 600px;
-        padding: 104px 64px;
-      }
-      .deal p {
-        margin: 24px 0 40px;
-        font-size: 19px;
-        max-width: 440px;
-      }
-      .n p {
-        color: #b5cbc0;
-      }
-      .form .in {
+      .col {
+        top: 0;
         width: 360px;
+        height: 1000px;
+        padding: 288px 0 0 28px;
       }
-      .form {
+      .city {
+        font-size: 60px;
+        line-height: 1.05;
+        font-weight: 500;
+        letter-spacing: -0.05em;
+      }
+      .col p + p {
+        font-size: 18px;
+        margin-top: 6px;
+      }
+      .orb {
+        border-radius: 50%;
+      }
+      .sell {
+        height: 860px;
+        background: #071a17;
+        color: #f4f7f2;
+        overflow: hidden;
+      }
+      .set {
+        left: 640px;
+        top: 70px;
+        width: 1000px;
+        height: 1000px;
+        border-radius: 500px;
+        background: #f5b840;
+      }
+      .in {
+        height: 64px;
+        border-bottom: 2px solid #2a1c00;
+        font-size: 20px;
         display: flex;
-        gap: 12px;
-        align-items: end;
+        align-items: center;
       }
       footer {
+        height: 180px;
         background: #0d2a21;
         color: #eef5f1;
-        border-top: 1px solid #2b4a3f;
-        padding: 56px 64px;
-        display: flex;
-        justify-content: space-between;
         font-size: 15px;
-      }
-      footer .s {
-        color: #b5cbc0;
-        margin-top: 12px;
       }
     </style>
   </head>
   <body>
-    <div class="split">
-      <div class="d">
-        <div class="top">
-          <span class="logo">Homes</span>
-          <nav><a>Buy</a><a>Areas</a></nav>
-        </div>
-        <h1 class="h">Know the home by day</h1>
-      </div>
-      <div class="n">
-        <div class="top">
-          <nav><a>Sell</a><a>Our agents</a><a>Español</a></nav>
-          <a>Log in</a>
-        </div>
-        <p class="h">and after dark</p>
-      </div>
-    </div>
-    <div class="hero">
-      <div style="width: 720px; height: 520px; overflow: hidden">
+    <section class="hero">
+      <img
+        class="abs"
+        style="left: 0; top: 0; width: 1440px; height: 960px"
+        src="assets/house-night.jpg"
+        alt="Two-story house at night with its lights on"
+      />
+      <div class="abs shade"></div>
+      <svg
+        class="abs"
+        style="left: 0; top: 0; pointer-events: none"
+        width="1440"
+        height="960"
+        viewBox="0 0 1440 960"
+        fill="none"
+      >
+        <path
+          d="M -40 820 Q 720 300 1480 820"
+          stroke="#f5b840"
+          stroke-width="2"
+          stroke-dasharray="2 10"
+          stroke-linecap="round"
+        />
+      </svg>
+      <div class="abs sun" id="sun">
         <img
-          src="https://images.unsplash.com/photo-1600607688969-a5bfcd646154?auto=format&fit=crop&w=2016&h=728&q=80"
-          alt="The house at midday"
-          style="width: 1440px; height: 520px"
+          class="abs"
+          id="noon"
+          style="left: -236px; top: -290px; width: 1440px; height: 960px; max-width: none"
+          src="assets/house-noon.jpg"
+          alt="The same house at noon"
+          draggable="false"
         />
       </div>
-      <div style="width: 720px; height: 520px; overflow: hidden">
-        <img
-          src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2016&h=728&q=80"
-          alt="The same house at night, lights on"
-          style="width: 1440px; height: 520px; margin-left: -720px"
-        />
+      <div class="abs ring" id="ring"></div>
+      <div class="abs grip" id="grip">↔</div>
+      <nav class="abs nav">
+        <span class="logo">Homes</span>
+        <div><a>Buy</a><a>Sell</a><a>Areas</a><a>Our agents</a></div>
+        <div><a>Español</a><a>Log in</a></div>
+      </nav>
+      <h1 class="abs" style="left: 58px; top: 116px">See it at nine</h1>
+      <p
+        class="abs big"
+        style="left: 884px; top: 116px; font-size: 148px; line-height: 0.92; color: #f5b840"
+      >
+        at noon
+      </p>
+      <p class="abs" style="left: 64px; top: 896px; font-size: 18px">
+        Drag the sun across the house
+      </p>
+      <div class="abs tag">
+        <p class="p">$1,450,000</p>
+        <p>123 Willow Glen Way, San Jose, CA</p>
+        <a class="u">View this home</a>
       </div>
-      <i class="abs line"></i><b class="abs knob">↔</b
-      ><a class="abs tag"><b>$1,450,000</b><span>123 Willow Glen Way</span></a>
-      <div class="abs dock">
-        <div>
-          <label>City</label>
-          <div class="in">San Jose</div>
-        </div>
-        <div>
-          <label>Max price</label>
-          <div class="in">Any</div>
-        </div>
-        <div>
-          <label>Beds</label>
-          <div class="in">Any</div>
-        </div>
-        <a class="btn">Search homes</a>
+    </section>
+    <section class="dock">
+      <div>
+        <label>City</label>
+        <p class="v">San Jose</p>
       </div>
-    </div>
+      <div>
+        <label>Max price</label>
+        <p class="v">Any</p>
+      </div>
+      <div>
+        <label>Beds</label>
+        <p class="v">Any</p>
+      </div>
+      <a class="btn">Search homes</a>
+    </section>
     <section class="homes">
-      <div class="head">
-        <h2>Newest homes for sale</h2>
-        <a class="u">See all 12 homes</a>
+      <h2 class="abs" style="left: 58px; top: 128px">Newest homes</h2>
+      <a class="abs u" style="right: 64px; top: 192px">See all 12 homes</a>
+      <img
+        class="abs"
+        style="left: 0; top: 288px; width: 1000px; height: 680px"
+        src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1500&h=1020&q=80"
+        alt="White two-story house with a pool"
+      />
+      <div class="abs" style="left: 1040px; top: 828px; width: 336px">
+        <p class="price">$2,450,000</p>
+        <p class="m">15 Palm Island Dr, Miami, FL<br />5 bd, 4.5 ba, 3,900 sqft</p>
       </div>
-      <div class="row">
-        <div class="home">
-          <img
-            src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1204&h=986&q=80"
-            alt="White two-story house with a pool"
-            style="width: 860px; height: 704px"
-          />
-          <p class="price">$2,450,000</p>
-          <p class="m">15 Palm Island Dr, Miami, FL. 5 bd, 4.5 ba, 3,900 sqft</p>
-        </div>
-        <div style="display: grid; gap: 32px">
-          <div class="home">
-            <img
-              src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=577&h=392&q=80"
-              alt="Timber-clad house"
-              style="width: 412px; height: 280px"
-            />
-            <p class="price">$1,120,000</p>
-            <p class="m">88 Almaden Ct, San Jose, CA</p>
-          </div>
-          <div class="home">
-            <img
-              src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=577&h=392&q=80"
-              alt="Living room with a gray sofa"
-              style="width: 412px; height: 280px"
-            />
-            <p class="price">$825,000</p>
-            <p class="m">2201 Barton Springs Rd, Austin, TX</p>
-          </div>
-        </div>
+      <img
+        class="abs"
+        style="left: 64px; top: 1048px; width: 460px; height: 560px"
+        src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=690&h=840&q=80"
+        alt="Timber-clad house"
+      />
+      <div class="abs" style="left: 564px; top: 1048px; width: 300px">
+        <p class="price">$1,120,000</p>
+        <p class="m">88 Almaden Ct, San Jose, CA<br />3 bd, 2 ba, 1,620 sqft</p>
       </div>
+      <div class="abs" style="left: 564px; top: 1468px; width: 300px; text-align: right">
+        <p class="price">$825,000</p>
+        <p class="m">2201 Barton Springs Rd, Austin, TX<br />3 bd, 2.5 ba, 1,880 sqft</p>
+      </div>
+      <img
+        class="abs"
+        style="left: 904px; top: 1048px; width: 536px; height: 560px"
+        src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=804&h=840&q=80"
+        alt="Living room with a gray sofa"
+      />
     </section>
-    <section class="cities">
-      <h2>Browse homes by city</h2>
-      <ul>
-        <li><b>San Jose</b><span class="m">from $689,000</span></li>
-        <li><b>Austin</b><span class="m">from $540,000</span></li>
-        <li><b>Seattle</b><span class="m">from $615,000</span></li>
-        <li><b>Miami</b><span class="m">from $760,000</span></li>
-      </ul>
-    </section>
-    <section class="split deal">
-      <div class="d">
-        <h2>Buying? Tour with the agent who lists it</h2>
-        <p>Pick a home, choose a time, and meet the agent at the door.</p>
-        <a class="btn" style="width: 200px">Search homes</a>
+    <section class="sky">
+      <div
+        class="abs col"
+        style="
+          left: 0;
+          padding-left: 64px;
+          background: linear-gradient(180deg, #8cc4e2, #dff0f3 80%);
+        "
+      >
+        <p class="city">Seattle</p>
+        <p>5:40 pm, from $615,000</p>
       </div>
-      <div class="n">
-        <h2>Selling? Find out what it could sell for</h2>
-        <p>
-          Send the address. An agent checks recent sales nearby and calls you with a price range.
-        </p>
-        <div class="form">
-          <div>
-            <label>Home address</label>
-            <div class="in"></div>
-          </div>
-          <a class="btn y">Request a price</a>
-        </div>
+      <div
+        class="abs col"
+        style="left: 360px; background: linear-gradient(180deg, #9fcbd8, #f9d58c 72%, #f5b840)"
+      >
+        <p class="city">San Jose</p>
+        <p>5:40 pm, from $689,000</p>
+      </div>
+      <div
+        class="abs col"
+        style="
+          left: 720px;
+          color: #f4f7f2;
+          background: linear-gradient(180deg, #12414a, #2f6a6c 42%, #e58a3c 82%);
+        "
+      >
+        <p class="city">Austin</p>
+        <p>7:40 pm, from $540,000</p>
+      </div>
+      <div
+        class="abs col"
+        style="
+          left: 1080px;
+          color: #f4f7f2;
+          background: linear-gradient(180deg, #04110f, #0d2f33 85%);
+        "
+      >
+        <p class="city">Miami</p>
+        <p>8:40 pm, from $760,000</p>
+      </div>
+      <div
+        class="abs orb"
+        style="left: 140px; top: 500px; width: 140px; height: 140px; background: #fffbe9"
+      ></div>
+      <div
+        class="abs orb"
+        style="left: 460px; top: 600px; width: 160px; height: 160px; background: #fff0b8"
+      ></div>
+      <div
+        class="abs orb"
+        style="left: 800px; top: 740px; width: 200px; height: 200px; background: #f9a43a"
+      ></div>
+      <div
+        class="abs orb"
+        style="left: 1205px; top: 520px; width: 110px; height: 110px; background: #dfe9e4"
+      ></div>
+      <svg class="abs" style="left: 0; top: 780px" width="1440" height="220" viewBox="0 0 1440 220">
+        <path
+          d="M0 96 C 180 40 300 60 420 92 S 700 150 860 96 S 1180 30 1440 88 V220 H0Z"
+          fill="#071a17"
+        />
+      </svg>
+      <h2 class="abs" style="left: 58px; top: 72px; font-size: 84px">
+        Same minute,<br />four skies
+      </h2>
+    </section>
+    <section class="sell">
+      <div class="abs set"></div>
+      <h2 class="abs" style="left: 58px; top: 230px">Selling?<br />Get a price<br />by phone</h2>
+      <p class="abs" style="left: 64px; top: 566px; width: 420px; font-size: 20px; color: #b5cbc0">
+        Send the address. An agent checks recent sales nearby and calls you with a price range.
+      </p>
+      <div class="abs" style="left: 900px; top: 330px; width: 440px; color: #2a1c00">
+        <div class="in">Home address</div>
+        <div class="in" style="margin: 12px 0 36px">Phone number</div>
+        <a class="btn">Request a price</a>
       </div>
     </section>
     <footer>
-      <div>
-        <span class="logo">Homes</span>
-        <p class="s">
-          [Brokerage licensed name], [state] license [number]. Equal Housing Opportunity
-        </p>
-      </div>
-      <div style="display: flex; gap: 32px">
+      <span class="abs logo" style="left: 64px; top: 52px">Homes</span>
+      <p class="abs" style="left: 64px; top: 100px; color: #b5cbc0">
+        [Brokerage licensed name], [state] license [number]. Equal Housing Opportunity
+      </p>
+      <div class="abs" style="right: 64px; top: 58px; display: flex; gap: 32px">
         <a>Privacy policy</a><a>Terms of use</a><a>Privacy choices</a>
       </div>
     </footer>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      let from = null;
+      function place(cx) {
+        cx = Math.min(1210, Math.max(230, cx));
+        const x = cx - 270,
+          t = (cx + 40) / 1520,
+          y =
+            290 +
+            (2 * t * (1 - t) * 340 +
+              860 * (1 - 2 * t * (1 - t)) -
+              (2 * 0.36 * 0.64 * 340 + 860 * (1 - 2 * 0.36 * 0.64))) *
+              0.3;
+        $('sun').style.left = x + 'px';
+        $('sun').style.top = y + 'px';
+        $('noon').style.left = -x + 'px';
+        $('noon').style.top = -y + 'px';
+        $('ring').style.left = x - 10 + 'px';
+        $('ring').style.top = y - 10 + 'px';
+        $('grip').style.left = x + 240 + 'px';
+        $('grip').style.top = y + 520 + 'px';
+      }
+      $('sun').onpointerdown = (e) => {
+        from = e.clientX - $('sun').offsetLeft - 270;
+        $('sun').setPointerCapture(e.pointerId);
+      };
+      $('sun').onpointermove = (e) => {
+        if (from !== null) place(e.clientX - from);
+      };
+      $('sun').onpointerup = () => {
+        from = null;
+      };
+    </script>
   </body>
 </html>

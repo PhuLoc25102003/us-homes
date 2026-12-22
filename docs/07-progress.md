@@ -15,7 +15,7 @@ Theo `docs/10-design-direction.md`. Mỗi đợt một PR, làm theo thứ tự.
 Đợt 1 (issue #12):
 
 - [ ] Bảng màu, font, header và footer mới cho toàn web.
-- [ ] Trang chủ: đầu trang có tìm kiếm, nhà mới nhất, theo thành phố, tiền trả hằng tháng.
+- [ ] Trang chủ: đầu trang có mặt trời kéo được, tìm kiếm, nhà mới nhất, bốn thành phố theo giờ thật.
 
 Đợt 2 (issue #13):
 
