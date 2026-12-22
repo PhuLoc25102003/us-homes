@@ -11,7 +11,9 @@
     "areas": "Areas",
     "main": "Main",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "sell": "Sell",
+    "agents": "Our agents"
   },
   "home": {
     "title": "Find a home you will love",
@@ -163,7 +165,8 @@
   },
   "footer": {
     "equal": "Equal Housing Opportunity",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "license": "{{state}} license {{number}}"
   },
   "validation": {
     "required": "This field is required",
@@ -207,5 +210,47 @@
     "scrollZoom": "Use Ctrl + scroll to zoom the map",
     "scrollZoomMac": "Use ⌘ + scroll to zoom the map",
     "touchMove": "Use two fingers to move the map"
+  },
+  "agents": {
+    "title": "Our agents",
+    "description": "Meet the licensed agents who help people buy and sell homes with us.",
+    "photoAlt": "Portrait of {{name}}",
+    "license": "License {{number}}",
+    "seeAll_one": "See {{count}} agent",
+    "seeAll_other": "See all {{count}} agents",
+    "emptyTitle": "No agent profiles yet",
+    "emptyHint": "Profiles appear here once they are published.",
+    "errorTitle": "We could not load our agents"
+  },
+  "sell": {
+    "title": "What could your home sell for?",
+    "intro": "Send the address. An agent checks recent sales nearby and calls you with a price range.",
+    "address": "Home address with city and state",
+    "phone": "Phone number",
+    "consentText": "I agree to be contacted by call or text about selling this home. Message and data rates may apply.",
+    "submit": "Request a price",
+    "success": "Request sent. An agent will call you at the number you gave.",
+    "error": "We could not send your request. Please try again.",
+    "tooMany": "Too many requests. Please wait a minute and try again.",
+    "errors": {
+      "address": "Enter the street, city and state.",
+      "phone": "Enter a 10-digit US phone number.",
+      "contactConsent": "Tick this box so an agent can call you."
+    },
+    "steps": {
+      "title": "What happens next",
+      "send": {
+        "title": "You send the address",
+        "text": "We only need the address and a phone number."
+      },
+      "compare": {
+        "title": "An agent compares sales",
+        "text": "They look at homes that sold recently near yours."
+      },
+      "call": {
+        "title": "You get a call",
+        "text": "The agent explains the price range and answers your questions."
+      }
+    }
   }
 }

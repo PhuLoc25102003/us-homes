@@ -41,8 +41,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (!cursor) break;
   }
 
-  const statics = LOCALES.map((locale) => ({
-    url: new URL(localePath(locale, routes.home), env.SITE_URL).toString(),
-  }));
+  const statics = [routes.home, routes.sell, routes.agents].flatMap((path) =>
+    LOCALES.map((locale) => ({ url: new URL(localePath(locale, path), env.SITE_URL).toString() })),
+  );
   return [...statics, ...homes];
 }

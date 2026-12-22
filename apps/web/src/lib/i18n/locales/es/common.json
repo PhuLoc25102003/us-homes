@@ -11,7 +11,9 @@
     "areas": "Zonas",
     "main": "Principal",
     "openMenu": "Abrir menú",
-    "closeMenu": "Cerrar menú"
+    "closeMenu": "Cerrar menú",
+    "sell": "Vender",
+    "agents": "Agentes"
   },
   "home": {
     "title": "Encuentra la casa que te encantará",
@@ -163,7 +165,8 @@
   },
   "footer": {
     "equal": "Igualdad de oportunidades de vivienda",
-    "rights": "Todos los derechos reservados."
+    "rights": "Todos los derechos reservados.",
+    "license": "licencia {{state}} {{number}}"
   },
   "validation": {
     "required": "Este campo es obligatorio",
@@ -207,5 +210,47 @@
     "scrollZoom": "Usa Ctrl + desplazamiento para hacer zoom en el mapa",
     "scrollZoomMac": "Usa ⌘ + desplazamiento para hacer zoom en el mapa",
     "touchMove": "Usa dos dedos para mover el mapa"
+  },
+  "agents": {
+    "title": "Nuestros agentes",
+    "description": "Conoce a los agentes con licencia que ayudan a comprar y vender casas con nosotros.",
+    "photoAlt": "Retrato de {{name}}",
+    "license": "Licencia {{number}}",
+    "seeAll_one": "Ver {{count}} agente",
+    "seeAll_other": "Ver los {{count}} agentes",
+    "emptyTitle": "Aún no hay perfiles de agentes",
+    "emptyHint": "Los perfiles aparecen aquí cuando se publican.",
+    "errorTitle": "No pudimos cargar los agentes"
+  },
+  "sell": {
+    "title": "¿En cuánto se vendería tu casa?",
+    "intro": "Envía la dirección. Un agente revisa las ventas recientes cercanas y te llama con un rango de precio.",
+    "address": "Dirección de la casa con ciudad y estado",
+    "phone": "Número de teléfono",
+    "consentText": "Acepto que me contacten por llamada o mensaje de texto sobre la venta de esta casa. Pueden aplicarse tarifas de mensajes y datos.",
+    "submit": "Pedir un precio",
+    "success": "Solicitud enviada. Un agente te llamará al número que indicaste.",
+    "error": "No pudimos enviar tu solicitud. Inténtalo de nuevo.",
+    "tooMany": "Demasiadas solicitudes. Espera un minuto e inténtalo de nuevo.",
+    "errors": {
+      "address": "Escribe la calle, la ciudad y el estado.",
+      "phone": "Escribe un teléfono de EE. UU. de 10 dígitos.",
+      "contactConsent": "Marca esta casilla para que un agente pueda llamarte."
+    },
+    "steps": {
+      "title": "Qué sigue",
+      "send": {
+        "title": "Envías la dirección",
+        "text": "Solo necesitamos la dirección y un teléfono."
+      },
+      "compare": {
+        "title": "Un agente compara ventas",
+        "text": "Revisa las casas vendidas hace poco cerca de la tuya."
+      },
+      "call": {
+        "title": "Recibes una llamada",
+        "text": "El agente explica el rango de precio y responde tus preguntas."
+      }
+    }
   }
 }

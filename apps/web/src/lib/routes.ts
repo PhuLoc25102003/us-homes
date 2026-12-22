@@ -7,6 +7,8 @@ import { areaPath, listingPath } from '@homes/shared';
 export const routes = {
   home: '/',
   homes: '/homes',
+  sell: '/sell',
+  agents: '/agents',
   login: '/login',
   savedHomes: '/account/saved',
   privacy: '/privacy',

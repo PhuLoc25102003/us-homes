@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
+import { HomeAgents } from '@/features/agents/components/home-agents';
+import { fetchAgents } from '@/features/agents/queries';
 import { AreaBrowser } from '@/features/listings/components/area-browser';
 import { HomeHero } from '@/features/listings/components/home-hero';
 import { HomeSearch } from '@/features/listings/components/home-search';
 import { NewestHomes } from '@/features/listings/components/newest-homes';
 import { fetchHomePage } from '@/features/listings/queries';
+import { SellPanel } from '@/features/seller-requests/components/sell-panel';
 import { publicApi } from '@/lib/api/server';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
@@ -21,9 +24,10 @@ export async function generateMetadata({ params }: PageProps<'/[locale]'>): Prom
 export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
-  const { featured, newest, areas, totalHomes } = await fetchHomePage(
-    publicApi({ revalidate, tags: ['listings'] }),
-  );
+  const [{ featured, newest, areas, totalHomes }, agents] = await Promise.all([
+    fetchHomePage(publicApi({ revalidate, tags: ['listings'] })),
+    fetchAgents(publicApi({ revalidate, tags: ['agents'] })),
+  ]);
   return (
     <>
       <HomeHero featured={featured} locale={locale} t={t} />
@@ -31,6 +35,10 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
       <NewestHomes homes={newest} totalHomes={totalHomes} locale={locale} t={t} />
       {/* Luôn có mốc `#areas` cho link ở header; một thành phố thì không cần danh sách. */}
       <div id="areas">{areas.length > 1 ? <AreaBrowser areas={areas} /> : null}</div>
+      <section aria-labelledby="sell-title" className="gutter py-16 lg:py-24">
+        <SellPanel titleAs="h2" t={t} />
+      </section>
+      <HomeAgents agents={agents} locale={locale} t={t} />
     </>
   );
 }

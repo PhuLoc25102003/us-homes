@@ -3,7 +3,7 @@ import { listingPath, type ListingPage } from '@homes/shared';
 import { expect, test } from '@playwright/test';
 
 /** Smoke test: các trang công khai render được và không có lỗi truy cập nghiêm trọng (axe). */
-const PAGES = ['/', '/homes', '/es', '/privacy', '/login'];
+const PAGES = ['/', '/homes', '/es', '/sell', '/agents', '/privacy', '/login'];
 
 for (const path of PAGES) {
   test(`${path} renders and passes axe`, async ({ page }) => {
@@ -133,6 +133,26 @@ test.describe('home page', () => {
     expect(Number(await slider.inputValue())).toBeLessThan(before);
   });
 
+  test('shows the agents and the licensed brokerage', async ({ page }) => {
+    await page.goto('/');
+    const agents = page.getByRole('region', { name: 'Our agents' });
+    await expect(agents.getByRole('heading', { level: 3 })).toHaveCount(3);
+    await expect(page.getByRole('contentinfo')).toContainText('Demo Realty, CA license DEMO-0001');
+  });
+
+  test('a homeowner can ask for a price, in Spanish too', async ({ page }) => {
+    await page.goto('/es');
+    const form = page.getByRole('region', { name: '¿En cuánto se vendería tu casa?' });
+    await form.getByRole('button', { name: 'Pedir un precio' }).click();
+    await expect(form.getByText('Escribe un teléfono de EE. UU. de 10 dígitos.')).toBeVisible();
+
+    await form.getByLabel('Dirección de la casa').fill('12 Main St, San Jose, CA');
+    await form.getByLabel('Número de teléfono').fill('(408) 555-0100');
+    await form.getByRole('checkbox').check();
+    await form.getByRole('button', { name: 'Pedir un precio' }).click();
+    await expect(form.getByRole('status')).toContainText('Solicitud enviada');
+  });
+
   test('dark mode passes axe', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
@@ -145,7 +165,7 @@ test.describe('home page', () => {
 test.describe('phone', () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
-  for (const path of ['/', '/es', '/homes', '/login']) {
+  for (const path of ['/', '/es', '/homes', '/sell', '/es/sell', '/agents', '/login']) {
     test(`${path} does not scroll sideways`, async ({ page }) => {
       await page.goto(path);
       const extra = await page.evaluate(
@@ -174,7 +194,7 @@ test.describe('without JavaScript', () => {
 
   test('home search form opens filtered results', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('textbox', { name: 'City' }).fill('Austin');
+    await page.getByRole('textbox', { name: 'City', exact: true }).fill('Austin');
     await page.getByRole('combobox', { name: 'Max price' }).selectOption('750000');
     await page.getByRole('button', { name: 'Search homes' }).click();
     await expect(page).toHaveURL(/\/homes\?city=Austin&maxPrice=750000&beds=$/);

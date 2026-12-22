@@ -1,11 +1,15 @@
+import type { Brokerage } from '@homes/shared';
 import { AppLink } from '@/components/common/app-link';
 import type { Locale } from '@/lib/i18n/config';
+import type { Translate } from '@/lib/i18n/server';
 import { localePath } from '@/lib/locale-path';
 import { routes } from '@/lib/routes';
 
 interface Props {
+  /** Công ty môi giới có giấy phép đứng tên trang, `null` khi chưa có. */
+  brokerage: Brokerage | null;
   locale: Locale;
-  t: (key: string) => string;
+  t: Translate;
 }
 
 const LINKS = [
@@ -14,12 +18,18 @@ const LINKS = [
   [routes.privacyChoices, 'legal.choices'],
 ] as const;
 
-export function SiteFooter({ locale, t }: Props) {
+export function SiteFooter({ brokerage, locale, t }: Props) {
+  const license = brokerage?.licenseNumber
+    ? t('footer.license', { state: brokerage.licenseState ?? '', number: brokerage.licenseNumber })
+    : null;
   return (
     <footer className="on-brand mt-12 text-small group-has-[[data-full-bleed]]/body:mt-0">
       <div className="gutter flex flex-col gap-x-16 gap-y-6 py-12 lg:flex-row lg:justify-between">
         <div className="flex flex-col gap-3">
           <p className="text-h2 font-bold tracking-tight">{t('site.name')}</p>
+          {brokerage ? (
+            <p className="text-body">{[brokerage.name, license].filter(Boolean).join(', ')}</p>
+          ) : null}
           <p className="text-brand-muted">
             © {new Date().getFullYear()} {t('site.name')}. {t('footer.rights')} {t('footer.equal')}.
           </p>

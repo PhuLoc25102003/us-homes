@@ -1,6 +1,7 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 import type { ListingFilters } from '@homes/shared';
 import { toHttpError } from '@/lib/api/http-error';
+import { orNull } from '@/lib/api/or-null';
 import type { Api } from '@/lib/api/types';
 
 /** Mọi key của listing đi qua đây để invalidate đúng chỗ. */
@@ -59,15 +60,6 @@ export function savedHomesOptions(api: Api) {
 
 /** Số nhà ở phần "Nhà mới nhất" của trang chủ. */
 const NEWEST_COUNT = 3;
-
-/** Lỗi mạng hay lỗi API đều thành `null`, để phần khác của trang vẫn hiện. */
-async function orNull<T>(request: Promise<{ data?: T }>): Promise<T | null> {
-  try {
-    return (await request).data ?? null;
-  } catch {
-    return null;
-  }
-}
 
 /** Dữ liệu trang chủ, gọi ở server. Phần nào không tải được thì là `null`. */
 export async function fetchHomePage(api: Api) {
