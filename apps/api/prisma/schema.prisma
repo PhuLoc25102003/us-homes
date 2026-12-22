@@ -312,6 +312,8 @@ model PriceAlert {
 model SavedHome {
   userId    String
   listingId String
+  /// Ghi chú riêng của người lưu. Không trả cho agent hay công ty.
+  note      String   @default("") @db.VarChar(500)
   createdAt DateTime @default(now())
 
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)

@@ -38,6 +38,7 @@ export const accountExportSchema = z.object({
       city: z.string(),
       state: z.string(),
       postalCode: z.string(),
+      note: z.string(),
       savedAt: z.string(),
     }),
   ),

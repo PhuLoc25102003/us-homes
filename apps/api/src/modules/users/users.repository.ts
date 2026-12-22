@@ -75,6 +75,7 @@ export class UsersRepository extends BaseRepository {
           ...newestFirst,
           select: {
             listingId: true,
+            note: true,
             createdAt: true,
             listing: { select: { addressLine: true, city: true, state: true, postalCode: true } },
           },

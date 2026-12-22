@@ -1,6 +1,6 @@
 'use client';
 
-import { estimateMonthlyPayment } from '@homes/shared';
+import { DEFAULT_LOAN, estimateMonthlyPayment } from '@homes/shared';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Field, FieldLabel } from '@/components/ui/field';
@@ -31,15 +31,15 @@ function estimate(input: Parameters<typeof estimateMonthlyPayment>[0]) {
 export function MortgageCalculator({ priceUsd, propertyTaxYearlyUsd, hoaMonthlyUsd }: Props) {
   const { t } = useTranslation();
   const id = useId();
-  const [down, setDown] = useState('20');
-  const [rate, setRate] = useState('6.75');
-  const [years, setYears] = useState('30');
+  const [down, setDown] = useState(String(DEFAULT_LOAN.downPaymentPct));
+  const [rate, setRate] = useState(String(DEFAULT_LOAN.rateApr));
+  const [years, setYears] = useState(String(DEFAULT_LOAN.termYears));
 
   const result = estimate({
     priceUsd,
-    downPaymentPct: toNumber(down, 20),
+    downPaymentPct: toNumber(down, DEFAULT_LOAN.downPaymentPct),
     rateApr: toNumber(rate, 0),
-    termYears: toNumber(years, 30),
+    termYears: toNumber(years, DEFAULT_LOAN.termYears),
     ...(propertyTaxYearlyUsd !== null && { propertyTaxYearlyUsd }),
     ...(hoaMonthlyUsd !== null && { hoaMonthlyUsd }),
   });

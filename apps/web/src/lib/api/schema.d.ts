@@ -761,6 +761,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/saved-homes/{listingId}/note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the private note on a saved home; an empty note removes it */
+        put: operations["SavedHomesController_setNote"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/leads": {
         parameters: {
             query?: never;
@@ -1764,6 +1781,7 @@ export interface operations {
                                 city: string;
                                 state: string;
                                 postalCode: string;
+                                note: string;
                                 savedAt: string;
                             }[];
                             sentMessages: {
@@ -2863,6 +2881,8 @@ export interface operations {
                                 /** @enum {string} */
                                 timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
                             } | null;
+                            /** @default  */
+                            note: string;
                         }[];
                     };
                 };
@@ -2969,6 +2989,31 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SavedHomesController_setNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    note: string;
+                };
+            };
+        };
         responses: {
             204: {
                 headers: {

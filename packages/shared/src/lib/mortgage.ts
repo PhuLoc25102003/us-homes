@@ -11,6 +11,9 @@ export interface MortgageInput {
   hoaMonthlyUsd?: number;
 }
 
+/** Khoản vay giả định khi khách chưa nhập số của mình. */
+export const DEFAULT_LOAN = { downPaymentPct: 20, rateApr: 6.75, termYears: 30 } as const;
+
 export interface MortgageBreakdown {
   loanUsd: number;
   principalAndInterestUsd: number;

@@ -12,7 +12,8 @@ export class SavedHomesService {
   constructor(private readonly saved: SavedHomesRepository) {}
 
   async list(userId: string) {
-    return ok((await this.saved.list(userId)).map(toCard));
+    const rows = await this.saved.list(userId);
+    return ok(rows.map(({ listing, note }) => ({ ...toCard(listing), note })));
   }
 
   async add(userId: string, listingId: string): Promise<void> {
@@ -25,6 +26,12 @@ export class SavedHomesService {
     }
     if (!(await this.saved.add(userId, listingId))) {
       throw new AppError(ERROR_CODES.LISTING_NOT_FOUND, 'Listing not found', HttpStatus.NOT_FOUND);
+    }
+  }
+
+  async setNote(userId: string, listingId: string, note: string): Promise<void> {
+    if (!(await this.saved.setNote(userId, listingId, note))) {
+      throw new AppError(ERROR_CODES.LISTING_NOT_FOUND, 'Home not saved', HttpStatus.NOT_FOUND);
     }
   }
 

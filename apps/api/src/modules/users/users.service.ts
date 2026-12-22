@@ -68,9 +68,10 @@ export class UsersService {
         userAgent,
         expiresAt: expiresAt.toISOString(),
       })),
-      savedHomes: savedHomes.map(({ listing, listingId, createdAt }) => ({
+      savedHomes: savedHomes.map(({ listing, listingId, note, createdAt }) => ({
         listingId,
         ...listing,
+        note,
         savedAt: createdAt.toISOString(),
       })),
       sentMessages: messages.map(({ listing, message, tourDate, tourPart, createdAt }) => ({

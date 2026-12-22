@@ -136,9 +136,9 @@ Issue #61.
 
 **Tiêu chí**
 
-- [ ] Ở trang nhà đã lưu, chọn 2 đến 4 căn để xem cạnh nhau: ảnh, giá, giá mỗi sqft, phòng, diện tích, năm xây, HOA, trả góp ước tính. Khác nhau thì in đậm.
-- [ ] Màn hẹp: cột tên đứng yên, các căn cuộn ngang. Là bảng thật, có tiêu đề hàng và cột.
-- [ ] Danh sách đang so sánh nằm trên URL, chỉ chứa id.
-- [ ] Ghi chú riêng cho mỗi nhà đã lưu, tối đa 500 ký tự, tự lưu, có trong bản tải dữ liệu cá nhân. Agent không thấy.
+- [x] Ở trang nhà đã lưu, chọn 2 đến 4 căn để xem cạnh nhau: ảnh, giá, giá mỗi sqft, phòng, diện tích, năm xây, HOA, trả góp ước tính. Khác nhau thì in đậm.
+- [x] Màn hẹp: cột tên đứng yên, các căn cuộn ngang. Là bảng thật, có tiêu đề hàng và cột.
+- [x] Danh sách đang so sánh nằm trên URL, chỉ chứa id.
+- [x] Ghi chú riêng cho mỗi nhà đã lưu, tối đa 500 ký tự, tự lưu, có trong bản tải dữ liệu cá nhân. Agent không thấy.
 
 **Kỹ thuật:** cột `SavedHome.note`. Cần B xong trước để có đủ số liệu.

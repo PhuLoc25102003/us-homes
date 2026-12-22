@@ -11,18 +11,28 @@ import { cn } from '@/lib/utils';
 import { useToggleSaved } from '../hooks';
 import { toastWithLink } from './toast-with-link';
 
+/** Đủ lâu để đọc và bấm hoàn tác. */
+const UNDO_MS = 10_000;
+
 export function SaveButton({ listing, className }: { listing: ListingCard; className?: string }) {
   const { t } = useTranslation();
   const toPath = useLocalePath();
-  const { isSaved, toggle, pending } = useToggleSaved(listing, ({ needsLogin }) => {
-    if (!needsLogin) {
-      toast.error(t('saved.updateFailed'));
-      return;
-    }
-    toastWithLink(t('saved.loginRequired'), {
-      href: toPath(routes.login),
-      label: t('nav.login'),
-    });
+  const { isSaved, toggle, pending } = useToggleSaved(listing, {
+    onFailed: ({ needsLogin }) => {
+      if (!needsLogin) {
+        toast.error(t('saved.updateFailed'));
+        return;
+      }
+      toastWithLink(t('saved.loginRequired'), {
+        href: toPath(routes.login),
+        label: t('nav.login'),
+      });
+    },
+    onNoteLost: (restore) =>
+      toast(t('saved.removedWithNote'), {
+        duration: UNDO_MS,
+        action: { label: t('saved.undo'), onClick: restore },
+      }),
   });
   return (
     <Button

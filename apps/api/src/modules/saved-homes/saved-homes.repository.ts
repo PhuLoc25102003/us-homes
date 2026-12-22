@@ -18,14 +18,13 @@ export class SavedHomesRepository extends BaseRepository {
     return this.prisma.savedHome.count({ where: { userId } });
   }
 
-  async list(userId: string) {
-    const rows = await this.prisma.savedHome.findMany({
+  list(userId: string) {
+    return this.prisma.savedHome.findMany({
       where: { userId, listing: { deletedAt: null } },
       orderBy: { createdAt: 'desc' },
       take: 200,
-      select: { listing: { select: cardSelect() } },
+      select: { note: true, listing: { select: cardSelect() } },
     });
-    return rows.map((row) => row.listing);
   }
 
   /** Trả `false` nếu listing không tồn tại. Lưu lại lần nữa thì bỏ qua. */
@@ -44,6 +43,15 @@ export class SavedHomesRepository extends BaseRepository {
 
   async remove(userId: string, listingId: string): Promise<void> {
     await this.prisma.savedHome.deleteMany({ where: { userId, listingId } });
+  }
+
+  /** Trả `false` nếu người này chưa lưu nhà đó. */
+  async setNote(userId: string, listingId: string, note: string): Promise<boolean> {
+    const { count } = await this.prisma.savedHome.updateMany({
+      where: { userId, listingId },
+      data: { note },
+    });
+    return count > 0;
   }
 
   findPriceAlert(userId: string): Promise<{ userId: string } | null> {
