@@ -308,6 +308,9 @@ async function main() {
 
     for (const [index, demo] of DEMOS.entries()) {
       const externalId = `demo-${index + 1}`;
+      const listedAt = new Date(Date.now() - index * 86_400_000);
+      // Vài căn đã giảm giá hôm qua, để có nhãn và lịch sử giá.
+      const cutUsd = index > 1 && index % 4 === 1 ? 25_000 : 0;
       const listing = await prisma.listing.upsert({
         where: { source_externalId: { source: 'demo', externalId } },
         update: {},
@@ -324,7 +327,22 @@ async function main() {
           ...(demo.type === 'single_family'
             ? { lotSqft: demo.sqft * 3 }
             : { hoaMonthlyUsd: 250 + index * 20 }),
-          listedAt: new Date(Date.now() - index * 86_400_000),
+          listedAt,
+          priceEvents: {
+            create: [
+              { priceUsd: demo.priceUsd + cutUsd, status: 'active', createdAt: listedAt },
+              ...(cutUsd
+                ? [
+                    {
+                      priceUsd: demo.priceUsd,
+                      previousPriceUsd: demo.priceUsd + cutUsd,
+                      status: 'active' as const,
+                      createdAt: new Date(Date.now() - 86_400_000),
+                    },
+                  ]
+                : []),
+            ],
+          },
         },
       });
       const existing = await prisma.listingPhoto.count({ where: { listingId: listing.id } });

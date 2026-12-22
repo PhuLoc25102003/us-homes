@@ -3,8 +3,8 @@ import { ERROR_CODES, savedSearchFiltersSchema } from '@homes/shared';
 import type { SavedSearchFilters, SearchEmailInput } from '@homes/shared';
 import { ok } from '../../common/base/pagination';
 import { AppError } from '../../common/errors/app-error';
+import { DigestService } from '../../infrastructure/mail/digest.service';
 import { SavedSearchesRepository } from './saved-searches.repository';
-import { SearchEmailsService } from './search-emails.service';
 
 /** Mỗi tìm kiếm cần một lần đếm nhà mới khi mở danh sách, nên giữ số nhỏ. */
 export const SAVED_SEARCH_LIMIT = 20;
@@ -17,7 +17,7 @@ const toFilterKey = (filters: SavedSearchFilters) =>
 export class SavedSearchesService {
   constructor(
     private readonly savedSearches: SavedSearchesRepository,
-    private readonly emails: SearchEmailsService,
+    private readonly digests: DigestService,
   ) {}
 
   async list(userId: string) {
@@ -30,7 +30,7 @@ export class SavedSearchesService {
             id,
             filters,
             newCount: await this.savedSearches.countNewHomes(filters, lastViewedAt),
-            email: this.emails.isAvailable ? (emailLocale ? 'on' : 'off') : 'unavailable',
+            email: this.digests.isAvailable ? (emailLocale ? 'on' : 'off') : 'unavailable',
           };
         }),
       ),
@@ -53,7 +53,7 @@ export class SavedSearchesService {
 
   /** Tắt thì luôn được, kể cả khi server không còn gửi email. */
   setEmail(userId: string, id: string, { isOn, locale }: SearchEmailInput): Promise<void> {
-    if (isOn && !this.emails.isAvailable) {
+    if (isOn && !this.digests.isAvailable) {
       throw new AppError(
         ERROR_CODES.SERVICE_UNAVAILABLE,
         'Emails about new homes are not available',

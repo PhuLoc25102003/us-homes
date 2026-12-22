@@ -41,8 +41,16 @@ export class UsersService {
       entityId: id,
       ip,
     });
-    const { agentProfile, accounts, passkeys, sessions, savedHomes, savedSearches, ...account } =
-      row;
+    const {
+      agentProfile,
+      accounts,
+      passkeys,
+      sessions,
+      savedHomes,
+      savedSearches,
+      priceAlert,
+      ...account
+    } = row;
     const data: AccountExport = {
       exportedAt: new Date().toISOString(),
       account: { ...account, createdAt: account.createdAt.toISOString() },
@@ -72,6 +80,7 @@ export class UsersService {
         tourPart,
         sentAt: createdAt.toISOString(),
       })),
+      priceEmailLocale: priceAlert?.locale ?? null,
       savedSearches: savedSearches.map(({ filters, createdAt, lastViewedAt, emailLocale }) => ({
         filters: savedSearchFiltersSchema.parse(filters),
         createdAt: createdAt.toISOString(),

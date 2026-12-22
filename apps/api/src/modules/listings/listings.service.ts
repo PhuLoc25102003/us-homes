@@ -11,6 +11,7 @@ import {
   type ListingSearch,
   type ManagedListing,
   type ManagedListingQuery,
+  type PriceEvent,
   type UpdateListingInput,
 } from '@homes/shared';
 import { canManageListing } from '../../common/auth/can-manage-listing';
@@ -29,7 +30,16 @@ import {
   type DetailRow,
   ListingsRepository,
   type ManagedRow,
+  PRICE_HISTORY_LENGTH,
+  priceCutSince,
 } from './listings.repository';
+
+/** So với giá 14 ngày trước, nên tăng rồi giảm về giá cũ không được tính là giảm giá. */
+function priceCut({ status, priceUsd, priceEvents: [first] }: CardRow): number | null {
+  if (!first || (status !== 'active' && status !== 'pending')) return null;
+  const cut = (first.previousPriceUsd ?? first.priceUsd) - priceUsd;
+  return cut > 0 ? cut : null;
+}
 
 export function toCard(row: CardRow): ListingCard {
   return {
@@ -48,12 +58,27 @@ export function toCard(row: CardRow): ListingCard {
     longitude: row.longitude,
     coverPhotoUrl: row.photos[0]?.url ?? null,
     listedAt: row.listedAt.toISOString(),
+    priceCutUsd: priceCut(row),
   };
 }
 
+function toPriceHistory(events: DetailRow['priceEvents']): PriceEvent[] {
+  return events
+    .map(({ createdAt, priceUsd, previousPriceUsd, status }, index) => ({
+      at: createdAt.toISOString(),
+      priceUsd,
+      changeUsd: previousPriceUsd === null ? null : priceUsd - previousPriceUsd,
+      status: status === events[index + 1]?.status ? null : status,
+    }))
+    .slice(0, PRICE_HISTORY_LENGTH);
+}
+
 function toDetail(row: DetailRow): ListingDetail {
+  const since = priceCutSince();
+  const recent = row.priceEvents.filter(({ createdAt }) => createdAt > since);
   return {
-    ...toCard(row),
+    ...toCard({ ...row, priceEvents: recent.slice(-1) }),
+    priceHistory: toPriceHistory(row.priceEvents),
     description: row.description,
     lotSqft: row.lotSqft,
     yearBuilt: row.yearBuilt,

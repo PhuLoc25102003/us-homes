@@ -124,7 +124,8 @@
     "updated": "Última actualización {{date}}.",
     "description": "Acerca de esta casa",
     "similar": "Casas similares en {{city}}",
-    "breadcrumbHome": "Inicio"
+    "breadcrumbHome": "Inicio",
+    "priceCut": "Bajó {{amount}}"
   },
   "contact": {
     "title": "Contacta al agente",
@@ -166,7 +167,11 @@
     "emptyHint": "Toca el corazón en una casa para guardarla aquí.",
     "browse": "Buscar casas",
     "loginRequired": "Inicia sesión para guardar casas.",
-    "updateFailed": "No pudimos actualizar tus casas guardadas. Inténtalo de nuevo."
+    "updateFailed": "No pudimos actualizar tus casas guardadas. Inténtalo de nuevo.",
+    "priceEmailOn": "Avisos de precio activados",
+    "priceEmailOff": "Avisarme si baja el precio",
+    "priceEmailStarted": "Te escribiremos cuando baje de precio una casa guardada, como máximo una vez al día.",
+    "priceEmailStopped": "No recibirás más avisos de bajas de precio."
   },
   "searches": {
     "title": "Búsquedas guardadas",
@@ -184,6 +189,7 @@
     "emailOn": "Correos activados",
     "emailOff": "Avisarme por correo",
     "emailNamed": "Avisarme por correo de casas nuevas: {{name}}",
+    "emailOnNamed": "Correos activados: {{name}}",
     "emailStarted": "Te escribiremos cuando haya casas nuevas, como máximo una vez al día.",
     "emailStopped": "No recibirás más correos de esta búsqueda.",
     "emailFailed": "No funcionó. Inténtalo de nuevo."
@@ -638,12 +644,20 @@
     "logInFailed": "Esa llave de acceso no funcionó. Inténtalo de nuevo o usa tu contraseña."
   },
   "unsubscribe": {
-    "title": "Dejar de recibir correos de casas nuevas",
-    "intro": "Ya no recibirás correos de ninguna de tus búsquedas guardadas. Las búsquedas siguen en tu cuenta.",
     "submit": "Dejar de recibirlos",
     "done": "Listo. Ya no te enviaremos estos correos.",
-    "error": "Este enlace no funcionó. Puedes desactivar los correos en tus búsquedas guardadas.",
-    "manage": "Ver tus búsquedas guardadas"
+    "searches": {
+      "title": "Dejar de recibir correos de casas nuevas",
+      "intro": "Ya no recibirás correos de ninguna de tus búsquedas guardadas. Las búsquedas siguen en tu cuenta.",
+      "error": "Este enlace no funcionó. Puedes desactivar los correos en tus búsquedas guardadas.",
+      "manage": "Ver tus búsquedas guardadas"
+    },
+    "prices": {
+      "title": "Dejar de recibir avisos de precio",
+      "intro": "Ya no recibirás correos cuando baje de precio una casa guardada. Las casas siguen guardadas en tu cuenta.",
+      "error": "Este enlace no funcionó. Puedes desactivar los avisos en tus casas guardadas.",
+      "manage": "Ver tus casas guardadas"
+    }
   },
   "photos": {
     "seeAll_one": "Ver la foto",
@@ -734,5 +748,17 @@
     "keep": "Conservar foto",
     "removed": "Foto eliminada.",
     "removeError": "No pudimos eliminar esta foto. Inténtalo de nuevo."
+  },
+  "priceHistory": {
+    "title": "Historial de precios",
+    "listed": "Publicada",
+    "cut": "Bajó {{amount}}",
+    "raised": "Subió {{amount}}",
+    "status": {
+      "active": "De nuevo en venta",
+      "pending": "Venta pendiente",
+      "sold": "Vendida",
+      "off_market": "Retirada del mercado"
+    }
   }
 }

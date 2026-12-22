@@ -1,4 +1,9 @@
-import { buildBreadcrumbJsonLd, buildListingJsonLd, listingCardSchema } from '@homes/shared';
+import {
+  buildBreadcrumbJsonLd,
+  buildListingJsonLd,
+  listingCardSchema,
+  listingDetailSchema,
+} from '@homes/shared';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { cache } from 'react';
@@ -11,6 +16,8 @@ import { HomeFacts } from '@/features/listings/components/home-facts';
 import { HomeLocation } from '@/features/listings/components/home-location';
 import { PhotoGallery } from '@/features/listings/components/photo-gallery';
 import { ShareButton } from '@/features/listings/components/share-button';
+import { PriceCut } from '@/features/listings/components/price-cut';
+import { PriceHistory } from '@/features/listings/components/price-history';
 import { SaveButton } from '@/features/listings/components/save-button';
 import { SimilarHomes } from '@/features/listings/components/similar-homes';
 import { fetchSimilarHomes } from '@/features/listings/queries';
@@ -43,7 +50,8 @@ const getListing = cache(async (id: string) => {
   }).GET('/api/v1/listings/{id}', { params: { path: { id } } });
   if (response.status === NOT_FOUND) return null;
   if (!data) throw toHttpError(response.status, error);
-  return data.data;
+  // Điền giá trị mặc định cho trường mới: bản trong cache có thể có từ trước lần deploy này.
+  return listingDetailSchema.parse(data.data);
 });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -126,7 +134,10 @@ export default async function ListingPage({ params }: Props) {
         <div className="flex min-w-0 flex-col gap-8">
           <header className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-h1 font-semibold">{formatUsd(listing.priceUsd)}</p>
+              <div className="flex flex-wrap items-center gap-x-3">
+                <p className="text-h1 font-semibold">{formatUsd(listing.priceUsd)}</p>
+                <PriceCut amount={listing.priceCutUsd} />
+              </div>
               <h1 className="text-body">{address}</h1>
               <p className="text-text-muted">
                 {t('listing.beds', { count: listing.beds })} ·{' '}
@@ -148,6 +159,7 @@ export default async function ListingPage({ params }: Props) {
               <p className="mt-2 max-w-[65ch] whitespace-pre-line">{listing.description}</p>
             </section>
           ) : null}
+          <PriceHistory events={listing.priceHistory} t={t} />
           <HomeLocation listing={card} address={address} />
           {/* Quy định IDX của MLS bắt buộc hiển thị nguồn và môi giới niêm yết. */}
           <p className="text-small text-text-muted">

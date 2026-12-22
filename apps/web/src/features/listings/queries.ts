@@ -15,6 +15,7 @@ export const listingKeys = {
   detail: (id: string) => [...listingKeys.all, 'detail', id] as const,
   saved: ['saved-homes'] as const,
   savedSearches: ['saved-searches'] as const,
+  priceEmail: ['price-email'] as const,
   managed: [...accountKey, 'homes'] as const,
   managedList: (status: ListingStatus | null) => [...listingKeys.managed, 'list', status] as const,
   managedDetail: (id: string) => [...listingKeys.managed, 'detail', id] as const,
@@ -101,6 +102,20 @@ export function savedHomesOptions(api: Api) {
       const { data, error, response } = await api.GET('/api/v1/saved-homes', { signal });
       if (!data) throw toHttpError(response.status, error);
       return data.data;
+    },
+  });
+}
+
+/** Email báo giảm giá các nhà đã lưu: đang bật, đang tắt, hay máy chủ chưa gửi được. */
+export function priceEmailOptions(api: Api) {
+  return queryOptions({
+    queryKey: listingKeys.priceEmail,
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/saved-homes/price-emails', {
+        signal,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data.email;
     },
   });
 }

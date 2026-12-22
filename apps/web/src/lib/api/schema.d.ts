@@ -639,6 +639,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/saved-homes/price-emails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the caller gets emails about price cuts on saved homes */
+        get: operations["SavedHomesController_priceEmailState"];
+        /** Turn the email about price cuts on saved homes on or off */
+        put: operations["SavedHomesController_setPriceEmails"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saved-homes/unsubscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop every email about price cuts with the link in the email */
+        post: operations["SavedHomesController_unsubscribe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/saved-homes/{listingId}": {
         parameters: {
             query?: never;
@@ -1655,6 +1690,7 @@ export interface operations {
                                 tourPart: ("morning" | "afternoon" | "evening") | null;
                                 sentAt: string;
                             }[];
+                            priceEmailLocale: string | null;
                             savedSearches: {
                                 filters: {
                                     state?: string;
@@ -1723,6 +1759,8 @@ export interface operations {
                             longitude: number;
                             coverPhotoUrl: string | null;
                             listedAt: string;
+                            /** @default null */
+                            priceCutUsd: number | null;
                         }[];
                         meta: {
                             nextCursor: string | null;
@@ -1826,6 +1864,8 @@ export interface operations {
                             longitude: number;
                             coverPhotoUrl: string | null;
                             listedAt: string;
+                            /** @default null */
+                            priceCutUsd: number | null;
                         }[];
                     };
                 };
@@ -1866,6 +1906,8 @@ export interface operations {
                                 longitude: number;
                                 coverPhotoUrl: string | null;
                                 listedAt: string;
+                                /** @default null */
+                                priceCutUsd: number | null;
                             };
                             photos: {
                                 day: string;
@@ -2060,6 +2102,8 @@ export interface operations {
                             longitude: number;
                             coverPhotoUrl: string | null;
                             listedAt: string;
+                            /** @default null */
+                            priceCutUsd: number | null;
                             agentName: string | null;
                             canEdit: boolean;
                             savedCount: number;
@@ -2109,6 +2153,8 @@ export interface operations {
                             longitude: number;
                             coverPhotoUrl: string | null;
                             listedAt: string;
+                            /** @default null */
+                            priceCutUsd: number | null;
                             description: string;
                             lotSqft: number | null;
                             yearBuilt: number | null;
@@ -2119,6 +2165,13 @@ export interface operations {
                                 alt: string;
                                 width: number | null;
                                 height: number | null;
+                            }[];
+                            /** @default [] */
+                            priceHistory: {
+                                at: string;
+                                priceUsd: number;
+                                changeUsd: number | null;
+                                status: ("active" | "pending" | "sold" | "off_market") | null;
                             }[];
                             attribution: {
                                 source: string;
@@ -2170,6 +2223,8 @@ export interface operations {
                             longitude: number;
                             coverPhotoUrl: string | null;
                             listedAt: string;
+                            /** @default null */
+                            priceCutUsd: number | null;
                             description: string;
                             lotSqft: number | null;
                             yearBuilt: number | null;
@@ -2180,6 +2235,13 @@ export interface operations {
                                 alt: string;
                                 width: number | null;
                                 height: number | null;
+                            }[];
+                            /** @default [] */
+                            priceHistory: {
+                                at: string;
+                                priceUsd: number;
+                                changeUsd: number | null;
+                                status: ("active" | "pending" | "sold" | "off_market") | null;
                             }[];
                             attribution: {
                                 source: string;
@@ -2293,6 +2355,8 @@ export interface operations {
                             longitude: number;
                             coverPhotoUrl: string | null;
                             listedAt: string;
+                            /** @default null */
+                            priceCutUsd: number | null;
                         }[];
                     };
                 };
@@ -2451,9 +2515,82 @@ export interface operations {
                             longitude: number;
                             coverPhotoUrl: string | null;
                             listedAt: string;
+                            /** @default null */
+                            priceCutUsd: number | null;
                         }[];
                     };
                 };
+            };
+        };
+    };
+    SavedHomesController_priceEmailState: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            email: "on" | "off" | "unavailable";
+                        };
+                    };
+                };
+            };
+        };
+    };
+    SavedHomesController_setPriceEmails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    isOn: boolean;
+                    /**
+                     * @default en
+                     * @enum {string}
+                     */
+                    locale?: "en" | "es";
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SavedHomesController_unsubscribe: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

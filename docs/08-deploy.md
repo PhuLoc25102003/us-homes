@@ -23,9 +23,9 @@ Gợi ý khởi đầu (đổi được): web trên Vercel, API trên Render ho�
 2. Tạo API key chỉ có quyền gửi.
 3. Đặt `SMTP_URL=smtps://resend:<API key>@smtp.resend.com:2465` và `MAIL_FROM=Homes <no-reply@<tên miền>>`. Cổng 2465 dùng được cả khi máy chủ chặn 465 và 587.
 
-4. Đặt `MAIL_POSTAL_ADDRESS` là tên và địa chỉ bưu điện của công ty để bật email báo nhà mới. Để trống thì tính năng tắt và web không hiện nút.
+4. Đặt `MAIL_POSTAL_ADDRESS` là tên và địa chỉ bưu điện của công ty để bật email báo nhà mới và giảm giá. Để trống thì tính năng tắt và web không hiện nút.
 
-Email báo nhà mới do chính API gửi, mỗi giờ một lượt từ 15 tới 22 giờ UTC. API phải đang chạy vào lúc đó: gói miễn phí tự ngủ khi không có người dùng (như Render Free) sẽ bỏ lỡ. Đổi `AUTH_SECRET` thì link huỷ nhận trong mail cũ hết dùng được.
+Email báo nhà mới và giảm giá do chính API gửi, mỗi giờ một lượt từ 15 tới 22 giờ UTC. API phải đang chạy vào lúc đó: gói miễn phí tự ngủ khi không có người dùng (như Render Free) sẽ bỏ lỡ. Đổi `AUTH_SECRET` thì link huỷ nhận trong mail cũ hết dùng được.
 
 Đổi nhà cung cấp thì chỉ đổi `SMTP_URL` và `MAIL_FROM`. Ở máy local, mail vào Mailpit: http://localhost:8025.
 

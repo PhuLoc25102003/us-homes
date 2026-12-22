@@ -12,6 +12,7 @@ export * from './schemas/agent';
 export * from './schemas/brokerage';
 export * from './lib/fair-housing';
 export * from './schemas/saved-search';
+export * from './schemas/price-email';
 export * from './schemas/account-export';
 export * from './lib/jsonld';
 export * from './lib/mortgage';

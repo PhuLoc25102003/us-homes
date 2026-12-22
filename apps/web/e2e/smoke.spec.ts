@@ -381,6 +381,8 @@ test('a buyer saves a search, opens it again and removes it', async ({ page }) =
   await saveSearch.click();
   await expect(page.getByText(/^Search saved/)).toBeVisible();
 
+  await page.getByRole('button', { name: 'Save home' }).first().click();
+  await expect(page.getByRole('button', { name: 'Remove from saved' })).toHaveCount(1);
   await page.goto('/account/saved');
   const searches = page.getByRole('region', { name: 'Saved searches' });
   await expect(searches.getByRole('listitem')).toHaveCount(1);
@@ -395,8 +397,16 @@ test('a buyer saves a search, opens it again and removes it', async ({ page }) =
   await expect(emailMe).toHaveAttribute('aria-pressed', 'false');
   await emailMe.click();
   await expect(page.getByText(/^We will email you when new homes appear/)).toBeVisible();
+  await page.getByRole('button', { name: 'Email me price cuts', pressed: false }).click();
+  await expect(page.getByText(/^We will email you when a saved home costs less/)).toBeVisible();
   await page.reload();
-  await expect(emailMe).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    page.getByRole('button', { name: 'Price cut emails on', pressed: true }),
+  ).toBeVisible();
+  await expect(
+    searches.getByRole('button', { name: 'Emails on: Austin, TX · 2+ beds', pressed: true }),
+  ).toBeVisible();
+  await expectAccessible(page);
   await searches.getByRole('link', { name: 'Austin, TX · 2+ beds' }).click();
   await expect(page).toHaveURL(/\/homes\?state=TX&city=Austin&beds=2$/);
 
@@ -759,6 +769,11 @@ test('the page that stops emails explains a link that does not work', async ({ p
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Stop these emails' }).click();
   await expect(page.getByText(/^This link did not work/)).toBeVisible();
+
+  await page.goto('/unsubscribe?token=not-a-real-token&from=prices');
+  await expect(page.getByRole('heading', { name: 'Stop emails about price cuts' })).toBeVisible();
+  await page.getByRole('button', { name: 'Stop these emails' }).click();
+  await expect(page.getByText(/turn emails off in your saved homes/)).toBeVisible();
 });
 
 test('log in asks for the email first, keeps it on sign up, and leaves Back alone', async ({
