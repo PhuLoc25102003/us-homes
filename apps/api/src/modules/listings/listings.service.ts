@@ -6,13 +6,27 @@ import {
   type ListingDetail,
   type ListingMapQuery,
   type ListingSearch,
+  type ManagedListing,
+  type ManagedListingQuery,
   type UpdateListingInput,
 } from '@homes/shared';
+import { canManageListing } from '../../common/auth/can-manage-listing';
 import { cursorPage, ok } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
-import { type CardRow, type DetailRow, ListingsRepository } from './listings.repository';
+import {
+  type GeoPoint,
+  GeocodingService,
+  type PostalAddress,
+} from '../../infrastructure/geocoding/geocoding.service';
+import { WebCacheService } from '../../infrastructure/web-cache/web-cache.service';
+import {
+  type CardRow,
+  type DetailRow,
+  ListingsRepository,
+  type ManagedRow,
+} from './listings.repository';
 
 export function toCard(row: CardRow): ListingCard {
   return {
@@ -52,6 +66,16 @@ function toDetail(row: DetailRow): ListingDetail {
   };
 }
 
+function toManaged(row: ManagedRow, user: CurrentUserData): ManagedListing {
+  return {
+    ...toCard(row),
+    agentName: row.agent?.displayName ?? null,
+    canEdit: canManageListing(row, user),
+  };
+}
+
+const ADDRESS_FIELDS = ['addressLine', 'city', 'state', 'postalCode'] as const;
+
 function notFound(): AppError {
   return new AppError(ERROR_CODES.LISTING_NOT_FOUND, 'Listing not found', HttpStatus.NOT_FOUND);
 }
@@ -64,6 +88,8 @@ export class ListingsService {
   constructor(
     private readonly listings: ListingsRepository,
     private readonly audit: AuditService,
+    private readonly geocoding: GeocodingService,
+    private readonly webCache: WebCacheService,
   ) {}
 
   async search({ cursor, limit, ...filters }: ListingSearch) {
@@ -100,22 +126,43 @@ export class ListingsService {
     return ok(toDetail(row));
   }
 
-  create(input: CreateListingInput, user: CurrentUserData) {
-    return this.listings
-      .create(input, { agentId: user.id, brokerageId: user.brokerageId })
-      .then(ok);
+  async managed(query: ManagedListingQuery, user: CurrentUserData) {
+    const scope =
+      user.role === 'ADMIN' ? null : { agentId: user.id, brokerageId: user.brokerageId };
+    const rows = await this.listings.listManaged(scope, query);
+    const page = cursorPage(rows, query.limit, (last) => ({
+      id: last.id,
+      v: last.listedAt.toISOString(),
+    }));
+    return { ...page, data: page.data.map((row) => toManaged(row, user)) };
+  }
+
+  async create(input: CreateListingInput, user: CurrentUserData) {
+    const { latitude, longitude } = input;
+    const point =
+      latitude !== undefined && longitude !== undefined
+        ? { latitude, longitude }
+        : await this.locate(input);
+    const created = await this.listings.create(
+      { ...input, ...point },
+      { agentId: user.id, brokerageId: user.brokerageId },
+    );
+    await this.webCache.refresh(['listings']);
+    return ok(created);
   }
 
   async update(id: string, input: UpdateListingInput, user: CurrentUserData) {
-    const updated = await this.listings.update(id, input);
+    const point = await this.movedPoint(id, input);
+    const updated = await this.listings.update(id, { ...input, ...point });
     await this.audit.record({
       actorId: user.id,
       brokerageId: updated.brokerageId,
       action: 'listing.update',
       entity: 'listing',
       entityId: id,
-      meta: { fields: Object.keys(input) },
+      meta: { fields: Object.keys(input), ...(input.status && { status: input.status }) },
     });
+    await this.webCache.refresh(['listings']);
     return ok({ id: updated.id });
   }
 
@@ -129,5 +176,36 @@ export class ListingsService {
       entityId: id,
       ip,
     });
+    await this.webCache.refresh(['listings']);
+  }
+
+  /** Địa chỉ đổi mà không kèm toạ độ thì tìm lại, để nhà không nằm sai chỗ trên bản đồ. */
+  private async movedPoint(id: string, input: UpdateListingInput): Promise<GeoPoint | null> {
+    if (input.latitude !== undefined) return null;
+    if (ADDRESS_FIELDS.every((field) => input[field] === undefined)) return null;
+    const current = await this.listings.findAddress(id);
+    if (!current) throw notFound();
+    const isSame = ADDRESS_FIELDS.every(
+      (field) => input[field] === undefined || input[field] === current[field],
+    );
+    if (isSame) return null;
+    return this.locate({
+      addressLine: input.addressLine ?? current.addressLine,
+      city: input.city ?? current.city,
+      state: input.state ?? current.state,
+      postalCode: input.postalCode ?? current.postalCode,
+    });
+  }
+
+  private async locate(address: PostalAddress): Promise<GeoPoint> {
+    const point = await this.geocoding.locate(address);
+    if (!point) {
+      throw new AppError(
+        ERROR_CODES.ADDRESS_NOT_LOCATED,
+        'We could not place this address on the map. Send latitude and longitude.',
+        HttpStatus.UNPROCESSABLE_ENTITY,
+      );
+    }
+    return point;
   }
 }

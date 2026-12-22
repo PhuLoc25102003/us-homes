@@ -3,24 +3,28 @@ import { Reflector } from '@nestjs/core';
 import { ERROR_CODES, type ErrorCode } from '@homes/shared';
 import type { FastifyRequest } from 'fastify';
 import { unauthorizedError } from '../auth/access-token.service';
+import { canManageListing, type ResourceOwner } from '../auth/can-manage-listing';
 import { OwnershipRepository, type OwnedResource } from '../auth/ownership.repository';
 import { CHECK_OWNERSHIP_KEY, type OwnershipCheck } from '../decorators/check-ownership.decorator';
 import { AppError, forbiddenError } from '../errors/app-error';
-import '../decorators/current-user.decorator';
+import type { CurrentUserData } from '../decorators/current-user.decorator';
 
 const RESOURCES: Record<
   OwnedResource,
-  { adminBypass: boolean; notFoundCode: ErrorCode; notFoundMessage: string }
+  {
+    canAccess: (owner: ResourceOwner, user: CurrentUserData) => boolean;
+    notFoundCode: ErrorCode;
+    notFoundMessage: string;
+  }
 > = {
-  // ADMIN hỗ trợ được mọi listing. Quyền của BROKER_ADMIN theo công ty xử lý ở service.
   listing: {
-    adminBypass: true,
+    canAccess: canManageListing,
     notFoundCode: ERROR_CODES.LISTING_NOT_FOUND,
     notFoundMessage: 'Listing not found',
   },
   // Lead chứa thông tin cá nhân: chỉ agent được giao, ADMIN vào qua audit log.
   lead: {
-    adminBypass: false,
+    canAccess: (owner, user) => owner.agentId === user.id,
     notFoundCode: ERROR_CODES.LEAD_NOT_FOUND,
     notFoundMessage: 'Lead not found',
   },
@@ -50,16 +54,12 @@ export class OwnershipGuard implements CanActivate {
     }
 
     const config = RESOURCES[check.resource];
-    if (config.adminBypass && user.role === 'ADMIN') {
-      return true;
-    }
-
     const id = (request.params as Record<string, string | undefined>)[check.param];
-    const ownerId = id ? await this.ownership.findOwnerId(check.resource, id) : null;
-    if (!ownerId) {
+    const owner = id ? await this.ownership.findOwner(check.resource, id) : null;
+    if (!owner) {
       throw new AppError(config.notFoundCode, config.notFoundMessage, HttpStatus.NOT_FOUND);
     }
-    if (ownerId !== user.id) {
+    if (!config.canAccess(owner, user)) {
       throw forbiddenError();
     }
     return true;

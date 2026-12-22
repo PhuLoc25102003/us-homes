@@ -1,14 +1,12 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
-import { ERROR_CODES, type CreateSellerRequestInput } from '@homes/shared';
-import { ok } from '../../common/base/pagination';
+import { ERROR_CODES, type CreateSellerRequestInput, type CursorPagination } from '@homes/shared';
+import { newestPage, ok } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
 import { TurnstileService } from '../../infrastructure/turnstile/turnstile.service';
 import { BrokeragesService } from '../brokerages/brokerages.service';
 import { SellerRequestsRepository } from './seller-requests.repository';
-
-const LIST_LIMIT = 100;
 
 @Injectable()
 export class SellerRequestsService {
@@ -47,18 +45,22 @@ export class SellerRequestsService {
   }
 
   /** Mọi agent và quản lý của công ty nhận yêu cầu đều đọc được, vì yêu cầu chưa giao cho ai. */
-  async list(user: CurrentUserData, ip: string) {
+  async list({ cursor, limit }: CursorPagination, user: CurrentUserData, ip: string) {
     const rows = user.brokerageId
-      ? await this.requests.listByBrokerage(user.brokerageId, LIST_LIMIT)
+      ? await this.requests.listByBrokerage(user.brokerageId, limit + 1, cursor)
       : [];
+    const page = newestPage(rows, limit);
     await this.audit.record({
       actorId: user.id,
       brokerageId: user.brokerageId,
       action: 'seller-request.list',
       entity: 'seller-request',
       ip,
-      meta: { count: rows.length },
+      meta: { count: page.data.length },
     });
-    return ok(rows.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() })));
+    return {
+      ...page,
+      data: page.data.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() })),
+    };
   }
 }

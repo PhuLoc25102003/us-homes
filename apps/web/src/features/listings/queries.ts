@@ -1,5 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
-import type { ListingFilters } from '@homes/shared';
+import type { ListingFilters, ListingStatus } from '@homes/shared';
+import { accountKey } from '@/lib/api/account-key';
 import { toHttpError } from '@/lib/api/http-error';
 import { orNull } from '@/lib/api/or-null';
 import type { Api } from '@/lib/api/types';
@@ -10,6 +11,9 @@ export const listingKeys = {
   search: (filters: ListingFilters) => [...listingKeys.all, 'search', filters] as const,
   detail: (id: string) => [...listingKeys.all, 'detail', id] as const,
   saved: ['saved-homes'] as const,
+  managed: [...accountKey, 'homes'] as const,
+  managedList: (status: ListingStatus | null) => [...listingKeys.managed, 'list', status] as const,
+  managedDetail: (id: string) => [...listingKeys.managed, 'detail', id] as const,
 };
 
 /**
@@ -52,6 +56,37 @@ export function savedHomesOptions(api: Api) {
     queryKey: listingKeys.saved,
     queryFn: async ({ signal }) => {
       const { data, error, response } = await api.GET('/api/v1/saved-homes', { signal });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+  });
+}
+
+/** Nhà trong trang quản lý. `status` là `null` thì lấy mọi trạng thái. */
+export function managedListingsOptions(status: ListingStatus | null, api: Api) {
+  return infiniteQueryOptions({
+    queryKey: listingKeys.managedList(status),
+    initialPageParam: undefined as string | undefined,
+    queryFn: async ({ pageParam, signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/listings/managed', {
+        params: { query: { status: status ?? undefined, cursor: pageParam } },
+        signal,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data;
+    },
+    getNextPageParam: (last) => last.meta.nextCursor ?? undefined,
+  });
+}
+
+export function managedListingOptions(id: string, api: Api) {
+  return queryOptions({
+    queryKey: listingKeys.managedDetail(id),
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/listings/managed/{id}', {
+        params: { path: { id } },
+        signal,
+      });
       if (!data) throw toHttpError(response.status, error);
       return data.data;
     },

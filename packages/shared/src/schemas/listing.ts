@@ -132,31 +132,75 @@ export const listingAreaSchema = z.object({
 });
 export type ListingArea = z.infer<typeof listingAreaSchema>;
 
-export const createListingSchema = z.object({
+/** Trần cho số tiền và diện tích, thấp hơn giới hạn cột `Int` của database. */
+const MAX_INT = 1_000_000_000;
+const wholeNumber = (min: number) => z.number().int().min(min).max(MAX_INT);
+
+const listingFieldsSchema = z.object({
+  status: listingStatusSchema.optional(),
   type: propertyTypeSchema,
-  priceUsd: z.number().int().min(1),
+  priceUsd: wholeNumber(1),
   beds: z.number().int().min(0).max(50),
   baths: z.number().min(0).max(50),
-  sqft: z.number().int().min(1).optional(),
-  lotSqft: z.number().int().min(1).optional(),
+  sqft: wholeNumber(1).optional(),
+  lotSqft: wholeNumber(1).optional(),
   yearBuilt: z.number().int().min(1600).max(2100).optional(),
-  hoaMonthlyUsd: z.number().int().min(0).optional(),
-  propertyTaxYearlyUsd: z.number().int().min(0).optional(),
+  hoaMonthlyUsd: wholeNumber(0).optional(),
+  propertyTaxYearlyUsd: wholeNumber(0).optional(),
   addressLine: z.string().trim().min(1).max(200),
   city: z.string().trim().min(1).max(100),
   state: usStateSchema,
   postalCode: zipSchema,
-  latitude: z.number().min(-90).max(90),
-  longitude: z.number().min(-180).max(180),
-  description: z.string().trim().max(5000).default(''),
+  /** Không gửi thì API tự tìm theo địa chỉ. Gửi thì phải đủ cả hai. */
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
+  description: z.string().trim().max(5000),
 });
-export type CreateListingInput = z.infer<typeof createListingSchema>;
 
-export const updateListingSchema = createListingSchema
+const hasWholePoint = (value: { latitude?: number; longitude?: number }) =>
+  (value.latitude === undefined) === (value.longitude === undefined);
+const POINT_ERROR = { path: ['longitude'], message: 'Send both latitude and longitude' };
+
+export const createListingSchema = listingFieldsSchema
+  .extend({ description: listingFieldsSchema.shape.description.default('') })
+  .refine(hasWholePoint, POINT_ERROR);
+export type CreateListingInput = z.infer<typeof createListingSchema>;
+/** Giá trị trong form trước khi kiểm tra và chuẩn hoá. */
+export type CreateListingFields = z.input<typeof createListingSchema>;
+
+/**
+ * Trường không gửi thì giữ nguyên, trường không bắt buộc gửi `null` thì xoá. Dựng từ bản không có
+ * `default`: `partial()` vẫn điền giá trị mặc định, tức đổi giá sẽ xoá luôn mô tả.
+ */
+export const updateListingSchema = listingFieldsSchema
   .partial()
-  .extend({ status: listingStatusSchema.optional() })
-  .refine((value) => Object.keys(value).length > 0, 'No changes');
+  .extend({
+    sqft: wholeNumber(1).nullish(),
+    lotSqft: wholeNumber(1).nullish(),
+    yearBuilt: listingFieldsSchema.shape.yearBuilt.nullable(),
+    hoaMonthlyUsd: wholeNumber(0).nullish(),
+    propertyTaxYearlyUsd: wholeNumber(0).nullish(),
+  })
+  .refine((value) => Object.keys(value).length > 0, 'No changes')
+  .refine(hasWholePoint, POINT_ERROR);
 export type UpdateListingInput = z.infer<typeof updateListingSchema>;
+
+/** Danh sách nhà trong trang quản lý: mọi trạng thái, lọc được theo trạng thái. */
+export const managedListingQuerySchema = cursorPaginationSchema.extend({
+  status: listingStatusSchema.optional(),
+});
+export type ManagedListingQuery = z.infer<typeof managedListingQuerySchema>;
+
+export const managedListingSchema = listingCardSchema.extend({
+  agentName: z.string().nullable(),
+  /** Agent thấy nhà của cả công ty nhưng chỉ sửa được nhà của mình. */
+  canEdit: z.boolean(),
+});
+export type ManagedListing = z.infer<typeof managedListingSchema>;
+export const managedListingPageSchema = z.object({
+  data: z.array(managedListingSchema),
+  meta: cursorMetaSchema,
+});
 
 export const listingPageSchema = z.object({
   data: z.array(listingCardSchema),

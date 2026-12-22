@@ -5,21 +5,35 @@ import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify
 import { Test } from '@nestjs/testing';
 import type { FastifyServerOptions } from 'fastify';
 import { AppModule } from '../../src/app.module';
+import { GeocodingService } from '../../src/infrastructure/geocoding/geocoding.service';
+import { WebCacheService } from '../../src/infrastructure/web-cache/web-cache.service';
 import { REDIS_CLIENT, type RedisClient } from '../../src/infrastructure/redis/redis-client';
 
 /**
  * Dựng AppModule thật, kèm guard, filter và database test.
- * Mặc định không có Redis; truyền `redis` để bật.
+ * Mặc định không có Redis; truyền `redis` để bật. Dịch vụ ngoài luôn là bản giả, test không ra mạng.
  * Tin proxy ở loopback để test giả lập nhiều IP bằng `X-Forwarded-For`.
  */
 export async function createTestApp(
   extra: Pick<ModuleMetadata, 'controllers'> = {},
   adapterOptions: Pick<FastifyServerOptions, 'loggerInstance'> = {},
-  { redis = null }: { redis?: RedisClient | null } = {},
+  {
+    redis = null,
+    geocoding = { locate: () => Promise.resolve(null) },
+    webCache = { refresh: () => Promise.resolve() },
+  }: {
+    redis?: RedisClient | null;
+    geocoding?: Pick<GeocodingService, 'locate'>;
+    webCache?: Pick<WebCacheService, 'refresh'>;
+  } = {},
 ): Promise<NestFastifyApplication> {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule], ...extra })
     .overrideProvider(REDIS_CLIENT)
     .useValue(redis)
+    .overrideProvider(GeocodingService)
+    .useValue(geocoding)
+    .overrideProvider(WebCacheService)
+    .useValue(webCache)
     .compile();
 
   const adapter = new FastifyAdapter({

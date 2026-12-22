@@ -1,0 +1,32 @@
+import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
+import type { Metadata } from 'next';
+import { EditListing } from '@/features/listings/components/edit-listing';
+import { managedListingOptions } from '@/features/listings/queries';
+import { sessionApi } from '@/lib/api/server';
+import { requireLocale } from '@/lib/i18n/params';
+import { getT } from '@/lib/i18n/server';
+import { getQueryClient } from '@/lib/query-client';
+
+export async function generateMetadata({
+  params,
+}: PageProps<'/[locale]/account/homes/[id]'>): Promise<Metadata> {
+  const locale = await requireLocale(params);
+  const { t } = await getT(locale);
+  return { title: t('manage.editTitle'), robots: { index: false, follow: false } };
+}
+
+export default async function EditHomePage({ params }: PageProps<'/[locale]/account/homes/[id]'>) {
+  const locale = await requireLocale(params);
+  const { id } = await params;
+  const { t } = await getT(locale);
+  const queryClient = getQueryClient();
+  await queryClient.prefetchQuery(managedListingOptions(id, await sessionApi()));
+  return (
+    <>
+      <h1 className="text-h1 font-semibold">{t('manage.editTitle')}</h1>
+      <HydrationBoundary state={dehydrate(queryClient)}>
+        <EditListing id={id} />
+      </HydrationBoundary>
+    </>
+  );
+}

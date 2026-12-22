@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { BaseRepository } from '../base/base.repository';
+import type { ResourceOwner } from './can-manage-listing';
 
 export type OwnedResource = 'listing' | 'lead';
 
@@ -10,20 +11,19 @@ export class OwnershipRepository extends BaseRepository {
     super(prisma);
   }
 
-  /** Trả id chủ sở hữu, hoặc `null` nếu tài nguyên không tồn tại hay đã xoá mềm. */
-  async findOwnerId(resource: OwnedResource, id: string): Promise<string | null> {
+  /** Agent và công ty của tài nguyên, hoặc `null` nếu không tồn tại hay đã xoá mềm. */
+  async findOwner(resource: OwnedResource, id: string): Promise<ResourceOwner | null> {
     if (resource === 'listing') {
-      const listing = await this.prisma.listing.findFirst({
+      return this.prisma.listing.findFirst({
         where: { id, deletedAt: null },
-        select: { agentId: true },
+        select: { agentId: true, brokerageId: true },
       });
-      return listing?.agentId ?? null;
     }
 
     const lead = await this.prisma.lead.findUnique({
       where: { id },
-      select: { assignedAgentId: true },
+      select: { assignedAgentId: true, brokerageId: true },
     });
-    return lead?.assignedAgentId ?? null;
+    return lead && { agentId: lead.assignedAgentId, brokerageId: lead.brokerageId };
   }
 }

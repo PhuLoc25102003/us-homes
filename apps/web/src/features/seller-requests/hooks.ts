@@ -1,9 +1,14 @@
 'use client';
 
-import { useMutation } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation } from '@tanstack/react-query';
 import type { CreateSellerRequestInput } from '@homes/shared';
 import { browserApi } from '@/lib/api/client';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
+import { sellerRequestsOptions } from './queries';
+
+export function useSellerRequests() {
+  return useInfiniteQuery(sellerRequestsOptions(browserApi));
+}
 
 export function useCreateSellerRequest() {
   const mutation = useMutation({

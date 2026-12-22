@@ -7,13 +7,24 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import type { CreateLeadInput, ListingCard, ListingFilters } from '@homes/shared';
+import { useRouter } from 'next/navigation';
+import { ERROR_CODES } from '@homes/shared';
+import type {
+  CreateLeadInput,
+  CreateListingInput,
+  ListingCard,
+  ListingFilters,
+  ListingStatus,
+  UpdateListingInput,
+} from '@homes/shared';
 import { browserApi } from '@/lib/api/client';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
 import {
   listingDetailOptions,
   listingKeys,
   listingsInfiniteOptions,
+  managedListingOptions,
+  managedListingsOptions,
   savedHomesOptions,
 } from './queries';
 
@@ -82,6 +93,66 @@ export function useToggleSaved(
   });
 
   return { isSaved, toggle: () => mutation.mutate(!isSaved), pending: mutation.isPending };
+}
+
+export function useManagedListings(status: ListingStatus | null) {
+  return useInfiniteQuery({
+    ...managedListingsOptions(status, browserApi),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useManagedListing(id: string) {
+  return useQuery(managedListingOptions(id, browserApi));
+}
+
+/** Nhà vừa đổi: tải lại mọi danh sách, và bỏ bản trang công khai mà router đang giữ. */
+function useRefreshListings() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  return () => {
+    queryClient.removeQueries({ queryKey: listingKeys.all, type: 'inactive' });
+    router.refresh();
+    return queryClient.invalidateQueries({ queryKey: listingKeys.managed });
+  };
+}
+
+export type SaveListingInput =
+  { id: null; values: CreateListingInput } | { id: string; values: UpdateListingInput };
+
+/** Thêm nhà khi `id` là `null`, ngược lại sửa nhà đó. */
+export function useSaveListing() {
+  const refresh = useRefreshListings();
+  const mutation = useMutation({
+    mutationFn: async ({ id, values }: SaveListingInput) => {
+      const { error, response } =
+        id === null
+          ? await browserApi.POST('/api/v1/listings', { body: values })
+          : await browserApi.PATCH('/api/v1/listings/{id}', {
+              params: { path: { id } },
+              body: values,
+            });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: refresh,
+  });
+  /** API không tìm ra địa chỉ trên bản đồ, người dùng cần nhập toạ độ. */
+  const isNotLocated =
+    mutation.error instanceof HttpError && mutation.error.code === ERROR_CODES.ADDRESS_NOT_LOCATED;
+  return { ...mutation, isNotLocated };
+}
+
+export function useRemoveListing(id: string) {
+  const refresh = useRefreshListings();
+  return useMutation({
+    mutationFn: async () => {
+      const { error, response } = await browserApi.DELETE('/api/v1/listings/{id}', {
+        params: { path: { id } },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: refresh,
+  });
 }
 
 export function useCreateLead() {

@@ -12,9 +12,11 @@ import { RequestIdInterceptor } from './common/interceptors/request-id.intercept
 import { validateEnv, type Env } from './config/env';
 import { buildLoggerOptions } from './config/logger';
 import { AuditModule } from './infrastructure/audit/audit.module';
+import { GeocodingModule } from './infrastructure/geocoding/geocoding.module';
 import { PrismaModule } from './infrastructure/prisma/prisma.module';
 import { RedisModule } from './infrastructure/redis/redis.module';
 import { TurnstileModule } from './infrastructure/turnstile/turnstile.module';
+import { WebCacheModule } from './infrastructure/web-cache/web-cache.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
 import { LeadsModule } from './modules/leads/leads.module';
@@ -40,6 +42,8 @@ import { UsersModule } from './modules/users/users.module';
     RedisModule,
     AuditModule,
     TurnstileModule,
+    GeocodingModule,
+    WebCacheModule,
     AuthCoreModule,
     AuthModule,
     UsersModule,

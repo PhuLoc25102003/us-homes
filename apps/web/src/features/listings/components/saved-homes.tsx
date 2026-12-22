@@ -1,8 +1,9 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
+import { AccountError } from '@/components/common/account-error';
 import { AppLink } from '@/components/common/app-link';
-import { EmptyState, ErrorState } from '@/components/common/state-views';
+import { EmptyState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
@@ -19,13 +20,7 @@ export function SavedHomes() {
     return <ListingGridSkeleton count={3} />;
   }
   if (saved.isError) {
-    return (
-      <ErrorState
-        title={t('errors.title')}
-        description={t('errors.hint')}
-        onRetry={() => void saved.refetch()}
-      />
-    );
+    return <AccountError error={saved.error} onRetry={() => void saved.refetch()} />;
   }
   if (saved.data.length === 0) {
     return (

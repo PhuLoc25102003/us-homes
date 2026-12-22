@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { envelope } from './api';
 import { emailSchema } from './auth';
+import { cursorMetaSchema } from './pagination';
 
 /** Chuẩn hoá số điện thoại Mỹ về dạng +1XXXXXXXXXX, chỉ nhận 10 chữ số (hoặc 1 + 10). */
 export const usPhoneSchema = z
@@ -36,7 +37,15 @@ export type CreateLeadInput = z.infer<typeof createLeadSchema>;
 
 export const leadSchema = z.object({
   id: z.string(),
-  listingId: z.string(),
+  listing: z.object({
+    id: z.string(),
+    addressLine: z.string(),
+    city: z.string(),
+    state: z.string(),
+    postalCode: z.string(),
+    /** Nhà đã gỡ: vẫn đọc được lead nhưng không còn trang để mở. */
+    isRemoved: z.boolean(),
+  }),
   name: z.string(),
   email: z.string(),
   phone: z.string().nullable(),
@@ -46,4 +55,7 @@ export const leadSchema = z.object({
 export type Lead = z.infer<typeof leadSchema>;
 
 export const leadCreatedResponseSchema = envelope(z.object({ id: z.string() }));
-export const leadListResponseSchema = envelope(z.array(leadSchema));
+export const leadListResponseSchema = z.object({
+  data: z.array(leadSchema),
+  meta: cursorMetaSchema,
+});

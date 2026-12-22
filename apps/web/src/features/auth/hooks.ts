@@ -1,26 +1,21 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { AuthUser, LoginInput } from '@homes/shared';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import type { LoginInput } from '@homes/shared';
+import { accountKey } from '@/lib/api/account-key';
 import { browserApi } from '@/lib/api/client';
 import { toHttpError } from '@/lib/api/http-error';
 import { listingKeys } from '@/features/listings/queries';
+import { authKeys, meOptions } from './queries';
 
-export const authKeys = { me: ['auth', 'me'] as const };
-
-/** Người dùng hiện tại, `null` khi chưa đăng nhập (401 không phải lỗi). */
 export function useMe() {
-  return useQuery({
-    queryKey: authKeys.me,
-    queryFn: async (): Promise<AuthUser | null> => {
-      const { data, error, response } = await browserApi.GET('/api/v1/users/me');
-      if (response.status === 401) return null;
-      if (!data) throw toHttpError(response.status, error);
-      return data.data.user;
-    },
-    retry: false,
-    staleTime: 5 * 60_000,
-  });
+  return useQuery(meOptions(browserApi));
+}
+
+/** Đổi người dùng thì bỏ mọi dữ liệu riêng của người trước khỏi bộ nhớ. */
+function clearPrivateData(queryClient: QueryClient) {
+  queryClient.removeQueries({ queryKey: accountKey });
+  queryClient.removeQueries({ queryKey: listingKeys.saved });
 }
 
 export function useLogin() {
@@ -35,7 +30,7 @@ export function useLogin() {
     },
     onSuccess: (user) => {
       queryClient.setQueryData(authKeys.me, user);
-      return queryClient.invalidateQueries({ queryKey: listingKeys.saved });
+      clearPrivateData(queryClient);
     },
   });
 }
@@ -48,7 +43,7 @@ export function useLogout() {
     },
     onSuccess: () => {
       queryClient.setQueryData(authKeys.me, null);
-      queryClient.removeQueries({ queryKey: listingKeys.saved });
+      clearPrivateData(queryClient);
     },
   });
 }

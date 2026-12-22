@@ -159,7 +159,10 @@ export default async function ListingPage({ params }: Props) {
           ) : null}
           {/* Quy định IDX của MLS bắt buộc hiển thị nguồn và môi giới niêm yết. */}
           <p className="text-small text-text-muted">
-            {t('listing.attribution', { source: listing.attribution.source })}{' '}
+            {/* Nhà agent tự nhập không có nguồn dữ liệu nào khác ngoài công ty môi giới. */}
+            {listing.attribution.source === 'manual'
+              ? ''
+              : t('listing.attribution', { source: listing.attribution.source })}{' '}
             {listing.attribution.listingBrokerage
               ? t('listing.brokerage', { name: listing.attribution.listingBrokerage })
               : ''}{' '}

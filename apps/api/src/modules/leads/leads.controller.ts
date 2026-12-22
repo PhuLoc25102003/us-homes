@@ -1,8 +1,24 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { createLeadSchema, leadCreatedResponseSchema, leadListResponseSchema } from '@homes/shared';
-import type { CreateLeadInput } from '@homes/shared';
+import {
+  createLeadSchema,
+  cursorPaginationSchema,
+  leadCreatedResponseSchema,
+  leadListResponseSchema,
+} from '@homes/shared';
+import type { CreateLeadInput, CursorPagination } from '@homes/shared';
 import type { FastifyRequest } from 'fastify';
+import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -38,8 +54,13 @@ export class LeadsController {
   @Roles('AGENT', 'BROKER_ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Leads assigned to the agent, or the whole brokerage for its admin' })
+  @ApiZodQuery(cursorPaginationSchema)
   @ApiZodResponse(leadListResponseSchema)
-  list(@CurrentUser() user: CurrentUserData, @Req() request: FastifyRequest) {
-    return this.leads.list(user, request.ip);
+  list(
+    @Query(new ZodValidationPipe(cursorPaginationSchema)) query: CursorPagination,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.leads.list(query, user, request.ip);
   }
 }

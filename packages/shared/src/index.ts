@@ -11,3 +11,4 @@ export * from './schemas/brokerage';
 export * from './lib/jsonld';
 export * from './lib/mortgage';
 export * from './lib/slug';
+export * from './schemas/web-cache';

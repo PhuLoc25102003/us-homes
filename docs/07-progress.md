@@ -24,9 +24,9 @@ Theo `docs/10-design-direction.md`. Mỗi đợt một PR, làm theo thứ tự.
 
 Đợt 3 (issue #14):
 
-- [ ] Agent quản lý nhà: thêm, sửa, đổi trạng thái, gỡ.
-- [ ] Hộp thư khách mua và chủ nhà cần bán (API đọc đã có).
-- [ ] Agent tự sửa hồ sơ công khai và ảnh.
+- [x] Agent quản lý nhà: thêm, sửa, đổi trạng thái, gỡ; trang công khai làm mới ngay (#17).
+- [x] Hộp thư khách mua và chủ nhà cần bán (#17).
+- [ ] Agent tự sửa hồ sơ công khai; tải ảnh nhà và ảnh agent (cần dịch vụ lưu ảnh).
 
 ## Chuyển sang thư viện chuẩn
 
@@ -55,7 +55,8 @@ Theo `docs/09-tech-stack.md`.
 ## Dữ liệu và hạ tầng
 
 - [ ] Nhập listing từ MLS/IDX (BullMQ + cron, đồng bộ tăng dần theo `source`, `externalId`).
-- [ ] Webhook `revalidateTag` khi listing đổi; `generateSitemaps` khi >50.000 URL.
+- [x] Webhook `revalidateTag` khi listing đổi (#17).
+- [ ] `generateSitemaps` khi >50.000 URL.
 - [ ] Sentry + OpenTelemetry; feature flags.
 - [ ] MSW và Testcontainers cho test.
 - [ ] Ảnh qua CDN (Cloudinary/imgix), `opengraph-image` cho trang chi tiết.

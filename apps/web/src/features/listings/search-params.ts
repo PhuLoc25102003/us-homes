@@ -1,4 +1,9 @@
-import { LISTING_SORTS, PROPERTY_TYPES, type ListingFilters } from '@homes/shared';
+import {
+  LISTING_SORTS,
+  LISTING_STATUSES,
+  PROPERTY_TYPES,
+  type ListingFilters,
+} from '@homes/shared';
 import {
   createSerializer,
   parseAsFloat,
@@ -29,6 +34,9 @@ export const searchParsers = {
   sort: parseAsStringLiteral(LISTING_SORTS).withDefault('newest'),
   view: parseAsStringLiteral(SEARCH_VIEWS).withDefault('list'),
 };
+
+/** Bộ lọc của trang quản lý nhà. `null` là mọi trạng thái. */
+export const managedParsers = { status: parseAsStringLiteral(LISTING_STATUSES) };
 
 /** Tạo link tới trang tìm kiếm với bộ lọc có sẵn: `serializeSearch(routes.homes, { city })`. */
 export const serializeSearch = createSerializer(searchParsers);

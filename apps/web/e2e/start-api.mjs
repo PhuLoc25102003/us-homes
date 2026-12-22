@@ -21,6 +21,10 @@ const env = {
   JWT_ACCESS_SECRET: 'e2e-only-access-secret-at-least-32-chars',
   JWT_REFRESH_SECRET: 'e2e-only-refresh-secret-at-least-32-chars',
   CORS_ORIGINS: process.env.E2E_WEB_ORIGIN ?? 'http://localhost:3100',
+  WEB_REVALIDATE_URL: process.env.E2E_REVALIDATE_URL ?? '',
+  REVALIDATE_SECRET: process.env.E2E_REVALIDATE_SECRET ?? '',
+  // Test không ra mạng: địa chỉ mới luôn phải nhập toạ độ tay.
+  GEOCODER_URL: '',
   NODE_ENV: 'production',
 };
 const run = (cmd, args) =>

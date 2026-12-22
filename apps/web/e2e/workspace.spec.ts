@@ -1,0 +1,150 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+/** Khu quản lý của agent: đăng nhập thật, API thật, database `homes_e2e`. */
+async function logIn(page: Page, email: string) {
+  await page.goto('/login');
+  await page.getByRole('textbox', { name: 'Email' }).fill(email);
+  await page.locator('input[type="password"]').fill('Password-12345!');
+  await page.locator('main button[type="submit"]').click();
+}
+
+async function logInAsAgent(page: Page) {
+  await logIn(page, 'agent@example.com');
+  await expect(page).toHaveURL(/\/account\/homes$/);
+}
+
+async function expectAccessible(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+  expect(serious, serious.map((v) => v.id).join(', ')).toEqual([]);
+}
+
+test('a visitor is sent to log in, a buyer is told the page is for agents', async ({ page }) => {
+  for (const path of ['/account/homes', '/account/inbox', '/account/saved']) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/login$/);
+  }
+  await logIn(page, 'buyer@example.com');
+  await expect(page).toHaveURL(/\/account\/saved$/);
+  await expect(page.getByRole('navigation', { name: 'Account' })).toHaveCount(0);
+  await page.goto('/account/homes');
+  await expect(page.getByText('You cannot open this page')).toBeVisible();
+});
+
+test('an expired access cookie is renewed instead of asking to log in again', async ({ page }) => {
+  await logInAsAgent(page);
+  const cookies = await page.context().cookies();
+  const session = cookies.filter((cookie) => cookie.path === '/' && cookie.httpOnly);
+  expect(session.length).toBeGreaterThan(0);
+  for (const { name } of session) await page.context().clearCookies({ name });
+  await page.goto('/account/homes');
+  await expect(page.getByRole('link', { name: 'Edit 88 Almaden Ct' })).toBeVisible();
+});
+
+test('an agent adds, edits and removes a home and the public site follows', async ({ page }) => {
+  const street = `${Date.now()} Test Ln`;
+  await logInAsAgent(page);
+  // Trang công khai đã nằm trong cache trước khi có nhà mới.
+  const publicHome = async () => (await page.request.get('/')).text();
+  expect(await publicHome()).not.toContain(street);
+
+  await page.getByRole('link', { name: 'Add a home' }).click();
+  await page.getByRole('button', { name: 'Add home' }).click();
+  await expect(page.getByText('Enter a price in whole dollars.')).toBeVisible();
+
+  await page.getByLabel('Price ($)').fill('$1,234,000');
+  await page.getByLabel('Street address and unit').fill(street);
+  await page.getByLabel('City').fill('San Jose');
+  await page.getByLabel('State', { exact: true }).fill('ca');
+  await page.getByLabel('ZIP code').fill('95112');
+  await page.getByLabel('Bedrooms').fill('3');
+  await page.getByLabel('Bathrooms').fill('2.5');
+  await page.getByLabel('Description').fill('Quiet street.');
+  await page.getByRole('button', { name: 'Add home' }).click();
+  await page.getByLabel('Latitude').fill('37.33');
+  await page.getByLabel('Longitude').fill('-121.89');
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Add home' }).click();
+
+  await expect(page).toHaveURL(/\/account\/homes$/);
+  const row = page.locator('#content').getByRole('listitem').filter({ hasText: street });
+  await expect(row).toContainText('$1,234,000');
+  expect(await publicHome()).toContain(street);
+
+  await row.getByRole('link', { name: `Edit ${street}` }).click();
+  await expect(page.getByLabel('Description')).toHaveValue('Quiet street.');
+  await page.getByLabel('Price ($)').fill('1100000');
+  await page.getByLabel('Status').selectOption('pending');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(row).toContainText('$1,100,000');
+  await expect(row).toContainText('Pending');
+  expect(await publicHome()).not.toContain(street);
+
+  await page.getByLabel('Status').selectOption('sold');
+  await expect(page).toHaveURL(/\?status=sold$/);
+  await expect(row).toHaveCount(0);
+  await page.getByLabel('Status').selectOption('pending');
+
+  await row.getByRole('button', { name: `Remove ${street}` }).click();
+  const dialog = page.getByRole('alertdialog');
+  await expectAccessible(page);
+  await dialog.getByRole('button', { name: 'Keep home' }).click();
+  await expect(dialog).toBeHidden();
+  await row.getByRole('button', { name: `Remove ${street}` }).click();
+  await dialog.getByRole('button', { name: 'Remove' }).click();
+  await expect(page.getByText(`${street} removed.`)).toBeVisible();
+  await expect(row).toHaveCount(0);
+});
+
+test('the inbox shows buyers and sellers, and closes on log out', async ({ page, request }) => {
+  const stamp = Date.now();
+  const api = 'http://localhost:4100/api/v1';
+  const { data } = await (await request.get(`${api}/listings?limit=1`)).json();
+  await request.post(`${api}/leads`, {
+    data: { listingId: data[0].id, name: `Buyer ${stamp}`, email: 'b@example.com', message: 'Hi' },
+  });
+  await request.post(`${api}/seller-requests`, {
+    data: {
+      address: `${stamp} Seller St, Austin, TX`,
+      phone: '4085550100',
+      contactConsent: true,
+      consentText: 'I agree.',
+    },
+  });
+
+  await logInAsAgent(page);
+  await page.getByRole('link', { name: 'Inbox' }).click();
+  await expect(page.getByRole('heading', { name: `Buyer ${stamp}` })).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole('link', { name: 'Sellers' }).click();
+  await expect(page.getByRole('heading', { name: `${stamp} Seller St` })).toBeVisible();
+  await expect(page.getByRole('link', { name: '(408) 555-0100' }).first()).toBeVisible();
+
+  await page.getByRole('button', { name: 'Log out' }).click();
+  await expect(page).toHaveURL(/localhost:3100\/$/);
+  await page.goto('/account/inbox');
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test('revalidate endpoint refuses callers without the secret', async ({ request }) => {
+  const send = (headers?: Record<string, string>) =>
+    request.post('/api/revalidate', { data: { tags: ['listings'] }, headers });
+  expect((await send()).status()).toBe(401);
+  expect((await send({ authorization: 'Bearer wrong' })).status()).toBe(401);
+});
+
+test('workspace pages do not scroll sideways, even in Spanish', async ({ page }) => {
+  await logInAsAgent(page);
+  for (const width of [360, 768, 1024]) {
+    await page.setViewportSize({ width, height: 740 });
+    for (const path of ['homes', 'homes/new', 'inbox', 'inbox?tab=sellers']) {
+      await page.goto(`/es/account/${path}`);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      const extra = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(extra, `${path} at ${width}px`).toBe(0);
+    }
+  }
+});
