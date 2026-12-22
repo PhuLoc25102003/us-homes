@@ -4,6 +4,7 @@
 
 - `google-*`, `apple-*`: chỉ dùng qua `Button variant="google"` và `variant="apple"`, màu do hãng quy định ([Google](https://developers.google.com/identity/branding-guidelines), [Apple](https://developer.apple.com/design/human-interface-guidelines/sign-in-with-apple)).
 - Nút cần màu khác thì thêm `variant` trong `button.tsx` (đủ màu nền, chữ và lúc rê chuột), không ghi đè `bg-*` bằng `className`: màu lúc rê chuột của kiểu cũ sẽ còn lại.
+- Danh sách chọn luôn dùng `Select` trong `components/ui/select.tsx`: `shape="field"` trong form, `shape="pill"` cạnh danh sách. Không dùng `<select>` của trình duyệt. Mọi bảng mở ra từ nút dùng chung khung `PANEL`.
 - Header dính ở trên (`z-30`; hộp thoại `z-40`, bảng chọn `z-20`). Trên ảnh tràn viền thì trong suốt rồi đặc dần khi cuộn (`header-over-photo`).
 - Cấm hex và màu mặc định của Tailwind (`bg-blue-500`) trong `.tsx`. Màu cho thư viện ngoài (bản đồ) đọc từ biến CSS.
 - Mỗi token ghi cả hai màu bằng `light-dark(sáng, tối)`. Mặc định theo máy; nút trên header đặt `data-theme` trên `<html>` và nhớ trong `localStorage` (`lib/theme.ts`). Class `dark:` chỉ dùng khi token không đủ, như đổi icon hoặc ảnh. Nhớ kiểm cả hai chế độ; mọi cặp chữ/nền đạt tương phản AA.

@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* Trình duyệt tắt JavaScript. */
+@custom-variant no-script (@media (scripting: none));
+
 @custom-variant dark {
   &:where([data-theme='dark'] *) {
     @slot;
@@ -144,6 +147,12 @@
   --font-sans:
     var(--font-schibsted), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
+}
+
+/* Mở danh sách chọn thì Radix ẩn thanh cuộn, làm trang nhảy ngang. Giữ nguyên; Radix vẫn chặn cuộn. */
+html body[data-scroll-locked] {
+  overflow: visible !important;
+  margin-right: 0 !important;
 }
 
 /* Header luôn dính ở trên: link tới một phần của trang phải chừa chỗ cho nó. */

@@ -38,9 +38,11 @@ Theo `docs/10-design-direction.md`. Mỗi đợt một PR, làm theo thứ tự.
 
 Đợt 5 (issue #21):
 
-- [x] Nút đổi giao diện sáng, tối.
-- [x] Đăng ký và đăng nhập bằng Google, Apple; nút hiện khi có khoá.
-- [x] Ảnh trang đăng nhập làm lại: bỏ hình tròn, đặt trong khung, giao diện tối dùng ảnh đêm.
+- [x] Nút đổi giao diện sáng, tối (#22).
+- [x] Đăng ký và đăng nhập bằng Google, Apple; nút hiện khi có khoá (#22).
+- [x] Ảnh trang đăng nhập làm lại: bỏ hình tròn, đặt trong khung, giao diện tối dùng ảnh đêm (#22).
+- [x] Header dính khi cuộn, menu điện thoại sắp lại; mọi danh sách chọn cùng một kiểu (#22).
+- [x] Ô nơi chốn ở trang chủ và trang tìm nhà: gõ thẳng, gợi ý nơi đang có nhà bán (#22).
 - [ ] Lấy khoá Google và Apple theo `docs/08-deploy.md` rồi thử với tài khoản thật (cần khách).
 
 ## Chuyển sang thư viện chuẩn

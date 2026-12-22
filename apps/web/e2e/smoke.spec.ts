@@ -20,9 +20,14 @@ const settle = (page: Page) =>
   );
 
 const pickPlace = async (page: Page, text: string) => {
-  await page.getByRole('button', { name: /^City, state or ZIP/ }).click();
-  await page.getByRole('combobox', { name: 'City, state or ZIP' }).fill(text);
-  await page.keyboard.press('Enter');
+  const place = page.getByRole('combobox', { name: 'City, state or ZIP' });
+  // Chữ gõ trước khi JS gắn xong thì không có gợi ý.
+  await expect(async () => {
+    await place.fill('');
+    await place.fill(text);
+    await expect(page.getByRole('option').first()).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await place.press('Enter');
 };
 
 /** Smoke test: các trang công khai render được và không có lỗi truy cập nghiêm trọng (axe). */
@@ -276,6 +281,96 @@ test.describe('home page', () => {
   });
 });
 
+test('home search suggests places, and Enter without a choice searches everywhere', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const place = page.getByRole('combobox', { name: 'City, state or ZIP' });
+  const austin = page.getByRole('option', { name: 'Austin, TX' });
+  await expect(async () => {
+    await place.fill('');
+    await place.fill('aus');
+    await expect(austin).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await expect(page.getByRole('option')).toHaveText([/Austin, TX/, 'Search in aus']);
+  await place.press('Enter');
+  await expect(place).toHaveValue('Austin, TX');
+  await expect(austin).toBeHidden();
+
+  await page.getByRole('button', { name: 'Clear place' }).click();
+  await expect(place).toBeFocused();
+  await expect(place).toHaveValue('');
+  await place.press('ArrowDown');
+  await expect(page.getByRole('option').first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await place.press('Enter');
+  await expect(page).toHaveURL(/\/homes\?city=&maxPrice=&beds=$/);
+
+  await page.goto('/');
+  await place.click();
+  await austin.click();
+  await page.getByRole('button', { name: 'Search homes' }).click();
+  await expect(page).toHaveURL(/\/homes\?city=Austin%2C\+TX&maxPrice=&beds=$/);
+  await expect(page.getByText('3 homes', { exact: true })).toBeVisible();
+});
+
+test('the place field on the search page is one box you type in', async ({ page }) => {
+  await page.goto('/homes');
+  const place = page.getByRole('combobox', { name: 'City, state or ZIP' });
+  await pickPlace(page, 'TX');
+  await expect(page).toHaveURL(/state=TX/);
+  await expect(place).toHaveValue('Texas');
+
+  await place.click();
+  await expect(page.getByRole('option')).toHaveCount(4);
+  await expect(page.locator('input:visible')).toHaveCount(1);
+  await settle(page);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations.filter((v) => /serious|critical/.test(v.impact ?? '')).map((v) => v.id),
+  ).toEqual([]);
+  await page.getByRole('option', { name: 'Miami, FL' }).click();
+  await expect(page).toHaveURL(/city=Miami/);
+  await expect(place).toHaveValue('Miami, FL');
+
+  // Bỏ dở thì ô nói đúng nơi đang tìm.
+  await place.fill('sea');
+  await page.getByRole('heading', { level: 1 }).click();
+  await expect(place).toHaveValue('Miami, FL');
+  await page.getByRole('button', { name: 'Clear place' }).click();
+  await expect(page).not.toHaveURL(/city=/);
+  await expect(page.getByText('12 homes', { exact: true })).toBeVisible();
+});
+
+test('select lists open in place, work by keyboard and pass axe', async ({ page }) => {
+  await page.goto('/');
+  const price = page.getByRole('combobox', { name: 'Max price' });
+  // Phím bấm trước khi JS gắn xong thì không có tác dụng.
+  await expect(async () => {
+    await price.press('Enter');
+    await expect(page.getByRole('listbox')).toBeVisible({ timeout: 500 });
+  }).toPass();
+  for (const name of ['Any', '$500,000', '$750,000']) {
+    await expect(page.getByRole('option', { name })).toBeFocused();
+    await page.keyboard.press(name === '$750,000' ? 'Enter' : 'ArrowDown');
+  }
+  await expect(price).toHaveText('$750,000');
+  await expect(price).toBeFocused();
+  await page.getByRole('button', { name: 'Search homes' }).click();
+  await expect(page).toHaveURL(/\/homes\?city=&maxPrice=750000&beds=$/);
+
+  const sort = page.getByRole('combobox', { name: 'Sort' });
+  // Mở danh sách thì phần còn lại ẩn với trình đọc màn hình, nên tìm tiêu đề bằng CSS.
+  const title = page.locator('h1');
+  const before = await title.boundingBox();
+  await sort.click();
+  await expect(page.getByRole('option', { selected: true })).toBeVisible();
+  expect(await title.boundingBox()).toEqual(before);
+  await settle(page);
+  const { violations } = await new AxeBuilder({ page }).include('[role=listbox]').analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+});
+
 test('buttons stay readable while the pointer is over them', async ({ page }) => {
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
@@ -400,11 +495,12 @@ test.describe('without JavaScript', () => {
 
   test('home search form opens filtered results', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('textbox', { name: 'City, state or ZIP' }).fill('Austin, TX');
+    await page.getByRole('combobox', { name: 'City, state or ZIP' }).fill('Austin, TX');
     await page.getByRole('combobox', { name: 'Max price' }).selectOption('750000');
     await page.getByRole('button', { name: 'Search homes' }).click();
     await expect(page).toHaveURL(/\/homes\?city=Austin%2C\+TX&maxPrice=750000&beds=$/);
-    expect(await page.content()).toContain('9 Mueller Loop');
+    // Danh sách tới sau khung trang.
+    await expect.poll(() => page.content()).toContain('9 Mueller Loop');
     expect(await page.content()).not.toContain('2201 Barton Springs Rd');
   });
 });

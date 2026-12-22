@@ -90,9 +90,13 @@ Form canh theo logo, ảnh nằm trong khung bo góc, mép phải thẳng với 
 
 Nút Google và Apple đứng trên form email, cùng cỡ, giữ màu và logo của hãng. Hãng nào chưa có khoá thì nút không hiện.
 
+## Ô tìm nhà ở trang chủ
+
+Bấm vào là thấy nơi đang có nhà bán kèm số nhà, gõ thì lọc. Enter chọn gợi ý đang sáng; chưa chọn gì thì tìm mọi nơi. Vẫn là form HTML thường, dùng được khi tắt JavaScript. Đang nhập thì đường gạch dưới sáng màu `highlight`, không vẽ khung quanh chữ.
+
 ## Trang tìm nhà
 
-Một ô nơi chốn hiểu thành phố, bang và ZIP, có gợi ý kèm số nhà. Giá, phòng, loại nhà là nút mở bảng chọn; giá là thanh kéo hai đầu, thả tay mới tìm, có ô để gõ số chính xác; đang lọc thì nút hiện luôn điều kiện. Sắp xếp nằm cạnh kết quả, ẩn khi xem bản đồ. Nút xoá chỉ hiện khi đang lọc.
+Một ô nơi chốn hiểu thành phố, bang và ZIP: gõ thẳng vào ô, bên dưới là gợi ý kèm số nhà, giống ô ở trang chủ. Giá, phòng, loại nhà là nút mở bảng chọn; giá là thanh kéo hai đầu, thả tay mới tìm, có ô để gõ số chính xác; đang lọc thì nút hiện luôn điều kiện. Sắp xếp nằm cạnh kết quả, ẩn khi xem bản đồ. Nút xoá chỉ hiện khi đang lọc.
 
 ## Quy tắc
 

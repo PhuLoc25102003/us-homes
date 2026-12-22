@@ -22,7 +22,7 @@
   "home": {
     "title": "Encuentra la casa que te encantará",
     "subtitle": "Busca casas en venta en todo Estados Unidos.",
-    "placeholder": "San Jose",
+    "placeholder": "Prueba San Jose o 95112",
     "submit": "Buscar casas",
     "night": "Mírala de noche",
     "day": "y de día",
@@ -81,7 +81,6 @@
     "place": "Ciudad, estado o ZIP",
     "placeHint": "Ciudad, estado o ZIP",
     "placeTyped": "Buscar en {{place}}",
-    "anywhere": "Cualquier lugar",
     "price": "Precio",
     "priceUpTo": "Hasta {{price}}",
     "priceFrom": "Desde {{price}}",
@@ -90,7 +89,8 @@
     "bedsMin": "{{count}}+ hab.",
     "bathsMin": "{{count}}+ baños",
     "noMin": "Sin mínimo",
-    "noMax": "Sin máximo"
+    "noMax": "Sin máximo",
+    "clearPlace": "Borrar lugar"
   },
   "listing": {
     "beds_one": "{{count}} rec.",

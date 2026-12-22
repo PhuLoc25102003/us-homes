@@ -4,7 +4,13 @@ import * as PopoverPrimitive from '@radix-ui/react-popover';
 import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
+/** Khung chung của mọi bảng mở ra từ nút, kể cả danh sách của `Select`. */
+export const PANEL =
+  'z-20 rounded-lg border border-border bg-surface text-text shadow-md transition-[scale,translate] duration-200 ease-out starting:-translate-y-1 starting:scale-[0.97]';
+
 export const Popover = PopoverPrimitive.Root;
+/** Neo bảng vào một phần tử khác nút mở, như ô nhập. */
+export const PopoverAnchor = PopoverPrimitive.Anchor;
 export const PopoverTrigger = PopoverPrimitive.Trigger;
 
 export function PopoverContent({
@@ -18,7 +24,8 @@ export function PopoverContent({
         sideOffset={8}
         collisionPadding={16}
         className={cn(
-          'z-20 w-80 max-w-[calc(100vw-2rem)] origin-(--radix-popover-content-transform-origin) rounded-lg border border-border bg-surface p-4 text-text shadow-md transition-[scale,translate] duration-200 ease-out starting:-translate-y-1 starting:scale-[0.97]',
+          PANEL,
+          'w-80 max-w-[calc(100vw-2rem)] origin-(--radix-popover-content-transform-origin) p-4',
           className,
         )}
         {...props}

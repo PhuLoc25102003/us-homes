@@ -23,11 +23,11 @@ Tên file kebab-case, tên component PascalCase. Chỉ thêm `'use client'` khi 
 | Cần                       | Dùng                                                                                                                           |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | Nút, liên kết dạng nút    | `Button`: `variant` (primary, secondary, ghost, danger; trên nền tối: highlight, onBrand), `size="icon"`, `loading`, `asChild` |
-| Trường trong form         | `Field`, `FieldLabel`, `FieldError` với `Input`, `Textarea`, `NativeSelect`                                                    |
+| Trường trong form         | `Field`, `FieldLabel`, `FieldError` với `Input`, `Textarea`, `Select`                                                          |
 | Ô lọc gắn với URL         | `DebouncedInput` trong `features/listings/components`                                                                          |
 | Bảng chọn mở từ nút       | `Popover`, `PopoverTrigger`, `PopoverContent`                                                                                  |
 | Thanh kéo một hay hai đầu | `Slider`                                                                                                                       |
-| Ô gõ có gợi ý             | `Command`, `CommandInput`, `CommandList`, `CommandItem`                                                                        |
+| Ô gõ có gợi ý             | `Command`, `CommandList`, `CommandItem`; ô nơi chốn: `PlaceSearch`, `HomePlaceField` trong `features/listings/components`      |
 | Thông báo thoáng qua      | `toast()` của sonner, `Toaster` đã đặt trong `Providers`                                                                       |
 | Giữ chỗ khi tải           | `LoadingState` bọc `Skeleton`; danh sách nhà dùng `ListingGridSkeleton`                                                        |
 | Không có dữ liệu, lỗi     | `EmptyState`, `ErrorState` trong `components/common/state-views.tsx`                                                           |

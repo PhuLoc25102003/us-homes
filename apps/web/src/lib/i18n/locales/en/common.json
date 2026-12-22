@@ -22,7 +22,7 @@
   "home": {
     "title": "Find a home you will love",
     "subtitle": "Search homes for sale across the United States.",
-    "placeholder": "San Jose",
+    "placeholder": "Try San Jose or 95112",
     "submit": "Search homes",
     "night": "See it by night",
     "day": "and by day",
@@ -81,7 +81,6 @@
     "place": "City, state or ZIP",
     "placeHint": "City, state or ZIP",
     "placeTyped": "Search in {{place}}",
-    "anywhere": "Anywhere",
     "price": "Price",
     "priceUpTo": "Up to {{price}}",
     "priceFrom": "From {{price}}",
@@ -90,7 +89,8 @@
     "bedsMin": "{{count}}+ beds",
     "bathsMin": "{{count}}+ baths",
     "noMin": "No min",
-    "noMax": "No max"
+    "noMax": "No max",
+    "clearPlace": "Clear place"
   },
   "listing": {
     "beds_one": "{{count}} bd",

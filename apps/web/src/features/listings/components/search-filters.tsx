@@ -35,7 +35,7 @@ function FilterMenu({
         <Button
           variant="secondary"
           className={cn(
-            'group/menu',
+            'group/menu max-sm:px-3',
             value && 'border-primary bg-primary-soft hover:bg-primary-soft',
           )}
         >
