@@ -1,19 +1,12 @@
 {
-  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "$schema": "https://unpkg.com/knip@6/schema.json",
   "ignoreExportsUsedInFile": true,
   "workspaces": {
-    ".": {
-      "entry": ["turbo/generators/config.ts"],
-      "ignoreBinaries": ["playwright"]
-    },
+    ".": {},
     "apps/web": {
-      "entry": ["scripts/*.mjs", "e2e/*.mjs"],
-      "ignoreDependencies": ["@tailwindcss/turbopack", "openapi-typescript"]
+      "entry": ["scripts/*.mjs", "e2e/*.mjs"]
     },
-    "apps/api": {
-      "entry": ["src/main.ts"],
-      "ignoreDependencies": ["@prisma/client"]
-    },
+    "apps/api": {},
     "packages/eslint-config": {
       "ignoreDependencies": ["eslint-import-resolver-typescript"]
     },

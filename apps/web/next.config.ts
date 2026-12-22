@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: ['lucide-react'],
+    // Công tắc riêng của phần nhắc nâng cấp, cũng ghi vào AGENTS.md. Dependabot lo việc này.
+    agentUpgrade: false,
   },
   async headers() {
     return [

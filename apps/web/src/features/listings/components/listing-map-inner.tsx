@@ -1,7 +1,7 @@
 'use client';
 
 import type { Bbox, ListingCard } from '@homes/shared';
-import type { GeoJSONSource } from 'maplibre-gl';
+import { setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,6 +18,9 @@ import { AppLink } from '@/components/common/app-link';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { formatUsd } from '@/lib/utils';
+
+// MapLibre 6 không tự tìm được file worker khi đã qua bundler; thiếu thì bản đồ trống.
+setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).toString());
 
 /** Kiểu bản đồ miễn phí, không cần khoá API. Đổi sang nhà cung cấp trả phí khi có lưu lượng. */
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';

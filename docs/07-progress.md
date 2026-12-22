@@ -94,6 +94,7 @@ Theo `docs/09-tech-stack.md`.
 - [x] Webhook `revalidateTag` khi listing đổi (#17).
 - [x] Sitemap chia lô khi >50.000 URL (#24).
 - [ ] Sentry + OpenTelemetry; feature flags.
+- [x] Nâng thư viện: MapLibre 6, knip 6, tsup 9, Next 16.5 và các bản nhỏ (#30).
 - [ ] MSW và Testcontainers cho test.
 - [ ] Ảnh qua CDN (Cloudinary/imgix), `opengraph-image` cho trang chi tiết.
 
