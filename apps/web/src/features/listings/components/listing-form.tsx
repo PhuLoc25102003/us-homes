@@ -1,0 +1,176 @@
+'use client';
+
+import {
+  createListingSchema,
+  LISTING_STATUSES,
+  PROPERTY_TYPES,
+  type CreateListingFields,
+  type CreateListingInput,
+  type ListingDetail,
+} from '@homes/shared';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'next/navigation';
+import { useId, type ComponentProps, type ReactNode } from 'react';
+import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { AppLink } from '@/components/common/app-link';
+import { Button } from '@/components/ui/button';
+import { Field, FieldError, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
+import { routes } from '@/lib/routes';
+import { useLocalePath } from '@/lib/use-locale-path';
+import { useSaveListing } from '../hooks';
+import { parseNumber, toFormValues, toUpdate } from '../listing-form-values';
+
+const NEW_HOME = {
+  status: 'active',
+  type: 'single_family',
+  addressLine: '',
+  city: '',
+  state: '',
+  postalCode: '',
+  description: '',
+} as const;
+
+type TextName = 'addressLine' | 'city' | 'state' | 'postalCode';
+type NumberName =
+  | 'priceUsd'
+  | 'beds'
+  | 'baths'
+  | 'sqft'
+  | 'lotSqft'
+  | 'yearBuilt'
+  | 'hoaMonthlyUsd'
+  | 'propertyTaxYearlyUsd'
+  | 'latitude'
+  | 'longitude';
+
+/** Thêm nhà, hoặc sửa nhà khi có `home`. */
+export function ListingForm({ home }: { home?: ListingDetail }) {
+  const { t } = useTranslation();
+  const id = useId();
+  const router = useRouter();
+  const toPath = useLocalePath();
+  const save = useSaveListing();
+  const form = useForm<CreateListingFields, unknown, CreateListingInput>({
+    resolver: zodResolver(createListingSchema),
+    defaultValues: NEW_HOME,
+    // Có bản mới từ server thì cập nhật ô chưa sửa, giữ nguyên ô đang gõ dở.
+    values: home ? toFormValues(home) : undefined,
+    resetOptions: { keepDirtyValues: true },
+  });
+  const { errors } = form.formState;
+  const { isNotLocated } = save;
+
+  const onSubmit = form.handleSubmit((values) =>
+    save.mutate(home ? { id: home.id, values: toUpdate(values) } : { id: null, values }, {
+      onSuccess: () => {
+        toast.success(t('manage.saved', { address: values.addressLine }));
+        router.push(toPath(routes.manageHomes));
+      },
+    }),
+  );
+
+  const control = (name: TextName | NumberName | 'description') => ({
+    id: `${id}-${name}`,
+    invalid: Boolean(errors[name]),
+    'aria-describedby': errors[name] ? `${id}-${name}-error` : undefined,
+  });
+  const wrap = (name: TextName | NumberName | 'description', input: ReactNode) => (
+    <Field>
+      <FieldLabel htmlFor={`${id}-${name}`}>{t(`manage.fields.${name}`)}</FieldLabel>
+      {input}
+      <FieldError id={`${id}-${name}-error`}>
+        {errors[name] ? t(`manage.errors.${name}`) : null}
+      </FieldError>
+    </Field>
+  );
+  const text = (name: TextName, props: ComponentProps<'input'> = {}) =>
+    wrap(name, <Input {...props} {...control(name)} {...form.register(name)} />);
+  const number = (name: NumberName, inputMode: 'numeric' | 'decimal' | 'text' = 'numeric') =>
+    wrap(
+      name,
+      <Input
+        inputMode={inputMode}
+        autoComplete="off"
+        {...control(name)}
+        {...form.register(name, { setValueAs: parseNumber })}
+      />,
+    );
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="flex max-w-3xl flex-col gap-8">
+      <fieldset className="grid gap-4 sm:grid-cols-3">
+        <legend className="mb-3 text-h2">{t('manage.sections.price')}</legend>
+        {number('priceUsd')}
+        <Field>
+          <FieldLabel htmlFor={`${id}-status`}>{t('manage.status')}</FieldLabel>
+          <NativeSelect id={`${id}-status`} {...form.register('status')}>
+            {LISTING_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {t(`listing.status.${status}`)}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
+        <Field>
+          <FieldLabel htmlFor={`${id}-type`}>{t('filters.type')}</FieldLabel>
+          <NativeSelect id={`${id}-type`} {...form.register('type')}>
+            {PROPERTY_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {t(`filters.types.${type}`)}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
+      </fieldset>
+
+      <fieldset className="grid gap-4 sm:grid-cols-3">
+        <legend className="mb-3 text-h2">{t('manage.sections.address')}</legend>
+        <div className="sm:col-span-3">{text('addressLine', { autoComplete: 'off' })}</div>
+        {text('city', { autoComplete: 'off' })}
+        {text('state', { autoComplete: 'off', maxLength: 2 })}
+        {text('postalCode', { autoComplete: 'off', inputMode: 'numeric', maxLength: 5 })}
+        {isNotLocated ? (
+          <>
+            <p role="alert" className="rounded-md bg-warning-soft p-4 text-warning sm:col-span-3">
+              {t('manage.notLocated')}
+            </p>
+            {number('latitude', 'text')}
+            {number('longitude', 'text')}
+          </>
+        ) : null}
+      </fieldset>
+
+      <fieldset className="grid gap-4 sm:grid-cols-3">
+        <legend className="mb-3 text-h2">{t('manage.sections.details')}</legend>
+        {number('beds')}
+        {number('baths', 'decimal')}
+        {number('sqft')}
+        {number('lotSqft')}
+        {number('yearBuilt')}
+        {number('hoaMonthlyUsd')}
+        {number('propertyTaxYearlyUsd')}
+        <div className="sm:col-span-3">
+          {wrap(
+            'description',
+            <Textarea rows={6} {...control('description')} {...form.register('description')} />,
+          )}
+        </div>
+      </fieldset>
+
+      <FieldError>{save.isError && !isNotLocated ? t('manage.saveError') : null}</FieldError>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" loading={save.isPending || save.isSuccess}>
+          {t(home ? 'manage.save' : 'manage.publish')}
+        </Button>
+        <Button asChild variant="ghost">
+          <AppLink href={toPath(routes.manageHomes)}>{t('manage.cancel')}</AppLink>
+        </Button>
+      </div>
+    </form>
+  );
+}

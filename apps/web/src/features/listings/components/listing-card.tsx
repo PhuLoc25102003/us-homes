@@ -6,16 +6,10 @@ import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
-import { cn, formatNumber, formatUsd } from '@/lib/utils';
+import { formatNumber, formatUsd } from '@/lib/utils';
 import { usePrefetchListing } from '../hooks';
+import { ListingStatus } from './listing-status';
 import { SaveButton } from './save-button';
-
-const STATUS_STYLE = {
-  active: 'bg-primary-soft text-primary',
-  pending: 'bg-warning-soft text-warning',
-  sold: 'bg-danger-soft text-danger',
-  off_market: 'bg-surface-muted text-text-muted',
-} as const;
 
 /** Link thật tới trang chi tiết (Google đi theo được); nạp sẵn dữ liệu khi rê chuột hoặc focus. */
 export function ListingCard({ listing, priority = false }: { listing: Card; priority?: boolean }) {
@@ -50,14 +44,7 @@ export function ListingCard({ listing, priority = false }: { listing: Card; prio
               {t('listing.noPhoto')}
             </span>
           )}
-          <span
-            className={cn(
-              'absolute top-3 left-3 rounded-full px-2.5 py-1 text-tiny font-medium',
-              STATUS_STYLE[listing.status],
-            )}
-          >
-            {t(`listing.status.${listing.status}`)}
-          </span>
+          <ListingStatus status={listing.status} className="absolute top-3 left-3" />
         </div>
         <div className="flex flex-col gap-1 p-4">
           <p className="text-h3 font-semibold">{formatUsd(listing.priceUsd)}</p>

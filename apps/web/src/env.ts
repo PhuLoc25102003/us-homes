@@ -7,6 +7,8 @@ export const env = createEnv({
     SITE_URL: z.url().default('http://localhost:3000'),
     /** Origin API mà server Next gọi. Trống thì dùng `NEXT_PUBLIC_API_URL`. */
     API_INTERNAL_URL: z.union([z.literal(''), z.url()]).default(''),
+    /** Khoá để API báo làm mới trang công khai. Trống thì `/api/revalidate` từ chối mọi lệnh. */
+    REVALIDATE_SECRET: z.string().min(32).optional(),
   },
   client: {
     NEXT_PUBLIC_API_URL: z.url().default('http://localhost:4000'),
@@ -15,6 +17,7 @@ export const env = createEnv({
   runtimeEnv: {
     SITE_URL: process.env.SITE_URL,
     API_INTERNAL_URL: process.env.API_INTERNAL_URL,
+    REVALIDATE_SECRET: process.env.REVALIDATE_SECRET,
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
   },

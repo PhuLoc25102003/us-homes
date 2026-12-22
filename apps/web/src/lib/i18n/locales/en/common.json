@@ -252,5 +252,92 @@
         "text": "The agent explains the price range and answers your questions."
       }
     }
+  },
+  "account": {
+    "nav": "Account",
+    "homes": "Manage homes",
+    "inbox": "Inbox",
+    "signIn": "Your session ended. Opening the log in page.",
+    "forbiddenTitle": "You cannot open this page",
+    "forbiddenHint": "It is only for the agents who work on it. Ask your brokerage if you need access."
+  },
+  "manage": {
+    "title": "Manage homes",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "add": "Add a home",
+    "edit": "Edit",
+    "editHome": "Edit {{address}}",
+    "remove": "Remove",
+    "removeHome": "Remove {{address}}",
+    "agent": "Agent: {{name}}",
+    "emptyTitle": "No homes yet",
+    "emptyHint": "Add your first home and it appears on the site right away.",
+    "emptyStatusTitle": "No homes with this status",
+    "showAll": "Show all homes",
+    "removeTitle": "Remove {{address}}?",
+    "removeHint": "The page for this home closes and buyers can no longer find it. If the home sold, change its status to Sold instead.",
+    "keep": "Keep home",
+    "removed": "{{address}} removed.",
+    "removeError": "We could not remove this home. Please try again.",
+    "addTitle": "Add a home",
+    "editTitle": "Edit home",
+    "publish": "Add home",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "saved": "{{address}} saved.",
+    "saveError": "We could not save this home. Please try again.",
+    "notLocated": "We could not place this address on the map. Check the address and save again, or enter the coordinates below.",
+    "sections": {
+      "price": "Price and status",
+      "address": "Address",
+      "details": "Details"
+    },
+    "fields": {
+      "priceUsd": "Price ($)",
+      "addressLine": "Street address and unit",
+      "city": "City",
+      "state": "State",
+      "postalCode": "ZIP code",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "beds": "Bedrooms",
+      "baths": "Bathrooms",
+      "sqft": "Living area (sqft)",
+      "lotSqft": "Lot size (sqft)",
+      "yearBuilt": "Year built",
+      "hoaMonthlyUsd": "HOA per month ($)",
+      "propertyTaxYearlyUsd": "Property tax per year ($)",
+      "description": "Description"
+    },
+    "errors": {
+      "priceUsd": "Enter a price in whole dollars.",
+      "addressLine": "Enter the street address.",
+      "city": "Enter the city.",
+      "state": "Use two letters, like CA.",
+      "postalCode": "Enter a 5-digit ZIP code.",
+      "latitude": "Enter a number from -90 to 90.",
+      "longitude": "Enter both coordinates. Longitude goes from -180 to 180.",
+      "beds": "Enter a whole number from 0 to 50.",
+      "baths": "Enter a number from 0 to 50, like 2.5.",
+      "sqft": "Enter a whole number, or leave it empty.",
+      "lotSqft": "Enter a whole number, or leave it empty.",
+      "yearBuilt": "Enter a year, like 1998, or leave it empty.",
+      "hoaMonthlyUsd": "Enter whole dollars, or leave it empty.",
+      "propertyTaxYearlyUsd": "Enter whole dollars, or leave it empty.",
+      "description": "Use 5,000 characters or fewer."
+    }
+  },
+  "inbox": {
+    "title": "Inbox",
+    "buyers": "Buyers",
+    "sellers": "Sellers",
+    "loading": "Loading messages",
+    "loadMore": "Show more messages",
+    "buyersEmptyTitle": "No messages from buyers yet",
+    "buyersEmptyHint": "When someone contacts you about a home, the message appears here.",
+    "sellersEmptyTitle": "No requests from sellers yet",
+    "sellersEmptyHint": "When a homeowner asks for a price, the request appears here.",
+    "removedHome": "{{address}} (removed)"
   }
 }

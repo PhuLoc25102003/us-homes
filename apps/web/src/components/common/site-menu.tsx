@@ -22,7 +22,7 @@ export function SiteMenu({ links, children }: Props) {
   const pathname = usePathname();
   const panel = useRef<HTMLDivElement>(null);
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <Button variant="onBrand" size="icon" popoverTarget={id} aria-label={t('nav.openMenu')}>
         <Menu aria-hidden className="size-6" />
       </Button>

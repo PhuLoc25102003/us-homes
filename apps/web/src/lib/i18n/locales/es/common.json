@@ -252,5 +252,92 @@
         "text": "El agente explica el rango de precio y responde tus preguntas."
       }
     }
+  },
+  "account": {
+    "nav": "Cuenta",
+    "homes": "Administrar casas",
+    "inbox": "Mensajes",
+    "signIn": "Tu sesión terminó. Abriendo la página para iniciar sesión.",
+    "forbiddenTitle": "No puedes abrir esta página",
+    "forbiddenHint": "Es solo para los agentes que trabajan en ella. Pide acceso a tu agencia si lo necesitas."
+  },
+  "manage": {
+    "title": "Administrar casas",
+    "status": "Estado",
+    "allStatuses": "Todos los estados",
+    "add": "Agregar una casa",
+    "edit": "Editar",
+    "editHome": "Editar {{address}}",
+    "remove": "Quitar",
+    "removeHome": "Quitar {{address}}",
+    "agent": "Agente: {{name}}",
+    "emptyTitle": "Todavía no hay casas",
+    "emptyHint": "Agrega tu primera casa y aparecerá en el sitio enseguida.",
+    "emptyStatusTitle": "No hay casas con este estado",
+    "showAll": "Ver todas las casas",
+    "removeTitle": "¿Quitar {{address}}?",
+    "removeHint": "La página de esta casa se cierra y los compradores ya no podrán encontrarla. Si la casa se vendió, cambia su estado a Vendida.",
+    "keep": "Conservar casa",
+    "removed": "Se quitó {{address}}.",
+    "removeError": "No pudimos quitar esta casa. Inténtalo de nuevo.",
+    "addTitle": "Agregar una casa",
+    "editTitle": "Editar casa",
+    "publish": "Agregar casa",
+    "save": "Guardar cambios",
+    "cancel": "Cancelar",
+    "saved": "Se guardó {{address}}.",
+    "saveError": "No pudimos guardar esta casa. Inténtalo de nuevo.",
+    "notLocated": "No pudimos ubicar esta dirección en el mapa. Revisa la dirección y guarda otra vez, o escribe las coordenadas abajo.",
+    "sections": {
+      "price": "Precio y estado",
+      "address": "Dirección",
+      "details": "Detalles"
+    },
+    "fields": {
+      "priceUsd": "Precio ($)",
+      "addressLine": "Calle, número y unidad",
+      "city": "Ciudad",
+      "state": "Estado (EE. UU.)",
+      "postalCode": "Código postal",
+      "latitude": "Latitud",
+      "longitude": "Longitud",
+      "beds": "Recámaras",
+      "baths": "Baños",
+      "sqft": "Área habitable (pies²)",
+      "lotSqft": "Terreno (pies²)",
+      "yearBuilt": "Año de construcción",
+      "hoaMonthlyUsd": "HOA al mes ($)",
+      "propertyTaxYearlyUsd": "Impuesto predial al año ($)",
+      "description": "Descripción"
+    },
+    "errors": {
+      "priceUsd": "Escribe el precio en dólares enteros.",
+      "addressLine": "Escribe la calle y el número.",
+      "city": "Escribe la ciudad.",
+      "state": "Usa dos letras, como CA.",
+      "postalCode": "Escribe un código postal de 5 dígitos.",
+      "latitude": "Escribe un número de -90 a 90.",
+      "longitude": "Escribe las dos coordenadas. La longitud va de -180 a 180.",
+      "beds": "Escribe un número entero de 0 a 50.",
+      "baths": "Escribe un número de 0 a 50, como 2.5.",
+      "sqft": "Escribe un número entero o déjalo vacío.",
+      "lotSqft": "Escribe un número entero o déjalo vacío.",
+      "yearBuilt": "Escribe un año, como 1998, o déjalo vacío.",
+      "hoaMonthlyUsd": "Escribe dólares enteros o déjalo vacío.",
+      "propertyTaxYearlyUsd": "Escribe dólares enteros o déjalo vacío.",
+      "description": "Usa 5,000 caracteres o menos."
+    }
+  },
+  "inbox": {
+    "title": "Mensajes",
+    "buyers": "Compradores",
+    "sellers": "Vendedores",
+    "loading": "Cargando mensajes",
+    "loadMore": "Ver más mensajes",
+    "buyersEmptyTitle": "Todavía no hay mensajes de compradores",
+    "buyersEmptyHint": "Cuando alguien te escriba por una casa, el mensaje aparecerá aquí.",
+    "sellersEmptyTitle": "Todavía no hay solicitudes de vendedores",
+    "sellersEmptyHint": "Cuando un propietario pida un precio, la solicitud aparecerá aquí.",
+    "removedHome": "{{address}} (quitada)"
   }
 }

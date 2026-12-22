@@ -30,14 +30,14 @@ export function SiteHeader({ locale, t }: Props) {
         >
           {t('site.name')}
         </AppLink>
-        <nav aria-label={t('nav.main')} className="hidden items-center gap-1 md:flex">
+        <nav aria-label={t('nav.main')} className="hidden items-center gap-1 lg:flex">
           {links.map(({ href, label }) => (
             <Button key={href} asChild variant="onBrand">
               <AppLink href={href}>{label}</AppLink>
             </Button>
           ))}
         </nav>
-        <div className="-mr-4 hidden items-center gap-1 md:flex">
+        <div className="-mr-4 hidden items-center gap-1 lg:flex">
           <LocaleSwitcher />
           <AuthNav />
         </div>

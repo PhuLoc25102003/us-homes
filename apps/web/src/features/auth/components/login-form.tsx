@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { useLogin } from '../hooks';
+import { isStaff } from '../queries';
 
 export function LoginForm() {
   const { t } = useTranslation();
@@ -27,8 +28,8 @@ export function LoginForm() {
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
-      await login.mutateAsync(values);
-      router.push(toPath(routes.savedHomes));
+      const user = await login.mutateAsync(values);
+      router.push(toPath(isStaff(user) ? routes.manageHomes : routes.savedHomes));
     } catch {
       /* hiển thị qua login.isError */
     }
