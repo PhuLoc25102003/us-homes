@@ -50,6 +50,11 @@ Theo `docs/10-design-direction.md`. Mỗi đợt một PR, làm theo thứ tự.
 - [x] Trang khu vực theo ZIP, link qua lại với trang thành phố (#24).
 - [x] Sitemap: mục lục và các sitemap con chia lô, có trang thành phố và ZIP, bỏ nhà đã bán hoặc đã gỡ (#24).
 
+Đợt 7 (issue #25):
+
+- [x] Lưu tìm kiếm ở trang tìm nhà, xem lại và xoá ở trang đã lưu (#26).
+- [x] Đếm nhà mới của mỗi tìm kiếm từ lần xem cuối (#26).
+
 ## Chuyển sang thư viện chuẩn
 
 Theo `docs/09-tech-stack.md`.
@@ -88,7 +93,8 @@ Theo `docs/09-tech-stack.md`.
 
 - [x] Bản đồ: tìm khi kéo (`/listings/map` theo bbox) (#20).
 - [x] View Transitions: nối chuyển cảnh ảnh card → chi tiết (#20).
-- [ ] Tìm kiếm đã lưu và thông báo nhà mới.
+- [x] Tìm kiếm đã lưu, số nhà mới hiện trên web (#26).
+- [ ] Email báo nhà mới cho tìm kiếm đã lưu (cần hạ tầng gửi mail).
 - [x] Trang khu vực lấy tên thành phố thật từ API, đúng với St. Louis, McAllen (#20).
 - [x] Nhà tương tự ở trang chi tiết (#20).
 - [x] Khu vực theo ZIP (#24).

@@ -156,6 +156,20 @@
     "loginRequired": "Log in to save homes.",
     "updateFailed": "We could not update your saved homes. Please try again."
   },
+  "searches": {
+    "title": "Saved searches",
+    "save": "Save search",
+    "saved": "Search saved. We count new homes for you.",
+    "view": "View",
+    "loginRequired": "Log in to save searches.",
+    "saveFailed": "We could not save this search. Please try again.",
+    "limit": "You can save up to 20 searches. Remove one to save another.",
+    "empty": "No saved searches yet. Filter homes, then choose Save search.",
+    "newHomes_one": "{{count}} new home",
+    "newHomes_other": "{{count}} new homes",
+    "remove": "Remove search: {{name}}",
+    "removeFailed": "We could not remove this search. Please try again."
+  },
   "states": {
     "loading": "Loading",
     "retry": "Try again",

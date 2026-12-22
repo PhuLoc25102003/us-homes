@@ -153,7 +153,7 @@ export const listingSitemapQuerySchema = z.object({
 export type ListingSitemapQuery = z.infer<typeof listingSitemapQuerySchema>;
 
 /** Trần cho số tiền và diện tích, thấp hơn giới hạn cột `Int` của database. */
-const MAX_INT = 1_000_000_000;
+export const MAX_INT = 1_000_000_000;
 const wholeNumber = (min: number) => z.number().int().min(min).max(MAX_INT);
 
 const listingFieldsSchema = z.object({

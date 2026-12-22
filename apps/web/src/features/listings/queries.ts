@@ -14,6 +14,7 @@ export const listingKeys = {
   areas: () => [...listingKeys.all, 'areas'] as const,
   detail: (id: string) => [...listingKeys.all, 'detail', id] as const,
   saved: ['saved-homes'] as const,
+  savedSearches: ['saved-searches'] as const,
   managed: [...accountKey, 'homes'] as const,
   managedList: (status: ListingStatus | null) => [...listingKeys.managed, 'list', status] as const,
   managedDetail: (id: string) => [...listingKeys.managed, 'detail', id] as const,
@@ -96,6 +97,17 @@ export function savedHomesOptions(api: Api) {
     queryKey: listingKeys.saved,
     queryFn: async ({ signal }) => {
       const { data, error, response } = await api.GET('/api/v1/saved-homes', { signal });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+  });
+}
+
+export function savedSearchesOptions(api: Api) {
+  return queryOptions({
+    queryKey: listingKeys.savedSearches,
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/saved-searches', { signal });
       if (!data) throw toHttpError(response.status, error);
       return data.data;
     },

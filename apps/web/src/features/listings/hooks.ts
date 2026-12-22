@@ -16,6 +16,7 @@ import type {
   ListingCard,
   ListingFilters,
   ListingStatus,
+  SavedSearchFilters,
   UpdateListingInput,
 } from '@homes/shared';
 import { browserApi } from '@/lib/api/client';
@@ -29,6 +30,7 @@ import {
   managedListingOptions,
   managedListingsOptions,
   savedHomesOptions,
+  savedSearchesOptions,
 } from './queries';
 
 /** Gợi ý nơi tìm. Không tải được thì khách vẫn gõ tay được, nên không cần báo lỗi. */
@@ -134,6 +136,68 @@ export function useToggleSaved(
   });
 
   return { isSaved, toggle: () => mutation.mutate(!isSaved), pending: mutation.isPending };
+}
+
+export function useSavedSearches() {
+  return useQuery({ ...savedSearchesOptions(browserApi), retry: false });
+}
+
+type SaveSearchFailure = 'signed-out' | 'limit' | 'unknown';
+
+function toSaveSearchFailure(error: Error): SaveSearchFailure {
+  if (!(error instanceof HttpError)) return 'unknown';
+  if (error.status === 401) return 'signed-out';
+  return error.code === ERROR_CODES.SAVED_SEARCH_LIMIT ? 'limit' : 'unknown';
+}
+
+export function useSaveSearch({
+  onSaved,
+  onFailed,
+}: {
+  onSaved: () => void;
+  onFailed: (reason: SaveSearchFailure) => void;
+}) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (filters: SavedSearchFilters) => {
+      const { error, response } = await browserApi.POST('/api/v1/saved-searches', {
+        body: { filters },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => {
+      onSaved();
+      return queryClient.invalidateQueries({ queryKey: listingKeys.savedSearches });
+    },
+    onError: (error) => onFailed(toSaveSearchFailure(error)),
+  });
+}
+
+/** Mở một tìm kiếm thì nhà ở đó không còn là nhà mới. */
+export function useMarkSearchViewed(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { error, response } = await browserApi.POST('/api/v1/saved-searches/{id}/viewed', {
+        params: { path: { id } },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: listingKeys.savedSearches }),
+  });
+}
+
+export function useRemoveSearch(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { error, response } = await browserApi.DELETE('/api/v1/saved-searches/{id}', {
+        params: { path: { id } },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: listingKeys.savedSearches }),
+  });
 }
 
 export function useManagedListings(status: ListingStatus | null) {

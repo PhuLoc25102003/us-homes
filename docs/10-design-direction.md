@@ -96,7 +96,7 @@ Bấm vào là thấy nơi đang có nhà bán kèm số nhà, gõ thì lọc. E
 
 ## Trang tìm nhà
 
-Một ô nơi chốn hiểu thành phố, bang và ZIP: gõ thẳng vào ô, bên dưới là gợi ý kèm số nhà, giống ô ở trang chủ. Giá, phòng, loại nhà là nút mở bảng chọn; giá là thanh kéo hai đầu, thả tay mới tìm, có ô để gõ số chính xác; đang lọc thì nút hiện luôn điều kiện. Sắp xếp nằm cạnh kết quả, ẩn khi xem bản đồ. Nút xoá chỉ hiện khi đang lọc.
+Một ô nơi chốn hiểu thành phố, bang và ZIP: gõ thẳng vào ô, bên dưới là gợi ý kèm số nhà, giống ô ở trang chủ. Giá, phòng, loại nhà là nút mở bảng chọn; giá là thanh kéo hai đầu, thả tay mới tìm, có ô để gõ số chính xác; đang lọc thì nút hiện luôn điều kiện. Sắp xếp nằm cạnh kết quả, ẩn khi xem bản đồ. Nút lưu tìm kiếm và nút xoá chỉ hiện khi đang lọc.
 
 ## Quy tắc
 

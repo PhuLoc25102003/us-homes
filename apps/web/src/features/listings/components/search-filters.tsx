@@ -8,12 +8,14 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { cn, formatUsdShort } from '@/lib/utils';
-import { NO_FILTERS, searchParsers, toPlace, toPriceRange } from '../search-params';
+import { cn } from '@/lib/utils';
+import { describePrice, describeRooms } from '../describe-filters';
+import { NO_FILTERS, searchParsers, toFilters, toPlace, toPriceRange } from '../search-params';
 import { ChoicePills } from './choice-pills';
 import { DebouncedInput } from './debounced-input';
 import { PlaceSearch } from './place-search';
 import { PriceRange } from './price-range';
+import { SaveSearchButton } from './save-search-button';
 
 const ROOMS = [1, 2, 3, 4, 5];
 
@@ -62,27 +64,14 @@ export function SearchFilters() {
   const { minPrice, maxPrice } = toPriceRange(state);
   const place = toPlace(state);
 
-  let price = null;
-  if (minPrice != null && maxPrice != null) {
-    price = t('filters.priceRange', {
-      min: formatUsdShort(minPrice),
-      max: formatUsdShort(maxPrice),
-    });
-  } else if (maxPrice != null) {
-    price = t('filters.priceUpTo', { price: formatUsdShort(maxPrice) });
-  } else if (minPrice != null) {
-    price = t('filters.priceFrom', { price: formatUsdShort(minPrice) });
-  }
-  const rooms = [
-    beds ? t('filters.bedsMin', { count: beds }) : null,
-    baths ? t('filters.bathsMin', { count: baths }) : null,
-  ].filter(Boolean);
+  const price = describePrice(t, { minPrice, maxPrice });
+  const rooms = describeRooms(t, { beds, baths });
   const roomOptions = [
     { value: null, label: t('filters.any') },
     ...ROOMS.map((count) => ({ value: count, label: `${count}+` })),
   ];
   const isFiltered = Boolean(
-    place.city || place.state || place.zip || price || rooms.length || type || bbox,
+    place.city || place.state || place.zip || price || rooms || type || bbox,
   );
 
   return (
@@ -115,7 +104,7 @@ export function SearchFilters() {
           </Field>
         </div>
       </FilterMenu>
-      <FilterMenu name={t('filters.rooms')} value={rooms.join(', ') || null}>
+      <FilterMenu name={t('filters.rooms')} value={rooms}>
         <ChoicePills
           name={`${id}-beds`}
           legend={t('filters.beds')}
@@ -143,6 +132,8 @@ export function SearchFilters() {
           onChange={(value) => void setState({ type: value })}
         />
       </FilterMenu>
+      {/* Vùng bản đồ không lưu được: nó đổi theo từng lần kéo. */}
+      {isFiltered && !bbox ? <SaveSearchButton filters={toFilters(state)} /> : null}
       {isFiltered ? (
         <Button variant="ghost" onClick={() => void setState(NO_FILTERS)}>
           {t('filters.reset')}
