@@ -301,6 +301,12 @@ enum LeadStatus {
   closed
 }
 
+enum TourPart {
+  morning
+  afternoon
+  evening
+}
+
 model Lead {
   id              String     @id @default(cuid())
   listingId       String
@@ -314,6 +320,9 @@ model Lead {
   consentText     String?
   consentAt       DateTime?
   consentIp       String?
+  /// Ngày và buổi khách muốn tới xem, theo giờ nơi có nhà. Có cả hai hoặc không có gì.
+  tourDate        DateTime?  @db.Date
+  tourPart        TourPart?
   status          LeadStatus @default(new)
   /// Ghi chú nội bộ của công ty, khách không thấy.
   note            String     @default("")

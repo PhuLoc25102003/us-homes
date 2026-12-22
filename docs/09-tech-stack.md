@@ -25,7 +25,7 @@ Trạng thái: **Đang dùng**; **Đã cài** (có trong `package.json`, code ch
 | Style, biến thể            | Tailwind CSS 4, cva, tailwind-merge           | Đang dùng                                                                        |
 | Icon                       | lucide-react                                  | Đang dùng                                                                        |
 | Field, textarea            | Mã nguồn theo shadcn/ui trong `components/ui` | Đang dùng                                                                        |
-| Dialog, menu, tooltip      | shadcn/ui trên Radix                          | Đang dùng alert-dialog, popover, select, slider; loại khác khi cần               |
+| Dialog, menu, tooltip      | shadcn/ui trên Radix                          | Đang dùng alert-dialog, dialog, popover, select, slider; loại khác khi cần       |
 | Ô gõ có gợi ý              | cmdk (Command của shadcn/ui)                  | Đang dùng                                                                        |
 | Mã QR                      | qrcode.react                                  | Đang dùng, vẽ SVG trong trình duyệt nên khoá bí mật không ra ngoài               |
 | Chuyển động                | CSS và `ViewTransition` của React             | Đang dùng, không thêm thư viện                                                   |
@@ -76,6 +76,6 @@ Trạng thái: **Đang dùng**; **Đã cài** (có trong `package.json`, code ch
 
 `npm run lint` so danh sách này với `dependencies` của từng `package.json` (`scripts/check-tech-stack.mjs`). Thêm hoặc gỡ gói thì sửa ở đây cùng commit.
 
-- **apps/web:** `@hookform/resolvers`, `@marsidev/react-turnstile`, `@radix-ui/react-alert-dialog`, `@radix-ui/react-popover`, `@radix-ui/react-select`, `@radix-ui/react-slider`, `@radix-ui/react-slot`, `@simplewebauthn/browser`, `@t3-oss/env-nextjs`, `@tanstack/react-query`, `class-variance-authority`, `clsx`, `cmdk`, `i18next`, `lucide-react`, `maplibre-gl`, `next`, `nuqs`, `openapi-fetch`, `qrcode.react`, `react`, `react-dom`, `react-hook-form`, `react-i18next`, `react-map-gl`, `server-only`, `sonner`, `tailwind-merge`, `use-debounce`, `zod`
+- **apps/web:** `@hookform/resolvers`, `@marsidev/react-turnstile`, `@radix-ui/react-alert-dialog`, `@radix-ui/react-dialog`, `@radix-ui/react-popover`, `@radix-ui/react-select`, `@radix-ui/react-slider`, `@radix-ui/react-slot`, `@simplewebauthn/browser`, `@t3-oss/env-nextjs`, `@tanstack/react-query`, `class-variance-authority`, `clsx`, `cmdk`, `i18next`, `lucide-react`, `maplibre-gl`, `next`, `nuqs`, `openapi-fetch`, `qrcode.react`, `react`, `react-dom`, `react-hook-form`, `react-i18next`, `react-map-gl`, `server-only`, `sonner`, `tailwind-merge`, `use-debounce`, `zod`
 - **apps/api:** `@better-auth/passkey`, `@fastify/compress`, `@fastify/cookie`, `@fastify/helmet`, `@fastify/static`, `@nestjs/common`, `@nestjs/config`, `@nestjs/core`, `@nestjs/jwt`, `@nestjs/platform-fastify`, `@nestjs/schedule`, `@nestjs/swagger`, `@nestjs/throttler`, `@prisma/adapter-pg`, `@prisma/client`, `@upstash/redis`, `argon2`, `better-auth`, `dotenv`, `fastify`, `nestjs-pino`, `nodemailer`, `openid-client`, `pino`, `pino-http`, `reflect-metadata`, `rxjs`, `zod`
 - **packages/shared:** `zod`

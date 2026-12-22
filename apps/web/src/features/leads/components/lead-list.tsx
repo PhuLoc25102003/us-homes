@@ -1,7 +1,7 @@
 'use client';
 
 import type { Lead, LeadStatus } from '@homes/shared';
-import { Mail, Phone } from 'lucide-react';
+import { CalendarDays, Mail, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
 import { FollowUp } from '@/components/common/follow-up';
@@ -13,12 +13,21 @@ import { useLocalePath } from '@/lib/use-locale-path';
 import { formatUsPhone } from '@/lib/utils';
 import { useLeadFollowUp, useLeads } from '../hooks';
 
+/** Ngày hẹn không có giờ, nên phải đọc theo UTC để không bị lùi một ngày. */
+const formatDay = (day: string, locale: string) =>
+  new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(day));
+
 function LeadFollowUp({ id, name, status, note }: Pick<Lead, 'id' | 'name' | 'status' | 'note'>) {
   return <FollowUp about={name} status={status} note={note} followUp={useLeadFollowUp(id)} />;
 }
 
 export function LeadList({ status }: { status?: LeadStatus }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const toPath = useLocalePath();
   return (
     <MessageList
@@ -26,7 +35,7 @@ export function LeadList({ status }: { status?: LeadStatus }) {
       emptyTitle={t(status ? 'inbox.emptyStatusTitle' : 'inbox.buyersEmptyTitle')}
       emptyHint={t(status ? 'inbox.emptyStatusHint' : 'inbox.buyersEmptyHint')}
     >
-      {({ id, name, email, phone, message, createdAt, listing, ...rest }) => {
+      {({ id, name, email, phone, message, tourDate, tourPart, createdAt, listing, ...rest }) => {
         const address = `${listing.addressLine}, ${listing.city}, ${listing.state}`;
         return (
           <MessageItem key={id}>
@@ -44,6 +53,15 @@ export function LeadList({ status }: { status?: LeadStatus }) {
                 {address}
               </AppLink>
             )}
+            {tourDate && tourPart ? (
+              <p className="flex items-center gap-2 font-medium">
+                <CalendarDays aria-hidden className="size-5 shrink-0 text-primary" />
+                {t('inbox.tour', {
+                  day: formatDay(tourDate, i18n.language),
+                  part: t(`tour.parts.${tourPart}`).toLowerCase(),
+                })}
+              </p>
+            ) : null}
             {message ? (
               <p className="max-w-[65ch] break-words whitespace-pre-line">{message}</p>
             ) : null}

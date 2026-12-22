@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { envelope } from './api';
 import { oauthProviderSchema, roleSchema } from './auth';
+import { tourPartSchema } from './lead';
 import { passkeySchema } from './passkey';
 import { savedSearchSchema } from './saved-search';
 
@@ -51,6 +52,8 @@ export const accountExportSchema = z.object({
       state: z.string(),
       postalCode: z.string(),
       message: z.string(),
+      tourDate: z.string().nullable(),
+      tourPart: tourPartSchema.nullable(),
       sentAt: z.string(),
     }),
   ),

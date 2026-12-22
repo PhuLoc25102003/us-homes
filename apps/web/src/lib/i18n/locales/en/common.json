@@ -260,7 +260,15 @@
     "submit": "Send message",
     "success": "Message sent. The agent will contact you soon.",
     "error": "We could not send your message. Please try again.",
-    "tooMany": "Too many requests. Please wait a minute and try again."
+    "tooMany": "Too many requests. Please wait a minute and try again.",
+    "errors": {
+      "name": "Enter your name.",
+      "email": "Enter a full email address, like name@example.com.",
+      "phone": "Enter a 10-digit US phone number.",
+      "message": "Use at most 2,000 characters.",
+      "tourDate": "Choose a day from tomorrow to 30 days from now.",
+      "contactConsent": "Check this box so the agent can call or text you."
+    }
   },
   "map": {
     "label": "Map of homes",
@@ -446,7 +454,8 @@
     "emptyStatusTitle": "No messages with this status",
     "emptyStatusHint": "Choose All to see every message.",
     "newCount_one": "{{count}} new message",
-    "newCount_other": "{{count}} new messages"
+    "newCount_other": "{{count}} new messages",
+    "tour": "Wants to visit on {{day}}, {{part}}"
   },
   "profile": {
     "title": "Your public profile",
@@ -624,5 +633,52 @@
     "done": "Done. We will not send you these emails anymore.",
     "error": "This link did not work. You can turn emails off in your saved searches.",
     "manage": "See your saved searches"
+  },
+  "photos": {
+    "seeAll_one": "See photo",
+    "seeAll_other": "See all {{count}} photos",
+    "open": "Open photo {{number}} of {{count}}",
+    "all": "All photos",
+    "alt": "Photo {{number}} of {{address}}",
+    "position": "{{number}} of {{count}}",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "close": "Close photos"
+  },
+  "facts": {
+    "title": "Home facts",
+    "type": "Home type",
+    "yearBuilt": "Built in",
+    "pricePerSqft": "Price per sqft",
+    "lot": "Lot size",
+    "hoa": "HOA fee",
+    "tax": "Property tax",
+    "listed": "On this site",
+    "monthly": "{{price}} a month",
+    "yearly": "{{price}} a year",
+    "days_zero": "New today",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days"
+  },
+  "share": {
+    "home": "Share this home",
+    "copied": "Link copied.",
+    "failed": "We could not copy the link. Copy it from the address bar."
+  },
+  "location": {
+    "title": "Location",
+    "directions": "Get directions",
+    "newTab": "(opens in a new tab)"
+  },
+  "tour": {
+    "want": "I want to see this home",
+    "day": "Day",
+    "time": "Time of day",
+    "parts": {
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening"
+    },
+    "hint": "This is a request. The agent confirms the exact time with you."
   }
 }

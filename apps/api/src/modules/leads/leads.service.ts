@@ -37,10 +37,11 @@ export class LeadsService {
     if (!owner) {
       throw new AppError(ERROR_CODES.LISTING_NOT_FOUND, 'Listing not found', HttpStatus.NOT_FOUND);
     }
-    const { turnstileToken: _token, contactConsent, consentText, ...fields } = input;
+    const { turnstileToken: _token, contactConsent, consentText, tourDate, ...fields } = input;
     const lead = await this.leads.create({
       ...fields,
       phone: fields.phone ?? null,
+      tourDate: tourDate ? new Date(tourDate) : null,
       brokerageId: owner.brokerageId,
       assignedAgentId: owner.agentId,
       contactConsent,
@@ -49,7 +50,7 @@ export class LeadsService {
         ? { consentText: consentText ?? null, consentAt: new Date(), consentIp: ip }
         : {}),
     });
-    await this.notify(owner);
+    await this.notify(owner, tourDate !== undefined);
     return ok(lead);
   }
 
@@ -70,6 +71,7 @@ export class LeadsService {
       data: page.data.map(({ listing: { deletedAt, ...listing }, ...lead }) => ({
         ...lead,
         createdAt: lead.createdAt.toISOString(),
+        tourDate: lead.tourDate?.toISOString().slice(0, 10) ?? null,
         listing: { ...listing, isRemoved: deletedAt !== null },
       })),
     };
@@ -101,13 +103,14 @@ export class LeadsService {
   }
 
   /** Agent phụ trách; nhà không có agent đang hoạt động thì các quản lý của công ty. */
-  private notify({ agent, brokerageId, addressLine, city, state }: ListingOwner): Promise<void> {
+  private notify(owner: ListingOwner, wantsTour: boolean): Promise<void> {
+    const { agent, brokerageId, addressLine, city, state } = owner;
     return this.brokerages.notifyStaff(
       async () => {
         if (agent && !agent.deletedAt && !agent.lockedAt) return [agent.email];
         return brokerageId ? this.brokerages.managerEmails(brokerageId) : [];
       },
-      { kind: 'buyer', address: `${addressLine}, ${city}, ${state}` },
+      { kind: 'buyer', address: `${addressLine}, ${city}, ${state}`, wantsTour },
     );
   }
 }

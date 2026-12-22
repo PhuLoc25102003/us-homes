@@ -1,6 +1,5 @@
-import { buildBreadcrumbJsonLd, buildListingJsonLd } from '@homes/shared';
+import { buildBreadcrumbJsonLd, buildListingJsonLd, listingCardSchema } from '@homes/shared';
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { cache } from 'react';
 import { AppLink } from '@/components/common/app-link';
@@ -8,7 +7,10 @@ import { JsonLd } from '@/components/common/json-ld';
 import { Button } from '@/components/ui/button';
 import { ContactAgentForm } from '@/features/listings/components/contact-agent-form';
 import { MortgageCalculator } from '@/features/listings/components/mortgage-calculator';
-import { HomePhotoTransition } from '@/features/listings/components/home-photo-transition';
+import { HomeFacts } from '@/features/listings/components/home-facts';
+import { HomeLocation } from '@/features/listings/components/home-location';
+import { PhotoGallery } from '@/features/listings/components/photo-gallery';
+import { ShareButton } from '@/features/listings/components/share-button';
 import { SaveButton } from '@/features/listings/components/save-button';
 import { SimilarHomes } from '@/features/listings/components/similar-homes';
 import { fetchSimilarHomes } from '@/features/listings/queries';
@@ -89,7 +91,8 @@ export default async function ListingPage({ params }: Props) {
     fetchSimilarHomes(id, publicApi({ revalidate: 300, tags: ['listings'] })),
   ]);
   const address = `${listing.addressLine}, ${listing.city}, ${listing.state} ${listing.postalCode}`;
-  const [cover, ...rest] = listing.photos;
+  // Chỉ gửi xuống trình duyệt phần mà bản đồ cần, không gửi mô tả và ảnh lần nữa.
+  const card = listingCardSchema.parse(listing);
   const crumbs = [
     { name: t('listing.breadcrumbHome'), url: absoluteUrl(locale, routes.home) },
     { name: t('search.title'), url: absoluteUrl(locale, routes.homes) },
@@ -117,39 +120,10 @@ export default async function ListingPage({ params }: Props) {
         </ol>
       </nav>
 
-      <div className="grid gap-2 sm:grid-cols-3">
-        {cover ? (
-          <HomePhotoTransition id={listing.id}>
-            <div className="relative aspect-[3/2] overflow-hidden rounded-lg sm:col-span-2 sm:row-span-2">
-              <Image
-                src={cover.url}
-                alt={cover.alt || address}
-                fill
-                priority
-                sizes="(min-width: 1152px) 768px, 100vw"
-                className="object-cover"
-              />
-            </div>
-          </HomePhotoTransition>
-        ) : null}
-        {rest.slice(0, 2).map((photo) => (
-          <div
-            key={photo.url}
-            className="relative hidden aspect-[3/2] overflow-hidden rounded-lg sm:block"
-          >
-            <Image
-              src={photo.url}
-              alt={photo.alt || address}
-              fill
-              sizes="384px"
-              className="object-cover"
-            />
-          </div>
-        ))}
-      </div>
+      <PhotoGallery listingId={listing.id} photos={listing.photos} address={address} />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
-        <div className="flex flex-col gap-4">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+        <div className="flex min-w-0 flex-col gap-8">
           <header className="flex items-start justify-between gap-4">
             <div>
               <p className="text-h1 font-semibold">{formatUsd(listing.priceUsd)}</p>
@@ -162,14 +136,19 @@ export default async function ListingPage({ params }: Props) {
                   : ''}
               </p>
             </div>
-            <SaveButton listing={listing} />
+            <div className="flex gap-2">
+              <ShareButton url={absoluteUrl(locale, canonical)} title={address} />
+              <SaveButton listing={card} />
+            </div>
           </header>
+          <HomeFacts listing={listing} t={t} />
           {listing.description ? (
             <section>
               <h2 className="text-h3 font-semibold">{t('listing.description')}</h2>
               <p className="mt-2 max-w-[65ch] whitespace-pre-line">{listing.description}</p>
             </section>
           ) : null}
+          <HomeLocation listing={card} address={address} />
           {/* Quy định IDX của MLS bắt buộc hiển thị nguồn và môi giới niêm yết. */}
           <p className="text-small text-text-muted">
             {/* Nhà agent tự nhập không có nguồn dữ liệu nào khác ngoài công ty môi giới. */}

@@ -1597,6 +1597,8 @@ export interface operations {
                                 state: string;
                                 postalCode: string;
                                 message: string;
+                                tourDate: string | null;
+                                tourPart: ("morning" | "afternoon" | "evening") | null;
                                 sentAt: string;
                             }[];
                             savedSearches: {
@@ -2353,6 +2355,8 @@ export interface operations {
                             email: string;
                             phone: string | null;
                             message: string;
+                            tourDate: string | null;
+                            tourPart: ("morning" | "afternoon" | "evening") | null;
                             createdAt: string;
                             /** @enum {string} */
                             status: "new" | "contacted" | "closed";
@@ -2386,6 +2390,10 @@ export interface operations {
                     /** @default false */
                     contactConsent?: boolean;
                     consentText?: string;
+                    /** Format: date */
+                    tourDate?: string;
+                    /** @enum {string} */
+                    tourPart?: "morning" | "afternoon" | "evening";
                     turnstileToken?: string;
                 };
             };

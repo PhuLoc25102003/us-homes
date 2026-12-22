@@ -99,6 +99,8 @@ export class UsersRepository extends BaseRepository {
       orderBy: { createdAt: 'desc' },
       select: {
         message: true,
+        tourDate: true,
+        tourPart: true,
         createdAt: true,
         listing: { select: { addressLine: true, city: true, state: true, postalCode: true } },
       },
