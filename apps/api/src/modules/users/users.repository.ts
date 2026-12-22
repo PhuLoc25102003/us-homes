@@ -81,7 +81,7 @@ export class UsersRepository extends BaseRepository {
         },
         savedSearches: {
           ...newestFirst,
-          select: { filters: true, createdAt: true, lastViewedAt: true },
+          select: { filters: true, createdAt: true, lastViewedAt: true, emailLocale: true },
         },
       },
     });

@@ -744,6 +744,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/saved-searches/unsubscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop every email about new homes with the link in the email */
+        post: operations["SavedSearchesController_unsubscribe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saved-searches/{id}/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Turn the email about new homes on or off for a saved search */
+        put: operations["SavedSearchesController_setEmail"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/saved-searches/{id}/viewed": {
         parameters: {
             query?: never;
@@ -1511,6 +1545,7 @@ export interface operations {
                                 };
                                 createdAt: string;
                                 lastViewedAt: string;
+                                emailLocale: string | null;
                             }[];
                         };
                     };
@@ -2551,6 +2586,8 @@ export interface operations {
                                 type?: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
                             };
                             newCount: number;
+                            /** @enum {string} */
+                            email: "on" | "off" | "unavailable";
                         }[];
                     };
                 };
@@ -2593,6 +2630,55 @@ export interface operations {
                         };
                     };
                 };
+            };
+        };
+    };
+    SavedSearchesController_unsubscribe: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SavedSearchesController_setEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    isOn: boolean;
+                    /**
+                     * @default en
+                     * @enum {string}
+                     */
+                    locale?: "en" | "es";
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

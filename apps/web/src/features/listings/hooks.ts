@@ -20,6 +20,7 @@ import type {
   UpdateListingInput,
 } from '@homes/shared';
 import { browserApi } from '@/lib/api/client';
+import { useLocale } from '@/lib/use-locale';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
 import {
   areasOptions,
@@ -184,6 +185,34 @@ export function useMarkSearchViewed(id: string) {
       if (!response.ok) throw toHttpError(response.status, error);
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: listingKeys.savedSearches }),
+  });
+}
+
+/** Bật hoặc tắt email báo nhà mới, viết bằng ngôn ngữ đang xem. */
+export function useSetSearchEmail(id: string) {
+  const queryClient = useQueryClient();
+  const locale = useLocale();
+  return useMutation({
+    mutationFn: async (isOn: boolean) => {
+      const { error, response } = await browserApi.PUT('/api/v1/saved-searches/{id}/email', {
+        params: { path: { id } },
+        body: { isOn, locale },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: listingKeys.savedSearches }),
+  });
+}
+
+/** Huỷ mọi email báo nhà mới bằng mã trong mail, không cần đăng nhập. */
+export function useUnsubscribe() {
+  return useMutation({
+    mutationFn: async (token: string) => {
+      const { error, response } = await browserApi.POST('/api/v1/saved-searches/unsubscribe', {
+        params: { query: { token } },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
   });
 }
 

@@ -109,7 +109,8 @@ Theo `docs/09-tech-stack.md`.
 - [x] Bản đồ: tìm khi kéo (`/listings/map` theo bbox) (#20).
 - [x] View Transitions: nối chuyển cảnh ảnh card → chi tiết (#20).
 - [x] Tìm kiếm đã lưu, số nhà mới hiện trên web (#26).
-- [ ] Email báo nhà mới cho tìm kiếm đã lưu (cần link huỷ nhận và địa chỉ công ty theo CAN-SPAM).
+- [x] Email báo nhà mới cho tìm kiếm đã lưu, có link huỷ nhận (#48).
+- [ ] Đặt `MAIL_POSTAL_ADDRESS` là địa chỉ thật của công ty để bật email báo nhà mới (cần khách).
 - [x] Trang khu vực lấy tên thành phố thật từ API, đúng với St. Louis, McAllen (#20).
 - [x] Nhà tương tự ở trang chi tiết (#20).
 - [x] Khu vực theo ZIP (#24).

@@ -281,6 +281,10 @@ model SavedSearch {
   filterKey    String
   /// Nhà đăng sau mốc này là nhà mới.
   lastViewedAt DateTime @default(now())
+  /// Ngôn ngữ của email báo nhà mới. Trống là không nhận.
+  emailLocale    String?
+  /// Lần cuối tìm nhà mới để gửi email, kể cả khi không có nhà nào.
+  emailCheckedAt DateTime?
   createdAt    DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

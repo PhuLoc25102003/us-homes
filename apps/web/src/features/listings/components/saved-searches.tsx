@@ -14,6 +14,7 @@ import { useLocalePath } from '@/lib/use-locale-path';
 import { describeFilters } from '../describe-filters';
 import { useMarkSearchViewed, useRemoveSearch, useSavedSearches } from '../hooks';
 import { serializeSearch } from '../search-params';
+import { SearchEmailToggle } from './search-email-toggle';
 
 function SavedSearchRow({ search }: { search: SavedSearch }) {
   const { t } = useTranslation();
@@ -22,7 +23,7 @@ function SavedSearchRow({ search }: { search: SavedSearch }) {
   const remove = useRemoveSearch(search.id);
   const name = describeFilters(t, search.filters);
   return (
-    <li className="flex items-center justify-between gap-2 py-1">
+    <li className="flex flex-wrap items-center justify-between gap-x-2 py-1">
       <AppLink
         href={toPath(serializeSearch(routes.homes, search.filters))}
         onClick={() => markViewed.mutate()}
@@ -35,17 +36,20 @@ function SavedSearchRow({ search }: { search: SavedSearch }) {
           </span>
         ) : null}
       </AppLink>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={t('searches.remove', { name })}
-        loading={remove.isPending}
-        onClick={() =>
-          remove.mutate(undefined, { onError: () => toast.error(t('searches.removeFailed')) })
-        }
-      >
-        <Trash2 aria-hidden className="size-5" />
-      </Button>
+      <div className="flex items-center gap-1">
+        <SearchEmailToggle search={search} name={name} />
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t('searches.remove', { name })}
+          loading={remove.isPending}
+          onClick={() =>
+            remove.mutate(undefined, { onError: () => toast.error(t('searches.removeFailed')) })
+          }
+        >
+          <Trash2 aria-hidden className="size-5" />
+        </Button>
+      </div>
     </li>
   );
 }

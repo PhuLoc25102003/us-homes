@@ -62,6 +62,18 @@ describe('MailService', () => {
     expect(smtp.received().replace(/=\r\n/g, '')).toContain('secret-token');
   });
 
+  it('mail báo nhà mới có link huỷ nhận một chạm; gửi hỏng thì báo cho nơi gọi', async () => {
+    const message = { to: 'ann@example.com', subject: 'New', text: 'x', html: 'x' };
+    const smtp = await start();
+    await mail.deliver({ ...message, unsubscribeUrl: 'https://api.example.com/stop?token=t' });
+    expect(smtp.received()).toContain('List-Unsubscribe: <https://api.example.com/stop?token=t>');
+    expect(smtp.received()).toContain('List-Unsubscribe-Post: List-Unsubscribe=One-Click');
+    mail.onModuleDestroy();
+    server.close();
+    await start({ reject: true });
+    await expect(mail.deliver(message)).rejects.toThrow();
+  });
+
   it('gửi hỏng thì không ném lỗi, log không có địa chỉ hay mã', async () => {
     const log = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     await start({ reject: true });

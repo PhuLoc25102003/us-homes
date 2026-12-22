@@ -7,9 +7,8 @@ import type { FastifyServerOptions } from 'fastify';
 import { AppModule } from '../../src/app.module';
 import { GeocodingService } from '../../src/infrastructure/geocoding/geocoding.service';
 import { OIDC_PROVIDERS, type OidcProviders } from '../../src/infrastructure/oidc/oidc-providers';
-import { AccountMailer } from '../../src/common/auth/account-mailer';
 import { accountMail } from '../../src/infrastructure/mail/account-mails';
-import type { Mail } from '../../src/infrastructure/mail/mail.service';
+import { MailService, type Mail } from '../../src/infrastructure/mail/mail.service';
 import { WebCacheService } from '../../src/infrastructure/web-cache/web-cache.service';
 import { REDIS_CLIENT, type RedisClient } from '../../src/infrastructure/redis/redis-client';
 
@@ -45,10 +44,11 @@ export async function createTestApp(
     .useValue(webCache)
     .overrideProvider(OIDC_PROVIDERS)
     .useValue(oidc)
-    .overrideProvider(AccountMailer)
+    .overrideProvider(MailService)
     .useValue({
       sendAccountMail: (...args: Parameters<typeof accountMail>) =>
         void outbox.push(accountMail(...args)),
+      deliver: (mail: Mail) => Promise.resolve(void outbox.push(mail)),
     })
     .compile();
 

@@ -13,12 +13,11 @@ import type {
   VerifyEmailInput,
 } from '@homes/shared';
 import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
-import { useTranslation } from 'react-i18next';
 import { accountKey } from '@/lib/api/account-key';
 import { browserApi } from '@/lib/api/client';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
 import { downloadJson } from '@/lib/download-json';
-import { DEFAULT_LOCALE, isLocale } from '@/lib/i18n/config';
+import { useLocale } from '@/lib/use-locale';
 import { listingKeys } from '@/features/listings/queries';
 import { authKeys, meOptions, mfaOptions, passkeysOptions } from './queries';
 
@@ -37,18 +36,12 @@ function startSession(queryClient: QueryClient, user: AuthUser) {
   clearPrivateData(queryClient);
 }
 
-/** Ngôn ngữ đang xem, gửi kèm để API viết mail đúng tiếng. */
-function useMailLocale() {
-  const { i18n } = useTranslation();
-  return isLocale(i18n.language) ? i18n.language : DEFAULT_LOCALE;
-}
-
 const hasCode = (error: Error | null, code: ErrorCode) =>
   error instanceof HttpError && error.code === code;
 
 export function useLogin() {
   const queryClient = useQueryClient();
-  const locale = useMailLocale();
+  const locale = useLocale();
   const login = useMutation({
     mutationFn: async (input: LoginInput) => {
       const { data, error, response } = await browserApi.POST('/api/v1/auth/login', {
@@ -144,7 +137,7 @@ const isDismissed = (error: Error | null) => error?.name === 'NotAllowedError';
 /** Hỏi lại mật khẩu, rồi để máy của người dùng tạo passkey. */
 export function useAddPasskey() {
   const queryClient = useQueryClient();
-  const locale = useMailLocale();
+  const locale = useLocale();
   const add = useMutation({
     mutationFn: async (body: MfaPasswordInput) => {
       const start = await browserApi.POST('/api/v1/auth/passkeys/options', { body });
@@ -208,7 +201,7 @@ export function usePasskeyLogin() {
  * nhận link xác minh, email đã dùng nhận mail báo đã có tài khoản.
  */
 export function useSignup() {
-  const locale = useMailLocale();
+  const locale = useLocale();
   return useMutation({
     mutationFn: async (input: RegisterInput) => {
       const { response, error } = await browserApi.POST('/api/v1/auth/register', {
@@ -229,7 +222,7 @@ export function useVerifyEmail() {
 }
 
 export function useForgotPassword() {
-  const locale = useMailLocale();
+  const locale = useLocale();
   return useMutation({
     mutationFn: async (input: ForgotPasswordInput) => {
       const { response, error } = await browserApi.POST('/api/v1/auth/forgot-password', {

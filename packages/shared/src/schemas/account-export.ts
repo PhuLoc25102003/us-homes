@@ -59,6 +59,7 @@ export const accountExportSchema = z.object({
       filters: savedSearchSchema.shape.filters,
       createdAt: z.string(),
       lastViewedAt: z.string(),
+      emailLocale: z.string().nullable(),
     }),
   ),
 });

@@ -60,6 +60,11 @@ const envSchema = z.object({
   /** Máy chủ gửi mail. Production dùng Resend: `smtps://resend:<API key>@smtp.resend.com:2465`. */
   SMTP_URL: z.url({ protocol: /^smtps?$/ }).default(LOCAL_SMTP_URL),
   MAIL_FROM: z.string().trim().min(3).default('Homes <no-reply@localhost>'),
+  /**
+   * Địa chỉ bưu điện của công ty, bắt buộc có trong email báo nhà mới (CAN-SPAM). Để trống thì
+   * không gửi loại email này.
+   */
+  MAIL_POSTAL_ADDRESS: z.string().trim().default(''),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 

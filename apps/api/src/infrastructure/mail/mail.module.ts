@@ -4,7 +4,7 @@ import { MailService } from './mail.service';
 
 @Global()
 @Module({
-  providers: [{ provide: AccountMailer, useClass: MailService }],
-  exports: [AccountMailer],
+  providers: [MailService, { provide: AccountMailer, useExisting: MailService }],
+  exports: [AccountMailer, MailService],
 })
 export class MailModule {}

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { ScheduleModule } from '@nestjs/schedule';
 import { LoggerModule } from 'nestjs-pino';
 import { AuthCoreModule } from './common/auth/auth-core.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
@@ -40,6 +41,7 @@ import { UsersModule } from './modules/users/users.module';
         pinoHttp: buildLoggerOptions({ LOG_LEVEL: config.get('LOG_LEVEL', { infer: true }) }),
       }),
     }),
+    ScheduleModule.forRoot(),
     PrismaModule,
     RedisModule,
     AuditModule,
