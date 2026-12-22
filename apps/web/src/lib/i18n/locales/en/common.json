@@ -669,7 +669,71 @@
     "resetConfirm": "Remove",
     "keep": "Keep it on",
     "resetError": "It was not removed. Try again.",
-    "resetDone": "Two-step login was removed for {{name}}."
+    "resetDone": "Two-step login was removed for {{name}}.",
+    "cancel": "Cancel",
+    "changeError": "Nothing changed. Try again.",
+    "make": {
+      "BROKER_ADMIN": {
+        "action": "Make manager",
+        "for": "Make manager: {{name}}",
+        "title": "Make {{name}} a manager?",
+        "hint": "Managers see every home and client of the brokerage, and can invite, change and remove staff.",
+        "done": "{{name}} is now a manager."
+      },
+      "AGENT": {
+        "action": "Make agent",
+        "for": "Make agent: {{name}}",
+        "title": "Make {{name}} an agent?",
+        "hint": "Agents only see clients who wrote to them, and only change their own homes. They can no longer manage staff.",
+        "done": "{{name}} is now an agent."
+      }
+    },
+    "remove": "Remove from staff",
+    "removeFor": "Remove from staff: {{name}}",
+    "removeTitle": "Remove {{name}} from your staff?",
+    "removeHint": "They are logged out and can no longer open work pages. Their public profile is hidden. They keep a normal account.",
+    "transferTo": "Who takes over their homes and clients?",
+    "removeDone": "{{name}} was removed from your staff.",
+    "invite": "Invite someone",
+    "inviteHint": "They get an email with a link to join. The link works for 7 days.",
+    "inviteEmail": "Their email",
+    "inviteRole": "Role",
+    "inviteSend": "Send invite",
+    "roleHints": {
+      "AGENT": "Adds and changes their own homes, and answers clients who write to them.",
+      "BROKER_ADMIN": "Sees every home and client of the brokerage, and manages staff."
+    },
+    "inviteSent": "Invite sent to {{email}}.",
+    "inviteOnStaff": "This person is already on your staff.",
+    "inviteTooMany": "Too many invites to this address. Wait 15 minutes and try again.",
+    "inviteError": "The invite was not sent. Try again.",
+    "invites": "Invites waiting for an answer",
+    "invitesLoading": "Loading invites",
+    "invitesError": "We could not load your invites.",
+    "inviteExpired": "Expired",
+    "resend": "Send again",
+    "resendFor": "Send again: {{email}}",
+    "cancelInvite": "Cancel invite",
+    "cancelInviteFor": "Cancel invite: {{email}}",
+    "inviteCancelled": "The invite for {{email}} was cancelled."
+  },
+  "join": {
+    "pageTitle": "Join a brokerage",
+    "loading": "Opening your invite",
+    "title": "Join {{brokerage}}",
+    "intro": {
+      "AGENT": "You are invited to work here as an agent, with {{email}}.",
+      "BROKER_ADMIN": "You are invited to work here as a manager, with {{email}}."
+    },
+    "create": "Create account and join",
+    "accept": "Join",
+    "doneTitle": "Welcome to {{brokerage}}",
+    "done": "Log in as {{email}}. You will need to turn on two-step login before you open your work pages.",
+    "open": "Open your work pages",
+    "errorTitle": "This invite cannot be used",
+    "invalid": "The link has expired or was already used. Ask your brokerage to send a new one.",
+    "unavailable": "This email already works for a brokerage, or its account is closed. Ask your brokerage to invite another email.",
+    "failed": "We could not open the invite. Check your connection and try again."
   },
   "passkeys": {
     "title": "Passkeys",

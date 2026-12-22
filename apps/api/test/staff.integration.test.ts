@@ -5,7 +5,7 @@ import { AccountMailer } from '../src/common/auth/account-mailer';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { createTestApp } from './support/app';
 import { resetDatabase } from './support/database';
-import { createBrokerage, createUser } from './support/factories';
+import { createBrokerage, createListing, createUser } from './support/factories';
 
 let app: NestFastifyApplication;
 let prisma: PrismaService;
@@ -146,5 +146,106 @@ describe('gỡ xác thực hai lớp', () => {
     await reset(admin, manager.id).expect(204);
     expect(await isOn(manager)).toBe(false);
     await reset(admin, admin.id).expect(403);
+  });
+});
+
+describe('đổi vai trò', () => {
+  const change = (user: User, id: string, role: string) =>
+    http().patch(`${URL}/${id}`).set(user.auth).send({ role });
+  const roleOf = async ({ id }: User) =>
+    (await prisma.user.findUniqueOrThrow({ where: { id } })).role;
+
+  it('quản lý đưa agent lên quản lý rồi trả lại, có AuditLog', async () => {
+    const { manager, agent } = await createCompany('A');
+    await change(manager, agent.id, 'BROKER_ADMIN').expect(204);
+    expect(await roleOf(agent)).toBe('BROKER_ADMIN');
+    await list(agent).expect(200);
+    await change(manager, agent.id, 'AGENT').expect(204);
+    await list(agent).expect(403);
+    expect(await prisma.auditLog.count({ where: { action: 'staff.role' } })).toBe(2);
+  });
+
+  it('không giao được vai trò ADMIN hay BUYER', async () => {
+    const { manager, agent } = await createCompany('A');
+    for (const role of ['ADMIN', 'BUYER']) await change(manager, agent.id, role).expect(400);
+    expect(await roleOf(agent)).toBe('AGENT');
+  });
+
+  it('không đổi được của mình, của công ty khác, của ADMIN; agent và ADMIN không đổi được ai', async () => {
+    const { manager, agent, brokerageId } = await createCompany('A');
+    const other = await createCompany('B');
+    const admin = await createUser(app, { role: 'ADMIN', brokerageId });
+    for (const target of [manager, other.agent, admin]) {
+      await change(manager, target.id, 'AGENT').expect(403);
+    }
+    await change(agent, manager.id, 'AGENT').expect(403);
+    await change(admin, agent.id, 'BROKER_ADMIN').expect(403);
+    await http().patch(`${URL}/${agent.id}`).send({ role: 'AGENT' }).expect(401);
+    expect(await roleOf(manager)).toBe('BROKER_ADMIN');
+    expect(await roleOf(other.agent)).toBe('AGENT');
+  });
+});
+
+describe('gỡ nhân viên', () => {
+  const remove = (user: User, id: string, transferToId: string) =>
+    http().post(`${URL}/${id}/remove`).set(user.auth).send({ transferToId });
+
+  it('nhà và khách sang người nhận, hồ sơ ẩn đi, bị đăng xuất và thành người mua', async () => {
+    const { manager, agent, brokerageId } = await createCompany('A');
+    await prisma.agentProfile.create({ data: { userId: agent.id, isPublished: true } });
+    const home = await createListing(app, { agentId: agent.id, brokerageId });
+    const lead = await prisma.lead.create({
+      data: {
+        listingId: home.id,
+        brokerageId,
+        assignedAgentId: agent.id,
+        name: 'Bo',
+        email: 'bo@example.com',
+      },
+    });
+    await remove(manager, agent.id, manager.id).expect(204);
+
+    expect(await prisma.user.findUnique({ where: { id: agent.id } })).toMatchObject({
+      role: 'BUYER',
+      brokerageId: null,
+    });
+    expect(await prisma.listing.findUnique({ where: { id: home.id } })).toMatchObject({
+      agentId: manager.id,
+      brokerageId,
+    });
+    expect((await prisma.lead.findUniqueOrThrow({ where: { id: lead.id } })).assignedAgentId).toBe(
+      manager.id,
+    );
+    const profile = await prisma.agentProfile.findUniqueOrThrow({ where: { userId: agent.id } });
+    expect(profile.isPublished).toBe(false);
+    await http().get('/api/v1/users/me').set(agent.auth).expect(401);
+    expect(await prisma.auditLog.findFirst({ where: { action: 'staff.remove' } })).toMatchObject({
+      actorId: manager.id,
+      entityId: agent.id,
+      meta: { transferToId: manager.id, listings: 1, leads: 1 },
+    });
+  });
+
+  it('người nhận phải là nhân viên khác cùng công ty, nếu không thì không đổi gì', async () => {
+    const { manager, agent, brokerageId } = await createCompany('A');
+    const other = await createCompany('B');
+    const buyer = await createUser(app, { brokerageId });
+    const gone = await createUser(app, { role: 'AGENT', brokerageId, deletedAt: new Date() });
+    for (const heir of [agent, other.agent, buyer, gone]) {
+      await remove(manager, agent.id, heir.id).expect(404);
+    }
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: agent.id } })).role).toBe('AGENT');
+  });
+
+  it('không gỡ được chính mình hay người công ty khác; agent và ADMIN không gỡ được ai', async () => {
+    const { manager, agent, brokerageId } = await createCompany('A');
+    const other = await createCompany('B');
+    const admin = await createUser(app, { role: 'ADMIN', brokerageId });
+    await remove(manager, manager.id, agent.id).expect(403);
+    await remove(manager, other.agent.id, manager.id).expect(403);
+    await remove(agent, manager.id, agent.id).expect(403);
+    await remove(admin, agent.id, manager.id).expect(403);
+    await http().post(`${URL}/${agent.id}/remove`).send({ transferToId: manager.id }).expect(401);
+    expect(await prisma.user.count({ where: { role: 'BUYER' } })).toBe(0);
   });
 });

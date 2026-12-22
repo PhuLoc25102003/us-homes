@@ -7,6 +7,7 @@ import {
   HttpStatus,
   Ip,
   Param,
+  Patch,
   Post,
   Put,
   Query,
@@ -16,12 +17,20 @@ import {
   agentPageSchema,
   agentProfileResponseSchema,
   agentResponseSchema,
+  changeStaffRoleSchema,
   cursorPaginationSchema,
+  removeStaffSchema,
   resetStaffMfaSchema,
   staffPageSchema,
   updateAgentProfileSchema,
 } from '@homes/shared';
-import type { CursorPagination, ResetStaffMfaInput, UpdateAgentProfileInput } from '@homes/shared';
+import type {
+  ChangeStaffRoleInput,
+  CursorPagination,
+  RemoveStaffInput,
+  ResetStaffMfaInput,
+  UpdateAgentProfileInput,
+} from '@homes/shared';
 import { ApiPhotoBody } from '../../common/decorators/api-photo-body.decorator';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
 import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
@@ -120,6 +129,39 @@ export class AgentsController {
     @Ip() ip: string,
   ) {
     return this.agents.resetMfa(id, locale, user, ip);
+  }
+
+  @Patch('staff/:id')
+  @Roles('BROKER_ADMIN')
+  @CheckOwnership('staff')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Make someone on your staff an agent or a manager' })
+  @ApiZodBody(changeStaffRoleSchema)
+  changeRole(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(changeStaffRoleSchema)) { role }: ChangeStaffRoleInput,
+    @CurrentUser() user: CurrentUserData,
+    @Ip() ip: string,
+  ) {
+    return this.agents.changeRole(id, role, user, ip);
+  }
+
+  /** Người bị gỡ giữ tài khoản, chỉ mất vai trò. */
+  @Post('staff/:id/remove')
+  @Roles('BROKER_ADMIN')
+  @CheckOwnership('staff')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Remove someone from your staff and hand over their homes and leads' })
+  @ApiZodBody(removeStaffSchema)
+  remove(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(removeStaffSchema)) { transferToId }: RemoveStaffInput,
+    @CurrentUser() user: CurrentUserData,
+    @Ip() ip: string,
+  ) {
+    return this.agents.removeFromStaff(id, transferToId, user, ip);
   }
 
   /** Đứng cuối, sau `me` và `staff`. */

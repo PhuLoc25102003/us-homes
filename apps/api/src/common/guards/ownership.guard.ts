@@ -33,6 +33,11 @@ const RESOURCES: Record<
     notFoundCode: ERROR_CODES.NOT_FOUND,
     notFoundMessage: 'Staff member not found',
   },
+  staffInvite: {
+    canAccess: canManageStaff,
+    notFoundCode: ERROR_CODES.NOT_FOUND,
+    notFoundMessage: 'Invite not found',
+  },
 };
 
 /** Chạy sau `RolesGuard`. Chỉ áp dụng cho route có @CheckOwnership(). */

@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type {
+  AcceptStaffInviteInput,
   AuthUser,
   ErrorCode,
   ForgotPasswordInput,
@@ -21,7 +22,13 @@ import { downloadJson } from '@/lib/download-json';
 import { useLocale } from '@/lib/use-locale';
 import { listingKeys } from '@/features/listings/queries';
 import { noteMethod } from './remembered-accounts';
-import { authKeys, meOptions, mfaOptions, passkeysOptions } from './queries';
+import {
+  authKeys,
+  meOptions,
+  mfaOptions,
+  passkeysOptions,
+  staffInviteOfferOptions,
+} from './queries';
 
 export function useMe() {
   return useQuery(meOptions(browserApi));
@@ -324,6 +331,31 @@ export function useDownloadMyData() {
       downloadJson('my-data.json', data.data);
     },
   });
+}
+
+/** Vì sao lời mời không dùng được. */
+function inviteErrorKey(error: Error | null) {
+  if (!error) return null;
+  if (hasCode(error, 'LINK_INVALID') || hasCode(error, 'VALIDATION_ERROR')) return 'join.invalid';
+  if (hasCode(error, 'CONFLICT')) return 'join.unavailable';
+  return hasCode(error, 'TOO_MANY_REQUESTS') ? 'login.tooMany' : 'join.failed';
+}
+
+export function useStaffInviteOffer(token: string) {
+  const offer = useQuery(staffInviteOfferOptions(token, browserApi));
+  return { ...offer, errorKey: inviteErrorKey(offer.error) } as const;
+}
+
+export function useAcceptStaffInvite() {
+  const accept = useMutation({
+    mutationFn: async (body: AcceptStaffInviteInput) => {
+      const { error, response } = await browserApi.POST('/api/v1/agents/staff/invites/accept', {
+        body,
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+  });
+  return { ...accept, errorKey: inviteErrorKey(accept.error) } as const;
 }
 
 export function useLogout() {

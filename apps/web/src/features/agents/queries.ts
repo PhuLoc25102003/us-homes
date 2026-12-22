@@ -28,6 +28,7 @@ export async function fetchAgents(api: Api): Promise<Agent[] | null> {
 export const agentKeys = {
   profile: [...accountKey, 'agent-profile'] as const,
   staff: [...accountKey, 'staff'] as const,
+  staffInvites: [...accountKey, 'staff-invites'] as const,
 };
 
 /** Hồ sơ của người đang đăng nhập, kể cả khi chưa đăng. */
@@ -49,12 +50,24 @@ export function staffOptions(api: Api) {
     initialPageParam: undefined as string | undefined,
     queryFn: async ({ pageParam, signal }) => {
       const { data, error, response } = await api.GET('/api/v1/agents/staff', {
-        params: { query: { cursor: pageParam } },
+        // Trang dài nhất: hộp gỡ người cần cả danh sách để chọn người nhận.
+        params: { query: { cursor: pageParam, limit: 50 } },
         signal,
       });
       if (!data) throw toHttpError(response.status, error);
       return data;
     },
     getNextPageParam: (last) => last.meta.nextCursor ?? undefined,
+  });
+}
+
+export function staffInvitesOptions(api: Api) {
+  return queryOptions({
+    queryKey: agentKeys.staffInvites,
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/agents/staff/invites', { signal });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
   });
 }

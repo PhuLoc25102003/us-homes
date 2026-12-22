@@ -88,7 +88,8 @@ export function Select<Value extends string>({
             collisionPadding={16}
             className={cn(
               PANEL,
-              'max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) overflow-hidden',
+              // Phải nổi trên cả hộp thoại.
+              'z-50 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) overflow-hidden',
             )}
           >
             <SelectPrimitive.Viewport className="p-2">

@@ -72,3 +72,19 @@ export async function fetchOAuthProviders(api: Api): Promise<OAuthProvider[]> {
 /** Địa chỉ mà trình duyệt mở để bắt đầu đăng nhập. */
 export const oauthStartUrl = (provider: OAuthProvider, locale: string) =>
   `${env.NEXT_PUBLIC_API_URL}/api/v1/auth/oauth/${provider}?locale=${locale}`;
+
+/** Mã trong link không đổi nội dung, và nhận lời xong thì link hỏng, nên chỉ hỏi một lần. */
+export function staffInviteOfferOptions(token: string, api: Api) {
+  return queryOptions({
+    queryKey: ['staff-invite', token],
+    staleTime: Infinity,
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.POST('/api/v1/agents/staff/invites/offer', {
+        body: { token },
+        signal,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+  });
+}

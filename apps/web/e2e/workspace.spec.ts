@@ -422,3 +422,75 @@ test('an agent sets a profile photo, then manages the photos and open houses of 
   await page.getByRole('alertdialog').getByRole('button', { name: 'Remove' }).click();
   await expect(page.getByText(`${street} removed.`)).toBeVisible();
 });
+
+test('a manager invites someone, changes their role and removes them', async ({ browser }) => {
+  const stamp = Date.now();
+  const email = `hire-${stamp}@example.com`;
+  const name = `Nora ${stamp}`;
+  const manager = await (await browser.newContext()).newPage();
+  await logIn(manager, 'manager@example.com');
+  await expect(manager).toHaveURL(/\/account\/homes$/);
+  await manager.goto('/account/staff');
+  await manager.getByRole('button', { name: 'Invite someone' }).click();
+  await expectAccessible(manager);
+  await manager.getByLabel('Their email').fill('not an email');
+  await manager.getByRole('button', { name: 'Send invite' }).click();
+  await expect(manager.getByLabel('Their email')).toHaveAttribute('aria-invalid', 'true');
+  await manager.getByLabel('Their email').fill(email);
+  await manager.getByRole('button', { name: 'Send invite' }).click();
+  await expect(manager.getByRole('button', { name: `Send again: ${email}` })).toBeVisible();
+  await expect(manager.getByRole('dialog')).toHaveCount(0);
+  await expectAccessible(manager);
+
+  const hire = await (await browser.newContext()).newPage();
+  const link = await linkFromMail(hire, email, 'on Homes');
+  await hire.goto(link);
+  await expect(hire.getByRole('heading', { level: 1, name: /^Join / })).toBeVisible();
+  await expectAccessible(hire);
+  await hire.getByLabel('Your name').fill(name);
+  await hire.getByLabel('Password', { exact: true }).fill('Password-12345!');
+  await hire.getByRole('button', { name: 'Create account and join' }).click();
+  await hire.getByRole('button', { name: 'Log in', exact: true }).last().click();
+  await expect(hire).toHaveURL(/\/login$/);
+  await fillLogIn(hire, email, 'Password-12345!');
+  await expect(hire).toHaveURL(/\/account\/homes$/);
+  await hire.goto(link);
+  await expect(hire.getByText('The link has expired or was already used.')).toBeVisible();
+
+  await manager.reload();
+  await expect(manager.getByRole('button', { name: `Cancel invite: ${email}` })).toHaveCount(0);
+  await manager.getByRole('button', { name: `Make manager: ${name}` }).click();
+  const dialog = manager.getByRole('alertdialog');
+  await dialog.getByRole('button', { name: 'Make manager' }).click();
+  await expect(manager.getByRole('button', { name: `Make agent: ${name}` })).toBeVisible();
+  await expect(manager.getByRole('button', { name: /: Demo Manager$/ })).toHaveCount(0);
+
+  await manager.getByRole('button', { name: `Remove from staff: ${name}` }).click();
+  await expect(dialog.getByRole('combobox')).toHaveText(/Demo Manager/);
+  await expectAccessible(manager);
+  await pick(manager, 'Who takes over their homes and clients?', 'Demo Agent');
+  await dialog.getByRole('button', { name: 'Remove from staff' }).click();
+  await expect(manager.getByText(`${name} was removed from your staff.`)).toBeVisible();
+  await expect(manager.getByRole('button', { name: new RegExp(name) })).toHaveCount(0);
+  await hire.goto('/account/homes');
+  await expect(hire).toHaveURL(/\/login$/);
+});
+
+test('site support sees homes and staff of every company, but not the clients', async ({
+  page,
+}) => {
+  await logIn(page, 'admin@example.com');
+  await expect(page).toHaveURL(/\/account\/homes$/);
+  await expect(page.getByRole('main').getByRole('listitem').first()).toBeVisible();
+  const menu = page.getByRole('navigation', { name: 'Account' });
+  await expect(menu.getByRole('link', { name: /Inbox/ })).toHaveCount(0);
+  await menu.getByRole('link', { name: 'Staff' }).click();
+  await expect(page.getByRole('main').getByText('Demo Manager')).toBeVisible();
+  // Chỉ quản lý công ty mới thêm, đổi hay gỡ người.
+  await expect(
+    page.getByRole('button', { name: /Invite someone|Make |Remove from staff/ }),
+  ).toHaveCount(0);
+  await expectAccessible(page);
+  await page.goto('/account/inbox');
+  await expect(page.getByText('You cannot open this page')).toBeVisible();
+});

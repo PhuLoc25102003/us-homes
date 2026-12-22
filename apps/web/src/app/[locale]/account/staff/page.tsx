@@ -2,7 +2,9 @@ import { PageHeading } from '@/components/common/page-heading';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
 import { StaffList } from '@/features/agents/components/staff-list';
-import { staffOptions } from '@/features/agents/queries';
+import { StaffInvites } from '@/features/agents/components/staff-invites';
+import { staffInvitesOptions, staffOptions } from '@/features/agents/queries';
+import { meOptions } from '@/features/auth/queries';
 import { sessionApi } from '@/lib/api/server';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
@@ -20,12 +22,19 @@ export default async function StaffPage({ params }: PageProps<'/[locale]/account
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
   const queryClient = getQueryClient();
-  await queryClient.prefetchInfiniteQuery(staffOptions(await sessionApi()));
+  const api = await sessionApi();
+  const user = await queryClient.fetchQuery(meOptions(api)).catch(() => null);
+  const canManage = user?.role === 'BROKER_ADMIN';
+  await Promise.all([
+    queryClient.prefetchInfiniteQuery(staffOptions(api)),
+    ...(canManage ? [queryClient.prefetchQuery(staffInvitesOptions(api))] : []),
+  ]);
   return (
     <>
       <PageHeading title={t('staff.title')} intro={t('staff.intro')} />
       <HydrationBoundary state={dehydrate(queryClient)}>
-        <StaffList />
+        {canManage ? <StaffInvites /> : null}
+        <StaffList canManage={canManage} />
       </HydrationBoundary>
     </>
   );
