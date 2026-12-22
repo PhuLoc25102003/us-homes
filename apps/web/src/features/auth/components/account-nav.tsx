@@ -128,7 +128,7 @@ function BottomBar({ items }: { items: Item[] }) {
 }
 
 /**
- * Menu của khu tài khoản, mỗi vai trò chỉ thấy trang mình mở được. Màn rộng là cột bên trái, tách
+ * Menu của khu làm việc, chỉ dành cho nhân viên: người mua chỉ có vài trang, đã nằm trên header. Mỗi vai trò chỉ thấy trang mình mở được. Màn rộng là cột bên trái, tách
  * việc của công ty khỏi đồ cá nhân; màn hẹp là thanh dưới đáy.
  */
 export function AccountNav({ inboxBadge }: { inboxBadge: ReactNode }) {
@@ -136,16 +136,14 @@ export function AccountNav({ inboxBadge }: { inboxBadge: ReactNode }) {
   const toPath = useLocalePath();
   const pathname = usePathname();
   const { data: user } = useMe();
-  if (!user) return null;
+  if (!user || !isStaff(user)) return null;
 
   const item = (path: string, label: string, short: string, Icon: LucideIcon): Item => {
     const href = toPath(path);
     return { href, label, short, Icon, isCurrent: pathname.startsWith(href) };
   };
   const work = [
-    ...(isStaff(user)
-      ? [item(routes.manageHomes, t('account.homes'), t('account.short.homes'), House)]
-      : []),
+    item(routes.manageHomes, t('account.homes'), t('account.short.homes'), House),
     ...(isAgent(user)
       ? [
           {
@@ -164,11 +162,11 @@ export function AccountNav({ inboxBadge }: { inboxBadge: ReactNode }) {
   const groups = [
     { title: t('account.work'), items: work },
     { title: t('account.personal'), items: personal },
-  ].filter((group) => group.items.length > 0);
+  ];
 
   return (
     <>
-      <div className="hidden lg:block">
+      <div data-side-nav className="hidden lg:block">
         <div className="sticky top-28 flex flex-col gap-6">
           <div className="px-3">
             <p className="font-display text-h2 font-light break-words">{user.displayName}</p>
@@ -177,9 +175,7 @@ export function AccountNav({ inboxBadge }: { inboxBadge: ReactNode }) {
           <nav aria-label={t('account.nav')} className="flex flex-col gap-6">
             {groups.map(({ title, items }) => (
               <div key={title}>
-                {groups.length > 1 ? (
-                  <p className="mb-1 px-3 text-small text-text-muted">{title}</p>
-                ) : null}
+                <p className="mb-1 px-3 text-small text-text-muted">{title}</p>
                 <ul className="flex flex-col gap-1">
                   {items.map((link) => (
                     <li key={link.href}>

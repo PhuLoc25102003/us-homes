@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 import { useLogin } from '../hooks';
 import { homeOf, isStaff } from '../queries';
 import { AuthBody } from './auth-body';
-import { AuthMethods } from './auth-methods';
+import { AuthMethods, OrDivider } from './auth-methods';
 import { AuthSwitch, useEmailDraft, useHandedEmail } from './auth-entry';
 import { AuthHeading } from './auth-heading';
 import { EmailField } from './email-field';
@@ -26,14 +26,14 @@ import { LoginCodeStep } from './login-code-step';
 type Step = 'email' | 'code' | 'password';
 
 interface Props {
-  /** Tới từ hộp đăng nhập, email đã nhập ở đó: mở thẳng bước mã. */
+  /** Tới từ hộp đăng nhập, email đã nhập ở đó: mở thẳng bước mật khẩu. */
   isContinuing: boolean;
   providers: OAuthProvider[];
 }
 
 /**
- * Hỏi email, rồi mã gửi qua mail hoặc mật khẩu. Bước đầu không hỏi máy chủ, để không ai dò được email nào có tài
- * khoản. Các cách đăng nhập khác chỉ hiện ở bước đầu.
+ * Hỏi email, rồi mật khẩu; không nhớ thì xin mã gửi qua mail. Bước đầu không hỏi máy chủ, để
+ * không ai dò được email nào có tài khoản. Các cách đăng nhập khác chỉ hiện ở bước đầu.
  */
 export function LoginForm({ isContinuing, providers }: Props) {
   const { t } = useTranslation();
@@ -42,7 +42,7 @@ export function LoginForm({ isContinuing, providers }: Props) {
   const toPath = useLocalePath();
   const login = useLogin();
   const draft = useEmailDraft();
-  const [step, setStep] = useState<Step>(isContinuing ? 'code' : 'email');
+  const [step, setStep] = useState<Step>(isContinuing ? 'password' : 'email');
   const hasEmail = step === 'password';
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -57,10 +57,8 @@ export function LoginForm({ isContinuing, providers }: Props) {
   };
   useHandedEmail(isContinuing, (email) => {
     if (email) form.setValue('email', email);
-    else {
-      setStep('email');
-      form.setFocus('email');
-    }
+    else setStep('email');
+    form.setFocus(email ? 'password' : 'email');
   });
   const enter = (user: AuthUser | null) => {
     // Người mua về lại căn nhà đang xem; nhân viên vào thẳng chỗ làm việc.
@@ -77,9 +75,7 @@ export function LoginForm({ isContinuing, providers }: Props) {
   const onSubmit = async (event: FormEvent) => {
     if (hasEmail) return logIn(event);
     event.preventDefault();
-    if (!(await form.trigger('email', { shouldFocus: true }))) return;
-    draft.setEmail(form.getValues('email').trim());
-    setStep('code');
+    if (await form.trigger('email', { shouldFocus: true })) goTo('password');
   };
   const onEdit = () => {
     login.reset();
@@ -90,7 +86,7 @@ export function LoginForm({ isContinuing, providers }: Props) {
   if (step === 'code') {
     return (
       <LoginCodeStep
-        email={draft.email}
+        email={form.getValues('email').trim()}
         onDone={enter}
         onPassword={() => goTo('password')}
         onEdit={onEdit}
@@ -144,9 +140,17 @@ export function LoginForm({ isContinuing, providers }: Props) {
           </Button>
         </form>
         {hasEmail ? (
-          <Button variant="ghost" className="mt-3 w-full" onClick={() => setStep('code')}>
-            {t('loginCode.useCode')}
-          </Button>
+          <>
+            <OrDivider />
+            <Button
+              variant="secondary"
+              size="lg"
+              className="w-full"
+              onClick={() => setStep('code')}
+            >
+              {t('loginCode.useCode')}
+            </Button>
+          </>
         ) : (
           <div className="mt-3">
             <AuthSwitch to="signup" />

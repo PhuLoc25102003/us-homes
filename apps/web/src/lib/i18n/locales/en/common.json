@@ -17,7 +17,8 @@
     "signup": "Sign up",
     "theme": "Switch between light and dark",
     "dark": "Dark mode",
-    "light": "Light mode"
+    "light": "Light mode",
+    "accountMenu": "Your account menu"
   },
   "home": {
     "title": "Find a home you will love",
@@ -198,6 +199,12 @@
     "usePassword": "Continue with password",
     "useCode": "Email me a code instead",
     "changeEmail": "Use a different email"
+  },
+  "logout": {
+    "title": "Log out?",
+    "hint": "You are logged in as {{email}}. You will need to log back in to open your account.",
+    "cancel": "Stay logged in",
+    "failed": "We could not log you out. Check your connection and try again."
   },
   "saved": {
     "title": "Saved homes",

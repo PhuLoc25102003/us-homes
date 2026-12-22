@@ -17,7 +17,8 @@
     "signup": "Crear cuenta",
     "theme": "Cambiar entre claro y oscuro",
     "dark": "Modo oscuro",
-    "light": "Modo claro"
+    "light": "Modo claro",
+    "accountMenu": "Menú de tu cuenta"
   },
   "home": {
     "title": "Encuentra la casa que te encantará",
@@ -198,6 +199,12 @@
     "usePassword": "Continuar con contraseña",
     "useCode": "Enviarme un código",
     "changeEmail": "Usar otro correo"
+  },
+  "logout": {
+    "title": "¿Cerrar sesión?",
+    "hint": "Entraste como {{email}}. Para volver a abrir tu cuenta tendrás que iniciar sesión.",
+    "cancel": "Seguir conectado",
+    "failed": "No pudimos cerrar tu sesión. Revisa tu conexión e inténtalo de nuevo."
   },
   "saved": {
     "title": "Casas guardadas",

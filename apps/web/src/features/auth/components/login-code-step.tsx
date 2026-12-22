@@ -15,7 +15,6 @@ import { OrDivider } from './auth-methods';
 import { CodeField } from './code-field';
 
 interface Props {
-  /** Trống trong lần vẽ đầu, khi email còn đang được nhận từ hộp đăng nhập. */
   email: string;
   /** `null` là còn phải nhập mã xác thực hai lớp. */
   onDone: (user: AuthUser | null) => void;
@@ -23,7 +22,7 @@ interface Props {
   onEdit: () => void;
 }
 
-/** Mở ra là gửi mã vào hộp thư. Mật khẩu là cách phụ, cho người không mở được mail. */
+/** Cách vào cho người không nhớ hoặc không có mật khẩu. Mở ra là gửi mã vào hộp thư. */
 export function LoginCodeStep({ email, onDone, onPassword, onEdit }: Props) {
   const { t } = useTranslation();
   const id = useId();
@@ -44,10 +43,10 @@ export function LoginCodeStep({ email, onDone, onPassword, onEdit }: Props) {
       /* hiển thị qua send.errorKey */
     }
   };
-  const sentTo = useRef('');
+  const isSent = useRef(false);
   useEffect(() => {
-    if (!email || sentTo.current === email) return;
-    sentTo.current = email;
+    if (isSent.current) return;
+    isSent.current = true;
     void sendCode();
   });
 

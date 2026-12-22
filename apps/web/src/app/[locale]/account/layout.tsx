@@ -15,10 +15,10 @@ export default async function AccountLayout({ children }: LayoutProps<'/[locale]
     <SeedMe user={user}>
       <div
         data-full-bleed="below-header"
-        className="gutter grid min-h-[70vh] gap-x-16 py-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:py-12"
+        className="gutter grid min-h-[70vh] gap-x-16 py-8 content-start lg:py-12 lg:has-data-side-nav:grid-cols-[13rem_minmax(0,1fr)]"
       >
         <AccountNav inboxBadge={<NewCount of="all" />} />
-        <div className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:gap-8">{children}</div>
+        <div className="flex min-w-0 flex-col gap-6 lg:gap-8">{children}</div>
       </div>
     </SeedMe>
   );

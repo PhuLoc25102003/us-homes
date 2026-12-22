@@ -90,9 +90,9 @@ Theo kiểu ChatGPT, do người dùng chọn ngày 23/12/2026. Ở trang công 
 
 Máy đã từng đăng nhập thì hộp hiện "Welcome back" với thẻ tài khoản (chữ cái đầu, tên, email, ✕ để bỏ), rồi "Log in to another account" và "Create account".
 
-Nhập email xong thì sang trang riêng, như ChatGPT (lý do bảo mật: ADR 0006), một cột hẹp (`max-w-sm`) giữa trang, tiêu đề Newsreader, không ảnh:
+Nhập email xong thì sang trang riêng (lý do bảo mật: ADR 0006), một cột hẹp (`max-w-sm`) giữa trang, tiêu đề Newsreader, không ảnh:
 
-- Đăng nhập: "Check your inbox" với ô mã, "Resend email", "or", "Continue with password". Trang mật khẩu có "Email me a code instead". Xong thì người mua về lại trang cũ.
+- Đăng nhập: mật khẩu trước (người dùng chốt ngày 23/12/2026), "or", "Email me a code instead". Bấm vào mới gửi mã và mở "Check your inbox" với ô mã, "Resend email", "Continue with password". Xong thì người mua về lại trang cũ.
 - Đăng ký: tên và mật khẩu, rồi xác nhận bằng link trong mail.
 
 Bước email không hỏi máy chủ, và không nơi nào nói email có tài khoản hay chưa; vì vậy đăng nhập và đăng ký vẫn là hai lựa chọn riêng. Con trỏ tự vào ô đầu của mỗi bước. `/login`, `/signup` có URL riêng với cùng bố cục; email đã gõ được giữ khi sang trang kia, mật khẩu thì không. Header bỏ hai nút Log in, Sign up ở hai trang này. Các trang quên mật khẩu, mã hai lớp, xác nhận email, huỷ nhận mail dùng cùng khung. Hãng nào chưa có khoá thì nút không hiện. Chưa có đăng nhập bằng số điện thoại: cần dịch vụ SMS trả phí.
@@ -105,9 +105,11 @@ Bước email không hỏi máy chủ, và không nơi nào nói email có tài 
 
 ## Khu tài khoản
 
-Từ 1024 px: cột menu 13rem bên trái, dính khi cuộn, có tên và vai trò, chia hai nhóm "Work" và "Personal". Người mua chỉ có một nhóm nên không hiện tên nhóm. Hẹp hơn: thanh dưới đáy, tối đa 5 ô; nhiều hơn thì 4 ô và "More". Không dùng hàng tab cuộn ngang để đi giữa các trang: mục cuối bị khuất, không biết mình đang ở đâu.
+Người mua không có menu riêng: Saved homes là một trang như trang tìm nhà, dùng hết bề ngang. Header có link "Saved homes" và nút chữ cái đầu của tên, mở ra tên, email, "Your account", "Log out"; trên điện thoại các mục này nằm trong menu của trang. Đăng xuất luôn hỏi lại (`LogoutDialog`).
 
-- Header không lặp lại link của khu này khi đang ở trong đó.
+Nhân viên có khu làm việc. Từ 1024 px: cột menu 13rem bên trái, dính khi cuộn, có tên và vai trò, chia hai nhóm "Work" và "Personal". Hẹp hơn: thanh dưới đáy, tối đa 5 ô; nhiều hơn thì 4 ô và "More". Không dùng hàng tab cuộn ngang để đi giữa các trang: mục cuối bị khuất, không biết mình đang ở đâu.
+
+- Header không lặp lại link "Manage homes" khi nhân viên đang ở trong đó.
 - Mỗi trang một nút chính. Việc phá huỷ (gỡ nhà) là nút biểu tượng xám, đỏ khi rê chuột, luôn hỏi lại.
 - Danh sách nhà của agent: địa chỉ trước, giá sau, vì agent tìm theo địa chỉ. Trang tìm nhà của khách thì giá trước.
 - Hai danh sách của cùng một trang (khách mua, chủ nhà) dùng công tắc `TabNav`.
