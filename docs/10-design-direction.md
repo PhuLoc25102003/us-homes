@@ -22,7 +22,7 @@ Lý do chọn, theo các trang đã xem ngày 22/12/2026:
 
 - Xanh dương đã được nhiều công ty lớn dùng. Xanh lá đậm vẫn cho cảm giác tin cậy mà dễ phân biệt.
 - Nhiều trang dùng font có chân. Ta dùng một font không chân, đậm, để giá và địa chỉ dễ đọc.
-- Cả bốn trang có ô tìm kiếm hoặc nhà đang bán ở gần đầu trang. Ta giữ thói quen đó.
+- Bốn trong năm trang (trừ Village Properties) có ô nhập địa điểm hoặc địa chỉ ngay đầu trang. Ta giữ thói quen đó.
 
 ## Màu
 
