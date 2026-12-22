@@ -5,7 +5,7 @@ Mỗi nhu cầu có đúng một thư viện. Tra bảng này trước khi viế
 ## Quy tắc
 
 1. Nhu cầu có trong bảng thì dùng đúng thư viện đó, không tự viết và không thêm thư viện thứ hai cùng việc.
-2. Nhu cầu chưa có trong bảng thì đề xuất cho người dùng, được đồng ý mới cài và thêm một dòng vào bảng. Quyết định ảnh hưởng kiến trúc thì thêm ADR.
+2. Nhu cầu chưa có trong bảng thì đề xuất cho người dùng, được đồng ý mới cài và thêm một dòng vào bảng. Khi chạy `ship-task` thì tự chọn theo tiêu chí ở mục 3, thêm dòng vào bảng và ghi vào mục "Quyết định" của PR. Quyết định ảnh hưởng kiến trúc thì thêm ADR.
 3. Tiêu chí chọn: còn được bảo trì, có kiểu TypeScript, giấy phép MIT, ISC hoặc Apache-2.0, chạy với React 19 và NestJS 11, chỉ tải phần cần dùng.
 4. Tự viết nghiệp vụ riêng của dự án (mortgage, slug, JSON-LD, phân quyền theo `brokerageId`) và hàm nhỏ mà nền tảng đã hỗ trợ sẵn, như `Intl`.
 5. Thư viện không tự chống render thừa. Quy tắc đặt state nằm trong skill `ui-component`.
