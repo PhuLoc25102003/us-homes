@@ -95,6 +95,7 @@ model User {
   sessions        Session[]
   accounts        Account[]
   twoFactor       TwoFactor?
+  passkeys        Passkey[]
 
   @@index([brokerageId])
 }
@@ -345,6 +346,26 @@ model AuditLog {
   @@index([createdAt])
   @@index([actorId, createdAt])
   @@index([brokerageId, createdAt])
+}
+
+/// Passkey, do Better Auth ghi. Chỉ có khoá công khai: khoá bí mật không rời máy của người dùng.
+model Passkey {
+  id           String    @id @default(cuid())
+  /// Tên nơi giữ passkey, như "Google Password Manager". Trống khi máy không cho biết.
+  name         String?
+  publicKey    String
+  userId       String
+  credentialID String    @unique
+  counter      Int
+  deviceType   String
+  backedUp     Boolean
+  transports   String?
+  createdAt    DateTime? @default(now())
+  aaguid       String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 /// Xác thực hai lớp, do Better Auth ghi. `secret` và `backupCodes` mã hoá bằng `AUTH_SECRET`.

@@ -548,9 +548,17 @@ test('buttons stay readable while the pointer is over them', async ({ page }) =>
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     await page.goto('/login');
-    for (const name of ['Continue with Google', 'Continue with Apple', 'Log in']) {
+    for (const name of [
+      'Continue with Google',
+      'Continue with Apple',
+      'Log in',
+      'Log in with a passkey',
+    ]) {
       const main = page.getByRole('main');
-      await main.getByRole('link', { name }).or(main.getByRole('button', { name })).hover();
+      await main
+        .getByRole('link', { name })
+        .or(main.getByRole('button', { name, exact: true }))
+        .hover();
       const { violations } = await new AxeBuilder({ page }).withRules('color-contrast').analyze();
       expect(violations, `${name}, ${colorScheme}`).toEqual([]);
     }
@@ -679,4 +687,54 @@ test.describe('without JavaScript', () => {
     await expect.poll(() => page.content()).toContain('9 Mueller Loop');
     expect(await page.content()).not.toContain('2201 Barton Springs Rd');
   });
+});
+
+test('a passkey is added, logs in without a password, and stops working once removed', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Chỉ Chromium có máy giữ passkey giả lập');
+  const email = `passkey-${Date.now()}@example.com`;
+  const password = 'a-new-test-password';
+  await signUp(page, email, password);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('WebAuthn.enable');
+  await cdp.send('WebAuthn.addVirtualAuthenticator', {
+    options: {
+      protocol: 'ctap2',
+      transport: 'internal',
+      hasResidentKey: true,
+      hasUserVerification: true,
+      isUserVerified: true,
+    },
+  });
+
+  await page.goto('/account/settings');
+  await expect(page.getByText('You have no passkeys yet.')).toBeVisible();
+  await page.getByRole('button', { name: 'Add a passkey' }).click();
+  await page.locator('main input[type="password"]').fill('wrong-password-123');
+  await page.getByRole('button', { name: 'Create passkey' }).click();
+  await expect(page.getByText('Incorrect password.')).toBeVisible();
+  await page.locator('main input[type="password"]').fill(password);
+  await page.getByRole('button', { name: 'Create passkey' }).click();
+  await expect(page.getByText('Passkey added.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Remove Passkey' })).toBeVisible();
+  await expectAccessible(page);
+  await linkFromMail(page, email, 'A passkey was added');
+
+  const logInWithPasskey = async () => {
+    await page.context().clearCookies();
+    await page.goto('/login');
+    await page.getByRole('button', { name: 'Log in with a passkey' }).click();
+  };
+  await logInWithPasskey();
+  await expect(page).toHaveURL(/\/account\/saved$/);
+  await page.goto('/account/settings');
+  await page.getByRole('button', { name: 'Remove Passkey' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Remove', exact: true }).click();
+  await expect(page.getByText('Passkey removed.')).toBeVisible();
+  await expect(page.getByText('You have no passkeys yet.')).toBeVisible();
+
+  await logInWithPasskey();
+  await expect(page.getByText(/That passkey did not work/)).toBeVisible();
 });

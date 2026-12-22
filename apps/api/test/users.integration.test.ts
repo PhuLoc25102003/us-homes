@@ -39,6 +39,16 @@ async function createFullUser(name: string) {
         expiresAt: new Date('2030-01-01'),
       },
     },
+    passkeys: {
+      create: {
+        name: `${name} phone`,
+        publicKey: `${name}-public-key-hash`,
+        credentialID: `${name}-credential-hash`,
+        counter: 0,
+        deviceType: 'multiDevice',
+        backedUp: true,
+      },
+    },
     savedHomes: { create: { listingId: listing.id } },
     savedSearches: { create: { filters: { city: `${name} City` }, filterKey: name } },
   });
@@ -60,6 +70,7 @@ describe('tải dữ liệu cá nhân', () => {
       account: { id: user.id, email: user.email, displayName: 'Ann', role: 'BUYER' },
       agentProfile: { bio: 'Ann bio' },
       linkedLogins: [{ provider: 'google' }],
+      passkeys: [{ name: 'Ann phone' }],
       sessions: expect.arrayContaining([
         expect.objectContaining({ ip: '10.0.0.1', userAgent: 'Ann browser' }),
       ]),
@@ -123,6 +134,7 @@ describe('tải dữ liệu cá nhân', () => {
       account: { displayName: 'Bob' },
       agentProfile: null,
       linkedLogins: [],
+      passkeys: [],
       sessions: [{ ip: '127.0.0.1' }],
       savedHomes: [],
       savedSearches: [],

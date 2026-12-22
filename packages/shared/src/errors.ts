@@ -13,6 +13,9 @@ export const ERROR_CODES = {
   /** Bước nhập mã đã hết hạn hoặc sai quá nhiều lần, phải đăng nhập lại. */
   MFA_EXPIRED: 'MFA_EXPIRED',
   PASSWORD_INVALID: 'PASSWORD_INVALID',
+  /** Phiên mở đã lâu và tài khoản không có mật khẩu để hỏi lại. */
+  LOGIN_AGAIN: 'LOGIN_AGAIN',
+  PASSKEY_FAILED: 'PASSKEY_FAILED',
   FORBIDDEN: 'FORBIDDEN',
   NOT_FOUND: 'NOT_FOUND',
   LISTING_NOT_FOUND: 'LISTING_NOT_FOUND',

@@ -41,7 +41,8 @@ export class UsersService {
       entityId: id,
       ip,
     });
-    const { agentProfile, accounts, sessions, savedHomes, savedSearches, ...account } = row;
+    const { agentProfile, accounts, passkeys, sessions, savedHomes, savedSearches, ...account } =
+      row;
     const data: AccountExport = {
       exportedAt: new Date().toISOString(),
       account: { ...account, createdAt: account.createdAt.toISOString() },
@@ -49,6 +50,10 @@ export class UsersService {
       linkedLogins: accounts.map(({ providerId, createdAt }) => ({
         provider: oauthProviderSchema.parse(providerId),
         linkedAt: createdAt.toISOString(),
+      })),
+      passkeys: passkeys.map(({ name, createdAt }) => ({
+        name,
+        createdAt: createdAt?.toISOString() ?? null,
       })),
       sessions: sessions.map(({ ipAddress, userAgent, expiresAt }) => ({
         ip: ipAddress,

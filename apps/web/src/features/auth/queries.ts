@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import type { AuthUser, MfaStatus, OAuthProvider } from '@homes/shared';
+import type { AuthUser, MfaStatus, OAuthProvider, Passkey } from '@homes/shared';
 import { env } from '@/env';
 import { accountKey } from '@/lib/api/account-key';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
@@ -7,7 +7,11 @@ import { orNull } from '@/lib/api/or-null';
 import type { Api } from '@/lib/api/types';
 import { routes } from '@/lib/routes';
 
-export const authKeys = { me: ['auth', 'me'] as const, mfa: [...accountKey, 'mfa'] as const };
+export const authKeys = {
+  me: ['auth', 'me'] as const,
+  mfa: [...accountKey, 'mfa'] as const,
+  passkeys: [...accountKey, 'passkeys'] as const,
+};
 
 /** Người dùng hiện tại, `null` khi chưa đăng nhập (401 không phải lỗi). */
 export function meOptions(api: Api) {
@@ -29,6 +33,17 @@ export function mfaOptions(api: Api) {
     queryKey: authKeys.mfa,
     queryFn: async (): Promise<MfaStatus> => {
       const { data, error, response } = await api.GET('/api/v1/auth/mfa');
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+  });
+}
+
+export function passkeysOptions(api: Api) {
+  return queryOptions({
+    queryKey: authKeys.passkeys,
+    queryFn: async (): Promise<Passkey[]> => {
+      const { data, error, response } = await api.GET('/api/v1/auth/passkeys');
       if (!data) throw toHttpError(response.status, error);
       return data.data;
     },

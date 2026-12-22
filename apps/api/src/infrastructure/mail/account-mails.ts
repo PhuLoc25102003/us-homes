@@ -30,6 +30,12 @@ const CONTENT: Record<AppLocale, Record<AccountMail, Content>> = {
       button: 'Log in',
       note: 'If you did not ask for this, reset your password now and tell your brokerage.',
     },
+    passkeyAdded: {
+      subject: 'A passkey was added to your account',
+      body: 'Someone added a passkey to your account. It lets them log in with a fingerprint, face or device PIN instead of your password.',
+      button: 'See your passkeys',
+      note: 'If this was you, there is nothing to do. If it was not, remove the passkey and reset your password now.',
+    },
   },
   es: {
     verifyEmail: {
@@ -55,6 +61,12 @@ const CONTENT: Record<AppLocale, Record<AccountMail, Content>> = {
       body: 'Tu agencia quitó el acceso en dos pasos de tu cuenta y cerró tu sesión en todos los dispositivos. Inicia sesión con tu contraseña y vuelve a configurarlo con tu teléfono.',
       button: 'Iniciar sesión',
       note: 'Si no lo pediste, restablece tu contraseña ahora y avisa a tu agencia.',
+    },
+    passkeyAdded: {
+      subject: 'Se agregó una llave de acceso a tu cuenta',
+      body: 'Alguien agregó una llave de acceso a tu cuenta. Permite entrar con la huella, la cara o el PIN del dispositivo en lugar de la contraseña.',
+      button: 'Ver tus llaves de acceso',
+      note: 'Si fuiste tú, no tienes que hacer nada. Si no, quita la llave de acceso y restablece tu contraseña ahora.',
     },
   },
 };

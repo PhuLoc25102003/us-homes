@@ -6,6 +6,7 @@ export * from './schemas/bot-check';
 export * from './schemas/lead';
 export * from './schemas/listing';
 export * from './schemas/pagination';
+export * from './schemas/passkey';
 export * from './schemas/seller-request';
 export * from './schemas/agent';
 export * from './schemas/brokerage';
