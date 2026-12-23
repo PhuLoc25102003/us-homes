@@ -4,7 +4,7 @@ Khung sườn đã dựng và chạy được: lint, typecheck, test, build, E2E
 
 ## Thứ tự làm
 
-Mọi việc có spec và không cần chờ ai đã xong. Việc mới thì viết spec ở `docs/11-product-features.md` hoặc trong issue rồi thêm vào đây.
+Đang làm lần lượt mục G, H, I ở `docs/11-product-features.md`. Việc mới thì viết spec ở `docs/11-product-features.md` hoặc trong issue rồi thêm vào đây.
 
 Đang chờ khách hoặc luật sư: tên MLS, hợp đồng IDX và khoá để bật nhập nhà (xem `docs/08-deploy.md`), xoá tài khoản và tin đã gửi (#53), xoá bảng đăng nhập cũ (#54), khoá, nội dung và văn bản pháp lý (#55).
 
@@ -135,8 +135,11 @@ Theo `docs/09-tech-stack.md`.
 - [x] So sánh nhà chỉ ra căn hợp nhất với điều khách cần, kèm điểm hơn và điểm thua (#83).
 - [x] Trang khu vực và trang thành phố đồng bộ với trang chủ, có ảnh, số liệu và khu vực khác (#83).
 - [x] Nhà đã lưu: thẻ cao bằng nhau, ghi chú tự thu lại, chọn so sánh ngay trên ảnh (#83).
-- [ ] Người mua đổi tên và mật khẩu trong tài khoản, xem lại tin đã gửi, tự xoá tài khoản.
-- [ ] Khôi phục nhà lỡ xoá; quản lý tạm khoá nhân viên.
+- [x] Khu quản lý tìm, lọc, sắp xếp và chia trang được: nhà, tài khoản, nhân viên, hộp thư; sửa xong quay lại đúng chỗ (#85).
+- [x] Trang khu vực theo giao diện sáng hoặc tối, không còn nền tối cố định (#85).
+- [ ] Tự lo tài khoản: đổi tên, mật khẩu, xem thiết bị đang đăng nhập, xem lại tin đã gửi (mục G ở `docs/11-product-features.md`).
+- [ ] Quản lý sửa được việc lỡ tay: khôi phục nhà đã gỡ, tạm khoá nhân viên, sửa thông tin công ty (mục H).
+- [ ] Không để lỡ khách: tìm trong hộp thư, lịch hẹn xem nhà, tải danh sách khách (mục I).
 - [ ] Hỗ trợ hệ thống tạo công ty mới và mời quản lý đầu tiên, làm khi có công ty thứ hai dùng web.
 - [x] Trang dưới `/account` không còn chớp khung chờ khi mở; link chia sẻ luôn có ảnh (#40).
 - [x] Bản đồ: tìm khi kéo (`/listings/map` theo bbox) (#20).

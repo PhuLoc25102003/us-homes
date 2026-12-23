@@ -83,6 +83,16 @@ describe('danh sách nhân viên', () => {
     ]);
   });
 
+  it('tìm theo tên và lọc vai trò, không vượt phạm vi của người gọi', async () => {
+    const { manager, brokerageId } = await createCompany('A');
+    await createCompany('B');
+    await createUser(app, { brokerageId, displayName: 'A buyer' });
+    expect(names(await list(manager, '?text=AGENT').expect(200))).toEqual(['A agent']);
+    expect(names(await list(manager, '?role=BROKER_ADMIN').expect(200))).toEqual(['A manager']);
+    expect(names(await list(manager, '?role=BUYER').expect(200))).toEqual([]);
+    expect(names(await list(manager, '?text=B').expect(200))).toEqual([]);
+  });
+
   it('quản lý chưa thuộc công ty nào thì không thấy ai', async () => {
     await createUser(app, { role: 'AGENT' });
     const { body } = await list(await createUser(app, { role: 'BROKER_ADMIN' })).expect(200);

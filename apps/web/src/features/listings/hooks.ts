@@ -10,6 +10,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
+import type { ManagedFilter } from './search-params';
 import { ERROR_CODES } from '@homes/shared';
 import type {
   Bbox,
@@ -18,7 +19,6 @@ import type {
   CreateOpenHouseInput,
   ListingCard,
   ListingFilters,
-  ListingStatus,
   ManagedPhoto,
   SavedHome,
   SavedSearchFilters,
@@ -341,9 +341,9 @@ export function useRemoveSearch(id: string) {
   });
 }
 
-export function useManagedListings(status: ListingStatus | null, agentId?: string) {
-  return useInfiniteQuery({
-    ...managedListingsOptions(status, browserApi, agentId),
+export function useManagedListings(filter: ManagedFilter) {
+  return useQuery({
+    ...managedListingsOptions(filter, browserApi),
     placeholderData: keepPreviousData,
   });
 }

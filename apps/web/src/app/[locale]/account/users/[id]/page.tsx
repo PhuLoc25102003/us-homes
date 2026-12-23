@@ -13,6 +13,7 @@ import { ActivityList } from '@/features/activity/components/activity-list';
 import { activityOptions } from '@/features/activity/queries';
 import { AgentHomes } from '@/features/listings/components/managed-listings';
 import { managedListingsOptions } from '@/features/listings/queries';
+import { agentHomesFilter } from '@/features/listings/search-params';
 import { localePath } from '@/lib/locale-path';
 import { routes } from '@/lib/routes';
 
@@ -35,7 +36,7 @@ export default async function UserPage({ params }: PageProps<'/[locale]/account/
   const hasHomes = person?.role === 'AGENT' || person?.role === 'BROKER_ADMIN';
   await Promise.all([
     person && queryClient.prefetchInfiniteQuery(activityOptions({ personId: id }, api)),
-    hasHomes && queryClient.prefetchInfiniteQuery(managedListingsOptions(null, api, id)),
+    hasHomes && queryClient.prefetchQuery(managedListingsOptions(agentHomesFilter(id), api)),
   ]);
   return (
     <>

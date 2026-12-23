@@ -5,6 +5,7 @@ import {
   ERROR_CODES,
   FILTER_FIELDS,
   FILTER_NAMES,
+  LISTING_STATUSES,
   MIN_LISTINGS_TO_INDEX,
   slugify,
   type CreateListingInput,
@@ -19,7 +20,7 @@ import {
   type UpdateListingInput,
 } from '@homes/shared';
 import { canManageListing } from '../../common/auth/can-manage-listing';
-import { cursorPage, ok } from '../../common/base/pagination';
+import { cursorPage, ok, pageOf } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError, forbiddenError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
@@ -36,6 +37,7 @@ import {
   type EditableRow,
   ListingsRepository,
   type ManagedRow,
+  managedWhere,
   PRICE_HISTORY_LENGTH,
   priceCutSince,
 } from './listings.repository';
@@ -300,12 +302,23 @@ export class ListingsService {
   async managed(query: ManagedListingQuery, user: CurrentUserData) {
     const scope =
       user.role === 'ADMIN' ? null : { agentId: user.id, brokerageId: user.brokerageId };
-    const rows = await this.listings.listManaged(scope, query);
-    const page = cursorPage(rows, query.limit, (last) => ({
-      id: last.id,
-      v: last.listedAt.toISOString(),
-    }));
-    return { ...page, data: page.data.map((row) => toManaged(row, user)) };
+    const where = managedWhere(scope, query);
+    const counts = await this.listings.countManaged(where);
+    const { status, sort, limit } = query;
+    const total = status
+      ? (counts.get(status) ?? 0)
+      : [...counts.values()].reduce((sum, count) => sum + count, 0);
+    const { skip, meta } = pageOf(query, total);
+    const rows = await this.listings.listManaged({ ...where, status }, sort, skip, limit);
+    return {
+      data: rows.map((row) => toManaged(row, user)),
+      meta: {
+        ...meta,
+        statusCounts: Object.fromEntries(
+          LISTING_STATUSES.map((value) => [value, counts.get(value) ?? 0]),
+        ),
+      },
+    };
   }
 
   /** Agent chỉ đứng tên nhà của mình. ADMIN không đọc được tin của khách nên không đứng tên nhà. */

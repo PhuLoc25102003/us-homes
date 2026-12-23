@@ -7,6 +7,7 @@ import {
   type AgentSummary,
   type AppLocale,
   type CursorPagination,
+  type StaffQuery,
   type StaffRole,
   type UpdateAgentProfileInput,
 } from '@homes/shared';
@@ -63,11 +64,13 @@ export class AgentsService {
   ) {}
 
   /** ADMIN thấy mọi nhân viên, quản lý thấy công ty mình. */
-  async listStaff({ cursor, limit }: CursorPagination, user: CurrentUserData) {
+  async listStaff({ cursor, limit, text, role }: StaffQuery, user: CurrentUserData) {
     const isAdmin = user.role === 'ADMIN';
     if (!isAdmin && !user.brokerageId) return cursorPage([], limit, nameCursor);
     const rows = await this.agents.listStaff({
       brokerageId: isAdmin ? null : user.brokerageId,
+      text,
+      role,
       after: readNameCursor(cursor),
       take: limit + 1,
     });

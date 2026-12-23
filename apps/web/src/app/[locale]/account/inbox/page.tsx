@@ -5,6 +5,7 @@ import { LinkFilter } from '@/components/common/link-filter';
 import { PageHeading } from '@/components/common/page-heading';
 import { TabNav } from '@/components/common/tab-nav';
 import { meOptions } from '@/features/auth/queries';
+import { InboxAgentFilter } from '@/features/leads/components/inbox-agent-filter';
 import { LeadList } from '@/features/leads/components/lead-list';
 import { NewCount } from '@/features/leads/components/new-count';
 import { inboxCountsOptions, leadsOptions } from '@/features/leads/queries';
@@ -38,6 +39,8 @@ export default async function InboxPage({
   const query = await searchParams;
   const isSellers = query.tab === 'sellers';
   const status = leadStatusSchema.safeParse(query.status).data;
+  const agentId = typeof query.agent === 'string' && query.agent ? query.agent : undefined;
+  const filter = { status, agentId };
   const queryClient = getQueryClient();
   const api = await sessionApi();
   const user = await queryClient.fetchQuery(meOptions(api)).catch(() => null);
@@ -46,14 +49,15 @@ export default async function InboxPage({
     ...(canAssign ? [queryClient.prefetchQuery(assigneesOptions(api))] : []),
     queryClient.prefetchQuery(inboxCountsOptions(api)),
     isSellers
-      ? queryClient.prefetchInfiniteQuery(sellerRequestsOptions(status, api))
-      : queryClient.prefetchInfiniteQuery(leadsOptions(status, api)),
+      ? queryClient.prefetchInfiniteQuery(sellerRequestsOptions(filter, api))
+      : queryClient.prefetchInfiniteQuery(leadsOptions(filter, api)),
   ]);
   const current = isSellers ? 'sellers' : 'buyers';
   const hrefOf = (tab: (typeof TABS)[number], value?: LeadStatus) => {
     const search = new URLSearchParams({
       ...(tab === 'sellers' && { tab }),
       ...(value && { status: value }),
+      ...(agentId && { agent: agentId }),
     }).toString();
     return localePath(locale, routes.inbox) + (search && `?${search}`);
   };
@@ -71,22 +75,25 @@ export default async function InboxPage({
               badge: <NewCount of={tab === 'sellers' ? 'sellerRequests' : 'leads'} />,
             }))}
           />
-          <LinkFilter
-            label={t('inbox.filter')}
-            options={[undefined, ...LEAD_STATUSES].map((value) => ({
-              href: hrefOf(current, value),
-              label: value ? t(`inbox.status.${value}`) : t('inbox.all'),
-              isCurrent: value === status,
-            }))}
-          />
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <LinkFilter
+              label={t('inbox.filter')}
+              options={[undefined, ...LEAD_STATUSES].map((value) => ({
+                href: hrefOf(current, value),
+                label: value ? t(`inbox.status.${value}`) : t('inbox.all'),
+                isCurrent: value === status,
+              }))}
+            />
+            {canAssign ? <InboxAgentFilter /> : null}
+          </div>
         </div>
         {isSellers ? (
           <SellerRequestList
-            status={status}
+            filter={filter}
             viewer={{ id: user?.id ?? '', name: user?.displayName ?? '', canAssign }}
           />
         ) : (
-          <LeadList status={status} canAssign={canAssign} />
+          <LeadList filter={filter} canAssign={canAssign} />
         )}
       </HydrationBoundary>
     </>

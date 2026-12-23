@@ -166,5 +166,9 @@ describe('theo dõi yêu cầu bán nhà', () => {
     const { auth } = await createUser(app, { role: 'AGENT', brokerageId: a.id });
     const { body } = await http().get(URL).query({ status: 'new' }).set(auth).expect(200);
     expect(body.data).toEqual([]);
+    const count = async (agentId: string) =>
+      (await http().get(URL).query({ agentId }).set(auth).expect(200)).body.data.length;
+    expect(await count('none')).toBe(1);
+    expect(await count('someone')).toBe(0);
   });
 });

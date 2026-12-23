@@ -3,6 +3,7 @@ import {
   FILTER_FIELDS,
   LISTING_SORTS,
   LISTING_STATUSES,
+  MANAGED_SORTS,
   listingFiltersSchema,
   PROPERTY_TYPES,
   type FilterName,
@@ -67,8 +68,28 @@ export const searchParsers = {
   bbox: parseAsBbox,
 };
 
-/** Bộ lọc của trang quản lý nhà. `null` là mọi trạng thái. */
-export const managedParsers = { status: parseAsStringLiteral(LISTING_STATUSES) };
+/** Bộ lọc của trang quản lý nhà. `null` là không lọc. */
+export const managedParsers = {
+  text: parseAsString.withDefault(''),
+  status: parseAsStringLiteral(LISTING_STATUSES),
+  agent: parseAsString,
+  sort: parseAsStringLiteral(MANAGED_SORTS).withDefault('newest'),
+  page: parseAsInteger.withDefault(1),
+};
+export type ManagedState = inferParserType<typeof managedParsers>;
+/** Trang sửa nhà giữ bộ lọc trên URL, để nút quay lại về đúng chỗ đang xem. */
+export const serializeManaged = createSerializer(managedParsers);
+
+export const toManagedFilter = ({ text, status, agent, sort, page }: ManagedState) => ({
+  text: text.slice(0, 100),
+  status: status ?? undefined,
+  agentId: agent ?? undefined,
+  sort,
+  page: Math.max(1, page),
+});
+/** Nhà do một người đứng tên, ở trang chi tiết của họ. */
+export const agentHomesFilter = (agentId: string, page = 1): ManagedFilter => ({ agentId, page });
+export type ManagedFilter = Partial<ReturnType<typeof toManagedFilter>>;
 
 /** Tạo link tới trang tìm kiếm với bộ lọc có sẵn: `serializeSearch(routes.homes, { city })`. */
 export const serializeSearch = createSerializer(searchParsers);

@@ -4,6 +4,8 @@ import { routes } from '@/lib/routes';
 import { PageHeading } from '@/components/common/page-heading';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
+import { createSearchParamsCache } from 'nuqs/server';
+import { managedParsers, serializeManaged } from '@/features/listings/search-params';
 import { ListingActivity } from '@/features/activity/components/activity-list';
 import { listingActivityOptions } from '@/features/activity/queries';
 import { EditListing } from '@/features/listings/components/edit-listing';
@@ -23,10 +25,16 @@ export async function generateMetadata({
   return { title: t('manage.editTitle'), robots: { index: false, follow: false } };
 }
 
-export default async function EditHomePage({ params }: PageProps<'/[locale]/account/homes/[id]'>) {
+const listStateCache = createSearchParamsCache(managedParsers);
+
+export default async function EditHomePage({
+  params,
+  searchParams,
+}: PageProps<'/[locale]/account/homes/[id]'>) {
   const locale = await requireLocale(params);
   const { id } = await params;
   const { t } = await getT(locale);
+  const listState = await listStateCache.parse(searchParams);
   const queryClient = getQueryClient();
   const api = await sessionApi();
   const user = await queryClient.fetchQuery(meOptions(api)).catch(() => null);
@@ -41,7 +49,12 @@ export default async function EditHomePage({ params }: PageProps<'/[locale]/acco
     <>
       <PageHeading
         title={t('manage.editTitle')}
-        back={<BackLink href={localePath(locale, routes.manageHomes)} label={t('manage.back')} />}
+        back={
+          <BackLink
+            href={serializeManaged(localePath(locale, routes.manageHomes), listState)}
+            label={t('manage.back')}
+          />
+        }
       />
       <HydrationBoundary state={dehydrate(queryClient)}>
         <EditListing id={id} canAssign={canAssign} />

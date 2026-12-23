@@ -1,12 +1,14 @@
 import { z } from 'zod';
 import { envelope } from './api';
 import { roleSchema } from './auth';
-import { cursorMetaSchema, cursorPaginationSchema } from './pagination';
+import { pageMetaSchema, pagePaginationSchema } from './pagination';
 
 /** Gửi bằng POST: từ khoá thường là email, không để nằm trên URL và trong log. */
-export const userSearchSchema = cursorPaginationSchema.extend({
+export const userSearchSchema = pagePaginationSchema.extend({
   text: z.string().trim().max(100).default(''),
   role: roleSchema.optional(),
+  brokerageId: z.string().min(1).max(100).optional(),
+  isLocked: z.boolean().optional(),
 });
 export type UserSearch = z.infer<typeof userSearchSchema>;
 
@@ -22,7 +24,7 @@ export const userSummarySchema = z.object({
 export type UserSummary = z.infer<typeof userSummarySchema>;
 export const userPageSchema = z.object({
   data: z.array(userSummarySchema),
-  meta: cursorMetaSchema,
+  meta: pageMetaSchema,
 });
 
 export const userDetailSchema = userSummarySchema.extend({

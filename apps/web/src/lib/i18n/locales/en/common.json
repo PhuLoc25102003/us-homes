@@ -438,7 +438,7 @@
   "manage": {
     "title": "Manage homes",
     "status": "Status",
-    "allStatuses": "All statuses",
+    "allStatuses": "All",
     "add": "Add a home",
     "edit": "Edit",
     "editHome": "Edit {{address}}",
@@ -447,7 +447,6 @@
     "agent": "Agent: {{name}}",
     "emptyTitle": "No homes yet",
     "emptyHint": "Add your first home and it appears on the site right away.",
-    "emptyStatusTitle": "No homes with this status",
     "showAll": "Show all homes",
     "removeTitle": "Remove {{address}}?",
     "removeHint": "The page for this home closes and buyers can no longer find it. If the home sold, change its status to Sold instead.",
@@ -507,7 +506,20 @@
     "leads_other": "{{count}} messages",
     "saves_one": "{{count}} save",
     "saves_other": "{{count}} saves",
-    "noAgent": "No agent yet"
+    "noAgent": "No agent yet",
+    "search": "Address, city or ZIP",
+    "sort": "Sort by",
+    "allHomes": "All homes",
+    "myHomes": "My homes",
+    "sorts": {
+      "newest": "Newest first",
+      "priceHigh": "Highest price",
+      "priceLow": "Lowest price",
+      "messages": "Most messages",
+      "saves": "Most saved"
+    },
+    "noMatchTitle": "No homes match",
+    "noMatchHint": "Try part of the address, or remove a filter."
   },
   "inbox": {
     "title": "Inbox",
@@ -537,8 +549,8 @@
     "saveNote": "Save note",
     "cancelNote": "Cancel",
     "updateFailed": "We could not save the change. Please try again.",
-    "emptyStatusTitle": "No messages with this status",
-    "emptyStatusHint": "Choose All to see every message.",
+    "emptyStatusTitle": "No messages match",
+    "emptyStatusHint": "Choose All, or another agent, to see more.",
     "newCount_one": "{{count}} new message",
     "newCount_other": "{{count}} new messages",
     "tour": "Wants to visit on {{day}}, {{part}}"
@@ -744,7 +756,9 @@
     "cancelInviteFor": "Cancel invite: {{email}}",
     "inviteCancelled": "The invite for {{email}} was cancelled.",
     "back": "All staff",
-    "detail": "Staff member"
+    "detail": "Staff member",
+    "search": "Name",
+    "noMatchHint": "Try part of the name, or choose Everyone."
   },
   "join": {
     "pageTitle": "Join a brokerage",
@@ -1036,9 +1050,8 @@
     "all": "Everyone",
     "search": "Name or email",
     "loading": "Loading users",
-    "loadMore": "Show more users",
     "emptyTitle": "Nobody found",
-    "emptyHint": "Try part of the name or the email, or choose Everyone.",
+    "emptyHint": "Try part of the name or the email, or remove a filter.",
     "email": "Email",
     "emailStatus": "Email check",
     "verified": "Confirmed",
@@ -1087,7 +1100,9 @@
       "title": "Unlock the account of {{name}}?",
       "hint": "They can log in again with the same role.",
       "done": "The account of {{name}} is open again."
-    }
+    },
+    "anyBrokerage": "All brokerages",
+    "anyStatus": "Open and locked"
   },
   "activity": {
     "title": "Activity",
@@ -1179,5 +1194,14 @@
     "took": "This request is yours.",
     "gaveBack": "The request is open to the whole team again.",
     "taken": "Someone else just took this request."
+  },
+  "list": {
+    "filters": "Filters",
+    "range": "{{from}}–{{to}} of {{total}}",
+    "pages": "Pages",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{page}}",
+    "anyAgent": "All agents"
   }
 }

@@ -70,10 +70,23 @@ describe('tìm và xem', () => {
     expect(await names({ text: 'lee', role: 'AGENT' })).toEqual(['Bob']);
     const first = (await search(admin, { limit: 2 }).expect(200)).body;
     expect(first.data).toHaveLength(2);
-    expect(await names({ limit: 2, cursor: first.meta.nextCursor })).toEqual(['Zed']);
+    expect(await names({ limit: 2, page: 2 })).toEqual(['Zed']);
+    expect(first.meta).toEqual({ page: 1, limit: 2, total: 3 });
     const logs = await prisma.auditLog.findMany({ where: { action: 'user.list' } });
     expect(logs).toHaveLength(4);
     expect(JSON.stringify(logs)).not.toMatch(/lee/i);
+  });
+
+  it('lọc theo công ty và tài khoản bị khoá', async () => {
+    const admin = await createAdmin();
+    const { brokerageId, manager, agent } = await createCompany();
+    const buyer = await createUser(app);
+    await lock(admin, buyer.id);
+    const ids = async (body: object) =>
+      (await search(admin, body).expect(200)).body.data.map(({ id }: { id: string }) => id);
+    expect((await ids({ brokerageId })).sort()).toEqual([manager.id, agent.id].sort());
+    expect(await ids({ isLocked: true })).toEqual([buyer.id]);
+    expect(await ids({ isLocked: false })).not.toContain(buyer.id);
   });
 
   it('chi tiết có số nhà, đồng nghiệp, cách đăng nhập, không có mật khẩu; ghi AuditLog', async () => {

@@ -19,6 +19,7 @@ import {
   agentResponseSchema,
   changeStaffRoleSchema,
   cursorPaginationSchema,
+  staffQuerySchema,
   removeStaffSchema,
   resetStaffMfaSchema,
   staffDetailResponseSchema,
@@ -28,6 +29,7 @@ import {
 import type {
   ChangeStaffRoleInput,
   CursorPagination,
+  StaffQuery,
   RemoveStaffInput,
   ResetStaffMfaInput,
   UpdateAgentProfileInput,
@@ -107,10 +109,10 @@ export class AgentsController {
   @Roles('BROKER_ADMIN', 'ADMIN')
   @ApiCookieAuth()
   @ApiOperation({ summary: 'Staff of the brokerage and whether they use two-step login' })
-  @ApiZodQuery(cursorPaginationSchema)
+  @ApiZodQuery(staffQuerySchema)
   @ApiZodResponse(staffPageSchema)
   listStaff(
-    @Query(new ZodValidationPipe(cursorPaginationSchema)) query: CursorPagination,
+    @Query(new ZodValidationPipe(staffQuerySchema)) query: StaffQuery,
     @CurrentUser() user: CurrentUserData,
   ) {
     return this.agents.listStaff(query, user);

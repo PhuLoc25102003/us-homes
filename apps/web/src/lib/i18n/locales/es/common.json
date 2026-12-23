@@ -438,7 +438,7 @@
   "manage": {
     "title": "Administrar casas",
     "status": "Estado",
-    "allStatuses": "Todos",
+    "allStatuses": "Todas",
     "add": "Agregar una casa",
     "edit": "Editar",
     "editHome": "Editar {{address}}",
@@ -447,7 +447,6 @@
     "agent": "Agente: {{name}}",
     "emptyTitle": "Todavía no hay casas",
     "emptyHint": "Agrega tu primera casa y aparecerá en el sitio enseguida.",
-    "emptyStatusTitle": "No hay casas con este estado",
     "showAll": "Ver todas las casas",
     "removeTitle": "¿Quitar {{address}}?",
     "removeHint": "La página de esta casa se cierra y los compradores ya no podrán encontrarla. Si la casa se vendió, cambia su estado a Vendida.",
@@ -507,7 +506,20 @@
     "leads_other": "{{count}} mensajes",
     "saves_one": "Guardada {{count}} vez",
     "saves_other": "Guardada {{count}} veces",
-    "noAgent": "Sin agente todavía"
+    "noAgent": "Sin agente todavía",
+    "search": "Dirección, ciudad o ZIP",
+    "sort": "Ordenar por",
+    "allHomes": "Todas las casas",
+    "myHomes": "Mis casas",
+    "sorts": {
+      "newest": "Más recientes",
+      "priceHigh": "Precio más alto",
+      "priceLow": "Precio más bajo",
+      "messages": "Más mensajes",
+      "saves": "Más guardadas"
+    },
+    "noMatchTitle": "Ninguna casa coincide",
+    "noMatchHint": "Prueba con parte de la dirección o quita un filtro."
   },
   "inbox": {
     "title": "Mensajes",
@@ -537,8 +549,8 @@
     "saveNote": "Guardar nota",
     "cancelNote": "Cancelar",
     "updateFailed": "No pudimos guardar el cambio. Inténtalo de nuevo.",
-    "emptyStatusTitle": "No hay mensajes con este estado",
-    "emptyStatusHint": "Elige Todos para ver todos los mensajes.",
+    "emptyStatusTitle": "Ningún mensaje coincide",
+    "emptyStatusHint": "Elige Todos, u otro agente, para ver más.",
     "newCount_one": "{{count}} mensaje nuevo",
     "newCount_other": "{{count}} mensajes nuevos",
     "tour": "Quiere visitarla el {{day}}, {{part}}"
@@ -744,7 +756,9 @@
     "cancelInviteFor": "Cancelar invitación: {{email}}",
     "inviteCancelled": "Se canceló la invitación de {{email}}.",
     "back": "Todo el personal",
-    "detail": "Miembro del personal"
+    "detail": "Miembro del personal",
+    "search": "Nombre",
+    "noMatchHint": "Prueba con parte del nombre o elige ver a todos."
   },
   "join": {
     "pageTitle": "Únete a una agencia",
@@ -1036,9 +1050,8 @@
     "all": "Todos",
     "search": "Nombre o correo",
     "loading": "Cargando usuarios",
-    "loadMore": "Ver más usuarios",
     "emptyTitle": "No encontramos a nadie",
-    "emptyHint": "Prueba con parte del nombre o del correo, o elige Todos.",
+    "emptyHint": "Prueba con parte del nombre o del correo, o quita un filtro.",
     "email": "Correo",
     "emailStatus": "Verificación del correo",
     "verified": "Confirmado",
@@ -1087,7 +1100,9 @@
       "title": "¿Desbloquear la cuenta de {{name}}?",
       "hint": "Podrá entrar de nuevo con la misma función.",
       "done": "La cuenta de {{name}} vuelve a estar abierta."
-    }
+    },
+    "anyBrokerage": "Todas las agencias",
+    "anyStatus": "Abiertas y bloqueadas"
   },
   "activity": {
     "title": "Actividad",
@@ -1179,5 +1194,14 @@
     "took": "Esta solicitud es tuya.",
     "gaveBack": "La solicitud vuelve a estar disponible para todo el equipo.",
     "taken": "Otra persona acaba de tomar esta solicitud."
+  },
+  "list": {
+    "filters": "Filtros",
+    "range": "{{from}}–{{to}} de {{total}}",
+    "pages": "Páginas",
+    "previous": "Página anterior",
+    "next": "Página siguiente",
+    "page": "Página {{page}}",
+    "anyAgent": "Todos los agentes"
   }
 }

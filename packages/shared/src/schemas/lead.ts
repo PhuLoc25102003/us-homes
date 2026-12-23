@@ -33,6 +33,8 @@ export const followUpResponseSchema = envelope(followUpSchema);
 
 export const inboxQuerySchema = cursorPaginationSchema.extend({
   status: leadStatusSchema.optional(),
+  /** Chỉ tin do người này phụ trách, hoặc `NOBODY`. */
+  agentId: z.string().min(1).max(100).optional(),
 });
 export type InboxQuery = z.infer<typeof inboxQuerySchema>;
 

@@ -1,14 +1,14 @@
 'use client';
 
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query';
-import type { AssignedAgent, CreateSellerRequestInput, LeadStatus } from '@homes/shared';
+import type { AssignedAgent, CreateSellerRequestInput } from '@homes/shared';
 import { useFollowUp } from '@/lib/use-follow-up';
 import { browserApi } from '@/lib/api/client';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
-import { sellerRequestKeys, sellerRequestsOptions } from './queries';
+import { sellerRequestKeys, sellerRequestsOptions, type InboxFilter } from './queries';
 
-export function useSellerRequests(status?: LeadStatus) {
-  return useInfiniteQuery(sellerRequestsOptions(status, browserApi));
+export function useSellerRequests(filter: InboxFilter) {
+  return useInfiniteQuery(sellerRequestsOptions(filter, browserApi));
 }
 
 export function useSellerRequestFollowUp(id: string) {

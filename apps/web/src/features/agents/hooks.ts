@@ -1,6 +1,12 @@
 'use client';
 
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import type { CreateStaffInviteInput, StaffRole, UpdateAgentProfileInput } from '@homes/shared';
 import { useRouter } from 'next/navigation';
 import { accountKey } from '@/lib/api/account-key';
@@ -14,6 +20,7 @@ import {
   staffInvitesOptions,
   staffMemberOptions,
   staffOptions,
+  type StaffFilter,
 } from './queries';
 
 export function useAgentProfile() {
@@ -59,7 +66,11 @@ export function useSaveAgentPhoto() {
 
 export const useStaffMember = (id: string) => useQuery(staffMemberOptions(id, browserApi));
 
-export const useStaff = () => useInfiniteQuery(staffOptions(browserApi));
+export const useStaff = (filter?: StaffFilter) =>
+  useInfiniteQuery({
+    ...staffOptions(browserApi, filter),
+    placeholderData: keepPreviousData,
+  });
 
 /** Gỡ xác thực hai lớp của một nhân viên. Người đó nhận mail bằng ngôn ngữ đang xem. */
 export function useResetStaffMfa(id: string) {

@@ -1,12 +1,6 @@
 'use client';
 
-import {
-  keepPreviousData,
-  useInfiniteQuery,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { UpdateUserAccessInput } from '@homes/shared';
 import { useRouter } from 'next/navigation';
 import { accountKey } from '@/lib/api/account-key';
@@ -15,7 +9,7 @@ import { HttpError, toHttpError } from '@/lib/api/http-error';
 import { brokeragesOptions, userOptions, usersOptions, type UserFilter } from './queries';
 
 export const useUsers = (filter: UserFilter) =>
-  useInfiniteQuery({ ...usersOptions(filter, browserApi), placeholderData: keepPreviousData });
+  useQuery({ ...usersOptions(filter, browserApi), placeholderData: keepPreviousData });
 
 export const useUser = (id: string) => useQuery(userOptions(id, browserApi));
 

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import type { AreaPhoto } from '../area-photos';
 
-/** Tên tác giả ảnh CC BY đang dùng, đặt trên nền tối. Không có ảnh nào cần ghi thì ẩn. */
+/** Tên tác giả ảnh CC BY đang dùng. Màu chữ mặc định cho nền tối. Không có ảnh nào cần ghi thì ẩn. */
 export function PhotoCredits({
   photos,
   className,
