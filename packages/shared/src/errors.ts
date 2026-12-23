@@ -25,6 +25,8 @@ export const ERROR_CODES = {
   ADDRESS_NOT_LOCATED: 'ADDRESS_NOT_LOCATED',
   SAVED_HOME_LIMIT: 'SAVED_HOME_LIMIT',
   SAVED_SEARCH_LIMIT: 'SAVED_SEARCH_LIMIT',
+  /** File không phải CSV, thiếu cột, không có nhà nào hoặc quá nhiều nhà. */
+  CSV_INVALID: 'CSV_INVALID',
   PHOTO_LIMIT: 'PHOTO_LIMIT',
   OPEN_HOUSE_LIMIT: 'OPEN_HOUSE_LIMIT',
   /** Buổi mở cửa đã qua, hoặc quá xa. */

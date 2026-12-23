@@ -5,6 +5,7 @@ import { openHouseSchema } from './open-house';
 import {
   cursorMetaSchema,
   cursorPaginationSchema,
+  MAX_LIMIT,
   pageMetaSchema,
   pagePaginationSchema,
 } from './pagination';
@@ -313,6 +314,12 @@ export type ManagedSort = (typeof MANAGED_SORTS)[number];
 export const MANAGED_STATUSES = [...LISTING_STATUSES, 'removed'] as const;
 const managedStatusSchema = z.enum(MANAGED_STATUSES);
 
+/** Nhà đang rao mà cần sửa: chưa có ảnh, thiếu thông tin, hoặc lâu không ai hỏi. */
+export const HOME_NEEDS = ['photos', 'details', 'quiet'] as const;
+export type HomeNeed = (typeof HOME_NEEDS)[number];
+/** Đăng quá số ngày này mà trong chừng đó ngày không có tin nào thì coi là lâu không ai hỏi. */
+export const QUIET_DAYS = 30;
+
 /** Danh sách nhà trong trang quản lý: mọi trạng thái. Không chọn thì không gồm nhà đã gỡ. */
 export const managedListingQuerySchema = pagePaginationSchema.extend({
   /** Một phần địa chỉ, thành phố, bang hay ZIP. Nhiều từ thì phải khớp hết. */
@@ -320,9 +327,32 @@ export const managedListingQuerySchema = pagePaginationSchema.extend({
   status: managedStatusSchema.optional(),
   /** Chỉ nhà do người này đứng tên, hoặc `NOBODY`. */
   agentId: z.string().min(1).max(100).optional(),
+  needs: z.enum(HOME_NEEDS).optional(),
   sort: z.enum(MANAGED_SORTS).default('newest'),
 });
 export type ManagedListingQuery = z.infer<typeof managedListingQuerySchema>;
+
+/** File CSV lấy đúng những nhà đang lọc, không chia trang. */
+export const listingExportQuerySchema = managedListingQuerySchema.omit({ page: true, limit: true });
+export type ListingExportQuery = z.infer<typeof listingExportQuerySchema>;
+
+const bulkIdsSchema = z
+  .array(z.string().min(1).max(64))
+  .min(1)
+  .max(MAX_LIMIT)
+  .refine((ids) => new Set(ids).size === ids.length, 'Repeated id');
+
+/** Một việc làm cho nhiều nhà. Có một nhà không được phép thì không nhà nào đổi. */
+export const bulkListingsSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('status'), ids: bulkIdsSchema, status: listingStatusSchema }),
+  z.object({
+    action: z.literal('agent'),
+    ids: bulkIdsSchema,
+    agentId: z.string().min(1).max(100),
+  }),
+  z.object({ action: z.literal('remove'), ids: bulkIdsSchema }),
+]);
+export type BulkListingsInput = z.infer<typeof bulkListingsSchema>;
 
 export const managedListingSchema = listingCardSchema.extend({
   agentName: z.string().nullable(),

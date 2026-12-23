@@ -10,6 +10,7 @@ import {
   type CreateListingInput,
   type ListingCard,
   type ListingDetail,
+  type ListingExportQuery,
   type ListingMapQuery,
   type ListingRelaxQuery,
   type ListingSearch,
@@ -29,6 +30,7 @@ import {
   type PostalAddress,
 } from '../../infrastructure/geocoding/geocoding.service';
 import { WebCacheService } from '../../infrastructure/web-cache/web-cache.service';
+import type { AssigneeRow } from '../brokerages/brokerages.repository';
 import { BrokeragesService, invalidAssignee } from '../brokerages/brokerages.service';
 import {
   type CardRow,
@@ -42,6 +44,7 @@ import {
   priceCutSince,
   REMOVED_ORDER,
 } from './listings.repository';
+import { listingsCsv } from './listings-csv';
 import { toOpenHouse } from './open-houses.service';
 
 const isOnMarket = ({ status }: CardRow) => status === 'active' || status === 'pending';
@@ -139,7 +142,21 @@ function toManaged(row: ManagedRow, user: CurrentUserData): ManagedListing {
 
 const ADDRESS_FIELDS = ['addressLine', 'city', 'state', 'postalCode'] as const;
 
-function notFound(): AppError {
+export interface HomeOwner {
+  agentId: string;
+  brokerageId: string | null;
+}
+
+/** Đủ cho mọi công ty nhỏ, vẫn chặn một file quá nặng. */
+const MAX_EXPORT_HOMES = 5000;
+
+const scopeOf = (user: CurrentUserData) =>
+  user.role === 'ADMIN' ? null : { agentId: user.id, brokerageId: user.brokerageId };
+
+const orderOf = ({ status, sort }: Pick<ManagedListingQuery, 'status' | 'sort'>) =>
+  status === 'removed' && sort === 'newest' ? REMOVED_ORDER : MANAGED_ORDER[sort];
+
+export function notFound(): AppError {
   return new AppError(ERROR_CODES.LISTING_NOT_FOUND, 'Listing not found', HttpStatus.NOT_FOUND);
 }
 
@@ -303,15 +320,14 @@ export class ListingsService {
   }
 
   async managed(query: ManagedListingQuery, user: CurrentUserData) {
-    const scope =
-      user.role === 'ADMIN' ? null : { agentId: user.id, brokerageId: user.brokerageId };
+    const scope = scopeOf(user);
     const where = managedWhere(scope, query);
     const removed = managedWhere(scope, query, true);
     const [counts, removedCount] = await Promise.all([
       this.listings.countManaged(where),
       this.listings.count(removed),
     ]);
-    const { status, sort, limit } = query;
+    const { status, limit } = query;
     const isRemoved = status === 'removed';
     const statusCounts = {
       active: counts.get('active') ?? 0,
@@ -326,7 +342,7 @@ export class ListingsService {
     const { skip, meta } = pageOf(query, total);
     const rows = await this.listings.listManaged(
       isRemoved ? removed : { ...where, status },
-      isRemoved && sort === 'newest' ? REMOVED_ORDER : MANAGED_ORDER[sort],
+      orderOf(query),
       skip,
       limit,
     );
@@ -336,8 +352,21 @@ export class ListingsService {
     };
   }
 
+  /** Đúng những nhà đang lọc, không chia trang. */
+  async exportCsv(query: ListingExportQuery, user: CurrentUserData): Promise<string> {
+    const { status } = query;
+    const isRemoved = status === 'removed';
+    const where = managedWhere(scopeOf(user), query, isRemoved);
+    const rows = await this.listings.forExport(
+      isRemoved ? where : { ...where, status },
+      orderOf(query),
+      MAX_EXPORT_HOMES,
+    );
+    return listingsCsv(rows);
+  }
+
   /** Agent chỉ đứng tên nhà của mình. ADMIN không đọc được tin của khách nên không đứng tên nhà. */
-  private async ownerOf(agentId: string | undefined, user: CurrentUserData) {
+  async ownerOf(agentId: string | undefined, user: CurrentUserData): Promise<HomeOwner> {
     const isSelf = agentId === undefined || agentId === user.id;
     if (user.role === 'ADMIN') {
       if (agentId === undefined) throw invalidAssignee();
@@ -350,8 +379,13 @@ export class ListingsService {
     return { agentId: person.id, brokerageId: person.brokerageId };
   }
 
-  async create({ agentId, ...input }: CreateListingInput, user: CurrentUserData, ip: string) {
-    const owner = await this.ownerOf(agentId, user);
+  /** Người gọi các hàm `…One` tự làm mới trang công khai một lần khi xong. */
+  async createOne(
+    input: Omit<CreateListingInput, 'agentId'>,
+    owner: HomeOwner,
+    user: CurrentUserData,
+    ip: string,
+  ) {
     const { latitude, longitude } = input;
     const point =
       latitude !== undefined && longitude !== undefined
@@ -366,11 +400,16 @@ export class ListingsService {
       entityId: created.id,
       ip,
     });
+    return created;
+  }
+
+  async create({ agentId, ...input }: CreateListingInput, user: CurrentUserData, ip: string) {
+    const created = await this.createOne(input, await this.ownerOf(agentId, user), user, ip);
     await this.webCache.refresh(['listings']);
     return ok(created);
   }
 
-  async update(id: string, input: UpdateListingInput, user: CurrentUserData, ip: string) {
+  async updateOne(id: string, input: UpdateListingInput, user: CurrentUserData, ip: string) {
     const point = await this.movedPoint(id, input);
     const updated = await this.listings.update(id, { ...input, ...point });
     const changes = changesOf(updated.before, input);
@@ -386,12 +425,16 @@ export class ListingsService {
         meta: { changes },
       });
     }
-    await this.webCache.refresh(['listings']);
-    return ok({ id: updated.id });
+    return { id: updated.id };
   }
 
-  async assign(id: string, agentId: string, user: CurrentUserData, ip: string): Promise<void> {
-    const person = await this.brokerages.assignee(agentId, user);
+  async update(id: string, input: UpdateListingInput, user: CurrentUserData, ip: string) {
+    const updated = await this.updateOne(id, input, user, ip);
+    await this.webCache.refresh(['listings']);
+    return ok(updated);
+  }
+
+  async assignOne(id: string, person: AssigneeRow, user: CurrentUserData, ip: string) {
     const assigned = await this.listings.assign(id, person);
     if (!assigned) throw invalidAssignee();
     const { from } = assigned;
@@ -405,10 +448,14 @@ export class ListingsService {
       ip,
       meta: { changes: [{ field: 'agent', from: from?.displayName ?? null, to: person.name }] },
     });
+  }
+
+  async assign(id: string, agentId: string, user: CurrentUserData, ip: string): Promise<void> {
+    await this.assignOne(id, await this.brokerages.assignee(agentId, user), user, ip);
     await this.webCache.refresh(['listings']);
   }
 
-  async remove(id: string, user: CurrentUserData, ip: string): Promise<void> {
+  async removeOne(id: string, user: CurrentUserData, ip: string): Promise<void> {
     const removed = await this.listings.softDelete(id);
     await this.audit.record({
       actorId: user.id,
@@ -418,6 +465,10 @@ export class ListingsService {
       entityId: id,
       ip,
     });
+  }
+
+  async remove(id: string, user: CurrentUserData, ip: string): Promise<void> {
+    await this.removeOne(id, user, ip);
     await this.webCache.refresh(['listings']);
   }
 
