@@ -55,7 +55,7 @@ function InviteForm({ onDone }: { onDone: () => void }) {
           {...form.register('email')}
         />
         <FieldError id={`${id}-email-error`}>
-          {errors.email ? t('login.errors.email') : null}
+          {errors.email ? t('signup.errors.email') : null}
         </FieldError>
       </Field>
       <Field>
