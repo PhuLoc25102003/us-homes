@@ -63,6 +63,8 @@ export const inboxCountsResponseSchema = envelope(inboxCountsSchema);
 export const OVERVIEW_WEEKS = 12;
 export const REPLY_TIME_DAYS = 30;
 export const UPCOMING_TOUR_DAYS = 7;
+/** Mỗi danh sách ở trang Overview chỉ nêu chừng này dòng, còn lại ở trang đầy đủ. */
+export const OVERVIEW_ROWS = 5;
 
 /** Chỉ có số đếm và tên nhân viên, không có dữ liệu của khách. */
 export const overviewSchema = z.object({
@@ -71,16 +73,22 @@ export const overviewSchema = z.object({
   medianReplyMinutes: z.number().nullable(),
   /** Đủ `OVERVIEW_WEEKS` tuần, cũ trước. `start` là thứ Hai, theo UTC. */
   weeks: z.array(z.object({ start: z.string(), buyers: z.number(), sellers: z.number() })),
-  /** Khách đang mở của từng người, nhiều khách chờ trước. `null` khi người gọi không phải quản lý. */
+  /**
+   * Khách đang mở của từng người. Khách chưa có ai phụ trách đứng đầu, rồi tới người nhiều khách chờ
+   * nhất. `null` khi người gọi không phải quản lý.
+   */
   agents: z
-    .array(
-      z.object({
-        /** `null` là khách chưa có ai phụ trách. */
-        person: assignedAgentSchema,
-        waiting: z.number(),
-        contacted: z.number(),
-      }),
-    )
+    .object({
+      count: z.number(),
+      top: z.array(
+        z.object({
+          /** `null` là khách chưa có ai phụ trách. */
+          person: assignedAgentSchema,
+          waiting: z.number(),
+          contacted: z.number(),
+        }),
+      ),
+    })
     .nullable(),
 });
 export type Overview = z.infer<typeof overviewSchema>;

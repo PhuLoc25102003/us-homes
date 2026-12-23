@@ -26,6 +26,7 @@ Tên file kebab-case, tên component PascalCase. Chỉ thêm `'use client'` khi 
 | Trường trong form               | `Field`, `FieldLabel`, `FieldError` với `Input`, `Textarea`, `Select`                                                                                         |
 | Ô lọc gắn với URL               | `DebouncedInput` trong `components/common/debounced-input.tsx`                                                                                                |
 | Đầu và chân danh sách quản lý   | `ListToolbar`, `ChipFilter`, `Pagination` trong `components/common`                                                                                           |
+| Tóm tắt vài dòng của danh sách  | `ListPanel`, `PanelRow` trong `components/common/list-panel.tsx`                                                                                              |
 | Bảng chọn mở từ nút             | `Popover`, `PopoverTrigger`, `PopoverContent`                                                                                                                 |
 | Nút chọn ảnh từ máy             | `PhotoPicker`; gửi bằng `photoRequest()`, lỗi bằng `photoErrorKey()`                                                                                          |
 | Mời khách đăng nhập             | `useAuthPrompt().setPrompt({ mode, reason })` trong `components/common/auth-prompt.tsx`                                                                       |
@@ -127,6 +128,7 @@ Form dùng React Hook Form với `zodResolver` và schema từ `@homes/shared`: 
 - [ ] Không có hex, class màu mặc định, cỡ chữ mặc định, `style={{ color }}`
 - [ ] Không có chữ cứng, đủ key ở `en` và `es`
 - [ ] Có loading, empty, error, success nếu component hiển thị dữ liệu
+- [ ] Danh sách vẫn dùng được khi có vài trăm dòng (`docs/10-design-direction.md`, mục "Dữ liệu nhiều thì sao")
 - [ ] Đúng ở light và dark (dark theo `prefers-color-scheme`, giả lập trong DevTools)
 - [ ] Dùng được bằng bàn phím, vòng focus thấy rõ, thứ tự tab hợp lý
 - [ ] Vùng bấm tối thiểu 44 × 44 px

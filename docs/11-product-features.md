@@ -243,8 +243,25 @@ Mỗi con số phải trả lời "hôm nay cần làm gì". Quản lý cần bi
 - [x] Biểu đồ khách mới theo tuần, 12 tuần. Dưới 10 khách thì không vẽ, chỉ nói rõ lý do. Có bảng số cho trình đọc màn hình.
 - [x] Quản lý thấy số khách đang chờ và đang theo của từng người, ai nhiều khách chờ nhất đứng đầu. Agent không thấy số của người khác.
 - [x] Năm nhà đang bán được hỏi nhiều nhất, kèm số lượt lưu.
-- [x] Công ty B không thấy số của công ty A; người mua và ADMIN không mở được.
+- [x] Công ty B không thấy số của công ty A; người mua không mở được, ADMIN có trang riêng (mục M).
 
 **Kỹ thuật:** `GET /leads/overview`, chỉ trả số đếm và tên nhân viên, không có dữ liệu của khách nên không ghi nhật ký. Cột `Lead.firstRepliedAt` ghi lúc tin rời trạng thái `new` lần đầu; tin cũ để trống và không tính. Thời gian trả lời là số trung vị của tin nhận trong 30 ngày, để một tin bị bỏ quên không kéo lệch cả con số.
 
-**Không làm:** xếp hạng agent cho cả công ty xem, đếm lượt xem nhà, trang thống kê cho người mua. Số liệu cho ADMIN để đợt sau.
+**Không làm:** xếp hạng agent cho cả công ty xem, đếm lượt xem nhà, trang thống kê cho người mua.
+
+## M. Overview cho hỗ trợ hệ thống, biểu đồ lịch sử giá
+
+ADMIN giữ trang chạy an toàn, nên cần biết ai chưa bật xác thực hai lớp và tài khoản có tăng bất thường không. Người mua cần thấy giá một căn nhà đã đi thế nào để trả giá.
+
+**Tiêu chí**
+
+- [x] ADMIN có trang Overview: nhà đang bán, tài khoản mới trong tuần, nhân viên chưa bật xác thực hai lớp, tài khoản bị khoá; tài khoản mới theo tuần; quy mô từng công ty.
+- [x] ADMIN thấy tên người chưa bật xác thực hai lớp để nhắc, và không thấy gì về khách của công ty.
+- [x] Mỗi danh sách ở Overview hiện tối đa 5 dòng, kèm tổng số và link tới trang đầy đủ. ADMIN có trang Brokerages để tìm công ty.
+- [x] Đầu trang Overview nói thành câu việc quan trọng nhất của từng vai trò: agent, quản lý, hỗ trợ hệ thống.
+- [x] Trang nhà vẽ đường giá khi giá đã đổi từ hai lần, ít hơn thì chỉ có danh sách. Nhà không còn bán thì đường giá dừng ở lần đổi cuối.
+- [x] Danh sách các lần đổi giá vẫn có đủ số, cho trình đọc màn hình và người không xem được hình.
+
+**Kỹ thuật:** `GET /users/overview`, chỉ ADMIN, trả số đếm và tên nhân viên. Biểu đồ dùng Recharts, chỉ tải khi có hình để vẽ. Khách và tài khoản mới theo tuần là cột chồng; đường giá là bậc thang vì giá đứng yên giữa hai lần đổi, dữ liệu là `priceHistory` có sẵn.
+
+**Không làm:** ước tính giá trị căn nhà, dự đoán giá, so với giá trung bình của khu vực.

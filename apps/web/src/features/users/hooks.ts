@@ -6,12 +6,25 @@ import { useRouter } from 'next/navigation';
 import { accountKey } from '@/lib/api/account-key';
 import { browserApi } from '@/lib/api/client';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
-import { brokeragesOptions, userOptions, usersOptions, type UserFilter } from './queries';
+import {
+  brokerageSizesOptions,
+  brokeragesOptions,
+  siteOverviewOptions,
+  userOptions,
+  usersOptions,
+  type BrokerageFilter,
+  type UserFilter,
+} from './queries';
 
 export const useUsers = (filter: UserFilter) =>
   useQuery({ ...usersOptions(filter, browserApi), placeholderData: keepPreviousData });
 
 export const useUser = (id: string) => useQuery(userOptions(id, browserApi));
+
+export const useSiteOverview = () => useQuery(siteOverviewOptions(browserApi));
+
+export const useBrokerageSizes = (filter: BrokerageFilter) =>
+  useQuery({ ...brokerageSizesOptions(filter, browserApi), placeholderData: keepPreviousData });
 
 export const useBrokerages = () => useQuery(brokeragesOptions(browserApi));
 

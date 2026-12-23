@@ -11,7 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { cn, initials } from '@/lib/utils';
-import { isAgent, isStaff } from '../queries';
+import { isStaff } from '../queries';
 import { LogoutDialog } from './logout-dialog';
 
 const ROW =
@@ -113,12 +113,10 @@ export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean 
           <div className="pt-2" onClick={() => setIsOpen(false)}>
             {staff ? (
               <>
-                {isAgent(user) ? (
-                  <AppLink href={toPath(routes.overview)} className={ROW}>
-                    <LayoutDashboard aria-hidden className="size-5 text-text-muted" />
-                    {t('overview.title')}
-                  </AppLink>
-                ) : null}
+                <AppLink href={toPath(routes.overview)} className={ROW}>
+                  <LayoutDashboard aria-hidden className="size-5 text-text-muted" />
+                  {t('overview.title')}
+                </AppLink>
                 <AppLink href={main.href} className={ROW}>
                   <House aria-hidden className="size-5 text-text-muted" />
                   {main.label}

@@ -2,6 +2,8 @@ import type { PriceEvent } from '@homes/shared';
 import { LocalTime } from '@/components/common/local-time';
 import type { Translate } from '@/lib/i18n/server';
 import { formatUsd } from '@/lib/utils';
+import { priceSeries } from '../price-series';
+import { PriceChart } from './price-chart';
 
 function describe({ changeUsd, status }: PriceEvent, t: Translate): string {
   if (changeUsd === null) return t('priceHistory.listed');
@@ -15,17 +17,27 @@ function describe({ changeUsd, status }: PriceEvent, t: Translate): string {
     .join('. ');
 }
 
+interface Props {
+  /** Mới nhất trước. */
+  events: PriceEvent[];
+  /** Lúc dựng trang, `null` khi nhà không còn bán. */
+  now: string | null;
+  t: Translate;
+}
+
 /**
  * Giá chỉ hiện ở dòng có đổi giá: dòng "Đã bán" mà kèm giá đang rao thì khách tưởng đó là giá bán,
  * thứ mà nhiều bang không công bố.
  */
-export function PriceHistory({ events, t }: { events: PriceEvent[]; t: Translate }) {
+export function PriceHistory({ events, now, t }: Props) {
   if (!events.some(({ changeUsd }) => changeUsd !== null)) return null;
+  const points = priceSeries(events, now);
   return (
     <section aria-labelledby="price-history-title">
       <h2 id="price-history-title" className="text-h3 font-semibold">
         {t('priceHistory.title')}
       </h2>
+      {points ? <PriceChart points={points} /> : null}
       <ol className="mt-3">
         {events.map((event) => (
           <li

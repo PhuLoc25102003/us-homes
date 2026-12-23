@@ -42,6 +42,7 @@
     "react-hook-form": "^7.94.0",
     "react-i18next": "18.0.3",
     "react-map-gl": "^8.0.0",
+    "recharts": "^3.11.3",
     "server-only": "^0.0.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.0",

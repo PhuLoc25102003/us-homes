@@ -146,9 +146,7 @@ export function AccountNav({ inboxBadge }: { inboxBadge: ReactNode }) {
     return { href, label, short, Icon, isCurrent: pathname.startsWith(href) };
   };
   const work = [
-    ...(isAgent(user)
-      ? [item(routes.overview, t('overview.title'), t('account.short.overview'), LayoutDashboard)]
-      : []),
+    item(routes.overview, t('overview.title'), t('account.short.overview'), LayoutDashboard),
     item(routes.manageHomes, t('account.homes'), t('account.short.homes'), House),
     ...(isAgent(user)
       ? [
@@ -166,7 +164,10 @@ export function AccountNav({ inboxBadge }: { inboxBadge: ReactNode }) {
         ]
       : []),
     ...(isSiteSupport(user)
-      ? [item(routes.users, t('account.users'), t('account.users'), Users)]
+      ? [
+          item(routes.users, t('account.users'), t('account.users'), Users),
+          item(routes.brokerages, t('brokerages.title'), t('brokerages.title'), Building2),
+        ]
       : []),
     ...(isManager(user) || isSiteSupport(user)
       ? [item(routes.activity, t('account.activity'), t('account.activity'), History)]

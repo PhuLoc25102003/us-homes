@@ -467,7 +467,6 @@
     "loading": "Cargando tus números",
     "buyersWaiting": "Compradores en espera",
     "sellersWaiting": "Vendedores en espera",
-    "waitingHint": "Aún sin respuesta",
     "toursHint": "En los próximos {{count}} días",
     "reply": "Primera respuesta habitual",
     "replyHint": "La mitad se respondió antes, últimos {{count}} días",
@@ -475,7 +474,6 @@
     "weekly": "Clientes nuevos por semana",
     "tooFew": "{{count}} en las últimas 12 semanas. El gráfico aparece cuando haya {{min}}, para que una semana tranquila no parezca una tendencia.",
     "thisWeek": "Esta semana",
-    "weekOf": "Semana del {{day}}",
     "asTable": "Ver los números",
     "week": "Semana del",
     "workload": "Compradores por agente",
@@ -488,7 +486,53 @@
     "popular": "Casas por las que preguntan",
     "popularHint": "En venta ahora, primero las que tienen más mensajes.",
     "popularEmpty": "Aún no hay mensajes ni guardados en casas en venta.",
-    "allHomes": "Ver todas las casas en venta"
+    "allHomes": "Ver todas las casas en venta",
+    "youWaiting_zero": "Nadie espera una respuesta",
+    "youWaiting_one": "{{count}} persona espera tu respuesta",
+    "youWaiting_other": "{{count}} personas esperan tu respuesta",
+    "teamWaiting_zero": "Nadie espera a tu equipo",
+    "teamWaiting_one": "{{count}} persona espera a tu equipo",
+    "teamWaiting_other": "{{count}} personas esperan a tu equipo",
+    "openInbox": "Responder",
+    "clients": "Compradores por responder",
+    "clientsHint": "Primero los más recientes.",
+    "clientsEmpty": "Ya respondiste a todos los compradores.",
+    "allClients": "Verlos en tu bandeja",
+    "nextTours": "Tus próximas visitas",
+    "nextToursHint": "Primero las más cercanas.",
+    "allTours": "Ver todas las visitas",
+    "allStaff": "Ver todo el personal"
+  },
+  "siteOverview": {
+    "homes": "Casas en venta",
+    "homesHint": "Agregadas por el equipo, sin las del MLS",
+    "accounts": "Cuentas nuevas",
+    "noMfaHint": "Las páginas de trabajo siguen cerradas hasta que activen el acceso en dos pasos.",
+    "locked": "Cuentas bloqueadas",
+    "lockedHint": "No pueden iniciar sesión",
+    "weekly": "Cuentas nuevas por semana",
+    "noMfaTitle": "Recuérdaselo a estas personas",
+    "noMfaList": "Aún sin acceso en dos pasos.",
+    "noMfaNone": "Todo el equipo tiene activado el acceso en dos pasos.",
+    "brokeragesHint": "Primero las que tienen más casas en venta. Elige una para ver a su gente.",
+    "noMfa_zero": "Todo el equipo puede trabajar",
+    "noMfa_one": "{{count}} persona del equipo aún no puede trabajar",
+    "noMfa_other": "{{count}} personas del equipo aún no pueden trabajar",
+    "noMfaAction": "Ver quiénes",
+    "noMfaAll": "Ver a las {{count}} personas",
+    "allBrokerages": "Ver las {{count}} agencias"
+  },
+  "brokerages": {
+    "title": "Agencias",
+    "intro": "Todas las agencias del sitio, primero las que tienen más casas en venta. Abre una para ver a su gente.",
+    "search": "Nombre de la agencia",
+    "loading": "Cargando agencias",
+    "emptyTitle": "No se encontró ninguna agencia",
+    "emptyHint": "Prueba con parte del nombre.",
+    "homes_one": "{{count}} casa",
+    "homes_other": "{{count}} casas",
+    "people_one": "{{count}} persona",
+    "people_other": "{{count}} personas"
   },
   "manage": {
     "title": "Administrar casas",
@@ -1001,9 +1045,11 @@
   },
   "priceHistory": {
     "title": "Historial de precios",
+    "price": "Precio",
     "listed": "Publicada",
     "cut": "Bajó {{amount}}",
     "raised": "Subió {{amount}}",
+    "today": "Hoy",
     "status": {
       "active": "De nuevo en venta",
       "pending": "Venta pendiente",
@@ -1241,7 +1287,8 @@
       "done": "La cuenta de {{name}} vuelve a estar abierta."
     },
     "anyBrokerage": "Todas las agencias",
-    "anyStatus": "Abiertas y bloqueadas"
+    "anyStatus": "Abiertas y bloqueadas",
+    "noMfa": "Sin acceso en dos pasos"
   },
   "activity": {
     "title": "Actividad",

@@ -2,6 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import {
   ERROR_CODES,
   LEAD_EXPORT_LIMIT,
+  OVERVIEW_ROWS,
   OVERVIEW_WEEKS,
   REPLY_TIME_DAYS,
   UPCOMING_TOUR_DAYS,
@@ -14,6 +15,7 @@ import {
   type UpdateFollowUpInput,
 } from '@homes/shared';
 import { cursorPage, newestPage, ok } from '../../common/base/pagination';
+import { DAY_MS, lastWeeks } from '../../common/base/weeks';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
@@ -44,16 +46,6 @@ const toLead = ({ listing: { deletedAt, ...listing }, assignee, ...lead }: LeadR
 const LATEST_UTC_OFFSET_MS = 10 * 3_600_000;
 const usToday = () =>
   new Date(new Date(Date.now() - LATEST_UTC_OFFSET_MS).toISOString().slice(0, 10));
-
-const DAY_MS = 86_400_000;
-/** Thứ Hai của tuần này và các tuần trước, cũ trước, theo UTC như `date_trunc('week')`. */
-function lastWeeks(count: number): string[] {
-  const today = new Date();
-  const monday = today.getTime() - ((today.getUTCDay() + 6) % 7) * DAY_MS;
-  return Array.from({ length: count }, (_, index) =>
-    new Date(monday - (count - 1 - index) * 7 * DAY_MS).toISOString().slice(0, 10),
-  );
-}
 
 const leadNotFound = () =>
   new AppError(ERROR_CODES.LEAD_NOT_FOUND, 'Lead not found', HttpStatus.NOT_FOUND);
@@ -166,7 +158,10 @@ export class LeadsService {
     } satisfies Overview);
   }
 
-  /** Mọi người trong công ty, kể cả người chưa có khách, và người đã nghỉ mà còn khách. */
+  /**
+   * Tính cả người chưa có khách, và người đã nghỉ mà còn khách. Khách chưa có ai phụ trách luôn đứng
+   * đầu, để không bị cắt mất.
+   */
   private async workload(user: CurrentUserData): Promise<Overview['agents']> {
     if (user.role !== 'BROKER_ADMIN' || !user.brokerageId) return null;
     const [{ data: staff }, open] = await Promise.all([
@@ -174,10 +169,16 @@ export class LeadsService {
       this.leads.openByAgent(user.brokerageId),
     ]);
     const idle = staff.filter(({ id }) => !open.some(({ person }) => person?.id === id));
-    return [
+    const everyone = [
       ...open,
       ...idle.map(({ id, name }) => ({ person: { id, name }, waiting: 0, contacted: 0 })),
-    ].sort((a, b) => b.waiting - a.waiting || b.contacted - a.contacted);
+    ].sort(
+      (a, b) =>
+        Number(b.person === null) - Number(a.person === null) ||
+        b.waiting - a.waiting ||
+        b.contacted - a.contacted,
+    );
+    return { count: everyone.length, top: everyone.slice(0, OVERVIEW_ROWS) };
   }
 
   async update(id: string, input: UpdateFollowUpInput, user: CurrentUserData, ip: string) {

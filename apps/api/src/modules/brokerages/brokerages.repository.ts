@@ -1,6 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { OWN_LISTING_SOURCES, type Assignee, type Brokerage } from '@homes/shared';
+import {
+  OWN_LISTING_SOURCES,
+  type Assignee,
+  type Brokerage,
+  type BrokerageSize,
+} from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
+import { contains, escapeLike } from '../../common/base/text-search';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 export type SiteBrokerage = Brokerage & { id: string };
@@ -44,6 +50,30 @@ export class BrokeragesRepository extends BaseRepository {
       }
       return before;
     });
+  }
+
+  count(text: string): Promise<number> {
+    return this.prisma.brokerage.count({ where: text ? { name: contains(text) } : {} });
+  }
+
+  /**
+   * Nhiều nhà đang bán nhất đứng đầu. Xếp và cắt trang trong database: Prisma không xếp được theo số
+   * nhà có điều kiện. Điều kiện của nhà giống `HOME_FOR_SALE` trong `users.repository.ts`.
+   */
+  sizes(text: string, skip: number, take: number): Promise<BrokerageSize[]> {
+    return this.prisma.$queryRaw<BrokerageSize[]>`
+      SELECT b.id, b.name,
+        (SELECT count(*)::int FROM "User" u
+          WHERE u."brokerageId" = b.id AND u."deletedAt" IS NULL
+            AND u.role IN ('AGENT', 'BROKER_ADMIN')) AS staff,
+        (SELECT count(*)::int FROM "Listing" l
+          WHERE l."brokerageId" = b.id AND l."deletedAt" IS NULL AND l.status = 'active'
+            AND l.source = ANY(${OWN_LISTING_SOURCES})) AS "homesForSale"
+      FROM "Brokerage" b
+      WHERE b.name ILIKE ${`%${escapeLike(text)}%`}
+      ORDER BY "homesForSale" DESC, b.name, b.id
+      LIMIT ${take} OFFSET ${skip}
+    `;
   }
 
   listNames() {

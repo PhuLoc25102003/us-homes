@@ -15,28 +15,29 @@ Trạng thái: **Đang dùng**; **Đã cài** (có trong `package.json`, code ch
 
 ## Web
 
-| Nhu cầu                    | Thư viện                                      | Trạng thái                                                                       |
-| -------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------- |
-| Dữ liệu server, cache      | TanStack Query                                | Đang dùng                                                                        |
-| Gọi API có kiểu            | openapi-fetch, openapi-typescript             | Đang dùng                                                                        |
-| Trạng thái trên URL        | nuqs                                          | Đang dùng                                                                        |
-| Form                       | React Hook Form, Zod                          | Đang dùng                                                                        |
-| Đa ngôn ngữ                | i18next, react-i18next                        | Đang dùng                                                                        |
-| Style, biến thể            | Tailwind CSS 4, cva, tailwind-merge           | Đang dùng                                                                        |
-| Icon                       | lucide-react                                  | Đang dùng                                                                        |
-| Field, textarea            | Mã nguồn theo shadcn/ui trong `components/ui` | Đang dùng                                                                        |
-| Dialog, menu, tooltip      | shadcn/ui trên Radix                          | Đang dùng alert-dialog, dialog, popover, select, slider; loại khác khi cần       |
-| Ô gõ có gợi ý              | cmdk (Command của shadcn/ui)                  | Đang dùng                                                                        |
-| Mã QR                      | qrcode.react                                  | Đang dùng, vẽ SVG trong trình duyệt nên khoá bí mật không ra ngoài               |
-| Chuyển động                | CSS và `ViewTransition` của React             | Đang dùng, không thêm thư viện                                                   |
-| Sáng, tối                  | CSS `light-dark()` và `lib/theme.ts`          | Không dùng next-themes: script của nó cần nonce, trang công khai sẽ mất bản tĩnh |
-| Trì hoãn ô nhập (debounce) | use-debounce                                  | Đang dùng trong `debounced-input.tsx`                                            |
-| Toast                      | sonner                                        | Đang dùng                                                                        |
-| Chống bot ở form           | @marsidev/react-turnstile                     | Đang dùng qua `components/common/bot-check.tsx`                                  |
-| Bản đồ                     | react-map-gl (`/maplibre`), MapLibre          | Đang dùng                                                                        |
-| Gom cụm marker             | `cluster` của GeoJSON source MapLibre         | Đang dùng                                                                        |
-| Danh sách rất dài          | TanStack Virtual                              | Đã chọn, chỉ dùng khi đo thấy chậm                                               |
-| State client dùng chung    | Không có                                      | Dùng URL hoặc TanStack Query; cần store thì hỏi                                  |
+| Nhu cầu                    | Thư viện                                      | Trạng thái                                                                                                   |
+| -------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Dữ liệu server, cache      | TanStack Query                                | Đang dùng                                                                                                    |
+| Gọi API có kiểu            | openapi-fetch, openapi-typescript             | Đang dùng                                                                                                    |
+| Trạng thái trên URL        | nuqs                                          | Đang dùng                                                                                                    |
+| Form                       | React Hook Form, Zod                          | Đang dùng                                                                                                    |
+| Đa ngôn ngữ                | i18next, react-i18next                        | Đang dùng                                                                                                    |
+| Style, biến thể            | Tailwind CSS 4, cva, tailwind-merge           | Đang dùng                                                                                                    |
+| Icon                       | lucide-react                                  | Đang dùng                                                                                                    |
+| Field, textarea            | Mã nguồn theo shadcn/ui trong `components/ui` | Đang dùng                                                                                                    |
+| Dialog, menu, tooltip      | shadcn/ui trên Radix                          | Đang dùng alert-dialog, dialog, popover, select, slider; loại khác khi cần                                   |
+| Ô gõ có gợi ý              | cmdk (Command của shadcn/ui)                  | Đang dùng                                                                                                    |
+| Mã QR                      | qrcode.react                                  | Đang dùng, vẽ SVG trong trình duyệt nên khoá bí mật không ra ngoài                                           |
+| Chuyển động                | CSS và `ViewTransition` của React             | Đang dùng, không thêm thư viện                                                                               |
+| Sáng, tối                  | CSS `light-dark()` và `lib/theme.ts`          | Không dùng next-themes: script của nó cần nonce, trang công khai sẽ mất bản tĩnh                             |
+| Trì hoãn ô nhập (debounce) | use-debounce                                  | Đang dùng trong `debounced-input.tsx`                                                                        |
+| Toast                      | sonner                                        | Đang dùng                                                                                                    |
+| Chống bot ở form           | @marsidev/react-turnstile                     | Đang dùng qua `components/common/bot-check.tsx`                                                              |
+| Bản đồ                     | react-map-gl (`/maplibre`), MapLibre          | Đang dùng                                                                                                    |
+| Biểu đồ                    | Recharts                                      | Đang dùng, tải bằng `next/dynamic`: `weekly-bars.tsx`, `price-line.tsx`. Màu lấy từ `--chart-1`, `--chart-2` |
+| Gom cụm marker             | `cluster` của GeoJSON source MapLibre         | Đang dùng                                                                                                    |
+| Danh sách rất dài          | TanStack Virtual                              | Đã chọn, chỉ dùng khi đo thấy chậm                                                                           |
+| State client dùng chung    | Không có                                      | Dùng URL hoặc TanStack Query; cần store thì hỏi                                                              |
 
 ## API
 
@@ -83,6 +84,6 @@ Trạng thái: **Đang dùng**; **Đã cài** (có trong `package.json`, code ch
 
 `npm run lint` so danh sách này với `dependencies` của từng `package.json` (`scripts/check-tech-stack.mjs`). Thêm hoặc gỡ gói thì sửa ở đây cùng commit.
 
-- **apps/web:** `@hookform/resolvers`, `@marsidev/react-turnstile`, `@radix-ui/react-alert-dialog`, `@radix-ui/react-dialog`, `@radix-ui/react-popover`, `@radix-ui/react-select`, `@radix-ui/react-slider`, `@radix-ui/react-slot`, `@sentry/nextjs`, `@simplewebauthn/browser`, `@t3-oss/env-nextjs`, `@tanstack/react-query`, `class-variance-authority`, `clsx`, `cmdk`, `i18next`, `lucide-react`, `maplibre-gl`, `next`, `nuqs`, `openapi-fetch`, `qrcode.react`, `react`, `react-dom`, `react-hook-form`, `react-i18next`, `react-map-gl`, `server-only`, `sonner`, `tailwind-merge`, `use-debounce`, `zod`
+- **apps/web:** `@hookform/resolvers`, `@marsidev/react-turnstile`, `@radix-ui/react-alert-dialog`, `@radix-ui/react-dialog`, `@radix-ui/react-popover`, `@radix-ui/react-select`, `@radix-ui/react-slider`, `@radix-ui/react-slot`, `@sentry/nextjs`, `@simplewebauthn/browser`, `@t3-oss/env-nextjs`, `@tanstack/react-query`, `class-variance-authority`, `clsx`, `cmdk`, `i18next`, `lucide-react`, `maplibre-gl`, `next`, `nuqs`, `openapi-fetch`, `qrcode.react`, `react`, `react-dom`, `react-hook-form`, `react-i18next`, `react-map-gl`, `recharts`, `server-only`, `sonner`, `tailwind-merge`, `use-debounce`, `zod`
 - **apps/api:** `@aws-sdk/client-s3`, `@better-auth/passkey`, `@date-fns/tz`, `@fastify/compress`, `@fastify/cookie`, `@fastify/helmet`, `@fastify/multipart`, `@fastify/static`, `@nestjs/common`, `@nestjs/config`, `@nestjs/core`, `@nestjs/jwt`, `@nestjs/platform-fastify`, `@nestjs/schedule`, `@nestjs/swagger`, `@nestjs/throttler`, `@prisma/adapter-pg`, `@prisma/client`, `@sentry/nestjs`, `@upstash/redis`, `argon2`, `better-auth`, `bowser`, `csv-stringify`, `dotenv`, `fastify`, `nestjs-pino`, `nodemailer`, `openid-client`, `p-limit`, `pino`, `pino-http`, `reflect-metadata`, `rxjs`, `sharp`, `zod`
 - **packages/shared:** `zod`

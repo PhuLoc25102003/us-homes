@@ -1,5 +1,5 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
-import { isoDay, OVERVIEW_WEEKS, type Overview } from '@homes/shared';
+import { isoDay, OVERVIEW_ROWS, OVERVIEW_WEEKS, type Overview } from '@homes/shared';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Prisma } from '../src/generated/prisma/client';
@@ -82,12 +82,15 @@ describe('GET /leads/overview', () => {
     const all = await overview(a.manager.auth);
     expect(all.weeks).toHaveLength(OVERVIEW_WEEKS);
     expect(all.weeks.at(-1)).toMatchObject({ buyers: 6, sellers: 1 });
-    expect(all.agents).toEqual([
-      { person: { id: a.other.id, name: 'Bob' }, waiting: 2, contacted: 0 },
-      { person: { id: a.agent.id, name: 'Ann' }, waiting: 1, contacted: 1 },
-      { person: null, waiting: 1, contacted: 0 },
-      { person: { id: a.manager.id, name: 'Manager' }, waiting: 0, contacted: 0 },
-    ]);
+    expect(all.agents).toEqual({
+      count: 4,
+      top: [
+        { person: null, waiting: 1, contacted: 0 },
+        { person: { id: a.other.id, name: 'Bob' }, waiting: 2, contacted: 0 },
+        { person: { id: a.agent.id, name: 'Ann' }, waiting: 1, contacted: 1 },
+        { person: { id: a.manager.id, name: 'Manager' }, waiting: 0, contacted: 0 },
+      ],
+    });
     expect(JSON.stringify(all)).not.toMatch(/Secret|client@/);
 
     const mine = await overview(a.agent.auth);
@@ -96,7 +99,21 @@ describe('GET /leads/overview', () => {
 
     const outside = await overview(b.manager.auth);
     expect(outside.weeks.every(({ buyers, sellers }) => buyers + sellers === 0)).toBe(true);
-    expect(outside.agents!.map(({ person }) => person?.id)).not.toContain(a.agent.id);
+    expect(outside.agents!.top.map(({ person }) => person?.id)).not.toContain(a.agent.id);
+  });
+
+  it('công ty đông người thì chỉ nêu vài người, khách chưa có ai phụ trách không bị cắt', async () => {
+    const { brokerageId, manager, lead } = await company();
+    for (let index = 0; index < OVERVIEW_ROWS; index++) {
+      const { id } = await createUser(app, { role: 'AGENT', brokerageId });
+      await lead({ assignedAgentId: id });
+      await lead({ assignedAgentId: id });
+    }
+    await lead({ assignedAgentId: null });
+    const { agents } = await overview(manager.auth);
+    expect(agents!.count).toBe(OVERVIEW_ROWS + 4);
+    expect(agents!.top.map(({ waiting }) => waiting)).toEqual([1, 2, 2, 2, 2]);
+    expect(agents!.top[0]!.person).toBeNull();
   });
 
   it('tuần cũ nhất đứng đầu, tin cũ hơn thì không đếm', async () => {

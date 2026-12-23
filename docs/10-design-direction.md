@@ -129,6 +129,29 @@ Nhân viên có khu làm việc. Từ 1024 px: cột menu 13rem bên trái, dín
 
 Mọi danh sách quản lý có cùng phần đầu: một hàng gồm ô tìm, các ô lọc có viền và nút chính (`ListToolbar`), rồi một khung bo tròn chứa các lựa chọn chính như trạng thái hay vai trò (`ChipFilter`, `LinkFilter`). Danh sách bên dưới nằm trong một khung nền `surface` (`FRAME`), các dòng ngăn nhau bằng đường kẻ (người dùng chê bản không khung là không biết nhìn vào đâu). Mỗi dòng có một điểm neo bên trái (ảnh nhà, chữ cái đầu của tên, biểu tượng nhóm việc), tên đậm nhất, phần phụ nhỏ và xám; giá, vai trò, trạng thái nằm thành cột hoặc nhãn màu. Tìm kiếm đã lưu, bảng thông tin của một người (`FactList`), mỗi phần của form nhà và mỗi `SettingsSection` dùng cùng khung; không lồng khung trong khung. Dưới 1024 px các ô lọc gom vào một nút, khung lựa chọn vuốt ngang. Chân danh sách là `Pagination`: đang xem mục nào trên tổng số, và số trang nếu có hơn một trang.
 
+### Dữ liệu nhiều thì sao
+
+Mỗi danh sách, kể cả danh sách nhỏ, phải trả lời được câu này trước khi viết code. Thử với 0, 1, vài dòng và vài trăm dòng.
+
+| Danh sách                                 | Khi dữ liệu nhiều                                                                                             |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Tóm tắt, ở Overview hay trang chủ         | Vài dòng quan trọng nhất (`OVERVIEW_ROWS` = 5), tổng số, và link "See all" tới trang đầy đủ. Dùng `ListPanel` |
+| Trang quản lý                             | Tìm, lọc, chia trang: `ListToolbar`, `Pagination`                                                             |
+| Dòng thời gian, tin nhắn, trang công khai | Cursor, nút xem thêm (`MessageList`)                                                                          |
+| Ô chọn                                    | Quá khoảng 20 lựa chọn thì phải gõ để tìm (`Command`), không bắt cuộn                                         |
+| Biểu đồ                                   | Số cột cố định theo thời gian; quá nhiều nhóm thì gộp phần còn lại                                            |
+
+- Nói rõ vì sao những dòng này được chọn ("Newest first"). Việc cần xử lý gấp, như khách chưa có ai phụ trách, luôn đứng đầu để không bị cắt.
+- Link "See all" mở đúng danh sách đã lọc, tổng số ở hai nơi bằng nhau. Mọi dòng đã hiện thì không có link.
+- API xếp và cắt trong database, không tải hết rồi cắt ở web hay trong service.
+- Test có ca nhiều hơn số dòng được hiện.
+
+### Trang Overview
+
+Mỗi vai trò có một câu hỏi, và câu trả lời nằm trong dải xanh đậm đầu trang (`FocusBand`): agent "ai đang chờ mình", quản lý "đội mình có theo kịp không", hỗ trợ hệ thống "ai chưa làm việc được". Dưới câu đó là một nút và bốn số phụ. Hết việc thì mặt trời của trang chủ hiện lên và nút biến mất. Tiêu đề trang vẫn dùng `PageHeading` như mọi trang tài khoản. Không xếp bốn ô số bằng nhau ở đầu trang: người dùng chê không biết nhìn vào đâu.
+
+Dưới dải đầu trang là danh sách của riêng vai trò (agent: khách cần trả lời, buổi hẹn; quản lý: việc của từng người; hỗ trợ: người cần nhắc, các công ty), rồi mới tới biểu đồ.
+
 ## Trang theo khu vực
 
 `/areas` liệt kê mọi thành phố, xếp theo bang rồi theo tên, nên 3 hay 300 thành phố đều một kiểu. Từ 12 thành phố thì có ô lọc. Lọc ngay trên trình duyệt, không lên URL, để HTML tĩnh có đủ link cho máy tìm kiếm.

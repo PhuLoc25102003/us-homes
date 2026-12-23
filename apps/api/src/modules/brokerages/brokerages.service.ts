@@ -4,9 +4,10 @@ import {
   ERROR_CODES,
   type ActivityChange,
   type Brokerage,
+  type BrokerageSizeQuery,
   type UpdateBrokerageInput,
 } from '@homes/shared';
-import { ok } from '../../common/base/pagination';
+import { ok, pageOf } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError, forbiddenError } from '../../common/errors/app-error';
 import type { Env } from '../../config/env';
@@ -94,6 +95,11 @@ export class BrokeragesService {
     const [person] = await this.findAssignees(user, id);
     if (!person) throw invalidAssignee();
     return person;
+  }
+
+  async sizes({ text, ...paging }: BrokerageSizeQuery) {
+    const { skip, meta } = pageOf(paging, await this.brokerages.count(text));
+    return { meta, data: await this.brokerages.sizes(text, skip, meta.limit) };
   }
 
   async listNames() {

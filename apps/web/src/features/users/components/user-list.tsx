@@ -19,6 +19,8 @@ import { cn } from '@/lib/utils';
 import { useBrokerages, useUsers } from '../hooks';
 import { toUserFilter, userParsers } from '../search-params';
 
+const ACCESS = ['open', 'locked', 'no-mfa'] as const;
+
 /** Mọi tài khoản. Từ khoá không nằm trên URL vì thường là email của một người. */
 export function UserList() {
   const { t } = useTranslation();
@@ -61,11 +63,12 @@ export function UserList() {
             label: t('users.status'),
             value: access ?? '',
             onChange: (value) =>
-              filter({ access: value === 'open' || value === 'locked' ? value : null }),
+              filter({ access: ACCESS.find((access) => access === value) ?? null }),
             options: [
               { value: '', label: t('users.anyStatus') },
               { value: 'open', label: t('users.open') },
               { value: 'locked', label: t('users.locked') },
+              { value: 'no-mfa', label: t('users.noMfa') },
             ],
           },
         ]}

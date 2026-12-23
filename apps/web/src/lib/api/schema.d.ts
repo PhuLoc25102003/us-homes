@@ -517,6 +517,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Accounts, homes and brokerages of the whole site, without client data */
+        get: operations["UserAdminController_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/{id}": {
         parameters: {
             query?: never;
@@ -563,6 +580,92 @@ export interface paths {
         put?: never;
         /** Unlock an account */
         post: operations["UserAdminController_unlock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brokerages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Names of every brokerage */
+        get: operations["BrokeragesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brokerages/sizes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Brokerages with how many people and homes for sale they have */
+        get: operations["BrokeragesController_sizes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brokerages/assignees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People who can be put in charge of a home or a client */
+        get: operations["BrokeragesController_assignees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brokerages/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Name and license of the caller brokerage */
+        get: operations["BrokeragesController_mine"];
+        /** Change the name and license of the caller brokerage */
+        put: operations["BrokeragesController_updateMine"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brokerages/site": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Licensed brokerage behind this site */
+        get: operations["BrokeragesController_site"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -944,75 +1047,6 @@ export interface paths {
         post?: never;
         /** Cancel an open house */
         delete: operations["OpenHousesController_remove"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/brokerages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Names of every brokerage */
-        get: operations["BrokeragesController_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/brokerages/assignees": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** People who can be put in charge of a home or a client */
-        get: operations["BrokeragesController_assignees"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/brokerages/mine": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Name and license of the caller brokerage */
-        get: operations["BrokeragesController_mine"];
-        /** Change the name and license of the caller brokerage */
-        put: operations["BrokeragesController_updateMine"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/brokerages/site": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Licensed brokerage behind this site */
-        get: operations["BrokeragesController_site"];
-        put?: never;
-        post?: never;
-        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2738,6 +2772,7 @@ export interface operations {
                     role?: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
                     brokerageId?: string;
                     isLocked?: boolean;
+                    needsMfa?: boolean;
                 };
             };
         };
@@ -2761,6 +2796,52 @@ export interface operations {
                             page: number;
                             limit: number;
                             total: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    UserAdminController_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            homesForSale: number;
+                            lockedCount: number;
+                            staffWithoutMfa: {
+                                count: number;
+                                people: {
+                                    id: string;
+                                    name: string;
+                                    brokerageName: string | null;
+                                }[];
+                            };
+                            weeks: {
+                                start: string;
+                                buyers: number;
+                                staff: number;
+                            }[];
+                            brokerages: {
+                                count: number;
+                                top: {
+                                    id: string;
+                                    name: string;
+                                    staff: number;
+                                    homesForSale: number;
+                                }[];
+                            };
                         };
                     };
                 };
@@ -2874,6 +2955,174 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    BrokeragesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    BrokeragesController_sizes: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                text?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            staff: number;
+                            homesForSale: number;
+                        }[];
+                        meta: {
+                            page: number;
+                            limit: number;
+                            total: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    BrokeragesController_assignees: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            brokerageId: string;
+                            brokerageName: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    BrokeragesController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            name: string;
+                            licenseNumber: string | null;
+                            licenseState: string | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    BrokeragesController_updateMine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    licenseNumber: string;
+                    licenseState: "" | string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            name: string;
+                            licenseNumber: string | null;
+                            licenseState: string | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    BrokeragesController_site: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            name: string;
+                            licenseNumber: string | null;
+                            licenseState: string | null;
+                        } | null;
+                    };
+                };
             };
         };
     };
@@ -4075,139 +4324,6 @@ export interface operations {
             };
         };
     };
-    BrokeragesController_list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: {
-                            id: string;
-                            name: string;
-                        }[];
-                    };
-                };
-            };
-        };
-    };
-    BrokeragesController_assignees: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: {
-                            id: string;
-                            name: string;
-                            brokerageId: string;
-                            brokerageName: string;
-                        }[];
-                    };
-                };
-            };
-        };
-    };
-    BrokeragesController_mine: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: {
-                            name: string;
-                            licenseNumber: string | null;
-                            licenseState: string | null;
-                        };
-                    };
-                };
-            };
-        };
-    };
-    BrokeragesController_updateMine: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    name: string;
-                    licenseNumber: string;
-                    licenseState: "" | string;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: {
-                            name: string;
-                            licenseNumber: string | null;
-                            licenseState: string | null;
-                        };
-                    };
-                };
-            };
-        };
-    };
-    BrokeragesController_site: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: {
-                            name: string;
-                            licenseNumber: string | null;
-                            licenseState: string | null;
-                        } | null;
-                    };
-                };
-            };
-        };
-    };
     SavedHomesController_list: {
         parameters: {
             query?: never;
@@ -4768,13 +4884,16 @@ export interface operations {
                                 sellers: number;
                             }[];
                             agents: {
-                                person: {
-                                    id: string;
-                                    name: string;
-                                } | null;
-                                waiting: number;
-                                contacted: number;
-                            }[] | null;
+                                count: number;
+                                top: {
+                                    person: {
+                                        id: string;
+                                        name: string;
+                                    } | null;
+                                    waiting: number;
+                                    contacted: number;
+                                }[];
+                            } | null;
                         };
                     };
                 };

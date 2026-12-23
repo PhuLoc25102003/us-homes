@@ -2,8 +2,7 @@
 
 import { useTranslation } from 'react-i18next';
 import { AccountError } from '@/components/common/account-error';
-import { AppLink } from '@/components/common/app-link';
-import { FRAME, LIST_ROW } from '@/components/common/message-list';
+import { ListPanel, PanelRow } from '@/components/common/list-panel';
 import { LoadingState } from '@/components/common/state-views';
 import { Skeleton } from '@/components/ui/skeleton';
 import { routes } from '@/lib/routes';
@@ -20,7 +19,7 @@ export function PopularHomes({ agentId }: { agentId?: string }) {
   if (query.isPending) {
     return (
       <LoadingState label={t('search.loading')}>
-        <Skeleton className="h-72" />
+        <Skeleton className="h-96" />
       </LoadingState>
     );
   }
@@ -34,37 +33,21 @@ export function PopularHomes({ agentId }: { agentId?: string }) {
     agent: agentId ?? null,
   });
   return (
-    <section className={FRAME}>
-      <div className="border-b border-border p-4 sm:px-5">
-        <h2 className="text-h2">{t('overview.popular')}</h2>
-        <p className="mt-1 text-small text-text-muted">
-          {homes.length > 0 ? t('overview.popularHint') : t('overview.popularEmpty')}
-        </p>
-      </div>
-      <ul>
-        {homes.map((home) => (
-          <li key={home.id} className={cn(LIST_ROW, 'py-3')}>
-            <AppLink
-              href={toPath(routes.listing(home))}
-              className="relative font-medium break-words underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-2.5 hover:underline"
-            >
-              {home.addressLine}
-            </AppLink>
-            <p className="mt-1 text-small text-text-muted">
-              <span className={cn(home.leadCount > 0 && 'font-semibold text-text')}>
-                {t('manage.leads', { count: home.leadCount })}
-              </span>
-              {` · ${t('manage.saves', { count: home.savedCount })} · ${home.city}, ${home.state}`}
-            </p>
-          </li>
-        ))}
-      </ul>
-      <AppLink
-        href={all}
-        className="flex min-h-11 items-center border-t border-border px-4 text-small font-medium text-primary underline-offset-4 hover:underline sm:px-5"
-      >
-        {t('overview.allHomes')}
-      </AppLink>
-    </section>
+    <ListPanel
+      title={t('overview.popular')}
+      hint={homes.length > 0 ? t('overview.popularHint') : t('overview.popularEmpty')}
+      more={{ href: all, label: t('overview.allHomes') }}
+    >
+      {homes.map((home) => (
+        <PanelRow key={home.id} href={toPath(routes.listing(home))} name={home.addressLine}>
+          <p className="mt-1 text-small text-text-muted">
+            <span className={cn(home.leadCount > 0 && 'font-semibold text-text')}>
+              {t('manage.leads', { count: home.leadCount })}
+            </span>
+            {` · ${t('manage.saves', { count: home.savedCount })} · ${home.city}, ${home.state}`}
+          </p>
+        </PanelRow>
+      ))}
+    </ListPanel>
   );
 }
