@@ -104,6 +104,7 @@ export default async function ListingPage({ params }: Props) {
   const address = `${listing.addressLine}, ${listing.city}, ${listing.state} ${listing.postalCode}`;
   // Chỉ gửi xuống trình duyệt phần mà bản đồ cần, không gửi mô tả và ảnh lần nữa.
   const card = listingCardSchema.parse(listing);
+  const isOnMarket = listing.status === 'active' || listing.status === 'pending';
   const crumbs = [
     { name: t('listing.breadcrumbHome'), url: absoluteUrl(locale, routes.home) },
     { name: t('search.title'), url: absoluteUrl(locale, routes.homes) },
@@ -173,7 +174,11 @@ export default async function ListingPage({ params }: Props) {
             </section>
           ) : null}
           <HomeCost home={card} />
-          <PriceHistory events={listing.priceHistory} t={t} />
+          <PriceHistory
+            events={listing.priceHistory}
+            now={isOnMarket ? new Date().toISOString() : null}
+            t={t}
+          />
           <HomeLocation listing={card} address={address} />
           {/* Quy định IDX của MLS bắt buộc hiển thị nguồn và môi giới niêm yết. */}
           <p className="text-small text-text-muted">

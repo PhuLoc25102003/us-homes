@@ -680,6 +680,18 @@ test('site support sees homes and staff of every company, but not the clients', 
   await expect(page.getByRole('main').getByRole('listitem').first()).toBeVisible();
   const menu = page.getByRole('navigation', { name: 'Account' });
   await expect(menu.getByRole('link', { name: /Inbox/ })).toHaveCount(0);
+  await menu.getByRole('link', { name: 'Overview' }).click();
+  await expect(page.getByRole('heading', { name: 'Brokerages' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Demo Realty' })).toBeVisible();
+  await expectAccessible(page);
+  await menu.getByRole('link', { name: 'Brokerages' }).click();
+  await page.getByRole('searchbox', { name: 'Brokerage name' }).fill('demo');
+  await expect(page).toHaveURL(/\/account\/brokerages\?text=demo$/);
+  await expectAccessible(page);
+  await page.getByRole('link', { name: 'Demo Realty' }).click();
+  await expect(page).toHaveURL(/\/account\/users\?company=/);
+  await page.goto('/account/users?access=no-mfa');
+  await expect(page.getByRole('main').getByText('Buyer', { exact: true })).toHaveCount(0);
   await page.goto('/account/staff');
   await expect(page.getByRole('main').getByText('Demo Manager')).toBeVisible();
   // Chỉ quản lý công ty mới thêm, đổi hay gỡ người ở trang này.

@@ -467,7 +467,6 @@
     "loading": "Loading your numbers",
     "buyersWaiting": "Buyers waiting",
     "sellersWaiting": "Sellers waiting",
-    "waitingHint": "No reply yet",
     "toursHint": "In the next {{count}} days",
     "reply": "Usual first reply",
     "replyHint": "Half were answered faster, last {{count}} days",
@@ -475,7 +474,6 @@
     "weekly": "New clients by week",
     "tooFew": "{{count}} in the last 12 weeks. The chart appears once there are {{min}}, so a quiet week does not look like a trend.",
     "thisWeek": "This week",
-    "weekOf": "Week of {{day}}",
     "asTable": "See the numbers",
     "week": "Week starting",
     "workload": "Buyers by agent",
@@ -488,7 +486,53 @@
     "popular": "Homes people ask about",
     "popularHint": "For sale now, most messages first.",
     "popularEmpty": "No messages or saves yet on homes for sale.",
-    "allHomes": "See all homes for sale"
+    "allHomes": "See all homes for sale",
+    "youWaiting_zero": "Nobody is waiting for a reply",
+    "youWaiting_one": "{{count}} person is waiting for your reply",
+    "youWaiting_other": "{{count}} people are waiting for your reply",
+    "teamWaiting_zero": "Nobody is waiting for your team",
+    "teamWaiting_one": "{{count}} person is waiting for your team",
+    "teamWaiting_other": "{{count}} people are waiting for your team",
+    "openInbox": "Answer them",
+    "clients": "Buyers to answer",
+    "clientsHint": "Newest first.",
+    "clientsEmpty": "You have answered every buyer.",
+    "allClients": "See them in your inbox",
+    "nextTours": "Your next tours",
+    "nextToursHint": "Soonest first.",
+    "allTours": "See every tour",
+    "allStaff": "See all staff"
+  },
+  "siteOverview": {
+    "homes": "Homes for sale",
+    "homesHint": "Added by staff, without MLS feeds",
+    "accounts": "New accounts",
+    "noMfaHint": "Work pages stay closed until they turn on two-step login.",
+    "locked": "Locked accounts",
+    "lockedHint": "Cannot log in",
+    "weekly": "New accounts by week",
+    "noMfaTitle": "Remind these people",
+    "noMfaList": "No two-step login yet.",
+    "noMfaNone": "Everyone on staff has two-step login on.",
+    "brokeragesHint": "Most homes for sale first. Choose one to see its people.",
+    "noMfa_zero": "Everyone on staff can work",
+    "noMfa_one": "{{count}} person on staff cannot work yet",
+    "noMfa_other": "{{count}} people on staff cannot work yet",
+    "noMfaAction": "See who",
+    "noMfaAll": "See all {{count}} people",
+    "allBrokerages": "See all {{count}} brokerages"
+  },
+  "brokerages": {
+    "title": "Brokerages",
+    "intro": "Every brokerage on the site, most homes for sale first. Open one to see its people.",
+    "search": "Brokerage name",
+    "loading": "Loading brokerages",
+    "emptyTitle": "No brokerage found",
+    "emptyHint": "Try part of the name.",
+    "homes_one": "{{count}} home",
+    "homes_other": "{{count}} homes",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people"
   },
   "manage": {
     "title": "Manage homes",
@@ -1001,9 +1045,11 @@
   },
   "priceHistory": {
     "title": "Price history",
+    "price": "Price",
     "listed": "Listed",
     "cut": "Price cut {{amount}}",
     "raised": "Price raised {{amount}}",
+    "today": "Today",
     "status": {
       "active": "Back on the market",
       "pending": "Sale pending",
@@ -1241,7 +1287,8 @@
       "done": "The account of {{name}} is open again."
     },
     "anyBrokerage": "All brokerages",
-    "anyStatus": "Open and locked"
+    "anyStatus": "Open and locked",
+    "noMfa": "No two-step login"
   },
   "activity": {
     "title": "Activity",

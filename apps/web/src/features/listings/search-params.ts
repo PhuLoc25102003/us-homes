@@ -5,6 +5,7 @@ import {
   MANAGED_STATUSES,
   MANAGED_SORTS,
   listingFiltersSchema,
+  OVERVIEW_ROWS,
   PROPERTY_TYPES,
   type FilterName,
   type ListingFilters,
@@ -97,7 +98,7 @@ export const popularHomesFilter = (agentId?: string): ManagedFilter => ({
   agentId,
   status: 'active',
   sort: 'messages',
-  limit: 5,
+  limit: OVERVIEW_ROWS,
 });
 
 /** Tạo link tới trang tìm kiếm với bộ lọc có sẵn: `serializeSearch(routes.homes, { city })`. */
