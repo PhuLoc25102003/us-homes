@@ -105,8 +105,14 @@ test('a buyer changes their name and password, and logs out another device', asy
   await expect(phone).toHaveURL(/\/account\/saved$/);
 
   await page.goto('/account/settings');
-  await page.getByLabel('Name', { exact: true }).fill('Ann Q. Lee');
-  await page.getByRole('button', { name: 'Save name' }).click();
+  const saveName = page.getByRole('button', { name: 'Save name' });
+  // Gõ trước khi JS gắn xong thì form chưa nhận.
+  await expect(async () => {
+    await page.getByLabel('Name', { exact: true }).fill('');
+    await page.getByLabel('Name', { exact: true }).fill('Ann Q. Lee');
+    await expect(saveName).toBeEnabled({ timeout: 1000 });
+  }).toPass();
+  await saveName.click();
   await expect(page.getByText('Your name was changed.')).toBeVisible();
   await page.getByRole('button', { name: 'Your account menu' }).click();
   await expect(page.getByRole('dialog').getByText('Ann Q. Lee')).toBeVisible();

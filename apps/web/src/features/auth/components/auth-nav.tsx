@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, type MouseEvent } from 'react';
+import { useEffect, useSyncExternalStore, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
 import { useAuthPrompt, type AuthMode } from '@/components/common/auth-prompt';
@@ -13,6 +13,8 @@ import { cn } from '@/lib/utils';
 import { useMe } from '../hooks';
 import { rememberAccount } from '../remembered-accounts';
 import { AccountMenu } from './account-menu';
+
+const subscribe = () => () => {};
 
 interface Props {
   /** Trong menu điện thoại: hai nút rộng bằng nhau. */
@@ -26,7 +28,17 @@ export function AuthNav({ inMenu = false }: Props) {
   const me = useMe();
   const pathname = usePathname();
   const { setPrompt } = useAuthPrompt();
-  const user = me.data;
+  /**
+   * Server chưa biết ai đang xem nên vẽ khung chờ. Khu tài khoản lại đưa người dùng vào cache ngay khi
+   * render, có thể trước lúc header gắn xong: khi đó header phải giống bản server, nếu không React dựng
+   * lại cả trang và mất chữ đang gõ.
+   */
+  const isHydrated = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+  const user = isHydrated ? me.data : undefined;
   useEffect(() => {
     if (user) rememberAccount(user);
   }, [user]);
@@ -43,7 +55,7 @@ export function AuthNav({ inMenu = false }: Props) {
 
   // Hai trang này đã có đúng hai link đó, cỡ rất lớn.
   if (isEntry && !user) return null;
-  if (me.isPending)
+  if (!isHydrated || me.isPending)
     return <Skeleton className={cn('h-11 bg-brand-fg/10', inMenu ? 'col-span-2' : 'w-20')} />;
   if (user) return <AccountMenu user={user} inMenu={inMenu} />;
   return (
