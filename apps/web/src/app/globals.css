@@ -312,6 +312,62 @@ body {
   }
 }
 
+/*
+ * Menu điện thoại mở xuống từ thanh header (4rem đầu), từng dòng trượt vào theo sau. Đóng thì cuộn ngược
+ * lên, nhanh hơn. Trình duyệt chưa hỗ trợ `@starting-style` hay `allow-discrete` thì mở, đóng ngay.
+ */
+@keyframes menu-row {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+}
+
+@utility menu-panel {
+  /* Chừa mép dưới cho bóng đổ. */
+  --menu-open: inset(0 0 -2rem);
+  --menu-closed: inset(0 0 calc(100% - 4rem));
+  clip-path: var(--menu-closed);
+  pointer-events: none;
+  transition:
+    clip-path 180ms ease-in,
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+
+  &::backdrop {
+    opacity: 0;
+    transition:
+      opacity 180ms ease-in,
+      overlay 180ms allow-discrete,
+      display 180ms allow-discrete;
+  }
+
+  &:popover-open {
+    clip-path: var(--menu-open);
+    pointer-events: auto;
+    transition-duration: 380ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    @starting-style {
+      clip-path: var(--menu-closed);
+    }
+  }
+
+  &:popover-open::backdrop {
+    opacity: 1;
+    transition-duration: 240ms;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
+/* Một dòng trong menu. Độ trễ của từng dòng đặt ở `site-menu.tsx`. */
+@utility menu-row {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: menu-row 320ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+}
+
 /* Tiêu đề đầu trang trồi lên từ mép dưới, một lần khi mở trang. */
 @utility rise-in {
   @media (prefers-reduced-motion: no-preference) {
