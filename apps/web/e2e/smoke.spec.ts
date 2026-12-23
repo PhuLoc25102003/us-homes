@@ -1321,3 +1321,42 @@ test('a seller sees what they could take home, even when it is not enough', asyn
   await sale.getByLabel('What you still owe on it ($)').fill('490000');
   await expect(sale).toContainText('You would need to add about$25,000');
 });
+
+test('a visitor sees homes they looked at, hides one and asks a ready question', async ({
+  page,
+}) => {
+  await page.goto('/homes');
+  const main = page.getByRole('main');
+  const card = main.getByRole('article').filter({ hasText: '88 Almaden Ct' });
+  await card.getByRole('link').click();
+  await expect(page.getByRole('heading', { level: 1, name: /88 Almaden Ct/ })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Message' }).fill('Hello.');
+  const questions = page.getByRole('group', { name: 'Quick questions' });
+  await questions.getByRole('button', { name: 'Still for sale?' }).click();
+  await questions.getByRole('button', { name: 'Still for sale?' }).click();
+  await expect(page.getByRole('textbox', { name: 'Message' })).toHaveValue(
+    'Hello.\nIs this home still for sale?',
+  );
+
+  await page.goto('/');
+  const recent = page.getByRole('region', { name: 'Homes you looked at' });
+  await expect(recent.getByRole('article')).toContainText('88 Almaden Ct');
+  await recent.getByRole('article').hover();
+  await expectAccessible(page);
+  await recent.getByRole('button', { name: 'Clear list' }).click();
+  await expect(recent).toBeHidden();
+
+  await page.goto('/homes');
+  await card.getByRole('button', { name: 'Hide 88 Almaden Ct' }).click();
+  await expect(card).toBeHidden();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(card).toBeVisible();
+  await card.getByRole('button', { name: 'Hide 88 Almaden Ct' }).click();
+  await page.reload();
+  await expect(main.getByRole('button', { name: 'Show 1 hidden home' })).toBeVisible();
+  await expect(card).toBeHidden();
+  await main.getByRole('button', { name: 'Show 1 hidden home' }).click();
+  await expectAccessible(page);
+  await card.getByRole('button', { name: 'Stop hiding 88 Almaden Ct' }).click();
+  await expect(main.getByRole('button', { name: 'Hide them again' })).toBeHidden();
+});

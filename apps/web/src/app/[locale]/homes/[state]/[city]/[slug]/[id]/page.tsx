@@ -21,6 +21,7 @@ import { ShareButton } from '@/features/listings/components/share-button';
 import { OpenHouses } from '@/features/listings/components/open-houses';
 import { PriceCut } from '@/features/listings/components/price-cut';
 import { PriceHistory } from '@/features/listings/components/price-history';
+import { RememberHome } from '@/features/listings/components/recent-homes';
 import { SaveButton } from '@/features/listings/components/save-button';
 import { SimilarHomes } from '@/features/listings/components/similar-homes';
 import { fetchSimilarHomes } from '@/features/listings/queries';
@@ -117,6 +118,7 @@ export default async function ListingPage({ params }: Props) {
 
   return (
     <article className="flex flex-col gap-6">
+      <RememberHome id={listing.id} />
       <JsonLd data={buildListingJsonLd(listing, absoluteUrl(locale, canonical))} />
       <JsonLd data={buildBreadcrumbJsonLd(crumbs)} />
       {listing.openHouses.map((openHouse) => (
