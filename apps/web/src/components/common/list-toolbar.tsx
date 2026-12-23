@@ -59,6 +59,7 @@ export function ListToolbar({ search, filters = [], action }: Props) {
           <Select
             id={`${id}-${index}`}
             shape="pill"
+            searchable
             value={filter.value}
             options={filter.options}
             onValueChange={filter.onChange}
@@ -98,6 +99,7 @@ export function ListToolbar({ search, filters = [], action }: Props) {
                 <FieldLabel htmlFor={`${id}-menu-${index}`}>{filter.label}</FieldLabel>
                 <Select
                   id={`${id}-menu-${index}`}
+                  searchable
                   value={filter.value}
                   options={filter.options}
                   onValueChange={filter.onChange}

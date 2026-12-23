@@ -24,6 +24,7 @@ Tên file kebab-case, tên component PascalCase. Chỉ thêm `'use client'` khi 
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Nút, liên kết dạng nút          | `Button`: `variant` (primary, secondary, ghost, danger; trên nền tối: highlight, onBrand), `size="lg"` (trang đăng nhập), `size="icon"`, `loading`, `asChild` |
 | Trường trong form               | `Field`, `FieldLabel`, `FieldError` với `Input`, `Textarea`, `Select`                                                                                         |
+| Danh sách chọn dài theo dữ liệu | `Select` với `searchable`: hơn 20 mục thì tự có ô gõ để tìm                                                                                                   |
 | Ô lọc gắn với URL               | `DebouncedInput` trong `components/common/debounced-input.tsx`                                                                                                |
 | Đầu và chân danh sách quản lý   | `ListToolbar`, `ChipFilter`, `Pagination` trong `components/common`                                                                                           |
 | Tóm tắt vài dòng của danh sách  | `ListPanel`, `PanelRow` trong `components/common/list-panel.tsx`                                                                                              |
