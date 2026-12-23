@@ -1774,5 +1774,52 @@
     "noAgent": "공개 프로필을 게시하면 이름과 면허 번호가 표시됩니다.",
     "visited": "오픈하우스에 방문했습니다.",
     "guestTitle": "오픈하우스에 오신 것을 환영합니다"
+  },
+  "notifications": {
+    "title": "알림",
+    "isNew": "새 알림",
+    "emptyTitle": "아직 새 소식이 없습니다",
+    "emptyHint": "가격 인하, 오픈하우스, 고객 답변이 여기에 표시됩니다.",
+    "priceCut": "{{address}} 가격이 {{cut}} 내려 {{price}}입니다",
+    "homeStatus": "{{address}}: {{status}}",
+    "openHouse": "{{address}} 오픈하우스, {{date}}",
+    "newClient": "{{address}}에 대한 새 메시지",
+    "visitAccepted": "고객이 {{address}} 방문을 확정했습니다",
+    "visitDeclined": "고객이 {{address}} 방문 시간 변경을 요청했습니다",
+    "homesAnswered": "고객이 받은 집에 대해 답변했습니다",
+    "sellerRequest": "집주인이 예상 판매 가격을 문의했습니다",
+    "newCount_other": "새 알림 {{count}}개"
+  },
+  "recent": {
+    "title": "최근 본 집",
+    "clear": "목록 지우기",
+    "seen": "본 집"
+  },
+  "hidden": {
+    "hide": "{{address}} 숨기기",
+    "unhide": "{{address}} 숨기기 해제",
+    "done": "{{address}}이(가) 검색에서 숨겨졌습니다.",
+    "collapse": "다시 숨기기",
+    "show_other": "숨긴 집 {{count}}개 보기",
+    "badge": "숨김"
+  },
+  "ask": {
+    "title": "빠른 질문",
+    "available": {
+      "label": "아직 판매 중인가요?",
+      "question": "이 집은 아직 판매 중인가요?"
+    },
+    "offers": {
+      "label": "다른 오퍼가 있나요?",
+      "question": "이 집에 다른 오퍼가 있나요?"
+    },
+    "repairs": {
+      "label": "수리 내역은?",
+      "question": "수리하거나 교체한 부분과 아직 손봐야 할 부분은 무엇인가요?"
+    },
+    "reason": {
+      "label": "파는 이유는?",
+      "question": "집주인이 집을 파는 이유는 무엇인가요?"
+    }
   }
 }

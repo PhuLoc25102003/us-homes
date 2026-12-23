@@ -1774,5 +1774,52 @@
     "noAgent": "Hãy đăng hồ sơ công khai để tên và số giấy phép của bạn hiện trên tờ in.",
     "visited": "Tôi đã ghé buổi mở cửa xem nhà.",
     "guestTitle": "Chào mừng bạn tới buổi mở cửa"
+  },
+  "notifications": {
+    "title": "Thông báo",
+    "isNew": "Mới",
+    "emptyTitle": "Chưa có gì mới",
+    "emptyHint": "Giảm giá, ngày mở cửa xem nhà và trả lời của khách sẽ hiện ở đây.",
+    "priceCut": "{{address}} giảm {{cut}}, còn {{price}}",
+    "homeStatus": "{{address}}: {{status}}",
+    "openHouse": "Mở cửa xem nhà tại {{address}}, {{date}}",
+    "newClient": "Tin nhắn mới về {{address}}",
+    "visitAccepted": "Khách đã đồng ý giờ xem nhà {{address}}",
+    "visitDeclined": "Khách xin đổi giờ xem nhà {{address}}",
+    "homesAnswered": "Khách đã trả lời về những căn được gửi",
+    "sellerRequest": "Một chủ nhà hỏi nhà của họ bán được bao nhiêu",
+    "newCount_other": "{{count}} mới"
+  },
+  "recent": {
+    "title": "Nhà bạn vừa xem",
+    "clear": "Xóa danh sách",
+    "seen": "Đã xem"
+  },
+  "hidden": {
+    "hide": "Ẩn {{address}}",
+    "unhide": "Bỏ ẩn {{address}}",
+    "done": "Đã ẩn {{address}} khỏi kết quả tìm.",
+    "collapse": "Ẩn lại",
+    "show_other": "Hiện {{count}} căn đã ẩn",
+    "badge": "Đã ẩn"
+  },
+  "ask": {
+    "title": "Câu hỏi nhanh",
+    "available": {
+      "label": "Còn bán không?",
+      "question": "Căn nhà này còn bán không?"
+    },
+    "offers": {
+      "label": "Có ai trả giá chưa?",
+      "question": "Đã có ai khác trả giá căn nhà này chưa?"
+    },
+    "repairs": {
+      "label": "Sửa chữa gì?",
+      "question": "Nhà đã sửa hay thay những gì, còn gì cần sửa?"
+    },
+    "reason": {
+      "label": "Vì sao bán?",
+      "question": "Vì sao chủ nhà bán?"
+    }
   }
 }

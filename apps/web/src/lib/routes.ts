@@ -32,6 +32,7 @@ export const routes = {
   flyer: (id: string) => `/account/homes/${encodeURIComponent(id)}/flyer`,
   openHouseSign: (id: string) => `/account/homes/${encodeURIComponent(id)}/flyer?sheet=sign`,
   inbox: '/account/inbox',
+  inboxSellers: '/account/inbox?tab=sellers',
   client: (id: string) => `/account/inbox/${encodeURIComponent(id)}`,
   profile: '/account/profile',
   staff: '/account/staff',
