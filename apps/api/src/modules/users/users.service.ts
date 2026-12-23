@@ -131,13 +131,18 @@ export class UsersService {
         checks: visitChecksSchema.parse(checks),
         savedAt: createdAt.toISOString(),
       })),
-      sentMessages: messages.map(({ listing, message, tourDate, tourPart, createdAt }) => ({
-        ...listing,
-        message,
-        tourDate: dayOf(tourDate),
-        tourPart,
-        sentAt: createdAt.toISOString(),
-      })),
+      sentMessages: messages.map(
+        ({ listing, homeSets, message, tourDate, tourPart, createdAt }) => ({
+          ...listing,
+          message,
+          tourDate: dayOf(tourDate),
+          tourPart,
+          sentAt: createdAt.toISOString(),
+          pickedHomes: homeSets.flatMap(({ homes }) =>
+            homes.map((home) => ({ ...home.listing, opinion: home.opinion })),
+          ),
+        }),
+      ),
       priceEmailLocale: priceAlert?.locale ?? null,
       searchGroupJoinedAt: searchGroup?.joinedAt.toISOString() ?? null,
       savedSearches: savedSearches.map(({ filters, createdAt, lastViewedAt, emailLocale }) => ({

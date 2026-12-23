@@ -46,6 +46,12 @@ export const inboxQuerySchema = cursorPaginationSchema.extend({
 });
 export type InboxQuery = z.infer<typeof inboxQuerySchema>;
 
+export const leadQuerySchema = inboxQuerySchema.extend({
+  /** Mọi tin của cùng một khách với tin này: trùng email hoặc số điện thoại. */
+  sameClientAs: z.string().min(1).max(100).optional(),
+});
+export type LeadQuery = z.infer<typeof leadQuerySchema>;
+
 /** Gửi bằng POST: từ khoá là tên, email hay số điện thoại của khách, không để trên URL và trong log. */
 export const inboxSearchSchema = inboxQuerySchema.extend({
   text: z.string().trim().min(1).max(100),
@@ -254,6 +260,17 @@ export const sentMessagePageSchema = z.object({
   data: z.array(sentMessageSchema),
   meta: cursorMetaSchema,
 });
+
+/** Khách ở đầu trang hồ sơ. */
+export const clientSchema = leadSchema.pick({
+  id: true,
+  name: true,
+  email: true,
+  phone: true,
+  listing: true,
+});
+export type Client = z.infer<typeof clientSchema>;
+export const clientResponseSchema = envelope(clientSchema);
 
 export const leadCreatedResponseSchema = envelope(z.object({ id: z.string() }));
 export const leadListResponseSchema = z.object({

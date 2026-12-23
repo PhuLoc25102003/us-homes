@@ -3,7 +3,7 @@ import { buildContentSecurityPolicy } from '@/lib/security-headers';
 import { DEFAULT_LOCALE, PREFIXED_LOCALES } from '@/lib/i18n/config';
 
 const NONCE_PATHS = new RegExp(
-  `^(?:/(?:${PREFIXED_LOCALES.join('|')}))?/(?:account|login|signup|verify-email|forgot-password|reset-password|two-factor|unsubscribe|join|home-report|visit)(?:/|$)`,
+  `^(?:/(?:${PREFIXED_LOCALES.join('|')}))?/(?:account|login|signup|verify-email|forgot-password|reset-password|two-factor|unsubscribe|join|home-report|visit|homes-for-you)(?:/|$)`,
 );
 
 /**

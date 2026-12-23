@@ -417,6 +417,19 @@ export class UsersRepository extends BaseRepository {
         tourPart: true,
         createdAt: true,
         listing: { select: { addressLine: true, city: true, state: true, postalCode: true } },
+        homeSets: {
+          select: {
+            homes: {
+              orderBy: { position: 'asc' },
+              select: {
+                opinion: true,
+                listing: {
+                  select: { addressLine: true, city: true, state: true, postalCode: true },
+                },
+              },
+            },
+          },
+        },
       },
     });
   }

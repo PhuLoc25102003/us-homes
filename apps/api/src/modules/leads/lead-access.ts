@@ -11,3 +11,6 @@ export const scopeOf = (user: CurrentUserData): LeadScope =>
 
 export const leadNotFound = () =>
   new AppError(ERROR_CODES.LEAD_NOT_FOUND, 'Lead not found', HttpStatus.NOT_FOUND);
+
+export const linkInvalid = () =>
+  new AppError(ERROR_CODES.LINK_INVALID, 'This link no longer works', HttpStatus.BAD_REQUEST);

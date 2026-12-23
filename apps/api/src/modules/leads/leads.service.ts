@@ -9,7 +9,7 @@ import {
   type AddClientInput,
   type AppLocale,
   type CreateLeadInput,
-  type InboxQuery,
+  type LeadQuery,
   type InboxSearch,
   type Overview,
   type TourQuery,
@@ -107,8 +107,31 @@ export class LeadsService {
     return ok(lead);
   }
 
-  async list(query: InboxQuery | InboxSearch, user: CurrentUserData, ip: string) {
-    const rows = await this.leads.list(scopeOf(user), query);
+  /** Đầu trang hồ sơ khách. */
+  async client(id: string, user: CurrentUserData, ip: string) {
+    const client = await this.leads.findClient(id, scopeOf(user));
+    if (!client) throw leadNotFound();
+    await this.audit.record({
+      actorId: user.id,
+      brokerageId: user.brokerageId,
+      action: 'lead.view',
+      entity: 'lead',
+      entityId: id,
+      ip,
+    });
+    const { deletedAt, ...listing } = client.listing;
+    return ok({ ...client, listing: { ...listing, isRemoved: deletedAt !== null } });
+  }
+
+  async list(
+    { sameClientAs, ...query }: LeadQuery & Partial<InboxSearch>,
+    user: CurrentUserData,
+    ip: string,
+  ) {
+    const scope = scopeOf(user);
+    const client = sameClientAs ? await this.leads.findClient(sameClientAs, scope) : undefined;
+    if (client === null) throw leadNotFound();
+    const rows = await this.leads.list(scope, query, client);
     const page = newestPage(rows, query.limit);
     await this.recordView(page.data.length, user, ip);
     return { ...page, data: page.data.map(toLead) };
@@ -251,12 +274,10 @@ export class LeadsService {
   /** Agent phụ trách; nhà không có agent đang hoạt động thì các quản lý của công ty. */
   private notify(owner: ListingOwner, wantsTour: boolean): Promise<void> {
     const { agent, brokerageId, addressLine, city, state } = owner;
-    return this.brokerages.notifyStaff(
-      async () => {
-        if (agent && !agent.deletedAt && !agent.lockedAt) return [agent.email];
-        return brokerageId ? this.brokerages.managerEmails(brokerageId) : [];
-      },
-      { kind: 'buyer', address: `${addressLine}, ${city}, ${state}`, wantsTour },
-    );
+    return this.brokerages.notifyStaff(() => this.brokerages.handlerEmails(agent, brokerageId), {
+      kind: 'buyer',
+      address: `${addressLine}, ${city}, ${state}`,
+      wantsTour,
+    });
   }
 }

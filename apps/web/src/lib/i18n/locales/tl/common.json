@@ -1460,7 +1460,9 @@
       "listing_report_share": "Gumawa ng link ng may-ari",
       "listing_report_stop": "Itinigil ang link ng may-ari",
       "lead_create": "Mano-manong idinagdag ang kliyente",
-      "lead_tour": "Itinakda ang oras ng pagbisita"
+      "lead_tour": "Itinakda ang oras ng pagbisita",
+      "lead_homes": "Mga bahay na ipinadala sa kliyente",
+      "lead_view": "Binuksan ang detalye ng kliyente"
     }
   },
   "assign": {
@@ -1643,7 +1645,12 @@
       "phone": "Maglagay ng numero sa US, o email sa ibaba.",
       "email": "Maglagay ng buong email, tulad ng name@example.com.",
       "home": "Pumili ng bahay."
-    }
+    },
+    "profile": "Kliyente",
+    "missingTitle": "Hindi namin mahanap ang kliyenteng ito",
+    "missingHint": "Maaaring inilipat na siya sa iba. Bumalik sa inbox para makita ang mga kliyente mo.",
+    "messages": "Mga mensahe, pagbisita at tala",
+    "messagesHint": "Lahat ng galing sa parehong email o numero ng telepono."
   },
   "myVisit": {
     "title": "Ang pagbisita mo sa bahay",
@@ -1663,5 +1670,45 @@
     "addFile": "Idagdag sa kalendaryo",
     "addGoogle": "Idagdag sa Google Calendar",
     "eventName": "Pagbisita sa bahay: {{address}}"
+  },
+  "homeSet": {
+    "send": "Magpadala ng mga bahay",
+    "sendTo": "Magpadala ng mga bahay kay {{name}}",
+    "hint": "Pumili ng ilang bahay. Makakatanggap ng link ang kliyente at sasabihin niya kung alin ang gusto niya. Hindi niya kailangan ng account.",
+    "picked": "Mga ipapadalang bahay: {{chosen}} sa {{max}}",
+    "remove": "Alisin ang {{address}}",
+    "sentBefore": "Naipadala na dati",
+    "noneForSale": "Walang tugmang bahay na ibinebenta. Suriin ang address.",
+    "chooseOne": "Pumili ng kahit isang bahay.",
+    "message": "Mensahe sa kliyente (opsyonal)",
+    "submit": "Ipadala at gumawa ng link",
+    "failed": "Hindi namin naipadala ang mga bahay. Pakisubukan ulit.",
+    "homeGone": "Hindi na ibinebenta ang isa sa mga bahay na ito. Alisin ito at subukan ulit.",
+    "linkTitle": "Naipadala ang mga bahay",
+    "sent": "Mga bahay na ipinadala mo",
+    "opened": "Binuksan ng kliyente ang link",
+    "notOpened": "Hindi pa binubuksan ng kliyente ang link",
+    "emptyTitle": "Wala pang naipadalang bahay",
+    "emptyHint": "Magpadala ng ilang bahay at makikita mo rito kung alin ang gusto ng kliyente.",
+    "more": "Ipakita ang mas lumang mga bahay",
+    "count_one": "{{count}} bahay",
+    "count_other": "{{count}} na bahay",
+    "answers": {
+      "liked": "Gusto niya",
+      "passed": "Hindi bagay sa kanya",
+      "none": "Wala pang sagot"
+    }
+  },
+  "forYou": {
+    "title": "Mga bahay na pinili para sa iyo",
+    "titleBy": "Mga bahay na pinili ni {{name}} para sa iyo",
+    "intro": "Sabihin kung alin ang gusto mo. Nakikita ng agent mo ang mga sagot mo at maaari siyang mag-ayos ng mga pagbisita.",
+    "about": "Ang tingin mo sa {{address}}",
+    "liked": "Gusto ko ito",
+    "passed": "Hindi para sa akin",
+    "failed": "Hindi namin na-save ang sagot mo. Pakisubukan ulit.",
+    "done": "Salamat. Makikita ng agent mo ang mga sagot mo.",
+    "progress": "{{answered}} sa {{total}} ang nasagot",
+    "invalidHint": "Maaaring expired na ang link. Humingi ng bago sa agent mo, o maghanap ng mga bahay nang mag-isa."
   }
 }

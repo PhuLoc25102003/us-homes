@@ -115,7 +115,19 @@ describe('tải dữ liệu cá nhân', () => {
       consentIp: '203.0.113.9',
       message: 'Is it still for sale?',
     };
-    await prisma.lead.create({ data: { ...lead, email: user.email } });
+    await prisma.lead.create({
+      data: {
+        ...lead,
+        email: user.email,
+        homeSets: {
+          create: {
+            tokenHash: 'secret-hash',
+            expiresAt: new Date(),
+            homes: { create: { listingId, position: 0, opinion: 'liked' } },
+          },
+        },
+      },
+    });
     await prisma.lead.create({
       data: { ...lead, email: 'other@example.com', message: 'Not mine' },
     });
@@ -130,9 +142,18 @@ describe('tải dữ liệu cá nhân', () => {
         tourDate: null,
         tourPart: null,
         sentAt: expect.any(String),
+        pickedHomes: [
+          {
+            addressLine: '1 Oak St',
+            city: 'San Jose',
+            state: 'CA',
+            postalCode: '95112',
+            opinion: 'liked',
+          },
+        ],
       },
     ]);
-    expect(text).not.toMatch(/Someone else|4085550100|203\.0\.113\.9|Not mine/);
+    expect(text).not.toMatch(/Someone else|4085550100|203\.0\.113\.9|Not mine|secret-hash/);
   });
 
   it('email chưa xác minh thì không trả tin nào', async () => {

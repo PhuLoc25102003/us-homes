@@ -7,7 +7,14 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import type { AddClientInput, AssignedAgent, ReplyTourInput, SetTourInput } from '@homes/shared';
+import type {
+  AddClientInput,
+  AssignedAgent,
+  CreateHomeSetInput,
+  ListingStatus,
+  ReplyTourInput,
+  SetTourInput,
+} from '@homes/shared';
 import { inboxCountsKey } from '@/lib/api/account-key';
 import { SEND_ON_LEAVE, browserApi } from '@/lib/api/client';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
@@ -16,6 +23,8 @@ import { useLocale } from '@/lib/use-locale';
 import { patchItem, useFollowUp } from '@/lib/use-follow-up';
 import {
   clientHomesOptions,
+  clientOptions,
+  homeSetsOptions,
   inboxCountsOptions,
   leadKeys,
   leadsOptions,
@@ -86,8 +95,11 @@ export function useAssignLead(id: string) {
   });
 }
 
-export function useClientHomes(text: string) {
-  return useQuery({ ...clientHomesOptions(text, browserApi), placeholderData: keepPreviousData });
+export function useClientHomes(text: string, status?: ListingStatus) {
+  return useQuery({
+    ...clientHomesOptions(text, status, browserApi),
+    placeholderData: keepPreviousData,
+  });
 }
 
 /** Thêm khách bằng tay, rồi tải lại hộp thư để thấy khách vừa thêm. */
@@ -121,6 +133,41 @@ export function useSetTour(id: string) {
   });
   const isWrongTime = mutation.error instanceof HttpError && mutation.error.status === 422;
   return { ...mutation, isWrongTime };
+}
+
+export function useClient(id: string) {
+  const client = useQuery(clientOptions(id, browserApi));
+  const isMissing = client.error instanceof HttpError && client.error.status === 404;
+  return { ...client, isMissing } as const;
+}
+
+export function useHomeSets(clientId: string) {
+  return useInfiniteQuery(homeSetsOptions(clientId, browserApi));
+}
+
+/** Gửi khách một bộ nhà. Trả mã trong link, chỉ có một lần này. */
+export function useSendHomes(clientId: string) {
+  const queryClient = useQueryClient();
+  const mutation = useMutation({
+    mutationFn: async (input: CreateHomeSetInput) => {
+      const { data, error, response } = await browserApi.POST('/api/v1/leads/{id}/home-sets', {
+        params: { path: { id: clientId } },
+        body: input,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+    onSuccess: () => {
+      patchItem(queryClient, leadKeys.lists, clientId, { status: 'contacted' });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: leadKeys.homeSets(clientId) }),
+        queryClient.invalidateQueries({ queryKey: inboxCountsKey }),
+      ]);
+    },
+  });
+  /** Có căn vừa bán hoặc vừa gỡ trong lúc chọn. */
+  const isHomeGone = mutation.error instanceof HttpError && mutation.error.status === 404;
+  return { ...mutation, isHomeGone };
 }
 
 export function useVisit(token: string) {

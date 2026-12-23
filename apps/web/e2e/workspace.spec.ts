@@ -1134,3 +1134,107 @@ test.describe('client follow-up', () => {
     await expect(page.getByRole('heading', { name: 'Call back today' })).toBeVisible();
   });
 });
+
+test('an agent sends a client a set of homes, and sees which ones the client likes', async ({
+  page,
+  browser,
+}) => {
+  test.slow();
+  const stamp = Date.now();
+  const name = `Picky ${stamp}`;
+  const email = `picky-${stamp}@example.com`;
+  const overflow = (target: Page) =>
+    target.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+  await logInAsAgent(page);
+  await page.goto('/account/inbox');
+  await page.getByRole('button', { name: 'Add client' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Name').fill(name);
+  await dialog.getByLabel('Email').fill(email);
+  await dialog.getByLabel('Search by address').fill('almaden');
+  await expect(dialog.getByRole('radio')).toHaveCount(1);
+  await dialog.getByText('88 Almaden Ct').click();
+  await dialog.getByRole('button', { name: 'Add client' }).click();
+  await page.getByRole('main').getByRole('link', { name, exact: true }).click();
+
+  await expect(page).toHaveURL(/\/account\/inbox\/[a-z0-9]+$/);
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+  await expect(page.getByText('No homes sent yet')).toBeVisible();
+  await expect(page.getByRole('link', { name: email })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('radio', { name: 'Contacted' })).toBeChecked();
+  await expectAccessible(page);
+
+  await page.getByRole('button', { name: 'Send homes' }).click();
+  await dialog.getByRole('button', { name: 'Send and make a link' }).click();
+  await expect(dialog.getByText('Choose at least one home.')).toBeVisible();
+  for (const [text, address] of [
+    ['willow', '123 Willow Glen Way'],
+    ['almaden', '88 Almaden Ct'],
+  ] as const) {
+    await dialog.getByLabel('Search by address').fill(text);
+    await expect(dialog.getByRole('checkbox')).toHaveCount(1);
+    await dialog.getByRole('checkbox', { name: new RegExp(address) }).check();
+  }
+  await expect(dialog.getByText('Homes to send: 2 of 10')).toBeVisible();
+  await dialog.getByLabel('Message to the client (optional)').fill('Both have a big yard.');
+  await expectAccessible(page);
+  await dialog.getByRole('button', { name: 'Send and make a link' }).click();
+  await expect(page.getByText(`We emailed this link to ${email}.`)).toBeVisible();
+  const link = await page.getByLabel('Link for the client').inputValue();
+  expect(await linkFromMail(page, email, 'picked homes for you')).toBe(link);
+  await page.keyboard.press('Escape');
+  await expect(page.getByText('The client has not opened the link yet')).toBeVisible();
+
+  const client = await (await browser.newContext()).newPage();
+  const response = await client.goto(link);
+  expect(response?.headers()['content-security-policy']).toContain("'nonce-");
+  expect(response?.headers()['cache-control']).toContain('no-store');
+  await expect(client.getByText('Both have a big yard.')).toBeVisible();
+  await expect(client.getByRole('main')).not.toContainText(name);
+  await expectAccessible(client);
+  const willow = client.getByRole('group', { name: /123 Willow Glen Way/ });
+  const almaden = client.getByRole('group', { name: /88 Almaden Ct/ });
+  const saved = () =>
+    client.waitForResponse((answer) => answer.url().endsWith('/homes-for-you/opinion'));
+  for (const button of [
+    willow.getByRole('button', { name: 'I like it' }),
+    almaden.getByRole('button', { name: 'Not for me' }),
+  ]) {
+    const done = saved();
+    await button.click();
+    expect((await done).status()).toBe(204);
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+  }
+  await expect(client.getByText('Your agent can see your answers.')).toBeVisible();
+  await expectAccessible(client);
+  await client.reload();
+  await expect(willow.getByRole('button', { name: 'I like it' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await client.setViewportSize({ width: 360, height: 740 });
+  for (const locale of ['', '/tl', '/ar']) {
+    await client.goto(link.replace(':3100/', `:3100${locale}/`));
+    await expect(client.getByRole('group')).toHaveCount(2);
+    expect(await overflow(client)).toBeLessThanOrEqual(0);
+  }
+
+  const back = await linkFromMail(page, 'agent@example.com', 'looked at the homes you sent');
+  await page.goto(back);
+  await expect(page.getByText('The client opened the link')).toBeVisible();
+  const sent = page.getByRole('region', { name: 'Homes you sent' });
+  await expect(
+    sent.getByRole('listitem').filter({ hasText: '123 Willow Glen Way' }).last(),
+  ).toContainText('Likes it');
+  await expect(
+    sent.getByRole('listitem').filter({ hasText: '88 Almaden Ct' }).last(),
+  ).toContainText('Not for them');
+  await page.setViewportSize({ width: 360, height: 740 });
+  await expectAccessible(page);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+
+  await page.goto('/account/inbox/nobody');
+  await expect(page.getByText('We could not find this client')).toBeVisible();
+});

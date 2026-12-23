@@ -1424,7 +1424,9 @@
       "listing_report_share": "已生成业主链接",
       "listing_report_stop": "已停用业主链接",
       "lead_create": "已手动添加客户",
-      "lead_tour": "已设定看房时间"
+      "lead_tour": "已设定看房时间",
+      "lead_homes": "已向客户发送房源",
+      "lead_view": "已查看客户资料"
     }
   },
   "assign": {
@@ -1607,7 +1609,12 @@
       "phone": "请输入美国电话号码，或在下方填写邮箱。",
       "email": "请输入完整邮箱，例如 name@example.com。",
       "home": "请选择一套房子。"
-    }
+    },
+    "profile": "客户",
+    "missingTitle": "找不到这位客户",
+    "missingHint": "该客户可能已转给其他人。请返回收件箱查看你的客户。",
+    "messages": "消息、看房和备注",
+    "messagesHint": "来自同一邮箱或电话号码的所有内容。"
   },
   "myVisit": {
     "title": "你的看房预约",
@@ -1627,5 +1634,44 @@
     "addFile": "加入日历",
     "addGoogle": "加入 Google 日历",
     "eventName": "看房：{{address}}"
+  },
+  "homeSet": {
+    "send": "发送房源",
+    "sendTo": "向 {{name}} 发送房源",
+    "hint": "挑选几套房源。客户会收到链接，并告诉你喜欢哪些，无需注册账户。",
+    "picked": "要发送的房源：{{chosen}}/{{max}}",
+    "remove": "移除 {{address}}",
+    "sentBefore": "曾发送过",
+    "noneForSale": "没有符合的在售房源。请检查地址。",
+    "chooseOne": "请至少选择一套房源。",
+    "message": "给客户的留言（可选）",
+    "submit": "发送并生成链接",
+    "failed": "无法发送房源。请重试。",
+    "homeGone": "其中一套房源已不再出售。请移除后重试。",
+    "linkTitle": "房源已发送",
+    "sent": "你发送的房源",
+    "opened": "客户已打开链接",
+    "notOpened": "客户尚未打开链接",
+    "emptyTitle": "还没有发送过房源",
+    "emptyHint": "发送几套房源后，你可以在这里看到客户喜欢哪些。",
+    "more": "显示更早的房源",
+    "count_other": "{{count}} 套房源",
+    "answers": {
+      "liked": "喜欢",
+      "passed": "不合适",
+      "none": "尚未回复"
+    }
+  },
+  "forYou": {
+    "title": "为你挑选的房源",
+    "titleBy": "{{name}} 为你挑选的房源",
+    "intro": "告诉我们你喜欢哪些。你的经纪人会看到你的回复，并可安排看房。",
+    "about": "你对 {{address}} 的看法",
+    "liked": "喜欢",
+    "passed": "不适合我",
+    "failed": "无法保存你的回复。请重试。",
+    "done": "谢谢。你的经纪人可以看到你的回复。",
+    "progress": "已回复 {{answered}}/{{total}}",
+    "invalidHint": "链接可能已过期。请向你的经纪人索取新链接，或自行搜索房源。"
   }
 }

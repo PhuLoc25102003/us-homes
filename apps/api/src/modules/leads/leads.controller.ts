@@ -17,14 +17,19 @@ import { ApiCookieAuth, ApiOkResponse, ApiOperation, ApiProduces, ApiTags } from
 import {
   addClientSchema,
   assignAgentSchema,
+  clientResponseSchema,
+  createHomeSetSchema,
   createLeadSchema,
+  cursorPaginationSchema,
   followUpResponseSchema,
-  inboxQuerySchema,
+  homeSetCreatedResponseSchema,
+  homeSetPageSchema,
   inboxCountsResponseSchema,
   inboxSearchSchema,
   leadCreatedResponseSchema,
   leadExportQuerySchema,
   leadListResponseSchema,
+  leadQuerySchema,
   overviewResponseSchema,
   setTourSchema,
   tourQuerySchema,
@@ -34,10 +39,12 @@ import {
 import type {
   AddClientInput,
   AssignAgentInput,
+  CreateHomeSetInput,
   CreateLeadInput,
-  InboxQuery,
+  CursorPagination,
   InboxSearch,
   LeadExportQuery,
+  LeadQuery,
   SetTourInput,
   TourQuery,
   UpdateFollowUpInput,
@@ -52,6 +59,7 @@ import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { AuthThrottlerGuard, RegisterThrottle } from '../auth/auth-throttler.guard';
+import { HomeSetsService } from './home-sets.service';
 import { LeadsService } from './leads.service';
 import { ToursService } from './tours.service';
 
@@ -61,6 +69,7 @@ export class LeadsController {
   constructor(
     private readonly leads: LeadsService,
     private readonly tours: ToursService,
+    private readonly homeSets: HomeSetsService,
   ) {}
 
   /** Khách chưa đăng nhập gửi được. Giới hạn theo IP như đăng ký, vì có thể dùng để spam agent. */
@@ -83,10 +92,10 @@ export class LeadsController {
   @Roles('AGENT', 'BROKER_ADMIN')
   @ApiCookieAuth()
   @ApiOperation({ summary: 'Leads assigned to the agent, or the whole brokerage for its admin' })
-  @ApiZodQuery(inboxQuerySchema)
+  @ApiZodQuery(leadQuerySchema)
   @ApiZodResponse(leadListResponseSchema)
   list(
-    @Query(new ZodValidationPipe(inboxQuerySchema)) query: InboxQuery,
+    @Query(new ZodValidationPipe(leadQuerySchema)) query: LeadQuery,
     @CurrentUser() user: CurrentUserData,
     @Req() request: FastifyRequest,
   ) {
@@ -201,6 +210,48 @@ export class LeadsController {
     @Req() request: FastifyRequest,
   ) {
     return this.tours.set(id, dto, user, request.ip);
+  }
+
+  @Get(':id')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Name and contact details of the client who sent a lead' })
+  @ApiZodResponse(clientResponseSchema)
+  client(
+    @Param('id') id: string,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.leads.client(id, user, request.ip);
+  }
+
+  @Get(':id/home-sets')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Homes sent to the client of a lead and what they liked, newest first' })
+  @ApiZodQuery(cursorPaginationSchema)
+  @ApiZodResponse(homeSetPageSchema)
+  listHomeSets(
+    @Param('id') id: string,
+    @Query(new ZodValidationPipe(cursorPaginationSchema)) query: CursorPagination,
+    @CurrentUser() user: CurrentUserData,
+  ) {
+    return this.homeSets.list(id, query, user);
+  }
+
+  @Post(':id/home-sets')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Send the client a link to homes picked for them' })
+  @ApiZodBody(createHomeSetSchema)
+  @ApiZodResponse(homeSetCreatedResponseSchema, 201)
+  sendHomes(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(createHomeSetSchema)) dto: CreateHomeSetInput,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.homeSets.create(id, dto, user, request.ip);
   }
 
   @Patch(':id')

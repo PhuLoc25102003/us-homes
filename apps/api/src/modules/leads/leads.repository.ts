@@ -68,6 +68,8 @@ const LEAD_SELECT = {
   },
 } satisfies Prisma.LeadSelect;
 
+type LeadRow = Prisma.LeadGetPayload<{ select: typeof LEAD_SELECT }>;
+
 const OWNER_SELECT = {
   agentId: true,
   brokerageId: true,
@@ -84,6 +86,14 @@ const scopeSql = (scope: LeadScope) =>
   'brokerageId' in scope
     ? Prisma.sql`"brokerageId" = ${scope.brokerageId}`
     : Prisma.sql`"assignedAgentId" = ${scope.assignedAgentId}`;
+
+export type ClientContact = Pick<LeadRow, 'id' | 'email' | 'phone'>;
+
+/** Cùng email hoặc số điện thoại là cùng một khách. Luôn gồm chính tin `id`. */
+export const sameClient = ({ id, email, phone }: ClientContact) =>
+  ({
+    OR: [{ id }, ...(email ? [{ email }] : []), ...(phone ? [{ phone }] : [])],
+  }) satisfies Prisma.LeadWhereInput;
 
 /** Mọi từ phải có trong tên, email hay địa chỉ nhà, hoặc cả dòng là một phần số điện thoại. */
 function matching(text = ''): Prisma.LeadWhereInput {
@@ -169,12 +179,14 @@ export class LeadsRepository extends BaseRepository {
   list(
     scope: LeadScope,
     { status, agentId, due, cursor, limit, text }: InboxQuery & { text?: string },
+    client?: ClientContact,
   ) {
     return this.prisma.lead.findMany({
       where: {
         AND: [
           scope,
           { status },
+          client ? sameClient(client) : {},
           due ? dueBy(usToday()) : {},
           handledBy(agentId),
           matching(text),
@@ -184,6 +196,20 @@ export class LeadsRepository extends BaseRepository {
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: limit + 1,
       select: LEAD_SELECT,
+    });
+  }
+
+  /** `null` khi ngoài phạm vi được xem. */
+  findClient(id: string, scope: LeadScope) {
+    return this.prisma.lead.findFirst({
+      where: { AND: [{ id }, scope] },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        listing: LEAD_SELECT.listing,
+      },
     });
   }
 

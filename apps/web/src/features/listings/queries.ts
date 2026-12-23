@@ -31,6 +31,7 @@ export const listingKeys = {
   /** Dưới `managed`, để đổi link thì lịch sử của căn nhà cũng đọc lại. */
   reportLink: (id: string) => [...listingKeys.managed, 'report-link', id] as const,
   report: (token: string) => ['home-report', token] as const,
+  offer: (token: string) => ['homes-for-you', token] as const,
   photoUploads: (id: string) => [...listingKeys.photos(id), 'upload'] as const,
 };
 
@@ -294,6 +295,22 @@ export function homeReportOptions(token: string, api: Api) {
     queryKey: listingKeys.report(token),
     queryFn: async ({ signal }) => {
       const { data, error, response } = await api.POST('/api/v1/home-report', {
+        body: { token },
+        signal,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+    retry: false,
+  });
+}
+
+/** Nhà agent chọn cho khách, mở bằng link riêng, không cần đăng nhập. */
+export function homeOfferOptions(token: string, api: Api) {
+  return queryOptions({
+    queryKey: listingKeys.offer(token),
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.POST('/api/v1/homes-for-you', {
         body: { token },
         signal,
       });

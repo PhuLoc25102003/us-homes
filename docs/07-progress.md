@@ -151,6 +151,7 @@ Theo `docs/09-tech-stack.md`.
 - [x] Rà soát mọi trang với 30.000 căn: bản đồ không sót nhà khớp bộ lọc, trang agent tải từng phần, trang 404 đúng ngôn ngữ, form thêm nhà vừa khung (#106).
 - [x] Thêm tiếng Trung, Tagalog, Việt, Ả Rập (đọc từ phải sang trái), Hàn cho web, email và file CSV; nền sáng hiện trước (mục P) (#110).
 - [x] Theo dõi khách: chốt giờ xem nhà bằng link, nhắc gọi lại, mẫu tin trả lời, thêm khách bằng tay (mục Q) (#112).
+- [x] Hồ sơ khách gom mọi tin của một người; gửi khách một bộ nhà bằng link để khách nói thích căn nào (mục R) (#114).
 - [ ] Nhờ người bản ngữ đọc lại 5 bản dịch mới, nhất là câu đồng ý gọi điện (TCPA), tiền vay và pháp lý, trước khi ra mắt (cần khách).
 - [ ] Hỗ trợ hệ thống tạo công ty mới và mời quản lý đầu tiên, làm khi có công ty thứ hai dùng web.
 - [x] Trang dưới `/account` không còn chớp khung chờ khi mở; link chia sẻ luôn có ảnh (#40).

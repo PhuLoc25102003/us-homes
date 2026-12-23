@@ -17,6 +17,7 @@ import type {
   CreateLeadInput,
   CreateListingInput,
   CreateOpenHouseInput,
+  HomeOpinion,
   ListingCard,
   ListingFilters,
   ManagedPhoto,
@@ -45,6 +46,7 @@ import {
   photosOptions,
   priceEmailOptions,
   relaxOptions,
+  homeOfferOptions,
   homeReportOptions,
   reportLinkOptions,
   searchGroupHomesOptions,
@@ -687,6 +689,39 @@ export function useHomeReport(token: string) {
   const status = report.error instanceof HttpError ? report.error.status : null;
   // Thiếu mã hay mã hỏng thì API cũng trả 400.
   return { ...report, isLinkInvalid: status === 400 } as const;
+}
+
+export function useHomeOffer(token: string) {
+  const offer = useQuery(homeOfferOptions(token, browserApi));
+  const isLinkInvalid = offer.error instanceof HttpError && offer.error.status === 400;
+  return { ...offer, isLinkInvalid } as const;
+}
+
+/** Khách nói thích một căn hay không. Thấy ngay, lỗi thì trả lại như cũ. */
+export function useHomeOpinion(token: string, listingId: string) {
+  const queryClient = useQueryClient();
+  const write = (opinion: HomeOpinion) =>
+    queryClient.setQueryData(
+      homeOfferOptions(token, browserApi).queryKey,
+      (offer) =>
+        offer && {
+          ...offer,
+          homes: offer.homes.map((home) => (home.id === listingId ? { ...home, opinion } : home)),
+        },
+    );
+  return useMutation({
+    // Bấm nhanh hai lần thì gửi lần lượt, lần sau cùng thắng.
+    scope: { id: `home-opinion-${listingId}` },
+    mutationFn: async ({ next }: { next: HomeOpinion; previous: HomeOpinion }) => {
+      const { error, response } = await browserApi.POST('/api/v1/homes-for-you/opinion', {
+        ...SEND_ON_LEAVE,
+        body: { token, listingId, opinion: next },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onMutate: ({ next }) => void write(next),
+    onError: (_error, { previous }) => void write(previous),
+  });
 }
 
 export function useCreateLead() {

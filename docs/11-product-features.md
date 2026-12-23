@@ -304,10 +304,11 @@ Chủ nhà hay gọi agent chỉ để hỏi "có ai xem nhà tôi chưa". Trang
 
 Khách là một công ty nhỏ hoặc một agent tự làm. Ưu tiên việc đỡ công mỗi ngày, hạn chế thêm mục menu.
 
-| Ai        | Vướng ở đâu                                       | Lợi ích | Công | Mục |
-| --------- | ------------------------------------------------- | ------- | ---- | --- |
-| Người mua | Không đọc tốt tiếng Anh hay tiếng Tây Ban Nha     | Cao     | Vừa  | P   |
-| Agent     | Hẹn xem nhà phải nhắn qua lại, quên gọi lại khách | Cao     | Vừa  | Q   |
+| Ai        | Vướng ở đâu                                             | Lợi ích | Công | Mục |
+| --------- | ------------------------------------------------------- | ------- | ---- | --- |
+| Người mua | Không đọc tốt tiếng Anh hay tiếng Tây Ban Nha           | Cao     | Vừa  | P   |
+| Agent     | Hẹn xem nhà phải nhắn qua lại, quên gọi lại khách       | Cao     | Vừa  | Q   |
+| Agent     | Mỗi khách nhiều tin rời rạc, gửi nhà phải dán từng link | Cao     | Vừa  | R   |
 
 ## P. Bảy ngôn ngữ, nền sáng hiện trước
 
@@ -339,3 +340,21 @@ Mất khách thường vì quên gọi lại hoặc nhắn qua nhắn lại đ�
 **Kỹ thuật:** giờ hẹn lưu theo UTC kèm múi giờ của căn nhà, tính theo thư viện nên đúng cả giờ mùa hè. "Hôm nay" tính theo Hawaii như lịch hẹn, nên ở bờ Đông khách tới hạn hiện từ 5 giờ sáng.
 
 **Không làm:** web tự nhắn SMS (cần dịch vụ trả phí và đăng ký nhà mạng), đồng bộ hai chiều với lịch của agent, nhắc bằng email hằng ngày.
+
+## R. Hồ sơ khách và gửi nhà
+
+Một khách thường hỏi vài căn, mỗi lần một tin. Agent cần thấy hết ở một chỗ, và cần cách gọn để hỏi "bạn thích căn nào" thay vì dán từng link.
+
+**Tiêu chí**
+
+- [x] Bấm tên khách trong hộp thư để mở hồ sơ: cách liên hệ, nhà đã gửi, mọi tin, buổi hẹn và ghi chú.
+- [x] Tin có cùng email hoặc số điện thoại là cùng một khách. Agent chỉ thấy tin giao cho mình, quản lý thấy của cả công ty.
+- [x] Chọn 1 đến 10 căn đang bán của công ty, kèm lời nhắn. Khách nhận mail theo ngôn ngữ của mình; không có email thì agent tự gửi link.
+- [x] Khách bấm "I like it" hoặc "Not for me" từng căn, đổi ý được, không cần tài khoản. Agent thấy ngay ở hồ sơ, và nhận một mail khi khách bắt đầu trả lời.
+- [x] Hộp chọn nhà báo căn nào đã gửi trước đây. Căn đã gỡ tự biến khỏi trang của khách, căn đã bán vẫn hiện kèm nhãn.
+- [x] Link chạy 60 ngày, hoặc tới khi đóng tin. Trang của khách không có tên hay cách liên hệ của khách.
+- [x] Dữ liệu nhiều: tìm nhà bằng ô gõ, hiện 5 căn khớp nhất; tin và các lần gửi đều có cursor.
+
+**Kỹ thuật:** không có bảng khách riêng, hồ sơ mở từ một tin bất kỳ và gom theo email, số điện thoại. Hai người dùng chung số điện thoại sẽ nằm chung hồ sơ.
+
+**Không làm:** gộp yêu cầu bán nhà vào hồ sơ (form đó không hỏi email), nêu địa chỉ nhà trong mail (nhiều MLS không cho).

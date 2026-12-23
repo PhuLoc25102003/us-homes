@@ -1,21 +1,24 @@
 'use client';
 
 import { LEAD_EXPORT_LIMIT, type Lead } from '@homes/shared';
-import { Download, Mail, Phone } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { AppLink } from '@/components/common/app-link';
 import { AssignAgent } from '@/components/common/assign-agent';
 import { FollowUp } from '@/components/common/follow-up';
 import { ListToolbar } from '@/components/common/list-toolbar';
 import { LocalTime } from '@/components/common/local-time';
 import { MessageItem, MessageList } from '@/components/common/message-list';
 import { Button } from '@/components/ui/button';
-import { formatNumber, formatUsPhone } from '@/lib/utils';
+import { routes } from '@/lib/routes';
+import { useLocalePath } from '@/lib/use-locale-path';
+import { formatNumber } from '@/lib/utils';
 import { useAssignLead, useDownloadLeads, useLeadFollowUp, useLeads, useTours } from '../hooks';
 import type { InboxFilter } from '../queries';
 import { AddClient } from './add-client';
-import { MessageHome, MessageTour } from './message-parts';
+import { ContactButtons, MessageHome, MessageTour } from './message-parts';
 import { ReplyDraft } from './reply-draft';
 import { SetTour } from './set-tour';
 
@@ -31,36 +34,46 @@ function LeadAgent({ id, name, agent }: Pick<Lead, 'id' | 'name' | 'agent'>) {
   return <AssignAgent about={name} agent={agent} assign={useAssignLead(id)} />;
 }
 
-/** `canAssign`: quản lý thấy khách của cả công ty và chuyển được cho người khác. */
-function LeadItem({ lead, canAssign }: { lead: Lead; canAssign: boolean }) {
+interface LeadItemProps {
+  lead: Lead;
+  /** Quản lý thấy khách của cả công ty và chuyển được cho người khác. */
+  canAssign: boolean;
+  /** Trong hồ sơ khách: tên và cách liên hệ đã có ở đầu trang. */
+  inProfile?: boolean;
+}
+
+function LeadItem({ lead, canAssign, inProfile = false }: LeadItemProps) {
+  const toPath = useLocalePath();
   const { id, name, email, phone, message, createdAt, listing, agent } = lead;
   const { status, note, remindOn } = lead;
   return (
     <MessageItem>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h2 className="text-h3 font-semibold break-words">{name}</h2>
+        {inProfile ? (
+          <h3 className="font-medium">
+            <MessageHome listing={listing} />
+          </h3>
+        ) : (
+          <h2 className="min-w-0 text-h3 font-semibold break-words">
+            <AppLink
+              href={toPath(routes.client(id))}
+              className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+            >
+              {name}
+            </AppLink>
+          </h2>
+        )}
         <LocalTime value={createdAt} className="text-small text-text-muted" />
       </div>
-      <MessageHome listing={listing} />
+      {inProfile ? null : <MessageHome listing={listing} />}
       <MessageTour {...lead} />
-      {message ? <p className="max-w-[65ch] break-words whitespace-pre-line">{message}</p> : null}
+      {message ? (
+        <p dir="auto" className="max-w-[65ch] break-words whitespace-pre-line">
+          {message}
+        </p>
+      ) : null}
       <div className="flex flex-wrap gap-2">
-        {email ? (
-          <Button asChild variant="secondary" className="max-w-full">
-            <a href={`mailto:${email}`}>
-              <Mail aria-hidden className="size-5 shrink-0" />
-              <span className="truncate">{email}</span>
-            </a>
-          </Button>
-        ) : null}
-        {phone ? (
-          <Button asChild variant="secondary">
-            <a href={`tel:${phone}`}>
-              <Phone aria-hidden className="size-5" />
-              <span dir="ltr">{formatUsPhone(phone)}</span>
-            </a>
-          </Button>
-        ) : null}
+        {inProfile ? null : <ContactButtons email={email} phone={phone} />}
         <ReplyDraft lead={lead} />
         {listing.isRemoved ? null : <SetTour lead={lead} />}
       </div>
@@ -153,6 +166,20 @@ export function TourList({ agentId, canAssign }: { agentId?: string; canAssign: 
       moreLabel={t('inbox.toursMore')}
     >
       {(lead) => <LeadItem key={lead.id} lead={lead} canAssign={canAssign} />}
+    </MessageList>
+  );
+}
+
+/** Mọi tin của cùng một khách, mới nhất trước. */
+export function ClientMessages({ id, canAssign }: { id: string; canAssign: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <MessageList
+      query={useLeads({ sameClientAs: id })}
+      emptyTitle={t('inbox.buyersEmptyTitle')}
+      emptyHint={t('inbox.buyersEmptyHint')}
+    >
+      {(lead) => <LeadItem key={lead.id} lead={lead} canAssign={canAssign} inProfile />}
     </MessageList>
   );
 }

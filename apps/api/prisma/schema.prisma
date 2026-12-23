@@ -273,6 +273,7 @@ model Listing {
   priceEvents ListingPriceEvent[]
   openHouses  OpenHouse[]
   reportLink  ListingReportLink?
+  homeSets    HomeSetItem[]
 
   @@unique([source, externalId])
   @@index([state, city, status, priceUsd])
@@ -489,9 +490,52 @@ model Lead {
   listing   Listing    @relation(fields: [listingId], references: [id], onDelete: Cascade)
   brokerage Brokerage? @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
   assignee  User?      @relation("LeadAssignee", fields: [assignedAgentId], references: [id], onDelete: SetNull)
+  homeSets  HomeSet[]
 
   @@index([assignedAgentId, createdAt])
   @@index([brokerageId, createdAt])
+  @@index([listingId])
+  @@index([email])
+  @@index([phone])
+}
+
+/// Vài căn nhà nhân viên chọn cho một khách, khách mở bằng link riêng. Ai xem được `Lead` thì xem được.
+model HomeSet {
+  id         String    @id @default(cuid())
+  leadId     String
+  /// Lời nhắn cho khách.
+  message    String    @default("")
+  /// SHA-256 của mã trong link.
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  /// Lần đầu khách mở link.
+  openedAt   DateTime?
+  /// Lần đầu khách trả lời, để chỉ báo mail cho agent một lần.
+  answeredAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  lead  Lead          @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  homes HomeSetItem[]
+
+  @@index([leadId, createdAt])
+}
+
+enum HomeOpinion {
+  liked
+  passed
+}
+
+model HomeSetItem {
+  setId     String
+  listingId String
+  position  Int
+  /// Trống khi khách chưa trả lời.
+  opinion   HomeOpinion?
+
+  set     HomeSet @relation(fields: [setId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@id([setId, listingId])
   @@index([listingId])
 }
 
