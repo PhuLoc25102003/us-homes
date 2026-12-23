@@ -71,6 +71,8 @@ export function toCard(row: CardRow): ListingCard {
     postalCode: row.postalCode,
     latitude: row.latitude,
     longitude: row.longitude,
+    hoaMonthlyUsd: row.hoaMonthlyUsd,
+    propertyTaxYearlyUsd: row.propertyTaxYearlyUsd,
     coverPhotoUrl: row.photos[0]?.url ?? null,
     listedAt: row.listedAt.toISOString(),
     priceCutUsd: priceCut(row),
@@ -113,8 +115,6 @@ function toDetail(row: DetailRow, siteId?: string): ListingDetail {
     description: row.description,
     lotSqft: row.lotSqft,
     yearBuilt: row.yearBuilt,
-    hoaMonthlyUsd: row.hoaMonthlyUsd,
-    propertyTaxYearlyUsd: row.propertyTaxYearlyUsd,
     photos: row.photos,
     attribution: {
       source: row.source,

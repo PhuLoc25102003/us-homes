@@ -223,38 +223,46 @@ model RefreshSession {
 }
 
 model Listing {
-  id                   String        @id @default(cuid())
+  id                    String        @id @default(cuid())
   /// Nguồn dữ liệu: `manual` hoặc tên feed MLS. Cặp (source, externalId) để đồng bộ tăng dần.
-  source               String        @default("manual")
-  externalId           String?
-  agentId              String?
-  brokerageId          String?
-  status               ListingStatus @default(active)
-  type                 PropertyType
-  priceUsd             Int
-  beds                 Int
-  baths                Float
-  sqft                 Int?
-  lotSqft              Int?
-  yearBuilt            Int?
-  hoaMonthlyUsd        Int?
-  propertyTaxYearlyUsd Int?
-  addressLine          String
-  city                 String
+  source                String        @default("manual")
+  externalId            String?
+  agentId               String?
+  brokerageId           String?
+  status                ListingStatus @default(active)
+  type                  PropertyType
+  priceUsd              Int
+  beds                  Int
+  baths                 Float
+  sqft                  Int?
+  lotSqft               Int?
+  yearBuilt             Int?
+  hoaMonthlyUsd         Int?
+  propertyTaxYearlyUsd  Int?
+  /// Bốn cột dưới do PostgreSQL tự tính (GENERATED), không ghi được. Công thức: `mortgage.ts` ở shared.
+  /// Thuế, bảo hiểm, HOA mỗi tháng.
+  monthlyUpkeepUsd      Float?        @default(dbgenerated())
+  /// Trả trước 20%.
+  monthlyDefaultDownUsd Float?        @default(dbgenerated())
+  /// Vay cả giá nhà, chưa và đã cộng bảo hiểm khoản vay.
+  monthlyNoDownUsd      Float?        @default(dbgenerated())
+  monthlyNoDownPmiUsd   Float?        @default(dbgenerated())
+  addressLine           String
+  city                  String
   /// Mã bang 2 chữ hoa (CA, TX).
-  state                String
-  postalCode           String
-  latitude             Float
-  longitude            Float
-  description          String        @default("")
+  state                 String
+  postalCode            String
+  latitude              Float
+  longitude             Float
+  description           String        @default("")
   /// Tên môi giới niêm yết, hiển thị theo quy định IDX.
-  listingBrokerageName String?
+  listingBrokerageName  String?
   /// Lần sửa cuối ở MLS. Trống với nhà tự nhập.
-  sourceUpdatedAt      DateTime?
-  listedAt             DateTime      @default(now())
-  createdAt            DateTime      @default(now())
-  updatedAt            DateTime      @updatedAt
-  deletedAt            DateTime?
+  sourceUpdatedAt       DateTime?
+  listedAt              DateTime      @default(now())
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  deletedAt             DateTime?
 
   agent       User?               @relation("ListingAgent", fields: [agentId], references: [id], onDelete: SetNull)
   brokerage   Brokerage?          @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
@@ -268,6 +276,7 @@ model Listing {
   @@index([state, city, status, priceUsd])
   @@index([postalCode, status])
   @@index([status, listedAt, id])
+  @@index([status, monthlyDefaultDownUsd])
   @@index([agentId])
   @@index([brokerageId])
 }
