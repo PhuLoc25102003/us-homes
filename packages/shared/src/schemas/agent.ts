@@ -21,7 +21,23 @@ export const agentSchema = z.object({
 export type Agent = z.infer<typeof agentSchema>;
 
 export const agentResponseSchema = envelope(agentSchema);
-export const agentPageSchema = z.object({ data: z.array(agentSchema), meta: cursorMetaSchema });
+
+/**
+ * Agent trong danh sách, kèm tóm tắt nhà đang bán. Trang riêng của agent tải đủ nhà nên không cần.
+ * Có giá trị mặc định vì cache của web có thể còn câu trả lời từ trước khi có các trường này.
+ */
+export const agentSummarySchema = agentSchema.extend({
+  homeCount: z.number().default(0),
+  /** Thành phố có nhà đang bán, nhiều nhà trước. */
+  areas: z.array(z.object({ city: z.string(), state: z.string() })).default([]),
+  /** Ảnh bìa của vài nhà mới nhất. */
+  homePhotos: z.array(z.string()).default([]),
+});
+export type AgentSummary = z.infer<typeof agentSummarySchema>;
+export const agentPageSchema = z.object({
+  data: z.array(agentSummarySchema),
+  meta: cursorMetaSchema,
+});
 
 /** Hồ sơ của chính agent, kể cả khi chưa đăng. */
 export const agentProfileSchema = agentSchema.omit({ id: true }).extend({

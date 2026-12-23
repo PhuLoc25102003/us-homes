@@ -267,7 +267,6 @@
   "area": {
     "title": "Casas en venta en {{place}}",
     "description": "Explora casas en venta en {{place}}.",
-    "nearby": "Ciudades cercanas",
     "zips": "Casas por código ZIP",
     "wholeCity": "Todas las casas en {{place}}",
     "allTitle": "Casas por zona",
@@ -276,7 +275,16 @@
     "noMatch": "Aún no hay casas en “{{text}}”",
     "noMatchHint": "Revisa cómo está escrito o prueba con el estado.",
     "showAll": "Ver todas las zonas",
-    "errorTitle": "No pudimos cargar las zonas"
+    "errorTitle": "No pudimos cargar las zonas",
+    "others": "Otras zonas",
+    "map": "Verlas en el mapa",
+    "filterHomes": "Filtrar estas casas",
+    "from": "Precios desde",
+    "openHouses": "Casas abiertas",
+    "states": "Ir a un estado",
+    "showState_one": "Ver {{count}} ciudad de {{state}}",
+    "showState_other": "Ver las {{count}} ciudades de {{state}}",
+    "foldState": "Ver menos de {{state}}"
   },
   "footer": {
     "equal": "Igualdad de oportunidades de vivienda",
@@ -351,9 +359,25 @@
     "emptyHint": "Los perfiles aparecen aquí cuando se publican.",
     "errorTitle": "No pudimos cargar los agentes",
     "listedBy": "Publicada por",
-    "homes": "Casas publicadas por {{name}}",
     "noHomes": "No hay casas en venta por ahora.",
-    "browse": "Ver todas las casas"
+    "browse": "Ver todas las casas",
+    "listedHomes": "Casas publicadas por {{name}}",
+    "forSale_one": "{{count}} casa en venta",
+    "forSale_other": "{{count}} casas en venta",
+    "homesLabel": "Casas en venta",
+    "prices": "Precios",
+    "range": "De {{from}} a {{to}}",
+    "areas": "Zonas",
+    "areaHomes": "Todas las casas en {{place}}",
+    "find": "Busca un agente por nombre",
+    "area": "Zona",
+    "allAreas": "Todas las zonas",
+    "noMatch": "Ningún agente coincide",
+    "noMatchHint": "Revisa la ortografía o elige otra zona.",
+    "showAll": "Ver todos los agentes",
+    "showMore": "Ver más agentes",
+    "found_one": "{{count}} agente",
+    "found_other": "{{count}} agentes"
   },
   "sell": {
     "title": "¿En cuánto se vendería tu casa?",
@@ -938,7 +962,9 @@
     "saved": "Guardada. Solo tú puedes verla.",
     "failed": "No pudimos guardar tu nota.",
     "left_one": "Queda {{count}} carácter",
-    "left_other": "Quedan {{count}} caracteres"
+    "left_other": "Quedan {{count}} caracteres",
+    "done": "Listo",
+    "edit": "Editar nota"
   },
   "compare": {
     "title": "Comparar casas",
@@ -950,12 +976,10 @@
     "clear": "Borrar",
     "open": "Comparar casas",
     "emptyTitle": "Elige al menos dos casas",
-    "emptyHint": "Ve a tus casas guardadas y marca Comparar debajo de las que te gusten.",
+    "emptyHint": "Ve a tus casas guardadas y toca Comparar en las fotos que te gusten.",
     "choose": "Elegir casas",
     "gone_one": "{{count}} casa ya no está disponible.",
     "gone_other": "{{count}} casas ya no están disponibles.",
-    "boldHint": "Los datos que cambian están en negrita.",
-    "differs": "distinto",
     "unknown": "Sin dato",
     "caption": "{{count}} casas lado a lado",
     "remove": "Dejar de comparar {{address}}",
@@ -964,7 +988,44 @@
     "beds": "Habitaciones",
     "baths": "Baños",
     "area": "Superficie",
-    "loan": "Pago estimado con {{down}}% de enganche y una tasa de {{rate}}% a {{years}} años, más impuesto predial y HOA cuando aparecen."
+    "loan": "Pago estimado con {{down}}% de enganche y una tasa de {{rate}}% a {{years}} años, más impuesto predial y HOA cuando aparecen.",
+    "question": "¿Qué es lo más importante para ti?",
+    "by": {
+      "cost": "Pago más bajo",
+      "space": "Más espacio",
+      "rooms": "Más habitaciones",
+      "newer": "Casa más nueva"
+    },
+    "ask": "Elige una o más opciones y te diremos qué casa te conviene más.",
+    "matchTitle": "{{address}} es la que mejor te queda",
+    "match": "La que mejor te queda",
+    "tieTitle": "{{homes, list}} te quedan igual de bien",
+    "tieHint": "Elige algo más para distinguirlas.",
+    "onlyOneTitle": "Solo {{address}} sigue en venta",
+    "noneTitle": "Ninguna de estas casas sigue en venta",
+    "how": "Se basa solo en los números de abajo. Cada opción cuenta lo mismo y las casas que ya no están en venta no se toman en cuenta.",
+    "bestFact": {
+      "cost": "El pago más bajo: {{mine}}",
+      "space": "La más amplia: {{mine}}",
+      "rooms": "Con más habitaciones: {{mine}}",
+      "newer": "La más nueva: construida en {{mine}}"
+    },
+    "behindFact": {
+      "cost": "{{other}} cuesta menos: {{theirs}}, frente a {{mine}}",
+      "space": "{{other}} tiene más espacio: {{theirs}}, frente a {{mine}}",
+      "rooms": "{{other}} tiene más habitaciones: {{theirs}}, frente a {{mine}}",
+      "newer": "{{other}} es más nueva: construida en {{theirs}}, frente a {{mine}}"
+    },
+    "unknownFact": {
+      "cost": "No se conoce su pago",
+      "space": "No se indica su superficie",
+      "rooms": "No se indican sus habitaciones",
+      "newer": "No se indica el año de construcción"
+    },
+    "bestHint": "marca el mejor número de cada fila.",
+    "best": "mejor",
+    "same": "Igual en todas las casas:",
+    "all": "Comparar las {{count}}"
   },
   "users": {
     "title": "Usuarios",

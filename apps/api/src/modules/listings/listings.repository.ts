@@ -4,7 +4,7 @@ import type {
   Bbox,
   CreateListingInput,
   FilterName,
-  ListingCity,
+  ListingArea,
   ListingFilters,
   ListingMapQuery,
   ListingRelaxQuery,
@@ -300,31 +300,32 @@ export class ListingsRepository extends BaseRepository {
     );
   }
 
-  /** Mọi thành phố đang có nhà bán, nhiều nhà trước. */
-  async activeCities(): Promise<ListingCity[]> {
-    const groups = await this.prisma.listing.groupBy({
-      by: ['state', 'city'],
-      where: ACTIVE,
-      _count: { id: true },
-      _min: { priceUsd: true },
-      orderBy: [{ _count: { id: 'desc' } }, { city: 'asc' }, { state: 'asc' }],
-    });
+  /** Mọi thành phố đang có nhà bán, nhiều nhà trước, kèm ảnh bìa của căn mới nhất có ảnh. */
+  async activeCities(): Promise<ListingArea[]> {
+    const [groups, photos] = await Promise.all([
+      this.prisma.listing.groupBy({
+        by: ['state', 'city'],
+        where: ACTIVE,
+        _count: { id: true },
+        _min: { priceUsd: true },
+        orderBy: [{ _count: { id: 'desc' } }, { city: 'asc' }, { state: 'asc' }],
+      }),
+      // Một câu cho mọi thành phố, thay vì mỗi thành phố một câu.
+      this.prisma.$queryRaw<{ state: string; city: string; url: string }[]>`
+        SELECT DISTINCT ON (l.state, l.city) l.state, l.city, p.url
+        FROM "Listing" l JOIN "ListingPhoto" p ON p."listingId" = l.id
+        WHERE l.status = 'active' AND l."deletedAt" IS NULL
+        ORDER BY l.state, l.city, l."listedAt" DESC, l.id DESC, p.position
+      `,
+    ]);
+    const photoOf = new Map(photos.map(({ state, city, url }) => [`${state}/${city}`, url]));
     return groups.map(({ state, city, _count, _min }) => ({
       city,
       state,
       count: _count.id,
       minPriceUsd: _min.priceUsd ?? 0,
+      photoUrl: photoOf.get(`${state}/${city}`) ?? null,
     }));
-  }
-
-  /** Ảnh bìa của căn mới nhất ở một thành phố. */
-  async cityPhoto({ state, city }: Pick<ListingCity, 'state' | 'city'>): Promise<string | null> {
-    const photo = await this.prisma.listingPhoto.findFirst({
-      where: { listing: { ...ACTIVE, state, city } },
-      orderBy: [{ listing: { listedAt: 'desc' } }, { listingId: 'desc' }, { position: 'asc' }],
-      select: { url: true },
-    });
-    return photo?.url ?? null;
   }
 
   /** Mọi cách viết tên thành phố của một bang, cách dùng nhiều nhất xếp trước. */

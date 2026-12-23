@@ -27,23 +27,23 @@ export default async function AreasPage({ params }: PageProps<'/[locale]/areas'>
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
   return (
-    <div
-      data-full-bleed="below-header"
-      className="gutter flex flex-col gap-8 py-10 lg:gap-12 lg:py-16"
-    >
-      <h1 className="font-display text-section font-light text-balance">{t('area.allTitle')}</h1>
+    <div data-full-bleed="below-header">
       <Areas t={t} />
     </div>
   );
 }
 
 async function Areas({ t }: { t: Translate }) {
-  const cities = await fetchCities(publicApi({ revalidate, tags: ['listings'] }));
-  if (!cities) {
-    return <ErrorState title={t('area.errorTitle')} description={t('home.errorHint')} />;
-  }
-  if (cities.length === 0) {
-    return <EmptyState title={t('home.emptyTitle')} description={t('home.emptyHint')} />;
-  }
-  return <AreaDirectory cities={cities} />;
+  const areas = await fetchCities(publicApi({ revalidate, tags: ['listings'] }));
+  if (areas && areas.length > 0) return <AreaDirectory areas={areas} />;
+  return (
+    <div className="gutter flex flex-col gap-8 py-10 lg:gap-12 lg:py-16">
+      <h1 className="font-display text-section font-light text-balance">{t('area.allTitle')}</h1>
+      {areas ? (
+        <EmptyState title={t('home.emptyTitle')} description={t('home.emptyHint')} />
+      ) : (
+        <ErrorState title={t('area.errorTitle')} description={t('home.errorHint')} />
+      )}
+    </div>
+  );
 }

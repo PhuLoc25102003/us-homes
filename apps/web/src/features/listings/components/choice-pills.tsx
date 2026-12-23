@@ -9,6 +9,10 @@ interface Props<T extends string | number> {
   onChange: (value: T | null) => void;
 }
 
+/** Hình của một lựa chọn, bọc quanh `input` ẩn. */
+export const PILL =
+  'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-border-strong px-4 outline-offset-2 outline-focus transition-colors hover:bg-surface-muted has-checked:border-primary has-checked:bg-primary has-checked:text-primary-fg has-focus-visible:outline-3';
+
 /** Chọn một trong vài lựa chọn ngắn. Là radio thật nên dùng được phím mũi tên. */
 export function ChoicePills<T extends string | number>({
   name,
@@ -22,10 +26,7 @@ export function ChoicePills<T extends string | number>({
       <legend className="mb-2 text-small text-text-muted">{legend}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((option) => (
-          <label
-            key={String(option.value)}
-            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-border-strong px-4 outline-offset-2 outline-focus transition-colors hover:bg-surface-muted has-checked:border-primary has-checked:bg-primary has-checked:text-primary-fg has-focus-visible:outline-3"
-          >
+          <label key={String(option.value)} className={PILL}>
             <input
               type="radio"
               name={name}

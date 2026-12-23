@@ -5,6 +5,7 @@ import { env } from '@/env';
 import { fetchSiteBrokerage } from '@/features/agents/queries';
 import { AuthDialog } from '@/features/auth/components/auth-dialog';
 import { fetchOAuthProviders } from '@/features/auth/queries';
+import { fetchCities } from '@/features/listings/queries';
 import { publicApi } from '@/lib/api/server';
 import { fontVariables } from '@/lib/fonts';
 import { LOCALES } from '@/lib/i18n/config';
@@ -37,9 +38,10 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
 export default async function LocaleLayout({ children, params }: LayoutProps<'/[locale]'>) {
   const locale = await requireLocale(params);
   const { t, resources } = await getT(locale);
-  const [brokerage, providers] = await Promise.all([
+  const [brokerage, providers, areas] = await Promise.all([
     fetchSiteBrokerage(publicApi(BROKERAGE_CACHE)),
     fetchOAuthProviders(publicApi({ revalidate: 300 })),
+    fetchCities(publicApi({ revalidate: 300, tags: ['listings'] })),
   ]);
   return (
     // Script trong `head` có thể thêm `data-theme` trước khi React chạy.
@@ -55,7 +57,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
           {t('nav.skip')}
         </a>
         <Providers locale={locale} resources={resources}>
-          <SiteHeader locale={locale} t={t} />
+          <SiteHeader locale={locale} t={t} hasAreas={areas?.length !== 1} />
           {/* Trang có phần tràn viền đặt `data-full-bleed` ở phần đầu trang để bỏ lề. */}
           <main id="content" className="gutter w-full flex-1 py-8 has-[[data-full-bleed]]:p-0">
             {children}

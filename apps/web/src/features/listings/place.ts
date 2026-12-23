@@ -135,3 +135,7 @@ export function groupByState<City extends { city: string; state: string }>(
     .filter((group) => group.cities.length > 0)
     .sort((a, b) => a.name.localeCompare(b.name));
 }
+
+/** `limit` nơi nhiều nhà nhất, bằng nhau thì theo thứ tự có sẵn. */
+export const busiest = <Area extends { count: number }>(areas: Area[], limit: number): Area[] =>
+  [...areas].sort((a, b) => b.count - a.count).slice(0, limit);

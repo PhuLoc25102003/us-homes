@@ -279,6 +279,9 @@ const titleCase = (slug: string) =>
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 
+/** Số khu vực khác gợi ý ở cuối trang. */
+const OTHER_AREAS = 3;
+
 /** Trang khu vực: thành phố theo slug trên URL, hoặc một ZIP của thành phố đó. Gọi ở server. */
 export async function fetchArea(state: string, citySlug: string, zip: string | null, api: Api) {
   const name = await api.GET('/api/v1/listings/areas/{state}/{city}', {
@@ -287,18 +290,21 @@ export async function fetchArea(state: string, citySlug: string, zip: string | n
   if (!name.data) throw toHttpError(name.response.status, name.error);
   const stateCode = state.toUpperCase();
   const city = name.data.data?.city ?? titleCase(citySlug);
-  const { data, error, response } = await api.GET('/api/v1/listings', {
-    params: {
-      query: {
-        state: stateCode,
-        city,
-        zip: zip ?? undefined,
-        status: 'active',
-        sort: 'newest',
-        limit: AREA_COUNT,
+  const [{ data, error, response }, cities] = await Promise.all([
+    api.GET('/api/v1/listings', {
+      params: {
+        query: {
+          state: stateCode,
+          city,
+          zip: zip ?? undefined,
+          status: 'active',
+          sort: 'newest',
+          limit: AREA_COUNT,
+        },
       },
-    },
-  });
+    }),
+    fetchCities(api),
+  ]);
   if (!data) throw toHttpError(response.status, error);
   return {
     city,
@@ -308,6 +314,13 @@ export async function fetchArea(state: string, citySlug: string, zip: string | n
     place: zip ? `${city}, ${stateCode} ${zip}` : `${city}, ${stateCode}`,
     zips: name.data.data?.zips ?? [],
     listings: data.data,
+    /** Số liệu cả thành phố. `null` khi không có nhà bán, hoặc không tải được. */
+    summary: cities?.find((area) => area.state === stateCode && area.city === city) ?? null,
+    /** Cùng bang đứng trước, rồi tới nơi nhiều nhà. */
+    others: (cities ?? [])
+      .filter((area) => area.state !== stateCode || area.city !== city)
+      .sort((a, b) => Number(b.state === stateCode) - Number(a.state === stateCode))
+      .slice(0, OTHER_AREAS),
   };
 }
 export type Area = Awaited<ReturnType<typeof fetchArea>>;

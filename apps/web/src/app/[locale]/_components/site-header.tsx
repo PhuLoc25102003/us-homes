@@ -11,15 +11,17 @@ import { routes } from '@/lib/routes';
 interface Props {
   locale: Locale;
   t: (key: string) => string;
+  /** Chỉ bán ở một thành phố thì trang khu vực không giúp được gì. */
+  hasAreas: boolean;
 }
 
 /** Luôn dính ở trên khi cuộn. Nằm đè lên ảnh khi trang mở đầu bằng phần tràn viền (`data-full-bleed`), trừ khi giá trị là `below-header`. */
-export function SiteHeader({ locale, t }: Props) {
+export function SiteHeader({ locale, t, hasAreas }: Props) {
   const home = localePath(locale, routes.home);
   const links = [
     { href: localePath(locale, routes.homes), label: t('nav.buy') },
     { href: localePath(locale, routes.sell), label: t('nav.sell') },
-    { href: localePath(locale, routes.areas), label: t('nav.areas') },
+    ...(hasAreas ? [{ href: localePath(locale, routes.areas), label: t('nav.areas') }] : []),
     { href: localePath(locale, routes.agents), label: t('nav.agents') },
   ];
   return (
