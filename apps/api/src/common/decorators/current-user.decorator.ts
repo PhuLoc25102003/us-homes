@@ -1,13 +1,15 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 import type { Role } from '@homes/shared';
 import type { FastifyRequest } from 'fastify';
-import { unauthorizedError } from '../auth/access-token.service';
+import { unauthorizedError } from '../errors/app-error';
 
 export interface CurrentUserData {
   id: string;
   role: Role;
   /** Công ty môi giới của người dùng, dùng để lọc dữ liệu theo công ty. */
   brokerageId: string | null;
+  /** Đã bật xác thực hai lớp. */
+  mfaEnabled: boolean;
 }
 
 declare module 'fastify' {

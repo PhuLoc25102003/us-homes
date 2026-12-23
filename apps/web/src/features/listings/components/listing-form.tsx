@@ -1,0 +1,258 @@
+'use client';
+
+import {
+  createListingSchema,
+  findFairHousingPhrases,
+  LISTING_STATUSES,
+  PROPERTY_TYPES,
+  type CreateListingFields,
+  type CreateListingInput,
+  type ListingDetail,
+} from '@homes/shared';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'next/navigation';
+import { useQueryStates } from 'nuqs';
+import { useId, type ComponentProps, type ReactNode } from 'react';
+import { Controller, useForm, useWatch, type Control } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { AppLink } from '@/components/common/app-link';
+import { Button } from '@/components/ui/button';
+import { Field, FieldError, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { routes } from '@/lib/routes';
+import { useAssignees } from '@/lib/use-assignees';
+import { useLocalePath } from '@/lib/use-locale-path';
+import { useSaveListing } from '../hooks';
+import { managedParsers, serializeManaged } from '../search-params';
+import { AgentPicker } from './agent-picker';
+import { parseNumber, toFormValues, toUpdate } from '../listing-form-values';
+
+const NEW_HOME = {
+  status: 'active',
+  type: 'single_family',
+  addressLine: '',
+  city: '',
+  state: '',
+  postalCode: '',
+  description: '',
+} as const;
+
+type TextName = 'addressLine' | 'city' | 'state' | 'postalCode';
+type NumberName =
+  | 'priceUsd'
+  | 'beds'
+  | 'baths'
+  | 'sqft'
+  | 'lotSqft'
+  | 'yearBuilt'
+  | 'hoaMonthlyUsd'
+  | 'propertyTaxYearlyUsd'
+  | 'latitude'
+  | 'longitude';
+
+type FormControl = Control<CreateListingFields, unknown, CreateListingInput>;
+
+/** Nhắc, không chặn: cụm từ có thể hợp lệ tuỳ ngữ cảnh. Tách riêng để gõ phím chỉ render phần này. */
+function FairHousingNotice({ control }: { control: FormControl }) {
+  const { t } = useTranslation();
+  const phrases = findFairHousingPhrases(useWatch({ control, name: 'description' }) ?? '');
+  return (
+    <div role="status">
+      {phrases.length > 0 ? (
+        <p className="mt-2 rounded-md bg-warning-soft p-4 text-small text-warning">
+          {t('manage.fairHousing', { phrases: phrases.map((phrase) => `“${phrase}”`).join(', ') })}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** Người đang thêm nhà chọn được ai đứng tên. ADMIN không tự đứng tên nên không có `defaultId`. */
+export interface AgentChoice {
+  defaultId: string;
+}
+
+interface Props {
+  home?: ListingDetail;
+  agentChoice?: AgentChoice | null;
+  /** Nhà mới vừa được lưu, trước khi sang trang sửa. */
+  onCreated?: (id: string) => void;
+}
+
+/** Thêm nhà, hoặc sửa nhà khi có `home`. */
+export function ListingForm({ home, agentChoice, onCreated }: Props) {
+  const { t } = useTranslation();
+  const id = useId();
+  const router = useRouter();
+  const toPath = useLocalePath();
+  const save = useSaveListing();
+  // Link sửa nhà mang theo bộ lọc của danh sách, nên lưu hay huỷ đều về đúng chỗ đang xem.
+  const [listState] = useQueryStates(managedParsers);
+  const listHref = serializeManaged(toPath(routes.manageHomes), listState);
+  const form = useForm<CreateListingFields, unknown, CreateListingInput>({
+    resolver: zodResolver(createListingSchema),
+    defaultValues: agentChoice ? { ...NEW_HOME, agentId: agentChoice.defaultId } : NEW_HOME,
+    // Có bản mới từ server thì cập nhật ô chưa sửa, giữ nguyên ô đang gõ dở.
+    values: home ? toFormValues(home) : undefined,
+    resetOptions: { keepDirtyValues: true },
+  });
+  const { errors } = form.formState;
+  const { isNotLocated } = save;
+
+  const people = useAssignees({ enabled: Boolean(agentChoice) }).data ?? [];
+
+  const onSubmit = form.handleSubmit((values) =>
+    save.mutate(home ? { id: home.id, values: toUpdate(values) } : { id: null, values }, {
+      onSuccess: (homeId) => {
+        toast.success(t('manage.saved', { address: values.addressLine }));
+        if (!home) onCreated?.(homeId);
+        // Nhà mới mở tiếp phần ảnh: thấy ảnh đang tải lên, hoặc thêm ảnh nếu chưa chọn.
+        router.push(home ? listHref : `${toPath(routes.editHome(homeId))}#photos`);
+      },
+    }),
+  );
+
+  const control = (name: TextName | NumberName | 'description') => ({
+    id: `${id}-${name}`,
+    invalid: Boolean(errors[name]),
+    'aria-describedby': errors[name] ? `${id}-${name}-error` : undefined,
+  });
+  const wrap = (name: TextName | NumberName | 'description', input: ReactNode) => (
+    <Field>
+      <FieldLabel htmlFor={`${id}-${name}`}>{t(`manage.fields.${name}`)}</FieldLabel>
+      {input}
+      <FieldError id={`${id}-${name}-error`}>
+        {errors[name] ? t(`manage.errors.${name}`) : null}
+      </FieldError>
+    </Field>
+  );
+  const text = (name: TextName, props: ComponentProps<'input'> = {}) =>
+    wrap(name, <Input {...props} {...control(name)} {...form.register(name)} />);
+  const number = (name: NumberName, inputMode: 'numeric' | 'decimal' | 'text' = 'numeric') =>
+    wrap(
+      name,
+      <Input
+        inputMode={inputMode}
+        autoComplete="off"
+        {...control(name)}
+        {...form.register(name, { setValueAs: parseNumber })}
+      />,
+    );
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="flex min-w-0 flex-col gap-8">
+      {agentChoice ? (
+        <fieldset className="grid gap-4 sm:grid-cols-3">
+          <legend className="mb-3 text-h2">{t('assign.homeTitle')}</legend>
+          <Controller
+            control={form.control}
+            name="agentId"
+            render={({ field }) => (
+              <AgentPicker
+                id={id}
+                ref={field.ref}
+                people={people}
+                value={field.value ?? ''}
+                onChange={field.onChange}
+                error={errors.agentId ? t('assign.required') : null}
+              />
+            )}
+          />
+        </fieldset>
+      ) : null}
+
+      <fieldset className="grid gap-4 sm:grid-cols-3">
+        <legend className="mb-3 text-h2">{t('manage.sections.price')}</legend>
+        {number('priceUsd')}
+        <Field>
+          <FieldLabel htmlFor={`${id}-status`}>{t('manage.status')}</FieldLabel>
+          <Controller
+            control={form.control}
+            name="status"
+            render={({ field }) => (
+              <Select
+                id={`${id}-status`}
+                ref={field.ref}
+                value={field.value}
+                onValueChange={field.onChange}
+                onBlur={field.onBlur}
+                options={LISTING_STATUSES.map((status) => ({
+                  value: status,
+                  label: t(`listing.status.${status}`),
+                }))}
+              />
+            )}
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor={`${id}-type`}>{t('filters.type')}</FieldLabel>
+          <Controller
+            control={form.control}
+            name="type"
+            render={({ field }) => (
+              <Select
+                id={`${id}-type`}
+                ref={field.ref}
+                value={field.value}
+                onValueChange={field.onChange}
+                onBlur={field.onBlur}
+                options={PROPERTY_TYPES.map((type) => ({
+                  value: type,
+                  label: t(`filters.types.${type}`),
+                }))}
+              />
+            )}
+          />
+        </Field>
+      </fieldset>
+
+      <fieldset className="grid gap-4 sm:grid-cols-3">
+        <legend className="mb-3 text-h2">{t('manage.sections.address')}</legend>
+        <div className="sm:col-span-3">{text('addressLine', { autoComplete: 'off' })}</div>
+        {text('city', { autoComplete: 'off' })}
+        {text('state', { autoComplete: 'off', maxLength: 2 })}
+        {text('postalCode', { autoComplete: 'off', inputMode: 'numeric', maxLength: 5 })}
+        {isNotLocated ? (
+          <>
+            <p role="alert" className="rounded-md bg-warning-soft p-4 text-warning sm:col-span-3">
+              {t('manage.notLocated')}
+            </p>
+            {number('latitude', 'text')}
+            {number('longitude', 'text')}
+          </>
+        ) : null}
+      </fieldset>
+
+      <fieldset className="grid gap-4 sm:grid-cols-3">
+        <legend className="mb-3 text-h2">{t('manage.sections.details')}</legend>
+        {number('beds')}
+        {number('baths', 'decimal')}
+        {number('sqft')}
+        {number('lotSqft')}
+        {number('yearBuilt')}
+        {number('hoaMonthlyUsd')}
+        {number('propertyTaxYearlyUsd')}
+        <div className="sm:col-span-3">
+          {wrap(
+            'description',
+            <Textarea rows={6} {...control('description')} {...form.register('description')} />,
+          )}
+          <FairHousingNotice control={form.control} />
+        </div>
+      </fieldset>
+
+      <FieldError>{save.isError && !isNotLocated ? t('manage.saveError') : null}</FieldError>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" loading={save.isPending || save.isSuccess}>
+          {t(home ? 'manage.save' : 'manage.publish')}
+        </Button>
+        <Button asChild variant="ghost">
+          <AppLink href={listHref}>{t('manage.cancel')}</AppLink>
+        </Button>
+      </div>
+    </form>
+  );
+}

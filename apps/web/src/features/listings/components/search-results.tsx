@@ -1,24 +1,38 @@
 'use client';
 
-import { useQueryStates } from 'nuqs';
+import { LISTING_SORTS } from '@homes/shared';
+import { useQueryState, useQueryStates } from 'nuqs';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EmptyState, ErrorState, LoadingState } from '@/components/common/state-views';
+import { ErrorState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Select } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import { useListingsSearch } from '../hooks';
-import { searchParsers, toFilters } from '../search-params';
+import { useHomeSearch } from '../hooks';
+import { MAP_LIMIT } from '../queries';
+import { SEARCH_VIEWS, searchParsers, toFilters } from '../search-params';
+import { EmptySearch } from './empty-search';
 import { ListingCard } from './listing-card';
+import { ListingGrid, ListingGridSkeleton } from './listing-grid';
+import { ListingMap } from './listing-map';
 import { SearchFilters } from './search-filters';
 
-const GRID = 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3';
-
-function ResultsSkeleton() {
+function SortSelect() {
+  const { t } = useTranslation();
+  const id = useId();
+  const [sort, setSort] = useQueryState('sort', searchParsers.sort);
   return (
-    <div className={GRID}>
-      {Array.from({ length: 6 }, (_, index) => (
-        <Skeleton key={index} className="h-72" />
-      ))}
+    <div className="flex items-center gap-2">
+      <label htmlFor={id} className="text-small text-text-muted max-sm:sr-only">
+        {t('filters.sort')}
+      </label>
+      <Select
+        id={id}
+        shape="pill"
+        value={sort}
+        onValueChange={(value) => void setSort(value)}
+        options={LISTING_SORTS.map((value) => ({ value, label: t(`filters.sorts.${value}`) }))}
+      />
     </div>
   );
 }
@@ -26,45 +40,85 @@ function ResultsSkeleton() {
 /** Đủ 4 trạng thái: loading, empty, error, success. */
 export function SearchResults() {
   const { t } = useTranslation();
-  const [state] = useQueryStates(searchParsers);
-  const query = useListingsSearch(toFilters(state));
-  const homes = query.data?.pages.flatMap((page) => page.data) ?? [];
+  const [state, setState] = useQueryStates(searchParsers);
+  const { bbox, view } = state;
+  const search = useHomeSearch(toFilters(state), bbox);
+  const { homes } = search;
 
   let body;
-  if (query.isPending) {
-    body = (
-      <LoadingState label={t('search.loading')}>
-        <ResultsSkeleton />
-      </LoadingState>
-    );
-  } else if (query.isError) {
+  if (search.isError) {
     body = (
       <ErrorState
         title={t('search.errorTitle')}
         description={t('search.errorHint')}
-        onRetry={() => void query.refetch()}
+        onRetry={search.refetch}
       />
     );
-  } else if (homes.length === 0) {
-    body = <EmptyState title={t('search.emptyTitle')} description={t('search.emptyHint')} />;
+  } else if (!homes) {
+    body = <ListingGridSkeleton />;
+  } else if (homes.length === 0 && !(bbox && view === 'map')) {
+    // Đang xem một vùng bản đồ thì vẫn giữ bản đồ, để dời sang chỗ khác.
+    body = <EmptySearch />;
   } else {
     body = (
       <div className="flex flex-col gap-6">
-        <p className="text-small text-text-muted" aria-live="polite">
-          {t('search.count', { count: homes.length })}
-        </p>
-        <ul className={cn(GRID, query.isPlaceholderData && 'opacity-60')}>
-          {homes.map((home, index) => (
-            <li key={home.id}>
-              <ListingCard listing={home} priority={index < 3} />
-            </li>
-          ))}
-        </ul>
-        {query.hasNextPage ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p className="text-text-muted" aria-live="polite">
+              {bbox && homes.length === 0
+                ? t('map.empty')
+                : bbox && homes.length >= MAP_LIMIT
+                  ? t('map.limit', { count: homes.length })
+                  : t(bbox ? 'map.count' : 'search.count', { count: homes.length })}
+            </p>
+            {bbox ? (
+              <Button variant="secondary" onClick={() => void setState({ bbox: null })}>
+                {t('map.showAll')}
+              </Button>
+            ) : null}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {view === 'list' ? <SortSelect /> : null}
+            <div role="group" aria-label={t('search.view')} className="flex gap-1">
+              {SEARCH_VIEWS.map((option) => (
+                <Button
+                  key={option}
+                  variant={view === option ? 'secondary' : 'ghost'}
+                  aria-pressed={view === option}
+                  onClick={() => void setState({ view: option })}
+                >
+                  {t(`search.${option}`)}
+                </Button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div
+          aria-busy={search.isStale}
+          className={cn('transition-opacity', search.isStale && 'opacity-60')}
+        >
+          {view === 'map' ? (
+            <ListingMap
+              listings={homes}
+              bbox={bbox}
+              // Tìm theo vùng thay cho tìm theo tên nơi, nếu không vùng ngoài thành phố luôn trống.
+              onMove={(next) => void setState({ bbox: next, city: null, state: null, zip: null })}
+            />
+          ) : (
+            <ListingGrid>
+              {homes.map((home, index) => (
+                <li key={home.id}>
+                  <ListingCard listing={home} priority={index < 3} />
+                </li>
+              ))}
+            </ListingGrid>
+          )}
+        </div>
+        {search.more ? (
           <Button
             variant="secondary"
-            loading={query.isFetchingNextPage}
-            onClick={() => void query.fetchNextPage()}
+            loading={search.more.isLoading}
+            onClick={search.more.load}
             className="self-center"
           >
             {t('search.loadMore')}

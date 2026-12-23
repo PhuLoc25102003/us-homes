@@ -1,11 +1,47 @@
-import { LISTING_SORTS, PROPERTY_TYPES, type ListingFilters } from '@homes/shared';
 import {
+  bboxSchema,
+  FILTER_FIELDS,
+  LISTING_SORTS,
+  MANAGED_STATUSES,
+  MANAGED_SORTS,
+  listingFiltersSchema,
+  PROPERTY_TYPES,
+  type FilterName,
+  type ListingFilters,
+} from '@homes/shared';
+import {
+  createParser,
+  createSerializer,
   parseAsFloat,
   parseAsInteger,
   parseAsString,
   parseAsStringLiteral,
   type inferParserType,
 } from 'nuqs/server';
+import { parsePlace, type Place } from './place';
+
+/** Cách xem kết quả. Chỉ đổi giao diện, không gửi lên API. */
+export const SEARCH_VIEWS = ['list', 'map'] as const;
+
+/** Khung bản đồ `west,south,east,north`, làm tròn khoảng 10 m để cache dùng lại được. */
+const parseAsBbox = createParser({
+  parse: (value) => bboxSchema.safeParse(value).data ?? null,
+  serialize: (bbox) => bbox.map((degrees) => Number(degrees.toFixed(4))).join(','),
+  eq: (a, b) => a.every((degrees, index) => degrees === b[index]),
+});
+
+/** Số theo đúng giới hạn của API. Ngoài giới hạn thì coi như không lọc. */
+const parseAsFilter = (field: 'minSqft' | 'minYear' | 'maxHoa') =>
+  createParser<number>({
+    parse: (value) =>
+      value ? (listingFiltersSchema.shape[field].safeParse(value).data ?? null) : null,
+    serialize: String,
+  });
+
+const parseAsKeyword = createParser<string>({
+  parse: (value) => listingFiltersSchema.shape.keyword.safeParse(value).data ?? null,
+  serialize: String,
+});
 
 /**
  * Import từ `nuqs/server` vì cả server lẫn client đều đọc file này; bản `nuqs` chỉ chạy ở client.
@@ -22,18 +58,90 @@ export const searchParsers = {
   maxPrice: parseAsInteger,
   beds: parseAsInteger,
   baths: parseAsFloat,
+  minSqft: parseAsFilter('minSqft'),
+  minYear: parseAsFilter('minYear'),
+  maxHoa: parseAsFilter('maxHoa'),
+  keyword: parseAsKeyword,
+  openHouse: parseAsStringLiteral(['weekend']),
   sort: parseAsStringLiteral(LISTING_SORTS).withDefault('newest'),
+  view: parseAsStringLiteral(SEARCH_VIEWS).withDefault('list'),
+  bbox: parseAsBbox,
 };
+
+/** Bộ lọc của trang quản lý nhà. `null` là không lọc. */
+export const managedParsers = {
+  text: parseAsString.withDefault(''),
+  status: parseAsStringLiteral(MANAGED_STATUSES),
+  agent: parseAsString,
+  sort: parseAsStringLiteral(MANAGED_SORTS).withDefault('newest'),
+  page: parseAsInteger.withDefault(1),
+};
+export type ManagedState = inferParserType<typeof managedParsers>;
+/** Trang sửa nhà giữ bộ lọc trên URL, để nút quay lại về đúng chỗ đang xem. */
+export const serializeManaged = createSerializer(managedParsers);
+
+export const toManagedFilter = ({ text, status, agent, sort, page }: ManagedState) => ({
+  text: text.slice(0, 100),
+  status: status ?? undefined,
+  agentId: agent ?? undefined,
+  sort,
+  page: Math.max(1, page),
+});
+/** Nhà do một người đứng tên, ở trang chi tiết của họ. */
+export const agentHomesFilter = (agentId: string, page = 1): ManagedFilter => ({ agentId, page });
+export type ManagedFilter = Partial<ReturnType<typeof toManagedFilter>>;
+
+/** Tạo link tới trang tìm kiếm với bộ lọc có sẵn: `serializeSearch(routes.homes, { city })`. */
+export const serializeSearch = createSerializer(searchParsers);
 
 export type SearchState = inferParserType<typeof searchParsers>;
 
+/** Bỏ mọi điều kiện, giữ cách xem và thứ tự sắp xếp. */
+export const NO_FILTERS = {
+  state: null,
+  city: null,
+  zip: null,
+  type: null,
+  minPrice: null,
+  maxPrice: null,
+  beds: null,
+  baths: null,
+  minSqft: null,
+  minYear: null,
+  maxHoa: null,
+  keyword: null,
+  openHouse: null,
+  bbox: null,
+};
+
+/** Bỏ một điều kiện. Vùng bản đồ cũng là nơi đang tìm. */
+export const withoutFilter = (filter: FilterName): Partial<typeof NO_FILTERS> => ({
+  ...Object.fromEntries(FILTER_FIELDS[filter].map((field) => [field, null])),
+  ...(filter === 'place' ? { bbox: null } : {}),
+});
+
+/** Nơi đang tìm. Form ở trang chủ gửi cả câu trong `city`, nên phải hiểu lại. */
+export function toPlace({ state, city, zip }: SearchState): Place {
+  if (zip || state || !city) return { city, state: state?.toUpperCase() ?? null, zip };
+  return parsePlace(city);
+}
+
+/** Khoảng giá, tự đổi chỗ khi khách nhập ngược. */
+export function toPriceRange({ minPrice, maxPrice }: SearchState) {
+  return minPrice != null && maxPrice != null && minPrice > maxPrice
+    ? { minPrice: maxPrice, maxPrice: minPrice }
+    : { minPrice, maxPrice };
+}
+
 /** Đổi state trên URL thành bộ lọc gửi API, bỏ các giá trị rỗng. */
 export function toFilters(state: SearchState): ListingFilters {
-  const { state: usState, city, zip, type, minPrice, maxPrice, beds, baths, sort } = state;
+  const { type, beds, baths, sort, minSqft, minYear, maxHoa, keyword, openHouse } = state;
+  const { state: usState, city, zip } = toPlace(state);
+  const { minPrice, maxPrice } = toPriceRange(state);
   return {
     status: 'active',
     sort,
-    ...(usState ? { state: usState.toUpperCase() } : {}),
+    ...(usState ? { state: usState } : {}),
     ...(city ? { city } : {}),
     ...(zip ? { zip } : {}),
     ...(type ? { type } : {}),
@@ -41,5 +149,10 @@ export function toFilters(state: SearchState): ListingFilters {
     ...(maxPrice != null ? { maxPrice } : {}),
     ...(beds != null ? { beds } : {}),
     ...(baths != null ? { baths } : {}),
+    ...(minSqft != null ? { minSqft } : {}),
+    ...(minYear != null ? { minYear } : {}),
+    ...(maxHoa != null ? { maxHoa } : {}),
+    ...(keyword ? { keyword } : {}),
+    ...(openHouse ? { openHouse } : {}),
   };
 }

@@ -1,8 +1,9 @@
 'use client';
 
-import { estimateMonthlyPayment } from '@homes/shared';
+import { DEFAULT_LOAN, estimateMonthlyPayment } from '@homes/shared';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { formatUsd } from '@/lib/utils';
 
@@ -30,15 +31,15 @@ function estimate(input: Parameters<typeof estimateMonthlyPayment>[0]) {
 export function MortgageCalculator({ priceUsd, propertyTaxYearlyUsd, hoaMonthlyUsd }: Props) {
   const { t } = useTranslation();
   const id = useId();
-  const [down, setDown] = useState('20');
-  const [rate, setRate] = useState('6.75');
-  const [years, setYears] = useState('30');
+  const [down, setDown] = useState(String(DEFAULT_LOAN.downPaymentPct));
+  const [rate, setRate] = useState(String(DEFAULT_LOAN.rateApr));
+  const [years, setYears] = useState(String(DEFAULT_LOAN.termYears));
 
   const result = estimate({
     priceUsd,
-    downPaymentPct: toNumber(down, 20),
+    downPaymentPct: toNumber(down, DEFAULT_LOAN.downPaymentPct),
     rateApr: toNumber(rate, 0),
-    termYears: toNumber(years, 30),
+    termYears: toNumber(years, DEFAULT_LOAN.termYears),
     ...(propertyTaxYearlyUsd !== null && { propertyTaxYearlyUsd }),
     ...(hoaMonthlyUsd !== null && { hoaMonthlyUsd }),
   });
@@ -61,30 +62,33 @@ export function MortgageCalculator({ priceUsd, propertyTaxYearlyUsd, hoaMonthlyU
         {t('mortgage.title')}
       </h2>
       <div className="mt-4 grid grid-cols-3 gap-3">
-        <label className="flex flex-col gap-1 text-small font-medium">
-          {t('mortgage.down')}
+        <Field>
+          <FieldLabel htmlFor={`${id}-down`}>{t('mortgage.down')}</FieldLabel>
           <Input
+            id={`${id}-down`}
             inputMode="decimal"
             value={down}
             onChange={(event) => setDown(event.target.value)}
           />
-        </label>
-        <label className="flex flex-col gap-1 text-small font-medium">
-          {t('mortgage.rate')}
+        </Field>
+        <Field>
+          <FieldLabel htmlFor={`${id}-rate`}>{t('mortgage.rate')}</FieldLabel>
           <Input
+            id={`${id}-rate`}
             inputMode="decimal"
             value={rate}
             onChange={(event) => setRate(event.target.value)}
           />
-        </label>
-        <label className="flex flex-col gap-1 text-small font-medium">
-          {t('mortgage.term')}
+        </Field>
+        <Field>
+          <FieldLabel htmlFor={`${id}-term`}>{t('mortgage.term')}</FieldLabel>
           <Input
+            id={`${id}-term`}
             inputMode="numeric"
             value={years}
             onChange={(event) => setYears(event.target.value)}
           />
-        </label>
+        </Field>
       </div>
       <div aria-live="polite" className="mt-4">
         {result ? (

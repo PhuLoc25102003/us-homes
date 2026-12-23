@@ -1,15 +1,21 @@
 import { Module } from '@nestjs/common';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { REDIS_CLIENT, type RedisClient } from '../../infrastructure/redis/redis-client';
+import { OidcModule } from '../../infrastructure/oidc/oidc.module';
 import { SharedThrottlerStorage } from '../../infrastructure/redis/shared-throttler.storage';
 import { UsersDataModule } from '../users/users-data.module';
 import { AUTH_THROTTLE_OPTIONS } from './auth-throttler.guard';
-import { AuthSessionService } from './auth-session.service';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
-import { PasswordService } from './password.service';
-import { RefreshCookie } from './refresh-cookie';
-import { RefreshSessionRepository } from './refresh-session.repository';
+import { DevicesController } from './devices.controller';
+import { DevicesService } from './devices.service';
+import { MfaController } from './mfa.controller';
+import { MfaService } from './mfa.service';
+import { OAuthFlowCookie } from './oauth-flow-cookie';
+import { OAuthController } from './oauth.controller';
+import { OAuthService } from './oauth.service';
+import { PasskeysController } from './passkeys.controller';
+import { PasskeysService } from './passkeys.service';
 
 @Module({
   imports: [
@@ -21,15 +27,22 @@ import { RefreshSessionRepository } from './refresh-session.repository';
       }),
     }),
     UsersDataModule,
+    OidcModule,
   ],
-  controllers: [AuthController],
+  controllers: [
+    AuthController,
+    DevicesController,
+    MfaController,
+    OAuthController,
+    PasskeysController,
+  ],
   providers: [
     AuthService,
-    AuthSessionService,
-    PasswordService,
-    RefreshCookie,
-    RefreshSessionRepository,
+    DevicesService,
+    MfaService,
+    OAuthFlowCookie,
+    OAuthService,
+    PasskeysService,
   ],
-  exports: [AuthSessionService, PasswordService, RefreshCookie],
 })
 export class AuthModule {}

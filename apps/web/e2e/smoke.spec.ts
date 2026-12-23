@@ -1,9 +1,53 @@
 import AxeBuilder from '@axe-core/playwright';
 import { listingPath, type ListingPage } from '@homes/shared';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { expectAccessible } from './a11y';
+import { codeFromMail, linkFromMail, logIn, logOut, signUp } from './mail';
+import { totp } from './totp';
+
+/** Kiểu bản đồ rỗng, để test không phụ thuộc máy chủ tile bên ngoài. */
+const stubTiles = (page: Page) =>
+  page.route('https://tiles.openfreemap.org/**', (route) =>
+    route.fulfill({ json: { version: 8, sources: {}, layers: [] } }),
+  );
+
+/** Chờ các chuyển động lúc mở trang chạy xong, bỏ qua chuyển động gắn với tay cuộn. */
+const settle = (page: Page) =>
+  page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.timeline === document.timeline)
+        .map((animation) => animation.finished.catch(() => undefined)),
+    ).then(() => undefined),
+  );
+
+const pickPlace = async (page: Page, text: string) => {
+  const place = page.getByRole('combobox', { name: 'City, state or ZIP' });
+  // Chữ gõ trước khi JS gắn xong thì không có gợi ý.
+  await expect(async () => {
+    await place.fill('');
+    await place.fill(text);
+    await expect(page.getByRole('option').first()).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await place.press('Enter');
+};
 
 /** Smoke test: các trang công khai render được và không có lỗi truy cập nghiêm trọng (axe). */
-const PAGES = ['/', '/homes', '/es', '/privacy', '/login'];
+const PAGES = [
+  '/',
+  '/homes',
+  '/es',
+  '/sell',
+  '/agents',
+  '/areas',
+  '/privacy',
+  '/login',
+  '/signup',
+  '/verify-email',
+  '/forgot-password',
+  '/reset-password',
+];
 
 for (const path of PAGES) {
   test(`${path} renders and passes axe`, async ({ page }) => {
@@ -27,6 +71,14 @@ test('default locale has no /en prefix', async ({ page }) => {
   await expect(page).toHaveURL(/\/homes$/);
 });
 
+test('a shared link shows a picture', async ({ request }) => {
+  const html = await (await request.get('/')).text();
+  const image = /property="og:image" content="([^"]+)"/.exec(html)?.[1];
+  expect(image).toContain('/images/share.jpg');
+  const response = await request.get(new URL(image ?? '').pathname);
+  expect(response.headers()['content-type']).toBe('image/jpeg');
+});
+
 test('listing detail: canonical 200, wrong slug 308, unknown id 404', async ({ request }) => {
   const api = await request.get('http://localhost:4100/api/v1/listings?limit=1');
   const [listing] = ((await api.json()) as ListingPage).data;
@@ -40,15 +92,1030 @@ test('listing detail: canonical 200, wrong slug 308, unknown id 404', async ({ r
 });
 
 test('sitemap lists the seeded homes', async ({ request }) => {
-  const response = await request.get('/sitemap.xml');
-  expect(response.status()).toBe(200);
-  expect(await response.text()).toContain('/homes/ca/san-jose/');
+  const text = async (path: string) => {
+    const response = await request.get(path);
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('application/xml');
+    return response.text();
+  };
+  const index = await text('/sitemap.xml');
+  expect(index).toContain('/sitemaps/pages.xml');
+  expect(index).toContain('/sitemaps/homes-0.xml');
+  expect(await text('/sitemaps/homes-0.xml')).toContain('/homes/ca/san-jose/');
+  const pages = await text('/sitemaps/pages.xml');
+  expect(pages).toContain('/es/tx/austin<');
+  expect(pages).toContain('/agents/sample-agent-');
+  for (const file of ['homes-9.xml', 'other.xml']) {
+    expect((await request.get(`/sitemaps/${file}`)).status()).toBe(404);
+  }
+});
+
+test('city and ZIP pages link to each other, pass axe and unknown ZIPs are not indexed', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/ca/san-jose');
+  await page
+    .getByRole('navigation', { name: 'Homes by ZIP code' })
+    .getByRole('link', { name: /95125/ })
+    .click();
+  await expect(page).toHaveURL(/\/ca\/san-jose\/95125$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Homes for sale in San Jose, CA 95125',
+  );
+  await expect(page.locator('main article')).toHaveCount(1);
+  await settle(page);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations.filter((v) => /serious|critical/.test(v.impact ?? '')).map((v) => v.id),
+  ).toEqual([]);
+  await page.getByRole('link', { name: 'All homes in San Jose, CA' }).click();
+  await expect(page).toHaveURL(/\/ca\/san-jose$/);
+
+  expect(await (await request.get('/ca/san-jose/99999')).text()).toContain('noindex');
+  expect((await request.get('/ca/san-jose/not-a-zip')).status()).toBe(404);
 });
 
 test('demo buyer can log in', async ({ page }) => {
   await page.goto('/login');
-  await page.getByRole('textbox', { name: 'Email' }).fill('buyer@example.com');
-  await page.locator('input[type="password"]').fill('Password-12345!');
+  await logIn(page, 'buyer@example.com', 'Password-12345!');
+  await expect(page).toHaveURL(/\/account\/saved$/);
+});
+
+test('public listing page is cached (ISR)', async ({ request }) => {
+  const api = await request.get('http://localhost:4100/api/v1/listings?limit=1');
+  const [listing] = ((await api.json()) as ListingPage).data;
+  if (!listing) throw new Error('Seed data is missing');
+  await request.get(listingPath(listing));
+  const second = await request.get(listingPath(listing));
+  expect(second.headers()['x-nextjs-cache']).toBe('HIT');
+});
+
+test('map view shows homes, opens a popup and passes axe', async ({ page }) => {
+  await stubTiles(page);
+  await page.goto('/homes?city=San+Jose');
+  await page.getByRole('button', { name: 'Map', exact: true }).click();
+  await expect(page).toHaveURL(/view=map/);
+  const marker = page.getByRole('region', { name: 'Map of homes' }).getByRole('button', {
+    name: /^\$/,
+  });
+  await marker.first().focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.maplibregl-popup a')).toHaveAttribute(
+    'href',
+    /\/homes\/ca\/san-jose/,
+  );
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+  expect(serious, serious.map((v) => v.id).join(', ')).toEqual([]);
+});
+
+test('map groups nearby homes and searches the area in view', async ({ page }) => {
+  await stubTiles(page);
+  await page.goto('/homes?view=map');
+  const map = page.getByRole('region', { name: 'Map of homes' });
+  const clusters = map.getByRole('button', { name: /homes here/ });
+  const prices = map.getByRole('button', { name: /^\$/ });
+  await clusters.first().click();
+  await expect(page).toHaveURL(/bbox=/);
+  await expect(prices).not.toHaveCount(0);
+  await expect(page.getByText(/\d homes? in this map area/)).toBeVisible();
+
+  // Kéo sang nơi không có nhà: bản đồ còn đó để kéo về.
+  const box = (await map.first().boundingBox())!;
+  for (let i = 0; i < 2; i += 1) {
+    await page.mouse.move(box.x + 60, box.y + 200);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width - 60, box.y + 200, { steps: 6 });
+    await page.mouse.up();
+  }
+  await expect(page.getByText('No homes in this map area.')).toBeVisible();
+  await expect(map.first()).toBeVisible();
+
+  // Tìm theo thành phố thì bỏ khung bản đồ, kể cả khi bản đồ còn đang trôi.
+  await pickPlace(page, 'Austin');
+  await expect(page).toHaveURL(/city=Austin/);
+  await expect(page).not.toHaveURL(/bbox=/);
+  await expect(page.getByText('3 homes', { exact: true })).toBeVisible();
+});
+
+test('listing detail shows similar homes in the same city', async ({ page, request }) => {
+  const api = await request.get('http://localhost:4100/api/v1/listings?limit=1&city=Austin');
+  const [listing] = ((await api.json()) as ListingPage).data;
+  if (!listing) throw new Error('Seed data is missing');
+  await page.goto(listingPath(listing));
+  const similar = page.getByRole('region', { name: 'Similar homes in Austin' });
+  await expect(similar.locator('article')).toHaveCount(2);
+  await expect(similar).not.toContainText(listing.addressLine);
+});
+
+test('password can be shown and hidden', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByLabel('Email', { exact: true }).fill('ann@example.com');
+  await page.getByRole('main').getByRole('button', { name: 'Continue', exact: true }).click();
+  const password = page.getByLabel('Password', { exact: true });
+  await password.fill('secret');
+  await page.getByRole('button', { name: 'Show password' }).click();
+  await expect(password).toHaveAttribute('type', 'text');
+  await page.getByRole('button', { name: 'Hide password' }).click();
+  await expect(password).toHaveAttribute('type', 'password');
+});
+
+test('place search understands a city, a state and a ZIP code', async ({ page }) => {
+  await page.goto('/homes');
+  const cards = page.locator('article');
+  await pickPlace(page, 'aus');
+  await expect(page).toHaveURL(/city=Austin&state=TX$/);
+  await expect(cards.first()).toContainText('Austin, TX');
+  await pickPlace(page, 'florida');
+  await expect(page).toHaveURL(/state=FL$/);
+  await expect(cards.first()).toContainText('Miami, FL');
+  await pickPlace(page, '95125');
+  await expect(page).toHaveURL(/zip=95125$/);
+  await expect(cards.first()).toContainText('CA 95125');
+});
+
+test('filters show what is applied, pass axe when open and can be cleared', async ({ page }) => {
+  await page.goto('/homes');
+  await page.getByRole('button', { name: 'Price' }).click();
+  const max = page.getByRole('slider', { name: 'Max price' });
+  const thumb = (await max.boundingBox())!;
+  await page.mouse.move(thumb.x + 12, thumb.y + 12);
+  await page.mouse.down();
+  await page.mouse.move(thumb.x - 100, thumb.y + 12, { steps: 8 });
+  await expect(page).not.toHaveURL(/maxPrice/);
+  await page.mouse.up();
+  await expect(page).toHaveURL(/maxPrice=\d+/);
+  await settle(page);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+  expect(serious, serious.map((v) => v.id).join(', ')).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: /^Price: Up to \$/ })).toBeFocused();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page.getByText('12 homes', { exact: true })).toBeVisible();
+});
+
+test('more filters narrow the list, and an empty search says which filter to remove', async ({
+  page,
+}) => {
+  await page.goto('/homes?state=TX');
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByLabel('Min square feet').fill('9000');
+  await expect(page).toHaveURL(/minSqft=9000/);
+  await page.getByLabel('Words in the description').fill('KITCHEN');
+  await expect(page).toHaveURL(/keyword=KITCHEN/);
+  await settle(page);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+  expect(serious, serious.map((v) => v.id).join(', ')).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'More 2' })).toBeFocused();
+  await page.getByRole('button', { name: /^Remove filter: 9,000\+ sqft \(\d+ homes?\)$/ }).click();
+  await expect(page).not.toHaveURL(/minSqft/);
+  await expect(page.locator('article').first()).toContainText('TX');
+});
+
+test('a visitor signs up, confirms the email and resets a forgotten password', async ({ page }) => {
+  await page.goto('/login');
+  await page.locator('main').getByRole('link', { name: 'Sign up' }).click();
+  await expect(page).toHaveURL(/\/signup$/);
+  await page.getByLabel('Email', { exact: true }).fill('ann@example.com');
+  await page.getByRole('main').getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByText('Enter your name.')).toBeVisible();
+
+  const email = `signup-${Date.now()}@example.com`;
+  await signUp(page, email, 'a-new-test-password');
+  await page.context().clearCookies();
+
+  await page.goto('/login');
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByRole('main').getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('link', { name: 'Forgot your password?' }).click();
+  await expect(page).toHaveURL(/\/forgot-password$/);
+  await page.getByLabel('Email').fill(email);
+  await page.getByRole('button', { name: 'Send link' }).click();
+  await expect(page.getByText(/a link is on its way/)).toBeVisible();
+  const link = await linkFromMail(page, email, 'Reset your password');
+  expect(link).toContain('/reset-password?token=');
+  await page.goto(link);
+  await page.getByLabel('New password').fill('short');
+  await page.getByRole('button', { name: 'Save password' }).click();
+  await expect(page.getByText('Use at least 12 characters.')).toBeVisible();
+  await page.getByLabel('New password').fill('another-test-password');
+  await page.getByRole('button', { name: 'Save password' }).click();
+  await expect(page.getByText(/Your password is changed/)).toBeVisible();
+
+  await page.goto('/login');
+  await logIn(page, email, 'a-new-test-password');
+  await expect(page.getByText('Incorrect email or password.')).toBeVisible();
+  await logIn(page, email, 'another-test-password');
+  await expect(page).toHaveURL(/\/account\/saved$/);
+});
+
+test('two-step login is turned on, asked for at login, and a backup code works once', async ({
+  page,
+}) => {
+  const email = `two-step-${Date.now()}@example.com`;
+  const password = 'a-new-test-password';
+  await signUp(page, email, password);
+  await page.goto('/account/settings');
+  await page.getByRole('button', { name: 'Turn on' }).click();
+  await page.locator('main input[type="password"]').fill('wrong-password-123');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByText('Incorrect password.')).toBeVisible();
+  await page.locator('main input[type="password"]').fill(password);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByRole('img', { name: /QR code/ })).toBeVisible();
+  await expectAccessible(page);
+  const secret = await page.locator('main code').innerText();
+  await page.getByLabel('Code').fill(totp(secret));
+  await page.getByRole('button', { name: 'Turn on' }).click();
+  await expect(page.getByRole('heading', { name: 'Save your backup codes' })).toBeVisible();
+  const backupCode = await page
+    .locator('main li')
+    .filter({ hasText: /^\w{5}-\w{5}$/ })
+    .first()
+    .innerText();
+  await page.getByRole('button', { name: 'I saved them' }).click();
+  await expect(page.getByText('Two-step login is on.')).toBeVisible();
+
+  await logOut(page);
+  await expect(page).toHaveURL(/localhost:3100\/$/);
+  const enterPassword = async () => {
+    await page.goto('/login');
+    await logIn(page, email, password);
+    await expect(page).toHaveURL(/\/two-factor$/);
+  };
+  await enterPassword();
+  await expectAccessible(page);
+  await page.getByLabel('Code').fill('000000');
+  await page.locator('main button[type="submit"]').click();
+  await expect(page.getByText(/This code is not right/)).toBeVisible();
+  await page.getByLabel('Code').fill(totp(secret));
   await page.locator('main button[type="submit"]').click();
   await expect(page).toHaveURL(/\/account\/saved$/);
+
+  await page.context().clearCookies();
+  await enterPassword();
+  await page.getByLabel('Code').fill(backupCode);
+  await page.locator('main button[type="submit"]').click();
+  await expect(page).toHaveURL(/\/account\/saved$/);
+});
+
+test('an unconfirmed account cannot log in and gets a new link', async ({ page }) => {
+  const email = `unconfirmed-${Date.now()}@example.com`;
+  await page.goto('/signup');
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByRole('main').getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByLabel('Your name').fill('Ann Lee');
+  await page.getByLabel('Password', { exact: true }).fill('a-new-test-password');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByText(/^Check your email/)).toBeVisible();
+  await page.goto('/login');
+  await logIn(page, email, 'a-new-test-password');
+  await expect(page.getByText(/^Confirm your email first/)).toBeVisible();
+  await page.goto('/verify-email?token=forged');
+  await page.getByRole('button', { name: 'Confirm email' }).click();
+  await expect(page.getByText(/invalid or has expired/)).toBeVisible();
+});
+
+test('guest saving a home is asked to log in', async ({ page }) => {
+  await page.goto('/homes');
+  await page.getByRole('button', { name: 'Save home' }).first().click();
+  await expect(page.getByRole('dialog').getByText('Log in to save homes.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Remove from saved' })).toHaveCount(0);
+});
+
+test('a buyer saves a search, opens it again and removes it', async ({ page }) => {
+  const saveSearch = page.getByRole('button', { name: 'Save search' });
+  await page.goto('/homes');
+  await expect(page.getByText('12 homes', { exact: true })).toBeVisible();
+  await expect(saveSearch).toHaveCount(0);
+  await page.goto('/homes?city=Austin&state=TX&beds=2');
+  await saveSearch.click();
+  await expect(page.getByText('Log in to save searches.')).toBeVisible();
+
+  // Tài khoản mới: lần chạy trước hỏng giữa chừng cũng không để lại tìm kiếm đã lưu.
+  await signUp(page, `searches-${Date.now()}@example.com`, 'a-new-test-password');
+  await page.goto('/homes?city=Austin&state=TX&beds=2');
+  await saveSearch.click();
+  await expect(page.getByText(/^Search saved/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Save home' }).first().click();
+  await expect(page.getByRole('button', { name: 'Remove from saved' })).toHaveCount(1);
+  await page.goto('/account/saved');
+  const searches = page.getByRole('region', { name: 'Saved searches' });
+  await expect(searches.getByRole('listitem')).toHaveCount(1);
+  await settle(page);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations.filter((v) => /serious|critical/.test(v.impact ?? '')).map((v) => v.id),
+  ).toEqual([]);
+  const emailMe = searches.getByRole('button', {
+    name: 'Email me new homes: Austin, TX · 2+ beds',
+  });
+  await expect(emailMe).toHaveAttribute('aria-pressed', 'false');
+  await emailMe.click();
+  await expect(page.getByText(/^We will email you when new homes appear/)).toBeVisible();
+  await page.getByRole('button', { name: 'Email me price cuts', pressed: false }).click();
+  await expect(page.getByText(/^We will email you when a saved home costs less/)).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole('button', { name: 'Price cut emails on', pressed: true }),
+  ).toBeVisible();
+  await expect(
+    searches.getByRole('button', { name: 'Emails on: Austin, TX · 2+ beds', pressed: true }),
+  ).toBeVisible();
+  await expectAccessible(page);
+  await searches.getByRole('link', { name: 'Austin, TX · 2+ beds' }).click();
+  await expect(page).toHaveURL(/\/homes\?state=TX&city=Austin&beds=2$/);
+
+  await page.goto('/account/saved');
+  await searches.getByRole('button', { name: 'Remove search: Austin, TX · 2+ beds' }).click();
+  await expect(searches.getByText(/^No saved searches yet/)).toBeVisible();
+});
+
+test('a buyer writes a note and compares saved homes', async ({ page }) => {
+  await signUp(page, `compare-${Date.now()}@example.com`, 'a-new-test-password');
+  await page.goto('/homes');
+  for (const count of [1, 2, 3]) {
+    await page.getByRole('button', { name: 'Save home' }).first().click();
+    await expect(page.getByRole('button', { name: 'Remove from saved' })).toHaveCount(count);
+  }
+  await page.goto('/account/saved');
+  const cards = page
+    .getByRole('main')
+    .getByRole('listitem')
+    .filter({ has: page.locator('article') });
+  await expect(cards).toHaveCount(3);
+
+  await cards.nth(0).getByRole('button', { name: 'Add a note' }).click();
+  await expect(cards.nth(0).getByLabel('Your note')).toBeFocused();
+  await page.keyboard.type('Quiet street, small yard');
+  await expect(cards.nth(0).getByRole('status')).toHaveText(/^Saved/);
+  // Xong thì thu lại thành chữ, vẫn còn sau khi tải lại, bấm vào là sửa tiếp.
+  await cards.nth(0).getByRole('button', { name: 'Done' }).click();
+  const written = cards.nth(0).getByRole('button', { name: /^Quiet street, small yard/ });
+  await expect(written).toBeFocused();
+  await page.reload();
+  await written.click();
+  await expect(cards.nth(0).getByLabel('Your note')).toHaveValue('Quiet street, small yard');
+  await page.keyboard.press('Escape');
+
+  // Mở ra mà không ghi gì thì rời ô là đóng lại, và các thẻ luôn cao bằng nhau.
+  await cards.nth(1).getByRole('button', { name: 'Add a note' }).click();
+  await expect(cards.nth(1).getByLabel('Your note')).toBeFocused();
+  const heights = await cards
+    .locator('article')
+    .evaluateAll((all) => all.map((card) => Math.round(card.getBoundingClientRect().height)));
+  expect(new Set(heights).size).toBe(1);
+  await page.getByRole('heading', { level: 1 }).click();
+  await expect(cards.nth(1).getByRole('button', { name: 'Add a note' })).toBeVisible();
+
+  const bar = page.getByRole('region', { name: 'Compare homes' });
+  await expect(bar).toBeHidden();
+  await cards.nth(0).getByLabel('Compare').check({ force: true });
+  await expect(bar).toContainText('Choose one more home');
+  await cards.nth(1).getByLabel('Compare').check({ force: true });
+  await cards.nth(2).getByLabel('Compare').check({ force: true });
+  await expect(page).toHaveURL(/\?homes=\w+,\w+,\w+$/);
+  await settle(page);
+  await expectAccessible(page);
+  await bar.getByRole('link', { name: 'Compare homes' }).click();
+
+  await expect(page).toHaveURL(/\/account\/saved\/compare\?homes=\w+,\w+,\w+$/);
+  const table = page.getByRole('table');
+  await expect(table.getByRole('columnheader')).toHaveCount(3);
+  await expect(table.getByRole('row', { name: /^Your note/ })).toContainText('Quiet street');
+  const price = table.getByRole('row', { name: /^Price/ }).first();
+  await expect(price.getByText('$689,000')).toContainText('(best)');
+  await expect(price).toContainText('+$431,000');
+
+  // Chọn điều quan trọng thì có căn hợp nhất, kèm điểm thua, và nằm trên URL.
+  const answer = page.getByRole('main').getByRole('status');
+  await expect(answer).toContainText('Choose one or more');
+  await page.getByRole('checkbox', { name: 'Lower payment' }).check({ force: true });
+  await expect(answer).toContainText('410 S 1st St Unit 12 fits best');
+  await expect(answer).toContainText('123 Willow Glen Way has more space');
+  await expect(page).toHaveURL(/by=cost/);
+  await page.reload();
+  await expect(answer).toContainText('410 S 1st St Unit 12 fits best');
+  await page.getByRole('checkbox', { name: 'Lower payment' }).uncheck({ force: true });
+  await page.getByRole('checkbox', { name: 'More space' }).check({ force: true });
+  await expect(answer).toContainText('123 Willow Glen Way fits best');
+  await settle(page);
+  await expectAccessible(page);
+
+  // Màn hẹp: bảng cuộn ngang trong khung, cột tên đứng yên, trang không tràn.
+  await page.setViewportSize({ width: 360, height: 740 });
+  const name = table.getByRole('rowheader', { name: 'Price', exact: true });
+  const before = await name.boundingBox();
+  await page.getByRole('region', { name: '3 homes side by side' }).evaluate((box) => {
+    box.scrollLeft = 200;
+  });
+  expect((await name.boundingBox())?.x).toBe(before?.x);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+
+  await table
+    .getByRole('button', { name: /^Stop comparing/ })
+    .first()
+    .click();
+  await expect(table.getByRole('columnheader')).toHaveCount(2);
+  await expect(table.getByRole('button', { name: /^Stop comparing/ })).toHaveCount(0);
+  await page.goto('/account/saved/compare?homes=nope');
+  await expect(page.getByRole('heading', { name: 'Choose at least two homes' })).toBeVisible();
+});
+
+test.describe('home page', () => {
+  test('shows homes from the API and is cached (ISR)', async ({ page, request }) => {
+    await page.goto('/');
+    await expect(page.getByRole('link', { name: 'View this home' })).toHaveAttribute(
+      'href',
+      /^\/homes\/ca\/san-jose\/123-willow-glen-way/,
+    );
+    await expect(page.getByRole('link', { name: 'See all 12 homes' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Newest homes' }).locator('article')).toHaveCount(
+      3,
+    );
+    await expect(page.getByRole('link', { name: /Austin.*3 homes from \$540,000/ })).toBeVisible();
+    // Bản cache quá 60 giây thì lần đầu trả `STALE` và dựng lại ở nền, xong mới là `HIT`.
+    await expect.poll(async () => (await request.get('/')).headers()['x-nextjs-cache']).toBe('HIT');
+  });
+
+  test('the sun moves by drag and by keyboard', async ({ page }) => {
+    await page.goto('/');
+    await settle(page);
+    const slider = page.getByRole('slider', { name: 'Sun position' });
+    const sun = page.getByTestId('sun');
+    const box = (await sun.boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 300, y, { steps: 5 });
+    await page.mouse.up();
+    const moved = (await sun.boundingBox())!;
+    expect(moved.x - box.x).toBeCloseTo(300, -1);
+
+    const before = Number(await slider.inputValue());
+    await slider.press('ArrowLeft');
+    expect(Number(await slider.inputValue())).toBeLessThan(before);
+  });
+
+  test('shows the agents and the licensed brokerage', async ({ page }) => {
+    await page.goto('/');
+    const agents = page.getByRole('region', { name: 'Our agents' });
+    await expect(agents.getByRole('heading', { level: 3 })).toHaveCount(3);
+    await expect(page.getByRole('contentinfo')).toContainText('Demo Realty, CA license DEMO-0001');
+  });
+
+  test('an agent card opens a page of their own with their homes', async ({ page, request }) => {
+    await page.goto('/agents');
+    await page.getByRole('link', { name: 'Demo Agent' }).click();
+    await expect(page).toHaveURL(/\/agents\/demo-agent-\w+$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Demo Agent' })).toBeVisible();
+    const homes = page.getByRole('region', { name: 'Homes listed by Demo Agent' });
+    await expect(homes.locator('article').first()).toBeVisible();
+    // Tên thành phố ở đầu trang dẫn tới phần nhà của thành phố đó.
+    await page.locator('main header').getByRole('link', { name: 'Miami' }).click();
+    await expect(homes.getByRole('region', { name: 'Miami, FL' })).toBeInViewport();
+    await settle(page);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+    expect(serious, serious.map((v) => v.id).join(', ')).toEqual([]);
+    const url = new URL(page.url()).pathname;
+    await homes.locator('article a').first().click();
+    await page.getByRole('link', { name: /^Listed by Demo Agent/ }).click();
+    await expect(page).toHaveURL(url);
+    // Tên cũ trong URL dẫn về URL mới, id lạ là 404.
+    const old = await request.get(url.replace('demo-agent', 'old-name'), { maxRedirects: 0 });
+    expect(old.status()).toBe(308);
+    expect((await request.get('/agents/nobody-abc123')).status()).toBe(404);
+  });
+
+  test('a homeowner can ask for a price, in Spanish too', async ({ page }) => {
+    await page.goto('/es');
+    const form = page.getByRole('region', { name: '¿En cuánto se vendería tu casa?' });
+    await form.getByRole('button', { name: 'Pedir un precio' }).click();
+    await expect(form.getByText('Escribe un teléfono de EE. UU. de 10 dígitos.')).toBeVisible();
+
+    await form.getByLabel('Dirección de la casa').fill('12 Main St, San Jose, CA');
+    await form.getByLabel('Número de teléfono').fill('(408) 555-0100');
+    await form.getByRole('checkbox').check();
+    await form.getByRole('button', { name: 'Pedir un precio' }).click();
+    await expect(form.getByRole('status')).toContainText('Solicitud enviada');
+  });
+
+  test('dark mode passes axe', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/');
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+    expect(serious, serious.map((v) => v.id).join(', ')).toEqual([]);
+  });
+});
+
+test('home search suggests places, and Enter without a choice searches everywhere', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const place = page.getByRole('combobox', { name: 'City, state or ZIP' });
+  const austin = page.getByRole('option', { name: 'Austin, TX' });
+  await expect(async () => {
+    await place.fill('');
+    await place.fill('aus');
+    await expect(austin).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await expect(page.getByRole('option')).toHaveText([/Austin, TX/, 'Search in aus']);
+  await place.press('Enter');
+  await expect(place).toHaveValue('Austin, TX');
+  await expect(austin).toBeHidden();
+
+  await page.getByRole('button', { name: 'Clear place' }).click();
+  await expect(place).toBeFocused();
+  await expect(place).toHaveValue('');
+  await place.press('ArrowDown');
+  await expect(page.getByRole('option').first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await place.press('Enter');
+  await expect(page).toHaveURL(/\/homes\?city=&maxPrice=&beds=$/);
+
+  await page.goto('/');
+  await place.click();
+  await austin.click();
+  await page.getByRole('button', { name: 'Search homes' }).click();
+  await expect(page).toHaveURL(/\/homes\?city=Austin%2C\+TX&maxPrice=&beds=$/);
+  await expect(page.getByText('3 homes', { exact: true })).toBeVisible();
+});
+
+test('the place field on the search page is one box you type in', async ({ page }) => {
+  await page.goto('/homes');
+  const place = page.getByRole('combobox', { name: 'City, state or ZIP' });
+  await pickPlace(page, 'TX');
+  await expect(page).toHaveURL(/state=TX/);
+  await expect(place).toHaveValue('Texas');
+
+  await place.click();
+  await expect(page.getByRole('option')).toHaveCount(4);
+  await expect(page.locator('input:visible')).toHaveCount(1);
+  await settle(page);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations.filter((v) => /serious|critical/.test(v.impact ?? '')).map((v) => v.id),
+  ).toEqual([]);
+  await page.getByRole('option', { name: 'Miami, FL' }).click();
+  await expect(page).toHaveURL(/city=Miami/);
+  await expect(place).toHaveValue('Miami, FL');
+
+  // Bỏ dở thì ô nói đúng nơi đang tìm.
+  await place.fill('sea');
+  await page.getByRole('heading', { level: 1 }).click();
+  await expect(place).toHaveValue('Miami, FL');
+  await page.getByRole('button', { name: 'Clear place' }).click();
+  await expect(page).not.toHaveURL(/city=/);
+  await expect(page.getByText('12 homes', { exact: true })).toBeVisible();
+});
+
+test('select lists open in place, work by keyboard and pass axe', async ({ page }) => {
+  await page.goto('/');
+  const price = page.getByRole('combobox', { name: 'Max price' });
+  // Phím bấm trước khi JS gắn xong thì không có tác dụng.
+  await expect(async () => {
+    await price.press('Enter');
+    await expect(page.getByRole('listbox')).toBeVisible({ timeout: 500 });
+  }).toPass();
+  for (const name of ['Any', '$500,000', '$750,000']) {
+    await expect(page.getByRole('option', { name })).toBeFocused();
+    await page.keyboard.press(name === '$750,000' ? 'Enter' : 'ArrowDown');
+  }
+  await expect(price).toHaveText('$750,000');
+  await expect(price).toBeFocused();
+  await page.getByRole('button', { name: 'Search homes' }).click();
+  await expect(page).toHaveURL(/\/homes\?city=&maxPrice=750000&beds=$/);
+
+  const sort = page.getByRole('combobox', { name: 'Sort' });
+  // Mở danh sách thì phần còn lại ẩn với trình đọc màn hình, nên tìm tiêu đề bằng CSS.
+  const title = page.locator('h1');
+  const before = await title.boundingBox();
+  await sort.click();
+  await expect(page.getByRole('option', { selected: true })).toBeVisible();
+  expect(await title.boundingBox()).toEqual(before);
+  await settle(page);
+  const { violations } = await new AxeBuilder({ page }).include('[role=listbox]').analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+});
+
+test('buttons stay readable while the pointer is over them', async ({ page }) => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await page.goto('/login');
+    for (const name of [
+      'Continue with Google',
+      'Continue with Apple',
+      'Continue',
+      'Log in with a passkey',
+    ]) {
+      const main = page.getByRole('main');
+      // Google và Apple là link, hai nút kia là nút.
+      const button = main.getByRole('button', { name, exact: true });
+      await ((await button.count()) ? button : main.getByRole('link', { name })).hover();
+      const { violations } = await new AxeBuilder({ page }).withRules('color-contrast').analyze();
+      expect(violations, `${name}, ${colorScheme}`).toEqual([]);
+    }
+  }
+});
+
+test('the header stays in view while scrolling, and is solid over the content', async ({
+  page,
+}) => {
+  const header = page.getByRole('banner');
+  for (const path of ['/', '/homes', '/privacy']) {
+    for (const width of [360, 1280]) {
+      await page.setViewportSize({ width, height: 500 });
+      await page.goto(path);
+      await page.evaluate(() => window.scrollTo(0, 400));
+      await expect.poll(() => header.evaluate((el) => el.getBoundingClientRect().top)).toBe(0);
+      await expect(header).toHaveCSS('background-color', 'rgb(7, 26, 23)');
+    }
+  }
+});
+
+for (const path of ['/', '/login']) {
+  test(`theme choice on ${path} is kept after a reload and passes axe`, async ({ page }) => {
+    const blocked: string[] = [];
+    page.on('console', (message) => {
+      if (message.text().includes('Content Security Policy')) blocked.push(message.text());
+    });
+    const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    await page.goto(path);
+    const light = await background();
+    await page.getByRole('button', { name: 'Switch between light and dark' }).click();
+    await expect.poll(background).not.toBe(light);
+    const dark = await background();
+    await page.reload();
+    expect(await background()).toBe(dark);
+    expect(blocked).toEqual([]);
+
+    await settle(page);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+    expect(serious, serious.map((v) => v.id).join(', ')).toEqual([]);
+  });
+}
+
+test('Google and Apple are offered on both pages, and a failed sign-in is explained', async ({
+  page,
+}) => {
+  await page.goto('/es/signup');
+  for (const name of ['google', 'apple']) {
+    await expect(
+      page.getByRole('link', { name: new RegExp(`Continuar con ${name}`, 'i') }),
+    ).toHaveAttribute('href', new RegExp(`/api/v1/auth/oauth/${name}\\?locale=es$`));
+  }
+  await page.goto('/login?error=email_in_use');
+  await expect(page.getByText('Log in with your password below.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Continue with Google' })).toBeVisible();
+  await page.goto('/login?error=<b>x</b>');
+  await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0);
+});
+
+test.describe('reduced motion', () => {
+  test('nothing moves on its own', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const moving = await page.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter((animation) => Number(animation.effect?.getComputedTiming().duration) > 1).length,
+    );
+    expect(moving).toBe(0);
+  });
+});
+
+test.describe('phone', () => {
+  test.use({ viewport: { width: 360, height: 740 } });
+
+  for (const path of [
+    '/',
+    '/es',
+    '/homes',
+    '/sell',
+    '/es/sell',
+    '/agents',
+    '/areas',
+    '/login',
+    '/es/signup',
+    '/es/verify-email',
+    '/es/forgot-password',
+    '/es/reset-password',
+    '/es/homes?beds=3&maxPrice=1500000',
+  ]) {
+    test(`${path} does not scroll sideways`, async ({ page }) => {
+      await page.goto(path);
+      const extra = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(extra).toBe(0);
+    });
+  }
+
+  test('menu opens, closes with Escape and closes after navigating', async ({ page }) => {
+    await page.goto('/');
+    const buy = page.getByRole('link', { name: 'Buy' });
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    await expect(buy).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(buy).toBeHidden();
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    await buy.click();
+    await expect(page).toHaveURL(/\/homes$/);
+    await expect(buy).toBeHidden();
+  });
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('home search form opens filtered results', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('combobox', { name: 'City, state or ZIP' }).fill('Austin, TX');
+    await page.getByRole('combobox', { name: 'Max price' }).selectOption('750000');
+    await page.getByRole('button', { name: 'Search homes' }).click();
+    await expect(page).toHaveURL(/\/homes\?city=Austin%2C\+TX&maxPrice=750000&beds=$/);
+    // Danh sách tới sau khung trang.
+    await expect.poll(() => page.content()).toContain('9 Mueller Loop');
+    expect(await page.content()).not.toContain('2201 Barton Springs Rd');
+  });
+});
+
+test('a passkey is added, logs in without a password, and stops working once removed', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Chỉ Chromium có máy giữ passkey giả lập');
+  const email = `passkey-${Date.now()}@example.com`;
+  const password = 'a-new-test-password';
+  await signUp(page, email, password);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('WebAuthn.enable');
+  await cdp.send('WebAuthn.addVirtualAuthenticator', {
+    options: {
+      protocol: 'ctap2',
+      transport: 'internal',
+      hasResidentKey: true,
+      hasUserVerification: true,
+      isUserVerified: true,
+    },
+  });
+
+  await page.goto('/account/settings');
+  await expect(page.getByText('You have no passkeys yet.')).toBeVisible();
+  await page.getByRole('button', { name: 'Add a passkey' }).click();
+  await page.locator('main input[type="password"]').fill('wrong-password-123');
+  await page.getByRole('button', { name: 'Create passkey' }).click();
+  await expect(page.getByText('Incorrect password.')).toBeVisible();
+  await page.locator('main input[type="password"]').fill(password);
+  await page.getByRole('button', { name: 'Create passkey' }).click();
+  await expect(page.getByText('Passkey added.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Remove Passkey' })).toBeVisible();
+  await settle(page);
+  await expectAccessible(page);
+  await linkFromMail(page, email, 'A passkey was added');
+
+  const logInWithPasskey = async () => {
+    await page.context().clearCookies();
+    await page.goto('/login');
+    await page.getByRole('button', { name: 'Log in with a passkey' }).click();
+  };
+  await logInWithPasskey();
+  await expect(page).toHaveURL(/\/account\/saved$/);
+  await page.goto('/account/settings');
+  await page.getByRole('button', { name: 'Remove Passkey' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Remove', exact: true }).click();
+  await expect(page.getByText('Passkey removed.')).toBeVisible();
+  await expect(page.getByText('You have no passkeys yet.')).toBeVisible();
+
+  await logInWithPasskey();
+  await expect(page.getByText(/That passkey did not work/)).toBeVisible();
+});
+
+test('the page that stops emails explains a link that does not work', async ({ page }) => {
+  await page.goto('/unsubscribe?token=not-a-real-token');
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Stop these emails' }).click();
+  await expect(page.getByText(/^This link did not work/)).toBeVisible();
+
+  await page.goto('/unsubscribe?token=not-a-real-token&from=prices');
+  await expect(page.getByRole('heading', { name: 'Stop emails about price cuts' })).toBeVisible();
+  await page.getByRole('button', { name: 'Stop these emails' }).click();
+  await expect(page.getByText(/turn emails off in your saved homes/)).toBeVisible();
+});
+
+test('log in asks for the email first, keeps it on sign up, and leaves Back alone', async ({
+  page,
+}) => {
+  await page.goto('/sell');
+  await page.goto('/login');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { name: 'Log in' })).toBeVisible();
+  await settle(page);
+  await main.getByRole('button', { name: 'Continue' }).click();
+  await expect(main.getByText('Enter a full email address')).toBeVisible();
+  const email = main.getByLabel('Email', { exact: true });
+  await expect(email).toBeFocused();
+  await email.fill('ann@example.com');
+  await email.press('Enter');
+  await expect(main.getByLabel('Password', { exact: true })).toBeFocused();
+  await main.getByRole('button', { name: 'Email me a code instead' }).click();
+  await expect(main.getByRole('heading', { name: 'Check your inbox' })).toBeVisible();
+  await expect(main.getByText('ann@example.com')).toBeVisible();
+  await expect(main.getByLabel('Code')).toBeFocused();
+  await settle(page);
+  await expectAccessible(page);
+  await main.getByRole('button', { name: 'Continue with password' }).click();
+  await expect(main.getByLabel('Password', { exact: true })).toBeFocused();
+  await expect(email).not.toBeEditable();
+  await expectAccessible(page);
+  await main.getByRole('button', { name: 'Edit email' }).click();
+  await expect(email).toBeFocused();
+
+  await main.getByRole('link', { name: 'Sign up' }).click();
+  await expect(page).toHaveURL(/\/signup$/);
+  await expect(main.getByRole('heading', { name: 'Sign up' })).toBeVisible();
+  await expect(email).toHaveValue('ann@example.com');
+  await main.getByRole('link', { name: 'Log in' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(email).toHaveValue('ann@example.com');
+  await settle(page);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/sell$/);
+});
+
+test('the log in dialog keeps the page, asks for the password or a code elsewhere, and comes back', async ({
+  page,
+}) => {
+  const address = `dialog-${Date.now()}@example.com`;
+  await signUp(page, address, 'a-new-test-password');
+  await page.context().clearCookies();
+  // Máy chưa nhớ tài khoản nào.
+  await page.evaluate(() => localStorage.removeItem('accounts'));
+  await page.goto('/homes?city=Austin&state=TX');
+  const opener = page.getByRole('banner').getByRole('link', { name: 'Log in' });
+  const dialog = page.getByRole('dialog');
+  const email = dialog.getByLabel('Email', { exact: true });
+  await opener.click();
+  await expect(email).toBeFocused();
+  await settle(page);
+  await expectAccessible(page);
+  await expect(dialog.getByRole('link', { name: 'Continue with Google' })).toBeVisible();
+  await expect(dialog.locator('input[type="password"]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(opener).toBeFocused();
+
+  // Đổi qua lại không mất email, không đổi trang.
+  await opener.click();
+  await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(dialog.getByText('Enter a full email address')).toBeVisible();
+  await email.fill(address);
+  await dialog.getByRole('button', { name: 'Sign up' }).click();
+  await expect(dialog.getByRole('heading', { name: 'Sign up' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Log in', exact: true }).click();
+  await expect(email).toHaveValue(address);
+  await expect(page).toHaveURL(/\/homes\?city=Austin/);
+
+  // Trang có mã và mật khẩu phải tải hẳn, vì chỉ khi đó mới có CSP nonce.
+  const loaded = page.waitForResponse((response) => response.url().endsWith('/login?step=2'));
+  await email.press('Enter');
+  const response = await loaded;
+  expect(response.request().isNavigationRequest()).toBe(true);
+  expect(response.headers()['content-security-policy']).toContain("'nonce-");
+  const main = page.getByRole('main');
+  const password = main.getByLabel('Password', { exact: true });
+  await expect(password).toBeFocused();
+  await expect(main.getByLabel('Email', { exact: true })).toHaveValue(address);
+  await main.getByRole('button', { name: 'Email me a code instead' }).click();
+  const code = main.getByLabel('Code');
+  await expect(code).toBeFocused();
+  await expect(main.getByText(address)).toBeVisible();
+  const sent = await codeFromMail(page, address);
+  await code.fill(sent === '000000' ? '111111' : '000000');
+  await code.press('Enter');
+  await expect(main.getByText(/^This code is wrong or has expired/)).toBeVisible();
+  await code.fill(sent);
+  await code.press('Enter');
+  await expect(page).toHaveURL(/\/homes\?city=Austin&state=TX$/);
+
+  // Đăng xuất phải hỏi lại, và trả con trỏ về nút đã mở menu.
+  const menu = page.getByRole('button', { name: 'Your account menu' });
+  await menu.click();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Log out' }).click();
+  const question = page.getByRole('alertdialog', { name: 'Log out?' });
+  await expect(question).toContainText(address);
+  await expectAccessible(page);
+  await question.getByRole('button', { name: 'Stay logged in' }).click();
+  await expect(question).toHaveCount(0);
+  await expect(menu).toBeFocused();
+  await logOut(page);
+
+  // Lần sau chỉ cần chọn tài khoản, và bỏ nhớ được.
+  await opener.click();
+  await expect(dialog.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await settle(page);
+  await expectAccessible(page);
+  await dialog.getByRole('button', { name: new RegExp(`^Ann Lee.*${address}`) }).click();
+  await expect(password).toBeFocused();
+  await expect(main.getByLabel('Email', { exact: true })).toHaveValue(address);
+  await page.goto('/homes');
+  await opener.click();
+  await dialog.getByRole('button', { name: `Remove ${address} from this device` }).click();
+  await expect(dialog.getByRole('heading', { name: 'Log in' })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('accounts'))).toBe('[]');
+});
+
+test('the dialog opens from the phone menu, and reloading step two starts over', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/es');
+  await page.getByRole('button', { name: 'Abrir menú' }).click();
+  await page.getByRole('link', { name: 'Crear cuenta' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Crear cuenta' });
+  await expect(dialog.getByRole('link', { name: 'Continuar con Google' })).toBeInViewport();
+  await expect(dialog.getByRole('button', { name: 'Cerrar' })).toBeInViewport();
+  await dialog.getByLabel('Correo electrónico').fill('ann@example.com');
+  await dialog.getByRole('button', { name: 'Continuar', exact: true }).click();
+  await expect(page).toHaveURL(/\/es\/signup\?step=2$/);
+  await expect(page.getByLabel('Tu nombre')).toBeFocused();
+  await page.reload();
+  await expect(page.getByRole('main').getByRole('heading', { name: 'Crear cuenta' })).toBeVisible();
+  await expect(page.getByLabel('Correo electrónico')).toBeEditable();
+});
+
+test('every city with homes is listed by state and opens its own page', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('banner').getByRole('link', { name: 'Areas' }).click();
+  await expect(page).toHaveURL(/\/areas$/);
+  await expect(page.getByRole('heading', { level: 2, name: 'Texas' })).toBeVisible();
+  await expectAccessible(page);
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: /^Austin/ })
+    .click();
+  await expect(page).toHaveURL(/\/tx\/austin$/);
+});
+
+test('on a phone the contact button stays in reach until the form is on screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/homes');
+  await page.getByRole('main').getByRole('listitem').getByRole('link').first().click();
+  const contact = page.getByRole('link', { name: 'Contact the agent' });
+  await expect(contact).toBeInViewport();
+  await contact.click();
+  await expect(page.getByLabel('Your name')).toBeInViewport();
+});
+
+test('all photos open full screen, move with the keyboard and return focus', async ({ page }) => {
+  await page.goto('/homes');
+  await page.getByRole('main').getByRole('listitem').getByRole('link').first().click();
+  const open = page.getByRole('button', { name: /^See all \d+ photos$/ });
+  await open.click();
+  const viewer = page.getByRole('dialog');
+  await expect(viewer.getByText(/^1 of \d+$/)).toBeVisible();
+  await expectAccessible(page);
+  await page.keyboard.press('ArrowRight');
+  await expect(viewer.getByText(/^2 of \d+$/)).toBeVisible();
+  await viewer.getByRole('button', { name: 'Previous photo' }).click();
+  await expect(viewer.getByText(/^1 of \d+$/)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(viewer).toHaveCount(0);
+  await expect(open).toBeFocused();
+});
+
+test('the home page of a listing shows facts, a map on scroll and directions', async ({ page }) => {
+  await stubTiles(page);
+  await page.goto('/homes');
+  await page.getByRole('main').getByRole('listitem').getByRole('link').first().click();
+  await expect(page.getByRole('heading', { name: 'Home facts' })).toBeVisible();
+  await expect(page.getByText('Price per sqft')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Map of homes' })).toHaveCount(0);
+  await page.getByRole('heading', { name: 'Location' }).scrollIntoViewIfNeeded();
+  await expect(page.getByRole('region', { name: 'Map of homes' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Get directions/ })).toHaveAttribute(
+    'href',
+    /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=/,
+  );
+  await page.getByRole('checkbox', { name: 'I want to see this home' }).check();
+  await expect(page.getByLabel('Day')).not.toHaveValue('');
+  await expectAccessible(page);
+  await page.getByLabel('Your name').fill('Ann Lee');
+  await page.getByLabel('Email').fill('ann@example.com');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByText('Message sent.')).toBeVisible();
 });

@@ -17,7 +17,7 @@ develop → PR phát hành vào main → Merge commit → Deploy
 
 - Không commit hoặc push thẳng lên `main` hay `develop`. Mọi thay đổi đi qua PR.
 - Chỉ tạo issue, push, mở PR khi người dùng yêu cầu làm bước đó hoặc yêu cầu chạy cả flow.
-- **Chỉ merge khi người dùng xác nhận rõ PR đó.** Ngoại lệ duy nhất: skill `ship-task` được tự squash merge vào `develop` khi đủ điều kiện của skill đó. Merge vào `main` luôn cần xác nhận.
+- **Chỉ merge khi người dùng xác nhận rõ PR đó.** Ngoại lệ duy nhất: skill `ship-task` được tự merge vào `develop` khi đủ điều kiện của skill đó. Merge vào `main` luôn cần xác nhận.
 - Không force push lên `main` hay `develop`, không xoá hai nhánh này. Trên nhánh của mình chỉ dùng `--force-with-lease`.
 - Không commit `.env`, secret hoặc `apps/api/src/generated`.
 
@@ -212,7 +212,7 @@ gh pr create --base develop --title "feat(listings): add map marker clusters" --
 - [ ] Không còn xung đột với `develop`
 - [ ] Người dùng xác nhận merge, hoặc đang chạy `ship-task` và PR vào `develop` đủ điều kiện tự merge
 
-PR vào `develop` luôn dùng squash merge:
+PR vào `develop` dùng squash merge; PR gộp nhiều task, mỗi task một commit, thì thay `--squash` bằng `--merge`:
 
 ```bash
 gh pr merge 34 --squash --delete-branch

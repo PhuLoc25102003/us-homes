@@ -27,33 +27,37 @@ import type { Env } from '../../config/env';
 export const ONE_MINUTE_MS = 60_000;
 /** Mặc định của `RATE_LIMIT_REGISTER_PER_MINUTE`. */
 export const REGISTER_LIMIT_PER_IP = 3;
-/** Mặc định của `RATE_LIMIT_REFRESH_PER_MINUTE`. */
-export const REFRESH_LIMIT_PER_IP = 60;
-const IP_LIMIT_ENV_KEY = 'ipLimitEnv';
-type IpLimitEnv = 'RATE_LIMIT_REGISTER_PER_MINUTE' | 'RATE_LIMIT_REFRESH_PER_MINUTE';
+const REGISTER_KEY = 'registerThrottle';
 const ACCOUNT_CHANGE_LIMIT_PER_USER = 5;
 const LOGIN_LIMIT_PER_IP = 20;
 const LOGIN_LIMIT_PER_ACCOUNT = 5;
+/** Số mail mà người lạ có thể làm gửi tới một địa chỉ, tính chung mọi IP. */
+const MAILS_PER_ADDRESS = { limit: 3, ttl: 15 * ONE_MINUTE_MS };
 
 /** Guard chạy trước pipe nên body lúc này chưa được validate. */
-function ipAndEmail(request: Record<string, unknown>): string {
+function emailOf(request: Record<string, unknown>): string {
   const body = request.body as { email?: unknown } | null | undefined;
   const email = emailSchema.safeParse(body?.email);
-  return `${String(request.ip)}:${email.success ? email.data : ''}`;
+  return email.success ? email.data : '';
 }
+/** Email sai định dạng thì tính theo IP, để không dồn mọi người vào một hạn mức. */
+const mailAddress = (request: Record<string, unknown>) => emailOf(request) || String(request.ip);
+const ipAndEmail = (request: Record<string, unknown>) =>
+  `${String(request.ip)}:${emailOf(request)}`;
 
-/**
- * Sửa tài khoản có thể phải kiểm tra mật khẩu, nên giới hạn theo từng người dùng.
- * @public Dùng khi có endpoint đổi mật khẩu.
- */
-export const ACCOUNT_THROTTLE = {
-  ip: {
-    limit: ACCOUNT_CHANGE_LIMIT_PER_USER,
-    ttl: ONE_MINUTE_MS,
-    getTracker: (request: Record<string, unknown>) =>
-      (request as unknown as FastifyRequest).user?.id ?? String(request.ip),
-  },
-};
+/** Sửa cách đăng nhập phải kiểm tra mật khẩu hoặc mã, nên giới hạn theo từng người dùng. */
+export const AccountThrottle = () =>
+  applyDecorators(
+    SkipThrottle({ account: true }),
+    Throttle({
+      ip: {
+        limit: ACCOUNT_CHANGE_LIMIT_PER_USER,
+        ttl: ONE_MINUTE_MS,
+        getTracker: (request: Record<string, unknown>) =>
+          (request as unknown as FastifyRequest).user?.id ?? String(request.ip),
+      },
+    }),
+  );
 
 /**
  * `account` chặn dò mật khẩu của một email. `ip` giới hạn tổng số lần thử,
@@ -71,20 +75,27 @@ export const AUTH_THROTTLE_OPTIONS: ThrottlerModuleOptions = {
   ],
 };
 
-/** Giới hạn theo IP mỗi phút, đọc từ biến env `env` khi chạy. `fallback` chỉ là giá trị khai báo. */
-const IpThrottleFromEnv = (env: IpLimitEnv, fallback: number) =>
+/** Route làm gửi mail tới địa chỉ trong body. `ip` giữ mức mặc định của đăng nhập. */
+export const MailThrottle = () =>
+  Throttle({ account: { ...MAILS_PER_ADDRESS, getTracker: mailAddress } });
+
+/** Giới hạn form công khai theo IP, đọc từ `RATE_LIMIT_REGISTER_PER_MINUTE` khi chạy. */
+export const RegisterThrottle = () =>
   applyDecorators(
-    SetMetadata(IP_LIMIT_ENV_KEY, env),
+    SetMetadata(REGISTER_KEY, true),
     SkipThrottle({ account: true }),
-    Throttle({ ip: { limit: fallback, ttl: ONE_MINUTE_MS } }),
+    Throttle({ ip: { limit: REGISTER_LIMIT_PER_IP, ttl: ONE_MINUTE_MS } }),
   );
 
-export const RegisterThrottle = () =>
-  IpThrottleFromEnv('RATE_LIMIT_REGISTER_PER_MINUTE', REGISTER_LIMIT_PER_IP);
-
-/** Mỗi lần mở trang gọi refresh một lần. */
-export const RefreshThrottle = () =>
-  IpThrottleFromEnv('RATE_LIMIT_REFRESH_PER_MINUTE', REFRESH_LIMIT_PER_IP);
+/** Đăng ký vừa là form công khai, vừa gửi mail. */
+export const SignupThrottle = () =>
+  applyDecorators(
+    SetMetadata(REGISTER_KEY, true),
+    Throttle({
+      ip: { limit: REGISTER_LIMIT_PER_IP, ttl: ONE_MINUTE_MS },
+      account: { ...MAILS_PER_ADDRESS, getTracker: mailAddress },
+    }),
+  );
 
 @Injectable()
 export class AuthThrottlerGuard extends ThrottlerGuard {
@@ -98,12 +109,13 @@ export class AuthThrottlerGuard extends ThrottlerGuard {
   }
 
   protected override handleRequest(request: ThrottlerRequest): Promise<boolean> {
-    const env = this.reflector.get<IpLimitEnv | undefined>(
-      IP_LIMIT_ENV_KEY,
+    const isRegister = this.reflector.get<boolean | undefined>(
+      REGISTER_KEY,
       request.context.getHandler(),
     );
-    if (env && request.throttler.name === 'ip') {
-      return super.handleRequest({ ...request, limit: this.config.get(env, { infer: true }) });
+    if (isRegister && request.throttler.name === 'ip') {
+      const limit = this.config.get('RATE_LIMIT_REGISTER_PER_MINUTE', { infer: true });
+      return super.handleRequest({ ...request, limit });
     }
     return super.handleRequest(request);
   }

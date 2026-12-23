@@ -1,57 +1,167 @@
 import { Injectable } from '@nestjs/common';
+import { FILTER_FIELDS, NOBODY, OWN_LISTING_SOURCES, TIME_ZONES } from '@homes/shared';
 import type {
+  Bbox,
   CreateListingInput,
+  FilterName,
+  ListingArea,
   ListingFilters,
   ListingMapQuery,
+  ListingRelaxQuery,
+  ListingSearch,
+  ListingStatus,
+  ManagedListingQuery,
+  ManagedSort,
+  RelaxedFilter,
   UpdateListingInput,
 } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
+import { contains, wordsOf } from '../../common/base/text-search';
 import { decodeCursor } from '../../common/base/pagination';
 import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { weekendIn } from './open-house-times';
+import { upcomingOpenHouses } from './open-houses.repository';
 
-/** Card chỉ lấy đúng trường cần: không mô tả dài, chỉ một ảnh bìa. */
-export const CARD_SELECT = {
-  id: true,
+/** Giảm giá trong từng này ngày thì thẻ nhà có nhãn. */
+const PRICE_CUT_DAYS = 14;
+export const priceCutSince = () => new Date(Date.now() - PRICE_CUT_DAYS * 86_400_000);
+/** Số lần đổi giá hiện ở trang nhà. */
+export const PRICE_HISTORY_LENGTH = 20;
+
+/**
+ * Card chỉ lấy đúng trường cần: không mô tả dài, chỉ một ảnh bìa. `priceEvents` là lần đổi đầu tiên
+ * trong 14 ngày qua, đủ để biết giá trước đó. Là hàm vì mốc 14 ngày tính theo lúc gọi.
+ */
+export const cardSelect = () =>
+  ({
+    id: true,
+    status: true,
+    type: true,
+    priceUsd: true,
+    beds: true,
+    baths: true,
+    sqft: true,
+    addressLine: true,
+    city: true,
+    state: true,
+    postalCode: true,
+    latitude: true,
+    longitude: true,
+    listedAt: true,
+    photos: { select: { url: true }, orderBy: { position: 'asc' }, take: 1 },
+    priceEvents: {
+      where: { createdAt: { gt: priceCutSince() } },
+      select: { priceUsd: true, previousPriceUsd: true },
+      orderBy: { createdAt: 'asc' },
+      take: 1,
+    },
+    openHouses: upcomingOpenHouses(1),
+  }) satisfies Prisma.ListingSelect;
+
+const managedSelect = () =>
+  ({
+    ...cardSelect(),
+    agentId: true,
+    brokerageId: true,
+    source: true,
+    deletedAt: true,
+    agent: { select: { displayName: true } },
+    _count: { select: { saved: true, leads: true } },
+  }) satisfies Prisma.ListingSelect;
+
+export type ManagedRow = Prisma.ListingGetPayload<{ select: ReturnType<typeof managedSelect> }>;
+
+export type CardRow = Prisma.ListingGetPayload<{ select: ReturnType<typeof cardSelect> }>;
+
+const detailSelect = () =>
+  ({
+    ...cardSelect(),
+    description: true,
+    lotSqft: true,
+    yearBuilt: true,
+    hoaMonthlyUsd: true,
+    propertyTaxYearlyUsd: true,
+    source: true,
+    brokerageId: true,
+    listingBrokerageName: true,
+    updatedAt: true,
+    sourceUpdatedAt: true,
+    photos: {
+      select: { url: true, alt: true, width: true, height: true },
+      orderBy: { position: 'asc' },
+    },
+    // Lấy dư một dòng để biết dòng cuối có đổi trạng thái hay không.
+    priceEvents: {
+      select: { createdAt: true, priceUsd: true, previousPriceUsd: true, status: true },
+      orderBy: { createdAt: 'desc' },
+      take: PRICE_HISTORY_LENGTH + 1,
+    },
+    openHouses: upcomingOpenHouses(),
+    agent: {
+      select: {
+        id: true,
+        displayName: true,
+        licenseNumber: true,
+        brokerageId: true,
+        role: true,
+        deletedAt: true,
+        lockedAt: true,
+        agentProfile: { select: { photoUrl: true, isPublished: true } },
+      },
+    },
+  }) satisfies Prisma.ListingSelect;
+
+/** Các trường sửa được trong form, để so trước và sau khi sửa. */
+const EDITABLE_SELECT = {
+  priceUsd: true,
   status: true,
   type: true,
-  priceUsd: true,
   beds: true,
   baths: true,
   sqft: true,
+  lotSqft: true,
+  yearBuilt: true,
+  hoaMonthlyUsd: true,
+  propertyTaxYearlyUsd: true,
   addressLine: true,
   city: true,
   state: true,
   postalCode: true,
   latitude: true,
   longitude: true,
-  listedAt: true,
-  photos: { select: { url: true }, orderBy: { position: 'asc' as const }, take: 1 },
-} satisfies Prisma.ListingSelect;
-
-export type CardRow = Prisma.ListingGetPayload<{ select: typeof CARD_SELECT }>;
-
-const DETAIL_SELECT = {
-  ...CARD_SELECT,
   description: true,
-  lotSqft: true,
-  yearBuilt: true,
-  hoaMonthlyUsd: true,
-  propertyTaxYearlyUsd: true,
-  source: true,
-  listingBrokerageName: true,
-  updatedAt: true,
-  photos: {
-    select: { url: true, alt: true, width: true, height: true },
-    orderBy: { position: 'asc' as const },
-  },
-  agent: { select: { id: true, displayName: true } },
-} satisfies Prisma.ListingSelect;
+} satisfies Record<keyof UpdateListingInput, true>;
+export type EditableRow = Prisma.ListingGetPayload<{ select: typeof EDITABLE_SELECT }>;
 
-export type DetailRow = Prisma.ListingGetPayload<{ select: typeof DETAIL_SELECT }>;
+export type DetailRow = Prisma.ListingGetPayload<{ select: ReturnType<typeof detailSelect> }>;
 
-function filtersToWhere(filters: Partial<ListingFilters>): Prisma.ListingWhereInput {
+const featuredSelect = () =>
+  ({
+    ...cardSelect(),
+    photos: { select: { url: true, light: true }, orderBy: { position: 'asc' } },
+  }) satisfies Prisma.ListingSelect;
+
+type FeaturedRow = Prisma.ListingGetPayload<{ select: ReturnType<typeof featuredSelect> }>;
+
+/** Nhà khách xem được và đang bán. */
+export const ACTIVE = { status: 'active', deletedAt: null } satisfies Prisma.ListingWhereInput;
+/** Nhà được nêu trong email. Nhiều MLS không cho gửi nhà của họ qua email. */
+export const emailable = (allowsImported: boolean) =>
+  (allowsImported
+    ? {}
+    : { source: { in: OWN_LISTING_SOURCES } }) satisfies Prisma.ListingWhereInput;
+/** Nhà được Google lập chỉ mục. Đã bán hoặc gỡ vẫn có trang, nhưng trang đó đặt `noindex`. */
+const INDEXED = {
+  status: { in: ['active', 'pending'] },
+  deletedAt: null,
+} satisfies Prisma.ListingWhereInput;
+
+/** `%` và `_` là ký tự đại diện của `LIKE`, Prisma không tự thoát chúng. */
+
+export function filtersToWhere(filters: Partial<ListingFilters>): Prisma.ListingWhereInput {
   const { state, city, zip, minPrice, maxPrice, beds, baths, type, status } = filters;
+  const { minSqft, minYear, maxHoa, keyword, openHouse } = filters;
   return {
     deletedAt: null,
     ...(status ? { status } : {}),
@@ -66,6 +176,26 @@ function filtersToWhere(filters: Partial<ListingFilters>): Prisma.ListingWhereIn
           priceUsd: {
             ...(minPrice !== undefined ? { gte: minPrice } : {}),
             ...(maxPrice !== undefined ? { lte: maxPrice } : {}),
+          },
+        }
+      : {}),
+    // So sánh với NULL luôn sai, nên nhà thiếu diện tích hay năm xây tự bị loại.
+    ...(minSqft !== undefined ? { sqft: { gte: minSqft } } : {}),
+    ...(minYear !== undefined ? { yearBuilt: { gte: minYear } } : {}),
+    ...(maxHoa !== undefined
+      ? { OR: [{ hoaMonthlyUsd: null }, { hoaMonthlyUsd: { lte: maxHoa } }] }
+      : {}),
+    ...(keyword ? { description: contains(keyword) } : {}),
+    // Cuối tuần bắt đầu khác lúc nhau giữa các múi giờ.
+    ...(openHouse
+      ? {
+          openHouses: {
+            some: {
+              OR: TIME_ZONES.map((timeZone) => {
+                const { from, to } = weekendIn(timeZone);
+                return { timeZone, startsAt: { lt: to }, endsAt: { gt: from } };
+              }),
+            },
           },
         }
       : {}),
@@ -98,6 +228,55 @@ const ORDER_BY: Record<ListingFilters['sort'], Prisma.ListingOrderByWithRelation
 /** Số id tối đa lấy từ truy vấn khung bản đồ trước khi lọc tiếp bằng bộ lọc khác. */
 const BBOX_CANDIDATES = 1000;
 
+const LAST: Prisma.ListingOrderByWithRelationInput[] = [{ listedAt: 'desc' }, { id: 'desc' }];
+export const MANAGED_ORDER: Record<ManagedSort, Prisma.ListingOrderByWithRelationInput[]> = {
+  newest: LAST,
+  priceHigh: [{ priceUsd: 'desc' }, ...LAST],
+  priceLow: [{ priceUsd: 'asc' }, ...LAST],
+  messages: [{ leads: { _count: 'desc' } }, ...LAST],
+  saves: [{ saved: { _count: 'desc' } }, ...LAST],
+};
+/** Vừa gỡ đứng đầu, để người lỡ tay thấy ngay. */
+export const REMOVED_ORDER: Prisma.ListingOrderByWithRelationInput[] = [
+  { deletedAt: 'desc' },
+  { id: 'desc' },
+];
+
+/**
+ * Nhà của công ty và nhà của chính người gọi, đã gỡ hoặc chưa. `scope` là `null` thì lấy mọi nhà (ADMIN). Không gồm
+ * nhà từ MLS: có thể là hàng nghìn căn mà không ai sửa được ở đây.
+ */
+export function managedWhere(
+  scope: { agentId: string; brokerageId: string | null } | null,
+  { text, agentId }: Pick<ManagedListingQuery, 'text' | 'agentId'>,
+  isRemoved = false,
+): Prisma.ListingWhereInput {
+  return {
+    AND: [
+      { deletedAt: isRemoved ? { not: null } : null, source: { in: OWN_LISTING_SOURCES } },
+      agentId ? { agentId: agentId === NOBODY ? null : agentId } : {},
+      scope
+        ? {
+            OR: [
+              { agentId: scope.agentId },
+              ...(scope.brokerageId ? [{ brokerageId: scope.brokerageId }] : []),
+            ],
+          }
+        : {},
+      ...wordsOf(text).map((word) => {
+        return {
+          OR: [
+            { addressLine: contains(word) },
+            { city: contains(word) },
+            { state: { equals: word, mode: 'insensitive' } as const },
+            { postalCode: { startsWith: word } },
+          ],
+        };
+      }),
+    ],
+  };
+}
+
 @Injectable()
 export class ListingsRepository extends BaseRepository {
   constructor(prisma: PrismaService) {
@@ -105,56 +284,300 @@ export class ListingsRepository extends BaseRepository {
   }
 
   /** Lấy `limit + 1` để biết còn trang sau. */
-  search(filters: ListingFilters, limit: number, cursor?: string): Promise<CardRow[]> {
+  search({ limit, cursor, agentId, ...filters }: ListingSearch): Promise<CardRow[]> {
     return this.prisma.listing.findMany({
-      where: { AND: [filtersToWhere(filters), keysetWhere(filters.sort, cursor)] },
+      where: { AND: [filtersToWhere(filters), { agentId }, keysetWhere(filters.sort, cursor)] },
       orderBy: ORDER_BY[filters.sort],
       take: limit + 1,
-      select: CARD_SELECT,
+      select: cardSelect(),
     });
   }
 
   /**
-   * Nhà trong khung bản đồ. Điều kiện `&&` với `ST_MakeEnvelope` dùng index GiST trên biểu thức
+   * Id các nhà trong khung bản đồ. Điều kiện `&&` với `ST_MakeEnvelope` dùng index GiST trên biểu thức
    * `ST_SetSRID(ST_MakePoint(longitude, latitude), 4326)` (tạo trong migration init).
    */
-  async inBbox({ bbox, limit, ...filters }: ListingMapQuery): Promise<CardRow[]> {
-    const [west, south, east, north] = bbox;
-    const ids = await this.prisma.$queryRaw<{ id: string }[]>`
+  private async idsInBbox([west, south, east, north]: Bbox): Promise<string[]> {
+    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
       SELECT id FROM "Listing"
       WHERE "deletedAt" IS NULL
         AND ST_SetSRID(ST_MakePoint(longitude, latitude), 4326)
             && ST_MakeEnvelope(${west}, ${south}, ${east}, ${north}, 4326)
       LIMIT ${BBOX_CANDIDATES}
     `;
+    return rows.map((row) => row.id);
+  }
+
+  async inBbox({ bbox, limit, ...filters }: ListingMapQuery): Promise<CardRow[]> {
+    const ids = await this.idsInBbox(bbox);
     return this.prisma.listing.findMany({
-      where: { AND: [filtersToWhere(filters), { id: { in: ids.map((row) => row.id) } }] },
+      where: { AND: [filtersToWhere(filters), { id: { in: ids } }] },
       orderBy: ORDER_BY.newest,
       take: limit,
-      select: CARD_SELECT,
+      select: cardSelect(),
     });
+  }
+
+  /** Số nhà khi bỏ riêng từng điều kiện trong `names`. */
+  async countWithout(
+    { bbox, ...filters }: ListingRelaxQuery,
+    names: FilterName[],
+  ): Promise<RelaxedFilter[]> {
+    const inBox = bbox ? { id: { in: await this.idsInBbox(bbox) } } : {};
+    return Promise.all(
+      names.map(async (filter) => {
+        const dropped = Object.fromEntries(FILTER_FIELDS[filter].map((key) => [key, undefined]));
+        const count = await this.prisma.listing.count({
+          where: {
+            AND: [filtersToWhere({ ...filters, ...dropped }), filter === 'place' ? {} : inBox],
+          },
+        });
+        return { filter, count };
+      }),
+    );
+  }
+
+  /** Nhà mới nhất có đủ ảnh ngày và đêm; chưa nhà nào có thì lấy nhà mới nhất có ảnh. */
+  async findFeatured(): Promise<FeaturedRow | null> {
+    const newest = (where: Prisma.ListingWhereInput) =>
+      this.prisma.listing.findFirst({
+        where: { ...ACTIVE, ...where },
+        orderBy: ORDER_BY.newest,
+        select: featuredSelect(),
+      });
+    return (
+      (await newest({
+        AND: [{ photos: { some: { light: 'day' } } }, { photos: { some: { light: 'night' } } }],
+      })) ?? newest({ photos: { some: {} } })
+    );
+  }
+
+  /** Mọi thành phố đang có nhà bán, nhiều nhà trước, kèm ảnh bìa của căn mới nhất có ảnh. */
+  async activeCities(): Promise<ListingArea[]> {
+    const [groups, photos] = await Promise.all([
+      this.prisma.listing.groupBy({
+        by: ['state', 'city'],
+        where: ACTIVE,
+        _count: { id: true },
+        _min: { priceUsd: true },
+        orderBy: [{ _count: { id: 'desc' } }, { city: 'asc' }, { state: 'asc' }],
+      }),
+      // Một câu cho mọi thành phố, thay vì mỗi thành phố một câu.
+      this.prisma.$queryRaw<{ state: string; city: string; url: string }[]>`
+        SELECT DISTINCT ON (l.state, l.city) l.state, l.city, p.url
+        FROM "Listing" l JOIN "ListingPhoto" p ON p."listingId" = l.id
+        WHERE l.status = 'active' AND l."deletedAt" IS NULL
+        ORDER BY l.state, l.city, l."listedAt" DESC, l.id DESC, p.position
+      `,
+    ]);
+    const photoOf = new Map(photos.map(({ state, city, url }) => [`${state}/${city}`, url]));
+    return groups.map(({ state, city, _count, _min }) => ({
+      city,
+      state,
+      count: _count.id,
+      minPriceUsd: _min.priceUsd ?? 0,
+      photoUrl: photoOf.get(`${state}/${city}`) ?? null,
+    }));
+  }
+
+  /** Mọi cách viết tên thành phố của một bang, cách dùng nhiều nhất xếp trước. */
+  async cityNames(state: string): Promise<string[]> {
+    const rows = await this.prisma.listing.groupBy({
+      by: ['city'],
+      where: { state, deletedAt: null },
+      orderBy: [{ _count: { id: 'desc' } }, { city: 'asc' }],
+    });
+    return rows.map((row) => row.city);
+  }
+
+  /** Số nhà đang bán theo từng ZIP. Không truyền `area` thì lấy cả nước. */
+  async activeZips(area?: { state: string; cities: string[] }) {
+    const rows = await this.prisma.listing.groupBy({
+      by: ['state', 'city', 'postalCode'],
+      where: { ...ACTIVE, ...(area && { state: area.state, city: { in: area.cities } }) },
+      _count: { id: true },
+      orderBy: [{ state: 'asc' }, { city: 'asc' }, { postalCode: 'asc' }],
+    });
+    return rows.map(({ state, city, postalCode, _count }) => ({
+      state,
+      city,
+      zip: postalCode,
+      count: _count.id,
+    }));
+  }
+
+  findSimilarBase(id: string) {
+    return this.prisma.listing.findFirst({
+      where: { id, deletedAt: null },
+      select: { state: true, city: true, type: true, priceUsd: true },
+    });
+  }
+
+  /** Nhà đang bán cùng thành phố, `take` căn rẻ hơn và `take` căn đắt hơn có giá gần nhất. */
+  async nearPrice(
+    id: string,
+    { state, city, priceUsd }: { state: string; city: string; priceUsd: number },
+    take: number,
+  ): Promise<CardRow[]> {
+    const near = (price: Prisma.IntFilter, order: Prisma.SortOrder) =>
+      this.prisma.listing.findMany({
+        where: { ...ACTIVE, state, city, id: { not: id }, priceUsd: price },
+        orderBy: [{ priceUsd: order }, { id: 'asc' }],
+        take,
+        select: cardSelect(),
+      });
+    const [below, above] = await Promise.all([
+      near({ lt: priceUsd }, 'desc'),
+      near({ gte: priceUsd }, 'asc'),
+    ]);
+    return [...below, ...above];
   }
 
   findDetail(id: string): Promise<DetailRow | null> {
     // Đã bán hoặc gỡ vẫn trả (SEO), chỉ xoá mềm mới ẩn.
-    return this.prisma.listing.findFirst({ where: { id, deletedAt: null }, select: DETAIL_SELECT });
+    return this.prisma.listing.findFirst({
+      where: { id, deletedAt: null },
+      select: detailSelect(),
+    });
   }
 
-  create(
-    data: CreateListingInput,
+  listManaged(
+    where: Prisma.ListingWhereInput,
+    orderBy: Prisma.ListingOrderByWithRelationInput[],
+    skip: number,
+    take: number,
+  ) {
+    return this.prisma.listing.findMany({
+      where,
+      orderBy,
+      skip,
+      take,
+      select: managedSelect(),
+    });
+  }
+
+  count(where: Prisma.ListingWhereInput): Promise<number> {
+    return this.prisma.listing.count({ where });
+  }
+
+  /** Số nhà ở từng trạng thái. */
+  async countManaged(where: Prisma.ListingWhereInput): Promise<Map<ListingStatus, number>> {
+    const rows = await this.prisma.listing.groupBy({ by: ['status'], where, _count: true });
+    return new Map(rows.map(({ status, _count }) => [status, _count]));
+  }
+
+  /** Công ty của nhà, để ghi nhật ký đúng công ty khi ADMIN sửa hộ. */
+  async findBrokerageId(id: string): Promise<string | null> {
+    const row = await this.prisma.listing.findUnique({
+      where: { id },
+      select: { brokerageId: true },
+    });
+    return row?.brokerageId ?? null;
+  }
+
+  findAddress(id: string) {
+    return this.prisma.listing.findFirst({
+      where: { id, deletedAt: null },
+      select: { addressLine: true, city: true, state: true, postalCode: true },
+    });
+  }
+
+  /** Lưu cả tên công ty lúc đăng, vì trang nhà phải ghi rõ môi giới niêm yết. */
+  async create(
+    data: Omit<CreateListingInput, 'agentId'> & { latitude: number; longitude: number },
     owner: { agentId: string; brokerageId: string | null },
   ): Promise<{ id: string }> {
-    return this.prisma.listing.create({ data: { ...data, ...owner }, select: { id: true } });
+    const brokerage = owner.brokerageId
+      ? await this.prisma.brokerage.findUnique({
+          where: { id: owner.brokerageId },
+          select: { name: true },
+        })
+      : null;
+    return this.prisma.listing.create({
+      data: {
+        ...data,
+        ...owner,
+        listingBrokerageName: brokerage?.name ?? null,
+        priceEvents: { create: { priceUsd: data.priceUsd, status: data.status ?? 'active' } },
+      },
+      select: { id: true },
+    });
   }
 
+  /** Đổi giá hoặc trạng thái thì ghi thêm một dòng lịch sử trong cùng transaction. */
   update(
     id: string,
-    data: UpdateListingInput,
-  ): Promise<{ id: string; brokerageId: string | null }> {
-    return this.prisma.listing.update({
-      where: { id },
-      data,
-      select: { id: true, brokerageId: true },
+    data: UpdateListingInput | Prisma.ListingUncheckedUpdateInput,
+  ): Promise<{ id: string; brokerageId: string | null; before: EditableRow }> {
+    return this.prisma.$transaction(async (tx) => {
+      // Khoá dòng: hai người sửa cùng lúc thì người sau thấy đúng giá người trước vừa đặt.
+      await tx.$queryRaw`SELECT 1 FROM "Listing" WHERE "id" = ${id} FOR UPDATE`;
+      const before = await tx.listing.findUniqueOrThrow({
+        where: { id },
+        select: EDITABLE_SELECT,
+      });
+      const after = await tx.listing.update({
+        where: { id },
+        data,
+        select: { id: true, brokerageId: true, priceUsd: true, status: true },
+      });
+      if (before.priceUsd !== after.priceUsd || before.status !== after.status) {
+        await tx.listingPriceEvent.create({
+          data: {
+            listingId: id,
+            priceUsd: after.priceUsd,
+            previousPriceUsd: before.priceUsd,
+            status: after.status,
+          },
+          select: { id: true },
+        });
+      }
+      return { id: after.id, brokerageId: after.brokerageId, before };
+    });
+  }
+
+  /**
+   * Đổi người phụ trách. Khách cũ ở lại với người đang chăm sóc. Nhà chưa có công ty thì về công ty
+   * của người nhận, kèm những khách chưa ai đọc được. `null` nếu nhà thuộc công ty khác.
+   */
+  assign(
+    id: string,
+    to: { id: string; brokerageId: string; brokerageName: string },
+  ): Promise<{ from: { id: string; displayName: string } | null } | null> {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT 1 FROM "Listing" WHERE "id" = ${id} FOR UPDATE`;
+      const before = await tx.listing.findUniqueOrThrow({
+        where: { id },
+        select: {
+          brokerageId: true,
+          listingBrokerageName: true,
+          agent: { select: { id: true, displayName: true } },
+        },
+      });
+      if (before.brokerageId && before.brokerageId !== to.brokerageId) return null;
+      await tx.listing.update({
+        where: { id },
+        data: {
+          agentId: to.id,
+          brokerageId: to.brokerageId,
+          listingBrokerageName: before.listingBrokerageName ?? to.brokerageName,
+        },
+        select: { id: true },
+      });
+      if (!before.brokerageId) {
+        await tx.lead.updateMany({
+          where: {
+            listingId: id,
+            brokerageId: null,
+            OR: [
+              { assignedAgentId: null },
+              { assignee: { role: { notIn: ['AGENT', 'BROKER_ADMIN'] } } },
+            ],
+          },
+          data: { brokerageId: to.brokerageId, assignedAgentId: to.id },
+        });
+      }
+      return { from: before.agent };
     });
   }
 
@@ -166,20 +589,25 @@ export class ListingsRepository extends BaseRepository {
     });
   }
 
-  /** Dùng cho sitemap: mọi trang nhà công khai, chia lô theo id. */
-  async sitemapBatch(cursor: string | undefined, take: number) {
-    return this.prisma.listing.findMany({
-      where: { deletedAt: null, ...(cursor ? { id: { gt: cursor } } : {}) },
-      orderBy: { id: 'asc' },
-      take,
-      select: {
-        id: true,
-        addressLine: true,
-        city: true,
-        state: true,
-        postalCode: true,
-        updatedAt: true,
-      },
-    });
+  /** Trang nhà được lập chỉ mục. Xếp theo id để một nhà không đổi lô khi giá hay ngày đăng đổi. */
+  async sitemapPage(page: number, take: number) {
+    const [rows, total] = await Promise.all([
+      this.prisma.listing.findMany({
+        where: INDEXED,
+        orderBy: { id: 'asc' },
+        skip: page * take,
+        take,
+        select: {
+          id: true,
+          addressLine: true,
+          city: true,
+          state: true,
+          postalCode: true,
+          updatedAt: true,
+        },
+      }),
+      this.prisma.listing.count({ where: INDEXED }),
+    ]);
+    return { rows, total };
   }
 }

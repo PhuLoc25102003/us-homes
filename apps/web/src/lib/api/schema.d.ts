@@ -13,7 +13,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Register with email and password */
+        /** Register with email and password, then confirm by email */
         post: operations["AuthController_register"];
         delete?: never;
         options?: never;
@@ -38,7 +38,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/refresh": {
+    "/api/v1/auth/login/email-code": {
         parameters: {
             query?: never;
             header?: never;
@@ -47,8 +47,127 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Issue a new access token from the refresh cookie */
-        post: operations["AuthController_refresh"];
+        /** Email a code for logging in without a password */
+        post: operations["AuthController_sendLoginCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/login/email-code/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Log in with the code that was sent by email */
+        post: operations["AuthController_loginWithCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/login/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish logging in with a code from an app or a backup code */
+        post: operations["AuthController_finishLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/verify-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm an email address with the link that was sent to it */
+        post: operations["AuthController_verifyEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/forgot-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Email a link for choosing a new password */
+        post: operations["AuthController_forgotPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set a new password and log out of every device */
+        post: operations["AuthController_resetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change the password and log out of every other device */
+        post: operations["AuthController_changePassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/password/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Email the caller a link for setting a password */
+        post: operations["AuthController_sendPasswordLink"];
         delete?: never;
         options?: never;
         head?: never;
@@ -89,6 +208,246 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Devices where the current account is logged in */
+        get: operations["DevicesController_list"];
+        put?: never;
+        post?: never;
+        /** Log out of every device except this one */
+        delete: operations["DevicesController_endOthers"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/devices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Log out of one other device */
+        delete: operations["DevicesController_end"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Two-step login settings of the current account */
+        get: operations["MfaController_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Get a key for an authenticator app. Not active until confirmed */
+        post: operations["MfaController_setUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Turn on two-step login with the first code from the app */
+        post: operations["MfaController_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Turn off two-step login */
+        post: operations["MfaController_disable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/backup-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replace the backup codes */
+        post: operations["MfaController_renewBackupCodes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/oauth/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the sign-in providers that are set up */
+        get: operations["OAuthController_providers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/oauth/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Send the browser to Google or Apple to sign in */
+        get: operations["OAuthController_start"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/passkeys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Passkeys of the current account */
+        get: operations["PasskeysController_list"];
+        put?: never;
+        /** Save the passkey that the browser created */
+        post: operations["PasskeysController_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/passkeys/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start adding a passkey. Asks for the password if there is one */
+        post: operations["PasskeysController_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/passkeys/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a passkey of the current account */
+        delete: operations["PasskeysController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/login/passkey/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start logging in with a passkey */
+        post: operations["PasskeysController_startLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/login/passkey": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Log in with a passkey */
+        post: operations["PasskeysController_login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/me": {
         parameters: {
             query?: never;
@@ -98,6 +457,144 @@ export interface paths {
         };
         /** Current account */
         get: operations["UsersController_getMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change the name of the current account */
+        patch: operations["UsersController_rename"];
+        trace?: never;
+    };
+    "/api/v1/users/me/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Messages sent to agents from the confirmed email of the caller */
+        get: operations["UsersController_sentMessages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Copy of the personal data kept for this account */
+        get: operations["UsersController_exportMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Find accounts by name or email */
+        post: operations["UserAdminController_search"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One account */
+        get: operations["UserAdminController_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change the role and brokerage of an account */
+        patch: operations["UserAdminController_updateAccess"];
+        trace?: never;
+    };
+    "/api/v1/users/{id}/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lock an account and log it out everywhere */
+        post: operations["UserAdminController_lock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{id}/unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unlock an account */
+        post: operations["UserAdminController_unlock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What staff did, newest first */
+        get: operations["ActivityController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/{id}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Changes to a listing the caller may edit */
+        get: operations["ActivityController_ofListing"];
         put?: never;
         post?: never;
         delete?: never;
@@ -116,7 +613,7 @@ export interface paths {
         /** Search listings (cursor pagination) */
         get: operations["ListingsController_search"];
         put?: never;
-        /** Create a listing owned by the caller */
+        /** Create a listing for the caller, or for an agent the caller manages */
         post: operations["ListingsController_create"];
         delete?: never;
         options?: never;
@@ -141,6 +638,159 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/listings/relax": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Which single filter to drop to find homes, most homes first */
+        get: operations["ListingsController_relax"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/featured": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Home shown at the top of the home page */
+        get: operations["ListingsController_featured"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cities with active listings, most homes first */
+        get: operations["ListingsController_areas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every city with active listings, most homes first */
+        get: operations["ListingsController_cities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/areas/{state}/{city}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Real city name and ZIPs for the slug used in area page URLs */
+        get: operations["ListingsController_areaName"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/sitemap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listing pages for the sitemap, in fixed batches */
+        get: operations["ListingsController_sitemap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/sitemap/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** City and ZIP pages with enough homes to be indexed */
+        get: operations["ListingsController_sitemapAreas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/managed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listings of the caller brokerage in every status, newest first */
+        get: operations["ListingsController_managed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/managed/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listing the caller may edit */
+        get: operations["ListingsController_managedDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/listings/{id}": {
         parameters: {
             query?: never;
@@ -152,12 +802,220 @@ export interface paths {
         get: operations["ListingsController_detail"];
         put?: never;
         post?: never;
-        /** Soft-delete a listing the caller owns */
+        /** Soft-delete a listing the caller may edit */
         delete: operations["ListingsController_remove"];
         options?: never;
         head?: never;
-        /** Update a listing the caller owns */
+        /** Update a listing the caller may edit */
         patch: operations["ListingsController_update"];
+        trace?: never;
+    };
+    "/api/v1/listings/{id}/similar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active listings in the same city, closest in type and price */
+        get: operations["ListingsController_similar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/photo-upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether this server accepts photos, asked before a listing exists */
+        get: operations["ListingsController_photoUpload"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/{id}/agent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put another agent in charge of a listing */
+        put: operations["ListingsController_assign"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bring back a removed listing, off the market */
+        post: operations["ListingsController_restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/{id}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Photos of a listing the caller may edit, in order */
+        get: operations["ListingPhotosController_list"];
+        put?: never;
+        /** Add a JPEG, PNG or WebP photo, up to 15 MB */
+        post: operations["ListingPhotosController_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set the order, alt text and light of the photos */
+        patch: operations["ListingPhotosController_update"];
+        trace?: never;
+    };
+    "/api/v1/listings/{id}/photos/{photoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a photo */
+        delete: operations["ListingPhotosController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/{id}/open-houses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open houses that have not ended, soonest first */
+        get: operations["OpenHousesController_list"];
+        put?: never;
+        /** Add an open house, in the local time of the home */
+        post: operations["OpenHousesController_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/{id}/open-houses/{openHouseId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancel an open house */
+        delete: operations["OpenHousesController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brokerages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Names of every brokerage */
+        get: operations["BrokeragesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brokerages/assignees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People who can be put in charge of a home or a client */
+        get: operations["BrokeragesController_assignees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brokerages/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Name and license of the caller brokerage */
+        get: operations["BrokeragesController_mine"];
+        /** Change the name and license of the caller brokerage */
+        put: operations["BrokeragesController_updateMine"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brokerages/site": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Licensed brokerage behind this site */
+        get: operations["BrokeragesController_site"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/saved-homes": {
@@ -171,6 +1029,41 @@ export interface paths {
         get: operations["SavedHomesController_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saved-homes/price-emails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the caller gets emails about price cuts on saved homes */
+        get: operations["SavedHomesController_priceEmailState"];
+        /** Turn the email about price cuts on saved homes on or off */
+        put: operations["SavedHomesController_setPriceEmails"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saved-homes/unsubscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop every email about price cuts with the link in the email */
+        post: operations["SavedHomesController_unsubscribe"];
         delete?: never;
         options?: never;
         head?: never;
@@ -195,6 +1088,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/saved-homes/{listingId}/note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the private note on a saved home; an empty note removes it */
+        put: operations["SavedHomesController_setNote"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/leads": {
         parameters: {
             query?: never;
@@ -207,6 +1117,522 @@ export interface paths {
         put?: never;
         /** Contact the listing agent */
         post: operations["LeadsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Find leads by name, email, phone or address, same scope as the list */
+        post: operations["LeadsController_search"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/tours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open leads with a visit from today on, soonest first */
+        get: operations["LeadsController_tours"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CSV file with the newest leads of the brokerage */
+        get: operations["LeadsController_exportCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** New leads and seller requests the caller can open */
+        get: operations["LeadsController_counts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/{id}/agent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Give a lead to someone else in the brokerage */
+        put: operations["LeadsController_assign"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change the status or the internal note of a lead */
+        patch: operations["LeadsController_update"];
+        trace?: never;
+    };
+    "/api/v1/seller-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Seller requests of the caller brokerage */
+        get: operations["SellerRequestsController_list"];
+        put?: never;
+        /** Ask what a home could sell for */
+        post: operations["SellerRequestsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/seller-requests/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Find seller requests by phone or address, same scope as the list */
+        post: operations["SellerRequestsController_search"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/seller-requests/{id}/agent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Take a seller request, give it back, or give it to someone */
+        put: operations["SellerRequestsController_assign"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/seller-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change the status or the internal note of a seller request */
+        patch: operations["SellerRequestsController_update"];
+        trace?: never;
+    };
+    "/api/v1/agents/staff/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Invites that nobody has accepted yet */
+        get: operations["StaffInvitesController_list"];
+        put?: never;
+        /** Email an invite. Inviting the same address again replaces the link */
+        post: operations["StaffInvitesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/staff/invites/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancel an invite */
+        delete: operations["StaffInvitesController_cancel"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/staff/invites/offer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What the invite in an email link offers */
+        post: operations["StaffInvitesController_offer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/staff/invites/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Join the brokerage. New people also send a name and a password */
+        post: operations["StaffInvitesController_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published agent profiles of the site brokerage */
+        get: operations["AgentsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public profile of the caller, published or not */
+        get: operations["AgentsController_profile"];
+        /** Update the public profile of the caller */
+        put: operations["AgentsController_updateProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/me/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the photo of the caller: JPEG, PNG or WebP, up to 15 MB */
+        put: operations["AgentsController_updatePhoto"];
+        post?: never;
+        /** Remove the photo of the caller */
+        delete: operations["AgentsController_removePhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Staff of the brokerage and whether they use two-step login */
+        get: operations["AgentsController_listStaff"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/staff/{id}/mfa/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remove two-step login for someone who lost their phone */
+        post: operations["AgentsController_resetMfa"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/staff/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One person on your staff, with how many homes and clients they have */
+        get: operations["AgentsController_staffDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Make someone on your staff an agent or a manager */
+        patch: operations["AgentsController_changeRole"];
+        trace?: never;
+    };
+    "/api/v1/agents/staff/{id}/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lock someone on your staff: log them out and hide their profile */
+        post: operations["AgentsController_lock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/staff/{id}/unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unlock someone a manager locked */
+        post: operations["AgentsController_unlock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/staff/{id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remove someone from your staff and hand over their homes and leads */
+        post: operations["AgentsController_remove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One published agent profile */
+        get: operations["AgentsController_find"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saved-searches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Searches the caller saved, with the number of new homes */
+        get: operations["SavedSearchesController_list"];
+        put?: never;
+        /** Save a search (idempotent for the same filters) */
+        post: operations["SavedSearchesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saved-searches/unsubscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop every email about new homes with the link in the email */
+        post: operations["SavedSearchesController_unsubscribe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saved-searches/{id}/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Turn the email about new homes on or off for a saved search */
+        put: operations["SavedSearchesController_setEmail"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saved-searches/{id}/viewed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark the homes of a saved search as seen */
+        post: operations["SavedSearchesController_markViewed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saved-searches/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a saved search */
+        delete: operations["SavedSearchesController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/feature-flags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tính năng đang bật, chỉ gồm cờ dành cho web */
+        get: operations["FeatureFlagsController_list"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -255,6 +1681,9 @@ export interface operations {
                     email: string;
                     password: string;
                     displayName: string;
+                    /** @enum {string} */
+                    locale?: "en" | "es";
+                    turnstileToken?: string;
                 };
             };
         };
@@ -279,6 +1708,8 @@ export interface operations {
                 "application/json": {
                     email: string;
                     password: string;
+                    /** @enum {string} */
+                    locale?: "en" | "es";
                 };
             };
         };
@@ -296,22 +1727,91 @@ export interface operations {
                                 displayName: string;
                                 /** @enum {string} */
                                 role: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
-                            };
-                            accessToken: string;
+                            } | null;
+                            needsCode: boolean;
                         };
                     };
                 };
             };
         };
     };
-    AuthController_refresh: {
+    AuthController_sendLoginCode: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    email: string;
+                    /** @enum {string} */
+                    locale?: "en" | "es";
+                    turnstileToken?: string;
+                };
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_loginWithCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    email: string;
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            user: {
+                                id: string;
+                                email: string;
+                                displayName: string;
+                                /** @enum {string} */
+                                role: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
+                            } | null;
+                            needsCode: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    AuthController_finishLogin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                };
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -327,10 +1827,138 @@ export interface operations {
                                 /** @enum {string} */
                                 role: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
                             };
-                            accessToken: string;
                         };
                     };
                 };
+            };
+        };
+    };
+    AuthController_verifyEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_forgotPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    email: string;
+                    /** @enum {string} */
+                    locale?: "en" | "es";
+                    turnstileToken?: string;
+                };
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_resetPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    currentPassword: string;
+                    newPassword: string;
+                    /**
+                     * @default en
+                     * @enum {string}
+                     */
+                    locale?: "en" | "es";
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_sendPasswordLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default en
+                     * @enum {string}
+                     */
+                    locale?: "en" | "es";
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -368,6 +1996,460 @@ export interface operations {
             };
         };
     };
+    DevicesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            browser: string | null;
+                            os: string | null;
+                            lastUsedAt: string;
+                            isCurrent: boolean;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    DevicesController_endOthers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DevicesController_end: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MfaController_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            isEnabled: boolean;
+                            isRequired: boolean;
+                            hasPassword: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    MfaController_setUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    password?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uri: string;
+                            backupCodes: string[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    MfaController_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MfaController_disable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    password?: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MfaController_renewBackupCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    password?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            backupCodes: string[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    OAuthController_providers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            providers: ("google" | "apple")[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    OAuthController_start: {
+        parameters: {
+            query?: {
+                locale?: "en" | "es";
+            };
+            header?: never;
+            path: {
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Redirect to the provider */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PasskeysController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string | null;
+                            createdAt: string | null;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    PasskeysController_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    credential: {
+                        id: string;
+                        rawId: string;
+                        /** @constant */
+                        type: "public-key";
+                        /** @enum {string} */
+                        authenticatorAttachment?: "cross-platform" | "platform";
+                        response: {
+                            clientDataJSON: string;
+                            attestationObject: string;
+                            transports?: ("ble" | "cable" | "hybrid" | "internal" | "nfc" | "smart-card" | "usb")[];
+                        };
+                    };
+                    /**
+                     * @default en
+                     * @enum {string}
+                     */
+                    locale?: "en" | "es";
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PasskeysController_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    password?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            rp: {
+                                name: string;
+                                id?: string;
+                            };
+                            user: {
+                                id: string;
+                                name: string;
+                                displayName: string;
+                            };
+                            challenge: string;
+                            pubKeyCredParams: {
+                                alg: number;
+                                /** @constant */
+                                type: "public-key";
+                            }[];
+                            timeout?: number;
+                            excludeCredentials?: {
+                                id: string;
+                                /** @constant */
+                                type: "public-key";
+                                transports?: ("ble" | "cable" | "hybrid" | "internal" | "nfc" | "smart-card" | "usb")[];
+                            }[];
+                            authenticatorSelection?: {
+                                /** @enum {string} */
+                                residentKey?: "discouraged" | "preferred" | "required";
+                                requireResidentKey?: boolean;
+                                /** @enum {string} */
+                                userVerification?: "discouraged" | "preferred" | "required";
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    PasskeysController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PasskeysController_startLogin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            challenge: string;
+                            timeout?: number;
+                            rpId?: string;
+                            /** @enum {string} */
+                            userVerification?: "discouraged" | "preferred" | "required";
+                        };
+                    };
+                };
+            };
+        };
+    };
+    PasskeysController_login: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    credential: {
+                        id: string;
+                        rawId: string;
+                        /** @constant */
+                        type: "public-key";
+                        /** @enum {string} */
+                        authenticatorAttachment?: "cross-platform" | "platform";
+                        response: {
+                            clientDataJSON: string;
+                            authenticatorData: string;
+                            signature: string;
+                            userHandle?: string;
+                        };
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            user: {
+                                id: string;
+                                email: string;
+                                displayName: string;
+                                /** @enum {string} */
+                                role: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
     UsersController_getMe: {
         parameters: {
             query?: never;
@@ -397,6 +2479,431 @@ export interface operations {
             };
         };
     };
+    UsersController_rename: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    displayName: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            user: {
+                                id: string;
+                                email: string;
+                                displayName: string;
+                                /** @enum {string} */
+                                role: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    UsersController_sentMessages: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            listing: {
+                                id: string;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                isRemoved: boolean;
+                            };
+                            message: string;
+                            tourDate: string | null;
+                            tourPart: ("morning" | "afternoon" | "evening") | null;
+                            createdAt: string;
+                        }[];
+                        meta: {
+                            nextCursor: string | null;
+                            limit: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    UsersController_exportMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            exportedAt: string;
+                            account: {
+                                id: string;
+                                email: string;
+                                displayName: string;
+                                /** @enum {string} */
+                                role: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
+                                licenseNumber: string | null;
+                                createdAt: string;
+                            };
+                            agentProfile: {
+                                photoUrl: string | null;
+                                bio: string;
+                                isPublished: boolean;
+                            } | null;
+                            linkedLogins: {
+                                /** @enum {string} */
+                                provider: "google" | "apple";
+                                linkedAt: string;
+                            }[];
+                            passkeys: {
+                                name: string | null;
+                                createdAt: string | null;
+                            }[];
+                            sessions: {
+                                ip: string | null;
+                                userAgent: string | null;
+                                expiresAt: string;
+                            }[];
+                            savedHomes: {
+                                listingId: string;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                note: string;
+                                savedAt: string;
+                            }[];
+                            sentMessages: {
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                message: string;
+                                tourDate: string | null;
+                                tourPart: ("morning" | "afternoon" | "evening") | null;
+                                sentAt: string;
+                            }[];
+                            priceEmailLocale: string | null;
+                            savedSearches: {
+                                filters: {
+                                    state?: string;
+                                    city?: string;
+                                    zip?: string;
+                                    minPrice?: number;
+                                    maxPrice?: number;
+                                    beds?: number;
+                                    baths?: number;
+                                    /** @enum {string} */
+                                    type?: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                                    minSqft?: number;
+                                    minYear?: number;
+                                    maxHoa?: number;
+                                    keyword?: string;
+                                    /** @enum {string} */
+                                    openHouse?: "weekend";
+                                };
+                                createdAt: string;
+                                lastViewedAt: string;
+                                emailLocale: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    UserAdminController_search: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default 1 */
+                    page?: number;
+                    /** @default 20 */
+                    limit?: number;
+                    /** @default  */
+                    text?: string;
+                    /** @enum {string} */
+                    role?: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
+                    brokerageId?: string;
+                    isLocked?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            email: string;
+                            /** @enum {string} */
+                            role: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
+                            brokerageName: string | null;
+                            isLocked: boolean;
+                        }[];
+                        meta: {
+                            page: number;
+                            limit: number;
+                            total: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    UserAdminController_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            email: string;
+                            /** @enum {string} */
+                            role: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
+                            brokerageName: string | null;
+                            isLocked: boolean;
+                            brokerageId: string | null;
+                            createdAt: string;
+                            emailVerified: boolean;
+                            mfaEnabled: boolean;
+                            logins: ("password" | "google" | "apple")[];
+                            homeCount: number;
+                            clientCount: number;
+                            coworkers: {
+                                id: string;
+                                name: string;
+                            }[];
+                            canEdit: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    UserAdminController_updateAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    role: "BUYER" | "AGENT" | "BROKER_ADMIN";
+                    brokerageId: string | null;
+                    /** @default null */
+                    transferToId?: string | null;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UserAdminController_lock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UserAdminController_unlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ActivityController_list: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+                type?: "homes" | "people" | "clients" | "accounts" | "views";
+                personId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            /** @enum {string} */
+                            action: "listing.create" | "listing.update" | "listing.assign" | "listing.delete" | "listing.restore" | "listing.photo.add" | "listing.photo.update" | "listing.photo.delete" | "listing.open-house.add" | "listing.open-house.remove" | "staff.invite" | "staff.invite.cancel" | "staff.join" | "staff.role" | "staff.remove" | "mfa.reset" | "user.update" | "user.lock" | "user.unlock" | "lead.update" | "lead.assign" | "lead.export" | "seller-request.update" | "seller-request.assign" | "agent.profile.update" | "agent.photo.update" | "agent.photo.delete" | "mfa.enable" | "mfa.disable" | "mfa.backup-codes.renew" | "passkey.add" | "passkey.remove" | "user.rename" | "brokerage.update" | "password.change" | "session.end" | "lead.list" | "seller-request.list" | "user.list" | "user.view" | "user.export";
+                            at: string;
+                            actorName: string | null;
+                            subject: {
+                                id: string;
+                                /** @enum {string} */
+                                kind: "home" | "person";
+                                label: string;
+                                isDeleted: boolean;
+                            } | null;
+                            changes: {
+                                field: string;
+                                from: string | number | null;
+                                to: string | number | null;
+                            }[];
+                        }[];
+                        meta: {
+                            nextCursor: string | null;
+                            limit: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ActivityController_ofListing: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            /** @enum {string} */
+                            action: "listing.create" | "listing.update" | "listing.assign" | "listing.delete" | "listing.restore" | "listing.photo.add" | "listing.photo.update" | "listing.photo.delete" | "listing.open-house.add" | "listing.open-house.remove" | "staff.invite" | "staff.invite.cancel" | "staff.join" | "staff.role" | "staff.remove" | "mfa.reset" | "user.update" | "user.lock" | "user.unlock" | "lead.update" | "lead.assign" | "lead.export" | "seller-request.update" | "seller-request.assign" | "agent.profile.update" | "agent.photo.update" | "agent.photo.delete" | "mfa.enable" | "mfa.disable" | "mfa.backup-codes.renew" | "passkey.add" | "passkey.remove" | "user.rename" | "brokerage.update" | "password.change" | "session.end" | "lead.list" | "seller-request.list" | "user.list" | "user.view" | "user.export";
+                            at: string;
+                            actorName: string | null;
+                            subject: {
+                                id: string;
+                                /** @enum {string} */
+                                kind: "home" | "person";
+                                label: string;
+                                isDeleted: boolean;
+                            } | null;
+                            changes: {
+                                field: string;
+                                from: string | number | null;
+                                to: string | number | null;
+                            }[];
+                        }[];
+                        meta: {
+                            nextCursor: string | null;
+                            limit: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
     ListingsController_search: {
         parameters: {
             query?: {
@@ -408,10 +2915,16 @@ export interface operations {
                 beds?: number;
                 baths?: number;
                 type?: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                minSqft?: number;
+                minYear?: number;
+                maxHoa?: number;
+                keyword?: string;
+                openHouse?: "weekend";
                 status?: "active" | "pending" | "sold" | "off_market";
                 sort?: "newest" | "price_asc" | "price_desc";
                 cursor?: string;
                 limit?: number;
+                agentId?: string;
             };
             header?: never;
             path?: never;
@@ -443,6 +2956,16 @@ export interface operations {
                             longitude: number;
                             coverPhotoUrl: string | null;
                             listedAt: string;
+                            /** @default null */
+                            priceCutUsd: number | null;
+                            /** @default null */
+                            nextOpenHouse: {
+                                id: string;
+                                startsAt: string;
+                                endsAt: string;
+                                /** @enum {string} */
+                                timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                            } | null;
                         }[];
                         meta: {
                             nextCursor: string | null;
@@ -464,6 +2987,8 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
+                    status?: "active" | "pending" | "sold" | "off_market";
+                    /** @enum {string} */
                     type: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
                     priceUsd: number;
                     beds: number;
@@ -477,10 +3002,11 @@ export interface operations {
                     city: string;
                     state: string;
                     postalCode: string;
-                    latitude: number;
-                    longitude: number;
+                    latitude?: number;
+                    longitude?: number;
                     /** @default  */
                     description?: string;
+                    agentId?: string;
                 };
             };
         };
@@ -510,6 +3036,11 @@ export interface operations {
                 beds?: number;
                 baths?: number;
                 type?: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                minSqft?: number;
+                minYear?: number;
+                maxHoa?: number;
+                keyword?: string;
+                openHouse?: "weekend";
                 status?: "active" | "pending" | "sold" | "off_market";
                 bbox: string;
                 limit?: number;
@@ -544,7 +3075,424 @@ export interface operations {
                             longitude: number;
                             coverPhotoUrl: string | null;
                             listedAt: string;
+                            /** @default null */
+                            priceCutUsd: number | null;
+                            /** @default null */
+                            nextOpenHouse: {
+                                id: string;
+                                startsAt: string;
+                                endsAt: string;
+                                /** @enum {string} */
+                                timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                            } | null;
                         }[];
+                    };
+                };
+            };
+        };
+    };
+    ListingsController_relax: {
+        parameters: {
+            query?: {
+                state?: string;
+                city?: string;
+                zip?: string;
+                minPrice?: number;
+                maxPrice?: number;
+                beds?: number;
+                baths?: number;
+                type?: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                minSqft?: number;
+                minYear?: number;
+                maxHoa?: number;
+                keyword?: string;
+                openHouse?: "weekend";
+                status?: "active" | "pending" | "sold" | "off_market";
+                bbox?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            filter: "place" | "price" | "beds" | "baths" | "type" | "sqft" | "year" | "hoa" | "keyword" | "openHouse";
+                            count: number;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    ListingsController_featured: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            home: {
+                                id: string;
+                                /** @enum {string} */
+                                status: "active" | "pending" | "sold" | "off_market";
+                                /** @enum {string} */
+                                type: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                                priceUsd: number;
+                                beds: number;
+                                baths: number;
+                                sqft: number | null;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                latitude: number;
+                                longitude: number;
+                                coverPhotoUrl: string | null;
+                                listedAt: string;
+                                /** @default null */
+                                priceCutUsd: number | null;
+                                /** @default null */
+                                nextOpenHouse: {
+                                    id: string;
+                                    startsAt: string;
+                                    endsAt: string;
+                                    /** @enum {string} */
+                                    timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                                } | null;
+                            };
+                            photos: {
+                                day: string;
+                                night: string;
+                            } | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    ListingsController_areas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            city: string;
+                            state: string;
+                            count: number;
+                            minPriceUsd: number;
+                            photoUrl: string | null;
+                        }[];
+                        meta: {
+                            totalHomes: number;
+                            totalAreas: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ListingsController_cities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            city: string;
+                            state: string;
+                            count: number;
+                            minPriceUsd: number;
+                            photoUrl: string | null;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    ListingsController_areaName: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                state: string;
+                city: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            city: string;
+                            state: string;
+                            zips: {
+                                zip: string;
+                                count: number;
+                            }[];
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    ListingsController_sitemap: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            addressLine: string;
+                            city: string;
+                            state: string;
+                            postalCode: string;
+                            updatedAt: string;
+                        }[];
+                        meta: {
+                            pages: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ListingsController_sitemapAreas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            state: string;
+                            city: string;
+                            zip: string | null;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    ListingsController_managed: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                text?: string;
+                status?: "active" | "pending" | "sold" | "off_market" | "removed";
+                agentId?: string;
+                sort?: "newest" | "priceHigh" | "priceLow" | "messages" | "saves";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            /** @enum {string} */
+                            status: "active" | "pending" | "sold" | "off_market";
+                            /** @enum {string} */
+                            type: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                            priceUsd: number;
+                            beds: number;
+                            baths: number;
+                            sqft: number | null;
+                            addressLine: string;
+                            city: string;
+                            state: string;
+                            postalCode: string;
+                            latitude: number;
+                            longitude: number;
+                            coverPhotoUrl: string | null;
+                            listedAt: string;
+                            /** @default null */
+                            priceCutUsd: number | null;
+                            /** @default null */
+                            nextOpenHouse: {
+                                id: string;
+                                startsAt: string;
+                                endsAt: string;
+                                /** @enum {string} */
+                                timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                            } | null;
+                            agentName: string | null;
+                            canEdit: boolean;
+                            savedCount: number;
+                            leadCount: number;
+                            removedAt: string | null;
+                        }[];
+                        meta: {
+                            page: number;
+                            limit: number;
+                            total: number;
+                            statusCounts: {
+                                [key: string]: number;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ListingsController_managedDetail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            /** @enum {string} */
+                            status: "active" | "pending" | "sold" | "off_market";
+                            /** @enum {string} */
+                            type: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                            priceUsd: number;
+                            beds: number;
+                            baths: number;
+                            sqft: number | null;
+                            addressLine: string;
+                            city: string;
+                            state: string;
+                            postalCode: string;
+                            latitude: number;
+                            longitude: number;
+                            coverPhotoUrl: string | null;
+                            listedAt: string;
+                            /** @default null */
+                            priceCutUsd: number | null;
+                            /** @default null */
+                            nextOpenHouse: {
+                                id: string;
+                                startsAt: string;
+                                endsAt: string;
+                                /** @enum {string} */
+                                timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                            } | null;
+                            description: string;
+                            lotSqft: number | null;
+                            yearBuilt: number | null;
+                            hoaMonthlyUsd: number | null;
+                            propertyTaxYearlyUsd: number | null;
+                            photos: {
+                                url: string;
+                                alt: string;
+                                width: number | null;
+                                height: number | null;
+                            }[];
+                            /** @default [] */
+                            priceHistory: {
+                                at: string;
+                                priceUsd: number;
+                                changeUsd: number | null;
+                                status: ("active" | "pending" | "sold" | "off_market") | null;
+                            }[];
+                            attribution: {
+                                source: string;
+                                listingBrokerage: string | null;
+                                updatedAt: string;
+                            };
+                            /** @default [] */
+                            openHouses: {
+                                id: string;
+                                startsAt: string;
+                                endsAt: string;
+                                /** @enum {string} */
+                                timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                            }[];
+                            agent: {
+                                id: string;
+                                displayName: string;
+                                /** @default null */
+                                photoUrl: string | null;
+                                /** @default null */
+                                licenseNumber: string | null;
+                            } | null;
+                            brokerageId: string | null;
+                            assignedAgent: {
+                                id: string;
+                                name: string;
+                            } | null;
+                        };
                     };
                 };
             };
@@ -585,6 +3533,16 @@ export interface operations {
                             longitude: number;
                             coverPhotoUrl: string | null;
                             listedAt: string;
+                            /** @default null */
+                            priceCutUsd: number | null;
+                            /** @default null */
+                            nextOpenHouse: {
+                                id: string;
+                                startsAt: string;
+                                endsAt: string;
+                                /** @enum {string} */
+                                timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                            } | null;
                             description: string;
                             lotSqft: number | null;
                             yearBuilt: number | null;
@@ -596,14 +3554,33 @@ export interface operations {
                                 width: number | null;
                                 height: number | null;
                             }[];
+                            /** @default [] */
+                            priceHistory: {
+                                at: string;
+                                priceUsd: number;
+                                changeUsd: number | null;
+                                status: ("active" | "pending" | "sold" | "off_market") | null;
+                            }[];
                             attribution: {
                                 source: string;
                                 listingBrokerage: string | null;
                                 updatedAt: string;
                             };
+                            /** @default [] */
+                            openHouses: {
+                                id: string;
+                                startsAt: string;
+                                endsAt: string;
+                                /** @enum {string} */
+                                timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                            }[];
                             agent: {
                                 id: string;
                                 displayName: string;
+                                /** @default null */
+                                photoUrl: string | null;
+                                /** @default null */
+                                licenseNumber: string | null;
                             } | null;
                         };
                     };
@@ -643,25 +3620,24 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
+                    status?: "active" | "pending" | "sold" | "off_market";
+                    /** @enum {string} */
                     type?: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
                     priceUsd?: number;
                     beds?: number;
                     baths?: number;
-                    sqft?: number;
-                    lotSqft?: number;
-                    yearBuilt?: number;
-                    hoaMonthlyUsd?: number;
-                    propertyTaxYearlyUsd?: number;
+                    sqft?: number | null;
+                    lotSqft?: number | null;
+                    yearBuilt?: number | null;
+                    hoaMonthlyUsd?: number | null;
+                    propertyTaxYearlyUsd?: number | null;
                     addressLine?: string;
                     city?: string;
                     state?: string;
                     postalCode?: string;
                     latitude?: number;
                     longitude?: number;
-                    /** @default  */
                     description?: string;
-                    /** @enum {string} */
-                    status?: "active" | "pending" | "sold" | "off_market";
                 };
             };
         };
@@ -671,6 +3647,465 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    ListingsController_similar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            /** @enum {string} */
+                            status: "active" | "pending" | "sold" | "off_market";
+                            /** @enum {string} */
+                            type: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                            priceUsd: number;
+                            beds: number;
+                            baths: number;
+                            sqft: number | null;
+                            addressLine: string;
+                            city: string;
+                            state: string;
+                            postalCode: string;
+                            latitude: number;
+                            longitude: number;
+                            coverPhotoUrl: string | null;
+                            listedAt: string;
+                            /** @default null */
+                            priceCutUsd: number | null;
+                            /** @default null */
+                            nextOpenHouse: {
+                                id: string;
+                                startsAt: string;
+                                endsAt: string;
+                                /** @enum {string} */
+                                timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                            } | null;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    ListingsController_photoUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            canUpload: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ListingsController_assign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    agentId: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ListingsController_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ListingPhotosController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            canUpload: boolean;
+                            photos: {
+                                url: string;
+                                alt: string;
+                                width: number | null;
+                                height: number | null;
+                                id: string;
+                                light: ("day" | "night") | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ListingPhotosController_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            url: string;
+                            alt: string;
+                            width: number | null;
+                            height: number | null;
+                            id: string;
+                            light: ("day" | "night") | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ListingPhotosController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    photos: {
+                        id: string;
+                        alt: string;
+                        light: ("day" | "night") | null;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ListingPhotosController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OpenHousesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            startsAt: string;
+                            endsAt: string;
+                            /** @enum {string} */
+                            timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    OpenHousesController_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    date: string;
+                    startTime: string;
+                    endTime: string;
+                    /** @enum {string} */
+                    timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            startsAt: string;
+                            endsAt: string;
+                            /** @enum {string} */
+                            timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                        };
+                    };
+                };
+            };
+        };
+    };
+    OpenHousesController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                openHouseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BrokeragesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    BrokeragesController_assignees: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            brokerageId: string;
+                            brokerageName: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    BrokeragesController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            name: string;
+                            licenseNumber: string | null;
+                            licenseState: string | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    BrokeragesController_updateMine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    licenseNumber: string;
+                    licenseState: "" | string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            name: string;
+                            licenseNumber: string | null;
+                            licenseState: string | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    BrokeragesController_site: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            name: string;
+                            licenseNumber: string | null;
+                            licenseState: string | null;
+                        } | null;
+                    };
+                };
             };
         };
     };
@@ -707,9 +4142,92 @@ export interface operations {
                             longitude: number;
                             coverPhotoUrl: string | null;
                             listedAt: string;
+                            /** @default null */
+                            priceCutUsd: number | null;
+                            /** @default null */
+                            nextOpenHouse: {
+                                id: string;
+                                startsAt: string;
+                                endsAt: string;
+                                /** @enum {string} */
+                                timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                            } | null;
+                            /** @default  */
+                            note: string;
                         }[];
                     };
                 };
+            };
+        };
+    };
+    SavedHomesController_priceEmailState: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            email: "on" | "off" | "unavailable";
+                        };
+                    };
+                };
+            };
+        };
+    };
+    SavedHomesController_setPriceEmails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    isOn: boolean;
+                    /**
+                     * @default en
+                     * @enum {string}
+                     */
+                    locale?: "en" | "es";
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SavedHomesController_unsubscribe: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -751,9 +4269,39 @@ export interface operations {
             };
         };
     };
-    LeadsController_list: {
+    SavedHomesController_setNote: {
         parameters: {
             query?: never;
+            header?: never;
+            path: {
+                listingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    note: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    LeadsController_list: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+                status?: "new" | "contacted" | "closed";
+                agentId?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -768,13 +4316,33 @@ export interface operations {
                     "application/json": {
                         data: {
                             id: string;
-                            listingId: string;
+                            listing: {
+                                id: string;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                isRemoved: boolean;
+                            };
                             name: string;
                             email: string;
                             phone: string | null;
                             message: string;
+                            tourDate: string | null;
+                            tourPart: ("morning" | "afternoon" | "evening") | null;
                             createdAt: string;
+                            agent: {
+                                id: string;
+                                name: string;
+                            } | null;
+                            /** @enum {string} */
+                            status: "new" | "contacted" | "closed";
+                            note: string;
                         }[];
+                        meta: {
+                            nextCursor: string | null;
+                            limit: number;
+                        };
                     };
                 };
             };
@@ -799,6 +4367,10 @@ export interface operations {
                     /** @default false */
                     contactConsent?: boolean;
                     consentText?: string;
+                    /** Format: date */
+                    tourDate?: string;
+                    /** @enum {string} */
+                    tourPart?: "morning" | "afternoon" | "evening";
                     turnstileToken?: string;
                 };
             };
@@ -813,6 +4385,1146 @@ export interface operations {
                         data: {
                             id: string;
                         };
+                    };
+                };
+            };
+        };
+    };
+    LeadsController_search: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    cursor?: string;
+                    /** @default 24 */
+                    limit?: number;
+                    /** @enum {string} */
+                    status?: "new" | "contacted" | "closed";
+                    agentId?: string;
+                    text: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            listing: {
+                                id: string;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                isRemoved: boolean;
+                            };
+                            name: string;
+                            email: string;
+                            phone: string | null;
+                            message: string;
+                            tourDate: string | null;
+                            tourPart: ("morning" | "afternoon" | "evening") | null;
+                            createdAt: string;
+                            agent: {
+                                id: string;
+                                name: string;
+                            } | null;
+                            /** @enum {string} */
+                            status: "new" | "contacted" | "closed";
+                            note: string;
+                        }[];
+                        meta: {
+                            nextCursor: string | null;
+                            limit: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    LeadsController_tours: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+                agentId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            listing: {
+                                id: string;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                isRemoved: boolean;
+                            };
+                            name: string;
+                            email: string;
+                            phone: string | null;
+                            message: string;
+                            tourDate: string | null;
+                            tourPart: ("morning" | "afternoon" | "evening") | null;
+                            createdAt: string;
+                            agent: {
+                                id: string;
+                                name: string;
+                            } | null;
+                            /** @enum {string} */
+                            status: "new" | "contacted" | "closed";
+                            note: string;
+                        }[];
+                        meta: {
+                            nextCursor: string | null;
+                            limit: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    LeadsController_exportCsv: {
+        parameters: {
+            query?: {
+                locale?: "en" | "es";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    LeadsController_counts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            leads: number;
+                            sellerRequests: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    LeadsController_assign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    agentId: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    LeadsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status?: "new" | "contacted" | "closed";
+                    note?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            status: "new" | "contacted" | "closed";
+                            note: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    SellerRequestsController_list: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+                status?: "new" | "contacted" | "closed";
+                agentId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            address: string;
+                            phone: string;
+                            createdAt: string;
+                            agent: {
+                                id: string;
+                                name: string;
+                            } | null;
+                            /** @enum {string} */
+                            status: "new" | "contacted" | "closed";
+                            note: string;
+                        }[];
+                        meta: {
+                            nextCursor: string | null;
+                            limit: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    SellerRequestsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    address: string;
+                    phone: string;
+                    contactConsent: boolean;
+                    consentText: string;
+                    turnstileToken?: string;
+                };
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    SellerRequestsController_search: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    cursor?: string;
+                    /** @default 24 */
+                    limit?: number;
+                    /** @enum {string} */
+                    status?: "new" | "contacted" | "closed";
+                    agentId?: string;
+                    text: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            address: string;
+                            phone: string;
+                            createdAt: string;
+                            agent: {
+                                id: string;
+                                name: string;
+                            } | null;
+                            /** @enum {string} */
+                            status: "new" | "contacted" | "closed";
+                            note: string;
+                        }[];
+                        meta: {
+                            nextCursor: string | null;
+                            limit: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    SellerRequestsController_assign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    agentId: string | null;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SellerRequestsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status?: "new" | "contacted" | "closed";
+                    note?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            status: "new" | "contacted" | "closed";
+                            note: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    StaffInvitesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            email: string;
+                            /** @enum {string} */
+                            role: "AGENT" | "BROKER_ADMIN";
+                            isExpired: boolean;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    StaffInvitesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    email: string;
+                    /** @enum {string} */
+                    role: "AGENT" | "BROKER_ADMIN";
+                    /**
+                     * @default en
+                     * @enum {string}
+                     */
+                    locale?: "en" | "es";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            email: string;
+                            /** @enum {string} */
+                            role: "AGENT" | "BROKER_ADMIN";
+                            isExpired: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    StaffInvitesController_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffInvitesController_offer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            brokerageName: string;
+                            email: string;
+                            /** @enum {string} */
+                            role: "AGENT" | "BROKER_ADMIN";
+                            needsAccount: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    StaffInvitesController_accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                    account?: {
+                        displayName: string;
+                        password: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AgentsController_list: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            photoUrl: string | null;
+                            bio: string;
+                            licenseNumber: string | null;
+                            /** @default 0 */
+                            homeCount: number;
+                            /** @default [] */
+                            areas: {
+                                city: string;
+                                state: string;
+                            }[];
+                            /** @default [] */
+                            homePhotos: string[];
+                        }[];
+                        meta: {
+                            nextCursor: string | null;
+                            limit: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    AgentsController_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            name: string;
+                            photoUrl: string | null;
+                            bio: string;
+                            licenseNumber: string | null;
+                            isPublished: boolean;
+                            canUploadPhoto: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    AgentsController_updateProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    licenseNumber: string;
+                    bio: string;
+                    isPublished: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            name: string;
+                            photoUrl: string | null;
+                            bio: string;
+                            licenseNumber: string | null;
+                            isPublished: boolean;
+                            canUploadPhoto: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    AgentsController_updatePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            name: string;
+                            photoUrl: string | null;
+                            bio: string;
+                            licenseNumber: string | null;
+                            isPublished: boolean;
+                            canUploadPhoto: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    AgentsController_removePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            name: string;
+                            photoUrl: string | null;
+                            bio: string;
+                            licenseNumber: string | null;
+                            isPublished: boolean;
+                            canUploadPhoto: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    AgentsController_listStaff: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+                text?: string;
+                role?: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            email: string;
+                            /** @enum {string} */
+                            role: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
+                            mfaEnabled: boolean;
+                            isLocked: boolean;
+                            isSelf: boolean;
+                        }[];
+                        meta: {
+                            nextCursor: string | null;
+                            limit: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    AgentsController_resetMfa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default en
+                     * @enum {string}
+                     */
+                    locale?: "en" | "es";
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AgentsController_staffDetail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            email: string;
+                            /** @enum {string} */
+                            role: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
+                            mfaEnabled: boolean;
+                            isLocked: boolean;
+                            createdAt: string;
+                            licenseNumber: string | null;
+                            isPublished: boolean;
+                            isLockedBySupport: boolean;
+                            homeCount: number;
+                            clientCount: number;
+                            newClientCount: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    AgentsController_changeRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    role: "AGENT" | "BROKER_ADMIN";
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AgentsController_lock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AgentsController_unlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AgentsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    transferToId: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AgentsController_find: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            photoUrl: string | null;
+                            bio: string;
+                            licenseNumber: string | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    SavedSearchesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            filters: {
+                                state?: string;
+                                city?: string;
+                                zip?: string;
+                                minPrice?: number;
+                                maxPrice?: number;
+                                beds?: number;
+                                baths?: number;
+                                /** @enum {string} */
+                                type?: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                                minSqft?: number;
+                                minYear?: number;
+                                maxHoa?: number;
+                                keyword?: string;
+                                /** @enum {string} */
+                                openHouse?: "weekend";
+                            };
+                            newCount: number;
+                            /** @enum {string} */
+                            email: "on" | "off" | "unavailable";
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    SavedSearchesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    filters: {
+                        state?: string;
+                        city?: string;
+                        zip?: string;
+                        minPrice?: number;
+                        maxPrice?: number;
+                        beds?: number;
+                        baths?: number;
+                        /** @enum {string} */
+                        type?: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                        minSqft?: number;
+                        minYear?: number;
+                        maxHoa?: number;
+                        keyword?: string;
+                        /** @enum {string} */
+                        openHouse?: "weekend";
+                    };
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    SavedSearchesController_unsubscribe: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SavedSearchesController_setEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    isOn: boolean;
+                    /**
+                     * @default en
+                     * @enum {string}
+                     */
+                    locale?: "en" | "es";
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SavedSearchesController_markViewed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SavedSearchesController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FeatureFlagsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: boolean;
                     };
                 };
             };

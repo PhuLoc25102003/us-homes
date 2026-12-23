@@ -1,13 +1,23 @@
 'use client';
 
-import { createLeadSchema, type CreateLeadInput } from '@homes/shared';
+import { createLeadSchema, MAX_TOUR_DAYS, TOUR_PARTS, type CreateLeadInput } from '@homes/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useId } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { useBotCheck } from '@/components/common/bot-check';
 import { Button } from '@/components/ui/button';
+import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { localDay } from '@/lib/utils';
 import { useCreateLead } from '../hooks';
+import { ChoicePills } from './choice-pills';
+
+/** Ô không bắt buộc mà để trống là không có, không phải số điện thoại sai. */
+const orUndefined = (value?: string) => value || undefined;
+
+type FieldName = 'name' | 'email' | 'phone' | 'message' | 'tourDate';
 
 /**
  * TCPA: lưu nguyên văn câu người dùng đã tick làm bằng chứng đồng ý. Câu này lấy từ i18n,
@@ -25,21 +35,21 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
       listingId,
       name: '',
       email: '',
-      phone: '',
       message: '',
       contactConsent: false,
     },
   });
-  const { errors } = form.formState;
+  const { errors, isDirty, isSubmitting } = form.formState;
+  const tourPart = useWatch({ control: form.control, name: 'tourPart' });
+  const { botCheck, withBotToken } = useBotCheck(isDirty);
 
   const onSubmit = form.handleSubmit(async (values) => {
     const input: CreateLeadInput = {
       ...values,
-      phone: values.phone || undefined,
       consentText: values.contactConsent ? consentText : undefined,
     };
     try {
-      await create.mutateAsync(input);
+      await withBotToken((turnstileToken) => create.mutateAsync({ ...input, turnstileToken }));
     } catch {
       /* hiển thị qua create.error */
     }
@@ -53,18 +63,24 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
     );
   }
 
-  const field = (name: 'name' | 'email' | 'phone' | 'message') => ({
+  /** Bật thì chọn sẵn sáng mai, để khách chỉ sửa khi cần. */
+  const toggleTour = (isOn: boolean) => {
+    form.setValue('tourDate', isOn ? localDay(1) : undefined, { shouldDirty: true });
+    form.setValue('tourPart', isOn ? 'morning' : undefined);
+    form.clearErrors('tourDate');
+  };
+
+  const field = (name: FieldName) => ({
     id: `${id}-${name}`,
     invalid: Boolean(errors[name]),
     'aria-describedby': errors[name] ? `${id}-${name}-error` : undefined,
-    ...form.register(name),
+    ...form.register(name, name === 'phone' ? { setValueAs: orUndefined } : undefined),
   });
-  const error = (name: 'name' | 'email' | 'phone' | 'message' | 'contactConsent') =>
-    errors[name] ? (
-      <p id={`${id}-${name}-error`} role="alert" className="text-small text-danger">
-        {errors[name]?.message}
-      </p>
-    ) : null;
+  const error = (name: FieldName | 'contactConsent') => (
+    <FieldError id={`${id}-${name}-error`}>
+      {errors[name] ? t(`lead.errors.${name}`) : null}
+    </FieldError>
+  );
 
   const serverMessage = create.isRateLimited
     ? t('lead.tooMany')
@@ -79,30 +95,57 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
       className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4"
     >
       <h2 className="text-h3 font-semibold">{t('lead.title')}</h2>
-      <label className="flex flex-col gap-1 text-small font-medium" htmlFor={`${id}-name`}>
-        {t('lead.name')}
+      <Field>
+        <FieldLabel htmlFor={`${id}-name`}>{t('lead.name')}</FieldLabel>
         <Input autoComplete="name" {...field('name')} />
         {error('name')}
-      </label>
-      <label className="flex flex-col gap-1 text-small font-medium" htmlFor={`${id}-email`}>
-        {t('lead.email')}
+      </Field>
+      <Field>
+        <FieldLabel htmlFor={`${id}-email`}>{t('lead.email')}</FieldLabel>
         <Input type="email" autoComplete="email" {...field('email')} />
         {error('email')}
-      </label>
-      <label className="flex flex-col gap-1 text-small font-medium" htmlFor={`${id}-phone`}>
-        {t('lead.phone')}
+      </Field>
+      <Field>
+        <FieldLabel htmlFor={`${id}-phone`}>{t('lead.phone')}</FieldLabel>
         <Input type="tel" autoComplete="tel" {...field('phone')} />
         {error('phone')}
-      </label>
-      <label className="flex flex-col gap-1 text-small font-medium" htmlFor={`${id}-message`}>
-        {t('lead.message')}
-        <textarea
-          rows={3}
-          className="min-h-11 w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-body text-text"
-          {...form.register('message')}
-          id={`${id}-message`}
+      </Field>
+      <label className="flex min-h-11 items-center gap-3">
+        <input
+          type="checkbox"
+          className="size-5 shrink-0"
+          checked={tourPart !== undefined}
+          onChange={(event) => toggleTour(event.target.checked)}
         />
+        <span className="font-medium">{t('tour.want')}</span>
       </label>
+      {tourPart ? (
+        <div className="flex flex-col gap-3 border-l-2 border-border-strong pl-4">
+          <Field>
+            <FieldLabel htmlFor={`${id}-tourDate`}>{t('tour.day')}</FieldLabel>
+            <Input
+              type="date"
+              min={localDay(1)}
+              max={localDay(MAX_TOUR_DAYS)}
+              {...field('tourDate')}
+            />
+            {error('tourDate')}
+          </Field>
+          <ChoicePills
+            name={`${id}-tourPart`}
+            legend={t('tour.time')}
+            options={TOUR_PARTS.map((value) => ({ value, label: t(`tour.parts.${value}`) }))}
+            value={tourPart}
+            onChange={(value) => form.setValue('tourPart', value ?? undefined)}
+          />
+          <p className="text-small text-text-muted">{t('tour.hint')}</p>
+        </div>
+      ) : null}
+      <Field>
+        <FieldLabel htmlFor={`${id}-message`}>{t('lead.message')}</FieldLabel>
+        <Textarea rows={3} {...field('message')} />
+        {error('message')}
+      </Field>
       <label className="flex items-start gap-3 text-small">
         <input
           type="checkbox"
@@ -112,14 +155,13 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
         <span>{consentText}</span>
       </label>
       {error('contactConsent')}
-      {serverMessage ? (
-        <p role="alert" className="text-small text-danger">
-          {serverMessage}
-        </p>
-      ) : null}
-      <Button type="submit" loading={create.isPending}>
-        {t('lead.submit')}
-      </Button>
+      <FieldError>{serverMessage}</FieldError>
+      <div className="flex flex-col">
+        {botCheck}
+        <Button type="submit" loading={isSubmitting}>
+          {t('lead.submit')}
+        </Button>
+      </div>
     </form>
   );
 }

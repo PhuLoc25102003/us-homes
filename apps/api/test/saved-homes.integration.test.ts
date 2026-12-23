@@ -17,7 +17,7 @@ beforeAll(async () => {
 beforeEach(() => resetDatabase(prisma));
 afterAll(() => app.close());
 
-const savedIds = async (auth: { authorization: string }) => {
+const savedIds = async (auth: { cookie: string; origin: string }) => {
   const { body } = await http().get('/api/v1/saved-homes').set(auth).expect(200);
   return (body.data as { id: string }[]).map((home) => home.id);
 };
@@ -51,6 +51,35 @@ describe('saved-homes', () => {
 
     await http().delete(url).set(user.auth).expect(204);
     expect(await savedIds(user.auth)).toEqual([]);
+  });
+
+  it('ghi chú: chỉ người lưu đọc và sửa được, agent của nhà không thấy', async () => {
+    const [a, b] = [await createUser(app), await createUser(app)];
+    const agent = await createUser(app, { role: 'AGENT' });
+    const { id } = await createListing(app, { agentId: agent.id });
+    const url = `/api/v1/saved-homes/${id}`;
+    const note = (body: object, auth = a.auth) => http().put(`${url}/note`).set(auth).send(body);
+    const noteOf = async (auth: { cookie: string; origin: string }) =>
+      (await http().get('/api/v1/saved-homes').set(auth).expect(200)).body.data[0].note;
+
+    await http().put(`${url}/note`).send({ note: 'x' }).expect(401);
+    await note({ note: 'Not saved yet' }).expect(404);
+    for (const { auth } of [a, b]) await http().put(url).set(auth).expect(204);
+    await note({ note: '  Loud street ' }).expect(204);
+    await note({ note: 'Mine' }, b.auth).expect(204);
+    expect(await noteOf(a.auth)).toBe('Loud street');
+    expect(await noteOf(b.auth)).toBe('Mine');
+
+    for (const path of [`/listings/${id}`, `/listings/${id}/edit`, '/listings/managed', '/leads']) {
+      const { text } = await http().get(`/api/v1${path}`).set(agent.auth);
+      expect(text).not.toContain('Loud street');
+    }
+    await note({ note: 'x'.repeat(501) }).expect(400);
+    // Lưu lại không xoá ghi chú, bỏ lưu thì xoá.
+    await http().put(url).set(a.auth).expect(204);
+    expect(await noteOf(a.auth)).toBe('Loud street');
+    await note({ note: '' }).expect(204);
+    expect(await noteOf(a.auth)).toBe('');
   });
 
   it('listing không tồn tại trả 404', async () => {

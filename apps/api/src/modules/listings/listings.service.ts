@@ -1,20 +1,62 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
+  type ActivityChange,
+  areaPath,
   ERROR_CODES,
+  FILTER_FIELDS,
+  FILTER_NAMES,
+  MIN_LISTINGS_TO_INDEX,
+  slugify,
   type CreateListingInput,
   type ListingCard,
   type ListingDetail,
   type ListingMapQuery,
+  type ListingRelaxQuery,
   type ListingSearch,
+  type ManagedListing,
+  type ManagedListingQuery,
+  type PriceEvent,
   type UpdateListingInput,
 } from '@homes/shared';
-import { cursorPage, ok } from '../../common/base/pagination';
+import { canManageListing } from '../../common/auth/can-manage-listing';
+import { cursorPage, ok, pageOf } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
-import { AppError } from '../../common/errors/app-error';
+import { AppError, forbiddenError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
-import { type CardRow, type DetailRow, ListingsRepository } from './listings.repository';
+import {
+  type GeoPoint,
+  GeocodingService,
+  type PostalAddress,
+} from '../../infrastructure/geocoding/geocoding.service';
+import { WebCacheService } from '../../infrastructure/web-cache/web-cache.service';
+import { BrokeragesService, invalidAssignee } from '../brokerages/brokerages.service';
+import {
+  type CardRow,
+  type DetailRow,
+  type EditableRow,
+  ListingsRepository,
+  type ManagedRow,
+  MANAGED_ORDER,
+  managedWhere,
+  PRICE_HISTORY_LENGTH,
+  priceCutSince,
+  REMOVED_ORDER,
+} from './listings.repository';
+import { toOpenHouse } from './open-houses.service';
+
+const isOnMarket = ({ status }: CardRow) => status === 'active' || status === 'pending';
+
+/** So với giá 14 ngày trước, nên tăng rồi giảm về giá cũ không được tính là giảm giá. */
+function priceCut(row: CardRow): number | null {
+  const { priceUsd, priceEvents } = row;
+  const [first] = priceEvents;
+  if (!first || !isOnMarket(row)) return null;
+  const cut = (first.previousPriceUsd ?? first.priceUsd) - priceUsd;
+  return cut > 0 ? cut : null;
+}
 
 export function toCard(row: CardRow): ListingCard {
+  const [openHouse] = row.openHouses;
   return {
     id: row.id,
     status: row.status,
@@ -31,12 +73,43 @@ export function toCard(row: CardRow): ListingCard {
     longitude: row.longitude,
     coverPhotoUrl: row.photos[0]?.url ?? null,
     listedAt: row.listedAt.toISOString(),
+    priceCutUsd: priceCut(row),
+    nextOpenHouse: openHouse && isOnMarket(row) ? toOpenHouse(openHouse) : null,
   };
 }
 
-function toDetail(row: DetailRow): ListingDetail {
+function toPriceHistory(events: DetailRow['priceEvents']): PriceEvent[] {
+  return events
+    .map(({ createdAt, priceUsd, previousPriceUsd, status }, index) => ({
+      at: createdAt.toISOString(),
+      priceUsd,
+      changeUsd: previousPriceUsd === null ? null : priceUsd - previousPriceUsd,
+      status: status === events[index + 1]?.status ? null : status,
+    }))
+    .slice(0, PRICE_HISTORY_LENGTH);
+}
+
+/** Cùng điều kiện với trang của agent, để thẻ ở trang nhà không dẫn tới trang 404. */
+function toPublicAgent(agent: DetailRow['agent'], siteId?: string): ListingDetail['agent'] {
+  if (
+    !agent?.agentProfile?.isPublished ||
+    agent.deletedAt ||
+    agent.lockedAt ||
+    agent.brokerageId !== siteId
+  ) {
+    return null;
+  }
+  if (agent.role !== 'AGENT' && agent.role !== 'BROKER_ADMIN') return null;
+  const { id, displayName, licenseNumber, agentProfile } = agent;
+  return { id, displayName, licenseNumber, photoUrl: agentProfile.photoUrl };
+}
+
+function toDetail(row: DetailRow, siteId?: string): ListingDetail {
+  const since = priceCutSince();
+  const recent = row.priceEvents.filter(({ createdAt }) => createdAt > since);
   return {
-    ...toCard(row),
+    ...toCard({ ...row, priceEvents: recent.slice(-1) }),
+    priceHistory: toPriceHistory(row.priceEvents),
     description: row.description,
     lotSqft: row.lotSqft,
     yearBuilt: row.yearBuilt,
@@ -46,14 +119,50 @@ function toDetail(row: DetailRow): ListingDetail {
     attribution: {
       source: row.source,
       listingBrokerage: row.listingBrokerageName,
-      updatedAt: row.updatedAt.toISOString(),
+      updatedAt: (row.sourceUpdatedAt ?? row.updatedAt).toISOString(),
     },
-    agent: row.agent,
+    openHouses: isOnMarket(row) ? row.openHouses.map(toOpenHouse) : [],
+    agent: toPublicAgent(row.agent, siteId),
   };
 }
 
+function toManaged(row: ManagedRow, user: CurrentUserData): ManagedListing {
+  return {
+    ...toCard(row),
+    agentName: row.agent?.displayName ?? null,
+    canEdit: canManageListing(row, user),
+    savedCount: row._count.saved,
+    leadCount: row._count.leads,
+    removedAt: row.deletedAt?.toISOString() ?? null,
+  };
+}
+
+const ADDRESS_FIELDS = ['addressLine', 'city', 'state', 'postalCode'] as const;
+
 function notFound(): AppError {
   return new AppError(ERROR_CODES.LISTING_NOT_FOUND, 'Listing not found', HttpStatus.NOT_FOUND);
+}
+
+/** Số thành phố tối đa ở phần "Theo khu vực" của trang chủ. */
+const MAX_AREAS = 6;
+const MAX_SIMILAR = 3;
+/** Số gợi ý bỏ điều kiện khi không tìm thấy nhà. */
+const MAX_RELAXED = 3;
+/** Số ZIP tối đa ở trang thành phố. */
+const MAX_ZIPS = 12;
+/** Mỗi nhà có một URL cho mỗi ngôn ngữ, nên 5.000 nhà còn xa trần 50.000 URL của một sitemap. */
+const SITEMAP_PAGE_SIZE = 5000;
+/** Lấy dư ở mỗi phía giá để còn chọn nhà cùng loại. */
+const SIMILAR_CANDIDATES = 12;
+
+/** Trường nào thật sự đổi, kèm giá trị cũ và mới. Form gửi mọi trường, kể cả trường giữ nguyên. */
+function changesOf(before: EditableRow, input: UpdateListingInput): ActivityChange[] {
+  const fields = Object.keys(input) as (keyof UpdateListingInput)[];
+  return fields.flatMap((field) => {
+    const to = input[field];
+    const from = before[field];
+    return to === undefined || to === from ? [] : [{ field, from, to }];
+  });
 }
 
 @Injectable()
@@ -61,13 +170,16 @@ export class ListingsService {
   constructor(
     private readonly listings: ListingsRepository,
     private readonly audit: AuditService,
+    private readonly geocoding: GeocodingService,
+    private readonly webCache: WebCacheService,
+    private readonly brokerages: BrokeragesService,
   ) {}
 
-  async search({ cursor, limit, ...filters }: ListingSearch) {
-    const rows = await this.listings.search(filters, limit, cursor);
-    const page = cursorPage(rows, limit, (last) => ({
+  async search(query: ListingSearch) {
+    const rows = await this.listings.search(query);
+    const page = cursorPage(rows, query.limit, (last) => ({
       id: last.id,
-      v: filters.sort === 'newest' ? last.listedAt.toISOString() : last.priceUsd,
+      v: query.sort === 'newest' ? last.listedAt.toISOString() : last.priceUsd,
     }));
     return { data: page.data.map(toCard), meta: page.meta };
   }
@@ -76,29 +188,223 @@ export class ListingsService {
     return ok((await this.listings.inBbox(query)).map(toCard));
   }
 
+  /** Bỏ riêng một điều kiện nào thì có nhà. Chỉ tính những điều kiện đang dùng. */
+  async relax(query: ListingRelaxQuery) {
+    const used = FILTER_NAMES.filter(
+      (name) =>
+        FILTER_FIELDS[name].some((field) => query[field] !== undefined) ||
+        (name === 'place' && query.bbox !== undefined),
+    );
+    const counts = await this.listings.countWithout(query, used);
+    return ok(
+      counts
+        .filter(({ count }) => count > 0)
+        .sort((a, b) => b.count - a.count)
+        .slice(0, MAX_RELAXED),
+    );
+  }
+
+  async featured() {
+    const row = await this.listings.findFeatured();
+    if (!row) return ok(null);
+    const urlOf = (light: 'day' | 'night') =>
+      row.photos.find((photo) => photo.light === light)?.url;
+    const day = urlOf('day');
+    const night = urlOf('night');
+    return ok({ home: toCard(row), photos: day && night ? { day, night } : null });
+  }
+
+  async areas() {
+    const cities = await this.listings.activeCities();
+    const totalHomes = cities.reduce((total, { count }) => total + count, 0);
+    return { data: cities.slice(0, MAX_AREAS), meta: { totalHomes, totalAreas: cities.length } };
+  }
+
+  async cities() {
+    return ok(await this.listings.activeCities());
+  }
+
+  /** URL bỏ dấu chấm và chữ hoa, nên phải so với tên có thật thay vì suy ngược. */
+  async areaName(state: string, citySlug: string) {
+    const names = await this.listings.cityNames(state);
+    const spellings = names.filter((name) => slugify(name) === citySlug);
+    const [city] = spellings;
+    if (!city) return ok(null);
+    const counts = new Map<string, number>();
+    for (const { zip, count } of await this.listings.activeZips({ state, cities: spellings })) {
+      counts.set(zip, (counts.get(zip) ?? 0) + count);
+    }
+    const zips = [...counts]
+      .map(([zip, count]) => ({ zip, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, MAX_ZIPS);
+    return ok({ city, state, zips });
+  }
+
+  async sitemap(page: number) {
+    const { rows, total } = await this.listings.sitemapPage(page, SITEMAP_PAGE_SIZE);
+    return {
+      data: rows.map((row) => ({ ...row, updatedAt: row.updatedAt.toISOString() })),
+      meta: { pages: Math.ceil(total / SITEMAP_PAGE_SIZE) },
+    };
+  }
+
+  /** Gộp theo URL, vì hai cách viết một tên thành phố dẫn tới cùng một trang. */
+  async sitemapAreas() {
+    const areas = new Map<string, { state: string; city: string; zip: string | null; n: number }>();
+    for (const { state, city, zip, count } of await this.listings.activeZips()) {
+      for (const area of [null, zip]) {
+        const path = areaPath(state, city, area ?? undefined);
+        const known = areas.get(path);
+        if (known) known.n += count;
+        else areas.set(path, { state, city, zip: area, n: count });
+      }
+    }
+    return ok(
+      [...areas.values()]
+        .filter((area) => area.n >= MIN_LISTINGS_TO_INDEX)
+        .map(({ state, city, zip }) => ({ state, city, zip })),
+    );
+  }
+
+  /** Nhà cùng thành phố: cùng loại trước, rồi giá gần nhất. */
+  async similar(id: string) {
+    const base = await this.listings.findSimilarBase(id);
+    if (!base) throw notFound();
+    const rows = await this.listings.nearPrice(id, base, SIMILAR_CANDIDATES);
+    const isOtherType = (row: CardRow) => Number(row.type !== base.type);
+    const priceGap = (row: CardRow) => Math.abs(row.priceUsd - base.priceUsd);
+    const sorted = [...rows].sort(
+      (a, b) => isOtherType(a) - isOtherType(b) || priceGap(a) - priceGap(b),
+    );
+    return ok(sorted.slice(0, MAX_SIMILAR).map(toCard));
+  }
+
   async detail(id: string) {
+    const [row, site] = await Promise.all([
+      this.listings.findDetail(id),
+      this.brokerages.findSite(),
+    ]);
+    if (!row) throw notFound();
+    return ok(toDetail(row, site?.id));
+  }
+
+  /** Quyền sửa nhà do `OwnershipGuard` kiểm tra trước. */
+  async managedDetail(id: string) {
     const row = await this.listings.findDetail(id);
     if (!row) throw notFound();
-    return ok(toDetail(row));
+    const site = await this.brokerages.findSite();
+    return ok({
+      ...toDetail(row, site?.id),
+      brokerageId: row.brokerageId,
+      assignedAgent: row.agent && { id: row.agent.id, name: row.agent.displayName },
+    });
   }
 
-  create(input: CreateListingInput, user: CurrentUserData) {
-    return this.listings
-      .create(input, { agentId: user.id, brokerageId: user.brokerageId })
-      .then(ok);
+  async managed(query: ManagedListingQuery, user: CurrentUserData) {
+    const scope =
+      user.role === 'ADMIN' ? null : { agentId: user.id, brokerageId: user.brokerageId };
+    const where = managedWhere(scope, query);
+    const removed = managedWhere(scope, query, true);
+    const [counts, removedCount] = await Promise.all([
+      this.listings.countManaged(where),
+      this.listings.count(removed),
+    ]);
+    const { status, sort, limit } = query;
+    const isRemoved = status === 'removed';
+    const statusCounts = {
+      active: counts.get('active') ?? 0,
+      pending: counts.get('pending') ?? 0,
+      sold: counts.get('sold') ?? 0,
+      off_market: counts.get('off_market') ?? 0,
+      removed: removedCount,
+    };
+    const total = status
+      ? statusCounts[status]
+      : [...counts.values()].reduce((sum, count) => sum + count, 0);
+    const { skip, meta } = pageOf(query, total);
+    const rows = await this.listings.listManaged(
+      isRemoved ? removed : { ...where, status },
+      isRemoved && sort === 'newest' ? REMOVED_ORDER : MANAGED_ORDER[sort],
+      skip,
+      limit,
+    );
+    return {
+      data: rows.map((row) => toManaged(row, user)),
+      meta: { ...meta, statusCounts },
+    };
   }
 
-  async update(id: string, input: UpdateListingInput, user: CurrentUserData) {
-    const updated = await this.listings.update(id, input);
+  /** Agent chỉ đứng tên nhà của mình. ADMIN không đọc được tin của khách nên không đứng tên nhà. */
+  private async ownerOf(agentId: string | undefined, user: CurrentUserData) {
+    const isSelf = agentId === undefined || agentId === user.id;
+    if (user.role === 'ADMIN') {
+      if (agentId === undefined) throw invalidAssignee();
+    } else if (isSelf) {
+      return { agentId: user.id, brokerageId: user.brokerageId };
+    } else if (user.role !== 'BROKER_ADMIN') {
+      throw forbiddenError();
+    }
+    const person = await this.brokerages.assignee(agentId, user);
+    return { agentId: person.id, brokerageId: person.brokerageId };
+  }
+
+  async create({ agentId, ...input }: CreateListingInput, user: CurrentUserData, ip: string) {
+    const owner = await this.ownerOf(agentId, user);
+    const { latitude, longitude } = input;
+    const point =
+      latitude !== undefined && longitude !== undefined
+        ? { latitude, longitude }
+        : await this.locate(input);
+    const created = await this.listings.create({ ...input, ...point }, owner);
     await this.audit.record({
       actorId: user.id,
-      brokerageId: updated.brokerageId,
-      action: 'listing.update',
+      brokerageId: owner.brokerageId,
+      action: 'listing.create',
+      entity: 'listing',
+      entityId: created.id,
+      ip,
+    });
+    await this.webCache.refresh(['listings']);
+    return ok(created);
+  }
+
+  async update(id: string, input: UpdateListingInput, user: CurrentUserData, ip: string) {
+    const point = await this.movedPoint(id, input);
+    const updated = await this.listings.update(id, { ...input, ...point });
+    const changes = changesOf(updated.before, input);
+    // Bấm lưu mà không đổi gì thì không có gì để ghi.
+    if (changes.length > 0) {
+      await this.audit.record({
+        actorId: user.id,
+        brokerageId: updated.brokerageId,
+        action: 'listing.update',
+        entity: 'listing',
+        entityId: id,
+        ip,
+        meta: { changes },
+      });
+    }
+    await this.webCache.refresh(['listings']);
+    return ok({ id: updated.id });
+  }
+
+  async assign(id: string, agentId: string, user: CurrentUserData, ip: string): Promise<void> {
+    const person = await this.brokerages.assignee(agentId, user);
+    const assigned = await this.listings.assign(id, person);
+    if (!assigned) throw invalidAssignee();
+    const { from } = assigned;
+    if (from?.id === person.id) return;
+    await this.audit.record({
+      actorId: user.id,
+      brokerageId: person.brokerageId,
+      action: 'listing.assign',
       entity: 'listing',
       entityId: id,
-      meta: { fields: Object.keys(input) },
+      ip,
+      meta: { changes: [{ field: 'agent', from: from?.displayName ?? null, to: person.name }] },
     });
-    return ok({ id: updated.id });
+    await this.webCache.refresh(['listings']);
   }
 
   async remove(id: string, user: CurrentUserData, ip: string): Promise<void> {
@@ -111,5 +417,53 @@ export class ListingsService {
       entityId: id,
       ip,
     });
+    await this.webCache.refresh(['listings']);
+  }
+
+  /** Về trạng thái ngừng bán, để nhà không tự hiện lại khi chưa ai xem giá và thông tin cũ. */
+  async restore(id: string, user: CurrentUserData, ip: string): Promise<void> {
+    const { brokerageId } = await this.listings.update(id, {
+      deletedAt: null,
+      status: 'off_market',
+    });
+    await this.audit.record({
+      actorId: user.id,
+      brokerageId,
+      action: 'listing.restore',
+      entity: 'listing',
+      entityId: id,
+      ip,
+    });
+    await this.webCache.refresh(['listings']);
+  }
+
+  /** Địa chỉ đổi mà không kèm toạ độ thì tìm lại, để nhà không nằm sai chỗ trên bản đồ. */
+  private async movedPoint(id: string, input: UpdateListingInput): Promise<GeoPoint | null> {
+    if (input.latitude !== undefined) return null;
+    if (ADDRESS_FIELDS.every((field) => input[field] === undefined)) return null;
+    const current = await this.listings.findAddress(id);
+    if (!current) throw notFound();
+    const isSame = ADDRESS_FIELDS.every(
+      (field) => input[field] === undefined || input[field] === current[field],
+    );
+    if (isSame) return null;
+    return this.locate({
+      addressLine: input.addressLine ?? current.addressLine,
+      city: input.city ?? current.city,
+      state: input.state ?? current.state,
+      postalCode: input.postalCode ?? current.postalCode,
+    });
+  }
+
+  private async locate(address: PostalAddress): Promise<GeoPoint> {
+    const point = await this.geocoding.locate(address);
+    if (!point) {
+      throw new AppError(
+        ERROR_CODES.ADDRESS_NOT_LOCATED,
+        'We could not place this address on the map. Send latitude and longitude.',
+        HttpStatus.UNPROCESSABLE_ENTITY,
+      );
+    }
+    return point;
   }
 }

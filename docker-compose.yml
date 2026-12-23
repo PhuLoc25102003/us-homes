@@ -26,5 +26,14 @@ services:
     ports:
       - '${REDIS_PORT:-6379}:6379'
 
+  mailpit:
+    # Hộp thư giả: nhận mọi mail của API, không gửi ra ngoài. Xem ở http://localhost:8025.
+    image: axllent/mailpit:v1.35
+    container_name: homes-mailpit
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:8025:8025'
+
 volumes:
   homes_pgdata:

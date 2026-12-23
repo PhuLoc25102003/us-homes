@@ -1,4 +1,5 @@
 import type { ListingDetail } from '../schemas/listing';
+import type { OpenHouse } from '../schemas/open-house';
 
 const SCHEMA_TYPES = {
   single_family: 'SingleFamilyResidence',
@@ -16,24 +17,50 @@ const AVAILABILITY = {
   off_market: 'https://schema.org/Discontinued',
 } as const;
 
+const postalAddress = (listing: ListingDetail) => ({
+  '@type': 'PostalAddress',
+  streetAddress: listing.addressLine,
+  addressLocality: listing.city,
+  addressRegion: listing.state,
+  postalCode: listing.postalCode,
+  addressCountry: 'US',
+});
+const fullAddress = (listing: ListingDetail) =>
+  `${listing.addressLine}, ${listing.city}, ${listing.state} ${listing.postalCode}`;
+const photoUrls = (listing: ListingDetail, url: string) =>
+  listing.photos.map((photo) => new URL(photo.url, url).toString());
+
+/** Một buổi mở cửa: `Event` diễn ra tại căn nhà. */
+export function buildOpenHouseJsonLd(
+  { startsAt, endsAt }: OpenHouse,
+  listing: ListingDetail,
+  { url, name }: { url: string; name: string },
+): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name,
+    url,
+    startDate: startsAt,
+    endDate: endsAt,
+    eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    isAccessibleForFree: true,
+    image: photoUrls(listing, url),
+    location: { '@type': 'Place', name: fullAddress(listing), address: postalAddress(listing) },
+  };
+}
+
 /** Trang chi tiết: `RealEstateListing` + loại nhà + địa chỉ + toạ độ + giá. */
 export function buildListingJsonLd(listing: ListingDetail, url: string): Record<string, unknown> {
-  const address = {
-    '@type': 'PostalAddress',
-    streetAddress: listing.addressLine,
-    addressLocality: listing.city,
-    addressRegion: listing.state,
-    postalCode: listing.postalCode,
-    addressCountry: 'US',
-  };
   return {
     '@context': 'https://schema.org',
     '@type': 'RealEstateListing',
     url,
-    name: `${listing.addressLine}, ${listing.city}, ${listing.state} ${listing.postalCode}`,
+    name: fullAddress(listing),
     description: listing.description || undefined,
     datePosted: listing.listedAt,
-    image: listing.photos.map((photo) => photo.url),
+    image: photoUrls(listing, url),
     offers: {
       '@type': 'Offer',
       price: listing.priceUsd,
@@ -42,7 +69,7 @@ export function buildListingJsonLd(listing: ListingDetail, url: string): Record<
     },
     about: {
       '@type': SCHEMA_TYPES[listing.type],
-      address,
+      address: postalAddress(listing),
       geo: {
         '@type': 'GeoCoordinates',
         latitude: listing.latitude,

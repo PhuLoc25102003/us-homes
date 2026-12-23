@@ -4,7 +4,16 @@ import tseslint from 'typescript-eslint';
 
 /** Cấu hình ESLint dùng chung cho mọi package TypeScript. */
 export const base = tseslint.config(
-  { ignores: ['dist/**', '.next/**', '.turbo/**', 'coverage/**', 'src/generated/**'] },
+  {
+    ignores: [
+      'dist/**',
+      '.next/**',
+      '.turbo/**',
+      'coverage/**',
+      'test-results/**',
+      'src/generated/**',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

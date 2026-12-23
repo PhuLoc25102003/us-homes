@@ -1,0 +1,98 @@
+import { Injectable } from '@nestjs/common';
+import { BaseRepository } from '../../common/base/base.repository';
+import { handledBy, olderThan } from '../../common/base/pagination';
+import { contains, phoneDigits, wordsOf } from '../../common/base/text-search';
+import type { InboxQuery, UpdateFollowUpInput } from '@homes/shared';
+import type { Prisma } from '../../generated/prisma/client';
+import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+
+/** Quản lý thấy cả công ty. Agent (`agentId`) thấy việc của mình và việc chưa ai nhận. */
+export interface RequestScope {
+  brokerageId: string;
+  agentId: string | null;
+}
+
+const scopeWhere = ({ brokerageId, agentId }: RequestScope) =>
+  ({
+    brokerageId,
+    ...(agentId && { OR: [{ assignedAgentId: null }, { assignedAgentId: agentId }] }),
+  }) satisfies Prisma.SellerRequestWhereInput;
+
+/** Mọi từ phải có trong địa chỉ, hoặc cả dòng là một phần số điện thoại. */
+function matching(text = ''): Prisma.SellerRequestWhereInput {
+  const words = wordsOf(text);
+  if (words.length === 0) return {};
+  const digits = phoneDigits(text);
+  return {
+    OR: [
+      { AND: words.map((word) => ({ address: contains(word) })) },
+      ...(digits ? [{ phone: { contains: digits } }] : []),
+    ],
+  };
+}
+
+@Injectable()
+export class SellerRequestsRepository extends BaseRepository {
+  constructor(prisma: PrismaService) {
+    super(prisma);
+  }
+
+  create(data: Prisma.SellerRequestUncheckedCreateInput): Promise<{ id: string }> {
+    return this.prisma.sellerRequest.create({ data, select: { id: true } });
+  }
+
+  list(
+    scope: RequestScope,
+    { status, agentId, cursor, limit, text }: InboxQuery & { text?: string },
+  ) {
+    return this.prisma.sellerRequest.findMany({
+      where: {
+        AND: [scopeWhere(scope), { status }, handledBy(agentId), matching(text), olderThan(cursor)],
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: limit + 1,
+      select: {
+        id: true,
+        address: true,
+        phone: true,
+        status: true,
+        note: true,
+        createdAt: true,
+        assignee: { select: { id: true, displayName: true } },
+      },
+    });
+  }
+
+  countNew(scope: RequestScope): Promise<number> {
+    return this.prisma.sellerRequest.count({
+      where: { ...scopeWhere(scope), status: 'new' },
+    });
+  }
+
+  /**
+   * Đổi người phụ trách. `null` khi yêu cầu nằm ngoài phạm vi: phạm vi được xét lại ngay lúc ghi, nên
+   * hai agent cùng nhận thì chỉ một người được.
+   */
+  async assign(id: string, scope: RequestScope, agentId: string | null) {
+    const before = await this.prisma.sellerRequest.findFirst({
+      where: { id, ...scopeWhere(scope) },
+      select: { assignee: { select: { id: true, displayName: true } } },
+    });
+    if (!before) return null;
+    const { count } = await this.prisma.sellerRequest.updateMany({
+      where: { id, ...scopeWhere(scope) },
+      data: { assignedAgentId: agentId },
+    });
+    return count > 0 ? before : null;
+  }
+
+  /** `null` khi yêu cầu nằm ngoài phạm vi được xem. */
+  async update(id: string, scope: RequestScope, data: UpdateFollowUpInput) {
+    const [row] = await this.prisma.sellerRequest.updateManyAndReturn({
+      where: { id, ...scopeWhere(scope) },
+      data,
+      select: { status: true, note: true },
+    });
+    return row ?? null;
+  }
+}

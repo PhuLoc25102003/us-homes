@@ -1,26 +1,120 @@
 import { Injectable } from '@nestjs/common';
-import type { AuthUser, RegisterInput } from '@homes/shared';
+import {
+  oauthProviderSchema,
+  type AuthUser,
+  type CursorPagination,
+  type OAuthProvider,
+  type UpdateUserAccessInput,
+  type UserSearch,
+} from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
+import { contains } from '../../common/base/text-search';
+import { olderThan } from '../../common/base/pagination';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 const UNIQUE_VIOLATION = 'P2002';
+
+const isUniqueViolation = (error: unknown) =>
+  error instanceof Prisma.PrismaClientKnownRequestError && error.code === UNIQUE_VIOLATION;
 
 const ACCOUNT_SELECT = {
   id: true,
   email: true,
   displayName: true,
   role: true,
-  tokenVersion: true,
   lockedAt: true,
 } as const;
 
-type NewUser = Pick<RegisterInput, 'email' | 'displayName'> & { passwordHash: string };
-export type Account = AuthUser & { tokenVersion: number; lockedAt: Date | null };
-export type UserCredentials = Account & { passwordHash: string | null };
+export type Account = AuthUser & { lockedAt: Date | null };
 
 export function toAuthUser({ id, email, displayName, role }: AuthUser): AuthUser {
   return { id, email, displayName, role };
+}
+
+const STAFF_ROLES = ['AGENT', 'BROKER_ADMIN'] as const;
+
+const SUMMARY_SELECT = {
+  id: true,
+  email: true,
+  displayName: true,
+  role: true,
+  lockedAt: true,
+  brokerage: { select: { id: true, name: true } },
+} satisfies Prisma.UserSelect;
+
+/** Người nhận được nhà và khách khi `id` rời công ty. */
+const heirsOf = (id: string, brokerageId: string) =>
+  ({
+    id: { not: id },
+    brokerageId,
+    role: { in: [...STAFF_ROLES] },
+    deletedAt: null,
+    lockedAt: null,
+  }) satisfies Prisma.UserWhereInput;
+
+/**
+ * Nhà và khách của công ty sang tên `transferToId` (hoặc để trống), hồ sơ công khai ẩn đi và mọi
+ * phiên bị đóng. Không đổi vai trò. Trả `null`, không đổi gì, nếu người nhận không hợp lệ.
+ */
+export async function leaveBrokerage(
+  tx: Prisma.TransactionClient,
+  id: string,
+  brokerageId: string,
+  transferToId: string | null,
+): Promise<{ listings: number; leads: number } | null> {
+  if (transferToId) {
+    const heir = await tx.user.count({
+      where: { AND: [{ id: transferToId }, heirsOf(id, brokerageId)] },
+    });
+    if (heir === 0) return null;
+  }
+  const listings = await tx.listing.updateMany({
+    where: { agentId: id, brokerageId },
+    data: { agentId: transferToId },
+  });
+  const leads = await tx.lead.updateMany({
+    where: { assignedAgentId: id, brokerageId },
+    data: { assignedAgentId: transferToId },
+  });
+  await tx.sellerRequest.updateMany({
+    where: { assignedAgentId: id, brokerageId },
+    data: { assignedAgentId: transferToId },
+  });
+  await tx.agentProfile.updateMany({ where: { userId: id }, data: { isPublished: false } });
+  await tx.session.deleteMany({ where: { userId: id } });
+  return { listings: listings.count, leads: leads.count };
+}
+
+interface Access {
+  role: UserSearch['role'];
+  brokerageName: string | null;
+}
+export type UpdateAccessResult =
+  | {
+      status: 'updated';
+      /** Công ty có người rời đi, hoặc công ty vừa nhận người. */
+      brokerageId: string | null;
+      before: Access;
+      after: Access;
+      moved: { listings: number; leads: number };
+    }
+  | { status: 'not-found' }
+  | { status: 'is-admin' }
+  | { status: 'unverified' }
+  | { status: 'no-brokerage' }
+  | { status: 'no-heir' };
+
+type UserFilter = Pick<UserSearch, 'text' | 'role' | 'brokerageId' | 'isLocked'>;
+
+function searchWhere({ text, role, brokerageId, isLocked }: UserFilter): Prisma.UserWhereInput {
+  return {
+    deletedAt: null,
+    role,
+    brokerageId,
+    ...(isLocked !== undefined && { lockedAt: isLocked ? { not: null } : null }),
+    ...(text && { OR: [{ email: contains(text) }, { displayName: contains(text) }] }),
+  };
 }
 
 @Injectable()
@@ -29,33 +123,317 @@ export class UsersRepository extends BaseRepository {
     super(prisma);
   }
 
-  /** Trả `false` nếu email đã tồn tại. Người đăng ký luôn là BUYER, vai trò khác do ADMIN cấp. */
-  async createIfEmailFree(data: NewUser): Promise<boolean> {
-    try {
-      await this.prisma.user.create({ data: { ...data, role: 'BUYER' }, select: { id: true } });
-      return true;
-    } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === UNIQUE_VIOLATION
-      ) {
-        return false;
-      }
-      throw error;
-    }
-  }
-
-  findCredentialsByEmail(email: string): Promise<UserCredentials | null> {
-    return this.prisma.user.findFirst({
-      where: { email, deletedAt: null },
-      select: { ...ACCOUNT_SELECT, passwordHash: true },
-    });
-  }
-
   findAccount(id: string): Promise<Account | null> {
     return this.prisma.user.findFirst({
       where: { id, deletedAt: null },
       select: ACCOUNT_SELECT,
     });
+  }
+
+  async rename(id: string, displayName: string): Promise<{ account: Account; before: string }> {
+    return this.prisma.$transaction(async (tx) => {
+      const before = await tx.user.findUniqueOrThrow({
+        where: { id },
+        select: { displayName: true },
+      });
+      const account = await tx.user.update({
+        where: { id },
+        data: { displayName },
+        select: ACCOUNT_SELECT,
+      });
+      return { account, before: before.displayName };
+    });
+  }
+
+  listSessions(userId: string) {
+    return this.prisma.session.findMany({
+      where: { userId, expiresAt: { gt: new Date() } },
+      orderBy: { updatedAt: 'desc' },
+      select: { id: true, userAgent: true, updatedAt: true },
+    });
+  }
+
+  /** Đóng `sessionId`, hoặc mọi phiên khi không có. Không bao giờ đóng phiên đang dùng. */
+  async endOtherSessions(userId: string, currentId: string, sessionId?: string): Promise<number> {
+    const { count } = await this.prisma.session.deleteMany({
+      where: { userId, AND: [{ id: sessionId }, { id: { not: currentId } }] },
+    });
+    return count;
+  }
+
+  count(filter: UserFilter): Promise<number> {
+    return this.prisma.user.count({ where: searchWhere(filter) });
+  }
+
+  /** Mọi tài khoản còn dùng, xếp theo tên. */
+  search(filter: UserFilter, skip: number, take: number) {
+    return this.prisma.user.findMany({
+      where: searchWhere(filter),
+      orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
+      skip,
+      take,
+      select: SUMMARY_SELECT,
+    });
+  }
+
+  async findDetail(id: string) {
+    const user = await this.prisma.user.findFirst({
+      where: { id, deletedAt: null },
+      select: {
+        ...SUMMARY_SELECT,
+        emailVerified: true,
+        mfaEnabled: true,
+        createdAt: true,
+        accounts: { select: { providerId: true } },
+        _count: { select: { listings: { where: { deletedAt: null } }, assignedLeads: true } },
+      },
+    });
+    if (!user) return null;
+    const coworkers = user.brokerage
+      ? await this.prisma.user.findMany({
+          where: heirsOf(id, user.brokerage.id),
+          orderBy: { displayName: 'asc' },
+          select: { id: true, displayName: true },
+        })
+      : [];
+    return { ...user, coworkers };
+  }
+
+  /** Đổi vai trò và công ty. Rời công ty cũ thì bàn giao nhà và khách trong cùng transaction. */
+  updateAccess(
+    id: string,
+    { role, brokerageId, transferToId }: UpdateUserAccessInput,
+  ): Promise<UpdateAccessResult> {
+    return this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.findFirst({
+        where: { id, deletedAt: null },
+        select: { ...SUMMARY_SELECT, emailVerified: true },
+      });
+      if (!user) return { status: 'not-found' };
+      if (user.role === 'ADMIN') return { status: 'is-admin' };
+      // Chưa xác minh thì có thể không phải chủ email: không trao quyền nhân viên.
+      if (role !== 'BUYER' && !user.emailVerified) return { status: 'unverified' };
+      const next = brokerageId
+        ? await tx.brokerage.findUnique({ where: { id: brokerageId }, select: { name: true } })
+        : null;
+      if (brokerageId && !next) return { status: 'no-brokerage' };
+
+      const old = user.brokerage;
+      let moved = { listings: 0, leads: 0 };
+      if (old && old.id !== brokerageId) {
+        const result = await leaveBrokerage(tx, id, old.id, transferToId);
+        if (!result) return { status: 'no-heir' };
+        moved = result;
+      }
+      await tx.user.update({ where: { id }, data: { role, brokerageId }, select: { id: true } });
+      return {
+        status: 'updated',
+        brokerageId: old?.id ?? brokerageId,
+        before: { role: user.role, brokerageName: old?.name ?? null },
+        after: { role, brokerageName: next?.name ?? null },
+        moved,
+      };
+    });
+  }
+
+  /**
+   * Khoá thì đóng mọi phiên. `hasChanged` là `false` khi đã ở trạng thái đó. Quản lý công ty
+   * (`byManager`) chỉ mở được người do quản lý khoá, nếu không thì `isHeld` là `true`.
+   */
+  setLocked(
+    id: string,
+    isLocked: boolean,
+    byManager = false,
+  ): Promise<{
+    isAdmin: boolean;
+    isHeld: boolean;
+    brokerageId: string | null;
+    hasChanged: boolean;
+  } | null> {
+    return this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.findFirst({
+        where: { id, deletedAt: null },
+        select: { role: true, brokerageId: true, lockedAt: true, lockedByManager: true },
+      });
+      if (!user) return null;
+      const { brokerageId } = user;
+      const unchanged = { isAdmin: false, isHeld: false, brokerageId, hasChanged: false };
+      if (user.role === 'ADMIN') return { ...unchanged, isAdmin: true };
+      if (byManager && !isLocked && user.lockedAt && !user.lockedByManager) {
+        return { ...unchanged, isHeld: true };
+      }
+      const { count } = await tx.user.updateMany({
+        where: {
+          id,
+          lockedAt: isLocked ? null : { not: null },
+          // Hỗ trợ của trang có thể vừa khoá xen vào giữa.
+          ...(byManager && !isLocked && { lockedByManager: true }),
+        },
+        data: { lockedAt: isLocked ? new Date() : null, lockedByManager: isLocked && byManager },
+      });
+      if (isLocked) await tx.session.deleteMany({ where: { userId: id } });
+      return { ...unchanged, hasChanged: count > 0 };
+    });
+  }
+
+  /** Tính cả tài khoản đã xoá: email của họ không đăng ký lại được. */
+  async isEmailTaken(email: string): Promise<boolean> {
+    return (await this.prisma.user.count({ where: { email } })) > 0;
+  }
+
+  /** `hasPassword` là `false` với người chỉ dùng Google hoặc Apple. */
+  async findMfa(id: string): Promise<{ isEnabled: boolean; hasPassword: boolean } | null> {
+    const user = await this.prisma.user.findFirst({
+      where: { id, deletedAt: null },
+      select: {
+        mfaEnabled: true,
+        accounts: { where: { providerId: 'credential' }, select: { id: true } },
+      },
+    });
+    return user && { isEnabled: user.mfaEnabled, hasPassword: user.accounts.length > 0 };
+  }
+
+  /** Mọi dữ liệu cá nhân của một người, trừ hash mật khẩu, hash token và mã của Google, Apple. */
+  findPersonalData(id: string) {
+    const newestFirst = { orderBy: { createdAt: 'desc' } } as const;
+    return this.prisma.user.findFirst({
+      where: { id, deletedAt: null },
+      select: {
+        id: true,
+        email: true,
+        displayName: true,
+        role: true,
+        licenseNumber: true,
+        createdAt: true,
+        agentProfile: { select: { photoUrl: true, bio: true, isPublished: true } },
+        accounts: {
+          ...newestFirst,
+          where: { providerId: { in: oauthProviderSchema.options } },
+          select: { providerId: true, createdAt: true },
+        },
+        passkeys: { ...newestFirst, select: { name: true, createdAt: true } },
+        sessions: {
+          ...newestFirst,
+          select: { ipAddress: true, userAgent: true, expiresAt: true },
+        },
+        savedHomes: {
+          ...newestFirst,
+          select: {
+            listingId: true,
+            note: true,
+            createdAt: true,
+            listing: { select: { addressLine: true, city: true, state: true, postalCode: true } },
+          },
+        },
+        priceAlert: { select: { locale: true } },
+        savedSearches: {
+          ...newestFirst,
+          select: { filters: true, createdAt: true, lastViewedAt: true, emailLocale: true },
+        },
+      },
+    });
+  }
+
+  /** Email đã xác minh, để biết tin nào là của người này. */
+  private async findVerifiedEmail(id: string): Promise<string | null> {
+    const user = await this.prisma.user.findFirst({
+      where: { id, deletedAt: null, emailVerified: true },
+      select: { email: true },
+    });
+    return user?.email ?? null;
+  }
+
+  /** Một trang tin đã gửi, mới nhất trước. Chưa xác minh email thì trống. */
+  async listSentMessages(id: string, { cursor, limit }: CursorPagination) {
+    const email = await this.findVerifiedEmail(id);
+    if (!email) return [];
+    return this.prisma.lead.findMany({
+      where: { AND: [{ email }, olderThan(cursor)] },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: limit + 1,
+      select: {
+        id: true,
+        message: true,
+        tourDate: true,
+        tourPart: true,
+        createdAt: true,
+        listing: {
+          select: {
+            id: true,
+            addressLine: true,
+            city: true,
+            state: true,
+            postalCode: true,
+            deletedAt: true,
+          },
+        },
+      },
+    });
+  }
+
+  /** Mọi tin gửi qua form bằng email này. Chỉ khi chủ tài khoản đã xác minh email, nếu không thì trống. */
+  async findSentMessages(id: string) {
+    const email = await this.findVerifiedEmail(id);
+    if (!email) return [];
+    return this.prisma.lead.findMany({
+      where: { email },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        message: true,
+        tourDate: true,
+        tourPart: true,
+        createdAt: true,
+        listing: { select: { addressLine: true, city: true, state: true, postalCode: true } },
+      },
+    });
+  }
+
+  /** Tìm theo mã của nhà cung cấp, không theo email: email của họ có thể đổi. */
+  async findByOAuth(provider: OAuthProvider, subject: string): Promise<Account | null> {
+    const link = await this.prisma.account.findFirst({
+      where: { providerId: provider, accountId: subject, user: { deletedAt: null } },
+      select: { user: { select: ACCOUNT_SELECT } },
+    });
+    return link?.user ?? null;
+  }
+
+  /** Nối thêm nơi đăng nhập, chỉ khi chủ tài khoản đã xác minh cùng email này. */
+  async linkOAuthIfVerified(
+    email: string,
+    provider: OAuthProvider,
+    subject: string,
+  ): Promise<Account | null> {
+    const user = await this.prisma.user.findFirst({
+      where: { email, deletedAt: null, emailVerified: true },
+      select: ACCOUNT_SELECT,
+    });
+    if (!user) return null;
+    await this.prisma.account.create({
+      data: { userId: user.id, providerId: provider, accountId: subject },
+      select: { id: true },
+    });
+    return user;
+  }
+
+  /** Trả `null` nếu email đã có tài khoản. */
+  async createWithOAuth(
+    data: Pick<AuthUser, 'email' | 'displayName'>,
+    provider: OAuthProvider,
+    subject: string,
+  ): Promise<Account | null> {
+    try {
+      return await this.prisma.user.create({
+        data: {
+          ...data,
+          role: 'BUYER',
+          emailVerified: true,
+          accounts: { create: { providerId: provider, accountId: subject } },
+        },
+        select: ACCOUNT_SELECT,
+      });
+    } catch (error) {
+      if (isUniqueViolation(error)) return null;
+      throw error;
+    }
   }
 }

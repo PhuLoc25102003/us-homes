@@ -1,0 +1,34 @@
+import { escapeHtml } from './account-mails';
+import type { Mail } from './mail.service';
+
+export type NewMessage =
+  /** `address` là địa chỉ nhà đang đăng, vốn công khai. */
+  { kind: 'buyer'; address: string; wantsTour: boolean } | { kind: 'seller' };
+
+function describe(message: NewMessage): { subject: string; body: string } {
+  if (message.kind === 'seller') {
+    return {
+      subject: 'A homeowner asked for a price',
+      body: 'A homeowner wants to know what their home could sell for.',
+    };
+  }
+  const { address } = message;
+  return message.wantsTour
+    ? { subject: `Visit request for ${address}`, body: `Someone wants to see ${address}.` }
+    : { subject: `New message about ${address}`, body: `Someone contacted you about ${address}.` };
+}
+
+/**
+ * Báo nhân viên có tin mới. Không có tên, liên hệ, địa chỉ hay lời nhắn của khách: dữ liệu đó chỉ
+ * xem được sau khi đăng nhập và có ghi nhật ký. Chưa lưu ngôn ngữ của nhân viên nên viết tiếng Anh.
+ */
+export function newMessageMail(to: string, message: NewMessage, url: string): Mail {
+  const { subject, body } = describe(message);
+  const note = 'Their contact details are in your inbox. Log in to see them and reply.';
+  return {
+    to,
+    subject,
+    text: `${body}\n\n${note}\n\nOpen inbox: ${url}\n`,
+    html: `<!doctype html><html lang="en"><body style="font-family:sans-serif;line-height:1.5"><p>${escapeHtml(body)}</p><p>${note}</p><p><a href="${escapeHtml(url)}">Open inbox</a></p></body></html>`,
+  };
+}

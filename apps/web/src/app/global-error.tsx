@@ -1,12 +1,17 @@
 'use client';
 
+import { useEffect } from 'react';
+import { reportRenderError } from '@/lib/monitoring';
+
 /** Lỗi ở chính layout: không có provider hay token nào chạy được, nên dùng HTML tối giản. */
 export default function GlobalError({
+  error,
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useEffect(() => reportRenderError(error), [error]);
   return (
     <html lang="en">
       <body style={{ fontFamily: 'system-ui, sans-serif', padding: '2rem' }}>

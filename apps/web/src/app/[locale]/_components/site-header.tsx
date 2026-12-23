@@ -1,32 +1,61 @@
-import Link from 'next/link';
+import { AppLink } from '@/components/common/app-link';
 import { LocaleSwitcher } from '@/components/common/locale-switcher';
+import { SiteMenu } from '@/components/common/site-menu';
+import { ThemeToggle } from '@/components/common/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { AuthNav } from '@/features/auth/components/auth-nav';
 import type { Locale } from '@/lib/i18n/config';
 import { localePath } from '@/lib/locale-path';
+import { routes } from '@/lib/routes';
 
 interface Props {
   locale: Locale;
   t: (key: string) => string;
+  /** Chỉ bán ở một thành phố thì trang khu vực không giúp được gì. */
+  hasAreas: boolean;
 }
 
-export function SiteHeader({ locale, t }: Props) {
+/** Luôn dính ở trên khi cuộn. Nằm đè lên ảnh khi trang mở đầu bằng phần tràn viền (`data-full-bleed`), trừ khi giá trị là `below-header`. */
+export function SiteHeader({ locale, t, hasAreas }: Props) {
+  const home = localePath(locale, routes.home);
+  const links = [
+    { href: localePath(locale, routes.homes), label: t('nav.buy') },
+    { href: localePath(locale, routes.sell), label: t('nav.sell') },
+    ...(hasAreas ? [{ href: localePath(locale, routes.areas), label: t('nav.areas') }] : []),
+    { href: localePath(locale, routes.agents), label: t('nav.agents') },
+  ];
   return (
-    <header className="border-b border-border bg-surface">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2">
-        <Link
-          href={localePath(locale, '/')}
-          className="inline-flex min-h-11 items-center text-h3 font-semibold"
+    <header className="on-brand sticky top-0 z-30 [view-transition-name:site-header] group-has-[[data-full-bleed=true]]/body:fixed group-has-[[data-full-bleed=true]]/body:inset-x-0 group-has-[[data-full-bleed=true]]/body:header-over-photo">
+      <div className="gutter flex items-center justify-between gap-4 py-3 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:py-4">
+        <AppLink
+          href={home}
+          className="inline-flex min-h-11 items-center justify-self-start text-h2 font-bold tracking-tight"
         >
           {t('site.name')}
-        </Link>
-        <nav aria-label="Main" className="flex flex-wrap items-center gap-1">
-          <Button asChild variant="ghost">
-            <Link href={localePath(locale, '/homes')}>{t('nav.search')}</Link>
-          </Button>
-          <AuthNav />
-          <LocaleSwitcher />
+        </AppLink>
+        <nav aria-label={t('nav.main')} className="hidden items-center gap-1 lg:flex">
+          {links.map(({ href, label }) => (
+            <Button key={href} asChild variant="onBrand">
+              <AppLink href={href}>{label}</AppLink>
+            </Button>
+          ))}
         </nav>
+        <div className="-mr-4 hidden items-center gap-1 justify-self-end lg:flex">
+          <ThemeToggle />
+          <LocaleSwitcher />
+          <AuthNav />
+        </div>
+        <SiteMenu
+          links={links}
+          title={t('site.name')}
+          account={<AuthNav inMenu />}
+          settings={
+            <>
+              <ThemeToggle withLabel />
+              <LocaleSwitcher />
+            </>
+          }
+        />
       </div>
     </header>
   );

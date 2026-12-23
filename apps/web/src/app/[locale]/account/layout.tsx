@@ -1,0 +1,25 @@
+import { AccountNav } from '@/features/auth/components/account-nav';
+import { NewCount } from '@/features/leads/components/new-count';
+import { SeedMe } from '@/features/auth/components/seed-me';
+import { meOptions } from '@/features/auth/queries';
+import { sessionApi } from '@/lib/api/server';
+import { getQueryClient } from '@/lib/query-client';
+
+/** Nạp sẵn người dùng để menu có ngay, không nhảy trang. */
+export default async function AccountLayout({ children }: LayoutProps<'/[locale]/account'>) {
+  // Không đọc được thì để trình duyệt tự hỏi lại, thay vì kết luận là khách.
+  const user = await getQueryClient()
+    .fetchQuery(meOptions(await sessionApi()))
+    .catch(() => null);
+  return (
+    <SeedMe user={user}>
+      <div
+        data-full-bleed="below-header"
+        className="gutter grid min-h-[70vh] gap-x-16 py-8 content-start lg:py-12 lg:has-data-side-nav:grid-cols-[13rem_minmax(0,1fr)]"
+      >
+        <AccountNav inboxBadge={<NewCount of="all" />} />
+        <div className="flex min-w-0 flex-col gap-6 lg:gap-8">{children}</div>
+      </div>
+    </SeedMe>
+  );
+}

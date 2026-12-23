@@ -1,74 +1,91 @@
 'use client';
 
-import { listingPath, type ListingCard as Card } from '@homes/shared';
+import type { ListingCard as Card } from '@homes/shared';
 import Image from 'next/image';
-import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AppLink } from '@/components/common/app-link';
+import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { cn, formatNumber, formatUsd } from '@/lib/utils';
 import { usePrefetchListing } from '../hooks';
+import { HomePhotoTransition } from './home-photo-transition';
+import { ListingStatus } from './listing-status';
+import { NextOpenHouse } from './open-houses';
+import { PriceCut } from './price-cut';
 import { SaveButton } from './save-button';
 
-const STATUS_STYLE = {
-  active: 'bg-primary-soft text-primary',
-  pending: 'bg-warning-soft text-warning',
-  sold: 'bg-danger-soft text-danger',
-  off_market: 'bg-surface-muted text-text-muted',
-} as const;
-
 /** Link thật tới trang chi tiết (Google đi theo được); nạp sẵn dữ liệu khi rê chuột hoặc focus. */
-export function ListingCard({ listing, priority = false }: { listing: Card; priority?: boolean }) {
+export function ListingCard({
+  listing,
+  priority = false,
+  onPhoto,
+  className,
+}: {
+  listing: Card;
+  priority?: boolean;
+  /** Nút đặt ở góc dưới của ảnh. */
+  onPhoto?: ReactNode;
+  className?: string;
+}) {
   const { t } = useTranslation();
   const toPath = useLocalePath();
   const prefetch = usePrefetchListing();
   const address = `${listing.addressLine}, ${listing.city}, ${listing.state} ${listing.postalCode}`;
 
   return (
-    <article className="relative flex flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
-      <Link
-        href={toPath(listingPath(listing))}
+    // `h-full`: các thẻ cùng hàng cao bằng nhau dù có dòng mở cửa xem nhà hay không.
+    <article
+      className={cn(
+        'group/card relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-sm transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-md',
+        className,
+      )}
+    >
+      <AppLink
+        href={toPath(routes.listing(listing))}
         onMouseEnter={() => prefetch(listing.id)}
         onFocus={() => prefetch(listing.id)}
-        className="flex flex-col"
+        className="flex flex-1 flex-col"
       >
-        <div
-          className="relative aspect-[3/2] bg-surface-muted"
-          style={{ viewTransitionName: `listing-photo-${listing.id}` }}
-        >
-          {listing.coverPhotoUrl ? (
-            <Image
-              src={listing.coverPhotoUrl}
-              alt={t('listing.photoAlt', { address })}
-              fill
-              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-              priority={priority}
-              className="object-cover"
-            />
-          ) : (
-            <span className="absolute inset-0 grid place-items-center text-small text-text-muted">
-              {t('listing.noPhoto')}
-            </span>
-          )}
-          <span
-            className={cn(
-              'absolute top-3 left-3 rounded-full px-2.5 py-1 text-tiny font-medium',
-              STATUS_STYLE[listing.status],
+        <HomePhotoTransition id={listing.id}>
+          <div className="relative aspect-[3/2] overflow-hidden bg-surface-muted">
+            {listing.coverPhotoUrl ? (
+              <Image
+                src={listing.coverPhotoUrl}
+                alt={t('listing.photoAlt', { address })}
+                fill
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                priority={priority}
+                className="object-cover transition-transform duration-500 group-hover/card:scale-[1.04]"
+              />
+            ) : (
+              <span className="absolute inset-0 grid place-items-center text-small text-text-muted">
+                {t('listing.noPhoto')}
+              </span>
             )}
-          >
-            {t(`listing.status.${listing.status}`)}
-          </span>
-        </div>
+            <ListingStatus status={listing.status} className="absolute top-3 left-3" />
+          </div>
+        </HomePhotoTransition>
         <div className="flex flex-col gap-1 p-4">
-          <p className="text-h3 font-semibold">{formatUsd(listing.priceUsd)}</p>
+          <div className="flex flex-wrap items-center gap-x-3">
+            <p className="text-h3 font-semibold">{formatUsd(listing.priceUsd)}</p>
+            <PriceCut amount={listing.priceCutUsd} />
+          </div>
           <p className="text-small text-text-muted">
             {t('listing.beds', { count: listing.beds })} ·{' '}
             {t('listing.baths', { count: listing.baths })}
             {listing.sqft ? ` · ${t('listing.sqft', { value: formatNumber(listing.sqft) })}` : ''}
           </p>
           <p className="text-small">{address}</p>
+          <NextOpenHouse openHouse={listing.nextOpenHouse} />
         </div>
-      </Link>
+      </AppLink>
       <SaveButton listing={listing} className="absolute top-2 right-2" />
+      {onPhoto ? (
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex aspect-[3/2] items-end p-2 *:pointer-events-auto">
+          {onPhoto}
+        </div>
+      ) : null}
     </article>
   );
 }

@@ -1,24 +1,49 @@
-import { buildBreadcrumbJsonLd, buildListingJsonLd, listingPath } from '@homes/shared';
+import {
+  buildBreadcrumbJsonLd,
+  buildListingJsonLd,
+  buildOpenHouseJsonLd,
+  listingCardSchema,
+  listingDetailSchema,
+} from '@homes/shared';
 import type { Metadata } from 'next';
-import Image from 'next/image';
-import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { cache } from 'react';
+import { AppLink } from '@/components/common/app-link';
 import { JsonLd } from '@/components/common/json-ld';
+import { Button } from '@/components/ui/button';
+import { AgentCard } from '@/features/agents/components/agent-card';
 import { ContactAgentForm } from '@/features/listings/components/contact-agent-form';
 import { MortgageCalculator } from '@/features/listings/components/mortgage-calculator';
+import { HomeFacts } from '@/features/listings/components/home-facts';
+import { HomeLocation } from '@/features/listings/components/home-location';
+import { PhotoGallery } from '@/features/listings/components/photo-gallery';
+import { ShareButton } from '@/features/listings/components/share-button';
+import { OpenHouses } from '@/features/listings/components/open-houses';
+import { PriceCut } from '@/features/listings/components/price-cut';
+import { PriceHistory } from '@/features/listings/components/price-history';
 import { SaveButton } from '@/features/listings/components/save-button';
+import { SimilarHomes } from '@/features/listings/components/similar-homes';
+import { fetchSimilarHomes } from '@/features/listings/queries';
 import { toHttpError } from '@/lib/api/http-error';
 import { publicApi } from '@/lib/api/server';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
 import { localePath } from '@/lib/locale-path';
-import { absoluteUrl, alternatesFor } from '@/lib/seo';
+import { routes } from '@/lib/routes';
+import { absoluteUrl, alternatesFor, SHARE_IMAGE } from '@/lib/seo';
 import { formatNumber, formatUsd } from '@/lib/utils';
 
-type Params = Promise<{ locale: string; state: string; city: string; slug: string; id: string }>;
+type Props = PageProps<'/[locale]/homes/[state]/[city]/[slug]/[id]'>;
 
 const NOT_FOUND = 404;
+
+/**
+ * Không dựng trước trang nào lúc build (build không cần API). Trang được dựng ở lượt xem đầu tiên
+ * rồi cache theo `revalidate` của `publicApi` (ISR). Bỏ hàm này thì route thành động.
+ */
+export function generateStaticParams() {
+  return [];
+}
 
 /** `cache` gộp lần gọi của `generateMetadata` và trang thành một request. */
 const getListing = cache(async (id: string) => {
@@ -28,10 +53,11 @@ const getListing = cache(async (id: string) => {
   }).GET('/api/v1/listings/{id}', { params: { path: { id } } });
   if (response.status === NOT_FOUND) return null;
   if (!data) throw toHttpError(response.status, error);
-  return data.data;
+  // Điền giá trị mặc định cho trường mới: bản trong cache có thể có từ trước lần deploy này.
+  return listingDetailSchema.parse(data.data);
 });
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const locale = await requireLocale(params);
   const listing = await getListing(id);
@@ -39,12 +65,19 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { t } = await getT(locale);
   const address = `${listing.addressLine}, ${listing.city}, ${listing.state} ${listing.postalCode}`;
   const title = `${address} | ${formatUsd(listing.priceUsd)}`;
+  const [cover] = listing.photos;
   const description = `${t('listing.beds', { count: listing.beds })}, ${t('listing.baths', { count: listing.baths })}. ${listing.description.slice(0, 140)}`;
   return {
     title,
     description,
-    alternates: alternatesFor(locale, listingPath(listing)),
-    openGraph: { title, description, images: listing.photos.slice(0, 1).map((photo) => photo.url) },
+    alternates: alternatesFor(locale, routes.listing(listing)),
+    openGraph: {
+      siteName: t('site.name'),
+      type: 'website',
+      title,
+      description,
+      images: [cover?.url ?? SHARE_IMAGE],
+    },
     // Nhà đã bán hoặc gỡ vẫn giữ trang nhưng không cần Google lập chỉ mục.
     ...(listing.status === 'sold' || listing.status === 'off_market'
       ? { robots: { index: false, follow: true } }
@@ -52,25 +85,32 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-export default async function ListingPage({ params }: { params: Params }) {
+export default async function ListingPage({ params }: Props) {
   const { id, state, city, slug } = await params;
   const locale = await requireLocale(params);
   const listing = await getListing(id);
   if (!listing) notFound();
 
   // Một nhà một URL: sai slug (đổi địa chỉ, gõ tay) thì 308 về URL chuẩn.
-  const canonical = listingPath(listing);
+  const canonical = routes.listing(listing);
   if (canonical !== `/homes/${state}/${city}/${slug}/${id}`) {
     permanentRedirect(localePath(locale, canonical));
   }
 
-  const { t } = await getT(locale);
+  const [{ t }, similar] = await Promise.all([
+    getT(locale),
+    fetchSimilarHomes(id, publicApi({ revalidate: 300, tags: ['listings'] })),
+  ]);
   const address = `${listing.addressLine}, ${listing.city}, ${listing.state} ${listing.postalCode}`;
-  const [cover, ...rest] = listing.photos;
+  // Chỉ gửi xuống trình duyệt phần mà bản đồ cần, không gửi mô tả và ảnh lần nữa.
+  const card = listingCardSchema.parse(listing);
   const crumbs = [
-    { name: t('listing.breadcrumbHome'), url: absoluteUrl(locale, '/') },
-    { name: t('search.title'), url: absoluteUrl(locale, '/homes') },
-    { name: `${listing.city}, ${listing.state}`, url: absoluteUrl(locale, `/${state}/${city}`) },
+    { name: t('listing.breadcrumbHome'), url: absoluteUrl(locale, routes.home) },
+    { name: t('search.title'), url: absoluteUrl(locale, routes.homes) },
+    {
+      name: `${listing.city}, ${listing.state}`,
+      url: absoluteUrl(locale, routes.area(state, city)),
+    },
     { name: listing.addressLine, url: absoluteUrl(locale, canonical) },
   ];
 
@@ -78,56 +118,38 @@ export default async function ListingPage({ params }: { params: Params }) {
     <article className="flex flex-col gap-6">
       <JsonLd data={buildListingJsonLd(listing, absoluteUrl(locale, canonical))} />
       <JsonLd data={buildBreadcrumbJsonLd(crumbs)} />
+      {listing.openHouses.map((openHouse) => (
+        <JsonLd
+          key={openHouse.id}
+          data={buildOpenHouseJsonLd(openHouse, listing, {
+            url: absoluteUrl(locale, canonical),
+            name: t('openHouse.eventName', { address: listing.addressLine }),
+          })}
+        />
+      ))}
       <nav aria-label="Breadcrumb" className="text-small text-text-muted">
         <ol className="flex flex-wrap gap-x-2">
-          {crumbs.slice(0, -1).map((crumb) => (
-            <li key={crumb.url}>
-              <Link href={crumb.url} className="inline-flex min-h-11 items-center underline">
+          {crumbs.slice(0, -1).map((crumb, index) => (
+            <li key={crumb.url} className="flex items-center gap-x-2">
+              {index > 0 ? <span aria-hidden>/</span> : null}
+              <AppLink href={crumb.url} className="inline-flex min-h-11 items-center underline">
                 {crumb.name}
-              </Link>
-              <span aria-hidden> /</span>
+              </AppLink>
             </li>
           ))}
         </ol>
       </nav>
 
-      <div className="grid gap-2 sm:grid-cols-3">
-        {cover ? (
-          <div
-            className="relative aspect-[3/2] overflow-hidden rounded-lg sm:col-span-2 sm:row-span-2"
-            style={{ viewTransitionName: `listing-photo-${listing.id}` }}
-          >
-            <Image
-              src={cover.url}
-              alt={cover.alt || address}
-              fill
-              priority
-              sizes="(min-width: 1152px) 768px, 100vw"
-              className="object-cover"
-            />
-          </div>
-        ) : null}
-        {rest.slice(0, 2).map((photo) => (
-          <div
-            key={photo.url}
-            className="relative hidden aspect-[3/2] overflow-hidden rounded-lg sm:block"
-          >
-            <Image
-              src={photo.url}
-              alt={photo.alt || address}
-              fill
-              sizes="384px"
-              className="object-cover"
-            />
-          </div>
-        ))}
-      </div>
+      <PhotoGallery listingId={listing.id} photos={listing.photos} address={address} />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
-        <div className="flex flex-col gap-4">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+        <div className="flex min-w-0 flex-col gap-8">
           <header className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-h1 font-semibold">{formatUsd(listing.priceUsd)}</p>
+              <div className="flex flex-wrap items-center gap-x-3">
+                <p className="text-h1 font-semibold">{formatUsd(listing.priceUsd)}</p>
+                <PriceCut amount={listing.priceCutUsd} />
+              </div>
               <h1 className="text-body">{address}</h1>
               <p className="text-text-muted">
                 {t('listing.beds', { count: listing.beds })} ·{' '}
@@ -137,17 +159,27 @@ export default async function ListingPage({ params }: { params: Params }) {
                   : ''}
               </p>
             </div>
-            <SaveButton listing={listing} />
+            <div className="flex gap-2">
+              <ShareButton url={absoluteUrl(locale, canonical)} title={address} />
+              <SaveButton listing={card} />
+            </div>
           </header>
+          <OpenHouses openHouses={listing.openHouses} />
+          <HomeFacts listing={listing} t={t} />
           {listing.description ? (
             <section>
               <h2 className="text-h3 font-semibold">{t('listing.description')}</h2>
               <p className="mt-2 max-w-[65ch] whitespace-pre-line">{listing.description}</p>
             </section>
           ) : null}
+          <PriceHistory events={listing.priceHistory} t={t} />
+          <HomeLocation listing={card} address={address} />
           {/* Quy định IDX của MLS bắt buộc hiển thị nguồn và môi giới niêm yết. */}
           <p className="text-small text-text-muted">
-            {t('listing.attribution', { source: listing.attribution.source })}{' '}
+            {/* Nhà agent tự nhập không có nguồn dữ liệu nào khác ngoài công ty môi giới. */}
+            {listing.attribution.source === 'manual'
+              ? ''
+              : t('listing.attribution', { source: listing.attribution.source })}{' '}
             {listing.attribution.listingBrokerage
               ? t('listing.brokerage', { name: listing.attribution.listingBrokerage })
               : ''}{' '}
@@ -155,10 +187,19 @@ export default async function ListingPage({ params }: { params: Params }) {
               date: new Date(listing.attribution.updatedAt).toLocaleDateString(locale),
             })}
           </p>
+          {/* Màn hẹp: form nằm xa phía dưới, nút này dính ở đáy cho tới khi tới form. */}
+          <div className="sticky bottom-0 z-10 -mx-4 border-t border-border bg-bg px-4 py-3 lg:hidden">
+            <Button asChild className="w-full">
+              <a href="#contact">{t('contact.title')}</a>
+            </Button>
+          </div>
         </div>
 
         <aside className="flex flex-col gap-4">
-          <ContactAgentForm listingId={listing.id} />
+          <AgentCard agent={listing.agent} locale={locale} t={t} />
+          <div id="contact">
+            <ContactAgentForm listingId={listing.id} />
+          </div>
           <p className="text-small text-text-muted">{t('contact.wireWarning')}</p>
           <MortgageCalculator
             priceUsd={listing.priceUsd}
@@ -167,6 +208,13 @@ export default async function ListingPage({ params }: { params: Params }) {
           />
         </aside>
       </div>
+
+      <SimilarHomes
+        homes={similar}
+        title={t('listing.similar', { city: listing.city })}
+        areaHref={localePath(locale, routes.area(state, city))}
+        areaLabel={t('area.title', { place: `${listing.city}, ${listing.state}` })}
+      />
     </article>
   );
 }

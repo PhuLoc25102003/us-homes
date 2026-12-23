@@ -1,0 +1,179 @@
+import { z } from 'zod';
+import { envelope } from './api';
+import {
+  appLocaleSchema,
+  displayNameSchema,
+  emailSchema,
+  linkTokenSchema,
+  newPasswordSchema,
+  roleSchema,
+} from './auth';
+import { cursorMetaSchema, cursorPaginationSchema } from './pagination';
+
+/** Hồ sơ công khai của agent. Không có email hay dữ liệu riêng. */
+export const agentSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  photoUrl: z.string().nullable(),
+  bio: z.string(),
+  licenseNumber: z.string().nullable(),
+});
+export type Agent = z.infer<typeof agentSchema>;
+
+export const agentResponseSchema = envelope(agentSchema);
+
+/**
+ * Agent trong danh sách, kèm tóm tắt nhà đang bán. Trang riêng của agent tải đủ nhà nên không cần.
+ * Có giá trị mặc định vì cache của web có thể còn câu trả lời từ trước khi có các trường này.
+ */
+export const agentSummarySchema = agentSchema.extend({
+  homeCount: z.number().default(0),
+  /** Thành phố có nhà đang bán, nhiều nhà trước. */
+  areas: z.array(z.object({ city: z.string(), state: z.string() })).default([]),
+  /** Ảnh bìa của vài nhà mới nhất. */
+  homePhotos: z.array(z.string()).default([]),
+});
+export type AgentSummary = z.infer<typeof agentSummarySchema>;
+export const agentPageSchema = z.object({
+  data: z.array(agentSummarySchema),
+  meta: cursorMetaSchema,
+});
+
+/** Hồ sơ của chính agent, kể cả khi chưa đăng. */
+export const agentProfileSchema = agentSchema.omit({ id: true }).extend({
+  isPublished: z.boolean(),
+  /** `false` khi máy chủ chưa có kho ảnh. */
+  canUploadPhoto: z.boolean(),
+});
+export type AgentProfile = z.infer<typeof agentProfileSchema>;
+export const agentProfileResponseSchema = envelope(agentProfileSchema);
+
+/** Luật các bang yêu cầu ghi số giấy phép khi quảng cáo, nên thiếu thì không đăng được. */
+export const updateAgentProfileSchema = z
+  .object({
+    name: displayNameSchema,
+    licenseNumber: z.string().trim().max(50),
+    bio: z.string().trim().max(1000),
+    isPublished: z.boolean(),
+  })
+  .refine(({ isPublished, licenseNumber }) => !isPublished || licenseNumber !== '', {
+    path: ['licenseNumber'],
+    message: 'Add your license number to publish',
+  });
+export type UpdateAgentProfileInput = z.infer<typeof updateAgentProfileSchema>;
+
+/** Một nhân viên, chỉ cho người quản lý công ty xem. */
+export const staffMemberSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  email: z.string(),
+  role: roleSchema,
+  mfaEnabled: z.boolean(),
+  isLocked: z.boolean(),
+  /** Chính người đang xem: tự tắt ở trang tài khoản, cần mật khẩu. */
+  isSelf: z.boolean(),
+});
+export type StaffMember = z.infer<typeof staffMemberSchema>;
+/** Chi tiết một nhân viên, cho quản lý của họ. */
+export const staffDetailSchema = staffMemberSchema.omit({ isSelf: true }).extend({
+  createdAt: z.string(),
+  licenseNumber: z.string().nullable(),
+  isPublished: z.boolean(),
+  /** Hỗ trợ của trang khoá: quản lý công ty không mở được. */
+  isLockedBySupport: z.boolean(),
+  homeCount: z.number(),
+  clientCount: z.number(),
+  /** Khách chưa ai liên hệ. */
+  newClientCount: z.number(),
+});
+export type StaffDetail = z.infer<typeof staffDetailSchema>;
+export const staffDetailResponseSchema = envelope(staffDetailSchema);
+
+/** Tìm theo tên, không theo email: từ khoá nằm trên URL của API. */
+export const staffQuerySchema = cursorPaginationSchema.extend({
+  text: z.string().trim().max(100).default(''),
+  role: roleSchema.optional(),
+});
+export type StaffQuery = z.infer<typeof staffQuerySchema>;
+
+export const staffPageSchema = z.object({
+  data: z.array(staffMemberSchema),
+  meta: cursorMetaSchema,
+});
+
+/** Người phụ trách một căn nhà, một khách hay một yêu cầu bán nhà. `null` khi chưa có ai. */
+export const assignedAgentSchema = z.object({ id: z.string(), name: z.string() }).nullable();
+export type AssignedAgent = z.infer<typeof assignedAgentSchema>;
+
+/** Giá trị của `agentId` khi lọc những thứ chưa ai phụ trách. */
+export const NOBODY = 'none';
+
+/** Người giao việc được: agent và quản lý đang hoạt động, có công ty. */
+export const assigneeSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  brokerageId: z.string(),
+  brokerageName: z.string(),
+});
+export type Assignee = z.infer<typeof assigneeSchema>;
+export const assigneesResponseSchema = envelope(z.array(assigneeSchema));
+
+const agentIdSchema = z.string().min(1).max(100);
+export const assignAgentSchema = z.object({ agentId: agentIdSchema });
+export type AssignAgentInput = z.infer<typeof assignAgentSchema>;
+/** `null` là trả yêu cầu về cho cả công ty. */
+export const assignSellerRequestSchema = z.object({ agentId: agentIdSchema.nullable() });
+export type AssignSellerRequestInput = z.infer<typeof assignSellerRequestSchema>;
+
+/** `locale` là ngôn ngữ của mail báo cho người bị gỡ. */
+export const resetStaffMfaSchema = z.object({ locale: appLocaleSchema.default('en') });
+export type ResetStaffMfaInput = z.infer<typeof resetStaffMfaSchema>;
+
+/** Vai trò mà quản lý công ty giao được. ADMIN chỉ đặt trong database. */
+export const staffRoleSchema = z.enum(['AGENT', 'BROKER_ADMIN']);
+export type StaffRole = z.infer<typeof staffRoleSchema>;
+
+export const changeStaffRoleSchema = z.object({ role: staffRoleSchema });
+export type ChangeStaffRoleInput = z.infer<typeof changeStaffRoleSchema>;
+
+/** Người nhận nhà và khách của người bị gỡ, phải cùng công ty. */
+export const removeStaffSchema = z.object({ transferToId: z.string().min(1).max(100) });
+export type RemoveStaffInput = z.infer<typeof removeStaffSchema>;
+
+/** `locale` là ngôn ngữ của mail mời. */
+export const createStaffInviteSchema = z.object({
+  email: emailSchema,
+  role: staffRoleSchema,
+  locale: appLocaleSchema.default('en'),
+});
+export type CreateStaffInviteInput = z.infer<typeof createStaffInviteSchema>;
+
+export const staffInviteSchema = z.object({
+  id: z.string(),
+  email: z.string(),
+  role: staffRoleSchema,
+  isExpired: z.boolean(),
+});
+export type StaffInvite = z.infer<typeof staffInviteSchema>;
+export const staffInviteResponseSchema = envelope(staffInviteSchema);
+export const staffInvitesResponseSchema = envelope(z.array(staffInviteSchema));
+
+export const staffInviteTokenSchema = z.object({ token: linkTokenSchema });
+export type StaffInviteTokenInput = z.infer<typeof staffInviteTokenSchema>;
+
+/** Nội dung lời mời, cho người cầm link trong mail. */
+export const staffInviteOfferSchema = z.object({
+  brokerageName: z.string(),
+  email: z.string(),
+  role: staffRoleSchema,
+  /** Email này chưa có tài khoản dùng được: phải đặt tên và mật khẩu. */
+  needsAccount: z.boolean(),
+});
+export type StaffInviteOffer = z.infer<typeof staffInviteOfferSchema>;
+export const staffInviteOfferResponseSchema = envelope(staffInviteOfferSchema);
+
+/** `account` bắt buộc khi `needsAccount`. */
+export const acceptStaffInviteSchema = staffInviteTokenSchema.extend({
+  account: z.object({ displayName: displayNameSchema, password: newPasswordSchema }).optional(),
+});
+export type AcceptStaffInviteInput = z.infer<typeof acceptStaffInviteSchema>;

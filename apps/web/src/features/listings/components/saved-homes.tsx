@@ -1,38 +1,34 @@
 'use client';
 
-import Link from 'next/link';
+import { useQueryState } from 'nuqs';
 import { useTranslation } from 'react-i18next';
-import { EmptyState, ErrorState, LoadingState } from '@/components/common/state-views';
+import { AccountError } from '@/components/common/account-error';
+import { AppLink } from '@/components/common/app-link';
+import { EmptyState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
+import { cn } from '@/lib/utils';
+import { compareParser, MAX_COMPARED, MIN_COMPARED, serializeCompared } from '../compare';
 import { useSavedHomes } from '../hooks';
+import { CompareBar, CompareToggle } from './compare-picker';
+import { HomeNote } from './home-note';
 import { ListingCard } from './listing-card';
+import { ListingGrid, ListingGridSkeleton } from './listing-grid';
+import { PriceEmailToggle } from './price-email-toggle';
 
-export function SavedHomes() {
+/** `canCompare` theo cờ `compareHomes`. */
+export function SavedHomes({ canCompare }: { canCompare: boolean }) {
   const { t } = useTranslation();
   const toPath = useLocalePath();
   const saved = useSavedHomes();
+  const [onUrl, setPicked] = useQueryState('homes', compareParser);
 
   if (saved.isPending) {
-    return (
-      <LoadingState label={t('states.loading')}>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 3 }, (_, index) => (
-            <Skeleton key={index} className="h-72" />
-          ))}
-        </div>
-      </LoadingState>
-    );
+    return <ListingGridSkeleton count={3} />;
   }
   if (saved.isError) {
-    return (
-      <ErrorState
-        title={t('errors.title')}
-        description={t('errors.hint')}
-        onRetry={() => void saved.refetch()}
-      />
-    );
+    return <AccountError error={saved.error} onRetry={() => void saved.refetch()} />;
   }
   if (saved.data.length === 0) {
     return (
@@ -41,19 +37,52 @@ export function SavedHomes() {
         description={t('saved.emptyHint')}
         action={
           <Button asChild>
-            <Link href={toPath('/homes')}>{t('saved.browse')}</Link>
+            <AppLink href={toPath(routes.homes)}>{t('saved.browse')}</AppLink>
           </Button>
         }
       />
     );
   }
+  // Nhà vừa bỏ lưu có thể còn trên URL.
+  const picked = onUrl.filter((id) => saved.data.some((home) => home.id === id));
+  const ids = saved.data.map(({ id }) => id);
+  const showCompare = canCompare && saved.data.length >= MIN_COMPARED;
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {saved.data.map((home) => (
-        <li key={home.id}>
-          <ListingCard listing={home} />
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <PriceEmailToggle />
+        {showCompare && ids.length <= MAX_COMPARED ? (
+          <Button asChild variant="secondary">
+            <AppLink href={serializeCompared(toPath(routes.compareHomes), { homes: ids })}>
+              {t('compare.all', { count: ids.length })}
+            </AppLink>
+          </Button>
+        ) : null}
+      </div>
+      <ListingGrid>
+        {saved.data.map((home) => (
+          // Hai hàng con chung với cả lưới: mở ghi chú của một nhà không kéo giãn thẻ bên cạnh.
+          <li key={home.id} className="row-span-2 grid grid-rows-subgrid gap-y-1">
+            <ListingCard
+              listing={home}
+              className={cn(picked.includes(home.id) && 'outline-3 outline-primary')}
+              onPhoto={
+                showCompare ? (
+                  <CompareToggle home={home} picked={picked} onChange={setPicked} />
+                ) : null
+              }
+            />
+            <HomeNote home={home} />
+          </li>
+        ))}
+      </ListingGrid>
+      {showCompare ? (
+        <CompareBar
+          homes={saved.data.filter(({ id }) => picked.includes(id))}
+          picked={picked}
+          onClear={() => setPicked(null)}
+        />
+      ) : null}
+    </div>
   );
 }

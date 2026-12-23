@@ -1,0 +1,158 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { NuqsTestingAdapter, type OnUrlUpdateFunction } from 'nuqs/adapters/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { listingKeys } from '../queries';
+import { SearchFilters } from './search-filters';
+
+const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
+const open = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+const minPrice = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Min price' });
+const type = (element: HTMLElement, value: string) =>
+  fireEvent.change(element, { target: { value } });
+const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+const queries = () => onUrlUpdate.mock.calls.map(([event]) => event.queryString);
+
+const AREAS = [
+  { city: 'Austin', state: 'TX', count: 3, minPriceUsd: 540_000, coverPhotoUrl: null },
+  { city: 'Miami', state: 'FL', count: 1, minPriceUsd: 760_000, coverPhotoUrl: null },
+];
+
+function renderFilters(searchParams = '', areas = AREAS) {
+  const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+  client.setQueryData(listingKeys.areas(), areas);
+  render(
+    <QueryClientProvider client={client}>
+      <NuqsTestingAdapter hasMemory searchParams={searchParams} onUrlUpdate={onUrlUpdate}>
+        <SearchFilters />
+      </NuqsTestingAdapter>
+    </QueryClientProvider>,
+  );
+  return client;
+}
+
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  onUrlUpdate.mockReset();
+});
+
+describe('SearchFilters', () => {
+  it('gõ giá nhiều phím chỉ đổi URL một lần, bỏ ký tự không phải số', async () => {
+    renderFilters();
+    open('Price');
+    for (const text of ['$5', '$50', '$500,000']) {
+      type(minPrice(), text);
+      await wait(100);
+    }
+    expect(minPrice()).toHaveValue('500000');
+    expect(queries()).toEqual([]);
+    await wait(500);
+    expect(queries()).toEqual(['?minPrice=500000']);
+  });
+
+  it('gõ tiếp ngay sau khi URL đổi thì không mất chữ, rời ô thì áp dụng ngay', async () => {
+    renderFilters();
+    open('Price');
+    type(minPrice(), '50');
+    await wait(500);
+    type(minPrice(), '500');
+    await wait(50);
+    expect(minPrice()).toHaveValue('500');
+    fireEvent.blur(minPrice());
+    await wait(100);
+    expect(queries().at(-1)).toBe('?minPrice=500');
+  });
+
+  it('kéo thanh giá theo nấc, nút hiện điều kiện đang lọc', async () => {
+    renderFilters('?minPrice=100000');
+    open(/From \$100K/);
+    const [low, high] = screen.getAllByRole('slider');
+    expect(low).toHaveAttribute('aria-valuetext', '$100K');
+    expect(high).toHaveAttribute('aria-valuetext', 'No max');
+    act(() => high!.focus());
+    fireEvent.keyDown(high!, { key: 'ArrowLeft' });
+    await wait(100);
+    expect(queries().at(-1)).toBe('?minPrice=100000&maxPrice=4500000');
+    act(() => low!.focus());
+    fireEvent.keyDown(low!, { key: 'Home' });
+    await wait(100);
+    expect(queries().at(-1)).toBe('?maxPrice=4500000');
+    expect(screen.getByText('Price:').parentElement).toHaveTextContent('Price: Up to $4.5M');
+  });
+
+  it('gợi ý thành phố có nhà, chọn thì bỏ khung bản đồ', async () => {
+    renderFilters('?view=map&bbox=-98,30,-97,31');
+    type(screen.getByRole('combobox'), 'aus');
+    expect(screen.queryByText('Miami, FL')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText('Austin, TX'));
+    await wait(100);
+    expect(queries().at(-1)).toBe('?view=map&city=Austin&state=TX');
+    expect(screen.getByRole('combobox')).toHaveValue('Austin, TX');
+  });
+
+  it('gợi ý tải về sau khi đã gõ thì Enter vẫn chọn dòng đầu', async () => {
+    const client = renderFilters('', []);
+    type(screen.getByRole('combobox'), 'aus');
+    expect(screen.getByRole('option')).toHaveTextContent('Search in aus');
+    act(() => void client.setQueryData(listingKeys.areas(), AREAS));
+    await wait(100);
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' });
+    await wait(100);
+    expect(queries().at(-1)).toBe('?city=Austin&state=TX');
+  });
+
+  it('phím mũi tên đổi dòng đang chọn', async () => {
+    renderFilters();
+    const place = screen.getByRole('combobox');
+    type(place, 'aus');
+    fireEvent.keyDown(place, { key: 'ArrowDown' });
+    fireEvent.keyDown(place, { key: 'Enter' });
+    await wait(100);
+    expect(queries().at(-1)).toBe('?city=aus');
+  });
+
+  it('báo đúng danh sách đang mở hay đóng', async () => {
+    renderFilters();
+    const place = screen.getByRole('combobox');
+    expect(place).toHaveAttribute('aria-expanded', 'false');
+    expect(place).not.toHaveAttribute('aria-controls');
+    type(place, 'aus');
+    await wait(100);
+    expect(place).toHaveAttribute('aria-expanded', 'true');
+    expect(place).toHaveAttribute('aria-controls', screen.getByRole('listbox').id);
+  });
+
+  it('gõ ZIP thì tìm theo ZIP', async () => {
+    renderFilters();
+    type(screen.getByRole('combobox'), '95125');
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' });
+    await wait(100);
+    expect(queries().at(-1)).toBe('?zip=95125');
+  });
+
+  it('bảng More: năm gõ dở không lọc và không mất chữ, nút đếm điều kiện', async () => {
+    renderFilters('?maxHoa=0');
+    open('More 1');
+    const year = screen.getByRole('textbox', { name: 'Built in or after' });
+    type(year, '1990');
+    await wait(500);
+    expect(queries().at(-1)).toBe('?maxHoa=0&minYear=1990');
+    expect(screen.getByRole('button', { name: 'More 2' })).toBeInTheDocument();
+    type(year, '199');
+    await wait(500);
+    expect(queries().at(-1)).toBe('?maxHoa=0');
+    expect(year).toHaveValue('199');
+    type(screen.getByRole('textbox', { name: 'Words in the description' }), 'p');
+    await wait(500);
+    expect(queries().at(-1)).toBe('?maxHoa=0');
+  });
+
+  it('nút xoá chỉ có khi đang lọc, giữ cách xem', async () => {
+    renderFilters('?city=Austin&beds=3&view=map');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    await wait(100);
+    expect(queries().at(-1)).toBe('?view=map');
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
+  });
+});

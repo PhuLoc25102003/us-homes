@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildContentSecurityPolicy, buildSecurityHeaders } from './security-headers';
+import { THEME_SCRIPT_HASH } from './theme';
 
 describe('buildContentSecurityPolicy', () => {
   it('trang công khai: script cho phép inline, không cho eval ở production', () => {
@@ -12,8 +13,18 @@ describe('buildContentSecurityPolicy', () => {
 
   it('có nonce thì bỏ unsafe-inline của script', () => {
     const csp = buildContentSecurityPolicy({ isDev: false, nonce: 'abc123' });
-    expect(csp).toContain("script-src 'self' 'nonce-abc123' 'strict-dynamic'");
+    expect(csp).toContain(
+      `script-src 'self' 'nonce-abc123' '${THEME_SCRIPT_HASH}' 'strict-dynamic'`,
+    );
     expect(csp).not.toMatch(/script-src[^;]*unsafe-inline/);
+  });
+
+  it('mở đúng máy chủ của Sentry, chỉ khi có DSN', () => {
+    const sentryDsn = 'https://key@o1.ingest.us.sentry.io/42';
+    expect(buildContentSecurityPolicy({ isDev: false, sentryDsn })).toMatch(
+      /connect-src [^;]* https:\/\/o1\.ingest\.us\.sentry\.io;/,
+    );
+    expect(buildContentSecurityPolicy({ isDev: false, sentryDsn: '' })).not.toContain('sentry');
   });
 
   it('chỉ lấy origin của API, bỏ đường dẫn', () => {

@@ -4,13 +4,51 @@ PostgreSQL 17 + PostGIS (`postgis/postgis:17-3.5`). Prisma 7 với driver adapte
 
 ## Phân loại dữ liệu
 
-| Loại      | Bảng                        | Quy tắc                                                             |
-| --------- | --------------------------- | ------------------------------------------------------------------- |
-| Công khai | `Listing`, `ListingPhoto`   | Cache được, trả qua endpoint `@Public()`.                           |
-| Cá nhân   | `User`, `Lead`, `SavedHome` | Không log, không trả ngoài chủ sở hữu hoặc brokerage.               |
-| Nhạy cảm  | (chưa có)                   | Không lưu SSN, số thẻ, số tài khoản. Dùng bên thứ ba có chứng nhận. |
+| Loại      | Bảng                                                                                                                                                   | Quy tắc                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| Công khai | `Listing`, `ListingPhoto`, `OpenHouse`, `Brokerage`, `AgentProfile`                                                                                    | Cache được, trả qua endpoint `@Public()`.                           |
+| Cá nhân   | `User`, `Lead`, `SellerRequest`, `StaffInvite`, `SavedHome`, `SavedSearch`, `PriceAlert`, `Account`, `Session`, `Verification`, `TwoFactor`, `Passkey` | Không log, không trả ngoài chủ sở hữu hoặc brokerage.               |
+| Nhạy cảm  | (chưa có)                                                                                                                                              | Không lưu SSN, số thẻ, số tài khoản. Dùng bên thứ ba có chứng nhận. |
 
-`AuditLog` chỉ thêm, không sửa, không xoá.
+`AuditLog` chỉ thêm, không sửa, không xoá. Index `[entityId, createdAt]` cho lịch sử của một nhà hoặc một người.
+
+`ListingPhoto.light` (`day`, `night`, có thể trống) đánh dấu ảnh ngày và đêm chụp cùng một góc. Nhà đang bán mới nhất có đủ hai ảnh được lên đầu trang chủ.
+
+`ListingPhoto.storageKey` và `AgentProfile.photoKey` là tên file trong kho ảnh. Trống nghĩa là ảnh nằm ở nơi khác (demo, MLS). Xoá bản ghi không xoá file ngay: việc chạy mỗi ngày dọn file quá 24 giờ mà không bản ghi nào trỏ tới.
+
+`AgentProfile` là phần công khai của một `User`: ảnh, lời giới thiệu, `isPublished` (mặc định tắt). Tên và số giấy phép lấy từ `User`. Email không bao giờ trả ra ngoài.
+
+`Session`, `Account`, `Verification` do Better Auth ghi (ADR 0008), xoá theo `User` trừ `Verification` (tự hết hạn). `Account` là một cách đăng nhập: `credential` (mật khẩu băm argon2), `google` hoặc `apple` qua `accountId` (mã không đổi của họ, không lưu token). `User.emailVerified` chỉ là `true` khi chủ hộp thư đã mở link trong mail, hoặc Google, Apple xác nhận.
+
+`TwoFactor` là xác thực hai lớp của một `User`, xoá theo `User`. Khoá và mã dự phòng mã hoá bằng `AUTH_SECRET`; `User.mfaEnabled` cho biết đã bật hay chưa.
+
+`User.lockedByManager` cho biết ai đã khoá tài khoản: `true` là quản lý công ty, họ mở lại được; `false` cùng `lockedAt` có giá trị là hỗ trợ của trang khoá.
+
+`Passkey` là khoá công khai của từng passkey, xoá theo `User`. Khoá bí mật nằm trong máy của người dùng, không bao giờ tới server.
+
+Không còn dùng, xoá ở lần deploy sau: `RefreshSession`, `OAuthAccount`, `User.passwordHash`, `User.tokenVersion`.
+
+`SavedHome.note` là ghi chú riêng của người lưu: không trả cho agent hay công ty, mất khi bỏ lưu nhà, có trong bản tải dữ liệu cá nhân.
+
+`SavedSearch` giữ bộ lọc dạng JSON, đọc ra luôn qua `savedSearchFiltersSchema`. `filterKey` là cùng bộ lọc viết theo dạng cố định, unique theo người dùng để không lưu trùng. Nhà mới là nhà đang bán có `listedAt` sau `lastViewedAt`.
+
+`SavedSearch.emailLocale` là ngôn ngữ của email báo nhà mới, trống là không nhận. `emailCheckedAt` là lần cuối xét tìm kiếm đó để gửi, kể cả khi không có nhà mới; nó vừa giữ nhịp một ngày, vừa là khoá để nhiều instance không gửi trùng.
+
+`ListingPriceEvent` là lịch sử giá và trạng thái của một nhà, xoá theo nhà. Dòng đầu là lúc đăng, sau đó mỗi lần đổi một dòng, ghi trong cùng transaction với `Listing`. Mọi chỗ đổi giá phải đi qua `ListingsRepository.update`. `previousPriceUsd` là giá ngay trước đó: giá tại một mốc là `previousPriceUsd` của lần đổi đầu tiên sau mốc ấy, nên chỉ cần đọc một dòng.
+
+`OpenHouse` là một buổi mở cửa của một nhà, xoá theo nhà. `startsAt`, `endsAt` là thời điểm tuyệt đối; `timeZone` (tên IANA) là múi giờ nơi có nhà, dùng để hiện giờ và để tính "cuối tuần này". Buổi đã qua không trả ra ngoài và không xoá.
+
+`PriceAlert` là người đã bật email báo giảm giá, không có dòng là không nhận. `checkedAt` giữ nhịp một ngày và là khoá chống gửi trùng, như `emailCheckedAt`.
+
+`SellerRequest` là chủ nhà hỏi giá bán, tách khỏi `Lead` vì lead luôn gắn với một nhà đang đăng. `assignedAgentId` trống là chưa ai nhận, mọi agent của công ty đều đọc được; có rồi thì chỉ người đó và quản lý đọc được. Không xoá được công ty khi còn yêu cầu (`onDelete: Restrict`).
+
+`StaffInvite` là lời mời làm nhân viên, mỗi email một lời mời trong một công ty. Chỉ lưu SHA-256 của mã trong link (`tokenHash`). Nhận lời hoặc huỷ thì xoá dòng, lịch sử nằm ở `AuditLog`.
+
+`Lead` và `SellerRequest` có `status` (`new`, `contacted`, `closed`) và `note`. `note` là ghi chú nội bộ về khách, nên cũng là dữ liệu cá nhân: không log, không trả cho khách. `Lead.tourDate` và `tourPart` là ngày, buổi khách muốn xem nhà, theo giờ nơi có nhà; có cả hai hoặc không có gì.
+
+`Listing.source` là `manual` (tự nhập), `demo` (dữ liệu mẫu) hoặc tên MLS; cùng `externalId` là khoá để nhập lại không tạo trùng. `sourceUpdatedAt` là lần sửa cuối ở MLS, trống với nhà tự nhập.
+
+`ListingSync` là tiến độ lấy nhà của một nguồn MLS, mỗi nguồn một dòng. `modifiedSince` là mốc đã nhập tới, lưu sau mỗi trang dữ liệu. `lockedBy`, `lockedUntil` là khoá để chỉ một máy chủ chạy, tự hết hạn sau 10 phút nếu máy đó chết. Muốn đọc lại toàn bộ nguồn thì đặt `modifiedSince` về trống.
 
 ## PostGIS
 

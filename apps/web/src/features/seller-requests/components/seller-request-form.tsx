@@ -1,0 +1,94 @@
+'use client';
+
+import { createSellerRequestSchema } from '@homes/shared';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useId } from 'react';
+import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { useBotCheck } from '@/components/common/bot-check';
+import { Button } from '@/components/ui/button';
+import { Field, FieldError, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { useCreateSellerRequest } from '../hooks';
+
+type FieldName = 'address' | 'phone' | 'contactConsent';
+
+/** Chủ nhà hỏi giá bán. TCPA: câu đồng ý gửi đi luôn là câu đang hiển thị, lưu làm bằng chứng. */
+export function SellerRequestForm() {
+  const { t } = useTranslation();
+  const id = useId();
+  const create = useCreateSellerRequest();
+  const consentText = t('sell.consentText');
+  const form = useForm({
+    resolver: zodResolver(createSellerRequestSchema),
+    defaultValues: { address: '', phone: '', contactConsent: false, consentText },
+  });
+  const { errors, isDirty, isSubmitting } = form.formState;
+  const { botCheck, withBotToken } = useBotCheck(isDirty);
+  const onSubmit = form.handleSubmit(async (values) => {
+    try {
+      await withBotToken((turnstileToken) => create.mutateAsync({ ...values, turnstileToken }));
+    } catch {
+      /* hiển thị qua create.isError */
+    }
+  });
+
+  if (create.isSuccess) {
+    return (
+      <p role="status" className="rounded-lg border border-border bg-primary-soft p-4 text-primary">
+        {t('sell.success')}
+      </p>
+    );
+  }
+
+  // Mỗi trường một câu báo lỗi, vì mỗi trường chỉ có một cách sửa.
+  const error = (name: FieldName) => (
+    <FieldError id={`${id}-${name}-error`}>
+      {errors[name] ? t(`sell.errors.${name}`) : null}
+    </FieldError>
+  );
+  const describedBy = (name: FieldName) => (errors[name] ? `${id}-${name}-error` : undefined);
+  const field = (name: 'address' | 'phone') => ({
+    id: `${id}-${name}`,
+    invalid: Boolean(errors[name]),
+    'aria-describedby': describedBy(name),
+    ...form.register(name),
+  });
+  const failure = create.isRateLimited ? t('sell.tooMany') : t('sell.error');
+
+  return (
+    // `method="post"`: bấm gửi trước khi JS tải xong cũng không đưa số điện thoại lên URL.
+    <form method="post" onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+      <Field>
+        <FieldLabel htmlFor={`${id}-address`}>{t('sell.address')}</FieldLabel>
+        <Input autoComplete="address-line1" {...field('address')} />
+        {error('address')}
+      </Field>
+      <Field>
+        <FieldLabel htmlFor={`${id}-phone`}>{t('sell.phone')}</FieldLabel>
+        <Input type="tel" autoComplete="tel" {...field('phone')} />
+        {error('phone')}
+      </Field>
+      <div className="flex flex-col gap-1">
+        <label className="flex min-h-11 items-start gap-3 text-small">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-5 shrink-0"
+            aria-invalid={errors.contactConsent ? true : undefined}
+            aria-describedby={describedBy('contactConsent')}
+            {...form.register('contactConsent')}
+          />
+          <span>{consentText}</span>
+        </label>
+        {error('contactConsent')}
+      </div>
+      <FieldError>{create.isError ? failure : null}</FieldError>
+      <div className="flex flex-col">
+        {botCheck}
+        <Button type="submit" loading={isSubmitting} className="px-8 sm:self-start">
+          {t('sell.submit')}
+        </Button>
+      </div>
+    </form>
+  );
+}

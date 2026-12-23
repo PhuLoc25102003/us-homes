@@ -1,11 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { areaPath, listingPath, slugify } from './slug';
+import { agentPath, areaPath, listingPath, slugify } from './slug';
 
 describe('slugify', () => {
   it('chữ thường, bỏ dấu và ký tự lạ, gạch ngang đơn', () => {
     expect(slugify('San José')).toBe('san-jose');
     expect(slugify('  123 Main St., Apt #4  ')).toBe('123-main-st-apt-4');
     expect(slugify('Rock & Roll')).toBe('rock-and-roll');
+  });
+});
+
+describe('agentPath', () => {
+  it('tên rồi tới id, tên không có chữ Latin thì chỉ còn id', () => {
+    expect(agentPath({ id: 'abc123', name: 'Ana María López' })).toBe(
+      '/agents/ana-maria-lopez-abc123',
+    );
+    expect(agentPath({ id: 'abc123', name: '李' })).toBe('/agents/abc123');
   });
 });
 

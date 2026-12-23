@@ -53,12 +53,13 @@ export class SharedThrottlerStorage implements ThrottlerStorage, OnApplicationSh
   ): Promise<ThrottlerStorageRecord> {
     const hitsKey = `${KEY_PREFIX}:${throttlerName}:${key}`;
     const blockKey = `${hitsKey}:block`;
-    const [blockLeft, hits, , hitsLeft] = (await redis.exec([
-      ['PTTL', blockKey],
-      ['INCR', hitsKey],
-      ['PEXPIRE', hitsKey, ttl, 'NX'],
-      ['PTTL', hitsKey],
-    ])) as [number, number, number, number];
+    const [blockLeft, hits, , hitsLeft] = await redis
+      .multi()
+      .pttl(blockKey)
+      .incr(hitsKey)
+      .pexpire(hitsKey, ttl, 'NX')
+      .pttl(hitsKey)
+      .exec();
     const record = { totalHits: hits, timeToExpire: seconds(hitsLeft) };
 
     if (blockLeft > 0) {
@@ -71,7 +72,7 @@ export class SharedThrottlerStorage implements ThrottlerStorage, OnApplicationSh
     if (blockDuration <= 0) {
       return { ...record, isBlocked: true, timeToBlockExpire: seconds(hitsLeft) };
     }
-    await redis.exec([['SET', blockKey, '1', 'PX', blockDuration, 'NX']]);
+    await redis.set(blockKey, '1', { px: blockDuration, nx: true });
     return { ...record, isBlocked: true, timeToBlockExpire: seconds(blockDuration) };
   }
 

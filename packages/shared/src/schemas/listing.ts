@@ -1,6 +1,13 @@
 import { z } from 'zod';
+import { assignedAgentSchema } from './agent';
 import { envelope } from './api';
-import { cursorMetaSchema, cursorPaginationSchema } from './pagination';
+import { openHouseSchema } from './open-house';
+import {
+  cursorMetaSchema,
+  cursorPaginationSchema,
+  pageMetaSchema,
+  pagePaginationSchema,
+} from './pagination';
 
 export const PROPERTY_TYPES = [
   'single_family',
@@ -14,6 +21,12 @@ export const propertyTypeSchema = z.enum(PROPERTY_TYPES);
 export type PropertyType = z.infer<typeof propertyTypeSchema>;
 
 /** Listing đã bán hoặc gỡ vẫn giữ trang (SEO), không trả 404 hàng loạt. */
+/** Nhà do mình giữ: agent tự nhập, hoặc dữ liệu mẫu. Nguồn khác là bản sao từ MLS. */
+export const OWN_LISTING_SOURCES = ['manual', 'demo'];
+
+/** Nhà từ MLS chỉ sửa được ở MLS: sửa trên web thì lần đồng bộ sau ghi đè. */
+export const isImportedListing = (source: string) => !OWN_LISTING_SOURCES.includes(source);
+
 export const LISTING_STATUSES = ['active', 'pending', 'sold', 'off_market'] as const;
 export const listingStatusSchema = z.enum(LISTING_STATUSES);
 export type ListingStatus = z.infer<typeof listingStatusSchema>;
@@ -43,6 +56,9 @@ export const bboxSchema = z
   );
 export type Bbox = z.infer<typeof bboxSchema>;
 
+/** Trần cho số tiền và diện tích, thấp hơn giới hạn cột `Int` của database. */
+export const MAX_INT = 1_000_000_000;
+
 export const LISTING_SORTS = ['newest', 'price_asc', 'price_desc'] as const;
 export const listingSortSchema = z.enum(LISTING_SORTS);
 export type ListingSort = z.infer<typeof listingSortSchema>;
@@ -57,18 +73,60 @@ export const listingFiltersSchema = z.object({
   beds: z.coerce.number().int().min(0).max(20).optional(),
   baths: z.coerce.number().min(0).max(20).optional(),
   type: propertyTypeSchema.optional(),
+  /** Nhà không ghi diện tích thì bị loại. */
+  minSqft: z.coerce.number().int().min(1).max(MAX_INT).optional(),
+  /** Nhà không ghi năm xây thì bị loại. */
+  minYear: z.coerce.number().int().min(1600).max(2100).optional(),
+  /** Mỗi tháng. Nhà không ghi HOA coi như không có HOA. */
+  maxHoa: z.coerce.number().int().min(0).max(MAX_INT).optional(),
+  /** Tìm trong mô tả, không phân biệt hoa thường. PostgreSQL không nhận ký tự NUL. */
+  keyword: z
+    .string()
+    .trim()
+    .min(2)
+    .max(50)
+    .refine((text) => !text.includes('\0'), 'Invalid keyword')
+    .optional(),
+  /** Có buổi mở cửa cuối tuần này, tính theo múi giờ của căn nhà. */
+  openHouse: z.enum(['weekend']).optional(),
   status: listingStatusSchema.default('active'),
   sort: listingSortSchema.default('newest'),
 });
 export type ListingFilters = z.infer<typeof listingFiltersSchema>;
 
-export const listingSearchSchema = listingFiltersSchema.extend(cursorPaginationSchema.shape);
+/** Mỗi điều kiện khách thấy trên màn hình, và các trường của nó. */
+export const FILTER_FIELDS = {
+  place: ['state', 'city', 'zip'],
+  price: ['minPrice', 'maxPrice'],
+  beds: ['beds'],
+  baths: ['baths'],
+  type: ['type'],
+  sqft: ['minSqft'],
+  year: ['minYear'],
+  hoa: ['maxHoa'],
+  keyword: ['keyword'],
+  openHouse: ['openHouse'],
+} as const satisfies Record<string, readonly (keyof ListingFilters)[]>;
+export type FilterName = keyof typeof FILTER_FIELDS;
+export const FILTER_NAMES = Object.keys(FILTER_FIELDS) as FilterName[];
+
+export const listingSearchSchema = listingFiltersSchema.extend({
+  ...cursorPaginationSchema.shape,
+  /** Nhà của một agent, cho trang của agent. Không phải điều kiện khách chọn được. */
+  agentId: z.string().max(64).optional(),
+});
 export type ListingSearch = z.infer<typeof listingSearchSchema>;
 
 export const listingMapQuerySchema = listingFiltersSchema
   .omit({ sort: true })
   .extend({ bbox: bboxSchema, limit: z.coerce.number().int().min(1).max(200).default(100) });
 export type ListingMapQuery = z.infer<typeof listingMapQuerySchema>;
+
+/** Tìm không ra nhà thì hỏi bỏ điều kiện nào sẽ có. `bbox` thuộc điều kiện nơi chốn. */
+export const listingRelaxQuerySchema = listingFiltersSchema
+  .omit({ sort: true })
+  .extend({ bbox: bboxSchema.optional() });
+export type ListingRelaxQuery = z.infer<typeof listingRelaxQuerySchema>;
 
 /** Dữ liệu card: không trả mô tả dài hay toàn bộ ảnh. */
 export const listingCardSchema = z.object({
@@ -87,6 +145,10 @@ export const listingCardSchema = z.object({
   longitude: z.number(),
   coverPhotoUrl: z.string().nullable(),
   listedAt: z.string(),
+  /** Số tiền đã giảm so với giá 14 ngày trước, `null` khi không giảm hoặc nhà không còn bán. */
+  priceCutUsd: z.number().nullable().default(null),
+  /** Buổi mở cửa gần nhất chưa kết thúc. */
+  nextOpenHouse: openHouseSchema.nullable().default(null),
 });
 export type ListingCard = z.infer<typeof listingCardSchema>;
 
@@ -98,6 +160,17 @@ export const listingPhotoSchema = z.object({
 });
 export type ListingPhoto = z.infer<typeof listingPhotoSchema>;
 
+/** Một lần đăng, đổi giá hoặc đổi trạng thái. */
+export const priceEventSchema = z.object({
+  at: z.string(),
+  priceUsd: z.number(),
+  /** Âm là giảm, `0` là chỉ đổi trạng thái, `null` là lúc đăng. */
+  changeUsd: z.number().nullable(),
+  /** Trạng thái mới, `null` khi lần này không đổi trạng thái. */
+  status: listingStatusSchema.nullable(),
+});
+export type PriceEvent = z.infer<typeof priceEventSchema>;
+
 export const listingDetailSchema = listingCardSchema.extend({
   description: z.string(),
   lotSqft: z.number().nullable(),
@@ -105,41 +178,204 @@ export const listingDetailSchema = listingCardSchema.extend({
   hoaMonthlyUsd: z.number().nullable(),
   propertyTaxYearlyUsd: z.number().nullable(),
   photos: z.array(listingPhotoSchema),
+  /** Mới nhất trước. */
+  priceHistory: z.array(priceEventSchema).default([]),
   /** Nguồn dữ liệu và môi giới niêm yết: quy định IDX của MLS bắt buộc hiển thị. */
   attribution: z.object({
     source: z.string(),
     listingBrokerage: z.string().nullable(),
     updatedAt: z.string(),
   }),
-  agent: z.object({ id: z.string(), displayName: z.string() }).nullable(),
+  /** Gần nhất trước. */
+  openHouses: z.array(openHouseSchema).default([]),
+  /** `null` khi agent chưa đăng hồ sơ: người chưa đồng ý thì không nêu tên. */
+  agent: z
+    .object({
+      id: z.string(),
+      displayName: z.string(),
+      photoUrl: z.string().nullable().default(null),
+      licenseNumber: z.string().nullable().default(null),
+    })
+    .nullable(),
 });
 export type ListingDetail = z.infer<typeof listingDetailSchema>;
 
-export const createListingSchema = z.object({
+/** Nhà ở đầu trang chủ. `photos` chỉ có khi nhà đủ cặp ảnh ngày và đêm chụp cùng một góc. */
+export const featuredHomeSchema = z.object({
+  home: listingCardSchema,
+  photos: z.object({ day: z.string(), night: z.string() }).nullable(),
+});
+export type FeaturedHome = z.infer<typeof featuredHomeSchema>;
+
+/** Một thành phố đang có nhà bán. */
+/** Một thành phố đang có nhà bán. `photoUrl` là ảnh của nhà mới nhất ở đó. */
+export const listingAreaSchema = z.object({
+  city: z.string(),
+  state: z.string(),
+  count: z.number(),
+  minPriceUsd: z.number(),
+  photoUrl: z.string().nullable(),
+});
+export type ListingArea = z.infer<typeof listingAreaSchema>;
+
+/**
+ * Tên thật của thành phố trên URL (`st-louis` là `St. Louis`) và các ZIP đang có nhà bán, nhiều nhà
+ * xếp trước. `null` khi chưa từng có nhà ở đó.
+ */
+export const areaNameSchema = z
+  .object({
+    city: z.string(),
+    state: z.string(),
+    zips: z.array(z.object({ zip: z.string(), count: z.number() })),
+  })
+  .nullable();
+
+/** Trang khu vực chỉ được lập chỉ mục khi đủ nhà, tránh trang mỏng (thin content). */
+export const MIN_LISTINGS_TO_INDEX = 3;
+
+export const listingSitemapQuerySchema = z.object({
+  page: z.coerce.number().int().min(0).max(10_000).default(0),
+});
+export type ListingSitemapQuery = z.infer<typeof listingSitemapQuerySchema>;
+
+const wholeNumber = (min: number) => z.number().int().min(min).max(MAX_INT);
+
+const listingFieldsSchema = z.object({
+  status: listingStatusSchema.optional(),
   type: propertyTypeSchema,
-  priceUsd: z.number().int().min(1),
+  priceUsd: wholeNumber(1),
   beds: z.number().int().min(0).max(50),
   baths: z.number().min(0).max(50),
-  sqft: z.number().int().min(1).optional(),
-  lotSqft: z.number().int().min(1).optional(),
+  sqft: wholeNumber(1).optional(),
+  lotSqft: wholeNumber(1).optional(),
   yearBuilt: z.number().int().min(1600).max(2100).optional(),
-  hoaMonthlyUsd: z.number().int().min(0).optional(),
-  propertyTaxYearlyUsd: z.number().int().min(0).optional(),
+  hoaMonthlyUsd: wholeNumber(0).optional(),
+  propertyTaxYearlyUsd: wholeNumber(0).optional(),
   addressLine: z.string().trim().min(1).max(200),
   city: z.string().trim().min(1).max(100),
   state: usStateSchema,
   postalCode: zipSchema,
-  latitude: z.number().min(-90).max(90),
-  longitude: z.number().min(-180).max(180),
-  description: z.string().trim().max(5000).default(''),
+  /** Không gửi thì API tự tìm theo địa chỉ. Gửi thì phải đủ cả hai. */
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
+  description: z.string().trim().max(5000),
 });
-export type CreateListingInput = z.infer<typeof createListingSchema>;
 
-export const updateListingSchema = createListingSchema
+const hasWholePoint = (value: { latitude?: number; longitude?: number }) =>
+  (value.latitude === undefined) === (value.longitude === undefined);
+const POINT_ERROR = { path: ['longitude'], message: 'Send both latitude and longitude' };
+
+export const createListingSchema = listingFieldsSchema
+  .extend({
+    description: listingFieldsSchema.shape.description.default(''),
+    /** Người đứng tên nhà, mặc định là người gửi. ADMIN không đứng tên nhà nên phải chọn. */
+    agentId: z.string().min(1).max(100).optional(),
+  })
+  .refine(hasWholePoint, POINT_ERROR);
+export type CreateListingInput = z.infer<typeof createListingSchema>;
+/** Giá trị trong form trước khi kiểm tra và chuẩn hoá. */
+export type CreateListingFields = z.input<typeof createListingSchema>;
+
+/**
+ * Trường không gửi thì giữ nguyên, trường không bắt buộc gửi `null` thì xoá. Dựng từ bản không có
+ * `default`: `partial()` vẫn điền giá trị mặc định, tức đổi giá sẽ xoá luôn mô tả.
+ */
+export const updateListingSchema = listingFieldsSchema
   .partial()
-  .extend({ status: listingStatusSchema.optional() })
-  .refine((value) => Object.keys(value).length > 0, 'No changes');
+  .extend({
+    sqft: wholeNumber(1).nullish(),
+    lotSqft: wholeNumber(1).nullish(),
+    yearBuilt: listingFieldsSchema.shape.yearBuilt.nullable(),
+    hoaMonthlyUsd: wholeNumber(0).nullish(),
+    propertyTaxYearlyUsd: wholeNumber(0).nullish(),
+  })
+  .refine((value) => Object.keys(value).length > 0, 'No changes')
+  .refine(hasWholePoint, POINT_ERROR);
 export type UpdateListingInput = z.infer<typeof updateListingSchema>;
+
+/** Bản cho trang sửa nhà: có người phụ trách kể cả khi họ chưa đăng hồ sơ. */
+export const managedListingDetailSchema = listingDetailSchema.extend({
+  brokerageId: z.string().nullable(),
+  assignedAgent: assignedAgentSchema,
+});
+export type ManagedListingDetail = z.infer<typeof managedListingDetailSchema>;
+export const managedListingDetailResponseSchema = envelope(managedListingDetailSchema);
+
+export const MANAGED_SORTS = ['newest', 'priceHigh', 'priceLow', 'messages', 'saves'] as const;
+export type ManagedSort = (typeof MANAGED_SORTS)[number];
+
+/** Nhà đã gỡ đứng riêng, vì khôi phục được nhưng không còn là một trạng thái bán. */
+export const MANAGED_STATUSES = [...LISTING_STATUSES, 'removed'] as const;
+const managedStatusSchema = z.enum(MANAGED_STATUSES);
+
+/** Danh sách nhà trong trang quản lý: mọi trạng thái. Không chọn thì không gồm nhà đã gỡ. */
+export const managedListingQuerySchema = pagePaginationSchema.extend({
+  /** Một phần địa chỉ, thành phố, bang hay ZIP. Nhiều từ thì phải khớp hết. */
+  text: z.string().trim().max(100).default(''),
+  status: managedStatusSchema.optional(),
+  /** Chỉ nhà do người này đứng tên, hoặc `NOBODY`. */
+  agentId: z.string().min(1).max(100).optional(),
+  sort: z.enum(MANAGED_SORTS).default('newest'),
+});
+export type ManagedListingQuery = z.infer<typeof managedListingQuerySchema>;
+
+export const managedListingSchema = listingCardSchema.extend({
+  agentName: z.string().nullable(),
+  /** Agent thấy nhà của cả công ty nhưng chỉ sửa được nhà của mình. */
+  canEdit: z.boolean(),
+  /** Số người đang lưu nhà. Không cho biết là ai. */
+  savedCount: z.number(),
+  leadCount: z.number(),
+  /** Lúc gỡ. `null` là nhà còn trong danh sách. */
+  removedAt: z.string().nullable(),
+});
+export type ManagedListing = z.infer<typeof managedListingSchema>;
+export const managedListingPageSchema = z.object({
+  data: z.array(managedListingSchema),
+  meta: pageMetaSchema.extend({
+    /** Số nhà ở từng trạng thái, tính cả các điều kiện khác. */
+    statusCounts: z.record(managedStatusSchema, z.number()),
+  }),
+});
+
+/** Mỗi ảnh tải lên, và số ảnh tối đa của một căn nhà. */
+export const MAX_PHOTO_BYTES = 15 * 1024 * 1024;
+export const MAX_LISTING_PHOTOS = 40;
+export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+
+/** Trang chủ đổi giữa ảnh `day` và ảnh `night` của cùng một căn nhà. */
+export const PHOTO_LIGHTS = ['day', 'night'] as const;
+const photoLightSchema = z.enum(PHOTO_LIGHTS).nullable();
+export type PhotoLight = z.infer<typeof photoLightSchema>;
+
+/** Ảnh trong trang sửa nhà. Ảnh đầu danh sách là ảnh bìa. */
+export const managedPhotoSchema = listingPhotoSchema.extend({
+  id: z.string(),
+  light: photoLightSchema,
+});
+export type ManagedPhoto = z.infer<typeof managedPhotoSchema>;
+export const managedPhotoResponseSchema = envelope(managedPhotoSchema);
+/** `canUpload` là `false` khi máy chủ chưa có kho ảnh. */
+export const photoUploadResponseSchema = envelope(z.object({ canUpload: z.boolean() }));
+export const managedPhotosResponseSchema = envelope(
+  z.object({ canUpload: z.boolean(), photos: z.array(managedPhotoSchema) }),
+);
+
+/** Danh sách theo thứ tự mới. Ảnh không có trong danh sách thì đứng sau, giữ thứ tự cũ. */
+export const updateListingPhotosSchema = z.object({
+  photos: z
+    .array(
+      z.object({
+        id: z.string().max(64),
+        alt: z.string().trim().max(200),
+        light: photoLightSchema,
+      }),
+    )
+    .min(1)
+    .max(MAX_LISTING_PHOTOS)
+    .refine((photos) => new Set(photos.map(({ id }) => id)).size === photos.length, 'Repeated id'),
+});
+export type UpdateListingPhotosInput = z.infer<typeof updateListingPhotosSchema>;
 
 export const listingPageSchema = z.object({
   data: z.array(listingCardSchema),
@@ -147,5 +383,32 @@ export const listingPageSchema = z.object({
 });
 export type ListingPage = z.infer<typeof listingPageSchema>;
 export const listingListResponseSchema = envelope(z.array(listingCardSchema));
+/** Bỏ riêng `filter` thì có `count` nhà. Nhiều nhà trước, không có dòng nào bằng 0. */
+export const listingRelaxResponseSchema = envelope(
+  z.array(z.object({ filter: z.enum(FILTER_NAMES), count: z.number() })),
+);
+export type RelaxedFilter = z.infer<typeof listingRelaxResponseSchema>['data'][number];
 export const listingDetailResponseSchema = envelope(listingDetailSchema);
+/** `data` là `null` khi chưa có nhà nào đang bán. */
+export const featuredHomeResponseSchema = envelope(featuredHomeSchema.nullable());
+/** `meta` đếm mọi nhà và mọi thành phố đang bán, kể cả thành phố không có trong `data`. */
+export const listingAreasResponseSchema = z.object({
+  data: z.array(listingAreaSchema),
+  meta: z.object({ totalHomes: z.number(), totalAreas: z.number() }),
+});
+export const listingCitiesResponseSchema = envelope(z.array(listingAreaSchema));
 export const listingCreatedResponseSchema = envelope(z.object({ id: z.string() }));
+export const areaNameResponseSchema = envelope(areaNameSchema);
+/** Trang nhà cho sitemap, chia lô cố định. `meta.pages` là tổng số lô. */
+export const listingSitemapResponseSchema = z.object({
+  data: z.array(
+    listingCardSchema
+      .pick({ id: true, addressLine: true, city: true, state: true, postalCode: true })
+      .extend({ updatedAt: z.string() }),
+  ),
+  meta: z.object({ pages: z.number() }),
+});
+/** Thành phố (`zip` là `null`) và ZIP đủ nhà để lập chỉ mục. */
+export const sitemapAreasResponseSchema = envelope(
+  z.array(z.object({ state: z.string(), city: z.string(), zip: z.string().nullable() })),
+);

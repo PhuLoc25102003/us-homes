@@ -2,43 +2,154 @@
 
 Khung sườn đã dựng và chạy được: lint, typecheck, test, build, E2E đều qua (22/12/2026). Việc còn lại (theo playbook), đánh `[x]` khi xong kèm số PR.
 
+## Thứ tự làm
+
+Đang làm lần lượt mục G, H, I ở `docs/11-product-features.md`. Việc mới thì viết spec ở `docs/11-product-features.md` hoặc trong issue rồi thêm vào đây.
+
+Đang chờ khách hoặc luật sư: tên MLS, hợp đồng IDX và khoá để bật nhập nhà (xem `docs/08-deploy.md`), xoá tài khoản và tin đã gửi (#53), xoá bảng đăng nhập cũ (#54), khoá, nội dung và văn bản pháp lý (#55).
+
 ## Việc tiếp theo
 
 - [x] Xác minh khung sườn: `npm install`, migrate, seed, `api:contract`, lint, typecheck, test, build, E2E.
 - [x] Integration test API: luồng auth, saved-homes, leads, listings, kể cả ca "B không đọc được của A".
 - [x] Rào chắn tự động: luật ESLint cho token và React Compiler, danh sách thư viện, commitlint, `npm run gen`.
 
+## Trang chủ mới
+
+Theo `docs/10-design-direction.md`. Mỗi đợt một PR, làm theo thứ tự. Hướng làm: khách là agent hoặc công ty môi giới (chưa xác nhận).
+
+Đợt 1 (issue #12):
+
+- [x] Bảng màu, font, header và footer mới cho toàn web (#15).
+- [x] Trang chủ: đầu trang có mặt trời kéo được, tìm kiếm, nhà mới nhất, theo khu vực (lấy từ nhà đang bán) (#15).
+
+Đợt 2 (issue #13):
+
+- [x] Yêu cầu bán nhà: bảng, API, form trên trang chủ và trang riêng (#16).
+- [x] Hồ sơ agent công khai; tên công ty và số giấy phép ở footer (#16).
+
+Đợt 3 (issue #14):
+
+- [x] Agent quản lý nhà: thêm, sửa, đổi trạng thái, gỡ; trang công khai làm mới ngay (#17).
+- [x] Hộp thư khách mua và chủ nhà cần bán (#17).
+- [x] Tải ảnh nhà và ảnh agent: mã hoá lại để bỏ GPS, sắp thứ tự, ảnh ngày đêm, dọn file (#65). Bật ở production cần khoá R2, xem `docs/08-deploy.md`.
+- [x] Lịch sử giá ở trang nhà, nhãn giảm giá trên thẻ nhà, email báo giảm giá các nhà đã lưu (#66).
+
+Đợt 4 (issue #19):
+
+- [x] Agent tự sửa hồ sơ công khai; thiếu số giấy phép thì không đăng được (#20).
+- [x] Trang đăng nhập làm lại: cân hai cột, có nút hiện mật khẩu, nhà lên đèn khi điền form (#20).
+- [x] Trang đăng ký bằng email (#20).
+- [x] Bộ lọc tìm nhà mới: một ô nơi chốn có gợi ý, bảng chọn giá và phòng (#20).
+- [x] Chuyển động toàn web, tắt khi người dùng chọn giảm chuyển động (#20).
+
+Đợt 5 (issue #21):
+
+- [x] Nút đổi giao diện sáng, tối (#22).
+- [x] Đăng ký và đăng nhập bằng Google, Apple; nút hiện khi có khoá (#22).
+- [x] Ảnh trang đăng nhập làm lại: bỏ hình tròn, đặt trong khung, giao diện tối dùng ảnh đêm (#22).
+- [x] Header dính khi cuộn, menu điện thoại sắp lại; mọi danh sách chọn cùng một kiểu (#22).
+- [x] Ô nơi chốn ở trang chủ và trang tìm nhà: gõ thẳng, gợi ý nơi đang có nhà bán (#22).
+- [ ] Lấy khoá Google và Apple theo `docs/08-deploy.md` rồi thử với tài khoản thật (cần khách).
+
+Đợt 6 (issue #23):
+
+- [x] Trang khu vực theo ZIP, link qua lại với trang thành phố (#24).
+- [x] Sitemap: mục lục và các sitemap con chia lô, có trang thành phố và ZIP, bỏ nhà đã bán hoặc đã gỡ (#24).
+
+Đợt 7 (issue #25):
+
+- [x] Lưu tìm kiếm ở trang tìm nhà, xem lại và xoá ở trang đã lưu (#26).
+- [x] Đếm nhà mới của mỗi tìm kiếm từ lần xem cuối (#26).
+
+Đợt 8 (issue #27):
+
+- [x] Turnstile ở form liên hệ, form bán nhà và đăng ký; tắt khi chưa có khoá (#28).
+- [x] Trang tài khoản cho mọi vai trò, có nút tải dữ liệu của mình (#28).
+
+Đợt 9 (issue #49):
+
+- [x] Đăng nhập và đăng ký làm lại: một cột ở giữa, hai bước email rồi mật khẩu, không ảnh (#62).
+- [x] Khu tài khoản: menu bên chia việc công ty và đồ cá nhân, thanh dưới đáy ở điện thoại, bỏ hàng tab (#62).
+- [x] Trang `/areas`: mọi thành phố có nhà bán, xếp theo bang, có ô lọc (#62).
+- [x] Mọi trang chung một lề với header, tiêu đề chung một kiểu chữ; nút liên hệ dính đáy ở trang nhà trên điện thoại (#62).
+- [x] Đánh giá tính năng và spec cho sáu đợt tiếp theo (#62).
+- [x] Email báo agent và quản lý khi có khách, không kèm dữ liệu của khách (#63).
+- [x] Trạng thái, ghi chú nội bộ, bộ lọc và số tin mới trong hộp thư; số khách và số lượt lưu của mỗi nhà (#63).
+- [x] Trang nhà: thông tin căn nhà, xem mọi ảnh toàn màn hình, bản đồ, chỉ đường, chia sẻ (#64).
+- [x] Hẹn ngày và buổi xem nhà trong form liên hệ; sửa lỗi bỏ trống số điện thoại thì không gửi được tin (#64).
+
 ## Chuyển sang thư viện chuẩn
 
 Theo `docs/09-tech-stack.md`.
 
-- [ ] Bản đồ dùng react-map-gl, không tạo lại bản đồ khi `listings` đổi. Gắn vào trang rồi thì bỏ ngoại lệ bản đồ trong `knip.json`.
-- [ ] Redis dùng @upstash/redis; log dùng nestjs-pino.
-- [ ] Bộ component shadcn/ui (select, dialog, form field) và sonner.
-- [ ] Trì hoãn ô nhập chữ trong `search-filters.tsx`; nút lưu nhà lấy dữ liệu bằng `select`.
-- [ ] Chốt Better Auth hay mở rộng auth hiện có, trước khi làm MFA và quên mật khẩu.
+- [x] Bản đồ dùng react-map-gl, không tạo lại bản đồ khi `listings` đổi, gắn vào trang tìm kiếm (#11).
+- [x] Redis dùng @upstash/redis; log dùng nestjs-pino (#11).
+- [x] Field, select, textarea theo shadcn/ui; thông báo dùng sonner. Dialog thêm khi có màn hình cần (#11).
+- [x] Trì hoãn ô nhập chữ trong `search-filters.tsx`; nút lưu nhà lấy dữ liệu bằng `select` (#11).
+- [x] Chốt Better Auth hay mở rộng auth hiện có: dùng Better Auth (ADR 0008) (#11).
+- [x] Gom cụm marker khi nhiều nhà nằm sát nhau (clustering của MapLibre) (#20).
+- [x] Routing: ISR cho trang nhà và khu vực, đường dẫn tập trung (ADR 0007) (#11).
+- [x] Loading đồng bộ toàn web: khung chờ chung, thanh tiến trình khi chuyển trang (#11).
 
 ## Bảo mật và pháp lý
 
-- [ ] MFA (TOTP) cho AGENT, BROKER_ADMIN, ADMIN; passkeys.
-- [ ] Turnstile widget ở form lead và đăng ký.
-- [ ] Quên mật khẩu, xác minh email (cần hạ tầng gửi mail).
-- [ ] CCPA: nút "Do Not Sell or Share", đọc Global Privacy Control.
-- [ ] Fair Housing: lọc từ ngữ phân biệt trong mô tả listing.
+- [x] Chuyển đăng nhập sang Better Auth theo ADR 0008, kèm liên kết Google và Apple (#36).
+- [ ] Lần deploy sau: xoá `RefreshSession`, `OAuthAccount`, `User.passwordHash`, `User.tokenVersion` (mất dữ liệu cũ, cần khách xác nhận).
+- [x] Xác thực hai lớp (TOTP), bắt buộc với AGENT, BROKER_ADMIN, ADMIN (#38).
+- [x] Quản trị công ty gỡ xác thực hai lớp cho nhân viên bị mất điện thoại (#42).
+- [x] Passkey: thêm, xoá, đăng nhập (#46).
+- [x] Turnstile widget ở form liên hệ, form bán nhà và đăng ký (#28).
+- [ ] Lấy khoá Turnstile thật theo `docs/08-deploy.md` (cần khách).
+- [x] Quên mật khẩu, xác minh email (#36).
+- [ ] Tạo tài khoản Resend và tên miền gửi mail theo `docs/08-deploy.md` (cần khách).
+- [x] CCPA: trang "Do Not Sell or Share" đọc Global Privacy Control (#44).
+- [x] Fair Housing: nhắc khi mô tả listing có từ ngữ dễ phân biệt, không chặn lưu (#20).
+- [ ] Fair Housing: luật sư duyệt danh sách từ trong `packages/shared/src/lib/fair-housing.ts`.
 - [ ] Văn bản pháp lý thật (privacy, terms) do luật sư duyệt.
-- [ ] Xoá và xuất dữ liệu cá nhân theo yêu cầu.
+- [x] Người dùng tự tải dữ liệu cá nhân của mình (#28).
+- [ ] Xoá tài khoản và dữ liệu cá nhân theo yêu cầu (cần luật sư chốt thời hạn giữ bằng chứng TCPA và nhật ký).
+- [x] Tải tin đã gửi agent, theo email đã xác minh (#44).
+- [ ] Xoá tin đã gửi qua form công khai (cần luật sư chốt thời hạn giữ bằng chứng TCPA).
 
 ## Dữ liệu và hạ tầng
 
-- [ ] Nhập listing từ MLS/IDX (BullMQ + cron, đồng bộ tăng dần theo `source`, `externalId`).
-- [ ] Webhook `revalidateTag` khi listing đổi; `generateSitemaps` khi >50.000 URL.
-- [ ] Sentry + OpenTelemetry; feature flags.
-- [ ] MSW và Testcontainers cho test.
-- [ ] Ảnh qua CDN (Cloudinary/imgix), `opengraph-image` cho trang chi tiết.
+- [x] Nhập nhà từ MLS theo chuẩn RESO, đồng bộ tăng dần theo `source`, `externalId` (#71). Chưa chạy với MLS thật: chờ khách có hợp đồng IDX và khoá.
+- [ ] Theo hợp đồng của MLS: câu miễn trừ, logo, và chép ảnh về kho của mình nếu họ yêu cầu.
+- [x] Webhook `revalidateTag` khi listing đổi (#17).
+- [x] Sitemap chia lô khi >50.000 URL (#24).
+- [x] Theo dõi lỗi bằng Sentry ở web và API, cờ tính năng (#67). Chờ khách tạo tài khoản Sentry để bật.
+- [x] Nâng thư viện: MapLibre 6, knip 6, tsup 9, Next 16.5 và các bản nhỏ (#30).
+- [x] MSW cho test web, kèm test tự gia hạn phiên. Không dùng Testcontainers: `docker compose` và service Postgres của CI đã đủ (#30).
+- [x] Ảnh qua CDN: kho S3-compatible (#65). Chờ khách tạo kho R2 để bật.
 
 ## Trải nghiệm
 
-- [ ] Bản đồ: tìm khi kéo (`/listings/map` theo bbox), cụm marker.
-- [ ] View Transitions: nối chuyển cảnh ảnh card → chi tiết (đã đặt `viewTransitionName`).
-- [ ] Tìm kiếm đã lưu và thông báo nhà mới.
-- [ ] Trang "nhà tương tự", khu vực theo ZIP.
+- [x] Đăng nhập, đăng ký bằng hộp nhỏ ngay trên trang đang xem, xong thì về lại trang đó; nhớ tài khoản cũ trên máy; vào bằng mã gửi qua mail (#73).
+- [x] Đăng nhập hỏi mật khẩu trước, mã gửi qua mail là cách phụ; đăng xuất có hộp hỏi lại; trang của người mua bỏ cột menu tài khoản, chuyển vào menu ở header (#75).
+- [x] Quản lý mời người qua email, đổi vai trò và gỡ người, chuyển nhà với khách sang người khác; tài khoản mẫu và test cho hỗ trợ hệ thống; trang sửa nhà dùng hết bề ngang (#77).
+- [x] Hỗ trợ hệ thống tìm, đổi vai trò, đổi công ty, khoá tài khoản; quản lý xem chi tiết từng nhân viên; lịch sử thay đổi có giá trị cũ và mới (#79).
+- [x] Thêm ảnh ngay lúc tạo nhà, chọn nhiều ảnh một lần, lưới ảnh gọn với nút thêm luôn trong tầm tay (#79).
+- [x] Đổi người phụ trách một căn nhà, một khách; giao hoặc tự nhận yêu cầu bán nhà; hỗ trợ hệ thống phải chọn agent khi tạo nhà (#81).
+- [x] Trang agent gọn trên điện thoại, có nhà đang bán ngay trong danh sách; tìm và lọc khi công ty đông người (#83).
+- [x] So sánh nhà chỉ ra căn hợp nhất với điều khách cần, kèm điểm hơn và điểm thua (#83).
+- [x] Trang khu vực và trang thành phố đồng bộ với trang chủ, có ảnh, số liệu và khu vực khác (#83).
+- [x] Nhà đã lưu: thẻ cao bằng nhau, ghi chú tự thu lại, chọn so sánh ngay trên ảnh (#83).
+- [x] Khu quản lý tìm, lọc, sắp xếp và chia trang được: nhà, tài khoản, nhân viên, hộp thư; sửa xong quay lại đúng chỗ (#85).
+- [x] Trang khu vực theo giao diện sáng hoặc tối, không còn nền tối cố định (#85).
+- [x] Tự lo tài khoản: đổi tên, mật khẩu, xem thiết bị đang đăng nhập, xem lại tin đã gửi (mục G ở `docs/11-product-features.md`) (#87).
+- [x] Quản lý sửa được việc lỡ tay: khôi phục nhà đã gỡ, tạm khoá nhân viên, sửa thông tin công ty (mục H) (#87).
+- [x] Không để lỡ khách: tìm trong hộp thư, lịch hẹn xem nhà, tải danh sách khách (mục I) (#87).
+- [ ] Hỗ trợ hệ thống tạo công ty mới và mời quản lý đầu tiên, làm khi có công ty thứ hai dùng web.
+- [x] Trang dưới `/account` không còn chớp khung chờ khi mở; link chia sẻ luôn có ảnh (#40).
+- [x] Bản đồ: tìm khi kéo (`/listings/map` theo bbox) (#20).
+- [x] View Transitions: nối chuyển cảnh ảnh card → chi tiết (#20).
+- [x] Trang riêng của agent, thẻ agent ở trang nhà, lịch mở cửa và lọc theo cuối tuần (#69).
+- [x] So sánh 2 đến 4 nhà đã lưu, ghi chú riêng tự lưu (#70). Bật ở production bằng cờ `compareHomes`, xem `docs/08-deploy.md`.
+- [x] Lọc theo diện tích, năm xây, HOA, từ khoá; không có nhà thì gợi ý bỏ điều kiện nào (#68).
+- [x] Tìm kiếm đã lưu, số nhà mới hiện trên web (#26).
+- [x] Email báo nhà mới cho tìm kiếm đã lưu, có link huỷ nhận (#48).
+- [ ] Đặt `MAIL_POSTAL_ADDRESS` là địa chỉ thật của công ty để bật email báo nhà mới (cần khách).
+- [x] Trang khu vực lấy tên thành phố thật từ API, đúng với St. Louis, McAllen (#20).
+- [x] Nhà tương tự ở trang chi tiết (#20).
+- [x] Khu vực theo ZIP (#24).

@@ -1,0 +1,103 @@
+'use client';
+
+import { LEAD_STATUSES, type FollowUp as FollowUpData } from '@homes/shared';
+import { NotebookPen } from 'lucide-react';
+import { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Textarea } from '@/components/ui/textarea';
+import type { useFollowUp } from '@/lib/use-follow-up';
+
+const MAX_NOTE = 1000;
+
+interface Props extends FollowUpData {
+  /** Tên khách hoặc địa chỉ, để người dùng trình đọc màn hình biết đang đổi tin nào. */
+  about: string;
+  followUp: ReturnType<typeof useFollowUp>;
+}
+
+/** Trạng thái và ghi chú nội bộ của một tin. */
+export function FollowUp({ about, status, note, followUp }: Props) {
+  const { t } = useTranslation();
+  const id = useId();
+  const [draft, setDraft] = useState<string | null>(null);
+  const onError = () => toast.error(t('inbox.updateFailed'));
+
+  return (
+    <div className="flex flex-col mt-2 gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <fieldset className="flex max-w-full rounded-full bg-surface-muted p-1">
+          <legend className="sr-only">{t('inbox.statusOf', { about })}</legend>
+          {LEAD_STATUSES.map((value) => (
+            <label
+              key={value}
+              className="inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-small text-text-muted outline-offset-2 outline-focus transition-colors hover:text-text has-checked:bg-surface has-checked:font-medium has-checked:text-text has-checked:shadow-sm has-focus-visible:outline-3"
+            >
+              <input
+                type="radio"
+                name={`${id}-status`}
+                className="sr-only"
+                checked={value === status}
+                onChange={() =>
+                  followUp.mutate({ next: { status: value }, previous: { status } }, { onError })
+                }
+              />
+              {t(`inbox.status.${value}`)}
+            </label>
+          ))}
+        </fieldset>
+        {draft === null ? (
+          <Button
+            variant="ghost"
+            onClick={() => setDraft(note)}
+            aria-label={t(note ? 'inbox.editNoteOf' : 'inbox.addNoteOf', { about })}
+          >
+            <NotebookPen aria-hidden className="size-5" />
+            {t(note ? 'inbox.editNote' : 'inbox.addNote')}
+          </Button>
+        ) : null}
+      </div>
+      {draft === null ? (
+        note && (
+          <p className="max-w-[65ch] border-l-2 border-border-strong pl-3 text-small break-words whitespace-pre-line text-text-muted">
+            <span className="sr-only">{t('inbox.note')}: </span>
+            {note}
+          </p>
+        )
+      ) : (
+        <form
+          className="flex max-w-[65ch] flex-col gap-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            followUp.mutate(
+              { next: { note: draft.trim() }, previous: { note } },
+              { onSuccess: () => setDraft(null), onError },
+            );
+          }}
+        >
+          <Field>
+            <FieldLabel htmlFor={`${id}-note`}>{t('inbox.noteLabel')}</FieldLabel>
+            <Textarea
+              id={`${id}-note`}
+              rows={3}
+              maxLength={MAX_NOTE}
+              autoFocus
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+            />
+          </Field>
+          <div className="flex gap-2">
+            <Button type="submit" loading={followUp.isPending}>
+              {t('inbox.saveNote')}
+            </Button>
+            <Button variant="secondary" onClick={() => setDraft(null)}>
+              {t('inbox.cancelNote')}
+            </Button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}

@@ -4,29 +4,110 @@ import {
   keepPreviousData,
   useInfiniteQuery,
   useMutation,
+  useMutationState,
   useQuery,
+  useQueries,
   useQueryClient,
 } from '@tanstack/react-query';
-import type { CreateLeadInput, ListingCard, ListingFilters } from '@homes/shared';
-import { browserApi } from '@/lib/api/client';
+import { useRouter } from 'next/navigation';
+import type { ManagedFilter } from './search-params';
+import { ERROR_CODES } from '@homes/shared';
+import type {
+  Bbox,
+  CreateLeadInput,
+  CreateListingInput,
+  CreateOpenHouseInput,
+  ListingCard,
+  ListingFilters,
+  ManagedPhoto,
+  SavedHome,
+  SavedSearchFilters,
+  UpdateListingInput,
+} from '@homes/shared';
+import { browserApi, photoRequest } from '@/lib/api/client';
+import { useLocale } from '@/lib/use-locale';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
+import { assertPhotoFile, releasePreview } from '@/lib/photo-file';
 import {
+  areasOptions,
   listingDetailOptions,
   listingKeys,
   listingsInfiniteOptions,
+  listingsInMapOptions,
+  managedListingOptions,
+  managedListingsOptions,
   savedHomesOptions,
+  savedSearchesOptions,
+  openHousesOptions,
+  canUploadPhotosOptions,
+  photosOptions,
+  priceEmailOptions,
+  relaxOptions,
 } from './queries';
 
-/** Đổi bộ lọc không làm mất danh sách cũ, chỉ mờ đi trong lúc tải bản mới. */
-export function useListingsSearch(filters: ListingFilters) {
-  return useInfiniteQuery({
+/** Gợi ý nơi tìm. Không tải được thì khách vẫn gõ tay được, nên không cần báo lỗi. */
+export function useAreas() {
+  return useQuery(areasOptions(browserApi));
+}
+
+const SORTERS: Record<ListingFilters['sort'], (a: ListingCard, b: ListingCard) => number> = {
+  newest: () => 0,
+  price_asc: (a, b) => a.priceUsd - b.priceUsd,
+  price_desc: (a, b) => b.priceUsd - a.priceUsd,
+};
+
+/**
+ * Kết quả tìm nhà: theo bộ lọc và phân trang, hoặc theo khung bản đồ khi có `bbox`. Đổi điều kiện
+ * không làm mất danh sách cũ, chỉ mờ đi trong lúc tải bản mới. `homes` là `undefined` khi chưa có gì.
+ */
+export function useHomeSearch(filters: ListingFilters, bbox: Bbox | null) {
+  const list = useInfiniteQuery({
     ...listingsInfiniteOptions(filters, browserApi),
+    enabled: bbox === null,
     placeholderData: keepPreviousData,
   });
+  const area = useQuery({
+    ...listingsInMapOptions(filters, bbox, browserApi),
+    placeholderData: keepPreviousData,
+  });
+  const listed = list.data?.pages.flatMap((page) => page.data);
+  if (bbox) {
+    return {
+      homes: area.data ? [...area.data].sort(SORTERS[filters.sort]) : listed,
+      isError: area.isError,
+      isStale: area.isPlaceholderData || area.isPending,
+      refetch: () => void area.refetch(),
+      more: null,
+    };
+  }
+  return {
+    homes: listed,
+    isError: list.isError,
+    isStale: list.isPlaceholderData,
+    refetch: () => void list.refetch(),
+    more: list.hasNextPage
+      ? { isLoading: list.isFetchingNextPage, load: () => void list.fetchNextPage() }
+      : null,
+  };
+}
+
+/** Gợi ý bỏ điều kiện nào. Không tải được thì khách vẫn còn nút xoá hết, nên không cần báo lỗi. */
+export function useRelaxedFilters(filters: ListingFilters, bbox: Bbox | null) {
+  return useQuery(relaxOptions(filters, bbox, browserApi));
 }
 
 export function useSavedHomes() {
   return useQuery({ ...savedHomesOptions(browserApi), retry: false });
+}
+
+/** `select` trả boolean, nên nút chỉ render lại khi trạng thái của chính nhà đó đổi. */
+function useIsSaved(listingId: string) {
+  const { data = false } = useQuery({
+    ...savedHomesOptions(browserApi),
+    retry: false,
+    select: (homes) => homes.some((home) => home.id === listingId),
+  });
+  return data;
 }
 
 /** Hàm nạp sẵn dữ liệu trang chi tiết, gọi khi rê chuột hoặc focus vào card. */
@@ -35,34 +116,491 @@ export function usePrefetchListing() {
   return (id: string) => void queryClient.prefetchQuery(listingDetailOptions(id, browserApi));
 }
 
-/** Lưu hoặc bỏ lưu một nhà: cập nhật danh sách ngay (optimistic), lỗi thì hoàn lại. */
-export function useToggleSaved(listing: ListingCard) {
+async function putSaved(listingId: string) {
+  const { error, response } = await browserApi.PUT('/api/v1/saved-homes/{listingId}', {
+    params: { path: { listingId } },
+  });
+  if (!response.ok) throw toHttpError(response.status, error);
+}
+
+async function putNote(listingId: string, note: string) {
+  const { error, response } = await browserApi.PUT('/api/v1/saved-homes/{listingId}/note', {
+    params: { path: { listingId } },
+    body: { note },
+  });
+  if (!response.ok) throw toHttpError(response.status, error);
+}
+
+/** Ghi chú của một nhà đã lưu. Các lần lưu chạy lần lượt, nên bản gõ sau luôn thắng. */
+export function useSaveNote(listingId: string) {
   const queryClient = useQueryClient();
-  const saved = useSavedHomes();
-  const isSaved = saved.data?.some((home) => home.id === listing.id) ?? false;
+  return useMutation({
+    scope: { id: `note-${listingId}` },
+    mutationFn: (note: string) => putNote(listingId, note),
+    // Danh sách đang tải dở có thể mang ghi chú cũ về sau.
+    onMutate: () => queryClient.cancelQueries({ queryKey: listingKeys.saved }),
+    onSuccess: (_data, note) => {
+      queryClient.setQueryData<SavedHome[]>(listingKeys.saved, (homes) =>
+        homes?.map((home) => (home.id === listingId ? { ...home, note } : home)),
+      );
+    },
+  });
+}
+
+/** Các nhà để so sánh, theo thứ tự `ids`. Nhà đã gỡ thì chỉ đếm, không làm hỏng cả bảng. */
+export function useComparedHomes(ids: string[]) {
+  return useQueries({
+    queries: ids.map((id) => listingDetailOptions(id, browserApi)),
+    combine: (results) => {
+      const isGone = (error: Error | null) => error instanceof HttpError && error.status === 404;
+      return {
+        homes: results.flatMap(({ data }) => data ?? []),
+        goneCount: results.filter(({ error }) => isGone(error)).length,
+        isPending: results.some((result) => result.isPending),
+        isError: results.some(({ error }) => error !== null && !isGone(error)),
+        refetch: () => results.forEach((result) => void result.refetch()),
+      };
+    },
+  });
+}
+
+/**
+ * Lưu hoặc bỏ lưu một nhà: cập nhật danh sách ngay (optimistic), lỗi thì hoàn lại rồi gọi
+ * `onFailed`. `needsLogin` đúng khi lỗi vì chưa đăng nhập. Bỏ lưu làm mất ghi chú, nên nhà có ghi
+ * chú thì gọi `onNoteLost` kèm hàm lấy lại.
+ */
+export function useToggleSaved(
+  listing: ListingCard,
+  {
+    onFailed,
+    onNoteLost,
+  }: {
+    onFailed: (reason: { needsLogin: boolean }) => void;
+    onNoteLost: (restore: () => void) => void;
+  },
+) {
+  const queryClient = useQueryClient();
+  const isSaved = useIsSaved(listing.id);
+  const restore = useMutation({
+    mutationFn: async (note: string) => {
+      await putSaved(listing.id);
+      await putNote(listing.id, note);
+    },
+    onError: () => onFailed({ needsLogin: false }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: listingKeys.saved }),
+  });
 
   const mutation = useMutation({
     mutationFn: async (nextSaved: boolean) => {
-      const params = { params: { path: { listingId: listing.id } } };
-      const { error, response } = nextSaved
-        ? await browserApi.PUT('/api/v1/saved-homes/{listingId}', params)
-        : await browserApi.DELETE('/api/v1/saved-homes/{listingId}', params);
+      if (nextSaved) return putSaved(listing.id);
+      const { error, response } = await browserApi.DELETE('/api/v1/saved-homes/{listingId}', {
+        params: { path: { listingId: listing.id } },
+      });
       if (!response.ok) throw toHttpError(response.status, error);
     },
     onMutate: async (nextSaved) => {
       await queryClient.cancelQueries({ queryKey: listingKeys.saved });
-      const previous = queryClient.getQueryData<ListingCard[]>(listingKeys.saved);
-      queryClient.setQueryData<ListingCard[]>(listingKeys.saved, (current = []) =>
-        nextSaved ? [listing, ...current] : current.filter((home) => home.id !== listing.id),
+      const previous = queryClient.getQueryData<SavedHome[]>(listingKeys.saved);
+      queryClient.setQueryData<SavedHome[]>(listingKeys.saved, (current = []) =>
+        nextSaved
+          ? [{ ...listing, note: '' }, ...current]
+          : current.filter((home) => home.id !== listing.id),
       );
       return { previous };
     },
-    onError: (_error, _next, context) =>
-      queryClient.setQueryData(listingKeys.saved, context?.previous),
+    onSuccess: (_data, nextSaved, { previous }) => {
+      const note = previous?.find((home) => home.id === listing.id)?.note;
+      if (!nextSaved && note) onNoteLost(() => restore.mutate(note));
+    },
+    onError: (error, _next, context) => {
+      // Chưa từng tải được danh sách (khách): `setQueryData(undefined)` không xoá được bản tạm.
+      if (context?.previous) queryClient.setQueryData(listingKeys.saved, context.previous);
+      else void queryClient.resetQueries({ queryKey: listingKeys.saved });
+      onFailed({ needsLogin: error instanceof HttpError && error.status === 401 });
+    },
     onSettled: () => queryClient.invalidateQueries({ queryKey: listingKeys.saved }),
   });
 
   return { isSaved, toggle: () => mutation.mutate(!isSaved), pending: mutation.isPending };
+}
+
+export function useSavedSearches() {
+  return useQuery({ ...savedSearchesOptions(browserApi), retry: false });
+}
+
+type SaveSearchFailure = 'signed-out' | 'limit' | 'unknown';
+
+function toSaveSearchFailure(error: Error): SaveSearchFailure {
+  if (!(error instanceof HttpError)) return 'unknown';
+  if (error.status === 401) return 'signed-out';
+  return error.code === ERROR_CODES.SAVED_SEARCH_LIMIT ? 'limit' : 'unknown';
+}
+
+export function useSaveSearch({
+  onSaved,
+  onFailed,
+}: {
+  onSaved: () => void;
+  onFailed: (reason: SaveSearchFailure) => void;
+}) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (filters: SavedSearchFilters) => {
+      const { error, response } = await browserApi.POST('/api/v1/saved-searches', {
+        body: { filters },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => {
+      onSaved();
+      return queryClient.invalidateQueries({ queryKey: listingKeys.savedSearches });
+    },
+    onError: (error) => onFailed(toSaveSearchFailure(error)),
+  });
+}
+
+/** Mở một tìm kiếm thì nhà ở đó không còn là nhà mới. */
+export function useMarkSearchViewed(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { error, response } = await browserApi.POST('/api/v1/saved-searches/{id}/viewed', {
+        params: { path: { id } },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: listingKeys.savedSearches }),
+  });
+}
+
+/** Bật hoặc tắt email báo nhà mới, viết bằng ngôn ngữ đang xem. */
+export function useSetSearchEmail(id: string) {
+  const queryClient = useQueryClient();
+  const locale = useLocale();
+  return useMutation({
+    mutationFn: async (isOn: boolean) => {
+      const { error, response } = await browserApi.PUT('/api/v1/saved-searches/{id}/email', {
+        params: { path: { id } },
+        body: { isOn, locale },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: listingKeys.savedSearches }),
+  });
+}
+
+/** Không tải được thì nút không hiện, nên không cần báo lỗi. */
+export function usePriceEmail() {
+  return useQuery({ ...priceEmailOptions(browserApi), retry: false });
+}
+
+/** Bật hoặc tắt email báo giảm giá, viết bằng ngôn ngữ đang xem. */
+export function useSetPriceEmail() {
+  const queryClient = useQueryClient();
+  const locale = useLocale();
+  return useMutation({
+    mutationFn: async (isOn: boolean) => {
+      const { error, response } = await browserApi.PUT('/api/v1/saved-homes/price-emails', {
+        body: { isOn, locale },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: listingKeys.priceEmail }),
+  });
+}
+
+const UNSUBSCRIBE_PATHS = {
+  searches: '/api/v1/saved-searches/unsubscribe',
+  prices: '/api/v1/saved-homes/unsubscribe',
+} as const;
+/** Loại email đang huỷ: nhà mới theo tìm kiếm, hoặc giảm giá nhà đã lưu. */
+export type EmailList = keyof typeof UNSUBSCRIBE_PATHS;
+
+/** Huỷ mọi email của một loại bằng mã trong mail, không cần đăng nhập. */
+export function useUnsubscribe(list: EmailList) {
+  return useMutation({
+    mutationFn: async (token: string) => {
+      const { error, response } = await browserApi.POST(UNSUBSCRIBE_PATHS[list], {
+        params: { query: { token } },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+  });
+}
+
+export function useRemoveSearch(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { error, response } = await browserApi.DELETE('/api/v1/saved-searches/{id}', {
+        params: { path: { id } },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: listingKeys.savedSearches }),
+  });
+}
+
+export function useManagedListings(filter: ManagedFilter) {
+  return useQuery({
+    ...managedListingsOptions(filter, browserApi),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useManagedListing(id: string) {
+  return useQuery(managedListingOptions(id, browserApi));
+}
+
+/** Nhà vừa đổi: tải lại mọi danh sách, và bỏ bản trang công khai mà router đang giữ. */
+function useRefreshListings() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  return () => {
+    queryClient.removeQueries({ queryKey: listingKeys.all, type: 'inactive' });
+    router.refresh();
+    return queryClient.invalidateQueries({ queryKey: listingKeys.managed });
+  };
+}
+
+export type SaveListingInput =
+  { id: null; values: CreateListingInput } | { id: string; values: UpdateListingInput };
+
+/** Thêm nhà khi `id` là `null`, ngược lại sửa nhà đó. */
+export function useSaveListing() {
+  const refresh = useRefreshListings();
+  const mutation = useMutation({
+    /** Trả về `id` của nhà vừa lưu. */
+    mutationFn: async ({ id, values }: SaveListingInput) => {
+      if (id === null) {
+        const { data, error, response } = await browserApi.POST('/api/v1/listings', {
+          body: values,
+        });
+        if (!data) throw toHttpError(response.status, error);
+        return data.data.id;
+      }
+      const { error, response } = await browserApi.PATCH('/api/v1/listings/{id}', {
+        params: { path: { id } },
+        body: values,
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+      return id;
+    },
+    onSuccess: refresh,
+  });
+  /** API không tìm ra địa chỉ trên bản đồ, người dùng cần nhập toạ độ. */
+  const isNotLocated =
+    mutation.error instanceof HttpError && mutation.error.code === ERROR_CODES.ADDRESS_NOT_LOCATED;
+  return { ...mutation, isNotLocated };
+}
+
+/** Đổi người đứng tên nhà. */
+export function useAssignListing(id: string) {
+  const refresh = useRefreshListings();
+  return useMutation({
+    mutationFn: async (agentId: string) => {
+      const { error, response } = await browserApi.PUT('/api/v1/listings/{id}/agent', {
+        params: { path: { id } },
+        body: { agentId },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: refresh,
+  });
+}
+
+export function useRemoveListing(id: string) {
+  const refresh = useRefreshListings();
+  return useMutation({
+    mutationFn: async () => {
+      const { error, response } = await browserApi.DELETE('/api/v1/listings/{id}', {
+        params: { path: { id } },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: refresh,
+  });
+}
+
+/** Nhà trở lại ở trạng thái ngừng bán. */
+export function useRestoreListing(id: string) {
+  const refresh = useRefreshListings();
+  return useMutation({
+    mutationFn: async () => {
+      const { error, response } = await browserApi.POST('/api/v1/listings/{id}/restore', {
+        params: { path: { id } },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    // Không chờ tải lại: dòng này rời danh sách, khi đó lời báo thành công sẽ không chạy.
+    onSuccess: () => {
+      void refresh();
+    },
+  });
+}
+
+export const usePhotos = (id: string) => useQuery(photosOptions(id, browserApi));
+
+/** Sửa danh sách ảnh đang giữ, không cần tải lại. */
+function useSetPhotos(id: string) {
+  const queryClient = useQueryClient();
+  return (change: (photos: ManagedPhoto[]) => ManagedPhoto[]) =>
+    queryClient.setQueryData(
+      photosOptions(id, browserApi).queryKey,
+      (old) => old && { ...old, photos: change(old.photos) },
+    );
+}
+
+/**
+ * Tải ảnh lên lần lượt từng tấm, theo đúng thứ tự đã chọn. Các lượt tải nằm ở bộ nhớ của TanStack
+ * Query, nên chạy tiếp khi sang trang khác. Nhận `id` lúc gọi, vì nhà mới chỉ có `id` sau khi lưu.
+ */
+export function useUploadPhotos() {
+  const queryClient = useQueryClient();
+  const refresh = useRefreshListings();
+  return (id: string, files: File[]) => {
+    const mutationKey = listingKeys.photoUploads(id);
+    for (const file of files) {
+      const upload = queryClient.getMutationCache().build(queryClient, {
+        mutationKey,
+        scope: { id: mutationKey.join() },
+        gcTime: 60 * 60_000,
+        mutationFn: async (photo: File) => {
+          assertPhotoFile(photo);
+          const { data, error, response } = await browserApi.POST('/api/v1/listings/{id}/photos', {
+            params: { path: { id } },
+            ...photoRequest(photo),
+          });
+          if (!data) throw toHttpError(response.status, error);
+          return data.data;
+        },
+        onSuccess: (added: ManagedPhoto) => {
+          queryClient.setQueryData(
+            photosOptions(id, browserApi).queryKey,
+            (old) => old && { ...old, photos: [...old.photos, added] },
+          );
+          releasePreview(file);
+          // Chỉ làm mới các trang khác sau tấm cuối.
+          if (queryClient.isMutating({ mutationKey }) === 1) void refresh();
+        },
+      });
+      // Lỗi hiện ở danh sách ảnh, từ trạng thái của lượt tải.
+      void upload.execute(file).catch(() => undefined);
+    }
+  };
+}
+
+/** Các ảnh của một nhà đang chờ, đang tải hoặc bị lỗi. */
+export function usePhotoUploads(id: string) {
+  const cache = useQueryClient().getMutationCache();
+  const mutationKey = listingKeys.photoUploads(id);
+  const uploads = useMutationState({
+    filters: { mutationKey, predicate: ({ state }) => state.status !== 'success' },
+    select: ({ mutationId, state }) => ({
+      id: mutationId,
+      file: state.variables as File,
+      error: state.error,
+      isWaiting: state.isPaused,
+    }),
+  });
+  const dismiss = (uploadId: number) => {
+    const failed = cache.find({ mutationKey, predicate: (item) => item.mutationId === uploadId });
+    if (failed) cache.remove(failed);
+  };
+  return { uploads, dismiss };
+}
+
+export const useCanUploadPhotos = () => useQuery(canUploadPhotosOptions(browserApi));
+
+/** Lưu thứ tự, mô tả và ngày đêm. Màn hình đổi ngay; các lần lưu chạy lần lượt để không đè nhau. */
+export function useUpdatePhotos(id: string) {
+  const queryClient = useQueryClient();
+  const refresh = useRefreshListings();
+  const setPhotos = useSetPhotos(id);
+  return useMutation({
+    scope: { id: listingKeys.photos(id).join() },
+    mutationFn: async (photos: ManagedPhoto[]) => {
+      const { error, response } = await browserApi.PATCH('/api/v1/listings/{id}/photos', {
+        params: { path: { id } },
+        body: {
+          photos: photos.map(({ id: photoId, alt, light }) => ({ id: photoId, alt, light })),
+        },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onMutate: (photos) => {
+      setPhotos(() => photos);
+    },
+    onSuccess: refresh,
+    onError: () => queryClient.invalidateQueries({ queryKey: listingKeys.photos(id) }),
+  });
+}
+
+export function useRemovePhoto(id: string, photoId: string) {
+  const refresh = useRefreshListings();
+  const setPhotos = useSetPhotos(id);
+  return useMutation({
+    scope: { id: listingKeys.photos(id).join() },
+    mutationFn: async () => {
+      const { error, response } = await browserApi.DELETE(
+        '/api/v1/listings/{id}/photos/{photoId}',
+        { params: { path: { id, photoId } } },
+      );
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => {
+      setPhotos((photos) => photos.filter((photo) => photo.id !== photoId));
+      void refresh();
+    },
+  });
+}
+
+export const useOpenHouses = (id: string) => useQuery(openHousesOptions(id, browserApi));
+
+/** Xong thì đọc lại danh sách, để đúng thứ tự và bỏ buổi vừa qua. */
+function useRefreshOpenHouses(id: string) {
+  const queryClient = useQueryClient();
+  const refresh = useRefreshListings();
+  return async () => {
+    void refresh();
+    await queryClient.invalidateQueries({ queryKey: listingKeys.openHouses(id) });
+  };
+}
+
+/** Lý do chưa thêm được, để form chỉ đúng cách sửa. */
+function openHouseProblem(error: Error): 'date' | 'limit' | 'add' {
+  const code = error instanceof HttpError ? error.code : null;
+  if (code === ERROR_CODES.OPEN_HOUSE_DATE) return 'date';
+  return code === ERROR_CODES.OPEN_HOUSE_LIMIT ? 'limit' : 'add';
+}
+
+export function useAddOpenHouse(id: string) {
+  const refresh = useRefreshOpenHouses(id);
+  const mutation = useMutation({
+    mutationFn: async (body: CreateOpenHouseInput) => {
+      const { error, response } = await browserApi.POST('/api/v1/listings/{id}/open-houses', {
+        params: { path: { id } },
+        body,
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: refresh,
+  });
+  return { ...mutation, problem: mutation.isError ? openHouseProblem(mutation.error) : null };
+}
+
+export function useRemoveOpenHouse(id: string) {
+  const refresh = useRefreshOpenHouses(id);
+  return useMutation({
+    mutationFn: async (openHouseId: string) => {
+      const { error, response } = await browserApi.DELETE(
+        '/api/v1/listings/{id}/open-houses/{openHouseId}',
+        { params: { path: { id, openHouseId } } },
+      );
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: refresh,
+  });
 }
 
 export function useCreateLead() {

@@ -1,0 +1,77 @@
+import type { CreateLeadInput } from '@homes/shared';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { expect, it } from 'vitest';
+import { apiUrl, server } from '@/test/server';
+import { ContactAgentForm } from './contact-agent-form';
+
+function show() {
+  const sent: CreateLeadInput[] = [];
+  server.use(
+    http.post(apiUrl('/leads'), async ({ request }) => {
+      sent.push((await request.json()) as CreateLeadInput);
+      return HttpResponse.json({ data: { id: 'lead' } }, { status: 202 });
+    }),
+  );
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <ContactAgentForm listingId="home" />
+    </QueryClientProvider>,
+  );
+  return sent;
+}
+const fill = async () => {
+  await userEvent.type(screen.getByLabelText('Your name'), 'Ann');
+  await userEvent.type(screen.getByLabelText('Email'), 'ann@example.com');
+};
+const submit = () => userEvent.click(screen.getByRole('button', { name: 'Send message' }));
+
+it('hẹn xem nhà gửi ngày và buổi đã chọn', async () => {
+  const sent = show();
+  await fill();
+  await userEvent.click(screen.getByRole('checkbox', { name: 'I want to see this home' }));
+  await userEvent.click(screen.getByRole('radio', { name: 'Evening' }));
+  await submit();
+  await screen.findByRole('status');
+  expect(sent[0]).toMatchObject({
+    tourDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+    tourPart: 'evening',
+  });
+});
+
+it('số điện thoại không bắt buộc, kể cả khi gõ rồi xoá', async () => {
+  const sent = show();
+  await fill();
+  const phone = screen.getByLabelText('Phone (optional)');
+  await userEvent.type(phone, '408');
+  await submit();
+  expect(await screen.findByText('Enter a 10-digit US phone number.')).toBeInTheDocument();
+  await userEvent.clear(phone);
+  await submit();
+  await screen.findByRole('status');
+  expect(sent[0]).not.toHaveProperty('phone');
+});
+
+it('bỏ chọn hẹn xem nhà thì không gửi ngày', async () => {
+  const sent = show();
+  await fill();
+  const want = screen.getByRole('checkbox', { name: 'I want to see this home' });
+  await userEvent.click(want);
+  await userEvent.click(want);
+  await submit();
+  await screen.findByRole('status');
+  expect(sent[0]).not.toHaveProperty('tourDate');
+  expect(sent[0]).not.toHaveProperty('tourPart');
+});
+
+it('xoá trống ngày thì báo lỗi, không gửi', async () => {
+  const sent = show();
+  await fill();
+  await userEvent.click(screen.getByRole('checkbox', { name: 'I want to see this home' }));
+  await userEvent.clear(screen.getByLabelText('Day'));
+  await submit();
+  expect(await screen.findByText(/^Choose a day/)).toBeInTheDocument();
+  expect(sent).toEqual([]);
+});

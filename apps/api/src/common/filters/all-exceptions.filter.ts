@@ -1,5 +1,6 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException } from '@nestjs/common';
 import { ERROR_CODES, type ApiError, type ErrorCode } from '@homes/shared';
+import { setTag } from '@sentry/nestjs';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
 const CODE_BY_STATUS: Record<number, ErrorCode> = {
@@ -67,7 +68,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const { status, code, message, details } = normalize(exception);
 
     if (status >= 500) {
-      // Logger của request đã gắn sẵn requestId.
+      // Log ở mức này cũng thành sự cố trên Sentry, tìm được theo mã mà người dùng thấy.
+      setTag('requestId', request.id);
       const err = exception instanceof Error ? exception : new Error(String(exception));
       request.log.error({ err }, 'Unhandled error');
     }

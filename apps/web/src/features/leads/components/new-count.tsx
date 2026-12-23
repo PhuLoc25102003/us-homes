@@ -1,0 +1,32 @@
+'use client';
+
+import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/utils';
+import { useInboxCounts } from '../hooks';
+
+const MAX_SHOWN = 99;
+
+interface Props {
+  of: 'all' | 'leads' | 'sellerRequests';
+  className?: string;
+}
+
+/** Số tin mới. Không có tin, hoặc không đọc được, thì không hiện gì. */
+export function NewCount({ of, className }: Props) {
+  const { t } = useTranslation();
+  const { data } = useInboxCounts();
+  if (!data) return null;
+  const count = of === 'all' ? data.leads + data.sellerRequests : data[of];
+  if (count === 0) return null;
+  return (
+    <span
+      className={cn(
+        'inline-grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-tiny font-semibold text-primary-fg',
+        className,
+      )}
+    >
+      <span aria-hidden>{count > MAX_SHOWN ? `${MAX_SHOWN}+` : count}</span>
+      <span className="sr-only">{t('inbox.newCount', { count })}</span>
+    </span>
+  );
+}

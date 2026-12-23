@@ -1,8 +1,43 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { createLeadSchema, leadCreatedResponseSchema, leadListResponseSchema } from '@homes/shared';
-import type { CreateLeadInput } from '@homes/shared';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  Post,
+  Put,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiCookieAuth, ApiOkResponse, ApiOperation, ApiProduces, ApiTags } from '@nestjs/swagger';
+import {
+  assignAgentSchema,
+  createLeadSchema,
+  followUpResponseSchema,
+  inboxQuerySchema,
+  inboxCountsResponseSchema,
+  inboxSearchSchema,
+  leadCreatedResponseSchema,
+  leadExportQuerySchema,
+  leadListResponseSchema,
+  tourQuerySchema,
+  updateFollowUpSchema,
+} from '@homes/shared';
+import type {
+  AssignAgentInput,
+  CreateLeadInput,
+  InboxQuery,
+  InboxSearch,
+  LeadExportQuery,
+  TourQuery,
+  UpdateFollowUpInput,
+} from '@homes/shared';
 import type { FastifyRequest } from 'fastify';
+import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -36,10 +71,102 @@ export class LeadsController {
 
   @Get()
   @Roles('AGENT', 'BROKER_ADMIN')
-  @ApiBearerAuth()
+  @ApiCookieAuth()
   @ApiOperation({ summary: 'Leads assigned to the agent, or the whole brokerage for its admin' })
+  @ApiZodQuery(inboxQuerySchema)
   @ApiZodResponse(leadListResponseSchema)
-  list(@CurrentUser() user: CurrentUserData, @Req() request: FastifyRequest) {
-    return this.leads.list(user, request.ip);
+  list(
+    @Query(new ZodValidationPipe(inboxQuerySchema)) query: InboxQuery,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.leads.list(query, user, request.ip);
+  }
+
+  @Post('search')
+  @HttpCode(HttpStatus.OK)
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Find leads by name, email, phone or address, same scope as the list' })
+  @ApiZodBody(inboxSearchSchema)
+  @ApiZodResponse(leadListResponseSchema)
+  search(
+    @Body(new ZodValidationPipe(inboxSearchSchema)) query: InboxSearch,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.leads.list(query, user, request.ip);
+  }
+
+  @Get('tours')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Open leads with a visit from today on, soonest first' })
+  @ApiZodQuery(tourQuerySchema)
+  @ApiZodResponse(leadListResponseSchema)
+  tours(
+    @Query(new ZodValidationPipe(tourQuerySchema)) query: TourQuery,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.leads.tours(query, user, request.ip);
+  }
+
+  @Get('export')
+  @Roles('BROKER_ADMIN')
+  @ApiCookieAuth()
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  @Header('Content-Disposition', 'attachment; filename="clients.csv"')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: 'CSV file with the newest leads of the brokerage' })
+  @ApiZodQuery(leadExportQuerySchema)
+  @ApiProduces('text/csv')
+  @ApiOkResponse({ schema: { type: 'string' } })
+  exportCsv(
+    @Query(new ZodValidationPipe(leadExportQuerySchema)) { locale }: LeadExportQuery,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.leads.exportCsv(locale, user, request.ip);
+  }
+
+  @Get('counts')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'New leads and seller requests the caller can open' })
+  @ApiZodResponse(inboxCountsResponseSchema)
+  counts(@CurrentUser() user: CurrentUserData) {
+    return this.leads.counts(user);
+  }
+
+  /** Chỉ trong công ty của người gọi: lead của công ty khác trả 404. */
+  @Put(':id/agent')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Roles('BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Give a lead to someone else in the brokerage' })
+  @ApiZodBody(assignAgentSchema)
+  assign(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(assignAgentSchema)) { agentId }: AssignAgentInput,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.leads.assign(id, agentId, user, request.ip);
+  }
+
+  @Patch(':id')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Change the status or the internal note of a lead' })
+  @ApiZodBody(updateFollowUpSchema)
+  @ApiZodResponse(followUpResponseSchema)
+  update(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(updateFollowUpSchema)) dto: UpdateFollowUpInput,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.leads.update(id, dto, user, request.ip);
   }
 }

@@ -1,6 +1,7 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
-import { AccessTokenService } from '../../src/common/auth/access-token.service';
+import type { FastifyRequest } from 'fastify';
 import type { Prisma } from '../../src/generated/prisma/client';
+import { SessionService } from '../../src/common/auth/session.service';
 import { PrismaService } from '../../src/infrastructure/prisma/prisma.service';
 
 let sequence = 0;
@@ -9,13 +10,22 @@ const next = () => (sequence += 1);
 /** Tạo người dùng và header đăng nhập: `request(...).set(user.auth)`. */
 export async function createUser(
   app: NestFastifyApplication,
-  data: Partial<Prisma.UserUncheckedCreateInput> = {},
+  { deletedAt, lockedAt, mfaEnabled, ...data }: Partial<Prisma.UserUncheckedCreateInput> = {},
 ) {
-  const user = await app.get(PrismaService).user.create({
+  const { user: users } = app.get(PrismaService);
+  const created = await users.create({
     data: { email: `user-${next()}@example.com`, displayName: 'Test user', ...data },
   });
-  const token = await app.get(AccessTokenService).sign(user);
-  return { ...user, auth: { authorization: `Bearer ${token}` } };
+  const request = { headers: {}, ip: '127.0.0.1' } as FastifyRequest;
+  const { cookies } = await app.get(SessionService).start(created.id, request);
+  // Đăng nhập xong mới khoá, xoá hoặc bật xác thực hai lớp, vì các tài khoản đó không vào thẳng được.
+  // Nhân viên mặc định đã bật, để test nghiệp vụ không phải lo bước này.
+  const user = await users.update({
+    where: { id: created.id },
+    data: { deletedAt, lockedAt, mfaEnabled: mfaEnabled ?? created.role !== 'BUYER' },
+  });
+  const cookie = cookies.map((value) => value.split(';')[0]).join('; ');
+  return { ...user, auth: { cookie, origin: 'http://localhost:3000' } };
 }
 
 export function createBrokerage(app: NestFastifyApplication) {
