@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { BaseRepository } from '../../common/base/base.repository';
-import { handledBy, olderThan } from '../../common/base/pagination';
-import type { InboxQuery, UpdateFollowUpInput } from '@homes/shared';
+import { decodeCursor, handledBy, olderThan } from '../../common/base/pagination';
+import { contains, phoneDigits, wordsOf } from '../../common/base/text-search';
+import { TOUR_PARTS, tourPartSchema } from '@homes/shared';
+import type { InboxQuery, TourQuery, UpdateFollowUpInput } from '@homes/shared';
 import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
@@ -32,6 +34,45 @@ const LEAD_SELECT = {
 /** Agent chỉ thấy lead được giao; quản lý công ty thấy lead của cả công ty. */
 export type LeadScope = { assignedAgentId: string } | { brokerageId: string };
 
+/** Mọi từ phải có trong tên, email hay địa chỉ nhà, hoặc cả dòng là một phần số điện thoại. */
+function matching(text = ''): Prisma.LeadWhereInput {
+  const words = wordsOf(text);
+  if (words.length === 0) return {};
+  const digits = phoneDigits(text);
+  return {
+    OR: [
+      {
+        AND: words.map(contains).map((word) => ({
+          OR: [
+            { name: word },
+            { email: word },
+            { listing: { addressLine: word } },
+            { listing: { city: word } },
+            { listing: { state: word } },
+            { listing: { postalCode: word } },
+          ],
+        })),
+      },
+      ...(digits ? [{ phone: { contains: digits } }] : []),
+    ],
+  };
+}
+
+/** Đọc cursor của `tourCursor`: ngày, buổi trong ngày, rồi `id`. */
+function laterTours(cursor?: string): Prisma.LeadWhereInput {
+  const { d, p, id } = (cursor && decodeCursor(cursor)) || {};
+  const day = new Date(typeof d === 'string' ? d : NaN);
+  const part = tourPartSchema.safeParse(p).data;
+  if (Number.isNaN(day.getTime()) || !part || typeof id !== 'string') return {};
+  return {
+    OR: [
+      { tourDate: { gt: day } },
+      { tourDate: day, tourPart: { in: TOUR_PARTS.slice(TOUR_PARTS.indexOf(part) + 1) } },
+      { tourDate: day, tourPart: part, id: { gt: id } },
+    ],
+  };
+}
+
 @Injectable()
 export class LeadsRepository extends BaseRepository {
   constructor(prisma: PrismaService) {
@@ -57,12 +98,40 @@ export class LeadsRepository extends BaseRepository {
     return this.prisma.lead.create({ data, select: { id: true } });
   }
 
-  list(scope: LeadScope, { status, agentId, cursor, limit }: InboxQuery) {
+  list(scope: LeadScope, { status, agentId, cursor, limit, text }: InboxQuery & { text?: string }) {
     return this.prisma.lead.findMany({
-      where: { AND: [scope, { status }, handledBy(agentId), olderThan(cursor)] },
+      where: {
+        AND: [scope, { status }, handledBy(agentId), matching(text), olderThan(cursor)],
+      },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: limit + 1,
       select: LEAD_SELECT,
+    });
+  }
+
+  /** Buổi hẹn từ ngày `from`, gần nhất trước. Tin đã đóng là hẹn đã xong hoặc đã huỷ. */
+  tours(scope: LeadScope, from: Date, { agentId, cursor, limit }: TourQuery) {
+    return this.prisma.lead.findMany({
+      where: {
+        AND: [
+          scope,
+          { tourDate: { gte: from }, status: { not: 'closed' } },
+          handledBy(agentId),
+          laterTours(cursor),
+        ],
+      },
+      orderBy: [{ tourDate: 'asc' }, { tourPart: 'asc' }, { id: 'asc' }],
+      take: limit + 1,
+      select: LEAD_SELECT,
+    });
+  }
+
+  forExport(scope: LeadScope, take: number) {
+    return this.prisma.lead.findMany({
+      where: scope,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take,
+      select: { ...LEAD_SELECT, contactConsent: true },
     });
   }
 

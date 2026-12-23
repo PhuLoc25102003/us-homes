@@ -1123,6 +1123,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/leads/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Find leads by name, email, phone or address, same scope as the list */
+        post: operations["LeadsController_search"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/tours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open leads with a visit from today on, soonest first */
+        get: operations["LeadsController_tours"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CSV file with the newest leads of the brokerage */
+        get: operations["LeadsController_exportCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/leads/counts": {
         parameters: {
             query?: never;
@@ -1186,6 +1237,23 @@ export interface paths {
         put?: never;
         /** Ask what a home could sell for */
         post: operations["SellerRequestsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/seller-requests/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Find seller requests by phone or address, same scope as the list */
+        post: operations["SellerRequestsController_search"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2763,7 +2831,7 @@ export interface operations {
                         data: {
                             id: string;
                             /** @enum {string} */
-                            action: "listing.create" | "listing.update" | "listing.assign" | "listing.delete" | "listing.restore" | "listing.photo.add" | "listing.photo.update" | "listing.photo.delete" | "listing.open-house.add" | "listing.open-house.remove" | "staff.invite" | "staff.invite.cancel" | "staff.join" | "staff.role" | "staff.remove" | "mfa.reset" | "user.update" | "user.lock" | "user.unlock" | "lead.update" | "lead.assign" | "seller-request.update" | "seller-request.assign" | "agent.profile.update" | "agent.photo.update" | "agent.photo.delete" | "mfa.enable" | "mfa.disable" | "mfa.backup-codes.renew" | "passkey.add" | "passkey.remove" | "user.rename" | "brokerage.update" | "password.change" | "session.end" | "lead.list" | "seller-request.list" | "user.list" | "user.view" | "user.export";
+                            action: "listing.create" | "listing.update" | "listing.assign" | "listing.delete" | "listing.restore" | "listing.photo.add" | "listing.photo.update" | "listing.photo.delete" | "listing.open-house.add" | "listing.open-house.remove" | "staff.invite" | "staff.invite.cancel" | "staff.join" | "staff.role" | "staff.remove" | "mfa.reset" | "user.update" | "user.lock" | "user.unlock" | "lead.update" | "lead.assign" | "lead.export" | "seller-request.update" | "seller-request.assign" | "agent.profile.update" | "agent.photo.update" | "agent.photo.delete" | "mfa.enable" | "mfa.disable" | "mfa.backup-codes.renew" | "passkey.add" | "passkey.remove" | "user.rename" | "brokerage.update" | "password.change" | "session.end" | "lead.list" | "seller-request.list" | "user.list" | "user.view" | "user.export";
                             at: string;
                             actorName: string | null;
                             subject: {
@@ -2811,7 +2879,7 @@ export interface operations {
                         data: {
                             id: string;
                             /** @enum {string} */
-                            action: "listing.create" | "listing.update" | "listing.assign" | "listing.delete" | "listing.restore" | "listing.photo.add" | "listing.photo.update" | "listing.photo.delete" | "listing.open-house.add" | "listing.open-house.remove" | "staff.invite" | "staff.invite.cancel" | "staff.join" | "staff.role" | "staff.remove" | "mfa.reset" | "user.update" | "user.lock" | "user.unlock" | "lead.update" | "lead.assign" | "seller-request.update" | "seller-request.assign" | "agent.profile.update" | "agent.photo.update" | "agent.photo.delete" | "mfa.enable" | "mfa.disable" | "mfa.backup-codes.renew" | "passkey.add" | "passkey.remove" | "user.rename" | "brokerage.update" | "password.change" | "session.end" | "lead.list" | "seller-request.list" | "user.list" | "user.view" | "user.export";
+                            action: "listing.create" | "listing.update" | "listing.assign" | "listing.delete" | "listing.restore" | "listing.photo.add" | "listing.photo.update" | "listing.photo.delete" | "listing.open-house.add" | "listing.open-house.remove" | "staff.invite" | "staff.invite.cancel" | "staff.join" | "staff.role" | "staff.remove" | "mfa.reset" | "user.update" | "user.lock" | "user.unlock" | "lead.update" | "lead.assign" | "lead.export" | "seller-request.update" | "seller-request.assign" | "agent.profile.update" | "agent.photo.update" | "agent.photo.delete" | "mfa.enable" | "mfa.disable" | "mfa.backup-codes.renew" | "passkey.add" | "passkey.remove" | "user.rename" | "brokerage.update" | "password.change" | "session.end" | "lead.list" | "seller-request.list" | "user.list" | "user.view" | "user.export";
                             at: string;
                             actorName: string | null;
                             subject: {
@@ -4322,6 +4390,141 @@ export interface operations {
             };
         };
     };
+    LeadsController_search: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    cursor?: string;
+                    /** @default 24 */
+                    limit?: number;
+                    /** @enum {string} */
+                    status?: "new" | "contacted" | "closed";
+                    agentId?: string;
+                    text: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            listing: {
+                                id: string;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                isRemoved: boolean;
+                            };
+                            name: string;
+                            email: string;
+                            phone: string | null;
+                            message: string;
+                            tourDate: string | null;
+                            tourPart: ("morning" | "afternoon" | "evening") | null;
+                            createdAt: string;
+                            agent: {
+                                id: string;
+                                name: string;
+                            } | null;
+                            /** @enum {string} */
+                            status: "new" | "contacted" | "closed";
+                            note: string;
+                        }[];
+                        meta: {
+                            nextCursor: string | null;
+                            limit: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    LeadsController_tours: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+                agentId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            listing: {
+                                id: string;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                isRemoved: boolean;
+                            };
+                            name: string;
+                            email: string;
+                            phone: string | null;
+                            message: string;
+                            tourDate: string | null;
+                            tourPart: ("morning" | "afternoon" | "evening") | null;
+                            createdAt: string;
+                            agent: {
+                                id: string;
+                                name: string;
+                            } | null;
+                            /** @enum {string} */
+                            status: "new" | "contacted" | "closed";
+                            note: string;
+                        }[];
+                        meta: {
+                            nextCursor: string | null;
+                            limit: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    LeadsController_exportCsv: {
+        parameters: {
+            query?: {
+                locale?: "en" | "es";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
     LeadsController_counts: {
         parameters: {
             query?: never;
@@ -4475,6 +4678,55 @@ export interface operations {
                     "application/json": {
                         data: {
                             id: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    SellerRequestsController_search: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    cursor?: string;
+                    /** @default 24 */
+                    limit?: number;
+                    /** @enum {string} */
+                    status?: "new" | "contacted" | "closed";
+                    agentId?: string;
+                    text: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            address: string;
+                            phone: string;
+                            createdAt: string;
+                            agent: {
+                                id: string;
+                                name: string;
+                            } | null;
+                            /** @enum {string} */
+                            status: "new" | "contacted" | "closed";
+                            note: string;
+                        }[];
+                        meta: {
+                            nextCursor: string | null;
+                            limit: number;
                         };
                     };
                 };

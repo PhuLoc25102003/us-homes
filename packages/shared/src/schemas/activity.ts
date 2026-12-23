@@ -26,7 +26,13 @@ export const ACTIVITY_ACTIONS = {
     'user.lock',
     'user.unlock',
   ],
-  clients: ['lead.update', 'lead.assign', 'seller-request.update', 'seller-request.assign'],
+  clients: [
+    'lead.update',
+    'lead.assign',
+    'lead.export',
+    'seller-request.update',
+    'seller-request.assign',
+  ],
   accounts: [
     'agent.profile.update',
     'agent.photo.update',

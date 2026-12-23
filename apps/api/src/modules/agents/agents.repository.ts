@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Role, StaffRole, UpdateAgentProfileInput } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
+import { contains } from '../../common/base/text-search';
 import type { Prisma } from '../../generated/prisma/client';
 import { afterName, type NameCursor } from '../../common/base/name-cursor';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
@@ -103,11 +104,7 @@ export class AgentsRepository extends BaseRepository {
           : { brokerageId, role: { in: ['AGENT', 'BROKER_ADMIN'] } }),
         deletedAt: null,
         // `AND` để `role` người dùng chọn chỉ thu hẹp phạm vi ở trên, không thay nó.
-        AND: [
-          { role },
-          text ? { displayName: { contains: text, mode: 'insensitive' } } : {},
-          afterName(after) ?? {},
-        ],
+        AND: [{ role }, text ? { displayName: contains(text) } : {}, afterName(after) ?? {}],
       },
       orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
       take,

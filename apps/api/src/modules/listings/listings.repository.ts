@@ -16,6 +16,7 @@ import type {
   UpdateListingInput,
 } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
+import { contains, wordsOf } from '../../common/base/text-search';
 import { decodeCursor } from '../../common/base/pagination';
 import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
@@ -157,7 +158,6 @@ const INDEXED = {
 } satisfies Prisma.ListingWhereInput;
 
 /** `%` và `_` là ký tự đại diện của `LIKE`, Prisma không tự thoát chúng. */
-const escapeLike = (text: string) => text.replace(/[\\%_]/g, '\\$&');
 
 export function filtersToWhere(filters: Partial<ListingFilters>): Prisma.ListingWhereInput {
   const { state, city, zip, minPrice, maxPrice, beds, baths, type, status } = filters;
@@ -185,7 +185,7 @@ export function filtersToWhere(filters: Partial<ListingFilters>): Prisma.Listing
     ...(maxHoa !== undefined
       ? { OR: [{ hoaMonthlyUsd: null }, { hoaMonthlyUsd: { lte: maxHoa } }] }
       : {}),
-    ...(keyword ? { description: { contains: escapeLike(keyword), mode: 'insensitive' } } : {}),
+    ...(keyword ? { description: contains(keyword) } : {}),
     // Cuối tuần bắt đầu khác lúc nhau giữa các múi giờ.
     ...(openHouse
       ? {
@@ -251,7 +251,6 @@ export function managedWhere(
   { text, agentId }: Pick<ManagedListingQuery, 'text' | 'agentId'>,
   isRemoved = false,
 ): Prisma.ListingWhereInput {
-  const words = text.split(/[\s,]+/).filter(Boolean);
   return {
     AND: [
       { deletedAt: isRemoved ? { not: null } : null, source: { in: OWN_LISTING_SOURCES } },
@@ -264,12 +263,11 @@ export function managedWhere(
             ],
           }
         : {},
-      ...words.map((word) => {
-        const contains = { contains: word, mode: 'insensitive' } as const;
+      ...wordsOf(text).map((word) => {
         return {
           OR: [
-            { addressLine: contains },
-            { city: contains },
+            { addressLine: contains(word) },
+            { city: contains(word) },
             { state: { equals: word, mode: 'insensitive' } as const },
             { postalCode: { startsWith: word } },
           ],

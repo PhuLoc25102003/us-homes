@@ -8,6 +8,7 @@ import {
   type UserSearch,
 } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
+import { contains } from '../../common/base/text-search';
 import { olderThan } from '../../common/base/pagination';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
@@ -107,13 +108,12 @@ export type UpdateAccessResult =
 type UserFilter = Pick<UserSearch, 'text' | 'role' | 'brokerageId' | 'isLocked'>;
 
 function searchWhere({ text, role, brokerageId, isLocked }: UserFilter): Prisma.UserWhereInput {
-  const contains = { contains: text, mode: 'insensitive' } as const;
   return {
     deletedAt: null,
     role,
     brokerageId,
     ...(isLocked !== undefined && { lockedAt: isLocked ? { not: null } : null }),
-    ...(text && { OR: [{ email: contains }, { displayName: contains }] }),
+    ...(text && { OR: [{ email: contains(text) }, { displayName: contains(text) }] }),
   };
 }
 

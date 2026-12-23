@@ -188,7 +188,7 @@ Các mục A đến F đã xong. Đánh giá lại từ code đang chạy: việ
 
 **Tiêu chí**
 
-- [ ] Hộp thư tìm theo tên, email, số điện thoại, địa chỉ nhà. Từ khoá là dữ liệu cá nhân nên gửi bằng POST, không nằm trên URL.
-- [ ] Mục "Tours" liệt kê các buổi hẹn từ hôm nay, xếp theo ngày, kèm nhà, khách và cách liên hệ. Tin đã đóng thì không hiện.
-- [ ] Quản lý tải danh sách khách thành CSV; mỗi lần tải ghi `AuditLog`. Ô bắt đầu bằng `=`, `+`, `-`, `@` được vô hiệu để Excel không chạy công thức.
-- [ ] Phạm vi xem dùng lại đúng phạm vi của `GET /leads`; có test công ty B không tìm ra khách của công ty A.
+- [x] Hộp thư tìm theo tên, email, số điện thoại, địa chỉ nhà. Từ khoá là dữ liệu cá nhân nên gửi bằng POST, không nằm trên URL.
+- [x] Mục "Tours" liệt kê các buổi hẹn từ hôm nay, xếp theo ngày, kèm nhà, khách và cách liên hệ. Tin đã đóng thì không hiện.
+- [x] Quản lý tải danh sách khách thành CSV; mỗi lần tải ghi `AuditLog`. Ô bắt đầu bằng `=`, `+`, `-`, `@` được vô hiệu để Excel không chạy công thức.
+- [x] Phạm vi xem dùng lại đúng phạm vi của `GET /leads`; có test công ty B không tìm ra khách của công ty A.

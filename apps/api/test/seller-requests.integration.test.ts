@@ -172,3 +172,40 @@ describe('theo dõi yêu cầu bán nhà', () => {
     expect(await count('someone')).toBe(0);
   });
 });
+
+describe('tìm yêu cầu của chủ nhà', () => {
+  it('theo địa chỉ hoặc số điện thoại, trong đúng phạm vi của người gọi', async () => {
+    const [a, b] = [await createBrokerage(app), await createBrokerage(app)];
+    const staff = (role: 'AGENT' | 'BROKER_ADMIN', brokerageId: string) =>
+      createUser(app, { role, brokerageId });
+    const managerA = await staff('BROKER_ADMIN', a.id);
+    const owner = await staff('AGENT', a.id);
+    const colleague = await staff('AGENT', a.id);
+    await prisma.sellerRequest.create({
+      data: {
+        brokerageId: a.id,
+        assignedAgentId: owner.id,
+        address: '9 Oak Ave, Austin, TX',
+        phone: '+15125550188',
+        consentText: 'I agree.',
+        consentAt: new Date(),
+        consentIp: '10.0.0.1',
+      },
+    });
+    const count = async (user: typeof owner, text: string) =>
+      (
+        await request(app.getHttpServer())
+          .post('/api/v1/seller-requests/search')
+          .set(user.auth)
+          .send({ text })
+          .expect(200)
+      ).body.data.length;
+    for (const text of ['austin oak', '(512) 555-0188']) {
+      expect(await count(managerA, text)).toBe(1);
+      expect(await count(owner, text)).toBe(1);
+      expect(await count(colleague, text)).toBe(0);
+      expect(await count(await staff('BROKER_ADMIN', b.id), text)).toBe(0);
+    }
+    expect(await count(managerA, 'elm')).toBe(0);
+  });
+});

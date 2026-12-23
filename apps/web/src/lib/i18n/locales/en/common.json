@@ -561,7 +561,18 @@
     "emptyStatusHint": "Choose All, or another agent, to see more.",
     "newCount_one": "{{count}} new message",
     "newCount_other": "{{count}} new messages",
-    "tour": "Wants to visit on {{day}}, {{part}}"
+    "tour": "Wants to visit on {{day}}, {{part}}",
+    "tours": "Tours",
+    "searchBuyers": "Name, email, phone or address",
+    "searchSellers": "Phone or address",
+    "emptySearchHint": "Check the spelling, or choose All to search every message.",
+    "toursLoading": "Loading tours",
+    "toursMore": "Show more tours",
+    "toursEmptyTitle": "No tours coming up",
+    "toursEmptyHint": "When a buyer asks to visit a home, the day appears here until you close the message.",
+    "download": "Download CSV",
+    "downloaded": "File downloaded. It holds the newest {{max}} messages at most.",
+    "downloadFailed": "We could not make the file. Please try again."
   },
   "profile": {
     "title": "Your public profile",
@@ -1182,7 +1193,8 @@
       "password_change": "Password changed",
       "session_end": "Other devices logged out",
       "listing_restore": "Home restored",
-      "brokerage_update": "Brokerage details changed"
+      "brokerage_update": "Brokerage details changed",
+      "lead_export": "Buyer list downloaded"
     }
   },
   "assign": {

@@ -2,9 +2,11 @@
 
 import type { SellerRequest } from '@homes/shared';
 import { Phone } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AssignAgent } from '@/components/common/assign-agent';
+import { ListToolbar } from '@/components/common/list-toolbar';
 import { LocalTime } from '@/components/common/local-time';
 import { MessageItem, MessageList } from '@/components/common/message-list';
 import { Button } from '@/components/ui/button';
@@ -67,31 +69,51 @@ interface Viewer {
   canAssign: boolean;
 }
 
-export function SellerRequestList({ filter, viewer }: { filter: InboxFilter; viewer: Viewer }) {
-  const isFiltered = Boolean(filter.status || filter.agentId);
+interface SellerRequestListProps {
+  filter: InboxFilter;
+  viewer: Viewer;
+  /** Hàng lọc theo trạng thái và người phụ trách, nằm giữa ô tìm và danh sách. */
+  children: ReactNode;
+}
+
+export function SellerRequestList({ filter, viewer, children }: SellerRequestListProps) {
   const { t } = useTranslation();
+  const [text, setText] = useState('');
+  const isFiltered = Boolean(text || filter.status || filter.agentId);
   return (
-    <MessageList
-      query={useSellerRequests(filter)}
-      emptyTitle={t(isFiltered ? 'inbox.emptyStatusTitle' : 'inbox.sellersEmptyTitle')}
-      emptyHint={t(isFiltered ? 'inbox.emptyStatusHint' : 'inbox.sellersEmptyHint')}
-    >
-      {({ id, address, phone, createdAt, agent, ...rest }) => (
-        <MessageItem key={id}>
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-            <h2 className="text-h3 font-semibold break-words">{address}</h2>
-            <LocalTime value={createdAt} className="text-small text-text-muted" />
-          </div>
-          <Button asChild variant="secondary" className="self-start">
-            <a href={`tel:${phone}`}>
-              <Phone aria-hidden className="size-5" />
-              {formatUsPhone(phone)}
-            </a>
-          </Button>
-          <RequestAgent id={id} address={address} agent={agent} viewer={viewer} />
-          <RequestFollowUp id={id} address={address} {...rest} />
-        </MessageItem>
-      )}
-    </MessageList>
+    <>
+      <div className="flex flex-col gap-4">
+        <ListToolbar search={{ label: t('inbox.searchSellers'), value: text, onCommit: setText }} />
+        {children}
+      </div>
+      <MessageList
+        query={useSellerRequests({ ...filter, text })}
+        emptyTitle={t(isFiltered ? 'inbox.emptyStatusTitle' : 'inbox.sellersEmptyTitle')}
+        emptyHint={t(
+          text
+            ? 'inbox.emptySearchHint'
+            : isFiltered
+              ? 'inbox.emptyStatusHint'
+              : 'inbox.sellersEmptyHint',
+        )}
+      >
+        {({ id, address, phone, createdAt, agent, ...rest }) => (
+          <MessageItem key={id}>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+              <h2 className="text-h3 font-semibold break-words">{address}</h2>
+              <LocalTime value={createdAt} className="text-small text-text-muted" />
+            </div>
+            <Button asChild variant="secondary" className="self-start">
+              <a href={`tel:${phone}`}>
+                <Phone aria-hidden className="size-5" />
+                {formatUsPhone(phone)}
+              </a>
+            </Button>
+            <RequestAgent id={id} address={address} agent={agent} viewer={viewer} />
+            <RequestFollowUp id={id} address={address} {...rest} />
+          </MessageItem>
+        )}
+      </MessageList>
+    </>
   );
 }

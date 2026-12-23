@@ -137,9 +137,9 @@ Theo `docs/09-tech-stack.md`.
 - [x] Nhà đã lưu: thẻ cao bằng nhau, ghi chú tự thu lại, chọn so sánh ngay trên ảnh (#83).
 - [x] Khu quản lý tìm, lọc, sắp xếp và chia trang được: nhà, tài khoản, nhân viên, hộp thư; sửa xong quay lại đúng chỗ (#85).
 - [x] Trang khu vực theo giao diện sáng hoặc tối, không còn nền tối cố định (#85).
-- [ ] Tự lo tài khoản: đổi tên, mật khẩu, xem thiết bị đang đăng nhập, xem lại tin đã gửi (mục G ở `docs/11-product-features.md`).
-- [ ] Quản lý sửa được việc lỡ tay: khôi phục nhà đã gỡ, tạm khoá nhân viên, sửa thông tin công ty (mục H).
-- [ ] Không để lỡ khách: tìm trong hộp thư, lịch hẹn xem nhà, tải danh sách khách (mục I).
+- [x] Tự lo tài khoản: đổi tên, mật khẩu, xem thiết bị đang đăng nhập, xem lại tin đã gửi (mục G ở `docs/11-product-features.md`) (#87).
+- [x] Quản lý sửa được việc lỡ tay: khôi phục nhà đã gỡ, tạm khoá nhân viên, sửa thông tin công ty (mục H) (#87).
+- [x] Không để lỡ khách: tìm trong hộp thư, lịch hẹn xem nhà, tải danh sách khách (mục I) (#87).
 - [ ] Hỗ trợ hệ thống tạo công ty mới và mời quản lý đầu tiên, làm khi có công ty thứ hai dùng web.
 - [x] Trang dưới `/account` không còn chớp khung chờ khi mở; link chia sẻ luôn có ảnh (#40).
 - [x] Bản đồ: tìm khi kéo (`/listings/map` theo bbox) (#20).

@@ -561,7 +561,18 @@
     "emptyStatusHint": "Elige Todos, u otro agente, para ver más.",
     "newCount_one": "{{count}} mensaje nuevo",
     "newCount_other": "{{count}} mensajes nuevos",
-    "tour": "Quiere visitarla el {{day}}, {{part}}"
+    "tour": "Quiere visitarla el {{day}}, {{part}}",
+    "tours": "Visitas",
+    "searchBuyers": "Nombre, correo, teléfono o dirección",
+    "searchSellers": "Teléfono o dirección",
+    "emptySearchHint": "Revisa la ortografía o elige Todos para buscar en todos los mensajes.",
+    "toursLoading": "Cargando visitas",
+    "toursMore": "Mostrar más visitas",
+    "toursEmptyTitle": "No hay visitas próximas",
+    "toursEmptyHint": "Cuando un comprador pida visitar una casa, el día aparecerá aquí hasta que cierres el mensaje.",
+    "download": "Descargar CSV",
+    "downloaded": "Archivo descargado. Contiene como máximo los {{max}} mensajes más recientes.",
+    "downloadFailed": "No pudimos crear el archivo. Inténtalo de nuevo."
   },
   "profile": {
     "title": "Tu perfil público",
@@ -1182,7 +1193,8 @@
       "password_change": "Contraseña cambiada",
       "session_end": "Sesión cerrada en otros dispositivos",
       "listing_restore": "Casa restaurada",
-      "brokerage_update": "Datos de la agencia cambiados"
+      "brokerage_update": "Datos de la agencia cambiados",
+      "lead_export": "Lista de compradores descargada"
     }
   },
   "assign": {

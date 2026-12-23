@@ -3,6 +3,7 @@ import {
   ERROR_CODES,
   type CreateSellerRequestInput,
   type InboxQuery,
+  type InboxSearch,
   type UpdateFollowUpInput,
 } from '@homes/shared';
 import { newestPage, ok } from '../../common/base/pagination';
@@ -55,7 +56,7 @@ export class SellerRequestsService {
     return ok(created);
   }
 
-  async list(query: InboxQuery, user: CurrentUserData, ip: string) {
+  async list(query: InboxQuery | InboxSearch, user: CurrentUserData, ip: string) {
     const scope = scopeOf(user);
     const rows = scope ? await this.requests.list(scope, query) : [];
     const page = newestPage(rows, query.limit);

@@ -66,13 +66,13 @@ test('a buyer finds the account and log out in the phone menu', async ({ page })
   await page.getByRole('link', { name: 'Your account' }).click();
   await expect(page).toHaveURL(/\/account\/settings$/);
   await opener.click();
-  await page.getByRole('button', { name: 'Log out' }).click();
+  await page.getByRole('button', { name: 'Log out', exact: true }).click();
   const question = page.getByRole('alertdialog');
   await expectAccessible(page);
   await question.getByRole('button', { name: 'Stay logged in' }).click();
   await expect(opener).toBeFocused();
   await opener.click();
-  await page.getByRole('button', { name: 'Log out' }).click();
+  await page.getByRole('button', { name: 'Log out', exact: true }).click();
   await question.getByRole('button', { name: 'Log out' }).click();
   await expect(page).toHaveURL(/localhost:3100\/$/);
 });
@@ -254,6 +254,16 @@ test('the inbox shows buyers and sellers, and closes on log out', async ({ page,
   await request.post(`${api}/leads`, {
     data: { listingId: data[0].id, name: `Buyer ${stamp}`, email: 'b@example.com', message: 'Hi' },
   });
+  await request.post(`${api}/leads`, {
+    data: {
+      listingId: data[0].id,
+      name: `Visitor ${stamp}`,
+      email: 'v@example.com',
+      // Hôm nay, để đứng đầu danh sách hẹn dù database còn khách của lần chạy trước.
+      tourDate: new Date().toISOString().slice(0, 10),
+      tourPart: 'morning',
+    },
+  });
   await request.post(`${api}/seller-requests`, {
     data: {
       address: `${stamp} Seller St, Austin, TX`,
@@ -287,6 +297,33 @@ test('the inbox shows buyers and sellers, and closes on log out', async ({ page,
   await expect(page.getByRole('heading', { name: `Buyer ${stamp}` })).toBeVisible();
   await expect(page.getByText(`Call ${stamp} on Monday`)).toBeVisible();
   await linkFromMail(page, 'agent@example.com', 'New message about');
+
+  const find = page.getByLabel('Name, email, phone or address');
+  await filter.getByRole('link', { name: 'All' }).click();
+  await find.fill('nobody like this');
+  await expect(page.getByText('No messages match')).toBeVisible();
+  await find.fill(`buyer ${stamp}`);
+  await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveCount(1);
+  // Tên khách là dữ liệu cá nhân, không được lên URL. Đổi bộ lọc thì chữ đang tìm vẫn còn.
+  expect(page.url()).not.toContain(String(stamp));
+  await filter.getByRole('link', { name: 'New' }).click();
+  await expect(page.getByText('No messages match')).toBeVisible();
+  await expect(find).toHaveValue(`buyer ${stamp}`);
+  await expect(page.getByRole('button', { name: 'Download CSV' })).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Tours' }).click();
+  const visit = page.getByRole('listitem').filter({ hasText: `Visitor ${stamp}` });
+  await expect(visit).toContainText('Wants to visit on');
+  await expect(page.getByRole('heading', { name: `Buyer ${stamp}` })).toHaveCount(0);
+  await expectAccessible(page);
+  const closed = page.waitForResponse(
+    (response) => response.request().method() === 'PATCH' && response.ok(),
+  );
+  await visit.getByText('Closed').click();
+  await closed;
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'Inbox' })).toBeVisible();
+  await expect(visit).toHaveCount(0);
 
   await page.getByRole('link', { name: 'Sellers' }).click();
   await expect(page.getByRole('heading', { name: `${stamp} Seller St` })).toBeVisible();
@@ -342,6 +379,7 @@ test('workspace pages do not scroll sideways, even in Spanish', async ({ page })
       'homes',
       'homes/new',
       'inbox',
+      'inbox?tab=tours',
       'inbox?tab=sellers',
       'profile',
       'settings',
@@ -750,6 +788,22 @@ test('a manager opens one agent, sees what changed and edits the brokerage', asy
   await expectAccessible(page);
   await page.goto('/account/users');
   await expect(page.getByText('You cannot open this page')).toBeVisible();
+
+  await page.goto('/account/inbox');
+  // Ô tìm chạy được nghĩa là JS đã gắn xong, nút tải mới có tác dụng.
+  const find = page.getByLabel('Name, email, phone or address');
+  await expect(async () => {
+    await find.fill('');
+    await find.fill('nobody like this');
+    await expect(page.getByText('No messages match')).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  const downloading = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download CSV' }).click();
+  const file = await downloading;
+  expect(file.suggestedFilename()).toBe('clients.csv');
+  expect(await readFile(await file.path(), 'utf8')).toMatch(/^\uFEFFReceived \(UTC\),Name,Email/);
+  await page.goto('/account/activity?type=clients');
+  await expect(page.getByRole('main').getByText('Buyer list downloaded').first()).toBeVisible();
 
   // Cùng phiên với phần trên: mỗi tài khoản chỉ đăng nhập được 5 lần một phút.
   const footer = async () => (await request.get('/')).text();

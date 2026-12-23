@@ -20,7 +20,7 @@ import { startAuthentication, startRegistration } from '@simplewebauthn/browser'
 import { accountKey } from '@/lib/api/account-key';
 import { browserApi } from '@/lib/api/client';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
-import { downloadJson } from '@/lib/download-json';
+import { downloadFile } from '@/lib/download-file';
 import { useLocale } from '@/lib/use-locale';
 import { listingKeys } from '@/features/listings/queries';
 import { noteMethod } from './remembered-accounts';
@@ -406,7 +406,10 @@ export function useDownloadMyData() {
     mutationFn: async () => {
       const { data, error, response } = await browserApi.GET('/api/v1/users/me/export');
       if (!data) throw toHttpError(response.status, error);
-      downloadJson('my-data.json', data.data);
+      downloadFile(
+        'my-data.json',
+        new Blob([JSON.stringify(data.data, null, 2)], { type: 'application/json' }),
+      );
     },
   });
 }
