@@ -34,6 +34,7 @@ import {
   listingDetailOptions,
   listingKeys,
   listingsInfiniteOptions,
+  moreAgentHomesOptions,
   listingsInMapOptions,
   managedListingOptions,
   managedListingsOptions,
@@ -95,6 +96,11 @@ export function useHomeSearch(filters: ListingFilters, bbox: Bbox | null) {
       ? { isLoading: list.isFetchingNextPage, load: () => void list.fetchNextPage() }
       : null,
   };
+}
+
+/** Nhà tiếp theo của một agent. Chỉ tải khi khách bấm xem thêm. */
+export function useMoreAgentHomes(agentId: string, after: string) {
+  return useInfiniteQuery({ ...moreAgentHomesOptions(agentId, after, browserApi), enabled: false });
 }
 
 /** Gợi ý bỏ điều kiện nào. Không tải được thì khách vẫn còn nút xoá hết, nên không cần báo lỗi. */

@@ -6167,6 +6167,12 @@ export interface operations {
                             photoUrl: string | null;
                             bio: string;
                             licenseNumber: string | null;
+                            /** @default 0 */
+                            homeCount: number;
+                            /** @default null */
+                            minPriceUsd: number | null;
+                            /** @default null */
+                            maxPriceUsd: number | null;
                         };
                     };
                 };

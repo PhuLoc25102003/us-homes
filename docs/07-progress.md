@@ -148,6 +148,7 @@ Theo `docs/09-tech-stack.md`.
 - [x] Tìm nhà cùng người thân: mời bằng link, thấy nhà đã lưu của nhau, căn cùng thích lên đầu (mục N) (#101).
 - [x] Trang theo dõi cho chủ nhà: agent gửi link riêng, chủ nhà xem số tin nhắn, lượt lưu, buổi hẹn (mục O) (#103).
 - [x] Đổi ngôn ngữ giữ nguyên giao diện sáng hoặc tối và bộ lọc đang chọn (#103).
+- [x] Rà soát mọi trang với 30.000 căn: bản đồ không sót nhà khớp bộ lọc, trang agent tải từng phần, trang 404 đúng ngôn ngữ, form thêm nhà vừa khung (#106).
 - [ ] Hỗ trợ hệ thống tạo công ty mới và mời quản lý đầu tiên, làm khi có công ty thứ hai dùng web.
 - [x] Trang dưới `/account` không còn chớp khung chờ khi mở; link chia sẻ luôn có ảnh (#40).
 - [x] Bản đồ: tìm khi kéo (`/listings/map` theo bbox) (#20).

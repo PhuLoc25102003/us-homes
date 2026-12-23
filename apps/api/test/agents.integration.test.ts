@@ -123,8 +123,16 @@ describe('GET /agents', () => {
       await http().get(`/api/v1/agents/${id}`).expect(404);
       expect(await agentOf(id)).toBeNull();
     }
-    const homes = await http().get('/api/v1/listings').query({ agentId: shown }).expect(200);
-    expect(homes.body.data).toHaveLength(1);
+    await createListing(app, { agentId: shown, priceUsd: 900_000 });
+    await createListing(app, { agentId: shown, priceUsd: 1, status: 'sold' });
+    const { body: detail } = await http().get(`/api/v1/agents/${shown}`).expect(200);
+    const totals = { homeCount: 2, minPriceUsd: 500_000, maxPriceUsd: 900_000 };
+    expect(detail.data).toMatchObject(totals);
+    const homes = await http()
+      .get('/api/v1/listings')
+      .query({ agentId: shown, status: 'active' })
+      .expect(200);
+    expect(homes.body.data).toHaveLength(2);
   });
 
   it('phân trang không sót và không lặp, kể cả khi trùng tên', async () => {

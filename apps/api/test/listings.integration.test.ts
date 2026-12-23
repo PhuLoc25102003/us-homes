@@ -135,6 +135,32 @@ describe('tìm kiếm công khai', () => {
       .expect(200);
     expect(body.data.map((home: { id: string }) => home.id)).toEqual([inside.id]);
   });
+
+  it('khung có hơn 1.000 nhà vẫn ra đủ nhà khớp bộ lọc, nhà mới trước', async () => {
+    const { count } = await prisma.listing.createMany({
+      data: Array.from({ length: 1001 }, () => ({
+        ...NEW_LISTING,
+        type: 'condo' as const,
+        state: 'CA',
+        listedAt: new Date('2026-01-01'),
+      })),
+    });
+    const match = await createListing(app, { beds: 9 });
+    const outside = { city: 'Austin', state: 'TX', latitude: 30.26, longitude: -97.77 };
+    await createListing(app, { ...outside, beds: 9 });
+    const bbox = '-122.5,37,-121.5,38';
+    const map = async (query: object) =>
+      (
+        await http()
+          .get('/api/v1/listings/map')
+          .query({ bbox, ...query })
+          .expect(200)
+      ).body.data;
+    expect(await map({ beds: 9 })).toEqual([expect.objectContaining({ id: match.id })]);
+    expect((await map({ limit: 1 }))[0].id).toBe(match.id);
+    const relaxed = await http().get('/api/v1/listings/relax').query({ bbox, beds: 10 });
+    expect(relaxed.body.data).toContainEqual({ filter: 'beds', count: count + 1 });
+  });
 });
 
 describe('dữ liệu trang chủ', () => {

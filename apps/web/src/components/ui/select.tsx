@@ -91,9 +91,11 @@ export function Select<Value extends string>({
           className={cn('group/select flex cursor-pointer', look, name && 'no-script:hidden')}
         >
           {/* Ghi chữ ở đây để HTML từ server đã có sẵn, không chờ JS. */}
-          <SelectPrimitive.Value>
-            {options.find((option) => option.value === current)?.label}
-          </SelectPrimitive.Value>
+          <span className="truncate">
+            <SelectPrimitive.Value>
+              {options.find((option) => option.value === current)?.label}
+            </SelectPrimitive.Value>
+          </span>
           <SelectPrimitive.Icon asChild>
             <ChevronDown
               aria-hidden

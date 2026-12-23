@@ -60,7 +60,7 @@ Bốn cột `Listing.monthly…Usd` do PostgreSQL tự tính (`GENERATED ALWAYS 
 
 ## PostGIS
 
-Migration đầu tạo `CREATE EXTENSION postgis` và index GiST trên biểu thức `geography(Point)` từ `latitude/longitude`. Truy vấn theo khung bản đồ (`/listings/map`) dùng `$queryRaw` trong `ListingsRepository` vì Prisma không biết kiểu này.
+Migration đầu tạo `CREATE EXTENSION postgis` và index GiST trên biểu thức `geography(Point)` từ `latitude/longitude`. Truy vấn theo khung bản đồ (`/listings/map`) dùng `$queryRaw` trong `ListingsRepository` vì Prisma không biết kiểu này. Khung có hơn 1.000 nhà thì so thẳng `longitude`, `latitude`: không bao giờ cắt bớt nhà trước khi lọc, vì sẽ mất nhà khớp bộ lọc.
 
 ## Quy tắc migration
 
