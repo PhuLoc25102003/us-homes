@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Cookie, type Page } from '@playwright/test';
 import { expectAccessible } from './a11y';
 import { linkFromMail, logIn as fillLogIn, logOut, signUp } from './mail';
 import { totp } from './totp';
@@ -10,9 +10,23 @@ async function logIn(page: Page, email: string) {
   await fillLogIn(page, email, 'Password-12345!');
 }
 
+let agentCookies: Cookie[] = [];
+
+/**
+ * Nhiều ca dùng chung agent này, mà mỗi email chỉ được đăng nhập 5 lần mỗi phút. Phiên còn dùng được
+ * thì dùng lại; ca trước đã đăng xuất thì đăng nhập mới.
+ */
 async function logInAsAgent(page: Page) {
-  await logIn(page, 'agent@example.com');
+  await page.context().addCookies(agentCookies);
+  const me = await page.request.get('http://localhost:4100/api/v1/agents/me');
+  if (me.ok()) {
+    await page.goto('/account/homes');
+  } else {
+    await page.context().clearCookies();
+    await logIn(page, 'agent@example.com');
+  }
   await expect(page).toHaveURL(/\/account\/homes$/);
+  agentCookies = await page.context().cookies();
 }
 
 const pick = async (page: Page, label: string, option: string) => {

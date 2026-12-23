@@ -153,7 +153,7 @@ Theo `docs/09-tech-stack.md`.
 - [x] Theo dõi khách: chốt giờ xem nhà bằng link, nhắc gọi lại, mẫu tin trả lời, thêm khách bằng tay (mục Q) (#112).
 - [x] Hồ sơ khách gom mọi tin của một người; gửi khách một bộ nhà bằng link để khách nói thích căn nào (mục R) (#114).
 - [x] Đăng nhà nhanh: giữ nháp, chép nhà, đổi giá trong danh sách, sửa nhiều nhà, CSV, lọc nhà cần xem lại (mục S) (#116).
-- [x] Ước tính tiền chủ nhà nhận về, tờ giới thiệu và bảng mở cửa để in kèm mã QR (mục T).
+- [x] Ước tính tiền chủ nhà nhận về, tờ giới thiệu và bảng mở cửa để in kèm mã QR (mục T) (#118).
 - [ ] Nhờ người bản ngữ đọc lại 5 bản dịch mới, nhất là câu đồng ý gọi điện (TCPA), tiền vay và pháp lý, trước khi ra mắt (cần khách).
 - [ ] Hỗ trợ hệ thống tạo công ty mới và mời quản lý đầu tiên, làm khi có công ty thứ hai dùng web.
 - [x] Trang dưới `/account` không còn chớp khung chờ khi mở; link chia sẻ luôn có ảnh (#40).
