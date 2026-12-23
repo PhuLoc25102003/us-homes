@@ -27,6 +27,9 @@ export const listingKeys = {
   managedDetail: (id: string) => [...listingKeys.managed, 'detail', id] as const,
   photos: (id: string) => [...accountKey, 'home-photos', id] as const,
   openHouses: (id: string) => [...accountKey, 'open-houses', id] as const,
+  /** Dưới `managed`, để đổi link thì lịch sử của căn nhà cũng đọc lại. */
+  reportLink: (id: string) => [...listingKeys.managed, 'report-link', id] as const,
+  report: (token: string) => ['home-report', token] as const,
   photoUploads: (id: string) => [...listingKeys.photos(id), 'upload'] as const,
 };
 
@@ -266,6 +269,37 @@ export function openHousesOptions(id: string, api: Api) {
       if (!data) throw toHttpError(response.status, error);
       return data.data;
     },
+  });
+}
+
+/** Link đang chạy của chủ nhà, `null` khi chưa chia sẻ. */
+export function reportLinkOptions(id: string, api: Api) {
+  return queryOptions({
+    queryKey: listingKeys.reportLink(id),
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/listings/{id}/report-link', {
+        params: { path: { id } },
+        signal,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+  });
+}
+
+/** Trang theo dõi của chủ nhà. */
+export function homeReportOptions(token: string, api: Api) {
+  return queryOptions({
+    queryKey: listingKeys.report(token),
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.POST('/api/v1/home-report', {
+        body: { token },
+        signal,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+    retry: false,
   });
 }
 

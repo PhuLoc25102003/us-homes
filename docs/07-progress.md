@@ -146,6 +146,8 @@ Theo `docs/09-tech-stack.md`.
 - [x] Overview riêng cho từng vai trò, danh sách gọn khi dữ liệu nhiều; biểu đồ lịch sử giá ở trang nhà, dùng Recharts (mục M) (#99).
 - [x] Ô chọn công ty, người phụ trách, khu vực: gõ để tìm khi có hơn 20 lựa chọn (#101).
 - [x] Tìm nhà cùng người thân: mời bằng link, thấy nhà đã lưu của nhau, căn cùng thích lên đầu (mục N) (#101).
+- [x] Trang theo dõi cho chủ nhà: agent gửi link riêng, chủ nhà xem số tin nhắn, lượt lưu, buổi hẹn (mục O) (#103).
+- [x] Đổi ngôn ngữ giữ nguyên giao diện sáng hoặc tối và bộ lọc đang chọn (#103).
 - [ ] Hỗ trợ hệ thống tạo công ty mới và mời quản lý đầu tiên, làm khi có công ty thứ hai dùng web.
 - [x] Trang dưới `/account` không còn chớp khung chờ khi mở; link chia sẻ luôn có ảnh (#40).
 - [x] Bản đồ: tìm khi kéo (`/listings/map` theo bbox) (#20).

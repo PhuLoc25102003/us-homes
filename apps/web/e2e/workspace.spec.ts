@@ -934,3 +934,49 @@ test('site support has to say who is in charge of a new home', async ({ page }) 
   await expect(page.getByText('Choose who is in charge of this home.')).toHaveCount(0);
   await expectAccessible(page);
 });
+
+test('an agent sends the owner a private report, then stops sharing it', async ({
+  page,
+  browser,
+  request,
+}) => {
+  await logInAsAgent(page);
+  await page.goto('/account/homes?text=almaden');
+  await page.getByRole('main').getByRole('link', { name: 'Edit 88 Almaden Ct' }).click();
+  await expect(page).toHaveURL(/\/account\/homes\/[^/?]+/);
+  const listingId = new URL(page.url()).pathname.split('/').at(-1);
+  const stamp = Date.now();
+  await request.post('http://localhost:4100/api/v1/leads', {
+    data: { listingId, name: `Hidden ${stamp}`, email: `hidden-${stamp}@example.com` },
+  });
+
+  const panel = page.locator('section', { hasText: 'Report for the owner' });
+  await panel.getByRole('button', { name: /^Make a (new )?link$/ }).click();
+  const link = await page.getByLabel('Owner link').inputValue();
+  await expectAccessible(page);
+  await page.keyboard.press('Escape');
+
+  // Chủ nhà không có tài khoản.
+  const owner = await (await browser.newContext()).newPage();
+  const response = await owner.goto(link);
+  expect(response?.headers()['content-security-policy']).toContain("'nonce-");
+  expect(response?.headers()['cache-control']).toContain('no-store');
+  await expect(owner.getByRole('heading', { level: 1, name: '88 Almaden Ct' })).toBeVisible();
+  await expect(
+    owner.getByRole('heading', { name: /buyer messages? about your home/ }),
+  ).toBeVisible();
+  await expect(owner.getByRole('main')).not.toContainText(`${stamp}`);
+  await expectAccessible(owner);
+  await owner.setViewportSize({ width: 360, height: 740 });
+  const overflow = () =>
+    owner.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+  expect(await overflow()).toBeLessThanOrEqual(0);
+
+  await panel.getByRole('button', { name: 'Stop sharing' }).click();
+  await expect(panel.getByRole('button', { name: 'Make a link' })).toBeVisible();
+  await owner.reload();
+  await expect(owner.getByRole('heading', { name: 'This link no longer works' })).toBeVisible();
+  await expectAccessible(owner);
+});

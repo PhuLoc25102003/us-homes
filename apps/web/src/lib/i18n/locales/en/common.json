@@ -218,6 +218,12 @@
     "removedWithNote": "Home and your notes removed.",
     "undo": "Undo"
   },
+  "linkDialog": {
+    "copy": "Copy link",
+    "copied": "Link copied.",
+    "copyFailed": "We could not copy the link. Select it and copy it yourself.",
+    "share": "Share"
+  },
   "together": {
     "open": "Search with someone",
     "title": "Search together",
@@ -232,10 +238,6 @@
     "linkTitle": "Send this link",
     "linkHint": "It works for one person and for {{count}} days. If you make a new link, this one stops working.",
     "linkLabel": "Invite link",
-    "copy": "Copy link",
-    "copied": "Link copied.",
-    "copyFailed": "We could not copy the link. Select it and copy it yourself.",
-    "share": "Share",
     "people": "People searching with you",
     "you": "You",
     "youInline": "you",
@@ -267,6 +269,45 @@
     "busy": "You already share homes with someone. To use this invite, stop sharing with them first.",
     "full": "This group already has the most people it can hold.",
     "goToGroup": "See your shared homes"
+  },
+  "report": {
+    "panelTitle": "Report for the owner",
+    "panelHint": "Send the owner a private link. They see how many people saved this home, wrote about it or asked to visit, without calling you. Buyer names and messages are never shown.",
+    "working": "The owner has a link from",
+    "replaces": "If you make a new one, that link stops working.",
+    "make": "Make a link",
+    "makeNew": "Make a new link",
+    "makeFailed": "We could not make a link. Please try again.",
+    "stop": "Stop sharing",
+    "stopped": "The link no longer works.",
+    "stopFailed": "The link still works. Please try again.",
+    "linkTitle": "Send this link to the owner",
+    "linkHint": "It opens without an account, so send it only to the owner. We show it just once.",
+    "linkLabel": "Owner link",
+    "title": "How your home is doing",
+    "invalidTitle": "This link no longer works",
+    "invalidHint": "Your agent may have made a new one. Ask them to send it to you.",
+    "findAgent": "See our agents",
+    "messagesHeadline_one": "{{count}} buyer message about your home",
+    "messagesHeadline_other": "{{count}} buyer messages about your home",
+    "savedHeadline_one": "{{count}} person saved your home",
+    "savedHeadline_other": "{{count}} people saved your home",
+    "quietHeadline": "No messages yet. New interest shows up here.",
+    "privacy": "To protect buyers, this page shows numbers only. Your agent has the details.",
+    "seeHome": "See the page buyers see",
+    "messages": "Messages",
+    "tours": "Asked to visit",
+    "saved": "Saved",
+    "listed": "Listed",
+    "newThisWeek": "{{count}} this week",
+    "weekly": "Interest by week",
+    "visits": "Upcoming visits",
+    "visitsHint": "Days buyers asked for. Your agent confirms the exact time with you.",
+    "visitsEmpty": "Nobody has asked for a day yet. Requests show up here.",
+    "visitsMore_one": "And {{count}} more request.",
+    "visitsMore_other": "And {{count}} more requests.",
+    "openHousesHint": "Buyers can drop in during these hours. Times are local to the home.",
+    "questions": "Questions? Your agent is"
   },
   "searches": {
     "title": "Saved searches",
@@ -1406,7 +1447,9 @@
       "session_end": "Other devices logged out",
       "listing_restore": "Home restored",
       "brokerage_update": "Brokerage details changed",
-      "lead_export": "Buyer list downloaded"
+      "lead_export": "Buyer list downloaded",
+      "listing_report_share": "Owner link made",
+      "listing_report_stop": "Owner link stopped"
     }
   },
   "assign": {

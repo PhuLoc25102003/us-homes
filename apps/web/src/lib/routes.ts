@@ -14,6 +14,7 @@ export const routes = {
   signup: '/signup',
   forgotPassword: '/forgot-password',
   joinStaff: '/join',
+  homeReport: '/home-report',
   twoFactor: '/two-factor',
   account: '/account',
   overview: '/account/overview',

@@ -30,6 +30,9 @@ interface Props {
 
 /** Phần dùng Recharts của `WeeklyChart`. Không import thẳng: tải bằng `next/dynamic`. */
 export default function WeeklyBars({ series, weeks, formatDay }: Props) {
+  // `width="auto"` của Recharts đôi khi đo trước khi có chữ, làm số bị cắt mất.
+  const max = Math.max(...weeks.map(({ values }) => values[0] + values[1]));
+  const axisWidth = 16 + 8 * String(max).length;
   return (
     <ResponsiveContainer width="100%" height="100%">
       <BarChart data={weeks} accessibilityLayer={false} margin={{ top: 8, right: 4, left: 0 }}>
@@ -43,7 +46,7 @@ export default function WeeklyBars({ series, weeks, formatDay }: Props) {
           minTickGap={24}
         />
         <YAxis
-          width="auto"
+          width={axisWidth}
           allowDecimals={false}
           tickCount={4}
           tick={TICK}

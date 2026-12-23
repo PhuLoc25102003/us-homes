@@ -218,6 +218,12 @@
     "removedWithNote": "Quitamos la casa y tus notas.",
     "undo": "Deshacer"
   },
+  "linkDialog": {
+    "copy": "Copiar enlace",
+    "copied": "Enlace copiado.",
+    "copyFailed": "No pudimos copiar el enlace. Selecciónalo y cópialo tú.",
+    "share": "Compartir"
+  },
   "together": {
     "open": "Buscar con alguien",
     "title": "Buscar juntos",
@@ -232,10 +238,6 @@
     "linkTitle": "Envía este enlace",
     "linkHint": "Sirve para una persona y durante {{count}} días. Si creas otro, este dejará de funcionar.",
     "linkLabel": "Enlace de invitación",
-    "copy": "Copiar enlace",
-    "copied": "Enlace copiado.",
-    "copyFailed": "No pudimos copiar el enlace. Selecciónalo y cópialo tú.",
-    "share": "Compartir",
     "people": "Personas que buscan contigo",
     "you": "Tú",
     "youInline": "ti",
@@ -267,6 +269,45 @@
     "busy": "Ya compartes casas con alguien. Para usar esta invitación, primero deja de compartir con esa persona.",
     "full": "Este grupo ya tiene el máximo de personas.",
     "goToGroup": "Ver tus casas compartidas"
+  },
+  "report": {
+    "panelTitle": "Informe para el propietario",
+    "panelHint": "Envía al propietario un enlace privado. Verá cuántas personas guardaron la casa, escribieron o pidieron visitarla, sin tener que llamarte. Nunca se muestran nombres ni mensajes de compradores.",
+    "working": "El propietario tiene un enlace del",
+    "replaces": "Si creas otro, ese enlace dejará de funcionar.",
+    "make": "Crear enlace",
+    "makeNew": "Crear otro enlace",
+    "makeFailed": "No pudimos crear el enlace. Inténtalo de nuevo.",
+    "stop": "Dejar de compartir",
+    "stopped": "El enlace ya no funciona.",
+    "stopFailed": "El enlace sigue funcionando. Inténtalo de nuevo.",
+    "linkTitle": "Envía este enlace al propietario",
+    "linkHint": "Se abre sin cuenta, así que envíalo solo al propietario. Lo mostramos una sola vez.",
+    "linkLabel": "Enlace del propietario",
+    "title": "Cómo va tu casa",
+    "invalidTitle": "Este enlace ya no funciona",
+    "invalidHint": "Puede que tu agente haya creado otro. Pídele que te lo envíe.",
+    "findAgent": "Ver nuestros agentes",
+    "messagesHeadline_one": "{{count}} mensaje de compradores sobre tu casa",
+    "messagesHeadline_other": "{{count}} mensajes de compradores sobre tu casa",
+    "savedHeadline_one": "{{count}} persona guardó tu casa",
+    "savedHeadline_other": "{{count}} personas guardaron tu casa",
+    "quietHeadline": "Aún no hay mensajes. El interés aparecerá aquí.",
+    "privacy": "Para proteger a los compradores, esta página solo muestra números. Tu agente tiene los detalles.",
+    "seeHome": "Ver la página de la casa",
+    "messages": "Mensajes",
+    "tours": "Pidieron visita",
+    "saved": "Guardada",
+    "listed": "Publicada",
+    "newThisWeek": "{{count}} esta semana",
+    "weekly": "Interés por semana",
+    "visits": "Próximas visitas",
+    "visitsHint": "Días que pidieron los compradores. Tu agente confirma la hora exacta contigo.",
+    "visitsEmpty": "Nadie ha pedido un día todavía. Las solicitudes aparecerán aquí.",
+    "visitsMore_one": "Y {{count}} solicitud más.",
+    "visitsMore_other": "Y {{count}} solicitudes más.",
+    "openHousesHint": "Los compradores pueden venir en este horario, sin cita. Las horas son las del lugar de la casa.",
+    "questions": "¿Preguntas? Tu agente es"
   },
   "searches": {
     "title": "Búsquedas guardadas",
@@ -1406,7 +1447,9 @@
       "session_end": "Sesión cerrada en otros dispositivos",
       "listing_restore": "Casa restaurada",
       "brokerage_update": "Datos de la agencia cambiados",
-      "lead_export": "Lista de compradores descargada"
+      "lead_export": "Lista de compradores descargada",
+      "listing_report_share": "Enlace del propietario creado",
+      "listing_report_stop": "Enlace del propietario desactivado"
     }
   },
   "assign": {
