@@ -10,6 +10,7 @@
 - Cấm hex và màu mặc định của Tailwind (`bg-blue-500`) trong `.tsx`. Màu cho thư viện ngoài (bản đồ) đọc từ biến CSS.
 - Mỗi token ghi cả hai màu bằng `light-dark(sáng, tối)`. Mặc định theo máy; nút trên header đặt `data-theme` trên `<html>` và nhớ trong `localStorage` (`lib/theme.ts`). Class `dark:` chỉ dùng khi token không đủ, như đổi icon hoặc ảnh. Nhớ kiểm cả hai chế độ; mọi cặp chữ/nền đạt tương phản AA.
 - Mảng tối thương hiệu (header, footer, tìm nhà, khu vực) dùng `on-brand`: đặt nền, màu chữ và đổi viền focus sang `highlight`, vì viền xanh không thấy được trên nền này. Nút trên đó dùng `variant="highlight"` hoặc `variant="onBrand"`.
+- `chart-1`, `chart-2`: chỉ cho cột và chú thích của biểu đồ, luôn theo thứ tự này. Chữ trong biểu đồ vẫn dùng `text`, `text-muted`. Cặp màu đã kiểm với người mù màu ở cả hai chế độ.
 - `highlight` chỉ dùng trên nền tối, không làm màu chữ trên nền sáng.
 - Phần tràn viền dùng `gutter` cho lề (64px ở 1440px). Trang mở đầu bằng phần tràn viền đặt `data-full-bleed` ở phần đó: `main` bỏ khung giữa, header nằm đè lên ảnh. Muốn giữ header nền tối thì đặt `data-full-bleed="below-header"`.
 - Font: `font-sans` (Schibsted Grotesk, mặc định) và `font-display font-light` (Newsreader) cho tiêu đề lớn. Nạp ở `lib/fonts.ts`.

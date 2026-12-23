@@ -83,6 +83,11 @@ export class SellerRequestsService {
     return scope ? this.requests.countNew(scope) : 0;
   }
 
+  async countByWeek(user: CurrentUserData, from: Date): Promise<Map<string, number>> {
+    const scope = scopeOf(user);
+    return scope ? this.requests.countByWeek(scope, from) : new Map();
+  }
+
   async update(id: string, input: UpdateFollowUpInput, user: CurrentUserData, ip: string) {
     const scope = scopeOf(user);
     const updated = scope && (await this.requests.update(id, scope, input));

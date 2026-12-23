@@ -11,6 +11,7 @@ import {
   inboxCountsOptions,
   leadKeys,
   leadsOptions,
+  overviewOptions,
   sentMessagesOptions,
   toursOptions,
   type InboxFilter,
@@ -42,6 +43,10 @@ export function useDownloadLeads() {
 
 export function useSentMessages() {
   return useInfiniteQuery(sentMessagesOptions(browserApi));
+}
+
+export function useOverview() {
+  return useQuery(overviewOptions(browserApi));
 }
 
 export function useInboxCounts() {

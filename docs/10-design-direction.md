@@ -48,6 +48,8 @@ Lý do chọn màu, theo các trang đã xem ngày 22/12/2026:
 | `highlight`       | `#f0c274` | `#f0c274` | Mặt trời, nút trên nền tối            |
 | `highlight-hover` | `#f7d394` | `#f7d394` | Rê chuột vào `highlight`              |
 | `highlight-fg`    | `#231a08` | `#231a08` | Chữ trên `highlight`                  |
+| `chart-1`         | `#0a7f59` | `#4aa886` | Cột thứ nhất của biểu đồ              |
+| `chart-2`         | `#c4820f` | `#c98a1a` | Cột thứ hai của biểu đồ               |
 
 - `danger`, `success`, `warning` giữ nguyên.
 - Mọi cặp chữ và nền ở trên đạt ít nhất 4,5:1. Thấp nhất là `text-muted` trên `surface-muted`: 6,2:1.

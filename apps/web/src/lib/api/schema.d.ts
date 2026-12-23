@@ -1208,6 +1208,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/leads/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Numbers for the overview page: own clients, or the whole brokerage */
+        get: operations["LeadsController_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/leads/{id}/agent": {
         parameters: {
             query?: never;
@@ -4721,6 +4738,43 @@ export interface operations {
                         data: {
                             leads: number;
                             sellerRequests: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    LeadsController_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            upcomingTours: number;
+                            medianReplyMinutes: number | null;
+                            weeks: {
+                                start: string;
+                                buyers: number;
+                                sellers: number;
+                            }[];
+                            agents: {
+                                person: {
+                                    id: string;
+                                    name: string;
+                                } | null;
+                                waiting: number;
+                                contacted: number;
+                            }[] | null;
                         };
                     };
                 };

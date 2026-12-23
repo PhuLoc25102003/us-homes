@@ -8,6 +8,7 @@ import {
   History,
   House,
   IdCard,
+  LayoutDashboard,
   Mail,
   Users,
   type LucideIcon,
@@ -145,6 +146,9 @@ export function AccountNav({ inboxBadge }: { inboxBadge: ReactNode }) {
     return { href, label, short, Icon, isCurrent: pathname.startsWith(href) };
   };
   const work = [
+    ...(isAgent(user)
+      ? [item(routes.overview, t('overview.title'), t('account.short.overview'), LayoutDashboard)]
+      : []),
     item(routes.manageHomes, t('account.homes'), t('account.short.homes'), House),
     ...(isAgent(user)
       ? [

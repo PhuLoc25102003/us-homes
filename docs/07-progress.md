@@ -142,6 +142,7 @@ Theo `docs/09-tech-stack.md`.
 - [x] Không để lỡ khách: tìm trong hộp thư, lịch hẹn xem nhà, tải danh sách khách (mục I) (#87).
 - [x] Chi phí thật của căn nhà ở trang nhà; tìm nhà theo tiền trả mỗi tháng và tiền trả trước (mục J) (#93).
 - [x] Sổ đi xem nhà: chấm điểm, danh sách cần xem, hiện ở nhà đã lưu và bảng so sánh (mục K) (#95).
+- [x] Trang Overview cho agent và quản lý, ghi giờ trả lời đầu tiên; test trình duyệt trên CI chạy hai phần song song (mục L) (#97).
 - [ ] Hỗ trợ hệ thống tạo công ty mới và mời quản lý đầu tiên, làm khi có công ty thứ hai dùng web.
 - [x] Trang dưới `/account` không còn chớp khung chờ khi mở; link chia sẻ luôn có ảnh (#40).
 - [x] Bản đồ: tìm khi kéo (`/listings/map` theo bbox) (#20).

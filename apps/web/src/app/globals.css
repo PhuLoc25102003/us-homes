@@ -39,6 +39,9 @@
   --success-soft: light-dark(#def3e6, #11301f);
   --warning: light-dark(#8a5a00, #f0c25e);
   --warning-soft: light-dark(#fdf0d2, #33270b);
+  /* Chỉ cho biểu đồ. Phân biệt được với người mù màu, và đạt 3:1 trên `surface`. */
+  --chart-1: light-dark(#0a7f59, #4aa886);
+  --chart-2: light-dark(#c4820f, #c98a1a);
   --focus: light-dark(#14523f, #a0e0c6);
   --overlay: light-dark(rgb(22 32 30 / 0.5), rgb(0 0 0 / 0.6));
   --scrim: rgb(10 18 16);
@@ -88,6 +91,8 @@
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
   --color-focus: var(--focus);
   --color-overlay: var(--overlay);
   --color-scrim: var(--scrim);
