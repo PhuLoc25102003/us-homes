@@ -529,7 +529,10 @@ test('an agent sets a profile photo, then manages the photos and open houses of 
   await page.reload();
   // Vừa tải lại trang, nút có thể chưa nhận bấm.
   await expect(async () => {
-    await photos.getByRole('button', { name: /Edit photo 1/ }).click({ timeout: 500 });
+    // Hộp thoại mở chậm hơn nửa giây thì đã che nút: không bấm lại.
+    if (!(await details.isVisible())) {
+      await photos.getByRole('button', { name: /Edit photo 1/ }).click({ timeout: 500 });
+    }
     await expect(details).toBeVisible({ timeout: 500 });
   }).toPass();
   await expect(details.getByLabel('What the photo shows')).toHaveValue('Kitchen');
