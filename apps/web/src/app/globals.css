@@ -225,6 +225,18 @@ body {
   animation: route-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) 150ms both;
 }
 
+/* Nút của MapLibre chỉ 24 đến 29 px: đưa về vùng bấm 44 px của dự án. */
+.maplibregl-ctrl.maplibregl-ctrl-group button {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.maplibregl-ctrl .maplibregl-ctrl-attrib-button::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+
 /* Popup của MapLibre có nền trắng cố định: đưa về token để đọc được ở chế độ tối. */
 .maplibregl-popup .maplibregl-popup-content {
   background: var(--surface);

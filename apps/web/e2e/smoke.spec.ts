@@ -64,6 +64,10 @@ test('unknown path shows the styled 404', async ({ page }) => {
   const response = await page.goto('/this/does/not/exist-at-all/x');
   expect(response?.status()).toBe(404);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  expect((await page.goto('/es/no/existe/x/y'))?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1, name: 'Página no encontrada' })).toBeVisible();
+  await page.getByRole('link', { name: 'Volver al inicio' }).click();
+  await expect(page).toHaveURL(/\/es$/);
 });
 
 test('default locale has no /en prefix', async ({ page }) => {
