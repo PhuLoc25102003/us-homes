@@ -64,6 +64,8 @@ Bốn cột `Listing.monthly…Usd` do PostgreSQL tự tính (`GENERATED ALWAYS 
 
 `HomeSet` là vài căn nhà nhân viên chọn cho khách của một `Lead`, ai xem được `Lead` thì xem được. Chỉ giữ SHA-256 của mã trong link; link chạy tới `expiresAt` hoặc khi tin đóng. `HomeSetItem.opinion` (`liked`, `passed`, trống) là câu trả lời của khách. `answeredAt` là lần trả lời đầu tiên, để chỉ báo mail cho agent một lần.
 
+`User.notificationsSeenAt` là mốc đã xem chuông thông báo; `Lead.tourRepliedAt` là lần khách trả lời giờ hẹn gần nhất. Không có bảng thông báo: module `notifications` đọc từ `ListingPriceEvent`, `OpenHouse`, `Lead`, `HomeSet`, `SellerRequest`.
+
 ## PostGIS
 
 Migration đầu tạo `CREATE EXTENSION postgis` và index GiST trên biểu thức `geography(Point)` từ `latitude/longitude`. Truy vấn theo khung bản đồ (`/listings/map`) dùng `$queryRaw` trong `ListingsRepository` vì Prisma không biết kiểu này. Khung có hơn 1.000 nhà thì so thẳng `longitude`, `latitude`: không bao giờ cắt bớt nhà trước khi lọc, vì sẽ mất nhà khớp bộ lọc.

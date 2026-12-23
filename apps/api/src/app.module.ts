@@ -33,6 +33,7 @@ import { AgentsModule } from './modules/agents/agents.module';
 import { BrokeragesModule } from './modules/brokerages/brokerages.module';
 import { SavedSearchesModule } from './modules/saved-searches/saved-searches.module';
 import { MlsModule } from './modules/mls/mls.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -68,6 +69,7 @@ import { UsersModule } from './modules/users/users.module';
     BrokeragesModule,
     SavedSearchesModule,
     MlsModule,
+    NotificationsModule,
     HealthModule,
     FeatureFlagsModule,
   ],

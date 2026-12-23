@@ -2001,6 +2001,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recent news about saved homes and clients, newest first */
+        get: operations["NotificationsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Mark everything up to a moment as seen */
+        put: operations["NotificationsController_seen"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -7084,6 +7118,138 @@ export interface operations {
                         [key: string]: boolean;
                     };
                 };
+            };
+        };
+    };
+    NotificationsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: ({
+                            id: string;
+                            at: string;
+                            isNew: boolean;
+                            /** @constant */
+                            kind: "price_cut";
+                            home: {
+                                id: string;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                            };
+                            priceUsd: number;
+                            cutUsd: number;
+                        } | {
+                            id: string;
+                            at: string;
+                            isNew: boolean;
+                            /** @constant */
+                            kind: "home_status";
+                            home: {
+                                id: string;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                            };
+                            /** @enum {string} */
+                            status: "active" | "pending" | "sold" | "off_market";
+                        } | {
+                            id: string;
+                            at: string;
+                            isNew: boolean;
+                            /** @constant */
+                            kind: "open_house";
+                            home: {
+                                id: string;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                            };
+                            startsAt: string;
+                            timeZone: string;
+                        } | {
+                            id: string;
+                            at: string;
+                            isNew: boolean;
+                            /** @constant */
+                            kind: "new_client";
+                            home: {
+                                id: string;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                            };
+                            leadId: string;
+                        } | {
+                            id: string;
+                            at: string;
+                            isNew: boolean;
+                            /** @constant */
+                            kind: "visit_reply";
+                            home: {
+                                id: string;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                            };
+                            leadId: string;
+                            accepted: boolean;
+                        } | {
+                            id: string;
+                            at: string;
+                            isNew: boolean;
+                            /** @constant */
+                            kind: "homes_answered";
+                            leadId: string;
+                        } | {
+                            id: string;
+                            at: string;
+                            isNew: boolean;
+                            /** @constant */
+                            kind: "seller_request";
+                        })[];
+                    };
+                };
+            };
+        };
+    };
+    NotificationsController_seen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date-time */
+                    upTo: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

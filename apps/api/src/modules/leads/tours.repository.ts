@@ -64,7 +64,7 @@ export class ToursRepository extends BaseRepository {
   async reply(tokenHash: string, { reply, note }: Omit<ReplyTourInput, 'token'>): Promise<boolean> {
     const { count } = await this.prisma.lead.updateMany({
       where: openInvite(tokenHash),
-      data: { tourReply: reply, tourReplyNote: note },
+      data: { tourReply: reply, tourReplyNote: note, tourRepliedAt: new Date() },
     });
     return count > 0;
   }
