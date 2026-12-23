@@ -17,6 +17,7 @@ export const routes = {
   twoFactor: '/two-factor',
   account: '/account',
   savedHomes: '/account/saved',
+  sentMessages: '/account/messages',
   compareHomes: '/account/saved/compare',
   manageHomes: '/account/homes',
   newHome: '/account/homes/new',

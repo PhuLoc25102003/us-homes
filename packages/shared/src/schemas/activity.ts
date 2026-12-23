@@ -35,6 +35,9 @@ export const ACTIVITY_ACTIONS = {
     'mfa.backup-codes.renew',
     'passkey.add',
     'passkey.remove',
+    'user.rename',
+    'password.change',
+    'session.end',
   ],
   /** Mở xem dữ liệu cá nhân. Rất nhiều dòng nên chỉ hiện khi chọn nhóm này. */
   views: ['lead.list', 'seller-request.list', 'user.list', 'user.view', 'user.export'],

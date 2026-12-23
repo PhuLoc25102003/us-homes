@@ -112,6 +112,24 @@ export const leadSchema = z.object({
 });
 export type Lead = z.infer<typeof leadSchema>;
 
+/**
+ * Tin mình đã gửi. Form không cần đăng nhập, có thể người khác gõ nhầm email, nên không kèm tên và số
+ * điện thoại. Trạng thái và ghi chú là việc nội bộ của công ty.
+ */
+export const sentMessageSchema = leadSchema.pick({
+  id: true,
+  listing: true,
+  message: true,
+  tourDate: true,
+  tourPart: true,
+  createdAt: true,
+});
+export type SentMessage = z.infer<typeof sentMessageSchema>;
+export const sentMessagePageSchema = z.object({
+  data: z.array(sentMessageSchema),
+  meta: cursorMetaSchema,
+});
+
 export const leadCreatedResponseSchema = envelope(z.object({ id: z.string() }));
 export const leadListResponseSchema = z.object({
   data: z.array(leadSchema),

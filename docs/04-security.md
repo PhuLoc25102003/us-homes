@@ -25,6 +25,13 @@
 - Mất cả điện thoại lẫn mã dự phòng: BROKER_ADMIN (trong công ty mình) hoặc ADMIN gỡ ở trang "Staff", sau khi gọi điện hoặc gặp để chắc đúng người. Người bị gỡ bị đăng xuất khỏi mọi thiết bị, nhận mail báo và phải bật lại mới vào được khu làm việc. Ghi `AuditLog` `mfa.reset`.
 - Không ai gỡ được cho chính mình theo cách này, và BROKER_ADMIN không gỡ được cho ADMIN. Người mua bị mất thì quản trị hệ thống xoá dòng `TwoFactor` và đặt `User.mfaEnabled = false`.
 
+### Mật khẩu và thiết bị
+
+- Đổi mật khẩu cần mật khẩu cũ. Xong thì mọi phiên khác bị đóng, trình duyệt đang dùng nhận phiên mới, chủ tài khoản nhận mail. Tài khoản chưa có mật khẩu thì nhận link qua mail, không đặt thẳng được.
+- Trang tài khoản liệt kê các phiên còn hạn: chỉ tên trình duyệt, hệ điều hành và ngày dùng cuối. Không trả token, IP hay `userAgent` gốc.
+- Chỉ đóng được phiên của chính mình; mã phiên của người khác coi như không tồn tại (404).
+- Ghi `AuditLog`: `password.change`, `session.end`, `user.rename`. Tên người mua không chép vào nhật ký.
+
 ### Passkey
 
 - Luôn đòi vân tay, khuôn mặt hoặc PIN của máy (`userVerification: required`), nên passkey đã là hai lớp và không hỏi thêm mã. Nhân viên vẫn phải bật xác thực hai lớp, vì mật khẩu của họ vẫn dùng được.
@@ -130,6 +137,8 @@ Rate limit (throttler, lưu ở Redis qua Upstash REST khi có), Turnstile cho `
 Turnstile bật khi có `TURNSTILE_SECRET` (API) và `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (web), đặt cả hai hoặc không đặt. Form chỉ tải script của Cloudflare khi khách bắt đầu điền, hoặc khi mở bước nhập mã. Cloudflare lỗi thì API từ chối, không cho qua.
 
 ## Dữ liệu cá nhân
+
+`GET /users/me/messages` cho người mua xem lại tin đã gửi, chỉ khi email đã xác minh. Người khác có thể gõ nhầm email đó vào form, nên không trả tên và số điện thoại; trạng thái và ghi chú là việc nội bộ của công ty, cũng không trả.
 
 `GET /users/me/export` trả bản sao dữ liệu của chính người đang đăng nhập và ghi `AuditLog`. Không có trong file:
 

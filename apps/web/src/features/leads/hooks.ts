@@ -5,10 +5,20 @@ import type { AssignedAgent } from '@homes/shared';
 import { browserApi } from '@/lib/api/client';
 import { toHttpError } from '@/lib/api/http-error';
 import { useFollowUp } from '@/lib/use-follow-up';
-import { inboxCountsOptions, leadKeys, leadsOptions, type InboxFilter } from './queries';
+import {
+  inboxCountsOptions,
+  leadKeys,
+  leadsOptions,
+  sentMessagesOptions,
+  type InboxFilter,
+} from './queries';
 
 export function useLeads(filter: InboxFilter) {
   return useInfiniteQuery(leadsOptions(filter, browserApi));
+}
+
+export function useSentMessages() {
+  return useInfiniteQuery(sentMessagesOptions(browserApi));
 }
 
 export function useInboxCounts() {

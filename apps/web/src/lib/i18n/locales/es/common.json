@@ -647,7 +647,11 @@
     "download": "Descargar mis datos",
     "downloaded": "Tus datos se descargaron.",
     "downloadFailed": "No pudimos preparar tus datos. Inténtalo de nuevo.",
-    "details": "Tus datos personales"
+    "details": "Tus datos personales",
+    "saveName": "Guardar nombre",
+    "nameSaved": "Tu nombre cambió.",
+    "nameFailed": "No pudimos cambiar tu nombre. Inténtalo de nuevo.",
+    "nameHint": "Tu perfil público también usa este nombre."
   },
   "twoFactor": {
     "title": "Escribe tu código",
@@ -1164,7 +1168,10 @@
       "user_export": "Descarga de datos propios",
       "listing_assign": "Cambio de agente de la casa",
       "lead_assign": "Comprador asignado a otra persona",
-      "seller_request_assign": "Solicitud de venta reasignada"
+      "seller_request_assign": "Solicitud de venta reasignada",
+      "user_rename": "Nombre cambiado",
+      "password_change": "Contraseña cambiada",
+      "session_end": "Sesión cerrada en otros dispositivos"
     }
   },
   "assign": {
@@ -1203,5 +1210,38 @@
     "next": "Página siguiente",
     "page": "Página {{page}}",
     "anyAgent": "Todos los agentes"
+  },
+  "password": {
+    "title": "Contraseña",
+    "intro": "Al cambiarla, se cierra la sesión en los demás dispositivos y te avisamos por correo.",
+    "change": "Cambiar contraseña",
+    "save": "Guardar contraseña",
+    "changed": "Tu contraseña cambió. Se cerró la sesión en los demás dispositivos.",
+    "failed": "Tu contraseña no cambió. Inténtalo de nuevo.",
+    "currentMissing": "Escribe tu contraseña actual.",
+    "none": "Entras con Google, Apple o un código, así que no tienes contraseña. Podemos enviarte un enlace para crear una.",
+    "sendLink": "Enviarme un enlace",
+    "linkSent": "Enviamos el enlace a {{email}}.",
+    "linkFailed": "No se envió el enlace. Espera un minuto e inténtalo de nuevo."
+  },
+  "devices": {
+    "title": "Dónde tienes la sesión abierta",
+    "intro": "Si no reconoces un dispositivo, cierra su sesión y cambia tu contraseña.",
+    "name": "{{browser}} en {{os}}",
+    "unknown": "Dispositivo desconocido",
+    "current": "Este dispositivo",
+    "lastUsed": "Último uso:",
+    "endNamed": "Cerrar sesión en {{name}}",
+    "ended": "Se cerró la sesión en {{name}}.",
+    "endOthers": "Cerrar sesión en los demás dispositivos",
+    "othersEnded": "Se cerró la sesión en los demás dispositivos.",
+    "endFailed": "Ese dispositivo sigue con la sesión abierta. Inténtalo de nuevo."
+  },
+  "sent": {
+    "title": "Tus mensajes",
+    "intro": "Lo que preguntaste a los agentes sobre las casas. Ellos responden por correo o teléfono.",
+    "emptyTitle": "Todavía no hay mensajes",
+    "emptyHint": "Abre una casa y escribe a su agente. El mensaje aparece aquí si usas el correo de esta cuenta.",
+    "tour": "Pediste visitarla el {{day}}, {{part}}"
   }
 }

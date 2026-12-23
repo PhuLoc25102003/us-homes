@@ -2,11 +2,13 @@ import { Injectable } from '@nestjs/common';
 import {
   oauthProviderSchema,
   type AuthUser,
+  type CursorPagination,
   type OAuthProvider,
   type UpdateUserAccessInput,
   type UserSearch,
 } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
+import { olderThan } from '../../common/base/pagination';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
@@ -126,6 +128,37 @@ export class UsersRepository extends BaseRepository {
       where: { id, deletedAt: null },
       select: ACCOUNT_SELECT,
     });
+  }
+
+  async rename(id: string, displayName: string): Promise<{ account: Account; before: string }> {
+    return this.prisma.$transaction(async (tx) => {
+      const before = await tx.user.findUniqueOrThrow({
+        where: { id },
+        select: { displayName: true },
+      });
+      const account = await tx.user.update({
+        where: { id },
+        data: { displayName },
+        select: ACCOUNT_SELECT,
+      });
+      return { account, before: before.displayName };
+    });
+  }
+
+  listSessions(userId: string) {
+    return this.prisma.session.findMany({
+      where: { userId, expiresAt: { gt: new Date() } },
+      orderBy: { updatedAt: 'desc' },
+      select: { id: true, userAgent: true, updatedAt: true },
+    });
+  }
+
+  /** Đóng `sessionId`, hoặc mọi phiên khi không có. Không bao giờ đóng phiên đang dùng. */
+  async endOtherSessions(userId: string, currentId: string, sessionId?: string): Promise<number> {
+    const { count } = await this.prisma.session.deleteMany({
+      where: { userId, AND: [{ id: sessionId }, { id: { not: currentId } }] },
+    });
+    return count;
   }
 
   count(filter: UserFilter): Promise<number> {
@@ -283,15 +316,49 @@ export class UsersRepository extends BaseRepository {
     });
   }
 
-  /** Tin gửi qua form bằng email này. Chỉ khi chủ tài khoản đã xác minh email, nếu không thì trống. */
-  async findSentMessages(id: string) {
+  /** Email đã xác minh, để biết tin nào là của người này. */
+  private async findVerifiedEmail(id: string): Promise<string | null> {
     const user = await this.prisma.user.findFirst({
       where: { id, deletedAt: null, emailVerified: true },
       select: { email: true },
     });
-    if (!user) return [];
+    return user?.email ?? null;
+  }
+
+  /** Một trang tin đã gửi, mới nhất trước. Chưa xác minh email thì trống. */
+  async listSentMessages(id: string, { cursor, limit }: CursorPagination) {
+    const email = await this.findVerifiedEmail(id);
+    if (!email) return [];
     return this.prisma.lead.findMany({
-      where: { email: user.email },
+      where: { AND: [{ email }, olderThan(cursor)] },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: limit + 1,
+      select: {
+        id: true,
+        message: true,
+        tourDate: true,
+        tourPart: true,
+        createdAt: true,
+        listing: {
+          select: {
+            id: true,
+            addressLine: true,
+            city: true,
+            state: true,
+            postalCode: true,
+            deletedAt: true,
+          },
+        },
+      },
+    });
+  }
+
+  /** Mọi tin gửi qua form bằng email này. Chỉ khi chủ tài khoản đã xác minh email, nếu không thì trống. */
+  async findSentMessages(id: string) {
+    const email = await this.findVerifiedEmail(id);
+    if (!email) return [];
+    return this.prisma.lead.findMany({
+      where: { email },
       orderBy: { createdAt: 'desc' },
       select: {
         message: true,

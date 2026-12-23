@@ -41,6 +41,7 @@ const AREA = ['sqft', 'lotSqft'];
 function useChangeText() {
   const { t } = useTranslation();
   const labelOf = (field: string) => {
+    if (field === 'name') return t('settings.name');
     if (field === 'status') return t('manage.status');
     if (field === 'type') return t('filters.type');
     if (field === 'role') return t('users.role');

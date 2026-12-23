@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import type {
   AcceptStaffInviteInput,
   AuthUser,
+  ChangePasswordInput,
   ErrorCode,
   ForgotPasswordInput,
   LoginCodeInput,
@@ -12,6 +13,7 @@ import type {
   MfaPasswordInput,
   RegisterInput,
   ResetPasswordInput,
+  UpdateMeInput,
   VerifyEmailInput,
 } from '@homes/shared';
 import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
@@ -24,6 +26,7 @@ import { listingKeys } from '@/features/listings/queries';
 import { noteMethod } from './remembered-accounts';
 import {
   authKeys,
+  devicesOptions,
   meOptions,
   mfaOptions,
   passkeysOptions,
@@ -320,6 +323,81 @@ export function useResetPassword() {
     },
   });
   return { ...reset, isLinkInvalid: hasCode(reset.error, 'LINK_INVALID') };
+}
+
+/** Tên hiện ở header và mọi nơi khác lấy từ `me`. */
+export function useRename() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: UpdateMeInput) => {
+      const { data, error, response } = await browserApi.PATCH('/api/v1/users/me', { body });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data.user;
+    },
+    onSuccess: (user) => {
+      queryClient.setQueryData(authKeys.me, user);
+      // Hồ sơ công khai, danh sách nhân viên cũng có tên này.
+      void queryClient.invalidateQueries({ queryKey: accountKey });
+    },
+  });
+}
+
+/** Các thiết bị khác bị đăng xuất, trình duyệt này nhận phiên mới. */
+export function useChangePassword() {
+  const queryClient = useQueryClient();
+  const locale = useLocale();
+  const change = useMutation({
+    mutationFn: async (input: Omit<ChangePasswordInput, 'locale'>) => {
+      const { error, response } = await browserApi.POST('/api/v1/auth/password', {
+        body: { ...input, locale },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: authKeys.devices });
+    },
+  });
+  const errorKey = !change.error
+    ? null
+    : hasCode(change.error, 'PASSWORD_INVALID')
+      ? 'mfa.passwordWrong'
+      : hasCode(change.error, 'TOO_MANY_REQUESTS')
+        ? 'login.tooMany'
+        : 'password.failed';
+  return { ...change, errorKey } as const;
+}
+
+/** Cho người chỉ dùng Google hoặc Apple: đặt mật khẩu qua link trong mail. */
+export function useSendPasswordLink() {
+  const locale = useLocale();
+  return useMutation({
+    mutationFn: async () => {
+      const { error, response } = await browserApi.POST('/api/v1/auth/password/link', {
+        body: { locale },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+  });
+}
+
+export const useDevices = () => useQuery(devicesOptions(browserApi));
+
+/** Đăng xuất một thiết bị khác, hoặc mọi thiết bị khác khi không có `id`. */
+export function useEndDevices(id?: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { error, response } = id
+        ? await browserApi.DELETE('/api/v1/auth/devices/{id}', { params: { path: { id } } })
+        : await browserApi.DELETE('/api/v1/auth/devices');
+      // 404 là phiên đó đã đóng rồi.
+      if (!response.ok && response.status !== 404) throw toHttpError(response.status, error);
+    },
+    // Không chờ tải lại: dòng này biến mất khi có danh sách mới, lời báo sẽ không chạy.
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: authKeys.devices });
+    },
+  });
 }
 
 /** Tải bản sao dữ liệu của mình thành một file JSON. */

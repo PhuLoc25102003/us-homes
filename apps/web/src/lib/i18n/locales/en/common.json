@@ -647,7 +647,11 @@
     "download": "Download my data",
     "downloaded": "Your data was downloaded.",
     "downloadFailed": "We could not prepare your data. Please try again.",
-    "details": "Your details"
+    "details": "Your details",
+    "saveName": "Save name",
+    "nameSaved": "Your name was changed.",
+    "nameFailed": "We could not change your name. Please try again.",
+    "nameHint": "Your public profile uses this name too."
   },
   "twoFactor": {
     "title": "Enter your code",
@@ -1164,7 +1168,10 @@
       "user_export": "Own data downloaded",
       "listing_assign": "Listing agent changed",
       "lead_assign": "Buyer moved to someone else",
-      "seller_request_assign": "Seller request reassigned"
+      "seller_request_assign": "Seller request reassigned",
+      "user_rename": "Name changed",
+      "password_change": "Password changed",
+      "session_end": "Other devices logged out"
     }
   },
   "assign": {
@@ -1203,5 +1210,38 @@
     "next": "Next page",
     "page": "Page {{page}}",
     "anyAgent": "All agents"
+  },
+  "password": {
+    "title": "Password",
+    "intro": "When you change it, every other device is logged out and we email you.",
+    "change": "Change password",
+    "save": "Save password",
+    "changed": "Your password was changed. Other devices were logged out.",
+    "failed": "Your password was not changed. Please try again.",
+    "currentMissing": "Enter your current password.",
+    "none": "You log in with Google, Apple or a code, so you have no password. We can email you a link to set one.",
+    "sendLink": "Email me a link",
+    "linkSent": "We sent the link to {{email}}.",
+    "linkFailed": "The link was not sent. Wait a minute and try again."
+  },
+  "devices": {
+    "title": "Where you are logged in",
+    "intro": "If you do not recognize a device, log it out and change your password.",
+    "name": "{{browser}} on {{os}}",
+    "unknown": "Unknown device",
+    "current": "This device",
+    "lastUsed": "Last used",
+    "endNamed": "Log out of {{name}}",
+    "ended": "{{name}} was logged out.",
+    "endOthers": "Log out of every other device",
+    "othersEnded": "Every other device was logged out.",
+    "endFailed": "That device is still logged in. Please try again."
+  },
+  "sent": {
+    "title": "Your messages",
+    "intro": "What you asked agents about homes. They answer by email or phone.",
+    "emptyTitle": "No messages yet",
+    "emptyHint": "Open a home and write to its agent. The message appears here when you use the email of this account.",
+    "tour": "You asked to visit on {{day}}, {{part}}"
   }
 }

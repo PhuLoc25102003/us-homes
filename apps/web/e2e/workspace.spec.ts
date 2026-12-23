@@ -93,6 +93,70 @@ test('a buyer downloads a copy of their own data', async ({ page }) => {
   await expect(page.getByText('Your data was downloaded.')).toBeVisible();
 });
 
+test('a buyer changes their name and password, and logs out another device', async ({
+  page,
+  browser,
+}) => {
+  const email = `self-${Date.now()}@example.com`;
+  await signUp(page, email, 'First-Password-1');
+  const phone = await (await browser.newContext()).newPage();
+  await phone.goto('/login');
+  await fillLogIn(phone, email, 'First-Password-1');
+  await expect(phone).toHaveURL(/\/account\/saved$/);
+
+  await page.goto('/account/settings');
+  await page.getByLabel('Name', { exact: true }).fill('Ann Q. Lee');
+  await page.getByRole('button', { name: 'Save name' }).click();
+  await expect(page.getByText('Your name was changed.')).toBeVisible();
+  await page.getByRole('button', { name: 'Your account menu' }).click();
+  await expect(page.getByRole('dialog').getByText('Ann Q. Lee')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: /^Log out of Chrome/ }).click();
+  await expect(page.getByText(/^Chrome.* was logged out\.$/)).toBeVisible();
+  await phone.goto('/account/settings');
+  await expect(phone).toHaveURL(/\/login$/);
+
+  await page.getByRole('button', { name: 'Change password' }).click();
+  await page.getByLabel('Your current password').fill('Not-My-Password-1');
+  await page.getByLabel('New password').fill('Second-Password-2');
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Save password' }).click();
+  await expect(page.getByText('Incorrect password.')).toBeVisible();
+  await page.getByLabel('Your current password').fill('First-Password-1');
+  await page.getByRole('button', { name: 'Save password' }).click();
+  await expect(page.getByText('Your password was changed.', { exact: false })).toBeVisible();
+  // Máy đang dùng vẫn đăng nhập.
+  await page.reload();
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Ann Q. Lee');
+
+  await phone.goto('/login');
+  await fillLogIn(phone, email, 'Second-Password-2');
+  await expect(phone).toHaveURL(/\/account\/saved$/);
+  await phone.context().close();
+});
+
+test('a buyer reads the messages they sent', async ({ page, request }) => {
+  const home = (await (await request.get('http://localhost:4100/api/v1/listings?limit=1')).json())
+    .data[0];
+  await request.post('http://localhost:4100/api/v1/leads', {
+    data: {
+      listingId: home.id,
+      name: 'Demo buyer',
+      email: 'buyer@example.com',
+      message: 'Is the garage included?',
+    },
+  });
+  await page.setViewportSize({ width: 360, height: 740 });
+  await logIn(page, 'buyer@example.com');
+  await expect(page).toHaveURL(/\/account\/saved$/);
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('link', { name: 'Your messages' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Your messages' })).toBeVisible();
+  await expect(page.getByText('Is the garage included?').first()).toBeVisible();
+  await expectAccessible(page);
+});
+
 test('an agent adds, edits and removes a home and the public site follows', async ({ page }) => {
   const street = `${Date.now()} Test Ln`;
   await logInAsAgent(page);

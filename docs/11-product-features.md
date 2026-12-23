@@ -166,12 +166,12 @@ Các mục A đến F đã xong. Đánh giá lại từ code đang chạy: việ
 
 **Tiêu chí**
 
-- [ ] Sửa tên ở trang tài khoản; header và các nơi khác đổi theo ngay.
-- [ ] Đổi mật khẩu: hỏi mật khẩu cũ. Xong thì mọi thiết bị khác bị đăng xuất, máy đang dùng thì không, và chủ tài khoản nhận mail báo.
-- [ ] Tài khoản chỉ dùng Google hoặc Apple: nút gửi link đặt mật khẩu tới email của mình.
-- [ ] Xem các thiết bị đang đăng nhập (trình duyệt, hệ điều hành, lần dùng cuối), đăng xuất từng máy hoặc mọi máy khác. Không trả token phiên ra ngoài.
-- [ ] Người mua xem lại tin đã gửi: nhà, nội dung, ngày hẹn. Chỉ khi email đã xác minh. Không thấy ghi chú hay trạng thái nội bộ của công ty.
-- [ ] Người dùng B không thấy và không đóng được phiên, không đọc được tin của A.
+- [x] Sửa tên ở trang tài khoản; header và các nơi khác đổi theo ngay.
+- [x] Đổi mật khẩu: hỏi mật khẩu cũ. Xong thì mọi thiết bị khác bị đăng xuất, máy đang dùng thì không, và chủ tài khoản nhận mail báo.
+- [x] Tài khoản chỉ dùng Google hoặc Apple: nút gửi link đặt mật khẩu tới email của mình.
+- [x] Xem các thiết bị đang đăng nhập (trình duyệt, hệ điều hành, lần dùng cuối), đăng xuất từng máy hoặc mọi máy khác. Không trả token phiên ra ngoài.
+- [x] Người mua xem lại tin đã gửi: nhà, nội dung, ngày hẹn. Chỉ khi email đã xác minh. Không thấy ghi chú hay trạng thái nội bộ của công ty.
+- [x] Người dùng B không thấy và không đóng được phiên, không đọc được tin của A.
 
 ## H. Quản lý sửa được việc lỡ tay
 

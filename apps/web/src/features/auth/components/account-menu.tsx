@@ -1,6 +1,6 @@
 'use client';
 
-import { CircleUser, Heart, LogOut } from 'lucide-react';
+import { CircleUser, Heart, LogOut, Mail } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useRef, useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
-import { initials } from '@/lib/utils';
+import { cn, initials } from '@/lib/utils';
 import { isStaff } from '../queries';
 import { LogoutDialog } from './logout-dialog';
 
@@ -67,12 +67,17 @@ export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean 
     return (
       <>
         {mainLink}
+        {staff ? null : (
+          <Button asChild variant="onBrand" className="border border-brand-border">
+            <AppLink href={toPath(routes.sentMessages)}>{t('sent.title')}</AppLink>
+          </Button>
+        )}
         <Button asChild variant="onBrand" className="border border-brand-border">
           <AppLink href={toPath(routes.settings)}>{t('account.settings')}</AppLink>
         </Button>
         <Button
           variant="onBrand"
-          className="col-span-2 border border-brand-border"
+          className={cn('border border-brand-border', staff && 'col-span-2')}
           onClick={askToLeave}
         >
           {t('nav.logout')}
@@ -113,7 +118,12 @@ export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean 
                 <Heart aria-hidden className="size-5 text-text-muted" />
                 {t('nav.saved')}
               </AppLink>
-            ) : null}
+            ) : (
+              <AppLink href={toPath(routes.sentMessages)} className={ROW}>
+                <Mail aria-hidden className="size-5 text-text-muted" />
+                {t('sent.title')}
+              </AppLink>
+            )}
             <AppLink href={toPath(routes.settings)} className={ROW}>
               <CircleUser aria-hidden className="size-5 text-text-muted" />
               {t('account.settings')}
