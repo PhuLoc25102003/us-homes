@@ -215,7 +215,7 @@
     "priceEmailOff": "Avisarme si baja el precio",
     "priceEmailStarted": "Te escribiremos cuando baje de precio una casa guardada, como máximo una vez al día.",
     "priceEmailStopped": "No recibirás más avisos de bajas de precio.",
-    "removedWithNote": "Quitamos la casa y su nota.",
+    "removedWithNote": "Quitamos la casa y tus notas.",
     "undo": "Deshacer"
   },
   "searches": {
@@ -1029,6 +1029,66 @@
     "left_other": "Quedan {{count}} caracteres",
     "done": "Listo",
     "edit": "Editar nota"
+  },
+  "visit": {
+    "title": "Notas de la visita",
+    "intro": "Revisa esto mientras estás en la casa. Todo se guarda al tocar y solo tú puedes verlo.",
+    "rating": "Tu calificación",
+    "notRated": "Sin calificar",
+    "score": "{{rating}} de {{max}}",
+    "found": "Problemas que viste",
+    "problems_zero": "Sin problemas",
+    "problems_one": "{{count}} problema",
+    "problems_other": "{{count}} problemas",
+    "progress": "{{count}} de {{total}} revisados",
+    "offline": "Sin conexión. Deja esta página abierta y guardaremos cuando vuelva.",
+    "failed": "No pudimos guardar tu último cambio.",
+    "emptyTitle": "Esta casa no está en tus casas guardadas",
+    "emptyHint": "Primero guarda una casa y luego escribe las notas de la visita.",
+    "disclaimer": "Esta lista te ayuda a recordar lo que viste. No reemplaza una inspección profesional de la casa.",
+    "marks": {
+      "good": "Bien",
+      "problem": "Problema"
+    },
+    "groups": {
+      "outside": "Afuera",
+      "inside": "Adentro",
+      "systems": "Agua, clima y electricidad"
+    },
+    "items": {
+      "roof": "Techo y canaletas",
+      "walls": "Paredes y cimientos",
+      "yard": "Patio y drenaje",
+      "parking": "Estacionamiento",
+      "layout": "Distribución",
+      "light": "Luz natural",
+      "kitchen": "Cocina",
+      "storage": "Espacio para guardar",
+      "smell": "Humedad y olores",
+      "noise": "Ruido",
+      "water": "Presión del agua",
+      "heating": "Calefacción y aire",
+      "windows": "Ventanas y puertas",
+      "outlets": "Enchufes y luces",
+      "signal": "Señal del teléfono"
+    },
+    "hints": {
+      "roof": "Busca tejas faltantes o partes hundidas.",
+      "walls": "Busca grietas largas o anchas.",
+      "yard": "Busca agua estancada cerca de la casa.",
+      "parking": "Comprueba que cabe tu auto.",
+      "layout": "Camina de los cuartos a la cocina.",
+      "light": "Apaga las lámparas y mira alrededor.",
+      "kitchen": "Abre los gabinetes y mira debajo del fregadero.",
+      "storage": "Cuenta los clósets y mira adentro.",
+      "smell": "Revisa el sótano y las esquinas.",
+      "noise": "Cierra las ventanas y escucha un minuto.",
+      "water": "Abre la ducha y una llave a la vez.",
+      "heating": "Enciéndelo y pregunta cuántos años tiene.",
+      "windows": "Abre y cierra algunas.",
+      "outlets": "Cuenta los enchufes de cada cuarto.",
+      "signal": "Mira la señal en cada cuarto."
+    }
   },
   "compare": {
     "title": "Comparar casas",

@@ -16,6 +16,7 @@ import { HomeNote } from './home-note';
 import { ListingCard } from './listing-card';
 import { ListingGrid, ListingGridSkeleton } from './listing-grid';
 import { PriceEmailToggle } from './price-email-toggle';
+import { VisitLink } from './visit-link';
 
 /** `canCompare` theo cờ `compareHomes`. */
 export function SavedHomes({ canCompare }: { canCompare: boolean }) {
@@ -72,7 +73,10 @@ export function SavedHomes({ canCompare }: { canCompare: boolean }) {
                 ) : null
               }
             />
-            <HomeNote home={home} />
+            <div className="flex flex-col">
+              <VisitLink home={home} />
+              <HomeNote home={home} />
+            </div>
           </li>
         ))}
       </ListingGrid>

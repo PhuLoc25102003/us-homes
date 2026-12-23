@@ -1,6 +1,13 @@
 'use client';
 
-import { DEFAULT_LOAN, type ListingDetail } from '@homes/shared';
+import {
+  DEFAULT_LOAN,
+  hasVisit,
+  MAX_RATING,
+  problemsOf,
+  type ListingDetail,
+  type SavedHome,
+} from '@homes/shared';
 import { Check, X } from 'lucide-react';
 import Image from 'next/image';
 import { useQueryState } from 'nuqs';
@@ -97,6 +104,30 @@ function useRows(homes: ListingDetail[]): Row[] {
   ];
 }
 
+/** Phần khách tự ghi. Không căn nào có thì bỏ cả dòng. */
+function usePersonalRows(homes: (SavedHome | undefined)[]) {
+  const { t } = useTranslation();
+  const rows = [
+    {
+      name: t('visit.rating'),
+      values: homes.map((home) =>
+        home?.rating ? t('visit.score', { rating: home.rating, max: MAX_RATING }) : '',
+      ),
+    },
+    {
+      name: t('visit.found'),
+      values: homes.map((home) => {
+        if (!home || !hasVisit(home)) return '';
+        const problems = problemsOf(home.checks);
+        if (problems.length === 0) return t('visit.problems', { count: 0 });
+        return problems.map((item) => t(`visit.items.${item}`)).join('\n');
+      }),
+    },
+    { name: t('note.label'), values: homes.map((home) => home?.note ?? '') },
+  ];
+  return rows.filter(({ values }) => values.some(Boolean));
+}
+
 export function CompareHomes() {
   const { t } = useTranslation();
   const toPath = useLocalePath();
@@ -140,14 +171,14 @@ export function CompareHomes() {
     );
   }
   const verdict = pickMatch(compared.homes, priorities);
-  const notes = new Map(saved.data.map(({ id, note }) => [id, note]));
+  const mine = new Map(saved.data.map((home) => [home.id, home]));
   return (
     <div className="flex flex-col gap-6">
       {gone ? <p role="status">{gone}</p> : null}
       <CompareVerdict verdict={verdict} priorities={priorities} onChange={setPriorities} />
       <CompareTable
         homes={compared.homes}
-        notes={notes}
+        mine={mine}
         matchId={verdict.kind === 'match' ? verdict.home.id : null}
         onRemove={(id) => void setIds(ids.filter((other) => other !== id))}
       />
@@ -165,12 +196,13 @@ export function CompareHomes() {
 
 function CompareTable({
   homes,
-  notes,
+  mine,
   matchId,
   onRemove,
 }: {
   homes: ListingDetail[];
-  notes: Map<string, string>;
+  /** Nhà đã lưu theo id: ghi chú và sổ đi xem. */
+  mine: Map<string, SavedHome>;
   /** Căn hợp nhất, để tô cả cột. */
   matchId: string | null;
   onRemove: (id: string) => void;
@@ -185,7 +217,7 @@ function CompareTable({
     value && !different.includes(rows[index]!) ? [`${name}: ${value}`] : [],
   );
   const tint = (home: ListingDetail) => home.id === matchId && 'bg-primary-soft';
-  const hasNotes = homes.some((home) => notes.get(home.id));
+  const personal = usePersonalRows(homes.map(({ id }) => mine.get(id)));
   return (
     <div className="flex flex-col gap-3">
       <p className="flex items-center gap-1.5 text-text-muted">
@@ -252,12 +284,12 @@ function CompareTable({
                 ))}
               </tr>
             ))}
-            {hasNotes ? (
-              <tr>
+            {personal.map(({ name, values }) => (
+              <tr key={name}>
                 <th scope="row" className={NAME_CELL}>
-                  <span className={NAME}>{t('note.label')}</span>
+                  <span className={NAME}>{name}</span>
                 </th>
-                {homes.map((home) => (
+                {homes.map((home, index) => (
                   <td
                     key={home.id}
                     className={cn(
@@ -266,11 +298,11 @@ function CompareTable({
                       tint(home),
                     )}
                   >
-                    {notes.get(home.id)}
+                    {values[index]}
                   </td>
                 ))}
               </tr>
-            ) : null}
+            ))}
           </tbody>
         </table>
       </div>
