@@ -1,12 +1,16 @@
 'use client';
 
 import {
+  ACTIVITY_ACTIONS,
+  ACTIVITY_TYPES,
   LISTING_STATUSES,
   PROPERTY_TYPES,
   roleSchema,
   type Activity,
   type ActivityChange,
+  type ActivityType,
 } from '@homes/shared';
+import { Eye, House, MessageSquare, UserCog, Users, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
 import { LocalTime } from '@/components/common/local-time';
@@ -76,7 +80,7 @@ function Changes({ changes }: { changes: ActivityChange[] }) {
   return (
     <ul className="flex flex-col gap-1">
       {changes.map(({ field, from, to }) => (
-        <li key={field} className="break-words">
+        <li key={field} className="text-small break-words">
           {field === 'description' ? (
             <details>
               <summary className="inline-flex min-h-11 cursor-pointer items-center underline underline-offset-4">
@@ -108,13 +112,38 @@ function Changes({ changes }: { changes: ActivityChange[] }) {
 
 const keyOf = (action: Activity['action']) => action.replaceAll(/[.-]/g, '_');
 
+const ICONS: Record<ActivityType, LucideIcon> = {
+  homes: House,
+  people: Users,
+  clients: MessageSquare,
+  accounts: UserCog,
+  views: Eye,
+};
+
+/** Biểu tượng theo nhóm, để lướt nhanh thấy việc nào thuộc về nhà, khách hay nhân viên. */
+function ActionIcon({ action }: Pick<Activity, 'action'>) {
+  const type = ACTIVITY_TYPES.find((group) =>
+    ACTIVITY_ACTIONS[group].some((known) => known === action),
+  );
+  const Icon = ICONS[type ?? 'accounts'];
+  return (
+    <span
+      aria-hidden
+      className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-muted text-text-muted"
+    >
+      <Icon className="size-5" />
+    </span>
+  );
+}
+
 function Row({ action, at, actorName, subject, changes, showsSubject }: RowProps) {
   const { t } = useTranslation();
   const toPath = useLocalePath();
   const canOpen = subject?.kind === 'home' && !subject.isDeleted;
   return (
-    <MessageItem>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+    <MessageItem className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 py-4">
+      <ActionIcon action={action} />
+      <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-6 gap-y-1">
         <p className="min-w-0 break-words">
           <span className="font-medium">{t(`activity.actions.${keyOf(action)}`)}</span>
           {showsSubject && subject ? (
@@ -137,7 +166,11 @@ function Row({ action, at, actorName, subject, changes, showsSubject }: RowProps
           {actorName ?? t('activity.system')}, <LocalTime value={at} />
         </p>
       </div>
-      {changes.length > 0 ? <Changes changes={changes} /> : null}
+      {changes.length > 0 ? (
+        <div className="col-start-2">
+          <Changes changes={changes} />
+        </div>
+      ) : null}
     </MessageItem>
   );
 }

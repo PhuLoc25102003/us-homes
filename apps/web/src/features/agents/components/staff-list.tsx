@@ -8,6 +8,7 @@ import { AppLink } from '@/components/common/app-link';
 import { ChipFilter } from '@/components/common/link-filter';
 import { ListToolbar } from '@/components/common/list-toolbar';
 import { MessageItem, MessageList } from '@/components/common/message-list';
+import { Initials, RoleBadge } from '@/components/common/person';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { cn } from '@/lib/utils';
@@ -38,7 +39,8 @@ export function StaffList({ canManage }: { canManage: boolean }) {
         const Shield = mfaEnabled ? ShieldCheck : ShieldAlert;
         return (
           <MessageItem key={id}>
-            <div className="grid gap-x-6 gap-y-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_8rem_17rem]">
+            <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 xl:grid-cols-[auto_minmax(0,1fr)_8rem_17rem]">
+              <Initials name={name} />
               <div className="min-w-0">
                 <h2 className="text-h3 font-semibold break-words">
                   {isSelf ? (
@@ -46,16 +48,18 @@ export function StaffList({ canManage }: { canManage: boolean }) {
                   ) : (
                     <AppLink
                       href={toPath(routes.staffMember(id))}
-                      className="relative underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-2.5"
+                      className="relative underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-2.5 hover:underline"
                     >
                       {name}
                     </AppLink>
                   )}
                 </h2>
-                <p className="break-words text-text-muted">{email}</p>
+                <p className="text-small break-words text-text-muted">{email}</p>
               </div>
-              <p className="xl:pt-0.5">{t(`staff.roles.${role}`)}</p>
-              <div className="flex flex-col items-start gap-2 sm:col-start-2 xl:col-start-3">
+              <div className="col-start-2 xl:col-start-3">
+                <RoleBadge role={role} />
+              </div>
+              <div className="col-start-2 flex flex-col items-start gap-2 xl:col-start-4">
                 <p className="flex items-center gap-2 text-small">
                   <Shield
                     aria-hidden
@@ -72,7 +76,7 @@ export function StaffList({ canManage }: { canManage: boolean }) {
               </div>
             </div>
             {isSelf || !(canManage || mfaEnabled) ? null : (
-              <div className="mt-2 flex flex-wrap gap-2">
+              <div className="mt-2 flex flex-wrap gap-2 sm:pl-14">
                 {canManage ? (
                   <>
                     <ChangeStaffRole id={id} name={name} role={role} />
@@ -106,10 +110,7 @@ export function StaffList({ canManage }: { canManage: boolean }) {
       />
       <div
         aria-busy={query.isPlaceholderData}
-        className={cn(
-          'border-t border-border pt-5 transition-opacity',
-          query.isPlaceholderData && 'opacity-60',
-        )}
+        className={cn('transition-opacity', query.isPlaceholderData && 'opacity-60')}
       >
         {list}
       </div>

@@ -16,6 +16,7 @@ import { AppLink } from '@/components/common/app-link';
 import { ChipFilter } from '@/components/common/link-filter';
 import { ListToolbar } from '@/components/common/list-toolbar';
 import { LocalTime } from '@/components/common/local-time';
+import { LIST_FRAME, LIST_ROW } from '@/components/common/message-list';
 import { Pagination } from '@/components/common/pagination';
 import { EmptyState, LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
@@ -36,22 +37,29 @@ import { ListingStatus } from './listing-status';
 import { RemoveListing } from './remove-listing';
 import { RestoreListing } from './restore-listing';
 
-const ROW =
-  'grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-4 gap-y-2 border-b border-border py-4 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:items-center sm:gap-x-6';
+const ROW = cn(
+  LIST_ROW,
+  'grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-4 gap-y-2 py-4 transition-colors hover:bg-surface-muted/50 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:gap-x-6 xl:grid-cols-[9rem_minmax(0,1fr)_9rem_auto] xl:items-center',
+);
+
+const ACTIONS =
+  'col-start-2 sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:self-center xl:col-start-4 xl:row-span-1';
 
 export function ManagedListingsSkeleton() {
   const { t } = useTranslation();
   return (
     <LoadingState label={t('search.loading')}>
-      {Array.from({ length: 4 }, (_, index) => (
-        <div key={index} aria-hidden className={ROW}>
-          <Skeleton className="aspect-[3/2] w-full" />
-          <div className="flex flex-col gap-2">
-            <Skeleton className="h-6 w-1/3" />
-            <Skeleton className="h-4 w-2/3" />
+      <div aria-hidden className={LIST_FRAME}>
+        {Array.from({ length: 4 }, (_, index) => (
+          <div key={index} className={ROW}>
+            <Skeleton className="aspect-[3/2] w-full" />
+            <div className="flex flex-col gap-2">
+              <Skeleton className="h-6 w-1/3" />
+              <Skeleton className="h-4 w-2/3" />
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </LoadingState>
   );
 }
@@ -62,7 +70,7 @@ function ManagedRow({ listing, from }: { listing: ManagedListing; from?: Managed
   const { addressLine, city, state, postalCode } = listing;
   return (
     <li className={ROW}>
-      <div className="relative aspect-[3/2] overflow-hidden rounded-md bg-surface-muted">
+      <div className="relative row-span-3 aspect-[3/2] overflow-hidden rounded-md bg-surface-muted sm:row-span-2 xl:row-span-1">
         {listing.coverPhotoUrl ? (
           <Image src={listing.coverPhotoUrl} alt="" fill sizes="144px" className="object-cover" />
         ) : (
@@ -84,19 +92,13 @@ function ManagedRow({ listing, from }: { listing: ManagedListing; from?: Managed
           </AppLink>
         )}
         <p className="text-small text-text-muted">{`${city}, ${state} ${postalCode}`}</p>
-        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <p className="font-medium">{formatUsd(listing.priceUsd)}</p>
-          {listing.removedAt ? (
-            <p className="text-small text-text-muted">
-              {t('manage.removedOn')} <LocalTime value={listing.removedAt} dateOnly />
-            </p>
-          ) : (
-            <ListingStatus status={listing.status} />
-          )}
-        </div>
         <p className="text-small text-text-muted">
+          {/* Nhà có khách hỏi thì nổi lên giữa những nhà chưa có. */}
+          <span className={cn(listing.leadCount > 0 && 'font-medium text-primary')}>
+            {t('manage.leads', { count: listing.leadCount })}
+          </span>
           {[
-            t('manage.leads', { count: listing.leadCount }),
+            '',
             t('manage.saves', { count: listing.savedCount }),
             listing.agentName
               ? t('manage.agent', { name: listing.agentName })
@@ -104,13 +106,23 @@ function ManagedRow({ listing, from }: { listing: ManagedListing; from?: Managed
           ].join(' · ')}
         </p>
       </div>
+      <div className="col-start-2 flex flex-wrap items-center gap-x-3 gap-y-1 xl:col-start-3 xl:flex-col xl:items-start">
+        <p className="text-h3 font-semibold tracking-tight">{formatUsd(listing.priceUsd)}</p>
+        {listing.removedAt ? (
+          <p className="text-small text-text-muted">
+            {t('manage.removedOn')} <LocalTime value={listing.removedAt} dateOnly />
+          </p>
+        ) : (
+          <ListingStatus status={listing.status} />
+        )}
+      </div>
       {listing.canEdit && listing.removedAt ? (
-        <div className="col-start-2 sm:col-start-3">
+        <div className={ACTIONS}>
           <RestoreListing listing={listing} />
         </div>
       ) : null}
       {listing.canEdit && !listing.removedAt ? (
-        <div className="col-start-2 flex gap-2 sm:col-start-3">
+        <div className={cn(ACTIONS, 'flex gap-2')}>
           <Button asChild variant="secondary">
             <AppLink
               href={serializeManaged(toPath(routes.editHome(listing.id)), from ?? {})}
@@ -145,10 +157,7 @@ function HomesPage({ query, onPage, empty, from }: HomesPageProps) {
     <>
       <ul
         aria-busy={query.isPlaceholderData}
-        className={cn(
-          'border-t border-border transition-opacity',
-          query.isPlaceholderData && 'opacity-60',
-        )}
+        className={cn(LIST_FRAME, 'transition-opacity', query.isPlaceholderData && 'opacity-60')}
       >
         {homes.map((home) => (
           <ManagedRow key={home.id} listing={home} from={from} />

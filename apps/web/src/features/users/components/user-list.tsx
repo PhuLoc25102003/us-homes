@@ -1,7 +1,7 @@
 'use client';
 
 import { roleSchema } from '@homes/shared';
-import { Lock } from 'lucide-react';
+import { ChevronRight, Lock } from 'lucide-react';
 import { useQueryStates } from 'nuqs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,8 +9,9 @@ import { AccountError } from '@/components/common/account-error';
 import { AppLink } from '@/components/common/app-link';
 import { ChipFilter } from '@/components/common/link-filter';
 import { ListToolbar } from '@/components/common/list-toolbar';
-import { MessageItem, MessageListSkeleton } from '@/components/common/message-list';
+import { LIST_FRAME, MessageItem, MessageListSkeleton } from '@/components/common/message-list';
 import { Pagination } from '@/components/common/pagination';
+import { Initials, RoleBadge } from '@/components/common/person';
 import { EmptyState } from '@/components/common/state-views';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
@@ -85,36 +86,46 @@ export function UserList() {
           <ul
             aria-busy={query.isPlaceholderData}
             className={cn(
-              'flex flex-col border-t border-border pt-5 transition-opacity',
+              LIST_FRAME,
+              'transition-opacity',
               query.isPlaceholderData && 'opacity-60',
             )}
           >
             {users.map((user) => (
-              <MessageItem key={user.id}>
-                <div className="grid gap-x-6 gap-y-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+              <MessageItem
+                key={user.id}
+                className="relative py-3 transition-colors hover:bg-surface-muted/50"
+              >
+                <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 sm:grid-cols-[auto_minmax(0,3fr)_minmax(0,2fr)_auto]">
+                  <Initials name={user.name} />
                   <div className="min-w-0">
                     <h2 className="text-h3 font-semibold break-words">
                       <AppLink
                         href={toPath(routes.user(user.id))}
-                        className="relative underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-2.5"
+                        // Cả dòng là vùng bấm.
+                        className="underline-offset-4 before:absolute before:inset-0 hover:underline"
                       >
                         {user.name}
                       </AppLink>
                     </h2>
-                    <p className="break-words text-text-muted">{user.email}</p>
+                    <p className="text-small break-words text-text-muted">{user.email}</p>
                   </div>
-                  <div className="min-w-0">
-                    <p>{t(`staff.roles.${user.role}`)}</p>
+                  <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 max-sm:col-start-2 max-sm:row-start-2">
+                    <RoleBadge role={user.role} />
                     {user.brokerageName ? (
-                      <p className="break-words text-text-muted">{user.brokerageName}</p>
+                      <p className="text-small break-words text-text-muted">{user.brokerageName}</p>
                     ) : null}
                     {user.isLocked ? (
-                      <p className="flex items-center gap-2 text-danger">
+                      <p className="flex items-center gap-1.5 text-small text-danger">
                         <Lock aria-hidden className="size-4 shrink-0" />
                         {t('users.locked')}
                       </p>
                     ) : null}
                   </div>
+                  <ChevronRight
+                    aria-hidden
+                    className="size-5 text-text-muted max-sm:col-start-3 max-sm:row-start-1"
+                  />
                 </div>
               </MessageItem>
             ))}

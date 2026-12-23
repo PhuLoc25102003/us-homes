@@ -18,6 +18,12 @@ export const browserApi = createClient<paths>({
   fetch: withSession(REQUEST_TIMEOUT_MS),
 });
 
+/**
+ * Cho thao tác đổi màn hình ngay khi bấm: rời trang lúc yêu cầu còn đang gửi thì trình duyệt vẫn gửi
+ * xong. Chỉ dùng cho nội dung nhỏ, vì trình duyệt giới hạn 64 KB.
+ */
+export const SEND_ON_LEAVE = { keepalive: true } as const;
+
 /** Phần còn lại của lời gọi gửi một file ảnh. */
 export const photoRequest = (file: File) => ({
   // OpenAPI mô tả file nhị phân là chuỗi, nên kiểu sinh ra cũng là chuỗi.

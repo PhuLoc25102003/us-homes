@@ -111,7 +111,7 @@ Nhân viên có khu làm việc. Từ 1024 px: cột menu 13rem bên trái, dín
 
 - Form dùng hết bề ngang của khu làm việc. Trang sửa nhà từ 1280 px chia hai cột: form và lịch mở cửa bên trái, ảnh bên phải; hẹp hơn thì xếp một cột và có link nhảy tới từng phần. Trang thêm nhà chia giống vậy, màn hẹp thì ảnh đứng trước form.
 - Ảnh nhà là lưới ảnh nhỏ. Tiêu đề và nút thêm ảnh dính trên đầu khi cuộn, chọn hoặc thả nhiều ảnh một lần, ảnh đang tải hiện ngay trong lưới. Bấm một ảnh thì mở hộp thoại để ghi mô tả, đổi vị trí, xoá.
-- Header không lặp lại link "Manage homes" khi nhân viên đang ở trong đó.
+- "Manage homes" nằm trong bảng mở ra từ nút tên, không nằm riêng trên header.
 - Mỗi trang một nút chính. Việc phá huỷ (gỡ nhà) là nút biểu tượng xám, đỏ khi rê chuột, luôn hỏi lại.
 - Trang agent (`/agents`): mỗi người một hàng gồm ảnh nhỏ, tên, giấy phép, số nhà đang bán, thành phố và ba ảnh nhà. Không xếp ảnh chân dung lớn chồng nhau. Quá 8 người thì có ô tìm theo tên, lọc theo thành phố và nút xem thêm; mọi link vẫn nằm trong HTML.
 - Trang của một agent: nền tối đầu trang có ảnh, giới thiệu và số liệu, dưới là nhà xếp theo thành phố. Màn hẹp thì mỗi thành phố là một hàng vuốt ngang.
@@ -125,7 +125,7 @@ Nhân viên có khu làm việc. Từ 1024 px: cột menu 13rem bên trái, dín
 - Hai danh sách của cùng một trang (khách mua, chủ nhà) dùng công tắc `TabNav`.
 - Trang cài đặt chia phần bằng `SettingsSection`, đầu trang dùng `PageHeading`.
 
-Mọi danh sách quản lý có cùng phần đầu: một hàng gồm ô tìm, các ô lọc có viền và nút chính (`ListToolbar`), rồi một khung bo tròn chứa các lựa chọn chính như trạng thái hay vai trò (`ChipFilter`, `LinkFilter`). Danh sách bên dưới chỉ có đường kẻ, không đóng khung. Dưới 1024 px các ô lọc gom vào một nút, khung lựa chọn vuốt ngang. Chân danh sách là `Pagination`: đang xem mục nào trên tổng số, và số trang nếu có hơn một trang.
+Mọi danh sách quản lý có cùng phần đầu: một hàng gồm ô tìm, các ô lọc có viền và nút chính (`ListToolbar`), rồi một khung bo tròn chứa các lựa chọn chính như trạng thái hay vai trò (`ChipFilter`, `LinkFilter`). Danh sách bên dưới nằm trong một khung nền `surface` (`LIST_FRAME`), các dòng ngăn nhau bằng đường kẻ (người dùng chê bản không khung là không biết nhìn vào đâu). Mỗi dòng có một điểm neo bên trái (ảnh nhà, chữ cái đầu của tên, biểu tượng nhóm việc), tên đậm nhất, phần phụ nhỏ và xám; giá, vai trò, trạng thái nằm thành cột hoặc nhãn màu. Dưới 1024 px các ô lọc gom vào một nút, khung lựa chọn vuốt ngang. Chân danh sách là `Pagination`: đang xem mục nào trên tổng số, và số trang nếu có hơn một trang.
 
 ## Trang theo khu vực
 

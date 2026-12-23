@@ -388,6 +388,12 @@ test('guest saving a home is asked to log in', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Remove from saved' })).toHaveCount(0);
 });
 
+/** Tim đổi ngay khi bấm; trang sau do server dựng, nên chờ lưu xong mới mở. */
+const saveResponse = (page: Page) =>
+  page.waitForResponse(
+    (response) => response.url().includes('/saved-homes/') && response.request().method() === 'PUT',
+  );
+
 test('a buyer saves a search, opens it again and removes it', async ({ page }) => {
   const saveSearch = page.getByRole('button', { name: 'Save search' });
   await page.goto('/homes');
@@ -403,8 +409,10 @@ test('a buyer saves a search, opens it again and removes it', async ({ page }) =
   await saveSearch.click();
   await expect(page.getByText(/^Search saved/)).toBeVisible();
 
+  const homeSaved = saveResponse(page);
   await page.getByRole('button', { name: 'Save home' }).first().click();
   await expect(page.getByRole('button', { name: 'Remove from saved' })).toHaveCount(1);
+  expect((await homeSaved).ok()).toBe(true);
   await page.goto('/account/saved');
   const searches = page.getByRole('region', { name: 'Saved searches' });
   await expect(searches.getByRole('listitem')).toHaveCount(1);
@@ -441,8 +449,10 @@ test('a buyer writes a note and compares saved homes', async ({ page }) => {
   await signUp(page, `compare-${Date.now()}@example.com`, 'a-new-test-password');
   await page.goto('/homes');
   for (const count of [1, 2, 3]) {
+    const homeSaved = saveResponse(page);
     await page.getByRole('button', { name: 'Save home' }).first().click();
     await expect(page.getByRole('button', { name: 'Remove from saved' })).toHaveCount(count);
+    expect((await homeSaved).ok()).toBe(true);
   }
   await page.goto('/account/saved');
   const cards = page

@@ -24,7 +24,7 @@ import type {
   SavedSearchFilters,
   UpdateListingInput,
 } from '@homes/shared';
-import { browserApi, photoRequest } from '@/lib/api/client';
+import { SEND_ON_LEAVE, browserApi, photoRequest } from '@/lib/api/client';
 import { useLocale } from '@/lib/use-locale';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
 import { assertPhotoFile, releasePreview } from '@/lib/photo-file';
@@ -118,6 +118,7 @@ export function usePrefetchListing() {
 
 async function putSaved(listingId: string) {
   const { error, response } = await browserApi.PUT('/api/v1/saved-homes/{listingId}', {
+    ...SEND_ON_LEAVE,
     params: { path: { listingId } },
   });
   if (!response.ok) throw toHttpError(response.status, error);
@@ -125,6 +126,7 @@ async function putSaved(listingId: string) {
 
 async function putNote(listingId: string, note: string) {
   const { error, response } = await browserApi.PUT('/api/v1/saved-homes/{listingId}/note', {
+    ...SEND_ON_LEAVE,
     params: { path: { listingId } },
     body: { note },
   });
@@ -194,6 +196,7 @@ export function useToggleSaved(
     mutationFn: async (nextSaved: boolean) => {
       if (nextSaved) return putSaved(listing.id);
       const { error, response } = await browserApi.DELETE('/api/v1/saved-homes/{listingId}', {
+        ...SEND_ON_LEAVE,
         params: { path: { listingId: listing.id } },
       });
       if (!response.ok) throw toHttpError(response.status, error);
