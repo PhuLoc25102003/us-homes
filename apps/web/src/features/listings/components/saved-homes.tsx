@@ -1,5 +1,6 @@
 'use client';
 
+import { Users } from 'lucide-react';
 import { useQueryState } from 'nuqs';
 import { useTranslation } from 'react-i18next';
 import { AccountError } from '@/components/common/account-error';
@@ -25,6 +26,14 @@ export function SavedHomes({ canCompare }: { canCompare: boolean }) {
   const saved = useSavedHomes();
   const [onUrl, setPicked] = useQueryState('homes', compareParser);
 
+  const together = (
+    <Button asChild variant="secondary">
+      <AppLink href={toPath(routes.searchTogether)}>
+        <Users aria-hidden className="size-5" />
+        {t('together.open')}
+      </AppLink>
+    </Button>
+  );
   if (saved.isPending) {
     return <ListingGridSkeleton count={3} />;
   }
@@ -37,9 +46,12 @@ export function SavedHomes({ canCompare }: { canCompare: boolean }) {
         title={t('saved.emptyTitle')}
         description={t('saved.emptyHint')}
         action={
-          <Button asChild>
-            <AppLink href={toPath(routes.homes)}>{t('saved.browse')}</AppLink>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild>
+              <AppLink href={toPath(routes.homes)}>{t('saved.browse')}</AppLink>
+            </Button>
+            {together}
+          </div>
         }
       />
     );
@@ -52,13 +64,16 @@ export function SavedHomes({ canCompare }: { canCompare: boolean }) {
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <PriceEmailToggle />
-        {showCompare && ids.length <= MAX_COMPARED ? (
-          <Button asChild variant="secondary">
-            <AppLink href={serializeCompared(toPath(routes.compareHomes), { homes: ids })}>
-              {t('compare.all', { count: ids.length })}
-            </AppLink>
-          </Button>
-        ) : null}
+        <div className="flex flex-wrap gap-2">
+          {together}
+          {showCompare && ids.length <= MAX_COMPARED ? (
+            <Button asChild variant="secondary">
+              <AppLink href={serializeCompared(toPath(routes.compareHomes), { homes: ids })}>
+                {t('compare.all', { count: ids.length })}
+              </AppLink>
+            </Button>
+          ) : null}
+        </div>
       </div>
       <ListingGrid>
         {saved.data.map((home) => (

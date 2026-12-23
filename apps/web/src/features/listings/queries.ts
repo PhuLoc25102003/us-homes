@@ -19,6 +19,9 @@ export const listingKeys = {
   saved: ['saved-homes'] as const,
   savedSearches: ['saved-searches'] as const,
   priceEmail: ['price-email'] as const,
+  group: [...accountKey, 'search-group'] as const,
+  groupHomes: (page: number) => [...listingKeys.group, 'homes', page] as const,
+  groupOffer: (token: string) => [...accountKey, 'search-group-offer', token] as const,
   managed: [...accountKey, 'homes'] as const,
   managedList: (filter: ManagedFilter) => [...listingKeys.managed, 'list', filter] as const,
   managedDetail: (id: string) => [...listingKeys.managed, 'detail', id] as const,
@@ -140,6 +143,47 @@ export function priceEmailOptions(api: Api) {
       if (!data) throw toHttpError(response.status, error);
       return data.data.email;
     },
+  });
+}
+
+/** Người cùng tìm nhà với mình, `null` khi chưa ở nhóm nào. */
+export function searchGroupOptions(api: Api) {
+  return queryOptions({
+    queryKey: listingKeys.group,
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/search-group', { signal });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+  });
+}
+
+export function searchGroupHomesOptions(page: number, api: Api) {
+  return queryOptions({
+    queryKey: listingKeys.groupHomes(page),
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/search-group/homes', {
+        params: { query: { page } },
+        signal,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data;
+    },
+  });
+}
+
+/** Ai đang ở trong nhóm mà lời mời này mở ra. */
+export function searchGroupOfferOptions(token: string, api: Api) {
+  return queryOptions({
+    queryKey: listingKeys.groupOffer(token),
+    queryFn: async () => {
+      const { data, error, response } = await api.POST('/api/v1/search-group/offer', {
+        body: { token },
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data.names;
+    },
+    retry: false,
   });
 }
 
