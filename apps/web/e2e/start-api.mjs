@@ -33,7 +33,9 @@ const env = {
   MAIL_POSTAL_ADDRESS: 'Demo Realty, 1 Demo Street, Austin, TX 78701',
   // Cả bộ test chung một IP và vài tài khoản. Giới hạn thật do test của API kiểm tra.
   RATE_LIMIT_REGISTER_PER_MINUTE: '1000',
+  RATE_LIMIT_LOGIN_PER_MINUTE: '1000',
   RATE_LIMIT_USER_PER_MINUTE: '1000',
+  RATE_LIMIT_GUEST_PER_MINUTE: '10000',
   // Đủ để hiện nút Google, Apple; test không bấm sang trang của họ.
   GOOGLE_CLIENT_ID: 'e2e',
   GOOGLE_CLIENT_SECRET: 'e2e',
