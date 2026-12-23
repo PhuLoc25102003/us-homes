@@ -72,13 +72,13 @@ export function Combobox<Value extends string>({
           <div className="relative shrink-0 border-b border-border">
             <Search
               aria-hidden
-              className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-text-muted"
+              className="pointer-events-none absolute top-1/2 start-4 size-5 -translate-y-1/2 text-text-muted"
             />
             <CommandPrimitive.Input
               value={text}
               onValueChange={setText}
               placeholder={t('list.search')}
-              className="min-h-12 w-full rounded-t-lg bg-transparent pr-4 pl-12 -outline-offset-4 placeholder:text-text-muted"
+              className="min-h-12 w-full rounded-t-lg bg-transparent pe-4 ps-12 -outline-offset-4 placeholder:text-text-muted"
             />
           </div>
           <CommandList id={listId} label={t('list.choose')} className="min-h-0">

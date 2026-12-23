@@ -76,7 +76,7 @@ export function StaffList({ canManage }: { canManage: boolean }) {
               </div>
             </div>
             {isSelf || !(canManage || mfaEnabled) ? null : (
-              <div className="mt-2 flex flex-wrap gap-2 sm:pl-14">
+              <div className="mt-2 flex flex-wrap gap-2 sm:ps-14">
                 {canManage ? (
                   <>
                     <ChangeStaffRole id={id} name={name} role={role} />

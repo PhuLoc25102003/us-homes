@@ -38,6 +38,12 @@ const PAGES = [
   '/',
   '/homes',
   '/es',
+  '/zh',
+  '/tl',
+  '/vi',
+  '/ar',
+  '/ar/homes',
+  '/ko',
   '/sell',
   '/agents',
   '/areas',
@@ -922,6 +928,19 @@ test.describe('phone', () => {
     '/es/forgot-password',
     '/es/reset-password',
     '/es/homes?beds=3&maxPrice=1500000',
+    '/tl',
+    '/tl/sell',
+    '/tl/signup',
+    '/tl/homes?beds=3&maxPrice=1500000',
+    '/vi',
+    '/vi/homes',
+    '/ar',
+    '/ar/sell',
+    '/ar/areas',
+    '/ar/signup',
+    '/ar/homes?beds=3&maxPrice=1500000',
+    '/zh',
+    '/ko/homes',
   ]) {
     test(`${path} does not scroll sideways`, async ({ page }) => {
       await page.goto(path);
@@ -1264,11 +1283,30 @@ test('switching the language keeps the theme and the filters', async ({ page }) 
   await expect(html).toHaveCSS('color-scheme', 'light');
   await page.getByRole('button', { name: 'Switch between light and dark' }).click();
   await expect(html).toHaveAttribute('data-theme', 'dark');
-  await page.getByRole('link', { name: 'Español' }).first().click();
+  await page.getByRole('button', { name: 'Language: English' }).click();
+  await page.getByRole('link', { name: 'Español' }).click();
   await expect(html).toHaveAttribute('lang', 'es');
   await expect(html).toHaveAttribute('data-theme', 'dark');
   await expect(page).toHaveURL(/\/es\/homes\?beds=2$/);
-  await page.getByRole('link', { name: 'English' }).first().click();
+  await page.getByRole('button', { name: 'Idioma: Español' }).click();
+  await expectAccessible(page);
+  await page.getByRole('link', { name: 'English' }).click();
   await expect(html).toHaveAttribute('lang', 'en');
   await expect(html).toHaveAttribute('data-theme', 'dark');
+});
+
+test('Arabic reads from right to left and the language can be changed on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/ar/homes?beds=2');
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('dir', 'rtl');
+  await page.getByRole('button', { name: 'فتح القائمة' }).click();
+  await page.locator('summary').filter({ hasText: 'العربية' }).click();
+  await expectAccessible(page);
+  await page.getByRole('link', { name: '中文' }).click();
+  await expect(page).toHaveURL(/\/zh\/homes\?beds=2$/);
+  await expect(html).toHaveAttribute('lang', 'zh');
+  await expect(html).toHaveAttribute('dir', 'ltr');
 });

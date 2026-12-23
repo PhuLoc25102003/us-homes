@@ -106,7 +106,7 @@ export function SellerRequestList({ filter, viewer, children }: SellerRequestLis
             <Button asChild variant="secondary" className="self-start">
               <a href={`tel:${phone}`}>
                 <Phone aria-hidden className="size-5" />
-                {formatUsPhone(phone)}
+                <span dir="ltr">{formatUsPhone(phone)}</span>
               </a>
             </Button>
             <RequestAgent id={id} address={address} agent={agent} viewer={viewer} />

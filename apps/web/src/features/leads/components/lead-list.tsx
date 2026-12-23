@@ -47,7 +47,7 @@ function LeadItem({ lead, canAssign }: { lead: Lead; canAssign: boolean }) {
           <Button asChild variant="secondary">
             <a href={`tel:${phone}`}>
               <Phone aria-hidden className="size-5" />
-              {formatUsPhone(phone)}
+              <span dir="ltr">{formatUsPhone(phone)}</span>
             </a>
           </Button>
         ) : null}

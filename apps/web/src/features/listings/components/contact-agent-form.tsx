@@ -120,7 +120,7 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
         <span className="font-medium">{t('tour.want')}</span>
       </label>
       {tourPart ? (
-        <div className="flex flex-col gap-3 border-l-2 border-border-strong pl-4">
+        <div className="flex flex-col gap-3 border-s-2 border-border-strong ps-4">
           <Field>
             <FieldLabel htmlFor={`${id}-tourDate`}>{t('tour.day')}</FieldLabel>
             <Input

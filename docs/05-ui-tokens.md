@@ -13,7 +13,8 @@
 - `chart-1`, `chart-2`: chỉ cho cột và chú thích của biểu đồ, luôn theo thứ tự này. Chữ trong biểu đồ vẫn dùng `text`, `text-muted`. Cặp màu đã kiểm với người mù màu ở cả hai chế độ.
 - `highlight` chỉ dùng trên nền tối, không làm màu chữ trên nền sáng.
 - Phần tràn viền dùng `gutter` cho lề (64px ở 1440px). Trang mở đầu bằng phần tràn viền đặt `data-full-bleed` ở phần đó: `main` bỏ khung giữa, header nằm đè lên ảnh. Muốn giữ header nền tối thì đặt `data-full-bleed="below-header"`.
-- Font: `font-sans` (Schibsted Grotesk, mặc định) và `font-display font-light` (Newsreader) cho tiêu đề lớn. Nạp ở `lib/fonts.ts`.
+- Font: `font-sans` (Schibsted Grotesk, mặc định) và `font-display font-light` (Newsreader) cho tiêu đề lớn. Nạp ở `lib/fonts.ts`. Tiếng Việt thay Schibsted bằng Hanken Grotesk vì Schibsted thiếu dấu; tiếng Trung, Hàn, Ả Rập dùng font của máy.
+- Tiếng Ả Rập đọc từ phải sang trái (`<html dir="rtl">`). Khoảng cách và vị trí dùng class theo chiều đọc: `ms`, `me`, `ps`, `pe`, `start`, `end`, `text-start`, `border-s`. Không dùng `ml`, `pr`, `left`, `text-right`. Số điện thoại bọc `<span dir="ltr">`, thư viện vẽ hay kéo thả nhận `dir` riêng.
 - Cỡ chữ: `text-tiny`, `text-small`, `text-body`, `text-h3`, `text-h2`, `text-h1`; trang chủ thêm `text-hero`, `text-section`, `text-city`, `text-price`. Thêm cỡ mới thì khai báo cả trong `lib/utils.ts`.
 - Vùng bấm tối thiểu 44 px (`min-h-11`, `size-11`). Hiệu ứng tôn trọng `prefers-reduced-motion`.
 - Chuyển động có sẵn trong `globals.css`: `rise-in` (tiêu đề đầu trang), `sunrise` (mặt trời trang chủ), `unveil` (ảnh lớn theo tay cuộn), `pop` (vừa lưu nhà), `menu-panel` và `menu-row` (menu điện thoại mở xuống từ header). Sang trang dùng `ViewTransition` của React: `app/[locale]/template.tsx` cho cả trang, `HomePhotoTransition` cho ảnh nhà (mỗi nhà một ảnh trên một trang). Khi nào dùng: `docs/10-design-direction.md`.

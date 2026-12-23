@@ -149,6 +149,8 @@ Theo `docs/09-tech-stack.md`.
 - [x] Trang theo dõi cho chủ nhà: agent gửi link riêng, chủ nhà xem số tin nhắn, lượt lưu, buổi hẹn (mục O) (#103).
 - [x] Đổi ngôn ngữ giữ nguyên giao diện sáng hoặc tối và bộ lọc đang chọn (#103).
 - [x] Rà soát mọi trang với 30.000 căn: bản đồ không sót nhà khớp bộ lọc, trang agent tải từng phần, trang 404 đúng ngôn ngữ, form thêm nhà vừa khung (#106).
+- [x] Thêm tiếng Trung, Tagalog, Việt, Ả Rập (đọc từ phải sang trái), Hàn cho web, email và file CSV; nền sáng hiện trước (mục P) (#110).
+- [ ] Nhờ người bản ngữ đọc lại 5 bản dịch mới, nhất là câu đồng ý gọi điện (TCPA), tiền vay và pháp lý, trước khi ra mắt (cần khách).
 - [ ] Hỗ trợ hệ thống tạo công ty mới và mời quản lý đầu tiên, làm khi có công ty thứ hai dùng web.
 - [x] Trang dưới `/account` không còn chớp khung chờ khi mở; link chia sẻ luôn có ảnh (#40).
 - [x] Bản đồ: tìm khi kéo (`/listings/map` theo bbox) (#20).

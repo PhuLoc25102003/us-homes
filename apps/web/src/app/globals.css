@@ -146,6 +146,53 @@
   --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
 }
 
+/* Schibsted thiếu dấu tiếng Việt; hai font của web không có chữ Trung, Hàn, Ả Rập nên dùng font của máy. */
+html:lang(vi) {
+  --font-schibsted: var(--font-hanken);
+}
+
+html:is(:lang(zh), :lang(ko), :lang(ar)) {
+  --font-newsreader: var(--font-schibsted), system-ui, sans-serif;
+}
+
+/* Chữ có dấu trên và dưới cần dòng cao hơn, không thì hai dòng chạm nhau. */
+html:is(:lang(vi), :lang(ar)) :is(.text-hero, .text-section) {
+  line-height: 1.2;
+}
+
+/* Tiếng Hàn xuống dòng theo từ, không cắt giữa từ. */
+html:lang(ko) {
+  word-break: keep-all;
+}
+
+/* Chữ Ả Rập nối liền nhau, kéo sát lại thì vỡ chữ. */
+html:lang(ar) * {
+  letter-spacing: normal !important;
+}
+
+/*
+ * Viết từ phải sang trái. Địa chỉ như "123 Main St" vẫn đọc từ trái sang phải, nhưng thẳng mép phải
+ * với phần còn lại của trang.
+ */
+@layer base {
+  html[dir='rtl'] {
+    text-align: right;
+  }
+
+  html[dir='rtl'] :is(h1, h2, h3, p, li, dt, dd, td, th, a, button, span, label, legend) {
+    unicode-bidi: plaintext;
+  }
+}
+
+/* Mũi tên tới, lui và thanh tiến trình chạy theo chiều đọc. */
+[dir='rtl'] :is(.lucide-chevron-left, .lucide-chevron-right) {
+  scale: -1 1;
+}
+
+[dir='rtl'] .route-progress {
+  transform-origin: right;
+}
+
 /* Mở danh sách chọn thì Radix ẩn thanh cuộn, làm trang nhảy ngang. Giữ nguyên; Radix vẫn chặn cuộn. */
 html body[data-scroll-locked] {
   overflow: visible !important;

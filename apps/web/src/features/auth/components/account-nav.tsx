@@ -56,7 +56,7 @@ function RowLink({ href, label, Icon, isCurrent, badge }: Item) {
     >
       <Icon aria-hidden className="size-5 shrink-0" />
       {label}
-      {badge ? <span className="ml-auto">{badge}</span> : null}
+      {badge ? <span className="ms-auto">{badge}</span> : null}
     </AppLink>
   );
 }
@@ -71,7 +71,7 @@ function SlotContent({
     <>
       <span className={cn('relative rounded-full px-4 py-1', isCurrent && 'bg-primary-soft')}>
         <Icon aria-hidden className="size-5" />
-        {badge ? <span className="absolute -top-1 left-7">{badge}</span> : null}
+        {badge ? <span className="absolute -top-1 start-7">{badge}</span> : null}
       </span>
       <span className="max-w-full truncate">{label}</span>
     </>

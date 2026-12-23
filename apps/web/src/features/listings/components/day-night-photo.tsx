@@ -64,6 +64,8 @@ export function DayNightPhoto({ day, night, alt }: Props) {
       />
       <input
         type="range"
+        // Vị trí tính từ mép trái ảnh, ở mọi ngôn ngữ.
+        dir="ltr"
         min={MIN_X}
         max={MAX_X}
         value={x}

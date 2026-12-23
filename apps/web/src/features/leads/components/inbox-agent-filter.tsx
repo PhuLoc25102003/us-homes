@@ -13,7 +13,7 @@ export function InboxAgentFilter() {
   const id = useId();
   const [agent, setAgent] = useQueryState('agent', parseAsString.withOptions({ shallow: false }));
   return (
-    <div className="sm:ml-auto">
+    <div className="sm:ms-auto">
       <label htmlFor={id} className="sr-only">
         {t('assign.label')}
       </label>

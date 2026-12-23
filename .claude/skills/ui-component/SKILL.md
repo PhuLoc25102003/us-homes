@@ -78,7 +78,7 @@ Không đặt `loading.tsx` ở route có trang con gọi `notFound()`: trang kh
 ## Quy tắc thiết kế
 
 - Màu, cỡ chữ, bo góc, bóng: chỉ class sinh từ token trong `docs/05-ui-tokens.md`. Không có token phù hợp thì đề xuất thêm, không tự viết giá trị.
-- Chữ hiển thị đi qua `t('...')`, thêm key vào cả `en` và `es`. Client dùng `useTranslation()`, Server Component dùng `await getT(locale)`.
+- Chữ hiển thị đi qua `t('...')`, thêm key vào cả 7 ngôn ngữ. Client dùng `useTranslation()`, Server Component dùng `await getT(locale)`.
 - Nút nói rõ việc sẽ xảy ra: "Save home", không dùng "OK" hay "Submit". Một hành động giữ một tên.
 - Lỗi nói sai gì và cách sửa. Trang trống mời một hành động.
 
@@ -127,13 +127,13 @@ Form dùng React Hook Form với `zodResolver` và schema từ `@homes/shared`: 
 ## Checklist cuối
 
 - [ ] Không có hex, class màu mặc định, cỡ chữ mặc định, `style={{ color }}`
-- [ ] Không có chữ cứng, đủ key ở `en` và `es`
+- [ ] Không có chữ cứng, đủ key ở cả 7 ngôn ngữ
 - [ ] Có loading, empty, error, success nếu component hiển thị dữ liệu
 - [ ] Danh sách vẫn dùng được khi có vài trăm dòng (`docs/10-design-direction.md`, mục "Dữ liệu nhiều thì sao")
 - [ ] Đúng ở light và dark (sáng là mặc định, bấm nút trên header để sang tối)
 - [ ] Dùng được bằng bàn phím, vòng focus thấy rõ, thứ tự tab hợp lý
 - [ ] Vùng bấm tối thiểu 44 × 44 px
-- [ ] Không tràn ngang ở 360 px, kể cả bản tiếng Tây Ban Nha dài hơn
+- [ ] Không tràn ngang ở 360 px, kể cả tiếng Tagalog dài hơn và tiếng Ả Rập đọc từ phải sang trái (`ms`, `pe`, `start`, `text-end`, không dùng `ml`, `right`)
 - [ ] Với `prefers-reduced-motion`, chuyển động về 0 và chức năng vẫn đủ
 - [ ] Input có `label`, lỗi nối bằng `aria-describedby`, nút chỉ có icon có `aria-label`
 - [ ] Trạng thái có icon hoặc chữ, không chỉ dựa vào màu

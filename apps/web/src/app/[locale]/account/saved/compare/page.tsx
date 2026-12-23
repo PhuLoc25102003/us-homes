@@ -40,7 +40,7 @@ export default async function ComparePage({ params, searchParams }: Props) {
         back={
           <AppLink
             href={serializeCompared(localePath(locale, routes.savedHomes), { homes })}
-            className="-ml-1 inline-flex min-h-11 items-center gap-1 text-text-muted hover:text-text"
+            className="-ms-1 inline-flex min-h-11 items-center gap-1 text-text-muted hover:text-text"
           >
             <ChevronLeft aria-hidden className="size-5" />
             {t('saved.title')}

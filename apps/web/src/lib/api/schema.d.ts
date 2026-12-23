@@ -1872,7 +1872,7 @@ export interface operations {
                     password: string;
                     displayName: string;
                     /** @enum {string} */
-                    locale?: "en" | "es";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
                     turnstileToken?: string;
                 };
             };
@@ -1899,7 +1899,7 @@ export interface operations {
                     email: string;
                     password: string;
                     /** @enum {string} */
-                    locale?: "en" | "es";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
                 };
             };
         };
@@ -1937,7 +1937,7 @@ export interface operations {
                 "application/json": {
                     email: string;
                     /** @enum {string} */
-                    locale?: "en" | "es";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
                     turnstileToken?: string;
                 };
             };
@@ -2058,7 +2058,7 @@ export interface operations {
                 "application/json": {
                     email: string;
                     /** @enum {string} */
-                    locale?: "en" | "es";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
                     turnstileToken?: string;
                 };
             };
@@ -2112,7 +2112,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
                 };
             };
         };
@@ -2139,7 +2139,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
                 };
             };
         };
@@ -2405,7 +2405,7 @@ export interface operations {
     OAuthController_start: {
         parameters: {
             query?: {
-                locale?: "en" | "es";
+                locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
             };
             header?: never;
             path: {
@@ -2476,7 +2476,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
                 };
             };
         };
@@ -4758,7 +4758,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
                 };
             };
         };
@@ -5306,7 +5306,7 @@ export interface operations {
     LeadsController_exportCsv: {
         parameters: {
             query?: {
-                locale?: "en" | "es";
+                locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
             };
             header?: never;
             path?: never;
@@ -5676,7 +5676,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
                 };
             };
         };
@@ -6004,7 +6004,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
                 };
             };
         };
@@ -6307,7 +6307,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
                 };
             };
         };

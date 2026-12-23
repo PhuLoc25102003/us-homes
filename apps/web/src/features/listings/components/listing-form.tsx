@@ -44,7 +44,7 @@ const NEW_HOME = {
 
 const SECTION = cn(FRAME, 'grid gap-4 p-4 sm:p-6 @sm:grid-cols-2 @xl:grid-cols-3');
 /** `float` đưa tiêu đề vào trong khung; mặc định trình duyệt vẽ nó đè lên viền trên. */
-const LEGEND = 'float-left text-h3 font-semibold col-span-full';
+const LEGEND = 'float-start text-h3 font-semibold col-span-full';
 
 type TextName = 'addressLine' | 'city' | 'state' | 'postalCode';
 type NumberName =
