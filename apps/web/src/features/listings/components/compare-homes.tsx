@@ -157,7 +157,7 @@ export function CompareHomes() {
           rate: DEFAULT_LOAN.rateApr,
           years: DEFAULT_LOAN.termYears,
         })}{' '}
-        {t('mortgage.disclaimer')}
+        {t('cost.disclaimer')}
       </p>
     </div>
   );

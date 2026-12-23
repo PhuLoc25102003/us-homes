@@ -1,6 +1,6 @@
 'use client';
 
-import { LISTING_SORTS } from '@homes/shared';
+import { estimateHomeCost, LISTING_SORTS } from '@homes/shared';
 import { useQueryState, useQueryStates } from 'nuqs';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -42,7 +42,8 @@ export function SearchResults() {
   const { t } = useTranslation();
   const [state, setState] = useQueryStates(searchParsers);
   const { bbox, view } = state;
-  const search = useHomeSearch(toFilters(state), bbox);
+  const filters = toFilters(state);
+  const search = useHomeSearch(filters, bbox);
   const { homes } = search;
 
   let body;
@@ -108,7 +109,15 @@ export function SearchResults() {
             <ListingGrid>
               {homes.map((home, index) => (
                 <li key={home.id}>
-                  <ListingCard listing={home} priority={index < 3} />
+                  <ListingCard
+                    listing={home}
+                    priority={index < 3}
+                    monthlyUsd={
+                      filters.maxMonthly === undefined
+                        ? undefined
+                        : estimateHomeCost(home, { downUsd: filters.downUsd }).monthlyUsd
+                    }
+                  />
                 </li>
               ))}
             </ListingGrid>

@@ -13,7 +13,7 @@ import { JsonLd } from '@/components/common/json-ld';
 import { Button } from '@/components/ui/button';
 import { AgentCard } from '@/features/agents/components/agent-card';
 import { ContactAgentForm } from '@/features/listings/components/contact-agent-form';
-import { MortgageCalculator } from '@/features/listings/components/mortgage-calculator';
+import { HomeCost } from '@/features/listings/components/home-cost';
 import { HomeFacts } from '@/features/listings/components/home-facts';
 import { HomeLocation } from '@/features/listings/components/home-location';
 import { PhotoGallery } from '@/features/listings/components/photo-gallery';
@@ -172,6 +172,7 @@ export default async function ListingPage({ params }: Props) {
               <p className="mt-2 max-w-[65ch] whitespace-pre-line">{listing.description}</p>
             </section>
           ) : null}
+          <HomeCost home={card} />
           <PriceHistory events={listing.priceHistory} t={t} />
           <HomeLocation listing={card} address={address} />
           {/* Quy định IDX của MLS bắt buộc hiển thị nguồn và môi giới niêm yết. */}
@@ -201,11 +202,6 @@ export default async function ListingPage({ params }: Props) {
             <ContactAgentForm listingId={listing.id} />
           </div>
           <p className="text-small text-text-muted">{t('contact.wireWarning')}</p>
-          <MortgageCalculator
-            priceUsd={listing.priceUsd}
-            propertyTaxYearlyUsd={listing.propertyTaxYearlyUsd}
-            hoaMonthlyUsd={listing.hoaMonthlyUsd}
-          />
         </aside>
       </div>
 

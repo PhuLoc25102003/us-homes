@@ -2628,6 +2628,8 @@ export interface operations {
                                     zip?: string;
                                     minPrice?: number;
                                     maxPrice?: number;
+                                    maxMonthly?: number;
+                                    downUsd?: number;
                                     beds?: number;
                                     baths?: number;
                                     /** @enum {string} */
@@ -2912,6 +2914,8 @@ export interface operations {
                 zip?: string;
                 minPrice?: number;
                 maxPrice?: number;
+                maxMonthly?: number;
+                downUsd?: number;
                 beds?: number;
                 baths?: number;
                 type?: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
@@ -2954,6 +2958,10 @@ export interface operations {
                             postalCode: string;
                             latitude: number;
                             longitude: number;
+                            /** @default null */
+                            hoaMonthlyUsd: number | null;
+                            /** @default null */
+                            propertyTaxYearlyUsd: number | null;
                             coverPhotoUrl: string | null;
                             listedAt: string;
                             /** @default null */
@@ -3033,6 +3041,8 @@ export interface operations {
                 zip?: string;
                 minPrice?: number;
                 maxPrice?: number;
+                maxMonthly?: number;
+                downUsd?: number;
                 beds?: number;
                 baths?: number;
                 type?: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
@@ -3073,6 +3083,10 @@ export interface operations {
                             postalCode: string;
                             latitude: number;
                             longitude: number;
+                            /** @default null */
+                            hoaMonthlyUsd: number | null;
+                            /** @default null */
+                            propertyTaxYearlyUsd: number | null;
                             coverPhotoUrl: string | null;
                             listedAt: string;
                             /** @default null */
@@ -3099,6 +3113,8 @@ export interface operations {
                 zip?: string;
                 minPrice?: number;
                 maxPrice?: number;
+                maxMonthly?: number;
+                downUsd?: number;
                 beds?: number;
                 baths?: number;
                 type?: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
@@ -3124,7 +3140,7 @@ export interface operations {
                     "application/json": {
                         data: {
                             /** @enum {string} */
-                            filter: "place" | "price" | "beds" | "baths" | "type" | "sqft" | "year" | "hoa" | "keyword" | "openHouse";
+                            filter: "place" | "price" | "monthly" | "beds" | "baths" | "type" | "sqft" | "year" | "hoa" | "keyword" | "openHouse";
                             count: number;
                         }[];
                     };
@@ -3164,6 +3180,10 @@ export interface operations {
                                 postalCode: string;
                                 latitude: number;
                                 longitude: number;
+                                /** @default null */
+                                hoaMonthlyUsd: number | null;
+                                /** @default null */
+                                propertyTaxYearlyUsd: number | null;
                                 coverPhotoUrl: string | null;
                                 listedAt: string;
                                 /** @default null */
@@ -3372,6 +3392,10 @@ export interface operations {
                             postalCode: string;
                             latitude: number;
                             longitude: number;
+                            /** @default null */
+                            hoaMonthlyUsd: number | null;
+                            /** @default null */
+                            propertyTaxYearlyUsd: number | null;
                             coverPhotoUrl: string | null;
                             listedAt: string;
                             /** @default null */
@@ -3436,6 +3460,10 @@ export interface operations {
                             postalCode: string;
                             latitude: number;
                             longitude: number;
+                            /** @default null */
+                            hoaMonthlyUsd: number | null;
+                            /** @default null */
+                            propertyTaxYearlyUsd: number | null;
                             coverPhotoUrl: string | null;
                             listedAt: string;
                             /** @default null */
@@ -3451,8 +3479,6 @@ export interface operations {
                             description: string;
                             lotSqft: number | null;
                             yearBuilt: number | null;
-                            hoaMonthlyUsd: number | null;
-                            propertyTaxYearlyUsd: number | null;
                             photos: {
                                 url: string;
                                 alt: string;
@@ -3531,6 +3557,10 @@ export interface operations {
                             postalCode: string;
                             latitude: number;
                             longitude: number;
+                            /** @default null */
+                            hoaMonthlyUsd: number | null;
+                            /** @default null */
+                            propertyTaxYearlyUsd: number | null;
                             coverPhotoUrl: string | null;
                             listedAt: string;
                             /** @default null */
@@ -3546,8 +3576,6 @@ export interface operations {
                             description: string;
                             lotSqft: number | null;
                             yearBuilt: number | null;
-                            hoaMonthlyUsd: number | null;
-                            propertyTaxYearlyUsd: number | null;
                             photos: {
                                 url: string;
                                 alt: string;
@@ -3683,6 +3711,10 @@ export interface operations {
                             postalCode: string;
                             latitude: number;
                             longitude: number;
+                            /** @default null */
+                            hoaMonthlyUsd: number | null;
+                            /** @default null */
+                            propertyTaxYearlyUsd: number | null;
                             coverPhotoUrl: string | null;
                             listedAt: string;
                             /** @default null */
@@ -4140,6 +4172,10 @@ export interface operations {
                             postalCode: string;
                             latitude: number;
                             longitude: number;
+                            /** @default null */
+                            hoaMonthlyUsd: number | null;
+                            /** @default null */
+                            propertyTaxYearlyUsd: number | null;
                             coverPhotoUrl: string | null;
                             listedAt: string;
                             /** @default null */
@@ -5357,6 +5393,8 @@ export interface operations {
                                 zip?: string;
                                 minPrice?: number;
                                 maxPrice?: number;
+                                maxMonthly?: number;
+                                downUsd?: number;
                                 beds?: number;
                                 baths?: number;
                                 /** @enum {string} */
@@ -5393,6 +5431,8 @@ export interface operations {
                         zip?: string;
                         minPrice?: number;
                         maxPrice?: number;
+                        maxMonthly?: number;
+                        downUsd?: number;
                         beds?: number;
                         baths?: number;
                         /** @enum {string} */

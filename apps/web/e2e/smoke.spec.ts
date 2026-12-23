@@ -1108,6 +1108,32 @@ test('all photos open full screen, move with the keyboard and return focus', asy
   await expect(open).toBeFocused();
 });
 
+test('a buyer searches by monthly cost and the home page agrees', async ({ page }) => {
+  await page.goto('/homes');
+  await settle(page);
+  await page.getByRole('button', { name: 'Monthly cost' }).click();
+  await page.getByLabel(/^Most you want to pay per month/).fill('6000');
+  await page.getByLabel(/^Down payment/).fill('90000');
+  await expect(page).toHaveURL(/maxMonthly=6000&downUsd=90000/);
+  await expectAccessible(page);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: /Up to \$6,000\/mo, \$90K down/ })).toBeVisible();
+
+  const cards = page.getByRole('main').getByRole('article');
+  await expect(cards.first().getByText(/^About \$/)).toBeVisible();
+  const costs = await cards.getByText(/^About \$/).allTextContents();
+  expect(costs).toHaveLength(await cards.count());
+  const amounts = costs.map((text) => Number(text.replace(/\D/g, '')));
+  expect(Math.max(...amounts)).toBeLessThanOrEqual(6000);
+
+  await cards.first().getByRole('link').click();
+  const cost = page.getByRole('region', { name: 'What this home really costs' });
+  await expect(cost.getByLabel('Down payment ($)')).toHaveValue('90,000');
+  const monthly = `$${amounts[0]!.toLocaleString('en-US')}`;
+  await expect(cost.getByText(monthly, { exact: true }).first()).toBeVisible();
+  await expectAccessible(page);
+});
+
 test('the home page of a listing shows facts, a map on scroll and directions', async ({ page }) => {
   await stubTiles(page);
   await page.goto('/homes');

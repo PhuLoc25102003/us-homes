@@ -12,6 +12,7 @@ interface Words {
   anywhere: string;
   upTo: (price: string) => string;
   from: (price: string) => string;
+  monthly: (price: string) => string;
   beds: (count: number) => string;
   baths: (count: number) => string;
   sqft: (size: string) => string;
@@ -31,6 +32,7 @@ const WORDS: Record<AppLocale, Words> = {
     anywhere: 'Anywhere',
     upTo: (price) => `Up to ${price}`,
     from: (price) => `From ${price}`,
+    monthly: (price) => `Up to ${price}/mo`,
     beds: (count) => `${count}+ beds`,
     baths: (count) => `${count}+ baths`,
     sqft: (size) => `${size}+ sqft`,
@@ -55,6 +57,7 @@ const WORDS: Record<AppLocale, Words> = {
     anywhere: 'Cualquier lugar',
     upTo: (price) => `Hasta ${price}`,
     from: (price) => `Desde ${price}`,
+    monthly: (price) => `Hasta ${price}/mes`,
     beds: (count) => `${count}+ habitaciones`,
     baths: (count) => `${count}+ baños`,
     sqft: (size) => `${size}+ pies²`,
@@ -86,9 +89,11 @@ function describePrice({ minPrice, maxPrice }: SavedSearchFilters, words: Words)
 function describeSearch(filters: SavedSearchFilters, words: Words): string {
   const { city, state, zip, beds, baths, type, minSqft, minYear, maxHoa, keyword, openHouse } =
     filters;
+  const { maxMonthly } = filters;
   return [
     zip ?? ([city, state].filter(Boolean).join(', ') || words.anywhere),
     describePrice(filters, words),
+    maxMonthly ? words.monthly(usd.format(maxMonthly)) : null,
     beds ? words.beds(beds) : null,
     baths ? words.baths(baths) : null,
     type ? words.types[type] : null,

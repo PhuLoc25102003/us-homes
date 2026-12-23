@@ -70,6 +70,10 @@ export const listingFiltersSchema = z.object({
   zip: zipSchema.optional(),
   minPrice: z.coerce.number().int().min(0).optional(),
   maxPrice: z.coerce.number().int().min(0).optional(),
+  /** Tiền trả mỗi tháng nhiều nhất, tính như `estimateHomeCost`. */
+  maxMonthly: z.coerce.number().int().min(1).max(MAX_INT).optional(),
+  /** Tiền trả trước, chỉ dùng cùng `maxMonthly`. Bỏ trống thì tính 20% giá nhà. */
+  downUsd: z.coerce.number().int().min(0).max(MAX_INT).optional(),
   beds: z.coerce.number().int().min(0).max(20).optional(),
   baths: z.coerce.number().min(0).max(20).optional(),
   type: propertyTypeSchema.optional(),
@@ -98,6 +102,7 @@ export type ListingFilters = z.infer<typeof listingFiltersSchema>;
 export const FILTER_FIELDS = {
   place: ['state', 'city', 'zip'],
   price: ['minPrice', 'maxPrice'],
+  monthly: ['maxMonthly', 'downUsd'],
   beds: ['beds'],
   baths: ['baths'],
   type: ['type'],
@@ -143,6 +148,8 @@ export const listingCardSchema = z.object({
   postalCode: z.string(),
   latitude: z.number(),
   longitude: z.number(),
+  hoaMonthlyUsd: z.number().nullable().default(null),
+  propertyTaxYearlyUsd: z.number().nullable().default(null),
   coverPhotoUrl: z.string().nullable(),
   listedAt: z.string(),
   /** Số tiền đã giảm so với giá 14 ngày trước, `null` khi không giảm hoặc nhà không còn bán. */
@@ -175,8 +182,6 @@ export const listingDetailSchema = listingCardSchema.extend({
   description: z.string(),
   lotSqft: z.number().nullable(),
   yearBuilt: z.number().nullable(),
-  hoaMonthlyUsd: z.number().nullable(),
-  propertyTaxYearlyUsd: z.number().nullable(),
   photos: z.array(listingPhotoSchema),
   /** Mới nhất trước. */
   priceHistory: z.array(priceEventSchema).default([]),

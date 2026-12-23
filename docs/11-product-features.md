@@ -192,3 +192,27 @@ Các mục A đến F đã xong. Đánh giá lại từ code đang chạy: việ
 - [x] Mục "Tours" liệt kê các buổi hẹn từ hôm nay, xếp theo ngày, kèm nhà, khách và cách liên hệ. Tin đã đóng thì không hiện.
 - [x] Quản lý tải danh sách khách thành CSV; mỗi lần tải ghi `AuditLog`. Ô bắt đầu bằng `=`, `+`, `-`, `@` được vô hiệu để Excel không chạy công thức.
 - [x] Phạm vi xem dùng lại đúng phạm vi của `GET /leads`; có test công ty B không tìm ra khách của công ty A.
+
+---
+
+# Đợt đánh giá thứ ba (23/12/2026)
+
+So với Zillow và Redfin (nghiên cứu ngày 23/12/2026): họ mạnh ở dữ liệu và tìm bằng AI, web của một công ty môi giới không đua nổi. Chỗ thắng được là nói rõ tiền: thuế, bảo hiểm và sửa chữa là các khoản làm chủ nhà bất ngờ nhất sau khi mua. Làm J trước. Các ý còn lại chưa làm: sổ tay đi xem nhà, tìm nhà cùng người thân, cổng theo dõi cho người bán.
+
+## J. Chi phí thật của căn nhà
+
+**Tiêu chí**
+
+- [x] Trang nhà nói ba con số: tiền cần có ngày nhận nhà, tiền trả mỗi tháng, tổng tiền sau 5 năm (kèm phần thành vốn của mình).
+- [x] Mỗi tháng gồm gốc và lãi, thuế, bảo hiểm, bảo hiểm khoản vay (khi trả trước dưới 20%), HOA. Tiền sửa chữa tách riêng, không tính là tiền phải trả.
+- [x] Khoản nào lấy từ tin đăng, khoản nào là ước tính: ghi rõ từng dòng. Khách sửa được mọi con số.
+- [x] Tìm nhà theo tiền trả tối đa mỗi tháng và số tiền trả trước. Không nhập tiền trả trước thì tính 20% giá nhà. Kết quả ghi tiền mỗi tháng trên từng thẻ.
+- [x] Căn nào lọt qua bộ lọc thì trang nhà cũng ra số không vượt mức đó: cùng công thức, có test so database với code. Tiền trả trước được nhớ trên máy của khách, không gửi vào tài khoản.
+- [x] Dùng được ở bản đồ, tìm kiếm đã lưu, email báo nhà mới, gợi ý bỏ điều kiện.
+
+**Kỹ thuật**
+
+- Công thức và mức ước tính nằm ở `packages/shared/src/lib/mortgage.ts`: khoản vay 30 năm lãi 6,75%; thuế 1,1%, bảo hiểm 0,6%, sửa chữa 1% giá nhà mỗi năm; bảo hiểm khoản vay 0,5% số tiền vay mỗi năm; phí làm thủ tục 3%. Đất trống không có bảo hiểm nhà và sửa chữa.
+- Bốn cột tự tính trong bảng `Listing`. Trả trước `D` thì `(P − D)·k + E ≤ M` cũng là `P·k + E ≤ M + D·k`, nên chỉ cần cột `P·k + E` là lọc được với mọi `D`. Đổi lãi suất hay mức ước tính thì phải thêm migration dựng lại cột; test sẽ báo nếu quên.
+
+**Không làm:** hỏi thu nhập, nợ, điểm tín dụng; nói khách "đủ khả năng mua"; lấy lãi suất theo từng ngân hàng.
