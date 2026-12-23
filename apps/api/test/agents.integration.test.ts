@@ -180,6 +180,7 @@ describe('/agents/me', () => {
       photoUrl: null,
       bio: '',
       isPublished: false,
+      awayUntil: null,
       canUploadPhoto: false,
     });
     webCache.refresh.mockClear();

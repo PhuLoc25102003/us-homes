@@ -1,12 +1,18 @@
 'use client';
 
-import { LEAD_STATUSES, type FollowUp as FollowUpData } from '@homes/shared';
+import {
+  LEAD_OUTCOMES,
+  LEAD_STATUSES,
+  type FollowUp as FollowUpData,
+  type LeadOutcome,
+} from '@homes/shared';
 import { NotebookPen } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
+import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import type { useFollowUp } from '@/lib/use-follow-up';
 import { Reminder } from './reminder';
@@ -14,13 +20,15 @@ import { Reminder } from './reminder';
 const MAX_NOTE = 1000;
 
 interface Props extends FollowUpData {
+  /** Chỉ khách mua mới có kết quả. Trống là loại tin không có. */
+  outcome?: LeadOutcome | null;
   /** Tên khách hoặc địa chỉ, để người dùng trình đọc màn hình biết đang đổi tin nào. */
   about: string;
   followUp: ReturnType<typeof useFollowUp>;
 }
 
 /** Trạng thái, ghi chú nội bộ và ngày gọi lại của một tin. */
-export function FollowUp({ about, status, note, remindOn, followUp }: Props) {
+export function FollowUp({ about, status, outcome, note, remindOn, followUp }: Props) {
   const { t } = useTranslation();
   const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
@@ -42,7 +50,16 @@ export function FollowUp({ about, status, note, remindOn, followUp }: Props) {
                 className="sr-only"
                 checked={value === status}
                 onChange={() =>
-                  followUp.mutate({ next: { status: value }, previous: { status } }, { onError })
+                  followUp.mutate(
+                    // Mở lại thì kết quả cũ không còn đúng.
+                    outcome === undefined
+                      ? { next: { status: value }, previous: { status } }
+                      : {
+                          next: { status: value, outcome: null },
+                          previous: { status, outcome },
+                        },
+                    { onError },
+                  )
                 }
               />
               {t(`inbox.status.${value}`)}
@@ -61,6 +78,30 @@ export function FollowUp({ about, status, note, remindOn, followUp }: Props) {
         ) : null}
         <Reminder about={about} remindOn={remindOn} followUp={followUp} />
       </div>
+      {status === 'closed' && outcome !== undefined ? (
+        <Field className="max-w-full self-start sm:flex-row sm:items-center sm:gap-3">
+          <FieldLabel htmlFor={`${id}-outcome`}>
+            <span aria-hidden>{t('results.ask')}</span>
+            <span className="sr-only">{t('results.askOf', { about })}</span>
+          </FieldLabel>
+          <Select
+            id={`${id}-outcome`}
+            shape="pill"
+            className="max-w-full"
+            value={outcome ?? ''}
+            onValueChange={(value) =>
+              followUp.mutate(
+                { next: { outcome: value || null }, previous: { outcome } },
+                { onError },
+              )
+            }
+            options={[
+              { value: '', label: t('results.none') },
+              ...LEAD_OUTCOMES.map((value) => ({ value, label: t(`results.outcome.${value}`) })),
+            ]}
+          />
+        </Field>
+      ) : null}
       {draft === null ? (
         note && (
           <p className="max-w-[65ch] border-s-2 border-border-strong ps-3 text-small break-words whitespace-pre-line text-text-muted">

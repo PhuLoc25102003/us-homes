@@ -1462,7 +1462,8 @@
       "lead_create": "Cliente agregado a mano",
       "lead_tour": "Hora de visita fijada",
       "lead_homes": "Casas enviadas a un cliente",
-      "lead_view": "Datos de un cliente abiertos"
+      "lead_view": "Datos de un cliente abiertos",
+      "staff_away": "Días libres cambiados"
     }
   },
   "assign": {
@@ -1551,7 +1552,9 @@
       "name": "Escribe el nombre de la agencia, hasta 100 caracteres.",
       "licenseNumber": "Escribe el número de licencia o deja vacío también el estado.",
       "licenseState": "Usa dos letras, como CA, o deja vacío también el número."
-    }
+    },
+    "autoAssign": "Repartir clientes nuevos automáticamente",
+    "autoAssignHint": "Los compradores nuevos van al agente de la casa. Si no está o la casa no tiene agente, van al agente con menos clientes abiertos. Los propietarios también."
   },
   "remind": {
     "add": "Poner día para llamar",
@@ -1871,6 +1874,35 @@
     "reason": {
       "label": "¿Por qué venden?",
       "question": "¿Por qué vende el propietario?"
+    }
+  },
+  "away": {
+    "title": "Días libres",
+    "hint": "Mientras no estés, los compradores nuevos pueden ir a otra persona. Conservas los clientes que ya tienes.",
+    "set": "Marcar días libres",
+    "until": "Libre hasta el {{day}}",
+    "lastDay": "Último día libre",
+    "save": "Guardar días libres",
+    "back": "Ya volví",
+    "saved": "Días libres guardados hasta el {{day}}.",
+    "cleared": "Días libres eliminados."
+  },
+  "results": {
+    "title": "Cómo terminaron los compradores",
+    "empty": "Cierra un comprador en la bandeja y elige qué pasó. Los motivos se suman aquí.",
+    "none": "Sin completar",
+    "ask": "¿Qué pasó?",
+    "askOf": "¿Qué pasó con {{about}}?",
+    "summary_one": "{{bought}} de {{count}} comprador cerrado compró con ustedes en los últimos {{days}} días.",
+    "summary_other": "{{bought}} de {{count}} compradores cerrados compraron con ustedes en los últimos {{days}} días.",
+    "outcome": {
+      "bought": "Compró con nosotros",
+      "bought_elsewhere": "Compró otra casa",
+      "price": "Precio muy alto",
+      "financing": "Sin préstamo",
+      "stopped_looking": "Dejó de buscar",
+      "no_reply": "No respondió",
+      "other": "Otro"
     }
   }
 }

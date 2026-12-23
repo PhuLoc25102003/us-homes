@@ -26,7 +26,7 @@ function LeadFollowUp({
   id,
   name,
   ...rest
-}: Pick<Lead, 'id' | 'name' | 'status' | 'note' | 'remindOn'>) {
+}: Pick<Lead, 'id' | 'name' | 'status' | 'outcome' | 'note' | 'remindOn'>) {
   return <FollowUp about={name} {...rest} followUp={useLeadFollowUp(id)} />;
 }
 
@@ -45,7 +45,7 @@ interface LeadItemProps {
 function LeadItem({ lead, canAssign, inProfile = false }: LeadItemProps) {
   const toPath = useLocalePath();
   const { id, name, email, phone, message, createdAt, listing, agent } = lead;
-  const { status, note, remindOn } = lead;
+  const { status, outcome, note, remindOn } = lead;
   return (
     <MessageItem>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
@@ -78,7 +78,7 @@ function LeadItem({ lead, canAssign, inProfile = false }: LeadItemProps) {
         {listing.isRemoved ? null : <SetTour lead={lead} />}
       </div>
       {canAssign ? <LeadAgent id={id} name={name} agent={agent} /> : null}
-      <LeadFollowUp id={id} name={name} status={status} note={note} remindOn={remindOn} />
+      <LeadFollowUp {...{ id, name, status, outcome, note, remindOn }} />
     </MessageItem>
   );
 }

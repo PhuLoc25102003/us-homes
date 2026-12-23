@@ -3,6 +3,7 @@ import { assignedAgentSchema } from './agent';
 import { envelope } from './api';
 import { appLocaleSchema, emailSchema } from './auth';
 import { turnstileTokenSchema } from './bot-check';
+import { isoDay } from './iso-day';
 import { clockSchema, timeZoneSchema } from './open-house';
 import { cursorMetaSchema, cursorPaginationSchema } from './pagination';
 
@@ -36,6 +37,32 @@ export const updateFollowUpSchema = followUpSchema
   );
 export type UpdateFollowUpInput = z.infer<typeof updateFollowUpSchema>;
 export const followUpResponseSchema = envelope(followUpSchema);
+
+/** Khách mua đã xong ra sao. `bought` là mua căn của mình. */
+export const LEAD_OUTCOMES = [
+  'bought',
+  'bought_elsewhere',
+  'price',
+  'financing',
+  'stopped_looking',
+  'no_reply',
+  'other',
+] as const;
+export const leadOutcomeSchema = z.enum(LEAD_OUTCOMES);
+export type LeadOutcome = z.infer<typeof leadOutcomeSchema>;
+
+/** `null` khi tin chưa đóng hoặc chưa chọn. */
+export const leadFollowUpSchema = followUpSchema.extend({ outcome: leadOutcomeSchema.nullable() });
+export type LeadFollowUp = z.infer<typeof leadFollowUpSchema>;
+export const updateLeadSchema = leadFollowUpSchema
+  .partial()
+  .refine((value) => Object.values(value).some((field) => field !== undefined), 'Nothing to change')
+  .refine(({ status, outcome }) => !outcome || !status || status === 'closed', {
+    path: ['outcome'],
+    message: 'Only a closed client has a result',
+  });
+export type UpdateLeadInput = z.infer<typeof updateLeadSchema>;
+export const leadFollowUpResponseSchema = envelope(leadFollowUpSchema);
 
 export const inboxQuerySchema = cursorPaginationSchema.extend({
   status: leadStatusSchema.optional(),
@@ -85,12 +112,16 @@ export const REPLY_TIME_DAYS = 30;
 export const UPCOMING_TOUR_DAYS = 7;
 /** Mỗi danh sách ở trang Overview chỉ nêu chừng này dòng, còn lại ở trang đầy đủ. */
 export const OVERVIEW_ROWS = 5;
+/** Kết quả của khách đóng trong chừng này ngày. */
+export const RESULT_DAYS = 90;
 
 /** Chỉ có số đếm và tên nhân viên, không có dữ liệu của khách. */
 export const overviewSchema = z.object({
   upcomingTours: z.number(),
   /** `null` khi chưa trả lời tin nào trong khoảng này. */
   medianReplyMinutes: z.number().nullable(),
+  /** Nhiều khách trước. `null` là đóng mà chưa chọn kết quả. */
+  results: z.array(z.object({ outcome: leadOutcomeSchema.nullable(), count: z.number() })),
   /** Đủ `OVERVIEW_WEEKS` tuần, cũ trước. `start` là thứ Hai, theo UTC. */
   weeks: z.array(z.object({ start: z.string(), buyers: z.number(), sellers: z.number() })),
   /**
@@ -118,11 +149,6 @@ export const TOUR_PARTS = ['morning', 'afternoon', 'evening'] as const;
 export const tourPartSchema = z.enum(TOUR_PARTS);
 export type TourPart = z.infer<typeof tourPartSchema>;
 export const MAX_TOUR_DAYS = 30;
-
-const DAY_MS = 86_400_000;
-/** Ngày dạng `2026-12-25`, cách ngày của `from` một số ngày, tính theo UTC. */
-export const isoDay = (offset: number, from = new Date()) =>
-  new Date(from.getTime() + offset * DAY_MS).toISOString().slice(0, 10);
 
 /**
  * Lead gửi cho agent. TCPA: gọi hoặc nhắn SMS cần đồng ý rõ ràng, nên lưu nguyên văn checkbox
@@ -238,7 +264,7 @@ export const leadSchema = z.object({
   tour: tourSchema.nullable(),
   createdAt: z.string(),
   agent: assignedAgentSchema,
-  ...followUpSchema.shape,
+  ...leadFollowUpSchema.shape,
 });
 export type Lead = z.infer<typeof leadSchema>;
 

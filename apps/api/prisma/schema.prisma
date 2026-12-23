@@ -53,6 +53,8 @@ model Brokerage {
   licenseNumber String?
   /// Bang cấp giấy phép, mã hai chữ như `CA`. Hiện ở footer cùng số giấy phép.
   licenseState  String?
+  /// Tự giao khách mới khi agent của nhà vắng hay chưa có.
+  autoAssign    Boolean  @default(false)
   createdAt     DateTime @default(now())
 
   users          User[]
@@ -104,6 +106,8 @@ model User {
   lockedByManager     Boolean   @default(false)
   /// Đã mở chuông thông báo tới mốc nào. Trống là chưa mở lần nào.
   notificationsSeenAt DateTime?
+  /// Ngày nghỉ cuối cùng. Qua ngày này là đi làm lại, không cần xoá.
+  awayUntil           DateTime? @db.Date
 
   brokerage              Brokerage?         @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
   refreshSessions        RefreshSession[]
@@ -434,6 +438,17 @@ model SavedSearch {
 
 /// Người mua liên hệ agent. TCPA: lưu bằng chứng đồng ý (nội dung, thời điểm, IP do server ghi).
 /// Khách đã được chăm sóc tới đâu.
+/// Vì sao đóng một khách mua.
+enum LeadOutcome {
+  bought
+  bought_elsewhere
+  price
+  financing
+  stopped_looking
+  no_reply
+  other
+}
+
 enum LeadStatus {
   new
   contacted
@@ -454,7 +469,7 @@ enum TourPart {
 }
 
 model Lead {
-  id              String     @id @default(cuid())
+  id              String       @id @default(cuid())
   listingId       String
   brokerageId     String?
   assignedAgentId String?
@@ -462,34 +477,38 @@ model Lead {
   /// Trống khi nhân viên tự nhập khách chỉ có số điện thoại.
   email           String?
   phone           String?
-  message         String     @default("")
-  contactConsent  Boolean    @default(false)
+  message         String       @default("")
+  contactConsent  Boolean      @default(false)
   consentText     String?
   consentAt       DateTime?
   consentIp       String?
   /// Ngày và buổi khách muốn tới xem, theo giờ nơi có nhà. Có cả hai hoặc không có gì.
-  tourDate        DateTime?  @db.Date
+  tourDate        DateTime?    @db.Date
   tourPart        TourPart?
   /// Giờ hẹn agent chốt. Có cả hai hoặc không có gì; khi có thì `tourDate`, `tourPart` đi theo.
   tourStartsAt    DateTime?
   tourTimeZone    String?
-  tourReply       TourReply  @default(waiting)
+  tourReply       TourReply    @default(waiting)
   /// Lời khách nhắn khi trả lời giờ hẹn.
-  tourReplyNote   String     @default("")
+  tourReplyNote   String       @default("")
   /// Lần trả lời gần nhất.
   tourRepliedAt   DateTime?
   /// SHA-256 của mã trong link trả lời. Đổi giờ là mã cũ hết dùng được.
-  tourTokenHash   String?    @unique
+  tourTokenHash   String?      @unique
   /// Ngôn ngữ của khách, để gửi mail.
   locale          String?
-  status          LeadStatus @default(new)
+  status          LeadStatus   @default(new)
+  /// Chỉ có khi `closed`. Trống là chưa chọn.
+  outcome         LeadOutcome?
+  /// Lúc đóng. Mở lại thì xoá. Trống với tin đóng từ trước khi có cột này.
+  closedAt        DateTime?
   /// Lúc tin rời trạng thái `new` lần đầu. Trống với tin chưa trả lời và tin có trước cột này.
   firstRepliedAt  DateTime?
   /// Ghi chú nội bộ của công ty, khách không thấy.
-  note            String     @default("")
+  note            String       @default("")
   /// Ngày cần gọi lại.
-  remindOn        DateTime?  @db.Date
-  createdAt       DateTime   @default(now())
+  remindOn        DateTime?    @db.Date
+  createdAt       DateTime     @default(now())
 
   listing   Listing    @relation(fields: [listingId], references: [id], onDelete: Cascade)
   brokerage Brokerage? @relation(fields: [brokerageId], references: [id], onDelete: SetNull)

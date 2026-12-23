@@ -1,6 +1,6 @@
 'use client';
 
-import { Lock, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { Lock, Palmtree, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +9,9 @@ import { ChipFilter } from '@/components/common/link-filter';
 import { ListToolbar } from '@/components/common/list-toolbar';
 import { MessageItem, MessageList } from '@/components/common/message-list';
 import { Initials, RoleBadge } from '@/components/common/person';
+import { formatDay } from '@/lib/format-day';
 import { routes } from '@/lib/routes';
+import { useLocale } from '@/lib/use-locale';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { cn } from '@/lib/utils';
 import { useStaff } from '../hooks';
@@ -23,6 +25,7 @@ const STAFF_ROLES = ['AGENT', 'BROKER_ADMIN', 'ADMIN'] as const;
 export function StaffList({ canManage }: { canManage: boolean }) {
   const { t } = useTranslation();
   const toPath = useLocalePath();
+  const locale = useLocale();
   const [text, setText] = useState('');
   const [role, setRole] = useQueryState('role', parseAsStringLiteral(STAFF_ROLES));
   const query = useStaff({ text, role: role ?? undefined });
@@ -35,7 +38,7 @@ export function StaffList({ canManage }: { canManage: boolean }) {
       loadingLabel={t('staff.loading')}
       moreLabel={t('staff.loadMore')}
     >
-      {({ id, name, email, role, mfaEnabled, isLocked, isSelf }) => {
+      {({ id, name, email, role, mfaEnabled, isLocked, awayUntil, isSelf }) => {
         const Shield = mfaEnabled ? ShieldCheck : ShieldAlert;
         return (
           <MessageItem key={id}>
@@ -71,6 +74,12 @@ export function StaffList({ canManage }: { canManage: boolean }) {
                   <p className="flex items-center gap-2 text-small">
                     <Lock aria-hidden className="size-5 shrink-0 text-warning" />
                     {t('users.locked')}
+                  </p>
+                ) : null}
+                {awayUntil ? (
+                  <p className="flex items-center gap-2 text-small">
+                    <Palmtree aria-hidden className="size-5 shrink-0 text-text-muted" />
+                    {t('away.until', { day: formatDay(awayUntil, locale) })}
                   </p>
                 ) : null}
               </div>

@@ -71,6 +71,7 @@ describe('danh sách nhân viên', () => {
         role: 'AGENT',
         mfaEnabled: true,
         isLocked: false,
+        awayUntil: null,
         isSelf: false,
       },
       {
@@ -80,6 +81,7 @@ describe('danh sách nhân viên', () => {
         role: 'BROKER_ADMIN',
         mfaEnabled: true,
         isLocked: false,
+        awayUntil: null,
         isSelf: true,
       },
     ]);

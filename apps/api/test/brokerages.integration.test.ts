@@ -63,7 +63,12 @@ describe('thông tin công ty của quản lý', () => {
     const theirs = await createListing(app, { brokerageId: b.id, listingBrokerageName: b.name });
 
     const { body } = await save(manager, { ...INPUT, id: b.id }).expect(200);
-    const saved = { name: 'Oak Realty', licenseNumber: 'L-1', licenseState: 'TX' };
+    const saved = {
+      name: 'Oak Realty',
+      licenseNumber: 'L-1',
+      licenseState: 'TX',
+      autoAssign: false,
+    };
     expect(body.data).toEqual(saved);
     expect((await http().get(URL).set(manager.auth).expect(200)).body.data).toEqual(saved);
     expect(await prisma.brokerage.findUnique({ where: { id: b.id } })).toMatchObject({
@@ -99,7 +104,22 @@ describe('thông tin công ty của quản lý', () => {
     await save(manager, { ...INPUT, licenseState: '' }).expect(400);
     await save(manager, { ...INPUT, licenseNumber: '' }).expect(400);
     const { body } = await save(manager, { name: 'Oak', licenseNumber: '', licenseState: '' });
-    expect(body.data).toEqual({ name: 'Oak', licenseNumber: null, licenseState: null });
+    expect(body.data).toMatchObject({ name: 'Oak', licenseNumber: null, licenseState: null });
+  });
+
+  it('bật tự giao khách có ghi lại, không gửi thì giữ nguyên, và không lộ ra trang công khai', async () => {
+    const { id: brokerageId } = await createBrokerage(app);
+    const manager = await createUser(app, { role: 'BROKER_ADMIN', brokerageId });
+    await save(manager).expect(200);
+    await save(manager, { ...INPUT, autoAssign: true }).expect(200);
+    expect((await save(manager).expect(200)).body.data).toMatchObject({ autoAssign: true });
+    const [log] = await prisma.auditLog.findMany({
+      where: { action: 'brokerage.update' },
+      orderBy: { createdAt: 'desc' },
+    });
+    expect(log?.meta).toEqual({ changes: [{ field: 'autoAssign', from: 'off', to: 'on' }] });
+    const { body } = await http().get('/api/v1/brokerages/site').expect(200);
+    expect(body.data).not.toHaveProperty('autoAssign');
   });
 });
 

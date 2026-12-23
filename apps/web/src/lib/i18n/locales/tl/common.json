@@ -1462,7 +1462,8 @@
       "lead_create": "Mano-manong idinagdag ang kliyente",
       "lead_tour": "Itinakda ang oras ng pagbisita",
       "lead_homes": "Mga bahay na ipinadala sa kliyente",
-      "lead_view": "Binuksan ang detalye ng kliyente"
+      "lead_view": "Binuksan ang detalye ng kliyente",
+      "staff_away": "Binago ang bakasyon"
     }
   },
   "assign": {
@@ -1551,7 +1552,9 @@
       "name": "Ilagay ang pangalan ng brokerage, hanggang 100 character.",
       "licenseNumber": "Ilagay ang numero ng lisensya, o iwan ding blangko ang estado.",
       "licenseState": "Gumamit ng dalawang letra, gaya ng CA, o iwan ding blangko ang numero."
-    }
+    },
+    "autoAssign": "Awtomatikong ibahagi ang mga bagong kliyente",
+    "autoAssignHint": "Napupunta ang mga bagong mamimili sa ahente ng bahay. Kung wala siya o walang ahente ang bahay, sa ahenteng may pinakakaunting bukas na kliyente. Ganoon din ang mga may-ari ng bahay."
   },
   "remind": {
     "add": "Itakda ang araw ng pagtawag",
@@ -1871,6 +1874,35 @@
     "reason": {
       "label": "Bakit ibinebenta?",
       "question": "Bakit ibinebenta ng may-ari ang bahay?"
+    }
+  },
+  "away": {
+    "title": "Bakasyon",
+    "hint": "Habang wala ka, puwedeng mapunta sa iba ang mga bagong mamimili. Sa iyo pa rin ang mga kliyente mo ngayon.",
+    "set": "Magtakda ng bakasyon",
+    "until": "Wala hanggang {{day}}",
+    "lastDay": "Huling araw ng bakasyon",
+    "save": "I-save ang bakasyon",
+    "back": "Balik-trabaho na",
+    "saved": "Na-save ang bakasyon hanggang {{day}}.",
+    "cleared": "Inalis ang bakasyon."
+  },
+  "results": {
+    "title": "Kinalabasan ng mga mamimili",
+    "empty": "Isara ang mamimili sa inbox at piliin kung ano ang nangyari. Dito pinagsasama ang mga dahilan.",
+    "none": "Hindi pa nasagutan",
+    "ask": "Ano ang nangyari?",
+    "askOf": "Ano ang nangyari kay {{about}}?",
+    "summary_one": "{{bought}} sa {{count}} naisarang mamimili ang bumili sa inyo sa nakaraang {{days}} araw.",
+    "summary_other": "{{bought}} sa {{count}} naisarang mamimili ang bumili sa inyo sa nakaraang {{days}} araw.",
+    "outcome": {
+      "bought": "Bumili sa atin",
+      "bought_elsewhere": "Bumili ng ibang bahay",
+      "price": "Masyadong mahal",
+      "financing": "Walang loan",
+      "stopped_looking": "Huminto sa paghahanap",
+      "no_reply": "Hindi sumagot",
+      "other": "Iba pa"
     }
   }
 }

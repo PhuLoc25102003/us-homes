@@ -312,6 +312,7 @@ Khách là một công ty nhỏ hoặc một agent tự làm. Ưu tiên việc �
 | Agent            | Đăng và sửa nhiều nhà mất công, gõ dở là mất                                         | Cao     | Vừa  | S   |
 | Người bán, agent | Không biết bán xong cầm về bao nhiêu; buổi mở cửa phải chép tên bằng tay             | Cao     | Vừa  | T   |
 | Mọi người        | Quên căn đã xem, thấy lại căn không thích, không biết nhà đã lưu hay khách có gì mới | Cao     | Vừa  | U   |
+| Quản lý          | Agent nghỉ thì khách mới nằm chờ; không biết vì sao khách không mua                  | Cao     | Vừa  | V   |
 
 ## P. Bảy ngôn ngữ, nền sáng hiện trước
 
@@ -414,3 +415,22 @@ Câu đầu tiên của người bán là "bán xong tôi cầm về bao nhiêu"
 - Số nhà ở đầu trang tìm vẫn tính cả nhà đã ẩn, vì server không biết khách ẩn căn nào.
 
 **Không làm:** thông báo đẩy của trình duyệt, tắt từng loại thông báo, đồng bộ nhà đã ẩn giữa các máy.
+
+## V. Tự chia khách, báo nghỉ, kết quả từng khách
+
+**Tiêu chí**
+
+- [x] Quản lý bật "Tự chia khách mới" ở trang Công ty, mặc định tắt. Khách mới tới agent của căn nhà; người đó nghỉ, bị khoá hoặc nhà chưa có agent thì tới agent đang ít khách chưa đóng nhất, bằng nhau thì lần lượt. Yêu cầu bán nhà cũng được chia.
+- [x] Không bật thì như cũ: khách đứng tên agent của nhà. Người đó nghỉ thì các quản lý nhận mail để chia.
+- [x] Agent báo nghỉ ở trang hồ sơ, quản lý báo hộ ở trang nhân viên, chỉ cần ngày nghỉ cuối cùng. Qua ngày đó tự đi làm lại.
+- [x] Đóng một khách mua thì chọn được kết quả: mua qua mình, mua căn khác, giá cao, không vay được, ngừng tìm, không trả lời, lý do khác. Mở lại thì kết quả bị xoá.
+- [x] Trang Overview cộng kết quả 90 ngày qua: agent thấy của mình, quản lý thấy cả công ty. File CSV có thêm cột kết quả.
+
+**Kỹ thuật**
+
+- `BrokeragesService.receiver` là nơi duy nhất quyết định khách mua mới tới tay ai. Hai khách tới cùng một lúc có thể vào cùng một người.
+- Chỉ chia cho vai trò Agent. Khi `STAFF_MFA_REQUIRED` bật thì bỏ qua người chưa bật xác thực hai lớp, vì họ chưa mở được hộp thư.
+- "Hôm nay" tính theo Hawaii như mọi nơi khác, nên ở bờ đông agent trở lại muộn vài giờ.
+- Khách đóng trước khi có cột `closedAt` không nằm trong số liệu.
+
+**Không làm:** chia theo khu vực hay tỉ lệ, chuyển khách đang có khi agent nghỉ, lịch nghỉ nhiều đợt.

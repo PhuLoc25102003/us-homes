@@ -15,7 +15,9 @@ import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
 import { LocalTime } from '@/components/common/local-time';
 import { MessageItem, MessageList } from '@/components/common/message-list';
+import { formatDay } from '@/lib/format-day';
 import { routes } from '@/lib/routes';
+import { useLocale } from '@/lib/use-locale';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { formatNumber, formatUsd } from '@/lib/utils';
 import { useActivity, useListingActivity } from '../hooks';
@@ -44,6 +46,7 @@ const AREA = ['sqft', 'lotSqft'];
 /** Tên trường và giá trị cho người đọc. Trường lạ thì hiện nguyên tên đã ghi. */
 function useChangeText() {
   const { t } = useTranslation();
+  const locale = useLocale();
   const labelOf = (field: string) => {
     if (field === 'name') return t('settings.name');
     if (field === 'status') return t('manage.status');
@@ -53,6 +56,8 @@ function useChangeText() {
     if (field === 'role') return t('users.role');
     if (field === 'brokerage') return t('users.brokerage');
     if (field === 'agent') return t('assign.label');
+    if (field === 'autoAssign') return t('brokerage.autoAssign');
+    if (field === 'awayUntil') return t('away.lastDay');
     const known = FIELDS.find((name) => name === field);
     return known ? t(`manage.fields.${known}`) : field;
   };
@@ -68,6 +73,8 @@ function useChangeText() {
     if (status) return t(`listing.status.${status}`);
     const type = field === 'type' && PROPERTY_TYPES.find((item) => item === value);
     if (type) return t(`filters.types.${type}`);
+    if (field === 'autoAssign') return t(value === 'on' ? 'users.on' : 'users.off');
+    if (field === 'awayUntil') return formatDay(value, locale);
     const role = field === 'role' && roleSchema.safeParse(value).data;
     return role ? t(`staff.roles.${role}`) : value;
   };

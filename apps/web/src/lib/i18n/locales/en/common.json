@@ -1462,7 +1462,8 @@
       "lead_create": "Client added by hand",
       "lead_tour": "Visit time set",
       "lead_homes": "Homes sent to a client",
-      "lead_view": "Client details opened"
+      "lead_view": "Client details opened",
+      "staff_away": "Time off changed"
     }
   },
   "assign": {
@@ -1551,7 +1552,9 @@
       "name": "Enter the brokerage name, up to 100 characters.",
       "licenseNumber": "Enter the license number, or leave the state empty too.",
       "licenseState": "Use two letters, like CA, or leave the number empty too."
-    }
+    },
+    "autoAssign": "Share new clients automatically",
+    "autoAssignHint": "New buyers go to the listing agent. If that person is off, or the home has no agent, they go to the agent with the fewest open clients. Home owners go there too."
   },
   "remind": {
     "add": "Set a call-back day",
@@ -1871,6 +1874,35 @@
     "reason": {
       "label": "Why selling?",
       "question": "Why is the owner selling?"
+    }
+  },
+  "away": {
+    "title": "Time off",
+    "hint": "While you are off, new buyers can go to someone else. You keep the clients you already have.",
+    "set": "Set time off",
+    "until": "Off until {{day}}",
+    "lastDay": "Last day off",
+    "save": "Save time off",
+    "back": "Back at work",
+    "saved": "Time off saved until {{day}}.",
+    "cleared": "Time off removed."
+  },
+  "results": {
+    "title": "How buyers ended up",
+    "empty": "Close a buyer in the inbox and choose what happened. The reasons add up here.",
+    "none": "Not filled in",
+    "ask": "What happened?",
+    "askOf": "What happened with {{about}}?",
+    "summary_one": "{{bought}} of {{count}} closed buyer bought with you in the last {{days}} days.",
+    "summary_other": "{{bought}} of {{count}} closed buyers bought with you in the last {{days}} days.",
+    "outcome": {
+      "bought": "Bought with us",
+      "bought_elsewhere": "Bought another home",
+      "price": "Price too high",
+      "financing": "No loan",
+      "stopped_looking": "Stopped looking",
+      "no_reply": "No reply",
+      "other": "Other"
     }
   }
 }

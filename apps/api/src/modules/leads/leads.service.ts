@@ -5,6 +5,7 @@ import {
   OVERVIEW_ROWS,
   OVERVIEW_WEEKS,
   REPLY_TIME_DAYS,
+  RESULT_DAYS,
   UPCOMING_TOUR_DAYS,
   type AddClientInput,
   type AppLocale,
@@ -13,7 +14,7 @@ import {
   type InboxSearch,
   type Overview,
   type TourQuery,
-  type UpdateFollowUpInput,
+  type UpdateLeadInput,
 } from '@homes/shared';
 import { cursorPage, newestPage, ok } from '../../common/base/pagination';
 import { DAY_MS, dayOf, lastWeeks, usToday } from '../../common/base/weeks';
@@ -60,40 +61,41 @@ export class LeadsService {
     if (!owner) {
       throw new AppError(ERROR_CODES.LISTING_NOT_FOUND, 'Listing not found', HttpStatus.NOT_FOUND);
     }
+    const receiver = await this.brokerages.receiver(owner);
     const { turnstileToken: _token, contactConsent, consentText, tourDate, ...fields } = input;
     const lead = await this.leads.create({
       ...fields,
       phone: fields.phone ?? null,
       tourDate: tourDate ? new Date(tourDate) : null,
       brokerageId: owner.brokerageId,
-      assignedAgentId: owner.agentId,
+      assignedAgentId: receiver.id,
       contactConsent,
       // Bằng chứng TCPA: nguyên văn câu đồng ý, thời điểm và IP do server ghi.
       ...(contactConsent
         ? { consentText: consentText ?? null, consentAt: new Date(), consentIp: ip }
         : {}),
     });
-    await this.notify(owner, tourDate !== undefined);
+    await this.notify(receiver.findEmails, owner, tourDate !== undefined);
     return ok(lead);
   }
 
   /**
    * Khách gọi điện hay tới văn phòng. Agent nhập thì khách là của agent đó, và đã nói chuyện rồi nên
-   * không tính là tin chờ trả lời. Quản lý nhập thì giao cho người đứng tên nhà như một tin mới.
+   * không tính là tin chờ trả lời. Quản lý nhập thì giao như một tin mới.
    */
   async addClient({ listingId, ...fields }: AddClientInput, user: CurrentUserData, ip: string) {
     const listing = await this.leads.findStaffListing(listingId, user);
     if (!listing) {
       throw new AppError(ERROR_CODES.LISTING_NOT_FOUND, 'Listing not found', HttpStatus.NOT_FOUND);
     }
-    const assignedAgentId = user.role === 'AGENT' ? user.id : listing.agentId;
-    const isMine = assignedAgentId === user.id;
+    const isMine = user.role === 'AGENT' || listing.agentId === user.id;
+    const receiver = isMine ? null : await this.brokerages.receiver(listing);
     const lead = await this.leads.create({
       ...fields,
       listingId,
       status: isMine ? 'contacted' : 'new',
       brokerageId: listing.brokerageId,
-      assignedAgentId,
+      assignedAgentId: receiver ? receiver.id : user.id,
     });
     await this.audit.record({
       actorId: user.id,
@@ -103,7 +105,7 @@ export class LeadsService {
       entityId: lead.id,
       ip,
     });
-    if (!isMine) await this.notify(listing, false);
+    if (receiver) await this.notify(receiver.findEmails, listing, false);
     return ok(lead);
   }
 
@@ -190,16 +192,24 @@ export class LeadsService {
     const starts = lastWeeks(OVERVIEW_WEEKS);
     const from = new Date(starts[0]!);
     const today = usToday();
-    const [upcomingTours, medianReplyMinutes, buyers, sellers, agents] = await Promise.all([
-      this.leads.countTours(scope, today, new Date(today.getTime() + UPCOMING_TOUR_DAYS * DAY_MS)),
-      this.leads.medianReplyMinutes(scope, new Date(Date.now() - REPLY_TIME_DAYS * DAY_MS)),
-      this.leads.countByWeek(scope, from),
-      this.sellerRequests.countByWeek(user, from),
-      this.workload(user),
-    ]);
+    const [upcomingTours, medianReplyMinutes, results, buyers, sellers, agents] = await Promise.all(
+      [
+        this.leads.countTours(
+          scope,
+          today,
+          new Date(today.getTime() + UPCOMING_TOUR_DAYS * DAY_MS),
+        ),
+        this.leads.medianReplyMinutes(scope, new Date(Date.now() - REPLY_TIME_DAYS * DAY_MS)),
+        this.leads.results(scope, new Date(Date.now() - RESULT_DAYS * DAY_MS)),
+        this.leads.countByWeek(scope, from),
+        this.sellerRequests.countByWeek(user, from),
+        this.workload(user),
+      ],
+    );
     return ok({
       upcomingTours,
       medianReplyMinutes,
+      results,
       weeks: starts.map((start) => ({
         start,
         buyers: buyers.get(start) ?? 0,
@@ -232,7 +242,7 @@ export class LeadsService {
     return { count: everyone.length, top: everyone.slice(0, OVERVIEW_ROWS) };
   }
 
-  async update(id: string, input: UpdateFollowUpInput, user: CurrentUserData, ip: string) {
+  async update(id: string, input: UpdateLeadInput, user: CurrentUserData, ip: string) {
     const updated = await this.leads.update(id, scopeOf(user), input);
     if (!updated) throw leadNotFound();
     await this.audit.record({
@@ -271,10 +281,12 @@ export class LeadsService {
     });
   }
 
-  /** Agent phụ trách; nhà không có agent đang hoạt động thì các quản lý của công ty. */
-  private notify(owner: ListingOwner, wantsTour: boolean): Promise<void> {
-    const { agent, brokerageId, addressLine, city, state } = owner;
-    return this.brokerages.notifyStaff(() => this.brokerages.handlerEmails(agent, brokerageId), {
+  private notify(
+    findEmails: () => Promise<string[]>,
+    { addressLine, city, state }: ListingOwner,
+    wantsTour: boolean,
+  ): Promise<void> {
+    return this.brokerages.notifyStaff(findEmails, {
       kind: 'buyer',
       address: `${addressLine}, ${city}, ${state}`,
       wantsTour,

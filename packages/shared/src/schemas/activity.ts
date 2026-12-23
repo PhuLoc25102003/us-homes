@@ -23,6 +23,7 @@ export const ACTIVITY_ACTIONS = {
     'staff.join',
     'staff.role',
     'staff.remove',
+    'staff.away',
     'mfa.reset',
     'user.update',
     'user.lock',

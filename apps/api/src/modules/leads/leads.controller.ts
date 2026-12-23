@@ -21,7 +21,7 @@ import {
   createHomeSetSchema,
   createLeadSchema,
   cursorPaginationSchema,
-  followUpResponseSchema,
+  leadFollowUpResponseSchema,
   homeSetCreatedResponseSchema,
   homeSetPageSchema,
   inboxCountsResponseSchema,
@@ -34,7 +34,7 @@ import {
   setTourSchema,
   tourQuerySchema,
   tourSetResponseSchema,
-  updateFollowUpSchema,
+  updateLeadSchema,
 } from '@homes/shared';
 import type {
   AddClientInput,
@@ -47,7 +47,7 @@ import type {
   LeadQuery,
   SetTourInput,
   TourQuery,
-  UpdateFollowUpInput,
+  UpdateLeadInput,
 } from '@homes/shared';
 import type { FastifyRequest } from 'fastify';
 import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
@@ -257,12 +257,14 @@ export class LeadsController {
   @Patch(':id')
   @Roles('AGENT', 'BROKER_ADMIN')
   @ApiCookieAuth()
-  @ApiOperation({ summary: 'Change the status, the internal note or the call-back day of a lead' })
-  @ApiZodBody(updateFollowUpSchema)
-  @ApiZodResponse(followUpResponseSchema)
+  @ApiOperation({
+    summary: 'Change the status, the result, the internal note or the call-back day of a lead',
+  })
+  @ApiZodBody(updateLeadSchema)
+  @ApiZodResponse(leadFollowUpResponseSchema)
   update(
     @Param('id') id: string,
-    @Body(new ZodValidationPipe(updateFollowUpSchema)) dto: UpdateFollowUpInput,
+    @Body(new ZodValidationPipe(updateLeadSchema)) dto: UpdateLeadInput,
     @CurrentUser() user: CurrentUserData,
     @Req() request: FastifyRequest,
   ) {

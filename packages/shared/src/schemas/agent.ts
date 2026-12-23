@@ -8,6 +8,7 @@ import {
   newPasswordSchema,
   roleSchema,
 } from './auth';
+import { isoDay } from './iso-day';
 import { cursorMetaSchema, cursorPaginationSchema } from './pagination';
 
 /** Hồ sơ công khai của agent. Không có email hay dữ liệu riêng. */
@@ -46,9 +47,22 @@ export const agentPageSchema = z.object({
   meta: cursorMetaSchema,
 });
 
+const awayUntilSchema = z.iso.date().nullable();
+export const MAX_AWAY_DAYS = 365;
+/** `null` là đi làm lại. Nới một ngày vì ngày của người dùng có thể lệch với UTC. */
+export const setAwaySchema = z.object({
+  until: z.iso
+    .date()
+    .refine((day) => day >= isoDay(-1) && day <= isoDay(MAX_AWAY_DAYS + 1), 'Choose another day')
+    .nullable(),
+});
+export type SetAwayInput = z.infer<typeof setAwaySchema>;
+
 /** Hồ sơ của chính agent, kể cả khi chưa đăng. */
 export const agentProfileSchema = agentSchema.omit({ id: true }).extend({
   isPublished: z.boolean(),
+  /** Ngày nghỉ cuối cùng. `null` khi đang đi làm. */
+  awayUntil: awayUntilSchema,
   /** `false` khi máy chủ chưa có kho ảnh. */
   canUploadPhoto: z.boolean(),
 });
@@ -77,6 +91,7 @@ export const staffMemberSchema = z.object({
   role: roleSchema,
   mfaEnabled: z.boolean(),
   isLocked: z.boolean(),
+  awayUntil: awayUntilSchema,
   /** Chính người đang xem: tự tắt ở trang tài khoản, cần mật khẩu. */
   isSelf: z.boolean(),
 });
