@@ -4,6 +4,7 @@ import { ImagePlus } from 'lucide-react';
 import Image from 'next/image';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FRAME } from '@/components/common/message-list';
 import { PhotoPicker } from '@/components/common/photo-picker';
 import { previewUrl } from '@/lib/photo-file';
 import { cn } from '@/lib/utils';
@@ -73,13 +74,14 @@ export function PhotoFrame({ summary, progress, onAdd, tiles, children }: Props)
         onAdd([...event.dataTransfer.files]);
       }}
       className={cn(
-        '@container flex min-w-0 scroll-mt-24 flex-col gap-4 rounded-lg',
+        FRAME,
+        '@container flex min-w-0 scroll-mt-24 flex-col gap-4 p-4 sm:p-6',
         isOver && 'outline-2 outline-offset-8 outline-primary outline-dashed',
       )}
     >
-      <div className="sticky top-17 z-[1] -mt-3 bg-bg py-3 lg:top-19">
+      <div className="sticky top-17 z-[1] -mt-3 bg-surface py-3 lg:top-19">
         <div className="flex min-h-11 items-center justify-between gap-4">
-          <h2 id="photos-title" className="text-h2">
+          <h2 id="photos-title" className="text-h3 font-semibold">
             {t('photoEditor.title')}
           </h2>
           {onAdd && !isEmpty ? (

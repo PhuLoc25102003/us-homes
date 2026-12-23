@@ -5,6 +5,8 @@ import { UserRound } from 'lucide-react';
 import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { FRAME } from '@/components/common/message-list';
+import { cn } from '@/lib/utils';
 import { PhotoPicker } from '@/components/common/photo-picker';
 import { Button } from '@/components/ui/button';
 import { FieldError } from '@/components/ui/field';
@@ -19,7 +21,7 @@ export function ProfilePhoto({ profile }: { profile: AgentProfile }) {
   if (!photoUrl && !canUploadPhoto) return null;
   const isRemoving = save.isPending && save.variables === null;
   return (
-    <div className="mb-8 flex max-w-xl flex-wrap items-center gap-5">
+    <div className={cn(FRAME, 'flex max-w-xl flex-wrap items-center gap-5 p-4 sm:p-6')}>
       <div className="relative grid size-28 shrink-0 place-items-center overflow-hidden rounded-lg bg-surface-muted text-text-muted">
         {photoUrl ? (
           <Image

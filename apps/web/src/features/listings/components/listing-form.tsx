@@ -17,6 +17,7 @@ import { Controller, useForm, useWatch, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AppLink } from '@/components/common/app-link';
+import { FRAME } from '@/components/common/message-list';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -25,6 +26,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { routes } from '@/lib/routes';
 import { useAssignees } from '@/lib/use-assignees';
 import { useLocalePath } from '@/lib/use-locale-path';
+import { cn } from '@/lib/utils';
 import { useSaveListing } from '../hooks';
 import { managedParsers, serializeManaged } from '../search-params';
 import { AgentPicker } from './agent-picker';
@@ -39,6 +41,10 @@ const NEW_HOME = {
   postalCode: '',
   description: '',
 } as const;
+
+const SECTION = cn(FRAME, 'grid gap-4 p-4 sm:grid-cols-3 sm:p-6');
+/** `float` đưa tiêu đề vào trong khung; mặc định trình duyệt vẽ nó đè lên viền trên. */
+const LEGEND = 'float-left text-h3 font-semibold sm:col-span-3';
 
 type TextName = 'addressLine' | 'city' | 'state' | 'postalCode';
 type NumberName =
@@ -143,10 +149,10 @@ export function ListingForm({ home, agentChoice, onCreated }: Props) {
     );
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex min-w-0 flex-col gap-8">
+    <form onSubmit={onSubmit} noValidate className="flex min-w-0 flex-col gap-6">
       {agentChoice ? (
-        <fieldset className="grid gap-4 sm:grid-cols-3">
-          <legend className="mb-3 text-h2">{t('assign.homeTitle')}</legend>
+        <fieldset className={SECTION}>
+          <legend className={LEGEND}>{t('assign.homeTitle')}</legend>
           <Controller
             control={form.control}
             name="agentId"
@@ -164,8 +170,8 @@ export function ListingForm({ home, agentChoice, onCreated }: Props) {
         </fieldset>
       ) : null}
 
-      <fieldset className="grid gap-4 sm:grid-cols-3">
-        <legend className="mb-3 text-h2">{t('manage.sections.price')}</legend>
+      <fieldset className={SECTION}>
+        <legend className={LEGEND}>{t('manage.sections.price')}</legend>
         {number('priceUsd')}
         <Field>
           <FieldLabel htmlFor={`${id}-status`}>{t('manage.status')}</FieldLabel>
@@ -209,8 +215,8 @@ export function ListingForm({ home, agentChoice, onCreated }: Props) {
         </Field>
       </fieldset>
 
-      <fieldset className="grid gap-4 sm:grid-cols-3">
-        <legend className="mb-3 text-h2">{t('manage.sections.address')}</legend>
+      <fieldset className={SECTION}>
+        <legend className={LEGEND}>{t('manage.sections.address')}</legend>
         <div className="sm:col-span-3">{text('addressLine', { autoComplete: 'off' })}</div>
         {text('city', { autoComplete: 'off' })}
         {text('state', { autoComplete: 'off', maxLength: 2 })}
@@ -226,8 +232,8 @@ export function ListingForm({ home, agentChoice, onCreated }: Props) {
         ) : null}
       </fieldset>
 
-      <fieldset className="grid gap-4 sm:grid-cols-3">
-        <legend className="mb-3 text-h2">{t('manage.sections.details')}</legend>
+      <fieldset className={SECTION}>
+        <legend className={LEGEND}>{t('manage.sections.details')}</legend>
         {number('beds')}
         {number('baths', 'decimal')}
         {number('sqft')}

@@ -12,8 +12,10 @@ import { Trash2 } from 'lucide-react';
 import { useId } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { AccountError } from '@/components/common/account-error';
+import { FRAME } from '@/components/common/message-list';
 import { LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
@@ -53,11 +55,7 @@ function AddOpenHouse({ listingId, state }: { listingId: string; state: string }
     }),
   );
   return (
-    <form
-      noValidate
-      onSubmit={onSubmit}
-      className="grid gap-4 rounded-lg border grid-cols-2 border-border bg-surface p-5 @xl:grid-cols-3"
-    >
+    <form noValidate onSubmit={onSubmit} className="grid grid-cols-2 gap-4 @xl:grid-cols-3">
       {TIMES.map(({ name, type }) => (
         <Field key={name} className={type === 'date' ? 'col-span-2 @xl:col-span-1' : undefined}>
           <FieldLabel htmlFor={`${id}-${name}`}>{t(`openHouse.${name}`)}</FieldLabel>
@@ -162,9 +160,9 @@ export function OpenHouseEditor({ listingId, state }: { listingId: string; state
     <section
       id="open-houses"
       aria-labelledby="open-house-editor-title"
-      className="@container flex scroll-mt-24 flex-col gap-4"
+      className={cn(FRAME, '@container flex scroll-mt-24 flex-col gap-4 p-4 sm:p-6')}
     >
-      <h2 id="open-house-editor-title" className="text-h2">
+      <h2 id="open-house-editor-title" className="text-h3 font-semibold">
         {t('openHouse.title')}
       </h2>
       {list}

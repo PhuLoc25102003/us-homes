@@ -3,7 +3,7 @@
 import type { StaffInvite } from '@homes/shared';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { LIST_FRAME, LIST_ROW } from '@/components/common/message-list';
+import { FRAME, LIST_ROW } from '@/components/common/message-list';
 import { LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { FieldError } from '@/components/ui/field';
@@ -86,7 +86,7 @@ export function StaffInvites() {
           <h2 id="staff-invites" className="text-h3 font-semibold">
             {t('staff.invites')}
           </h2>
-          <ul className={cn(LIST_FRAME, 'mt-3')}>
+          <ul className={cn(FRAME, 'mt-3')}>
             {invites.data.map((invite) => (
               <InviteRow key={invite.id} {...invite} />
             ))}

@@ -9,7 +9,7 @@ import { AccountError } from '@/components/common/account-error';
 import { AppLink } from '@/components/common/app-link';
 import { ChipFilter } from '@/components/common/link-filter';
 import { ListToolbar } from '@/components/common/list-toolbar';
-import { LIST_FRAME, MessageItem, MessageListSkeleton } from '@/components/common/message-list';
+import { FRAME, MessageItem, MessageListSkeleton } from '@/components/common/message-list';
 import { Pagination } from '@/components/common/pagination';
 import { Initials, RoleBadge } from '@/components/common/person';
 import { EmptyState } from '@/components/common/state-views';
@@ -85,11 +85,7 @@ export function UserList() {
         <>
           <ul
             aria-busy={query.isPlaceholderData}
-            className={cn(
-              LIST_FRAME,
-              'transition-opacity',
-              query.isPlaceholderData && 'opacity-60',
-            )}
+            className={cn(FRAME, 'transition-opacity', query.isPlaceholderData && 'opacity-60')}
           >
             {users.map((user) => (
               <MessageItem

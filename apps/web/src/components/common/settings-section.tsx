@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils';
+import { FRAME } from './message-list';
 
 interface Props {
   id: string;
@@ -11,7 +13,7 @@ export function SettingsSection({ id, title, children }: Props) {
   return (
     <section
       aria-labelledby={id}
-      className="grid gap-x-12 gap-y-3 border-t border-border pt-6 xl:grid-cols-[15rem_minmax(0,1fr)] xl:pt-8"
+      className={cn(FRAME, 'grid gap-x-12 gap-y-3 p-4 sm:p-6 xl:grid-cols-[13rem_minmax(0,1fr)]')}
     >
       <h2 id={id} className="text-h3 font-semibold">
         {title}

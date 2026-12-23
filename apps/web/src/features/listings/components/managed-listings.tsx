@@ -16,7 +16,7 @@ import { AppLink } from '@/components/common/app-link';
 import { ChipFilter } from '@/components/common/link-filter';
 import { ListToolbar } from '@/components/common/list-toolbar';
 import { LocalTime } from '@/components/common/local-time';
-import { LIST_FRAME, LIST_ROW } from '@/components/common/message-list';
+import { FRAME, LIST_ROW } from '@/components/common/message-list';
 import { Pagination } from '@/components/common/pagination';
 import { EmptyState, LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
@@ -49,7 +49,7 @@ export function ManagedListingsSkeleton() {
   const { t } = useTranslation();
   return (
     <LoadingState label={t('search.loading')}>
-      <div aria-hidden className={LIST_FRAME}>
+      <div aria-hidden className={FRAME}>
         {Array.from({ length: 4 }, (_, index) => (
           <div key={index} className={ROW}>
             <Skeleton className="aspect-[3/2] w-full" />
@@ -157,7 +157,7 @@ function HomesPage({ query, onPage, empty, from }: HomesPageProps) {
     <>
       <ul
         aria-busy={query.isPlaceholderData}
-        className={cn(LIST_FRAME, 'transition-opacity', query.isPlaceholderData && 'opacity-60')}
+        className={cn(FRAME, 'transition-opacity', query.isPlaceholderData && 'opacity-60')}
       >
         {homes.map((home) => (
           <ManagedRow key={home.id} listing={home} from={from} />

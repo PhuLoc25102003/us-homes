@@ -1,16 +1,18 @@
 'use client';
 
 import type { SavedSearch } from '@homes/shared';
-import { Trash2 } from 'lucide-react';
+import { Search, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AppLink } from '@/components/common/app-link';
 import { AccountError } from '@/components/common/account-error';
+import { FRAME, LIST_ROW } from '@/components/common/message-list';
 import { LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
+import { cn } from '@/lib/utils';
 import { describeFilters } from '../describe-filters';
 import { useMarkSearchViewed, useRemoveSearch, useSavedSearches } from '../hooks';
 import { serializeSearch } from '../search-params';
@@ -23,24 +25,33 @@ function SavedSearchRow({ search }: { search: SavedSearch }) {
   const remove = useRemoveSearch(search.id);
   const name = describeFilters(t, search.filters);
   return (
-    <li className="flex flex-wrap items-center justify-between gap-x-2 py-1">
+    <li className={cn(LIST_ROW, 'flex flex-wrap items-center justify-between gap-x-4 py-3')}>
       <AppLink
         href={toPath(serializeSearch(routes.homes, search.filters))}
         onClick={() => markViewed.mutate()}
-        className="flex min-h-11 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-2"
+        className="group/search flex min-h-11 min-w-0 flex-1 basis-60 items-center gap-x-4"
       >
-        <span className="underline">{name}</span>
+        <span
+          aria-hidden
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-muted text-text-muted"
+        >
+          <Search className="size-5" />
+        </span>
+        <span className="min-w-0 font-semibold break-words underline-offset-4 group-hover/search:underline">
+          {name}
+        </span>
         {search.newCount > 0 ? (
-          <span className="rounded-full bg-primary-soft px-3 py-1 text-small font-medium">
+          <span className="shrink-0 rounded-full bg-primary-soft px-2.5 py-1 text-tiny font-medium text-primary">
             {t('searches.newHomes', { count: search.newCount })}
           </span>
         ) : null}
       </AppLink>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1 max-sm:ml-10">
         <SearchEmailToggle search={search} name={name} />
         <Button
           variant="ghost"
           size="icon"
+          className="text-text-muted hover:text-danger"
           aria-label={t('searches.remove', { name })}
           loading={remove.isPending}
           onClick={() =>
@@ -72,7 +83,7 @@ export function SavedSearches() {
     return <p className="text-text-muted">{t('searches.empty')}</p>;
   }
   return (
-    <ul className="divide-y divide-border">
+    <ul className={FRAME}>
       {searches.data.map((search) => (
         <SavedSearchRow key={search.id} search={search} />
       ))}
