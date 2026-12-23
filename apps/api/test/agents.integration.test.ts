@@ -36,8 +36,54 @@ describe('GET /agents', () => {
     const id = await publish('Ann', { brokerageId, licenseNumber: 'L-1' });
     const { body } = await http().get('/api/v1/agents').expect(200);
     expect(body.data).toEqual([
-      { id, name: 'Ann', photoUrl: null, bio: 'About Ann', licenseNumber: 'L-1' },
+      {
+        id,
+        name: 'Ann',
+        photoUrl: null,
+        bio: 'About Ann',
+        licenseNumber: 'L-1',
+        homeCount: 0,
+        areas: [],
+        homePhotos: [],
+      },
     ]);
+  });
+
+  it('tóm tắt chỉ tính nhà đang bán của chính agent đó', async () => {
+    const { id: brokerageId } = await createBrokerage(app);
+    const ann = await publish('Ann', { brokerageId });
+    const bo = await publish('Bo', { brokerageId });
+    const home = async (agentId: string, city: string, day: number, extra = {}) => {
+      const { id } = await createListing(app, {
+        agentId,
+        city,
+        listedAt: new Date(Date.UTC(2026, 0, day)),
+        ...extra,
+      });
+      await prisma.listingPhoto.create({
+        data: { listingId: id, url: `https://img.test/${city}-${day}.jpg`, position: 0 },
+      });
+    };
+    await home(ann, 'Austin', 1);
+    await home(ann, 'San Jose', 2);
+    await home(ann, 'San Jose', 3);
+    await home(ann, 'San Jose', 4);
+    await home(ann, 'Miami', 5, { status: 'sold' });
+    await home(ann, 'Miami', 6, { deletedAt: new Date() });
+    await home(bo, 'Seattle', 7);
+
+    const { body } = await http().get('/api/v1/agents').expect(200);
+    const [first, second] = body.data as {
+      homeCount: number;
+      areas: { city: string }[];
+      homePhotos: string[];
+    }[];
+    expect(first?.homeCount).toBe(4);
+    expect(first?.areas.map(({ city }) => city)).toEqual(['San Jose', 'Austin']);
+    expect(first?.homePhotos).toEqual(
+      [4, 3, 2].map((day) => `https://img.test/San Jose-${day}.jpg`),
+    );
+    expect(second).toMatchObject({ homeCount: 1, homePhotos: ['https://img.test/Seattle-7.jpg'] });
   });
 
   it('bỏ hồ sơ chưa đăng, tài khoản đã xoá, người không còn là agent và người ngoài công ty', async () => {
@@ -132,7 +178,7 @@ describe('/agents/me', () => {
     await http().put(URL).set(agent.auth).send(PROFILE).expect(200);
     expect(webCache.refresh).toHaveBeenCalledWith(['agents', 'listings']);
     const { body } = await http().get('/api/v1/agents').expect(200);
-    expect(body.data).toEqual([
+    expect(body.data).toMatchObject([
       { id: agent.id, name: 'Ann Lee', photoUrl: null, bio: 'Hi', licenseNumber: 'L-9' },
     ]);
     expect(await prisma.auditLog.count({ where: { action: 'agent.profile.update' } })).toBe(1);

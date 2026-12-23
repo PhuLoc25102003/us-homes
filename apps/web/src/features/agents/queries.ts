@@ -1,5 +1,5 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
-import type { Agent } from '@homes/shared';
+import { agentSummarySchema, type AgentSummary } from '@homes/shared';
 import { accountKey } from '@/lib/api/account-key';
 import { toHttpError } from '@/lib/api/http-error';
 import { orNull } from '@/lib/api/or-null';
@@ -11,15 +11,15 @@ export async function fetchSiteBrokerage(api: Api) {
 }
 
 /** Mọi agent đã đăng hồ sơ, gọi ở server. `null` khi không tải được. */
-export async function fetchAgents(api: Api): Promise<Agent[] | null> {
-  const agents: Agent[] = [];
+export async function fetchAgents(api: Api): Promise<AgentSummary[] | null> {
+  const agents: AgentSummary[] = [];
   let cursor: string | undefined;
   do {
     const page = await orNull(
       api.GET('/api/v1/agents', { params: { query: { limit: 50, cursor } } }),
     );
     if (!page) return null;
-    agents.push(...page.data);
+    agents.push(...page.data.map((agent) => agentSummarySchema.parse(agent)));
     cursor = page.meta.nextCursor ?? undefined;
   } while (cursor);
   return agents;

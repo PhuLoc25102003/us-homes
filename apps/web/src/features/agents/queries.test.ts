@@ -9,13 +9,18 @@ const apiWith = (respond: (cursor: string | null) => Response) =>
     fetch: async (request) => respond(new URL(request.url).searchParams.get('cursor')),
   });
 const page = (id: string, nextCursor: string | null) =>
-  Response.json({ data: [{ id }], meta: { nextCursor, limit: 50 } });
+  Response.json({
+    data: [{ id, name: 'Ann', photoUrl: null, bio: '', licenseNumber: null }],
+    meta: { nextCursor, limit: 50 },
+  });
 
 it('gom đủ agent của mọi trang', async () => {
   const agents = await fetchAgents(
     apiWith((cursor) => (cursor ? page('b', null) : page('a', 'next'))),
   );
   expect(agents?.map(({ id }) => id)).toEqual(['a', 'b']);
+  // Câu trả lời cũ trong cache chưa có tóm tắt nhà: vẫn dựng được trang.
+  expect(agents?.[0]).toMatchObject({ homeCount: 0, areas: [], homePhotos: [] });
 });
 
 it('lỗi giữa chừng trả null, không hiện danh sách thiếu', async () => {

@@ -4,6 +4,7 @@ import { BaseRepository } from '../../common/base/base.repository';
 import type { Prisma } from '../../generated/prisma/client';
 import { afterName, type NameCursor } from '../../common/base/name-cursor';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { ACTIVE } from '../listings/listings.repository';
 import { leaveBrokerage } from '../users/users.repository';
 
 interface PageQuery {
@@ -28,6 +29,18 @@ const AGENT_SELECT = {
   agentProfile: { select: { photoUrl: true, bio: true } },
 } satisfies Prisma.UserSelect;
 export type AgentRow = Prisma.UserGetPayload<{ select: typeof AGENT_SELECT }>;
+
+/** Số ảnh nhà cạnh tên agent trong danh sách. */
+const HOME_PHOTOS = 3;
+const SUMMARY_SELECT = {
+  ...AGENT_SELECT,
+  listings: {
+    where: { ...ACTIVE, photos: { some: {} } },
+    orderBy: [{ listedAt: 'desc' }, { id: 'desc' }],
+    take: HOME_PHOTOS,
+    select: { photos: { select: { url: true }, orderBy: { position: 'asc' }, take: 1 } },
+  },
+} satisfies Prisma.UserSelect;
 
 const PROFILE_SELECT = {
   displayName: true,
@@ -175,7 +188,17 @@ export class AgentsRepository extends BaseRepository {
       where: { ...published(brokerageId), ...afterName(after) },
       orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
       take,
-      select: AGENT_SELECT,
+      select: SUMMARY_SELECT,
+    });
+  }
+
+  /** Số nhà đang bán của từng agent ở từng thành phố, nhiều nhà trước. */
+  countHomesByCity(agentIds: string[]) {
+    return this.prisma.listing.groupBy({
+      by: ['agentId', 'state', 'city'],
+      where: { ...ACTIVE, agentId: { in: agentIds } },
+      _count: { id: true },
+      orderBy: [{ _count: { id: 'desc' } }, { city: 'asc' }, { state: 'asc' }],
     });
   }
 }

@@ -1,10 +1,10 @@
-import type { Agent } from '@homes/shared';
+import type { AgentSummary } from '@homes/shared';
 import { AppLink } from '@/components/common/app-link';
 import type { Locale } from '@/lib/i18n/config';
 import type { Translate } from '@/lib/i18n/server';
 import { localePath } from '@/lib/locale-path';
 import { routes } from '@/lib/routes';
-import { AgentGrid } from './agent-grid';
+import { AgentRows } from './agent-rows';
 
 const SHOWN = 3;
 
@@ -14,7 +14,7 @@ export function HomeAgents({
   locale,
   t,
 }: {
-  agents: Agent[] | null;
+  agents: AgentSummary[] | null;
   locale: Locale;
   t: Translate;
 }) {
@@ -34,7 +34,7 @@ export function HomeAgents({
           </AppLink>
         ) : null}
       </div>
-      <AgentGrid agents={agents.slice(0, SHOWN)} nameAs="h3" locale={locale} t={t} />
+      <AgentRows agents={agents.slice(0, SHOWN)} nameAs="h3" locale={locale} t={t} />
     </section>
   );
 }

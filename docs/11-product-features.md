@@ -136,8 +136,10 @@ Issue #61.
 
 **Tiêu chí**
 
-- [x] Ở trang nhà đã lưu, chọn 2 đến 4 căn để xem cạnh nhau: ảnh, giá, giá mỗi sqft, phòng, diện tích, năm xây, HOA, trả góp ước tính. Khác nhau thì in đậm.
-- [x] Màn hẹp: cột tên đứng yên, các căn cuộn ngang. Là bảng thật, có tiêu đề hàng và cột.
+- [x] Ở trang nhà đã lưu, chọn 2 đến 4 căn để xem cạnh nhau: ảnh, giá, giá mỗi sqft, phòng, diện tích, năm xây, HOA, trả góp ước tính. Số tốt nhất mỗi dòng có dấu tích, giá và trả góp ghi chênh bao nhiêu, mục giống nhau gộp thành một câu.
+- [x] Nút Compare ngay trên ảnh; có 2 đến 4 nhà đã lưu thì so sánh tất cả bằng một nút.
+- [x] Khách chọn điều quan trọng (trả góp thấp, rộng, nhiều phòng ngủ, mới); web chỉ ra căn hợp nhất kèm điểm hơn và điểm thua. Lựa chọn nằm trên URL (`by`).
+- [x] Màn hẹp: tên dòng nằm trên các số và đứng yên, các căn cuộn ngang, thấy hai căn cùng lúc. Là bảng thật, có tiêu đề hàng và cột.
 - [x] Danh sách đang so sánh nằm trên URL, chỉ chứa id.
 - [x] Ghi chú riêng cho mỗi nhà đã lưu, tối đa 500 ký tự, tự lưu, có trong bản tải dữ liệu cá nhân. Agent không thấy.
 

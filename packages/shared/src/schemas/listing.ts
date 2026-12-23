@@ -203,15 +203,12 @@ export const featuredHomeSchema = z.object({
 export type FeaturedHome = z.infer<typeof featuredHomeSchema>;
 
 /** Một thành phố đang có nhà bán. */
-export const listingCitySchema = z.object({
+/** Một thành phố đang có nhà bán. `photoUrl` là ảnh của nhà mới nhất ở đó. */
+export const listingAreaSchema = z.object({
   city: z.string(),
   state: z.string(),
   count: z.number(),
   minPriceUsd: z.number(),
-});
-export type ListingCity = z.infer<typeof listingCitySchema>;
-/** `photoUrl` là ảnh của nhà mới nhất ở đó. */
-export const listingAreaSchema = listingCitySchema.extend({
   photoUrl: z.string().nullable(),
 });
 export type ListingArea = z.infer<typeof listingAreaSchema>;
@@ -379,7 +376,7 @@ export const listingAreasResponseSchema = z.object({
   data: z.array(listingAreaSchema),
   meta: z.object({ totalHomes: z.number(), totalAreas: z.number() }),
 });
-export const listingCitiesResponseSchema = envelope(z.array(listingCitySchema));
+export const listingCitiesResponseSchema = envelope(z.array(listingAreaSchema));
 export const listingCreatedResponseSchema = envelope(z.object({ id: z.string() }));
 export const areaNameResponseSchema = envelope(areaNameSchema);
 /** Trang nhà cho sitemap, chia lô cố định. `meta.pages` là tổng số lô. */

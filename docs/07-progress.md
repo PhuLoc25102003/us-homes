@@ -131,6 +131,10 @@ Theo `docs/09-tech-stack.md`.
 - [x] Hỗ trợ hệ thống tìm, đổi vai trò, đổi công ty, khoá tài khoản; quản lý xem chi tiết từng nhân viên; lịch sử thay đổi có giá trị cũ và mới (#79).
 - [x] Thêm ảnh ngay lúc tạo nhà, chọn nhiều ảnh một lần, lưới ảnh gọn với nút thêm luôn trong tầm tay (#79).
 - [x] Đổi người phụ trách một căn nhà, một khách; giao hoặc tự nhận yêu cầu bán nhà; hỗ trợ hệ thống phải chọn agent khi tạo nhà (#81).
+- [x] Trang agent gọn trên điện thoại, có nhà đang bán ngay trong danh sách; tìm và lọc khi công ty đông người (#83).
+- [x] So sánh nhà chỉ ra căn hợp nhất với điều khách cần, kèm điểm hơn và điểm thua (#83).
+- [x] Trang khu vực và trang thành phố đồng bộ với trang chủ, có ảnh, số liệu và khu vực khác (#83).
+- [x] Nhà đã lưu: thẻ cao bằng nhau, ghi chú tự thu lại, chọn so sánh ngay trên ảnh (#83).
 - [ ] Người mua đổi tên và mật khẩu trong tài khoản, xem lại tin đã gửi, tự xoá tài khoản.
 - [ ] Khôi phục nhà lỡ xoá; quản lý tạm khoá nhân viên.
 - [ ] Hỗ trợ hệ thống tạo công ty mới và mời quản lý đầu tiên, làm khi có công ty thứ hai dùng web.

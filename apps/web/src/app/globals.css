@@ -183,6 +183,11 @@ body {
   padding-inline: max(clamp(1rem, 4.45vw, 4rem), calc(50% - 41rem));
 }
 
+/* Lề ngoài cho cột nằm sát một bên màn hình, để chữ vẫn thẳng hàng với phần còn lại của trang. */
+@utility gutter-end {
+  padding-inline-end: max(clamp(1rem, 4.45vw, 4rem), calc(50vw - 41rem));
+}
+
 /* Mảng tối thương hiệu. Đổi luôn màu viền focus để thấy rõ trên nền tối. */
 @utility on-brand {
   --focus: var(--highlight);

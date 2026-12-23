@@ -2,11 +2,12 @@
 
 import type { ListingCard as Card } from '@homes/shared';
 import Image from 'next/image';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
-import { formatNumber, formatUsd } from '@/lib/utils';
+import { cn, formatNumber, formatUsd } from '@/lib/utils';
 import { usePrefetchListing } from '../hooks';
 import { HomePhotoTransition } from './home-photo-transition';
 import { ListingStatus } from './listing-status';
@@ -15,19 +16,36 @@ import { PriceCut } from './price-cut';
 import { SaveButton } from './save-button';
 
 /** Link thật tới trang chi tiết (Google đi theo được); nạp sẵn dữ liệu khi rê chuột hoặc focus. */
-export function ListingCard({ listing, priority = false }: { listing: Card; priority?: boolean }) {
+export function ListingCard({
+  listing,
+  priority = false,
+  onPhoto,
+  className,
+}: {
+  listing: Card;
+  priority?: boolean;
+  /** Nút đặt ở góc dưới của ảnh. */
+  onPhoto?: ReactNode;
+  className?: string;
+}) {
   const { t } = useTranslation();
   const toPath = useLocalePath();
   const prefetch = usePrefetchListing();
   const address = `${listing.addressLine}, ${listing.city}, ${listing.state} ${listing.postalCode}`;
 
   return (
-    <article className="group/card relative flex flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-sm transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-md">
+    // `h-full`: các thẻ cùng hàng cao bằng nhau dù có dòng mở cửa xem nhà hay không.
+    <article
+      className={cn(
+        'group/card relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-sm transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-md',
+        className,
+      )}
+    >
       <AppLink
         href={toPath(routes.listing(listing))}
         onMouseEnter={() => prefetch(listing.id)}
         onFocus={() => prefetch(listing.id)}
-        className="flex flex-col"
+        className="flex flex-1 flex-col"
       >
         <HomePhotoTransition id={listing.id}>
           <div className="relative aspect-[3/2] overflow-hidden bg-surface-muted">
@@ -63,6 +81,11 @@ export function ListingCard({ listing, priority = false }: { listing: Card; prio
         </div>
       </AppLink>
       <SaveButton listing={listing} className="absolute top-2 right-2" />
+      {onPhoto ? (
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex aspect-[3/2] items-end p-2 *:pointer-events-auto">
+          {onPhoto}
+        </div>
+      ) : null}
     </article>
   );
 }

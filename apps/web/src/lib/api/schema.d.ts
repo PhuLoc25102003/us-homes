@@ -2814,6 +2814,7 @@ export interface operations {
                             state: string;
                             count: number;
                             minPriceUsd: number;
+                            photoUrl: string | null;
                         }[];
                     };
                 };
@@ -4268,6 +4269,15 @@ export interface operations {
                             photoUrl: string | null;
                             bio: string;
                             licenseNumber: string | null;
+                            /** @default 0 */
+                            homeCount: number;
+                            /** @default [] */
+                            areas: {
+                                city: string;
+                                state: string;
+                            }[];
+                            /** @default [] */
+                            homePhotos: string[];
                         }[];
                         meta: {
                             nextCursor: string | null;

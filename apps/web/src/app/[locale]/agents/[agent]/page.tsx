@@ -1,12 +1,14 @@
 import { agentSchema, buildBreadcrumbJsonLd } from '@homes/shared';
+import { ChevronLeft } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { cache } from 'react';
 import { AppLink } from '@/components/common/app-link';
+import { Fact } from '@/components/common/fact';
 import { JsonLd } from '@/components/common/json-ld';
 import { AgentPortrait } from '@/features/agents/components/agent-portrait';
-import { ListingCard } from '@/features/listings/components/listing-card';
-import { ListingGrid } from '@/features/listings/components/listing-grid';
+import { HomesByCity } from '@/features/listings/components/homes-by-city';
+import { groupByCity } from '@/features/listings/group-by-city';
 import { fetchAgentHomes } from '@/features/listings/queries';
 import { toHttpError } from '@/lib/api/http-error';
 import { publicApi } from '@/lib/api/server';
@@ -15,6 +17,7 @@ import { getT } from '@/lib/i18n/server';
 import { localePath } from '@/lib/locale-path';
 import { routes } from '@/lib/routes';
 import { absoluteUrl, alternatesFor, SHARE_IMAGE } from '@/lib/seo';
+import { formatUsd } from '@/lib/utils';
 
 type Props = PageProps<'/[locale]/agents/[agent]'>;
 
@@ -72,57 +75,75 @@ export default async function AgentPage({ params }: Props) {
     getT(locale),
     fetchAgentHomes(agent.id, publicApi({ revalidate: 300, tags: ['listings'] })),
   ]);
+  const prices = homes.map(({ priceUsd }) => priceUsd);
+  const [from, to] = [Math.min(...prices), Math.max(...prices)].map(formatUsd);
   return (
-    <div className="flex flex-col gap-10 lg:gap-16">
+    <div data-full-bleed="below-header" className="flex flex-col gap-10 pb-12 lg:gap-14 lg:pb-20">
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: t('agents.title'), url: absoluteUrl(locale, routes.agents) },
           { name: agent.name, url: absoluteUrl(locale, canonical) },
         ])}
       />
-      <div className="flex flex-col gap-4">
+      <header className="on-brand gutter pt-2 pb-8 lg:pt-6 lg:pb-14">
         <AppLink
           href={localePath(locale, routes.agents)}
-          className="inline-flex min-h-11 items-center self-start text-small text-text-muted underline"
+          className="-ml-1 inline-flex min-h-11 items-center gap-1 text-brand-muted hover:text-brand-fg"
         >
+          <ChevronLeft aria-hidden className="size-5" />
           {t('agents.title')}
         </AppLink>
-        <header className="grid gap-6 sm:grid-cols-[14rem_minmax(0,1fr)] sm:items-end lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-12">
+        <div className="mt-2 grid grid-cols-[6.5rem_minmax(0,1fr)] items-end gap-x-4 gap-y-6 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-8 lg:mt-4 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-x-14">
           <AgentPortrait
             name={agent.name}
             photoUrl={agent.photoUrl}
             alt={t('agents.photoAlt', { name: agent.name })}
-            sizes="(min-width: 1024px) 320px, (min-width: 640px) 224px, 100vw"
-            className="aspect-[4/5] font-display text-section font-light max-sm:max-w-64"
+            sizes="(min-width: 1024px) 272px, (min-width: 640px) 176px, 104px"
+            className="aspect-[4/5] font-display text-city font-light sm:row-span-2"
             priority
           />
-          <div className="flex flex-col gap-3">
+          <div className="min-w-0">
             <h1 className="font-display text-section font-light text-balance break-words">
               {agent.name}
             </h1>
             {agent.licenseNumber ? (
-              <p className="text-text-muted">
+              <p className="mt-2 text-brand-muted">
                 {t('agents.license', { number: agent.licenseNumber })}
               </p>
             ) : null}
-            {agent.bio ? <p className="max-w-[65ch] whitespace-pre-line">{agent.bio}</p> : null}
           </div>
-        </header>
-      </div>
-      <section aria-labelledby="homes-title" className="flex flex-col gap-6">
-        <h2 id="homes-title" className="font-display text-city font-light text-balance">
-          {t('agents.homes', { name: agent.name })}
+          <div className="flex flex-col gap-6 max-sm:col-span-2 lg:gap-8">
+            {agent.bio ? <p className="max-w-[60ch] whitespace-pre-line">{agent.bio}</p> : null}
+            {homes.length > 0 ? (
+              <dl className="flex flex-wrap gap-x-10 gap-y-4 border-t border-brand-border pt-4">
+                <Fact label={t('agents.homesLabel')}>{homes.length}</Fact>
+                <Fact label={t('agents.prices')}>
+                  {from === to ? from : t('agents.range', { from, to })}
+                </Fact>
+                <Fact label={t('agents.areas')}>
+                  {groupByCity(homes).map(({ id, city }) => (
+                    <a
+                      key={id}
+                      href={`#${id}`}
+                      className="-my-2 mr-4 inline-flex min-h-11 items-center underline underline-offset-4 last:mr-0"
+                    >
+                      {city}
+                    </a>
+                  ))}
+                </Fact>
+              </dl>
+            ) : null}
+          </div>
+        </div>
+      </header>
+      <section aria-labelledby="homes-title" className="flex flex-col gap-6 lg:gap-10">
+        <h2 id="homes-title" className="gutter font-display text-city font-light text-balance">
+          {t('agents.listedHomes', { name: agent.name })}
         </h2>
         {homes.length > 0 ? (
-          <ListingGrid>
-            {homes.map((home) => (
-              <li key={home.id}>
-                <ListingCard listing={home} />
-              </li>
-            ))}
-          </ListingGrid>
+          <HomesByCity homes={homes} locale={locale} t={t} />
         ) : (
-          <p className="text-text-muted">
+          <p className="gutter text-text-muted">
             {t('agents.noHomes')}{' '}
             <AppLink href={localePath(locale, routes.homes)} className="underline">
               {t('agents.browse')}

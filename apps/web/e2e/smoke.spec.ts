@@ -455,15 +455,31 @@ test('a buyer writes a note and compares saved homes', async ({ page }) => {
   await expect(cards.nth(0).getByLabel('Your note')).toBeFocused();
   await page.keyboard.type('Quiet street, small yard');
   await expect(cards.nth(0).getByRole('status')).toHaveText(/^Saved/);
+  // Xong thì thu lại thành chữ, vẫn còn sau khi tải lại, bấm vào là sửa tiếp.
+  await cards.nth(0).getByRole('button', { name: 'Done' }).click();
+  const written = cards.nth(0).getByRole('button', { name: /^Quiet street, small yard/ });
+  await expect(written).toBeFocused();
   await page.reload();
+  await written.click();
   await expect(cards.nth(0).getByLabel('Your note')).toHaveValue('Quiet street, small yard');
+  await page.keyboard.press('Escape');
+
+  // Mở ra mà không ghi gì thì rời ô là đóng lại, và các thẻ luôn cao bằng nhau.
+  await cards.nth(1).getByRole('button', { name: 'Add a note' }).click();
+  await expect(cards.nth(1).getByLabel('Your note')).toBeFocused();
+  const heights = await cards
+    .locator('article')
+    .evaluateAll((all) => all.map((card) => Math.round(card.getBoundingClientRect().height)));
+  expect(new Set(heights).size).toBe(1);
+  await page.getByRole('heading', { level: 1 }).click();
+  await expect(cards.nth(1).getByRole('button', { name: 'Add a note' })).toBeVisible();
 
   const bar = page.getByRole('region', { name: 'Compare homes' });
   await expect(bar).toBeHidden();
-  await cards.nth(0).getByLabel('Compare').check();
+  await cards.nth(0).getByLabel('Compare').check({ force: true });
   await expect(bar).toContainText('Choose one more home');
-  await cards.nth(1).getByLabel('Compare').check();
-  await cards.nth(2).getByLabel('Compare').check();
+  await cards.nth(1).getByLabel('Compare').check({ force: true });
+  await cards.nth(2).getByLabel('Compare').check({ force: true });
   await expect(page).toHaveURL(/\?homes=\w+,\w+,\w+$/);
   await settle(page);
   await expectAccessible(page);
@@ -473,13 +489,28 @@ test('a buyer writes a note and compares saved homes', async ({ page }) => {
   const table = page.getByRole('table');
   await expect(table.getByRole('columnheader')).toHaveCount(3);
   await expect(table.getByRole('row', { name: /^Your note/ })).toContainText('Quiet street');
-  await expect(table.getByRole('rowheader', { name: 'Price (differs)' })).toBeVisible();
+  const price = table.getByRole('row', { name: /^Price/ }).first();
+  await expect(price.getByText('$689,000')).toContainText('(best)');
+  await expect(price).toContainText('+$431,000');
+
+  // Chọn điều quan trọng thì có căn hợp nhất, kèm điểm thua, và nằm trên URL.
+  const answer = page.getByRole('main').getByRole('status');
+  await expect(answer).toContainText('Choose one or more');
+  await page.getByRole('checkbox', { name: 'Lower payment' }).check({ force: true });
+  await expect(answer).toContainText('410 S 1st St Unit 12 fits best');
+  await expect(answer).toContainText('123 Willow Glen Way has more space');
+  await expect(page).toHaveURL(/by=cost/);
+  await page.reload();
+  await expect(answer).toContainText('410 S 1st St Unit 12 fits best');
+  await page.getByRole('checkbox', { name: 'Lower payment' }).uncheck({ force: true });
+  await page.getByRole('checkbox', { name: 'More space' }).check({ force: true });
+  await expect(answer).toContainText('123 Willow Glen Way fits best');
   await settle(page);
   await expectAccessible(page);
 
   // Màn hẹp: bảng cuộn ngang trong khung, cột tên đứng yên, trang không tràn.
   await page.setViewportSize({ width: 360, height: 740 });
-  const name = table.getByRole('rowheader', { name: 'Price (differs)' });
+  const name = table.getByRole('rowheader', { name: 'Price', exact: true });
   const before = await name.boundingBox();
   await page.getByRole('region', { name: '3 homes side by side' }).evaluate((box) => {
     box.scrollLeft = 200;
@@ -546,6 +577,9 @@ test.describe('home page', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Demo Agent' })).toBeVisible();
     const homes = page.getByRole('region', { name: 'Homes listed by Demo Agent' });
     await expect(homes.locator('article').first()).toBeVisible();
+    // Tên thành phố ở đầu trang dẫn tới phần nhà của thành phố đó.
+    await page.locator('main header').getByRole('link', { name: 'Miami' }).click();
+    await expect(homes.getByRole('region', { name: 'Miami, FL' })).toBeInViewport();
     await settle(page);
     const { violations } = await new AxeBuilder({ page }).analyze();
     const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');

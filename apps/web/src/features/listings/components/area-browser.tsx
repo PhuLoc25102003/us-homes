@@ -10,6 +10,7 @@ import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { cn, formatUsd } from '@/lib/utils';
 import { areaPhoto } from '../area-photos';
+import { PhotoCredits } from './photo-credits';
 
 /** Vài thành phố nhiều nhà nhất, còn lại ở trang `/areas`. Hai hay sáu thành phố đều chia đều chiều cao. Rê chuột hoặc focus vào tên nào thì hiện ảnh nơi đó. */
 export function AreaBrowser({ areas, totalAreas }: { areas: ListingArea[]; totalAreas: number }) {
@@ -21,7 +22,6 @@ export function AreaBrowser({ areas, totalAreas }: { areas: ListingArea[]; total
     path: routes.area(area.state, area.city),
     photo: areaPhoto(area),
   }));
-  const credits = items.flatMap(({ photo }) => photo?.credit ?? []);
 
   return (
     <section
@@ -54,7 +54,7 @@ export function AreaBrowser({ areas, totalAreas }: { areas: ListingArea[]; total
           ) : null,
         )}
       </div>
-      <div className="gutter flex flex-col py-12 lg:py-20 lg:pl-20">
+      <div className="flex flex-col py-12 max-lg:gutter lg:py-20 lg:pl-20 lg:gutter-end">
         <h2 id="areas-title" className="mb-8 font-display text-section font-light lg:mb-12">
           {t('home.areas')}
         </h2>
@@ -89,25 +89,7 @@ export function AreaBrowser({ areas, totalAreas }: { areas: ListingArea[]; total
             </AppLink>
           </Button>
         ) : null}
-        {credits.length > 0 ? (
-          <p className="pt-8 text-tiny text-brand-muted">
-            {t('home.photoCredits')}{' '}
-            {credits.map(({ author, url }, index) => (
-              <span key={url}>
-                {index > 0 ? ', ' : ''}
-                <a href={url} className="underline underline-offset-2">
-                  {author}
-                </a>
-              </span>
-            ))}{' '}
-            <a
-              href="https://creativecommons.org/licenses/by/2.0/"
-              className="underline underline-offset-2"
-            >
-              (CC BY 2.0)
-            </a>
-          </p>
-        ) : null}
+        <PhotoCredits photos={items.map(({ photo }) => photo)} className="pt-8" />
       </div>
     </section>
   );

@@ -267,7 +267,6 @@
   "area": {
     "title": "Homes for sale in {{place}}",
     "description": "Browse homes for sale in {{place}}.",
-    "nearby": "Nearby cities",
     "zips": "Homes by ZIP code",
     "wholeCity": "All homes in {{place}}",
     "allTitle": "Homes by area",
@@ -276,7 +275,16 @@
     "noMatch": "No homes in “{{text}}” yet",
     "noMatchHint": "Check the spelling, or try the state instead.",
     "showAll": "Show all areas",
-    "errorTitle": "We could not load the areas"
+    "errorTitle": "We could not load the areas",
+    "others": "Other areas",
+    "map": "See them on the map",
+    "filterHomes": "Filter these homes",
+    "from": "Prices from",
+    "openHouses": "Open houses",
+    "states": "Jump to a state",
+    "showState_one": "Show {{count}} city in {{state}}",
+    "showState_other": "Show all {{count}} cities in {{state}}",
+    "foldState": "Show fewer in {{state}}"
   },
   "footer": {
     "equal": "Equal Housing Opportunity",
@@ -351,9 +359,25 @@
     "emptyHint": "Profiles appear here once they are published.",
     "errorTitle": "We could not load our agents",
     "listedBy": "Listed by",
-    "homes": "Homes listed by {{name}}",
     "noHomes": "No homes for sale right now.",
-    "browse": "See all homes"
+    "browse": "See all homes",
+    "listedHomes": "Homes listed by {{name}}",
+    "forSale_one": "{{count}} home for sale",
+    "forSale_other": "{{count}} homes for sale",
+    "homesLabel": "Homes for sale",
+    "prices": "Prices",
+    "range": "{{from}} to {{to}}",
+    "areas": "Areas",
+    "areaHomes": "All homes in {{place}}",
+    "find": "Find an agent by name",
+    "area": "Area",
+    "allAreas": "All areas",
+    "noMatch": "No agent matches that",
+    "noMatchHint": "Check the spelling, or choose another area.",
+    "showAll": "Show all agents",
+    "showMore": "Show more agents",
+    "found_one": "{{count}} agent",
+    "found_other": "{{count}} agents"
   },
   "sell": {
     "title": "What could your home sell for?",
@@ -938,7 +962,9 @@
     "saved": "Saved. Only you can see this.",
     "failed": "We could not save your note.",
     "left_one": "{{count}} character left",
-    "left_other": "{{count}} characters left"
+    "left_other": "{{count}} characters left",
+    "done": "Done",
+    "edit": "Edit note"
   },
   "compare": {
     "title": "Compare homes",
@@ -950,12 +976,10 @@
     "clear": "Clear",
     "open": "Compare homes",
     "emptyTitle": "Choose at least two homes",
-    "emptyHint": "Go to your saved homes and tick Compare under the ones you like.",
+    "emptyHint": "Go to your saved homes and tap Compare on the photos you like.",
     "choose": "Choose homes",
     "gone_one": "{{count}} home is no longer available.",
     "gone_other": "{{count}} homes are no longer available.",
-    "boldHint": "Values that differ are in bold.",
-    "differs": "differs",
     "unknown": "Not listed",
     "caption": "{{count}} homes side by side",
     "remove": "Stop comparing {{address}}",
@@ -964,7 +988,44 @@
     "beds": "Bedrooms",
     "baths": "Bathrooms",
     "area": "Living area",
-    "loan": "Payment estimated with {{down}}% down and a {{rate}}% rate over {{years}} years, plus property tax and HOA when listed."
+    "loan": "Payment estimated with {{down}}% down and a {{rate}}% rate over {{years}} years, plus property tax and HOA when listed.",
+    "question": "What matters most to you?",
+    "by": {
+      "cost": "Lower payment",
+      "space": "More space",
+      "rooms": "More bedrooms",
+      "newer": "Newer home"
+    },
+    "ask": "Choose one or more, and we will point out the home that fits best.",
+    "matchTitle": "{{address}} fits best",
+    "match": "Best fit",
+    "tieTitle": "{{homes, list}} fit equally well",
+    "tieHint": "Choose one more thing to tell them apart.",
+    "onlyOneTitle": "Only {{address}} is still for sale",
+    "noneTitle": "None of these homes is for sale any more",
+    "how": "Based only on the numbers below. Each choice counts the same, and homes no longer for sale are left out.",
+    "bestFact": {
+      "cost": "Lowest payment: {{mine}}",
+      "space": "Most space: {{mine}}",
+      "rooms": "Most bedrooms: {{mine}}",
+      "newer": "Newest: built in {{mine}}"
+    },
+    "behindFact": {
+      "cost": "{{other}} costs less: {{theirs}}, against {{mine}}",
+      "space": "{{other}} has more space: {{theirs}}, against {{mine}}",
+      "rooms": "{{other}} has more bedrooms: {{theirs}}, against {{mine}}",
+      "newer": "{{other}} is newer: built in {{theirs}}, against {{mine}}"
+    },
+    "unknownFact": {
+      "cost": "Its payment is not known",
+      "space": "Its living area is not listed",
+      "rooms": "Its bedrooms are not listed",
+      "newer": "The year it was built is not listed"
+    },
+    "bestHint": "marks the best number in each row.",
+    "best": "best",
+    "same": "Same in every home:",
+    "all": "Compare all {{count}}"
   },
   "users": {
     "title": "Users",

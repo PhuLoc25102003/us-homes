@@ -212,13 +212,8 @@ export class ListingsService {
 
   async areas() {
     const cities = await this.listings.activeCities();
-    const data = await Promise.all(
-      cities
-        .slice(0, MAX_AREAS)
-        .map(async (city) => ({ ...city, photoUrl: await this.listings.cityPhoto(city) })),
-    );
     const totalHomes = cities.reduce((total, { count }) => total + count, 0);
-    return { data, meta: { totalHomes, totalAreas: cities.length } };
+    return { data: cities.slice(0, MAX_AREAS), meta: { totalHomes, totalAreas: cities.length } };
   }
 
   async cities() {

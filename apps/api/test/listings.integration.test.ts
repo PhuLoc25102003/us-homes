@@ -193,6 +193,8 @@ describe('dữ liệu trang chủ', () => {
       ],
       meta: { totalHomes: 3, totalAreas: 2 },
     });
+    const cities = await http().get('/api/v1/listings/cities').expect(200);
+    expect(cities.body.data).toEqual(body.data);
   });
 
   it('danh sách thành phố không bị cắt ở 6 như trang chủ', async () => {
@@ -205,7 +207,7 @@ describe('dữ liệu trang chủ', () => {
     expect(areas.body.meta.totalAreas).toBe(7);
     const cities = await http().get('/api/v1/listings/cities').expect(200);
     expect(cities.body.data).toEqual(
-      names.map((city) => ({ city, state: 'ID', count: 1, minPriceUsd: 300_000 })),
+      names.map((city) => ({ city, state: 'ID', count: 1, minPriceUsd: 300_000, photoUrl: null })),
     );
   });
 });

@@ -201,7 +201,7 @@ const DEMO_AGENTS = [
     displayName: 'Demo Agent',
     licenseNumber: 'DEMO-1001',
     photo: 'photo-1560250097-0b93528c311a',
-    bio: 'Sample profile. Works with buyers and sellers in San Jose.',
+    bio: 'Sample profile. Works with buyers and sellers in San Jose and Miami.',
   },
   {
     email: 'agent2@example.com',
@@ -215,7 +215,7 @@ const DEMO_AGENTS = [
     displayName: 'Test Agent',
     licenseNumber: 'DEMO-1003',
     photo: 'photo-1580489944761-15a19d654956',
-    bio: 'Sample profile. First-time buyers in Seattle and Miami.',
+    bio: 'Sample profile. First-time buyers in Seattle.',
   },
 ];
 
@@ -224,6 +224,7 @@ async function main() {
     adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
   });
   try {
+    const agentIds: string[] = [];
     const password = await hash('Password-12345!');
     const brokerage = await prisma.brokerage.upsert({
       where: { id: 'demo-brokerage' },
@@ -259,6 +260,7 @@ async function main() {
           brokerageId: brokerage.id,
         },
       });
+      agentIds.push(userId);
       await prisma.agentProfile.upsert({
         where: { userId },
         update: {},
@@ -320,6 +322,10 @@ async function main() {
       });
     }
 
+    /** Mỗi agent mẫu bán ở một vùng, khớp với lời giới thiệu. */
+    const agentIdFor = (state: string) =>
+      (state === 'TX' ? agentIds[1] : state === 'WA' ? agentIds[2] : undefined) ?? agent.id;
+
     for (const [index, demo] of DEMOS.entries()) {
       const externalId = `demo-${index + 1}`;
       const listedAt = new Date(Date.now() - index * 86_400_000);
@@ -327,12 +333,12 @@ async function main() {
       const cutUsd = index > 1 && index % 4 === 1 ? 25_000 : 0;
       const listing = await prisma.listing.upsert({
         where: { source_externalId: { source: 'demo', externalId } },
-        update: {},
+        update: { agentId: agentIdFor(demo.state) },
         create: {
           ...demo,
           source: 'demo',
           externalId,
-          agentId: agent.id,
+          agentId: agentIdFor(demo.state),
           brokerageId: brokerage.id,
           listingBrokerageName: brokerage.name,
           description: `Demo listing in ${demo.city}, ${demo.state}. Bright rooms, updated kitchen and close to transit.`,

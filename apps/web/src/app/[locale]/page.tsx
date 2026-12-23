@@ -26,7 +26,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const { t } = await getT(locale);
   const [{ featured, newest, areas, totalAreas, totalHomes }, agents] = await Promise.all([
     fetchHomePage(publicApi({ revalidate, tags: ['listings'] })),
-    fetchAgents(publicApi({ revalidate, tags: ['agents'] })),
+    fetchAgents(publicApi({ revalidate, tags: ['agents', 'listings'] })),
   ]);
   return (
     <>

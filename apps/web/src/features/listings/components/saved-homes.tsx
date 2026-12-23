@@ -8,9 +8,10 @@ import { EmptyState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
-import { compareParser, MIN_COMPARED } from '../compare';
+import { cn } from '@/lib/utils';
+import { compareParser, MAX_COMPARED, MIN_COMPARED, serializeCompared } from '../compare';
 import { useSavedHomes } from '../hooks';
-import { CompareBar, CompareCheckbox } from './compare-picker';
+import { CompareBar, CompareToggle } from './compare-picker';
 import { HomeNote } from './home-note';
 import { ListingCard } from './listing-card';
 import { ListingGrid, ListingGridSkeleton } from './listing-grid';
@@ -44,24 +45,44 @@ export function SavedHomes({ canCompare }: { canCompare: boolean }) {
   }
   // Nhà vừa bỏ lưu có thể còn trên URL.
   const picked = onUrl.filter((id) => saved.data.some((home) => home.id === id));
+  const ids = saved.data.map(({ id }) => id);
   const showCompare = canCompare && saved.data.length >= MIN_COMPARED;
   return (
     <div className="flex flex-col gap-3">
-      <PriceEmailToggle />
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <PriceEmailToggle />
+        {showCompare && ids.length <= MAX_COMPARED ? (
+          <Button asChild variant="secondary">
+            <AppLink href={serializeCompared(toPath(routes.compareHomes), { homes: ids })}>
+              {t('compare.all', { count: ids.length })}
+            </AppLink>
+          </Button>
+        ) : null}
+      </div>
       <ListingGrid>
         {saved.data.map((home) => (
-          <li key={home.id} className="flex flex-col gap-1">
-            <ListingCard listing={home} />
-            <div className="flex flex-wrap items-center justify-between gap-x-4">
-              {showCompare ? (
-                <CompareCheckbox home={home} picked={picked} onChange={setPicked} />
-              ) : null}
-              <HomeNote home={home} />
-            </div>
+          // Hai hàng con chung với cả lưới: mở ghi chú của một nhà không kéo giãn thẻ bên cạnh.
+          <li key={home.id} className="row-span-2 grid grid-rows-subgrid gap-y-1">
+            <ListingCard
+              listing={home}
+              className={cn(picked.includes(home.id) && 'outline-3 outline-primary')}
+              onPhoto={
+                showCompare ? (
+                  <CompareToggle home={home} picked={picked} onChange={setPicked} />
+                ) : null
+              }
+            />
+            <HomeNote home={home} />
           </li>
         ))}
       </ListingGrid>
-      {showCompare ? <CompareBar picked={picked} onClear={() => setPicked(null)} /> : null}
+      {showCompare ? (
+        <CompareBar
+          homes={saved.data.filter(({ id }) => picked.includes(id))}
+          picked={picked}
+          onClear={() => setPicked(null)}
+        />
+      ) : null}
     </div>
   );
 }

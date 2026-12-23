@@ -4,6 +4,7 @@ import {
   ERROR_CODES,
   type Agent,
   type AgentProfile,
+  type AgentSummary,
   type AppLocale,
   type CursorPagination,
   type StaffRole,
@@ -172,9 +173,18 @@ export class AgentsService {
         })
       : [];
     const page = cursorPage(rows, limit, nameCursor);
+    const cities = await this.agents.countHomesByCity(page.data.map(({ id }) => id));
     return {
       ...page,
-      data: page.data.map(toAgent),
+      data: page.data.map((row): AgentSummary => {
+        const own = cities.filter(({ agentId }) => agentId === row.id);
+        return {
+          ...toAgent(row),
+          homeCount: own.reduce((sum, { _count }) => sum + _count.id, 0),
+          areas: own.map(({ city, state }) => ({ city, state })),
+          homePhotos: row.listings.flatMap(({ photos }) => photos.map(({ url }) => url)),
+        };
+      }),
     };
   }
 
