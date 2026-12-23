@@ -57,7 +57,7 @@ export function WeeklyChart({ title, series, weeks }: Props) {
             ))}
           </ul>
           {/* Bảng số bên dưới có đủ các con số cho trình đọc màn hình. */}
-          <div aria-hidden className="mt-4 h-56">
+          <div aria-hidden dir="ltr" className="mt-4 h-56">
             <WeeklyBars series={series} weeks={weeks} formatDay={day} />
           </div>
           <details className="mt-3">
@@ -66,8 +66,8 @@ export function WeeklyChart({ title, series, weeks }: Props) {
             </summary>
             <table className="w-full max-w-md text-small tabular-nums">
               <thead>
-                <tr className="border-b border-border text-right text-text-muted">
-                  <th scope="col" className="py-2 text-left font-normal">
+                <tr className="border-b border-border text-end text-text-muted">
+                  <th scope="col" className="py-2 text-start font-normal">
                     {t('overview.week')}
                   </th>
                   {series.map((name) => (
@@ -79,11 +79,8 @@ export function WeeklyChart({ title, series, weeks }: Props) {
               </thead>
               <tbody>
                 {weeks.toReversed().map((week) => (
-                  <tr
-                    key={week.start}
-                    className="border-b border-border text-right last:border-b-0"
-                  >
-                    <th scope="row" className="py-2 text-left font-normal">
+                  <tr key={week.start} className="border-b border-border text-end last:border-b-0">
+                    <th scope="row" className="py-2 text-start font-normal">
                       {day(week.start)}
                     </th>
                     <td>{week.values[0]}</td>

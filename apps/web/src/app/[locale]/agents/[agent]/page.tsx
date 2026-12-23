@@ -94,7 +94,7 @@ export default async function AgentPage({ params }: Props) {
       <header className="on-brand gutter pt-2 pb-8 lg:pt-6 lg:pb-14">
         <AppLink
           href={localePath(locale, routes.agents)}
-          className="-ml-1 inline-flex min-h-11 items-center gap-1 text-brand-muted hover:text-brand-fg"
+          className="-ms-1 inline-flex min-h-11 items-center gap-1 text-brand-muted hover:text-brand-fg"
         >
           <ChevronLeft aria-hidden className="size-5" />
           {t('agents.title')}
@@ -135,7 +135,7 @@ export default async function AgentPage({ params }: Props) {
                       <a
                         key={id}
                         href={`#${id}`}
-                        className="-my-2 mr-4 inline-flex min-h-11 items-center underline underline-offset-4 last:mr-0"
+                        className="-my-2 me-4 inline-flex min-h-11 items-center underline underline-offset-4 last:me-0"
                       >
                         {city}
                       </a>

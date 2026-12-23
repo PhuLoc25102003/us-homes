@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { buildContentSecurityPolicy } from '@/lib/security-headers';
-import { DEFAULT_LOCALE, LOCALES } from '@/lib/i18n/config';
+import { DEFAULT_LOCALE, PREFIXED_LOCALES } from '@/lib/i18n/config';
 
-const PREFIXED = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
-const NONCE_PATHS =
-  /^(?:\/(?:es))?\/(?:account|login|signup|verify-email|forgot-password|reset-password|two-factor|unsubscribe|join|home-report)(?:\/|$)/;
+const NONCE_PATHS = new RegExp(
+  `^(?:/(?:${PREFIXED_LOCALES.join('|')}))?/(?:account|login|signup|verify-email|forgot-password|reset-password|two-factor|unsubscribe|join|home-report)(?:/|$)`,
+);
 
 /**
  * 1. Ngôn ngữ mặc định không có tiền tố: `/homes` được rewrite nội bộ thành `/en/homes`, còn
@@ -21,7 +21,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
 
-  const hasPrefix = PREFIXED.some(
+  const hasPrefix = PREFIXED_LOCALES.some(
     (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),
   );
   const headers = new Headers(request.headers);

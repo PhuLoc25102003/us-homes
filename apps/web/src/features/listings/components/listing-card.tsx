@@ -66,7 +66,7 @@ export function ListingCard({
                 {t('listing.noPhoto')}
               </span>
             )}
-            <ListingStatus status={listing.status} className="absolute top-3 left-3" />
+            <ListingStatus status={listing.status} className="absolute top-3 start-3" />
           </div>
         </HomePhotoTransition>
         <div className="flex flex-col gap-1 p-4">
@@ -88,7 +88,7 @@ export function ListingCard({
           <NextOpenHouse openHouse={listing.nextOpenHouse} />
         </div>
       </AppLink>
-      <SaveButton listing={listing} className="absolute top-2 right-2" />
+      <SaveButton listing={listing} className="absolute top-2 end-2" />
       {onPhoto ? (
         <div className="pointer-events-none absolute inset-x-0 top-0 flex aspect-[3/2] items-end p-2 *:pointer-events-auto">
           {onPhoto}

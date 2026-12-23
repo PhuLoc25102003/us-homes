@@ -61,7 +61,7 @@ export function FollowUp({ about, status, note, followUp }: Props) {
       </div>
       {draft === null ? (
         note && (
-          <p className="max-w-[65ch] border-l-2 border-border-strong pl-3 text-small break-words whitespace-pre-line text-text-muted">
+          <p className="max-w-[65ch] border-s-2 border-border-strong ps-3 text-small break-words whitespace-pre-line text-text-muted">
             <span className="sr-only">{t('inbox.note')}: </span>
             {note}
           </p>

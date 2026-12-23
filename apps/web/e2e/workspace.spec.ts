@@ -57,8 +57,7 @@ test('the overview shows a manager the whole team, and an agent only their own n
 });
 
 test('work pages keep the chosen theme and render the same on both sides', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await page.addInitScript(() => localStorage.setItem('theme', 'light'));
+  await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   // Không dùng tài khoản agent: nhiều ca khác đăng nhập nó trong cùng một phút.
@@ -69,7 +68,7 @@ test('work pages keep the chosen theme and render the same on both sides', async
     // Menu mở được là React đã chạy xong, nên lỗi dựng lại trang, nếu có, đã nổ ra.
     await page.getByRole('button', { name: 'Your account menu' }).click();
     await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   }
   expect(errors).toEqual([]);
   await page.goto('/es/account');
@@ -429,9 +428,19 @@ test('revalidate endpoint refuses callers without the secret', async ({ request 
   expect((await send({ authorization: 'Bearer wrong' })).status()).toBe(401);
 });
 
-test('workspace pages do not scroll sideways, even in Spanish', async ({ page }) => {
+test('workspace pages do not scroll sideways, even in long or right-to-left languages', async ({
+  page,
+}) => {
+  test.slow();
   await logInAsAgent(page);
-  for (const width of [360, 768, 1024]) {
+  for (const [width, locale] of [
+    [360, 'es'],
+    [768, 'es'],
+    [1024, 'es'],
+    [360, 'tl'],
+    [360, 'ar'],
+    [1024, 'ar'],
+  ] as const) {
     await page.setViewportSize({ width, height: 740 });
     for (const path of [
       'overview',
@@ -443,12 +452,12 @@ test('workspace pages do not scroll sideways, even in Spanish', async ({ page })
       'profile',
       'settings',
     ]) {
-      await page.goto(`/es/account/${path}`);
+      await page.goto(`/${locale}/account/${path}`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       const extra = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,
       );
-      expect(extra, `${path} at ${width}px`).toBe(0);
+      expect(extra, `${locale} ${path} at ${width}px`).toBe(0);
     }
   }
 });

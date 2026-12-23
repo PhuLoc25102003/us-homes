@@ -31,14 +31,14 @@ export function EmailField({ id, invalid, onEdit, ...props }: Props) {
           readOnly={Boolean(onEdit)}
           invalid={invalid}
           aria-describedby={invalid ? `${id}-error` : undefined}
-          className={onEdit ? 'truncate bg-surface-muted pr-20' : undefined}
+          className={onEdit ? 'truncate bg-surface-muted pe-20' : undefined}
         />
         {onEdit ? (
           <button
             type="button"
             aria-label={t('login.editEmail')}
             onClick={onEdit}
-            className="absolute inset-y-0 right-1 min-w-11 cursor-pointer rounded-full px-4 font-medium text-primary underline-offset-4 hover:underline"
+            className="absolute inset-y-0 end-1 min-w-11 cursor-pointer rounded-full px-4 font-medium text-primary underline-offset-4 hover:underline"
           >
             {t('login.edit')}
           </button>

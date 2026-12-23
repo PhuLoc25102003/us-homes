@@ -15,7 +15,7 @@ export function PriceEmailToggle() {
   const isOn = state === 'on';
   return (
     // Lề âm để chữ thẳng hàng với tiêu đề, vì nút nền trong có khoảng đệm.
-    <div className="-ml-4">
+    <div className="-ms-4">
       <EmailToggle
         isOn={isOn}
         text={t(isOn ? 'saved.priceEmailOn' : 'saved.priceEmailOff')}

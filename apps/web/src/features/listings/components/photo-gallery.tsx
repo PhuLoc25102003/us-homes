@@ -74,7 +74,7 @@ export function PhotoGallery({ listingId, photos, address }: Props) {
         <Button
           variant="secondary"
           onClick={(event) => open(0, event.currentTarget)}
-          className="absolute right-3 bottom-3 shadow-md"
+          className="absolute end-3 bottom-3 shadow-md"
         >
           <Images aria-hidden className="size-5" />
           {t('photos.seeAll', { count: photos.length })}

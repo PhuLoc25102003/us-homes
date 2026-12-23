@@ -28,10 +28,15 @@ export function SiteFooter({ brokerage, locale, t }: Props) {
         <div className="flex flex-col gap-3">
           <p className="text-h2 font-bold tracking-tight">{t('site.name')}</p>
           {brokerage ? (
-            <p className="text-body">{[brokerage.name, license].filter(Boolean).join(', ')}</p>
+            <p className="text-body [unicode-bidi:isolate]">
+              {[brokerage.name, license].filter(Boolean).join(', ')}
+            </p>
           ) : null}
-          <p className="text-brand-muted">
-            © {new Date().getFullYear()} {t('site.name')}. {t('footer.rights')} {t('footer.equal')}.
+          <p className="text-brand-muted [unicode-bidi:isolate]">
+            <bdi>
+              © {new Date().getFullYear()} {t('site.name')}.
+            </bdi>{' '}
+            {t('footer.rights')} {t('footer.equal')}.
           </p>
         </div>
         <ul className="flex flex-col gap-x-8 sm:flex-row sm:flex-wrap">

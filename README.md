@@ -1,6 +1,6 @@
 # us-homes
 
-Khung sườn web mua bán nhà ở Mỹ: tìm kiếm có bộ lọc và bản đồ, trang chi tiết tối ưu SEO, lưu nhà, gửi lead cho agent, tiếng Anh và Tây Ban Nha.
+Khung sườn web mua bán nhà ở Mỹ: tìm kiếm có bộ lọc và bản đồ, trang chi tiết tối ưu SEO, lưu nhà, gửi lead cho agent, 7 ngôn ngữ (tiếng Anh là mặc định).
 
 ## Chạy thử
 

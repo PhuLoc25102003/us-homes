@@ -2,6 +2,7 @@
 
 import * as SliderPrimitive from '@radix-ui/react-slider';
 import type { ComponentProps } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 
 interface Props extends ComponentProps<typeof SliderPrimitive.Root> {
@@ -11,8 +12,10 @@ interface Props extends ComponentProps<typeof SliderPrimitive.Root> {
 
 /** Thanh kéo một hoặc nhiều nút, dùng được bằng phím mũi tên. */
 export function Slider({ thumbs, className, ...props }: Props) {
+  const { i18n } = useTranslation();
   return (
     <SliderPrimitive.Root
+      dir={i18n.dir()}
       className={cn('relative flex h-11 touch-none items-center select-none', className)}
       {...props}
     >

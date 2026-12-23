@@ -34,7 +34,7 @@ import { useComparedHomes, useSavedHomes } from '../hooks';
 import { CompareVerdict } from './compare-verdict';
 import { ListingStatus } from './listing-status';
 
-const CELL = 'border-b border-border p-3 text-left align-top';
+const CELL = 'border-b border-border p-3 text-start align-top';
 /** Ô số liệu ở màn hẹp chừa chỗ cho tên dòng nằm phía trên. */
 const VALUE_CELL = cn(CELL, 'max-sm:pt-9');
 /**
@@ -43,9 +43,9 @@ const VALUE_CELL = cn(CELL, 'max-sm:pt-9');
  */
 const NAME_CELL = cn(
   CELL,
-  'sticky left-0 z-1 text-small font-normal text-text-muted max-sm:w-px max-sm:p-0 sm:w-44 sm:min-w-44 sm:bg-bg sm:pl-0',
+  'sticky start-0 z-1 text-small font-normal text-text-muted max-sm:w-px max-sm:p-0 sm:w-44 sm:min-w-44 sm:bg-bg sm:ps-0',
 );
-const NAME = 'max-sm:absolute max-sm:top-2.5 max-sm:left-3 max-sm:whitespace-nowrap';
+const NAME = 'max-sm:absolute max-sm:top-2.5 max-sm:start-3 max-sm:whitespace-nowrap';
 
 interface Row {
   name: string;
@@ -350,13 +350,13 @@ function HomeHeader({
             {t('listing.noPhoto')}
           </span>
         )}
-        <ListingStatus status={home.status} className="absolute top-2 left-2" />
+        <ListingStatus status={home.status} className="absolute top-2 start-2" />
         {onRemove ? (
           <Button
             variant="secondary"
             size="icon"
             aria-label={t('compare.remove', { address: home.addressLine })}
-            className="absolute top-1 right-1 rounded-full"
+            className="absolute top-1 end-1 rounded-full"
             onClick={onRemove}
           >
             <X aria-hidden className="size-5" />

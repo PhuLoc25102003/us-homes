@@ -152,7 +152,7 @@ function AuthDialogBody({ providers }: { providers: OAuthProvider[] }) {
       )}
       {/* Cuối cùng trong thứ tự Tab: vào hộp là gặp ngay cách đăng nhập. */}
       <DialogClose asChild>
-        <Button variant="ghost" size="icon" className="absolute top-4 right-4">
+        <Button variant="ghost" size="icon" className="absolute top-4 end-4">
           <X aria-hidden className="size-5" />
           <span className="sr-only">{t('login.close')}</span>
         </Button>

@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
 
 export default async function LocaleLayout({ children, params }: LayoutProps<'/[locale]'>) {
   const locale = await requireLocale(params);
-  const { t, resources } = await getT(locale);
+  const { t, resources, dir } = await getT(locale);
   const [brokerage, providers, areas] = await Promise.all([
     fetchSiteBrokerage(publicApi(BROKERAGE_CACHE)),
     fetchOAuthProviders(publicApi({ revalidate: 300 })),
@@ -45,7 +45,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   ]);
   return (
     // Script trong `head` có thể thêm `data-theme` trước khi React chạy.
-    <html lang={locale} className={fontVariables} suppressHydrationWarning>
+    <html lang={locale} dir={dir} className={fontVariables} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

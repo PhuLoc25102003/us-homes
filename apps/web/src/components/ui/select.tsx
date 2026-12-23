@@ -3,6 +3,7 @@
 import * as SelectPrimitive from '@radix-ui/react-select';
 import { Check, ChevronDown } from 'lucide-react';
 import { useState, type Ref } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { Combobox } from './combobox';
 import { PANEL } from './popover';
@@ -53,6 +54,7 @@ export function Select<Value extends string>({
   name,
   label,
 }: Props<Value>) {
+  const { i18n } = useTranslation();
   const [picked, setPicked] = useState(options[0]?.value);
   const current = value ?? picked;
   const onPick = (item: string) => {
@@ -83,7 +85,7 @@ export function Select<Value extends string>({
 
   return (
     <>
-      <SelectPrimitive.Root value={toItem(current ?? '')} onValueChange={onPick}>
+      <SelectPrimitive.Root dir={i18n.dir()} value={toItem(current ?? '')} onValueChange={onPick}>
         <SelectPrimitive.Trigger
           ref={ref}
           id={id}

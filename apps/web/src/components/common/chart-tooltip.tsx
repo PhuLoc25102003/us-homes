@@ -12,7 +12,7 @@ export function ChartTooltip({ title, rows }: Props) {
         <p key={name} className="mt-1 flex items-center gap-2">
           {color ? <span className="size-3 rounded-sm" style={{ background: color }} /> : null}
           {name}
-          <span className="ml-auto pl-3 font-semibold">{value}</span>
+          <span className="ms-auto ps-3 font-semibold">{value}</span>
         </p>
       ))}
     </div>

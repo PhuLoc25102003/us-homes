@@ -40,7 +40,7 @@ export function ListToolbar({ search, filters = [], action }: Props) {
         </label>
         <Search
           aria-hidden
-          className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-text-muted"
+          className="pointer-events-none absolute top-1/2 start-4 size-5 -translate-y-1/2 text-text-muted"
         />
         <DebouncedInput
           id={`${id}-search`}
@@ -48,7 +48,7 @@ export function ListToolbar({ search, filters = [], action }: Props) {
           placeholder={search.label}
           value={search.value}
           onCommit={search.onCommit}
-          className="rounded-full pl-12"
+          className="rounded-full ps-12"
         />
       </div>
       {filters.map((filter, index) => (
@@ -109,7 +109,7 @@ export function ListToolbar({ search, filters = [], action }: Props) {
           </PopoverContent>
         </Popover>
       ) : null}
-      {action ? <div className="ml-auto max-sm:w-full">{action}</div> : null}
+      {action ? <div className="ms-auto max-sm:w-full">{action}</div> : null}
     </div>
   );
 }

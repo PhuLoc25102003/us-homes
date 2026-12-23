@@ -26,7 +26,7 @@ export function AccountChooser({ accounts, onPick, onForget, onOther, onCreate }
             <button
               type="button"
               onClick={() => onPick(account)}
-              className="flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-border-strong bg-surface py-4 pr-14 pl-4 text-left transition-colors hover:bg-surface-muted"
+              className="flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-border-strong bg-surface py-4 pe-14 ps-4 text-start transition-colors hover:bg-surface-muted"
             >
               <span
                 aria-hidden
@@ -44,7 +44,7 @@ export function AccountChooser({ accounts, onPick, onForget, onOther, onCreate }
               size="icon"
               aria-label={t('login.forget', { email: account.email })}
               onClick={() => onForget(account.email)}
-              className="absolute inset-y-0 right-2 my-auto"
+              className="absolute inset-y-0 end-2 my-auto"
             >
               <X aria-hidden className="size-4" />
             </Button>

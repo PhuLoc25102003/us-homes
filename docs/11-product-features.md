@@ -39,7 +39,7 @@ Chấm điểm: **Lợi ích** là giúp chốt được nhiều giao dịch hơ
 
 ---
 
-Từ đây là spec. Mỗi mục là một đợt, một issue, một PR. Mục nào cũng theo quy tắc trong `CLAUDE.md`: en và es, 4 trạng thái, 360 px, sáng và tối, axe sạch, test quyền "B không đọc được của A".
+Từ đây là spec. Mỗi mục là một đợt, một issue, một PR. Mục nào cũng theo quy tắc trong `CLAUDE.md`: đủ 7 ngôn ngữ, 4 trạng thái, 360 px, sáng và tối, axe sạch, test quyền "B không đọc được của A".
 
 ## A. Khách không bị bỏ quên
 
@@ -299,3 +299,23 @@ Chủ nhà hay gọi agent chỉ để hỏi "có ai xem nhà tôi chưa". Trang
 **Kỹ thuật:** `ListingReportLink` giữ SHA-256 của mã, khoá chính là `listingId`. Số liệu đếm lúc đọc từ `Lead` và `SavedHome`.
 
 **Không làm:** đếm lượt xem trang (cần ghi thêm một loại dữ liệu theo dõi khách), tài khoản cho chủ nhà, email định kỳ. Làm khi chủ nhà thật hỏi tới.
+
+# Đợt đánh giá thứ tư (24/12/2026)
+
+Khách là một công ty nhỏ hoặc một agent tự làm. Ưu tiên việc đỡ công mỗi ngày, hạn chế thêm mục menu.
+
+| Ai        | Vướng ở đâu                                   | Lợi ích | Công | Mục |
+| --------- | --------------------------------------------- | ------- | ---- | --- |
+| Người mua | Không đọc tốt tiếng Anh hay tiếng Tây Ban Nha | Cao     | Vừa  | P   |
+
+## P. Bảy ngôn ngữ, nền sáng hiện trước
+
+Ngoài tiếng Anh, sáu thứ tiếng được nói ở nhà nhiều nhất tại Mỹ là Tây Ban Nha, Trung, Tagalog, Việt, Ả Rập, Hàn.
+
+- Tiếng Anh là mặc định, không tự đổi theo máy. Mỗi ngôn ngữ một URL (`/vi/homes`), có hreflang và sitemap.
+- Nút trên header mở danh sách ngôn ngữ, tên viết bằng chính thứ tiếng đó. Đổi ngôn ngữ giữ trang, bộ lọc và nền sáng hoặc tối.
+- Tiếng Ả Rập đọc từ phải sang trái. Địa chỉ, số điện thoại, bản đồ, biểu đồ vẫn từ trái sang phải.
+- Email và tên cột của file CSV theo ngôn ngữ đang dùng. Email báo khách mới cho agent vẫn là tiếng Anh.
+- Chữ do người dùng nhập (mô tả nhà, lời nhắn) giữ nguyên, không tự dịch.
+- Web luôn mở nền sáng, kể cả khi máy đặt nền tối. Khách bấm nút để sang tối, lần sau vẫn nhớ.
+- `locales.test.ts` chặn thiếu khoá, thiếu dạng số nhiều và sai biến.

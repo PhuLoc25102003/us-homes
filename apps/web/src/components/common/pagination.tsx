@@ -43,7 +43,7 @@ export function Pagination({
         })}
       </p>
       {last > 1 ? (
-        <nav aria-label={t('list.pages')} className="flex items-center gap-1 max-sm:-mr-3">
+        <nav aria-label={t('list.pages')} className="flex items-center gap-1 max-sm:-me-3">
           {step(page - 1, t('list.previous'), ChevronLeft)}
           <span aria-hidden className="px-1 text-small tabular-nums sm:hidden">
             {`${page} / ${last}`}

@@ -52,12 +52,12 @@ export function AreaHomes({ area, locale, t }: { area: Area; locale: Locale; t: 
         <div
           className={cn(
             'flex min-w-0 flex-col items-start gap-6 pt-4 pb-10 lg:gap-8 lg:pb-14',
-            photo ? 'max-lg:gutter lg:gutter-end lg:pt-8 lg:pl-20' : 'gutter',
+            photo ? 'max-lg:gutter lg:gutter-end lg:pt-8 lg:ps-20' : 'gutter',
           )}
         >
           <AppLink
             href={localePath(locale, zip ? routes.area(state, city) : routes.areas)}
-            className="-ml-1 inline-flex min-h-11 items-center gap-1 text-brand-muted hover:text-brand-fg"
+            className="-ms-1 inline-flex min-h-11 items-center gap-1 text-brand-muted hover:text-brand-fg"
           >
             <ChevronLeft aria-hidden className="size-5" />
             {zip ? t('area.wholeCity', { place: area.cityPlace }) : t('area.allTitle')}

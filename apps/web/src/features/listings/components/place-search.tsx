@@ -138,7 +138,7 @@ function PlaceField({
                 placeholder={placeholder}
                 maxLength={100}
                 enterKeyHint="search"
-                className={cn('block w-full truncate pr-11', inputClassName)}
+                className={cn('block w-full truncate pe-11', inputClassName)}
                 asChild
               >
                 {/* cmdk luôn báo danh sách đang mở; ghi đè cho đúng với trình đọc màn hình. */}
@@ -153,7 +153,7 @@ function PlaceField({
                 variant={clearVariant}
                 size="icon"
                 aria-label={t('filters.clearPlace')}
-                className={cn('absolute right-0', name ? 'bottom-1.5' : 'bottom-0')}
+                className={cn('absolute end-0', name ? 'bottom-1.5' : 'bottom-0')}
                 onClick={() => {
                   pick(parsePlace(''));
                   input.current?.focus();
@@ -222,14 +222,14 @@ export function PlaceSearch({
           <span className="sr-only">{t('filters.place')}</span>
           <MapPin
             aria-hidden
-            className="pointer-events-none absolute top-3 left-4 size-5 text-text-muted"
+            className="pointer-events-none absolute top-3 start-4 size-5 text-text-muted"
           />
         </>
       }
       placeholder={t('filters.placeHint')}
       clearVariant="ghost"
       className="w-full sm:w-72"
-      inputClassName="min-h-11 rounded-full border border-border-strong bg-surface pl-11 font-medium placeholder:text-text-muted"
+      inputClassName="min-h-11 rounded-full border border-border-strong bg-surface ps-11 font-medium placeholder:text-text-muted"
     />
   );
 }

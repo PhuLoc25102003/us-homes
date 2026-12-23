@@ -24,10 +24,10 @@ function InviteRow({ id, email, role, isExpired }: StaffInvite) {
         <p className="font-medium break-all">{email}</p>
         <p className="text-small text-text-muted">
           {t(`staff.roles.${role}`)}
-          {isExpired ? <span className="ml-3 text-warning">{t('staff.inviteExpired')}</span> : null}
+          {isExpired ? <span className="ms-3 text-warning">{t('staff.inviteExpired')}</span> : null}
         </p>
       </div>
-      <div className="-ml-4 flex flex-wrap sm:ml-0">
+      <div className="-ms-4 flex flex-wrap sm:ms-0">
         <Button
           variant="ghost"
           aria-label={t('staff.resendFor', { email })}

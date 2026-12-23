@@ -18,7 +18,9 @@
     "theme": "Switch between light and dark",
     "dark": "Dark mode",
     "light": "Light mode",
-    "accountMenu": "Your account menu"
+    "accountMenu": "Your account menu",
+    "language": "Language",
+    "languageNow": "Language: {{name}}"
   },
   "home": {
     "title": "Find a home you will love",

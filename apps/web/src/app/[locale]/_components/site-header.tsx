@@ -1,5 +1,5 @@
 import { AppLink } from '@/components/common/app-link';
-import { LocaleSwitcher } from '@/components/common/locale-switcher';
+import { LocaleMenu, LocaleSwitcher } from '@/components/common/locale-switcher';
 import { SiteMenu } from '@/components/common/site-menu';
 import { ThemeToggle } from '@/components/common/theme-toggle';
 import { Button } from '@/components/ui/button';
@@ -40,7 +40,7 @@ export function SiteHeader({ locale, t, hasAreas }: Props) {
             </Button>
           ))}
         </nav>
-        <div className="-mr-4 hidden items-center gap-1 justify-self-end lg:flex">
+        <div className="-me-4 hidden items-center gap-1 justify-self-end lg:flex">
           <ThemeToggle />
           <LocaleSwitcher />
           <AuthNav />
@@ -52,7 +52,7 @@ export function SiteHeader({ locale, t, hasAreas }: Props) {
           settings={
             <>
               <ThemeToggle withLabel />
-              <LocaleSwitcher />
+              <LocaleMenu />
             </>
           }
         />

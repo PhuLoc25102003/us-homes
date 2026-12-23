@@ -15,7 +15,7 @@ export const PHOTO_TILE =
 export function CoverBadge() {
   const { t } = useTranslation();
   return (
-    <span className="absolute top-1.5 left-1.5 rounded-full bg-primary px-2 py-0.5 text-tiny font-semibold text-primary-fg">
+    <span className="absolute top-1.5 start-1.5 rounded-full bg-primary px-2 py-0.5 text-tiny font-semibold text-primary-fg">
       {t('photoEditor.cover')}
     </span>
   );

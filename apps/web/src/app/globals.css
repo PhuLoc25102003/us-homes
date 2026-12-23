@@ -7,21 +7,16 @@
   &:where([data-theme='dark'] *) {
     @slot;
   }
-  @media (prefers-color-scheme: dark) {
-    &:where(html:not([data-theme='light']) *) {
-      @slot;
-    }
-  }
 }
 
 /*
  * Design token: chỉ dùng class sinh từ các token này trong .tsx (không hex, không màu mặc định
  * của Tailwind). Đổi bảng màu ở đây là đổi toàn bộ giao diện. Xem docs/05-ui-tokens.md.
- * Mỗi token ghi cả hai màu bằng `light-dark()`: theo máy, hoặc theo
- * `data-theme` khi khách đã chọn (`lib/theme.ts`). Mọi cặp chữ/nền đạt tương phản AA.
+ * Mỗi token ghi cả hai màu bằng `light-dark()`: mặc định sáng, tối khi
+ * khách chọn (`data-theme`, `lib/theme.ts`). Mọi cặp chữ/nền đạt tương phản AA.
  */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: light-dark(#f5f8f6, #0c1411);
   --surface: light-dark(#ffffff, #141f1a);
   --surface-muted: light-dark(#e8eeea, #1c2a24);
@@ -62,10 +57,6 @@
   --apple: light-dark(#ffffff, #000000);
   --apple-hover: light-dark(#f2f2f2, #2b2b2b);
   --apple-fg: light-dark(#000000, #ffffff);
-}
-
-:root[data-theme='light'] {
-  color-scheme: light;
 }
 
 :root[data-theme='dark'] {
@@ -153,6 +144,53 @@
   --font-sans:
     var(--font-schibsted), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
+}
+
+/* Schibsted thiếu dấu tiếng Việt; hai font của web không có chữ Trung, Hàn, Ả Rập nên dùng font của máy. */
+html:lang(vi) {
+  --font-schibsted: var(--font-hanken);
+}
+
+html:is(:lang(zh), :lang(ko), :lang(ar)) {
+  --font-newsreader: var(--font-schibsted), system-ui, sans-serif;
+}
+
+/* Chữ có dấu trên và dưới cần dòng cao hơn, không thì hai dòng chạm nhau. */
+html:is(:lang(vi), :lang(ar)) :is(.text-hero, .text-section) {
+  line-height: 1.2;
+}
+
+/* Tiếng Hàn xuống dòng theo từ, không cắt giữa từ. */
+html:lang(ko) {
+  word-break: keep-all;
+}
+
+/* Chữ Ả Rập nối liền nhau, kéo sát lại thì vỡ chữ. */
+html:lang(ar) * {
+  letter-spacing: normal !important;
+}
+
+/*
+ * Viết từ phải sang trái. Địa chỉ như "123 Main St" vẫn đọc từ trái sang phải, nhưng thẳng mép phải
+ * với phần còn lại của trang.
+ */
+@layer base {
+  html[dir='rtl'] {
+    text-align: right;
+  }
+
+  html[dir='rtl'] :is(h1, h2, h3, p, li, dt, dd, td, th, a, button, span, label, legend) {
+    unicode-bidi: plaintext;
+  }
+}
+
+/* Mũi tên tới, lui và thanh tiến trình chạy theo chiều đọc. */
+[dir='rtl'] :is(.lucide-chevron-left, .lucide-chevron-right) {
+  scale: -1 1;
+}
+
+[dir='rtl'] .route-progress {
+  transform-origin: right;
 }
 
 /* Mở danh sách chọn thì Radix ẩn thanh cuộn, làm trang nhảy ngang. Giữ nguyên; Radix vẫn chặn cuộn. */

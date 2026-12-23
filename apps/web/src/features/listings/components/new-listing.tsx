@@ -60,7 +60,7 @@ export function NewListing({ agentChoice }: { agentChoice: AgentChoice | null })
                     if (!rest.includes(file)) releasePreview(file);
                     setFiles(rest);
                   }}
-                  className="absolute top-0 right-0 hover:bg-transparent"
+                  className="absolute top-0 end-0 hover:bg-transparent"
                 >
                   <span className="rounded-full bg-scrim p-1 text-on-scrim">
                     <X aria-hidden className="size-4" />
