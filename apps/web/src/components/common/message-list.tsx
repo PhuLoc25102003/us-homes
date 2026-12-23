@@ -8,8 +8,8 @@ import { cn } from '@/lib/utils';
 import { AccountError } from './account-error';
 import { EmptyState, LoadingState } from './state-views';
 
-/** Khung của mọi danh sách quản lý: tách hẳn khỏi nền trang, các dòng ngăn nhau bằng đường kẻ. */
-export const LIST_FRAME = 'overflow-clip rounded-xl border border-border bg-surface shadow-sm';
+/** Khung của danh sách, bảng thông tin và phần của form trong khu tài khoản, tách hẳn khỏi nền trang. */
+export const FRAME = 'overflow-clip rounded-xl border border-border bg-surface shadow-sm';
 export const LIST_ROW = 'border-b border-border px-4 last:border-b-0 sm:px-5';
 
 export function MessageListSkeleton({ label }: { label?: string }) {
@@ -65,7 +65,7 @@ export function MessageList<T>({
   if (items.length === 0) return <EmptyState title={emptyTitle} description={emptyHint} />;
   return (
     <div className="flex flex-col gap-6">
-      <ul className={LIST_FRAME}>{items.map(children)}</ul>
+      <ul className={FRAME}>{items.map(children)}</ul>
       {query.hasNextPage ? (
         <Button
           variant="secondary"

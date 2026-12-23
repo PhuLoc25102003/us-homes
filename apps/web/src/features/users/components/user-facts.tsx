@@ -6,6 +6,7 @@ import { AccountError } from '@/components/common/account-error';
 import { FactList } from '@/components/common/fact-list';
 import { LockAccount } from '@/components/common/lock-account';
 import { LocalTime } from '@/components/common/local-time';
+import { RoleBadge } from '@/components/common/person';
 import { LoadingState } from '@/components/common/state-views';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSetUserLocked, useUser } from '../hooks';
@@ -52,8 +53,15 @@ export function UserFacts({ id, resetMfa }: Props) {
             label: t('users.emailStatus'),
             value: t(user.emailVerified ? 'users.verified' : 'users.unverified'),
           },
-          { label: t('users.status'), value: t(user.isLocked ? 'users.locked' : 'users.open') },
-          { label: t('users.role'), value: t(`staff.roles.${user.role}`) },
+          {
+            label: t('users.status'),
+            value: user.isLocked ? (
+              <span className="text-danger">{t('users.locked')}</span>
+            ) : (
+              t('users.open')
+            ),
+          },
+          { label: t('users.role'), value: <RoleBadge role={user.role} /> },
           { label: t('users.brokerage'), value: user.brokerageName ?? t('users.none') },
           {
             label: t('users.logins'),

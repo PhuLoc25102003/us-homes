@@ -35,7 +35,7 @@ export function NewListing({ agentChoice }: { agentChoice: AgentChoice | null })
 
   return (
     // Màn hẹp thì ảnh đứng trước form, để không nằm dưới nút lưu.
-    <div className="grid gap-12 xl:grid-cols-[minmax(0,1fr)_26rem]">
+    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
       {canUpload ? (
         <div className="min-w-0 xl:col-start-2">
           <PhotoFrame

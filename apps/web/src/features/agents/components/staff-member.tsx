@@ -5,6 +5,7 @@ import { AccountError } from '@/components/common/account-error';
 import { FactList } from '@/components/common/fact-list';
 import { LockAccount } from '@/components/common/lock-account';
 import { LocalTime } from '@/components/common/local-time';
+import { RoleBadge } from '@/components/common/person';
 import { LoadingState } from '@/components/common/state-views';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSetStaffLocked, useStaffMember } from '../hooks';
@@ -39,10 +40,14 @@ export function StaffMemberFacts({ id, canManage }: { id: string; canManage: boo
       <FactList
         facts={[
           { label: t('users.email'), value: member.email },
-          { label: t('users.role'), value: t(`staff.roles.${member.role}`) },
+          { label: t('users.role'), value: <RoleBadge role={member.role} /> },
           {
             label: t('users.status'),
-            value: t(member.isLocked ? 'users.locked' : 'users.open'),
+            value: member.isLocked ? (
+              <span className="text-danger">{t('users.locked')}</span>
+            ) : (
+              t('users.open')
+            ),
           },
           {
             label: t('users.license'),

@@ -75,7 +75,7 @@ export function DevicesSection() {
     }
     return (
       <>
-        <ul className="flex flex-col">
+        <ul className="flex flex-col border-t border-border">
           {devices.data.map((device) => (
             <DeviceRow key={device.id} device={device} />
           ))}

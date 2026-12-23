@@ -9,6 +9,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { FRAME } from '@/components/common/message-list';
+import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { AccountError } from '@/components/common/account-error';
 import { AppLink } from '@/components/common/app-link';
@@ -57,7 +59,11 @@ function ProfileForm({ profile }: { profile: Profile }) {
   );
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex max-w-xl flex-col gap-5">
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      className={cn(FRAME, 'flex max-w-xl flex-col gap-5 p-4 sm:p-6')}
+    >
       <Field>
         <FieldLabel htmlFor={`${id}-name`}>{t('profile.name')}</FieldLabel>
         <Input autoComplete="name" {...control('name')} />

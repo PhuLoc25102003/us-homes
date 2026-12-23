@@ -5,6 +5,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { FRAME } from '@/components/common/message-list';
+import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { AccountError } from '@/components/common/account-error';
 import { LoadingState } from '@/components/common/state-views';
@@ -33,7 +35,7 @@ function Form({ brokerage }: { brokerage: Brokerage }) {
   return (
     <form
       noValidate
-      className="flex max-w-xl flex-col gap-5"
+      className={cn(FRAME, 'flex max-w-xl flex-col gap-5 p-4 sm:p-6')}
       onSubmit={form.handleSubmit((values) =>
         save.mutate(values, { onSuccess: () => toast.success(t('brokerage.saved')) }),
       )}
