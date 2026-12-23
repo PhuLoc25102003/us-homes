@@ -1,5 +1,6 @@
 import type { AppLocale } from '@homes/shared';
 import { escapeHtml } from './account-mails';
+import { mailHtml } from './mail-html';
 import type { Mail } from './mail.service';
 
 const CONTENT: Record<
@@ -18,6 +19,36 @@ const CONTENT: Record<
     button: 'Ver la invitación',
     note: 'El enlace funciona una sola vez, durante 7 días. No lo reenvíes. Si no conoces esta agencia, ignora este correo.',
   }),
+  zh: (brokerage) => ({
+    subject: `加入 Homes 上的 ${brokerage}`,
+    body: `${brokerage} 邀请你成为其在 Homes 上的员工。`,
+    button: '查看邀请',
+    note: '链接只能使用一次，7 天内有效。请勿转发。如果你不认识这家经纪公司，请忽略此邮件。',
+  }),
+  tl: (brokerage) => ({
+    subject: `Sumali sa ${brokerage} sa Homes`,
+    body: `Inimbitahan ka ng ${brokerage} na sumali sa staff nila sa Homes.`,
+    button: 'Tingnan ang imbitasyon',
+    note: 'Isang beses lang gagana ang link, sa loob ng 7 araw. Huwag itong ipasa. Kung hindi mo kilala ang brokerage na ito, huwag pansinin ang email na ito.',
+  }),
+  vi: (brokerage) => ({
+    subject: `Tham gia ${brokerage} trên Homes`,
+    body: `${brokerage} mời bạn làm nhân viên của họ trên Homes.`,
+    button: 'Xem lời mời',
+    note: 'Link chỉ dùng được một lần, trong 7 ngày. Đừng chuyển tiếp. Nếu bạn không biết công ty này, hãy bỏ qua email.',
+  }),
+  ar: (brokerage) => ({
+    subject: `انضم إلى ${brokerage} على Homes`,
+    body: `دعتك ${brokerage} للانضمام إلى موظفيها على Homes.`,
+    button: 'عرض الدعوة',
+    note: 'يعمل الرابط مرة واحدة خلال 7 أيام. لا تُعد توجيهه. إذا كنت لا تعرف هذه الشركة فتجاهل هذه الرسالة.',
+  }),
+  ko: (brokerage) => ({
+    subject: `Homes에서 ${brokerage}에 참여하세요`,
+    body: `${brokerage}에서 Homes 직원으로 초대했습니다.`,
+    button: '초대 보기',
+    note: '링크는 7일 동안 한 번만 사용할 수 있습니다. 다른 사람에게 전달하지 마세요. 모르는 중개회사라면 이 이메일을 무시하세요.',
+  }),
 };
 
 /** Tên công ty do quản trị hệ thống đặt, không phải chữ người dùng tự nhập. */
@@ -32,6 +63,9 @@ export function staffInviteMail(
     to,
     subject,
     text: `${body}\n\n${button}: ${url}\n\n${note}\n`,
-    html: `<!doctype html><html lang="${locale}"><body style="font-family:sans-serif;line-height:1.5"><p>${escapeHtml(body)}</p><p><a href="${escapeHtml(url)}">${button}</a></p><p>${note}</p></body></html>`,
+    html: mailHtml(
+      locale,
+      `<p>${escapeHtml(body)}</p><p><a href="${escapeHtml(url)}">${button}</a></p><p>${note}</p>`,
+    ),
   };
 }

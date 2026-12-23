@@ -151,7 +151,8 @@ const MAX_RELAXED = 3;
 /** Số ZIP tối đa ở trang thành phố. */
 const MAX_ZIPS = 12;
 /** Mỗi nhà có một URL cho mỗi ngôn ngữ, nên 5.000 nhà còn xa trần 50.000 URL của một sitemap. */
-const SITEMAP_PAGE_SIZE = 5000;
+/** Mỗi nhà có một dòng cho từng ngôn ngữ, kèm link tới mọi bản dịch. Google nhận tối đa 50 MB một file. */
+const SITEMAP_PAGE_SIZE = 2000;
 /** Lấy dư ở mỗi phía giá để còn chọn nhà cùng loại. */
 const SIMILAR_CANDIDATES = 12;
 
