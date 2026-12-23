@@ -304,11 +304,15 @@ export const managedListingDetailResponseSchema = envelope(managedListingDetailS
 export const MANAGED_SORTS = ['newest', 'priceHigh', 'priceLow', 'messages', 'saves'] as const;
 export type ManagedSort = (typeof MANAGED_SORTS)[number];
 
-/** Danh sách nhà trong trang quản lý: mọi trạng thái. */
+/** Nhà đã gỡ đứng riêng, vì khôi phục được nhưng không còn là một trạng thái bán. */
+export const MANAGED_STATUSES = [...LISTING_STATUSES, 'removed'] as const;
+const managedStatusSchema = z.enum(MANAGED_STATUSES);
+
+/** Danh sách nhà trong trang quản lý: mọi trạng thái. Không chọn thì không gồm nhà đã gỡ. */
 export const managedListingQuerySchema = pagePaginationSchema.extend({
   /** Một phần địa chỉ, thành phố, bang hay ZIP. Nhiều từ thì phải khớp hết. */
   text: z.string().trim().max(100).default(''),
-  status: listingStatusSchema.optional(),
+  status: managedStatusSchema.optional(),
   /** Chỉ nhà do người này đứng tên, hoặc `NOBODY`. */
   agentId: z.string().min(1).max(100).optional(),
   sort: z.enum(MANAGED_SORTS).default('newest'),
@@ -322,13 +326,15 @@ export const managedListingSchema = listingCardSchema.extend({
   /** Số người đang lưu nhà. Không cho biết là ai. */
   savedCount: z.number(),
   leadCount: z.number(),
+  /** Lúc gỡ. `null` là nhà còn trong danh sách. */
+  removedAt: z.string().nullable(),
 });
 export type ManagedListing = z.infer<typeof managedListingSchema>;
 export const managedListingPageSchema = z.object({
   data: z.array(managedListingSchema),
   meta: pageMetaSchema.extend({
     /** Số nhà ở từng trạng thái, tính cả các điều kiện khác. */
-    statusCounts: z.record(listingStatusSchema, z.number()),
+    statusCounts: z.record(managedStatusSchema, z.number()),
   }),
 });
 

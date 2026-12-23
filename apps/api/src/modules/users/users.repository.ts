@@ -236,25 +236,43 @@ export class UsersRepository extends BaseRepository {
     });
   }
 
-  /** Khoá thì đóng mọi phiên. `hasChanged` là `false` khi đã ở trạng thái đó. */
+  /**
+   * Khoá thì đóng mọi phiên. `hasChanged` là `false` khi đã ở trạng thái đó. Quản lý công ty
+   * (`byManager`) chỉ mở được người do quản lý khoá, nếu không thì `isHeld` là `true`.
+   */
   setLocked(
     id: string,
     isLocked: boolean,
-  ): Promise<{ isAdmin: boolean; brokerageId: string | null; hasChanged: boolean } | null> {
+    byManager = false,
+  ): Promise<{
+    isAdmin: boolean;
+    isHeld: boolean;
+    brokerageId: string | null;
+    hasChanged: boolean;
+  } | null> {
     return this.prisma.$transaction(async (tx) => {
       const user = await tx.user.findFirst({
         where: { id, deletedAt: null },
-        select: { role: true, brokerageId: true },
+        select: { role: true, brokerageId: true, lockedAt: true, lockedByManager: true },
       });
       if (!user) return null;
       const { brokerageId } = user;
-      if (user.role === 'ADMIN') return { isAdmin: true, brokerageId, hasChanged: false };
+      const unchanged = { isAdmin: false, isHeld: false, brokerageId, hasChanged: false };
+      if (user.role === 'ADMIN') return { ...unchanged, isAdmin: true };
+      if (byManager && !isLocked && user.lockedAt && !user.lockedByManager) {
+        return { ...unchanged, isHeld: true };
+      }
       const { count } = await tx.user.updateMany({
-        where: { id, lockedAt: isLocked ? null : { not: null } },
-        data: { lockedAt: isLocked ? new Date() : null },
+        where: {
+          id,
+          lockedAt: isLocked ? null : { not: null },
+          // Hỗ trợ của trang có thể vừa khoá xen vào giữa.
+          ...(byManager && !isLocked && { lockedByManager: true }),
+        },
+        data: { lockedAt: isLocked ? new Date() : null, lockedByManager: isLocked && byManager },
       });
       if (isLocked) await tx.session.deleteMany({ where: { userId: id } });
-      return { isAdmin: false, brokerageId, hasChanged: count > 0 };
+      return { ...unchanged, hasChanged: count > 0 };
     });
   }
 

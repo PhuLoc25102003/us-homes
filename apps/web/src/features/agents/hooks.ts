@@ -7,7 +7,12 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import type { CreateStaffInviteInput, StaffRole, UpdateAgentProfileInput } from '@homes/shared';
+import type {
+  CreateStaffInviteInput,
+  StaffRole,
+  UpdateAgentProfileInput,
+  UpdateBrokerageInput,
+} from '@homes/shared';
 import { useRouter } from 'next/navigation';
 import { accountKey } from '@/lib/api/account-key';
 import { browserApi, photoRequest } from '@/lib/api/client';
@@ -17,6 +22,7 @@ import { useLocale } from '@/lib/use-locale';
 import {
   agentKeys,
   agentProfileOptions,
+  brokerageOptions,
   staffInvitesOptions,
   staffMemberOptions,
   staffOptions,
@@ -123,6 +129,44 @@ export function useRemoveStaff(id: string) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: agentKeys.staff });
       // Bỏ bản trang công khai mà router đang giữ.
+      router.refresh();
+    },
+  });
+}
+
+/** Người bị khoá bị đăng xuất và ẩn khỏi trang công khai. */
+export function useSetStaffLocked(id: string) {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  return useMutation({
+    mutationFn: async (isLocked: boolean) => {
+      const { error, response } = await browserApi.POST(
+        isLocked ? '/api/v1/agents/staff/{id}/lock' : '/api/v1/agents/staff/{id}/unlock',
+        { params: { path: { id } } },
+      );
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: accountKey });
+      router.refresh();
+    },
+  });
+}
+
+export const useBrokerage = () => useQuery(brokerageOptions(browserApi));
+
+export function useSaveBrokerage() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  return useMutation({
+    mutationFn: async (body: UpdateBrokerageInput) => {
+      const { data, error, response } = await browserApi.PUT('/api/v1/brokerages/mine', { body });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+    onSuccess: (brokerage) => {
+      queryClient.setQueryData(agentKeys.brokerage, brokerage);
+      // Footer là của server.
       router.refresh();
     },
   });

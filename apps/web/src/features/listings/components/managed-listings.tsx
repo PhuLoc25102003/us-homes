@@ -1,6 +1,11 @@
 'use client';
 
-import { LISTING_STATUSES, MANAGED_SORTS, type ManagedListing } from '@homes/shared';
+import {
+  LISTING_STATUSES,
+  MANAGED_SORTS,
+  MANAGED_STATUSES,
+  type ManagedListing,
+} from '@homes/shared';
 import { Plus } from 'lucide-react';
 import Image from 'next/image';
 import { useQueryStates } from 'nuqs';
@@ -10,6 +15,7 @@ import { AccountError } from '@/components/common/account-error';
 import { AppLink } from '@/components/common/app-link';
 import { ChipFilter } from '@/components/common/link-filter';
 import { ListToolbar } from '@/components/common/list-toolbar';
+import { LocalTime } from '@/components/common/local-time';
 import { Pagination } from '@/components/common/pagination';
 import { EmptyState, LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
@@ -28,6 +34,7 @@ import {
 } from '../search-params';
 import { ListingStatus } from './listing-status';
 import { RemoveListing } from './remove-listing';
+import { RestoreListing } from './restore-listing';
 
 const ROW =
   'grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-4 gap-y-2 border-b border-border py-4 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:items-center sm:gap-x-6';
@@ -66,16 +73,26 @@ function ManagedRow({ listing, from }: { listing: ManagedListing; from?: Managed
       </div>
       <div className="flex min-w-0 flex-col items-start gap-1">
         {/* `before` nới vùng bấm cho đủ 44 px mà không đẩy các dòng ra xa. */}
-        <AppLink
-          href={toPath(routes.listing(listing))}
-          className="relative text-h3 font-semibold break-words underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-2.5 hover:underline"
-        >
-          {addressLine}
-        </AppLink>
+        {listing.removedAt ? (
+          <p className="text-h3 font-semibold break-words">{addressLine}</p>
+        ) : (
+          <AppLink
+            href={toPath(routes.listing(listing))}
+            className="relative text-h3 font-semibold break-words underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-2.5 hover:underline"
+          >
+            {addressLine}
+          </AppLink>
+        )}
         <p className="text-small text-text-muted">{`${city}, ${state} ${postalCode}`}</p>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
           <p className="font-medium">{formatUsd(listing.priceUsd)}</p>
-          <ListingStatus status={listing.status} />
+          {listing.removedAt ? (
+            <p className="text-small text-text-muted">
+              {t('manage.removedOn')} <LocalTime value={listing.removedAt} dateOnly />
+            </p>
+          ) : (
+            <ListingStatus status={listing.status} />
+          )}
         </div>
         <p className="text-small text-text-muted">
           {[
@@ -87,7 +104,12 @@ function ManagedRow({ listing, from }: { listing: ManagedListing; from?: Managed
           ].join(' · ')}
         </p>
       </div>
-      {listing.canEdit ? (
+      {listing.canEdit && listing.removedAt ? (
+        <div className="col-start-2 sm:col-start-3">
+          <RestoreListing listing={listing} />
+        </div>
+      ) : null}
+      {listing.canEdit && !listing.removedAt ? (
         <div className="col-start-2 flex gap-2 sm:col-start-3">
           <Button asChild variant="secondary">
             <AppLink
@@ -212,11 +234,12 @@ export function ManagedListings({ viewer }: { viewer: Viewer }) {
               {
                 value: null,
                 label: t('manage.allStatuses'),
-                count: counts && Object.values(counts).reduce((sum, count) => sum + count, 0),
+                count:
+                  counts && LISTING_STATUSES.reduce((sum, item) => sum + (counts[item] ?? 0), 0),
               },
-              ...LISTING_STATUSES.map((value) => ({
+              ...MANAGED_STATUSES.map((value) => ({
                 value,
-                label: t(`listing.status.${value}`),
+                label: t(value === 'removed' ? 'manage.removedTab' : `listing.status.${value}`),
                 count: counts?.[value],
               })),
             ]}
@@ -228,7 +251,12 @@ export function ManagedListings({ viewer }: { viewer: Viewer }) {
         from={state}
         onPage={(page) => void setState({ page }, { history: 'push', scroll: true })}
         empty={
-          isFiltered ? (
+          status === 'removed' && !text && !agent ? (
+            <EmptyState
+              title={t('manage.noneRemovedTitle')}
+              description={t('manage.noneRemovedHint')}
+            />
+          ) : isFiltered ? (
             <EmptyState
               title={t('manage.noMatchTitle')}
               description={t('manage.noMatchHint')}

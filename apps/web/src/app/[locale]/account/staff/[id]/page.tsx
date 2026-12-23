@@ -7,6 +7,7 @@ import { getT } from '@/lib/i18n/server';
 import { getQueryClient } from '@/lib/query-client';
 import { StaffMemberFacts } from '@/features/agents/components/staff-member';
 import { staffMemberOptions } from '@/features/agents/queries';
+import { meOptions } from '@/features/auth/queries';
 import { BackLink } from '@/components/common/back-link';
 import { ActivityList } from '@/features/activity/components/activity-list';
 import { activityOptions } from '@/features/activity/queries';
@@ -32,7 +33,10 @@ export default async function StaffMemberPage({
   const { t } = await getT(locale);
   const queryClient = getQueryClient();
   const api = await sessionApi();
-  const person = await queryClient.fetchQuery(staffMemberOptions(id, api)).catch(() => null);
+  const [person, user] = await Promise.all([
+    queryClient.fetchQuery(staffMemberOptions(id, api)).catch(() => null),
+    queryClient.fetchQuery(meOptions(api)).catch(() => null),
+  ]);
   // Không mở được người này thì phần dưới cũng không có gì để hiện.
   const hasHomes = person !== null;
   await Promise.all([
@@ -46,7 +50,7 @@ export default async function StaffMemberPage({
         back={<BackLink href={localePath(locale, routes.staff)} label={t('staff.back')} />}
       />
       <HydrationBoundary state={dehydrate(queryClient)}>
-        <StaffMemberFacts id={id} />
+        <StaffMemberFacts id={id} canManage={user?.role === 'BROKER_ADMIN' && user.id !== id} />
         {hasHomes ? (
           <section aria-labelledby="homes-title" className="flex flex-col gap-4">
             <h2 id="homes-title" className="text-h2">

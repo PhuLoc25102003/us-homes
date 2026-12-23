@@ -22,6 +22,8 @@ PostgreSQL 17 + PostGIS (`postgis/postgis:17-3.5`). Prisma 7 với driver adapte
 
 `TwoFactor` là xác thực hai lớp của một `User`, xoá theo `User`. Khoá và mã dự phòng mã hoá bằng `AUTH_SECRET`; `User.mfaEnabled` cho biết đã bật hay chưa.
 
+`User.lockedByManager` cho biết ai đã khoá tài khoản: `true` là quản lý công ty, họ mở lại được; `false` cùng `lockedAt` có giá trị là hỗ trợ của trang khoá.
+
 `Passkey` là khoá công khai của từng passkey, xoá theo `User`. Khoá bí mật nằm trong máy của người dùng, không bao giờ tới server.
 
 Không còn dùng, xoá ở lần deploy sau: `RefreshSession`, `OAuthAccount`, `User.passwordHash`, `User.tokenVersion`.

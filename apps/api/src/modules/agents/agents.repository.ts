@@ -111,7 +111,14 @@ export class AgentsRepository extends BaseRepository {
       },
       orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
       take,
-      select: { id: true, displayName: true, email: true, role: true, mfaEnabled: true },
+      select: {
+        id: true,
+        displayName: true,
+        email: true,
+        role: true,
+        mfaEnabled: true,
+        lockedAt: true,
+      },
     });
   }
 
@@ -145,6 +152,7 @@ export class AgentsRepository extends BaseRepository {
         createdAt: true,
         licenseNumber: true,
         lockedAt: true,
+        lockedByManager: true,
         agentProfile: { select: { isPublished: true } },
         _count: { select: { listings: { where: { deletedAt: null } }, assignedLeads: true } },
       },
@@ -180,6 +188,11 @@ export class AgentsRepository extends BaseRepository {
         where: { id },
         data: { role: 'BUYER', brokerageId: null },
         select: { id: true },
+      });
+      // Không còn quản lý nào mở khoá được cho họ nữa.
+      await tx.user.updateMany({
+        where: { id, lockedByManager: true },
+        data: { lockedAt: null, lockedByManager: false },
       });
       return moved;
     });

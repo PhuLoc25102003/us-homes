@@ -177,12 +177,12 @@ Các mục A đến F đã xong. Đánh giá lại từ code đang chạy: việ
 
 **Tiêu chí**
 
-- [ ] Trang quản lý nhà có mục "Removed": tìm được, thấy ngày gỡ, bấm khôi phục. Nhà trở lại ở trạng thái "Off market", để không tự lên trang công khai khi chưa ai xem lại.
-- [ ] Người khôi phục được là người gỡ được: agent phụ trách, quản lý của công ty, ADMIN. Công ty khác: không thấy.
-- [ ] Quản lý tạm khoá và mở khoá nhân viên. Khoá thì mọi phiên bị đóng và hồ sơ công khai ẩn đi; nhà và khách giữ nguyên người phụ trách. Không tự khoá mình.
-- [ ] Người do hỗ trợ hệ thống khoá thì quản lý không mở được.
-- [ ] Quản lý sửa tên, số giấy phép và bang cấp phép của công ty; footer đổi theo ngay.
-- [ ] Mọi thao tác trên ghi `AuditLog` và hiện ở trang Activity.
+- [x] Trang quản lý nhà có mục "Removed": tìm được, thấy ngày gỡ, bấm khôi phục. Nhà trở lại ở trạng thái "Off market", để không tự lên trang công khai khi chưa ai xem lại.
+- [x] Người khôi phục được là người gỡ được: agent phụ trách, quản lý của công ty, ADMIN. Công ty khác: không thấy.
+- [x] Quản lý tạm khoá và mở khoá nhân viên. Khoá thì mọi phiên bị đóng và hồ sơ công khai ẩn đi; nhà và khách giữ nguyên người phụ trách. Không tự khoá mình.
+- [x] Người do hỗ trợ hệ thống khoá thì quản lý không mở được.
+- [x] Quản lý sửa tên, số giấy phép và bang cấp phép của công ty; footer đổi theo ngay.
+- [x] Mọi thao tác trên ghi `AuditLog` và hiện ở trang Activity.
 
 ## I. Không để lỡ khách
 

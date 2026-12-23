@@ -4,12 +4,12 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccountError } from '@/components/common/account-error';
 import { FactList } from '@/components/common/fact-list';
+import { LockAccount } from '@/components/common/lock-account';
 import { LocalTime } from '@/components/common/local-time';
 import { LoadingState } from '@/components/common/state-views';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useUser } from '../hooks';
+import { useSetUserLocked, useUser } from '../hooks';
 import { ChangeAccess } from './change-access';
-import { LockUser } from './lock-user';
 
 interface Props {
   id: string;
@@ -21,6 +21,7 @@ interface Props {
 export function UserFacts({ id, resetMfa }: Props) {
   const { t } = useTranslation();
   const query = useUser(id);
+  const setLocked = useSetUserLocked(id);
   if (query.isPending) {
     return (
       <LoadingState label={t('states.loading')}>
@@ -38,7 +39,7 @@ export function UserFacts({ id, resetMfa }: Props) {
       {user.canEdit ? (
         <div className="flex flex-wrap gap-2">
           <ChangeAccess user={user} />
-          <LockUser id={id} name={user.name} isLocked={user.isLocked} />
+          <LockAccount name={user.name} isLocked={user.isLocked} setLocked={setLocked} />
           {user.mfaEnabled && user.role !== 'BUYER' ? resetMfa : null}
         </div>
       ) : (

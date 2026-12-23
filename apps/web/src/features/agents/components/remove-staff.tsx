@@ -26,7 +26,7 @@ export function RemoveStaff({ id, name }: Pick<StaffMember, 'id' | 'name'>) {
   const remove = useRemoveStaff(id);
   const others = (useStaff().data?.pages ?? [])
     .flatMap((page) => page.data)
-    .filter((member) => member.id !== id);
+    .filter((member) => member.id !== id && !member.isLocked);
   const heir = picked ?? (others.find((member) => member.isSelf) ?? others[0])?.id;
 
   const onRemove = () => {

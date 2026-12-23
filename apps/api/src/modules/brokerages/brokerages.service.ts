@@ -1,13 +1,20 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ERROR_CODES } from '@homes/shared';
+import {
+  ERROR_CODES,
+  type ActivityChange,
+  type Brokerage,
+  type UpdateBrokerageInput,
+} from '@homes/shared';
 import { ok } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
-import { AppError } from '../../common/errors/app-error';
+import { AppError, forbiddenError } from '../../common/errors/app-error';
 import type { Env } from '../../config/env';
 import { webPageUrl } from '../../config/web-url';
+import { AuditService } from '../../infrastructure/audit/audit.service';
 import { MailService } from '../../infrastructure/mail/mail.service';
 import { newMessageMail, type NewMessage } from '../../infrastructure/mail/new-message-mail';
+import { WebCacheService } from '../../infrastructure/web-cache/web-cache.service';
 import {
   type AssigneeRow,
   BrokeragesRepository,
@@ -29,6 +36,8 @@ export class BrokeragesService {
     private readonly brokerages: BrokeragesRepository,
     private readonly config: ConfigService<Env, true>,
     private readonly mail: MailService,
+    private readonly audit: AuditService,
+    private readonly webCache: WebCacheService,
   ) {}
 
   /**
@@ -89,6 +98,39 @@ export class BrokeragesService {
 
   async listNames() {
     return ok(await this.brokerages.listNames());
+  }
+
+  async mine({ brokerageId }: CurrentUserData) {
+    const [row] = brokerageId ? await this.brokerages.find(brokerageId, 1) : [];
+    if (!row) throw forbiddenError();
+    const { id: _id, ...brokerage } = row;
+    return ok(brokerage);
+  }
+
+  async updateMine(input: UpdateBrokerageInput, user: CurrentUserData, ip: string) {
+    if (!user.brokerageId) throw forbiddenError();
+    const after: Brokerage = {
+      name: input.name,
+      licenseNumber: input.licenseNumber || null,
+      licenseState: input.licenseState || null,
+    };
+    const before = await this.brokerages.update(user.brokerageId, after);
+    const changes = (['name', 'licenseNumber', 'licenseState'] as const)
+      .map((field): ActivityChange => ({ field, from: before[field], to: after[field] }))
+      .filter(({ from, to }) => from !== to);
+    if (changes.length > 0) {
+      await this.audit.record({
+        actorId: user.id,
+        brokerageId: user.brokerageId,
+        action: 'brokerage.update',
+        entity: 'brokerage',
+        entityId: user.brokerageId,
+        ip,
+        meta: { changes },
+      });
+      await this.webCache.refresh(['brokerage', 'listings']);
+    }
+    return ok(after);
   }
 
   async getSite() {

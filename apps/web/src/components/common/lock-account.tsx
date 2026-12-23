@@ -1,6 +1,5 @@
 'use client';
 
-import type { UserDetail } from '@homes/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -14,13 +13,21 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { FieldError } from '@/components/ui/field';
-import { useSetUserLocked } from '../hooks';
 
-/** Khoá hoặc mở khoá, tuỳ trạng thái hiện tại. */
-export function LockUser({ id, name, isLocked }: Pick<UserDetail, 'id' | 'name' | 'isLocked'>) {
+interface Props {
+  name: string;
+  isLocked: boolean;
+  setLocked: {
+    isPending: boolean;
+    isError: boolean;
+    mutate: (isLocked: boolean, options: { onSuccess: () => void }) => void;
+  };
+}
+
+/** Khoá hoặc mở khoá một tài khoản, tuỳ trạng thái hiện tại. */
+export function LockAccount({ name, isLocked, setLocked }: Props) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
-  const setLocked = useSetUserLocked(id);
   const action = isLocked ? 'unlock' : 'lock';
   return (
     <AlertDialog open={isOpen} onOpenChange={setIsOpen}>

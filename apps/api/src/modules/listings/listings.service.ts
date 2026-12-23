@@ -5,7 +5,6 @@ import {
   ERROR_CODES,
   FILTER_FIELDS,
   FILTER_NAMES,
-  LISTING_STATUSES,
   MIN_LISTINGS_TO_INDEX,
   slugify,
   type CreateListingInput,
@@ -37,9 +36,11 @@ import {
   type EditableRow,
   ListingsRepository,
   type ManagedRow,
+  MANAGED_ORDER,
   managedWhere,
   PRICE_HISTORY_LENGTH,
   priceCutSince,
+  REMOVED_ORDER,
 } from './listings.repository';
 import { toOpenHouse } from './open-houses.service';
 
@@ -132,6 +133,7 @@ function toManaged(row: ManagedRow, user: CurrentUserData): ManagedListing {
     canEdit: canManageListing(row, user),
     savedCount: row._count.saved,
     leadCount: row._count.leads,
+    removedAt: row.deletedAt?.toISOString() ?? null,
   };
 }
 
@@ -303,21 +305,33 @@ export class ListingsService {
     const scope =
       user.role === 'ADMIN' ? null : { agentId: user.id, brokerageId: user.brokerageId };
     const where = managedWhere(scope, query);
-    const counts = await this.listings.countManaged(where);
+    const removed = managedWhere(scope, query, true);
+    const [counts, removedCount] = await Promise.all([
+      this.listings.countManaged(where),
+      this.listings.count(removed),
+    ]);
     const { status, sort, limit } = query;
+    const isRemoved = status === 'removed';
+    const statusCounts = {
+      active: counts.get('active') ?? 0,
+      pending: counts.get('pending') ?? 0,
+      sold: counts.get('sold') ?? 0,
+      off_market: counts.get('off_market') ?? 0,
+      removed: removedCount,
+    };
     const total = status
-      ? (counts.get(status) ?? 0)
+      ? statusCounts[status]
       : [...counts.values()].reduce((sum, count) => sum + count, 0);
     const { skip, meta } = pageOf(query, total);
-    const rows = await this.listings.listManaged({ ...where, status }, sort, skip, limit);
+    const rows = await this.listings.listManaged(
+      isRemoved ? removed : { ...where, status },
+      isRemoved && sort === 'newest' ? REMOVED_ORDER : MANAGED_ORDER[sort],
+      skip,
+      limit,
+    );
     return {
       data: rows.map((row) => toManaged(row, user)),
-      meta: {
-        ...meta,
-        statusCounts: Object.fromEntries(
-          LISTING_STATUSES.map((value) => [value, counts.get(value) ?? 0]),
-        ),
-      },
+      meta: { ...meta, statusCounts },
     };
   }
 
@@ -399,6 +413,23 @@ export class ListingsService {
       actorId: user.id,
       brokerageId: removed.brokerageId,
       action: 'listing.delete',
+      entity: 'listing',
+      entityId: id,
+      ip,
+    });
+    await this.webCache.refresh(['listings']);
+  }
+
+  /** Về trạng thái ngừng bán, để nhà không tự hiện lại khi chưa ai xem giá và thông tin cũ. */
+  async restore(id: string, user: CurrentUserData, ip: string): Promise<void> {
+    const { brokerageId } = await this.listings.update(id, {
+      deletedAt: null,
+      status: 'off_market',
+    });
+    await this.audit.record({
+      actorId: user.id,
+      brokerageId,
+      action: 'listing.restore',
       entity: 'listing',
       entityId: id,
       ip,

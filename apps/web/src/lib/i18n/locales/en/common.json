@@ -449,7 +449,7 @@
     "emptyHint": "Add your first home and it appears on the site right away.",
     "showAll": "Show all homes",
     "removeTitle": "Remove {{address}}?",
-    "removeHint": "The page for this home closes and buyers can no longer find it. If the home sold, change its status to Sold instead.",
+    "removeHint": "The page for this home closes and buyers can no longer find it. You can restore it later from Removed. If the home sold, change its status to Sold instead.",
     "keep": "Keep home",
     "removed": "{{address}} removed.",
     "removeError": "We could not remove this home. Please try again.",
@@ -519,7 +519,15 @@
       "saves": "Most saved"
     },
     "noMatchTitle": "No homes match",
-    "noMatchHint": "Try part of the address, or remove a filter."
+    "noMatchHint": "Try part of the address, or remove a filter.",
+    "restore": "Restore",
+    "restoreHome": "Restore {{address}}",
+    "restored": "{{address}} is back, off the market. Set its status to For sale when it is ready.",
+    "restoreError": "We could not restore this home. Please try again.",
+    "removedTab": "Removed",
+    "removedOn": "Removed on",
+    "noneRemovedTitle": "No removed homes",
+    "noneRemovedHint": "Homes you remove wait here, so you can restore them."
   },
   "inbox": {
     "title": "Inbox",
@@ -762,7 +770,8 @@
     "back": "All staff",
     "detail": "Staff member",
     "search": "Name",
-    "noMatchHint": "Try part of the name, or choose Everyone."
+    "noMatchHint": "Try part of the name, or choose Everyone.",
+    "lockedBySupport": "Site support locked this account, so only they can unlock it."
   },
   "join": {
     "pageTitle": "Join a brokerage",
@@ -1171,7 +1180,9 @@
       "seller_request_assign": "Seller request reassigned",
       "user_rename": "Name changed",
       "password_change": "Password changed",
-      "session_end": "Other devices logged out"
+      "session_end": "Other devices logged out",
+      "listing_restore": "Home restored",
+      "brokerage_update": "Brokerage details changed"
     }
   },
   "assign": {
@@ -1243,5 +1254,19 @@
     "emptyTitle": "No messages yet",
     "emptyHint": "Open a home and write to its agent. The message appears here when you use the email of this account.",
     "tour": "You asked to visit on {{day}}, {{part}}"
+  },
+  "brokerage": {
+    "title": "Brokerage",
+    "intro": "This name and license appear at the bottom of every page.",
+    "name": "Brokerage name",
+    "licenseNumber": "License number",
+    "licenseState": "State that issued the license",
+    "saved": "Brokerage details saved.",
+    "saveFailed": "We could not save the details. Please try again.",
+    "errors": {
+      "name": "Enter the brokerage name, up to 100 characters.",
+      "licenseNumber": "Enter the license number, or leave the state empty too.",
+      "licenseState": "Use two letters, like CA, or leave the number empty too."
+    }
   }
 }

@@ -268,4 +268,14 @@ export class ListingsController {
   ): Promise<void> {
     return this.listings.remove(id, user, request.ip);
   }
+
+  @Post(':id/restore')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Roles('AGENT', 'BROKER_ADMIN', 'ADMIN')
+  @CheckOwnership('removedListing')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Bring back a removed listing, off the market' })
+  restore(@Param('id') id: string, @CurrentUser() user: CurrentUserData, @Ip() ip: string) {
+    return this.listings.restore(id, user, ip);
+  }
 }

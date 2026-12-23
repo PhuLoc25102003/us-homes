@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  Building2,
   CircleUser,
   Ellipsis,
   Heart,
@@ -154,7 +155,12 @@ export function AccountNav({ inboxBadge }: { inboxBadge: ReactNode }) {
           item(routes.profile, t('account.profile'), t('account.short.profile'), IdCard),
         ]
       : []),
-    ...(isManager(user) ? [item(routes.staff, t('account.staff'), t('account.staff'), Users)] : []),
+    ...(isManager(user)
+      ? [
+          item(routes.staff, t('account.staff'), t('account.staff'), Users),
+          item(routes.brokerage, t('brokerage.title'), t('brokerage.title'), Building2),
+        ]
+      : []),
     ...(isSiteSupport(user)
       ? [item(routes.users, t('account.users'), t('account.users'), Users)]
       : []),

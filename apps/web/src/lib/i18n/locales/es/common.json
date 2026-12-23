@@ -449,7 +449,7 @@
     "emptyHint": "Agrega tu primera casa y aparecerá en el sitio enseguida.",
     "showAll": "Ver todas las casas",
     "removeTitle": "¿Quitar {{address}}?",
-    "removeHint": "La página de esta casa se cierra y los compradores ya no podrán encontrarla. Si la casa se vendió, cambia su estado a Vendida.",
+    "removeHint": "La página de esta casa se cierra y los compradores ya no podrán encontrarla. Puedes restaurarla después desde Quitadas. Si la casa se vendió, cambia su estado a Vendida.",
     "keep": "Conservar casa",
     "removed": "Se quitó {{address}}.",
     "removeError": "No pudimos quitar esta casa. Inténtalo de nuevo.",
@@ -519,7 +519,15 @@
       "saves": "Más guardadas"
     },
     "noMatchTitle": "Ninguna casa coincide",
-    "noMatchHint": "Prueba con parte de la dirección o quita un filtro."
+    "noMatchHint": "Prueba con parte de la dirección o quita un filtro.",
+    "restore": "Restaurar",
+    "restoreHome": "Restaurar {{address}}",
+    "restored": "{{address}} volvió, fuera del mercado. Cambia su estado a En venta cuando esté lista.",
+    "restoreError": "No pudimos restaurar esta casa. Inténtalo de nuevo.",
+    "removedTab": "Quitadas",
+    "removedOn": "Quitada el",
+    "noneRemovedTitle": "No hay casas quitadas",
+    "noneRemovedHint": "Las casas que quitas esperan aquí, para que puedas restaurarlas."
   },
   "inbox": {
     "title": "Mensajes",
@@ -762,7 +770,8 @@
     "back": "Todo el personal",
     "detail": "Miembro del personal",
     "search": "Nombre",
-    "noMatchHint": "Prueba con parte del nombre o elige ver a todos."
+    "noMatchHint": "Prueba con parte del nombre o elige ver a todos.",
+    "lockedBySupport": "El soporte del sitio bloqueó esta cuenta, así que solo ellos pueden desbloquearla."
   },
   "join": {
     "pageTitle": "Únete a una agencia",
@@ -1171,7 +1180,9 @@
       "seller_request_assign": "Solicitud de venta reasignada",
       "user_rename": "Nombre cambiado",
       "password_change": "Contraseña cambiada",
-      "session_end": "Sesión cerrada en otros dispositivos"
+      "session_end": "Sesión cerrada en otros dispositivos",
+      "listing_restore": "Casa restaurada",
+      "brokerage_update": "Datos de la agencia cambiados"
     }
   },
   "assign": {
@@ -1243,5 +1254,19 @@
     "emptyTitle": "Todavía no hay mensajes",
     "emptyHint": "Abre una casa y escribe a su agente. El mensaje aparece aquí si usas el correo de esta cuenta.",
     "tour": "Pediste visitarla el {{day}}, {{part}}"
+  },
+  "brokerage": {
+    "title": "Agencia",
+    "intro": "Este nombre y esta licencia aparecen al final de todas las páginas.",
+    "name": "Nombre de la agencia",
+    "licenseNumber": "Número de licencia",
+    "licenseState": "Estado que emitió la licencia",
+    "saved": "Se guardaron los datos de la agencia.",
+    "saveFailed": "No pudimos guardar los datos. Inténtalo de nuevo.",
+    "errors": {
+      "name": "Escribe el nombre de la agencia, hasta 100 caracteres.",
+      "licenseNumber": "Escribe el número de licencia o deja vacío también el estado.",
+      "licenseState": "Usa dos letras, como CA, o deja vacío también el número."
+    }
   }
 }

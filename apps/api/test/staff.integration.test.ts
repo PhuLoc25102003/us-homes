@@ -70,6 +70,7 @@ describe('danh sách nhân viên', () => {
         email: agent.email,
         role: 'AGENT',
         mfaEnabled: true,
+        isLocked: false,
         isSelf: false,
       },
       {
@@ -78,6 +79,7 @@ describe('danh sách nhân viên', () => {
         email: manager.email,
         role: 'BROKER_ADMIN',
         mfaEnabled: true,
+        isLocked: false,
         isSelf: true,
       },
     ]);
@@ -316,5 +318,85 @@ describe('chi tiết nhân viên', () => {
       .set(manager.auth)
       .expect(200);
     expect(homes.body.data).toEqual([]);
+  });
+});
+
+describe('tạm khoá nhân viên', () => {
+  const set = (user: User, id: string, action: 'lock' | 'unlock') =>
+    http().post(`${URL}/${id}/${action}`).set(user.auth);
+  const lockOf = ({ id }: User) =>
+    prisma.user.findUniqueOrThrow({
+      where: { id },
+      select: { lockedAt: true, lockedByManager: true },
+    });
+
+  it('khoá thì bị đăng xuất và ẩn hồ sơ, nhà vẫn đứng tên; mở lại thì như cũ', async () => {
+    const { manager, agent, brokerageId } = await createCompany('A');
+    await prisma.agentProfile.create({ data: { userId: agent.id, isPublished: true } });
+    const home = await createListing(app, { agentId: agent.id, brokerageId });
+    await http().get(`/api/v1/agents/${agent.id}`).expect(200);
+
+    await set(manager, agent.id, 'lock').expect(204);
+    await set(manager, agent.id, 'lock').expect(204);
+    await http().get('/api/v1/users/me').set(agent.auth).expect(401);
+    await http().get(`/api/v1/agents/${agent.id}`).expect(404);
+    expect(await prisma.listing.findUnique({ where: { id: home.id } })).toMatchObject({
+      agentId: agent.id,
+    });
+    const detail = await http().get(`${URL}/${agent.id}`).set(manager.auth).expect(200);
+    expect(detail.body.data).toMatchObject({ isLocked: true, isLockedBySupport: false });
+
+    await set(manager, agent.id, 'unlock').expect(204);
+    expect(await lockOf(agent)).toEqual({ lockedAt: null, lockedByManager: false });
+    await http().get(`/api/v1/agents/${agent.id}`).expect(200);
+    const logs = await prisma.auditLog.findMany({
+      where: { action: { in: ['user.lock', 'user.unlock'] } },
+      orderBy: { createdAt: 'asc' },
+    });
+    expect(logs).toMatchObject([
+      { action: 'user.lock', brokerageId, entityId: agent.id },
+      { action: 'user.unlock', brokerageId, entityId: agent.id },
+    ]);
+  });
+
+  it('không khoá được chính mình, người công ty khác hay ADMIN; agent và ADMIN không dùng được', async () => {
+    const a = await createCompany('A');
+    const b = await createCompany('B');
+    const admin = await createUser(app, { role: 'ADMIN' });
+    await http().post(`${URL}/${a.agent.id}/lock`).expect(401);
+    for (const [user, target] of [
+      [a.manager, a.manager],
+      [a.manager, b.agent],
+      [a.manager, admin],
+      [a.agent, a.manager],
+      [admin, a.agent],
+    ] as const) {
+      await set(user, target.id, 'lock').expect(403);
+      expect((await lockOf(target)).lockedAt).toBeNull();
+    }
+  });
+
+  it('người do hỗ trợ của trang khoá thì quản lý không mở được', async () => {
+    const { manager, agent } = await createCompany('A');
+    const admin = await createUser(app, { role: 'ADMIN' });
+    await http().post(`/api/v1/users/${agent.id}/lock`).set(admin.auth).expect(204);
+    await set(manager, agent.id, 'unlock').expect(409);
+    // Quản lý khoá thêm lần nữa cũng không chiếm được quyền mở.
+    await set(manager, agent.id, 'lock').expect(204);
+    await set(manager, agent.id, 'unlock').expect(409);
+    expect((await lockOf(agent)).lockedAt).not.toBeNull();
+    const detail = await http().get(`${URL}/${agent.id}`).set(manager.auth).expect(200);
+    expect(detail.body.data).toMatchObject({ isLocked: true, isLockedBySupport: true });
+  });
+
+  it('gỡ người đang bị quản lý khoá thì họ vào lại được như người mua', async () => {
+    const { manager, agent } = await createCompany('A');
+    await set(manager, agent.id, 'lock').expect(204);
+    await http()
+      .post(`${URL}/${agent.id}/remove`)
+      .set(manager.auth)
+      .send({ transferToId: manager.id })
+      .expect(204);
+    expect(await lockOf(agent)).toEqual({ lockedAt: null, lockedByManager: false });
   });
 });

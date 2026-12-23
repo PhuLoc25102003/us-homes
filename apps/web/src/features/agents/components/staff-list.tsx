@@ -1,6 +1,6 @@
 'use client';
 
-import { ShieldAlert, ShieldCheck } from 'lucide-react';
+import { Lock, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -34,7 +34,7 @@ export function StaffList({ canManage }: { canManage: boolean }) {
       loadingLabel={t('staff.loading')}
       moreLabel={t('staff.loadMore')}
     >
-      {({ id, name, email, role, mfaEnabled, isSelf }) => {
+      {({ id, name, email, role, mfaEnabled, isLocked, isSelf }) => {
         const Shield = mfaEnabled ? ShieldCheck : ShieldAlert;
         return (
           <MessageItem key={id}>
@@ -63,6 +63,12 @@ export function StaffList({ canManage }: { canManage: boolean }) {
                   />
                   {t(mfaEnabled ? 'staff.mfaOn' : 'staff.mfaOff')}
                 </p>
+                {isLocked ? (
+                  <p className="flex items-center gap-2 text-small">
+                    <Lock aria-hidden className="size-5 shrink-0 text-warning" />
+                    {t('users.locked')}
+                  </p>
+                ) : null}
               </div>
             </div>
             {isSelf || !(canManage || mfaEnabled) ? null : (

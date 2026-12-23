@@ -84,6 +84,7 @@ ADMIN đổi quyền ở trang "Users":
 - Không đổi, khoá được tài khoản ADMIN nào, kể cả của mình, và không phong ai làm ADMIN: chỉ làm trong database.
 - Chỉ trao quyền nhân viên cho email đã xác minh. Đổi quyền có hiệu lực ngay, vì API đọc vai trò từ database ở mỗi request.
 - Rời công ty hoặc bị khoá thì mọi phiên bị đóng.
+- Quản lý chỉ tạm khoá người trong công ty mình, không tự khoá, và không mở được người do ADMIN khoá. Gỡ khỏi công ty thì khoá của quản lý hết hiệu lực, khoá của ADMIN thì còn.
 
 Nhật ký (`AuditLog`):
 
