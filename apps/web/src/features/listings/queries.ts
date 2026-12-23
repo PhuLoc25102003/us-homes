@@ -19,7 +19,8 @@ export const listingKeys = {
   savedSearches: ['saved-searches'] as const,
   priceEmail: ['price-email'] as const,
   managed: [...accountKey, 'homes'] as const,
-  managedList: (status: ListingStatus | null) => [...listingKeys.managed, 'list', status] as const,
+  managedList: (status: ListingStatus | null, agentId?: string) =>
+    [...listingKeys.managed, 'list', status, agentId ?? null] as const,
   managedDetail: (id: string) => [...listingKeys.managed, 'detail', id] as const,
   photos: (id: string) => [...accountKey, 'home-photos', id] as const,
   openHouses: (id: string) => [...accountKey, 'open-houses', id] as const,
@@ -153,14 +154,14 @@ export function savedSearchesOptions(api: Api) {
   });
 }
 
-/** Nhà trong trang quản lý. `status` là `null` thì lấy mọi trạng thái. */
-export function managedListingsOptions(status: ListingStatus | null, api: Api) {
+/** Nhà trong trang quản lý. `status` là `null` thì lấy mọi trạng thái, có `agentId` thì chỉ nhà của người đó. */
+export function managedListingsOptions(status: ListingStatus | null, api: Api, agentId?: string) {
   return infiniteQueryOptions({
-    queryKey: listingKeys.managedList(status),
+    queryKey: listingKeys.managedList(status, agentId),
     initialPageParam: undefined as string | undefined,
     queryFn: async ({ pageParam, signal }) => {
       const { data, error, response } = await api.GET('/api/v1/listings/managed', {
-        params: { query: { status: status ?? undefined, cursor: pageParam } },
+        params: { query: { status: status ?? undefined, agentId, cursor: pageParam } },
         signal,
       });
       if (!data) throw toHttpError(response.status, error);
@@ -195,6 +196,19 @@ export function photosOptions(id: string, api: Api) {
       });
       if (!data) throw toHttpError(response.status, error);
       return data.data;
+    },
+  });
+}
+
+/** Máy chủ có nhận ảnh không, hỏi trước khi có nhà. */
+export function canUploadPhotosOptions(api: Api) {
+  return queryOptions({
+    queryKey: [...accountKey, 'can-upload-photos'],
+    staleTime: Infinity,
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/listings/photo-upload', { signal });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data.canUpload;
     },
   });
 }

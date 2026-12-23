@@ -249,3 +249,62 @@ describe('gỡ nhân viên', () => {
     expect(await prisma.user.count({ where: { role: 'BUYER' } })).toBe(0);
   });
 });
+
+describe('chi tiết nhân viên', () => {
+  const detail = (user: User, id: string) => http().get(`${URL}/${id}`).set(user.auth);
+
+  it('quản lý thấy số nhà và số khách của nhân viên mình, lọc được nhà theo người', async () => {
+    const { manager, agent, brokerageId } = await createCompany('A');
+    const home = await createListing(app, { agentId: agent.id, brokerageId });
+    await createListing(app, { agentId: manager.id, brokerageId });
+    await prisma.lead.create({
+      data: {
+        listingId: home.id,
+        brokerageId,
+        assignedAgentId: agent.id,
+        name: 'Bo',
+        email: 'bo@example.com',
+      },
+    });
+    const { body, text } = await detail(manager, agent.id).expect(200);
+    expect(body.data).toMatchObject({
+      email: agent.email,
+      homeCount: 1,
+      clientCount: 1,
+      newClientCount: 1,
+      isLocked: false,
+    });
+    expect(text).not.toContain('bo@example.com');
+    const homes = await http()
+      .get('/api/v1/listings/managed')
+      .query({ agentId: agent.id })
+      .set(manager.auth)
+      .expect(200);
+    expect(homes.body.data.map(({ id }: { id: string }) => id)).toEqual([home.id]);
+  });
+
+  it('ADMIN xem được nhân viên; gỡ hai lớp hộ thì quản lý công ty đó thấy trong lịch sử', async () => {
+    const { manager, agent } = await createCompany('A');
+    const admin = await createUser(app, { role: 'ADMIN' });
+    await detail(admin, agent.id).expect(200);
+    await prisma.user.update({ where: { id: agent.id }, data: { mfaEnabled: true } });
+    await reset(admin, agent.id).expect(204);
+    const { body } = await http().get('/api/v1/activity').set(manager.auth).expect(200);
+    expect(body.data).toMatchObject([{ action: 'mfa.reset', subject: { id: agent.id } }]);
+  });
+
+  it('không xem được người của công ty khác, kể cả nhà của họ; agent 403, khách 401', async () => {
+    const { manager, agent } = await createCompany('A');
+    const other = await createCompany('B');
+    await createListing(app, { agentId: other.agent.id, brokerageId: other.brokerageId });
+    await detail(manager, other.agent.id).expect(403);
+    await detail(agent, manager.id).expect(403);
+    await http().get(`${URL}/${agent.id}`).expect(401);
+    const homes = await http()
+      .get('/api/v1/listings/managed')
+      .query({ agentId: other.agent.id })
+      .set(manager.auth)
+      .expect(200);
+    expect(homes.body.data).toEqual([]);
+  });
+});

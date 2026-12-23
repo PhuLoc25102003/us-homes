@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 import { describePrice, describeRooms } from '../describe-filters';
 import { NO_FILTERS, searchParsers, toFilters, toPlace, toPriceRange } from '../search-params';
 import { ChoicePills } from './choice-pills';
-import { DebouncedInput } from './debounced-input';
+import { DebouncedInput } from '@/components/common/debounced-input';
 import { MoreFilters } from './more-filters';
 import { PlaceSearch } from './place-search';
 import { PriceRange } from './price-range';

@@ -10,7 +10,7 @@ PostgreSQL 17 + PostGIS (`postgis/postgis:17-3.5`). Prisma 7 với driver adapte
 | Cá nhân   | `User`, `Lead`, `SellerRequest`, `StaffInvite`, `SavedHome`, `SavedSearch`, `PriceAlert`, `Account`, `Session`, `Verification`, `TwoFactor`, `Passkey` | Không log, không trả ngoài chủ sở hữu hoặc brokerage.               |
 | Nhạy cảm  | (chưa có)                                                                                                                                              | Không lưu SSN, số thẻ, số tài khoản. Dùng bên thứ ba có chứng nhận. |
 
-`AuditLog` chỉ thêm, không sửa, không xoá.
+`AuditLog` chỉ thêm, không sửa, không xoá. Index `[entityId, createdAt]` cho lịch sử của một nhà hoặc một người.
 
 `ListingPhoto.light` (`day`, `night`, có thể trống) đánh dấu ảnh ngày và đêm chụp cùng một góc. Nhà đang bán mới nhất có đủ hai ảnh được lên đầu trang chủ.
 

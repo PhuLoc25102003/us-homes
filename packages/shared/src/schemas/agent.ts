@@ -57,6 +57,20 @@ export const staffMemberSchema = z.object({
   isSelf: z.boolean(),
 });
 export type StaffMember = z.infer<typeof staffMemberSchema>;
+/** Chi tiết một nhân viên, cho quản lý của họ. */
+export const staffDetailSchema = staffMemberSchema.omit({ isSelf: true }).extend({
+  createdAt: z.string(),
+  licenseNumber: z.string().nullable(),
+  isPublished: z.boolean(),
+  isLocked: z.boolean(),
+  homeCount: z.number(),
+  clientCount: z.number(),
+  /** Khách chưa ai liên hệ. */
+  newClientCount: z.number(),
+});
+export type StaffDetail = z.infer<typeof staffDetailSchema>;
+export const staffDetailResponseSchema = envelope(staffDetailSchema);
+
 export const staffPageSchema = z.object({
   data: z.array(staffMemberSchema),
   meta: cursorMetaSchema,

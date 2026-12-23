@@ -8,8 +8,11 @@ import {
   type OpenHouse,
 } from '@homes/shared';
 import { ok } from '../../common/base/pagination';
+import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
+import { AuditService } from '../../infrastructure/audit/audit.service';
 import { WebCacheService } from '../../infrastructure/web-cache/web-cache.service';
+import { ListingsRepository } from './listings.repository';
 import { toInstants } from './open-house-times';
 import { type OpenHouseRow, OpenHousesRepository } from './open-houses.repository';
 
@@ -25,6 +28,8 @@ export const toOpenHouse = ({ id, startsAt, endsAt, timeZone }: OpenHouseRow): O
 export class OpenHousesService {
   constructor(
     private readonly openHouses: OpenHousesRepository,
+    private readonly listings: ListingsRepository,
+    private readonly audit: AuditService,
     private readonly webCache: WebCacheService,
   ) {}
 
@@ -32,7 +37,7 @@ export class OpenHousesService {
     return ok((await this.openHouses.upcoming(listingId)).map(toOpenHouse));
   }
 
-  async add(listingId: string, input: CreateOpenHouseInput) {
+  async add(listingId: string, input: CreateOpenHouseInput, user: CurrentUserData, ip: string) {
     const times = toInstants(input);
     const now = Date.now();
     if (
@@ -53,14 +58,37 @@ export class OpenHousesService {
         HttpStatus.UNPROCESSABLE_ENTITY,
       );
     }
+    await this.record('listing.open-house.add', listingId, user, ip, {
+      openHouseId: row.id,
+      startsAt: row.startsAt.toISOString(),
+    });
     await this.webCache.refresh(['listings']);
     return ok(toOpenHouse(row));
   }
 
-  async remove(listingId: string, id: string): Promise<void> {
+  async remove(listingId: string, id: string, user: CurrentUserData, ip: string): Promise<void> {
     if (!(await this.openHouses.remove(listingId, id))) {
       throw new AppError(ERROR_CODES.NOT_FOUND, 'Open house not found', HttpStatus.NOT_FOUND);
     }
+    await this.record('listing.open-house.remove', listingId, user, ip, { openHouseId: id });
     await this.webCache.refresh(['listings']);
+  }
+
+  private async record(
+    action: 'listing.open-house.add' | 'listing.open-house.remove',
+    listingId: string,
+    user: CurrentUserData,
+    ip: string,
+    meta: { openHouseId: string; startsAt?: string },
+  ) {
+    await this.audit.record({
+      actorId: user.id,
+      brokerageId: await this.listings.findBrokerageId(listingId),
+      action,
+      entity: 'listing',
+      entityId: listingId,
+      ip,
+      meta,
+    });
   }
 }

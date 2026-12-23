@@ -55,6 +55,10 @@ export class BrokeragesService {
     }
   }
 
+  async listNames() {
+    return ok(await this.brokerages.listNames());
+  }
+
   async getSite() {
     const site = await this.findSite();
     if (!site) return ok(null);

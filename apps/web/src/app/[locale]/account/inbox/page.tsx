@@ -1,9 +1,9 @@
-import { leadStatusSchema, type LeadStatus } from '@homes/shared';
+import { LEAD_STATUSES, leadStatusSchema, type LeadStatus } from '@homes/shared';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
+import { LinkFilter } from '@/components/common/link-filter';
 import { PageHeading } from '@/components/common/page-heading';
 import { TabNav } from '@/components/common/tab-nav';
-import { InboxFilter } from '@/features/leads/components/inbox-filter';
 import { LeadList } from '@/features/leads/components/lead-list';
 import { NewCount } from '@/features/leads/components/new-count';
 import { inboxCountsOptions, leadsOptions } from '@/features/leads/queries';
@@ -66,12 +66,13 @@ export default async function InboxPage({
               badge: <NewCount of={tab === 'sellers' ? 'sellerRequests' : 'leads'} />,
             }))}
           />
-          <InboxFilter
+          <LinkFilter
             label={t('inbox.filter')}
-            allLabel={t('inbox.all')}
-            statusLabel={(value) => t(`inbox.status.${value}`)}
-            hrefOf={(value) => hrefOf(current, value)}
-            current={status}
+            options={[undefined, ...LEAD_STATUSES].map((value) => ({
+              href: hrefOf(current, value),
+              label: value ? t(`inbox.status.${value}`) : t('inbox.all'),
+              isCurrent: value === status,
+            }))}
           />
         </div>
         {isSellers ? <SellerRequestList status={status} /> : <LeadList status={status} />}

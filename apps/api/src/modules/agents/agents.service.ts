@@ -10,7 +10,8 @@ import {
   type UpdateAgentProfileInput,
 } from '@homes/shared';
 import { AccountMailer } from '../../common/auth/account-mailer';
-import { cursorPage, decodeCursor, ok } from '../../common/base/pagination';
+import { nameCursor, readNameCursor } from '../../common/base/name-cursor';
+import { cursorPage, ok } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError, forbiddenError } from '../../common/errors/app-error';
 import type { Env } from '../../config/env';
@@ -48,15 +49,6 @@ const toAgent = ({ id, displayName, licenseNumber, agentProfile }: AgentRow): Ag
 /** Ảnh chân dung hiện nhỏ, không cần cỡ như ảnh nhà. */
 const PHOTO_EDGE = 1200;
 
-const nameCursor = ({ displayName, id }: { displayName: string; id: string }) => ({
-  name: displayName,
-  id,
-});
-function readNameCursor(cursor?: string) {
-  const after = cursor ? decodeCursor(cursor) : null;
-  return after && { name: String(after.name), id: String(after.id) };
-}
-
 @Injectable()
 export class AgentsService {
   constructor(
@@ -89,24 +81,52 @@ export class AgentsService {
     };
   }
 
+  async staffDetail(id: string) {
+    const [row, newClientCount] = await Promise.all([
+      this.agents.findStaff(id),
+      this.agents.countNewLeads(id),
+    ]);
+    if (!row) {
+      throw new AppError(ERROR_CODES.NOT_FOUND, 'Staff member not found', HttpStatus.NOT_FOUND);
+    }
+    const { displayName, createdAt, lockedAt, agentProfile, _count, ...member } = row;
+    return ok({
+      ...member,
+      name: displayName,
+      createdAt: createdAt.toISOString(),
+      isLocked: lockedAt !== null,
+      isPublished: agentProfile?.isPublished ?? false,
+      homeCount: _count.listings,
+      clientCount: _count.assignedLeads,
+      newClientCount,
+    });
+  }
+
   /** Cho người mất cả điện thoại lẫn mã dự phòng. Gọi lại khi đã gỡ thì không làm gì. */
   async resetMfa(id: string, locale: AppLocale, user: CurrentUserData, ip: string) {
-    const email = await this.agents.removeMfa(id);
-    if (!email) return;
+    const member = await this.agents.removeMfa(id);
+    if (!member) return;
     await this.audit.record({
       actorId: user.id,
-      brokerageId: user.brokerageId,
+      // Công ty của người bị gỡ: ADMIN gỡ hộ thì quản lý vẫn thấy trong lịch sử.
+      brokerageId: member.brokerageId,
       action: 'mfa.reset',
       entity: 'user',
       entityId: id,
       ip,
     });
     const origins = this.config.get('CORS_ORIGINS', { infer: true });
-    this.mail.sendAccountMail('mfaRemoved', email, locale, webPageUrl(origins, locale, '/login'));
+    this.mail.sendAccountMail(
+      'mfaRemoved',
+      member.email,
+      locale,
+      webPageUrl(origins, locale, '/login'),
+    );
   }
 
   async changeRole(id: string, role: StaffRole, user: CurrentUserData, ip: string) {
-    await this.agents.changeRole(id, role);
+    const from = await this.agents.changeRole(id, role);
+    if (from === role) return;
     await this.audit.record({
       actorId: user.id,
       brokerageId: user.brokerageId,
@@ -114,7 +134,7 @@ export class AgentsService {
       entity: 'user',
       entityId: id,
       ip,
-      meta: { role },
+      meta: { changes: [{ field: 'role', from, to: role }] },
     });
   }
 

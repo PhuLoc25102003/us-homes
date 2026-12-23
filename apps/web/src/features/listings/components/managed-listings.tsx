@@ -183,3 +183,34 @@ export function ManagedListings() {
     </div>
   );
 }
+
+/** Nhà do một người đứng tên, ở trang chi tiết của họ. */
+export function AgentHomes({ agentId }: { agentId: string }) {
+  const { t } = useTranslation();
+  const query = useManagedListings(null, agentId);
+  if (query.isPending) return <ManagedListingsSkeleton />;
+  if (!query.data) {
+    return <AccountError error={query.error} onRetry={() => void query.refetch()} />;
+  }
+  const homes = query.data.pages.flatMap((page) => page.data);
+  if (homes.length === 0) return <p className="text-text-muted">{t('users.noHomes')}</p>;
+  return (
+    <div className="flex flex-col gap-6">
+      <ul className="border-t border-border">
+        {homes.map((home) => (
+          <ManagedRow key={home.id} listing={home} />
+        ))}
+      </ul>
+      {query.hasNextPage ? (
+        <Button
+          variant="secondary"
+          loading={query.isFetchingNextPage}
+          onClick={() => void query.fetchNextPage()}
+          className="self-center"
+        >
+          {t('search.loadMore')}
+        </Button>
+      ) : null}
+    </div>
+  );
+}

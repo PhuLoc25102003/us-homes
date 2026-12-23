@@ -2,7 +2,10 @@
 
 import { ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { AppLink } from '@/components/common/app-link';
 import { MessageItem, MessageList } from '@/components/common/message-list';
+import { routes } from '@/lib/routes';
+import { useLocalePath } from '@/lib/use-locale-path';
 import { cn } from '@/lib/utils';
 import { useStaff } from '../hooks';
 import { ChangeStaffRole } from './change-staff-role';
@@ -12,6 +15,7 @@ import { ResetStaffMfa } from './reset-staff-mfa';
 /** `canManage`: quản lý công ty. ADMIN chỉ xem và gỡ xác thực hai lớp. */
 export function StaffList({ canManage }: { canManage: boolean }) {
   const { t } = useTranslation();
+  const toPath = useLocalePath();
   return (
     <MessageList
       query={useStaff()}
@@ -27,7 +31,16 @@ export function StaffList({ canManage }: { canManage: boolean }) {
             <div className="grid gap-x-6 gap-y-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_8rem_17rem]">
               <div className="min-w-0">
                 <h2 className="text-h3 font-semibold break-words">
-                  {isSelf ? t('staff.you', { name }) : name}
+                  {isSelf ? (
+                    t('staff.you', { name })
+                  ) : (
+                    <AppLink
+                      href={toPath(routes.staffMember(id))}
+                      className="relative underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-2.5"
+                    >
+                      {name}
+                    </AppLink>
+                  )}
                 </h2>
                 <p className="break-words text-text-muted">{email}</p>
               </div>

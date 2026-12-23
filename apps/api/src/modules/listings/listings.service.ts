@@ -1,5 +1,6 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
+  type ActivityChange,
   areaPath,
   ERROR_CODES,
   FILTER_FIELDS,
@@ -32,6 +33,7 @@ import { BrokeragesService } from '../brokerages/brokerages.service';
 import {
   type CardRow,
   type DetailRow,
+  type EditableRow,
   ListingsRepository,
   type ManagedRow,
   PRICE_HISTORY_LENGTH,
@@ -86,7 +88,12 @@ function toPriceHistory(events: DetailRow['priceEvents']): PriceEvent[] {
 
 /** Cùng điều kiện với trang của agent, để thẻ ở trang nhà không dẫn tới trang 404. */
 function toPublicAgent(agent: DetailRow['agent'], siteId?: string): ListingDetail['agent'] {
-  if (!agent?.agentProfile?.isPublished || agent.deletedAt || agent.brokerageId !== siteId) {
+  if (
+    !agent?.agentProfile?.isPublished ||
+    agent.deletedAt ||
+    agent.lockedAt ||
+    agent.brokerageId !== siteId
+  ) {
     return null;
   }
   if (agent.role !== 'AGENT' && agent.role !== 'BROKER_ADMIN') return null;
@@ -143,6 +150,16 @@ const MAX_ZIPS = 12;
 const SITEMAP_PAGE_SIZE = 5000;
 /** Lấy dư ở mỗi phía giá để còn chọn nhà cùng loại. */
 const SIMILAR_CANDIDATES = 12;
+
+/** Trường nào thật sự đổi, kèm giá trị cũ và mới. Form gửi mọi trường, kể cả trường giữ nguyên. */
+function changesOf(before: EditableRow, input: UpdateListingInput): ActivityChange[] {
+  const fields = Object.keys(input) as (keyof UpdateListingInput)[];
+  return fields.flatMap((field) => {
+    const to = input[field];
+    const from = before[field];
+    return to === undefined || to === from ? [] : [{ field, from, to }];
+  });
+}
 
 @Injectable()
 export class ListingsService {
@@ -284,7 +301,7 @@ export class ListingsService {
     return { ...page, data: page.data.map((row) => toManaged(row, user)) };
   }
 
-  async create(input: CreateListingInput, user: CurrentUserData) {
+  async create(input: CreateListingInput, user: CurrentUserData, ip: string) {
     const { latitude, longitude } = input;
     const point =
       latitude !== undefined && longitude !== undefined
@@ -294,21 +311,34 @@ export class ListingsService {
       { ...input, ...point },
       { agentId: user.id, brokerageId: user.brokerageId },
     );
+    await this.audit.record({
+      actorId: user.id,
+      brokerageId: user.brokerageId,
+      action: 'listing.create',
+      entity: 'listing',
+      entityId: created.id,
+      ip,
+    });
     await this.webCache.refresh(['listings']);
     return ok(created);
   }
 
-  async update(id: string, input: UpdateListingInput, user: CurrentUserData) {
+  async update(id: string, input: UpdateListingInput, user: CurrentUserData, ip: string) {
     const point = await this.movedPoint(id, input);
     const updated = await this.listings.update(id, { ...input, ...point });
-    await this.audit.record({
-      actorId: user.id,
-      brokerageId: updated.brokerageId,
-      action: 'listing.update',
-      entity: 'listing',
-      entityId: id,
-      meta: { fields: Object.keys(input), ...(input.status && { status: input.status }) },
-    });
+    const changes = changesOf(updated.before, input);
+    // Bấm lưu mà không đổi gì thì không có gì để ghi.
+    if (changes.length > 0) {
+      await this.audit.record({
+        actorId: user.id,
+        brokerageId: updated.brokerageId,
+        action: 'listing.update',
+        entity: 'listing',
+        entityId: id,
+        ip,
+        meta: { changes },
+      });
+    }
     await this.webCache.refresh(['listings']);
     return ok({ id: updated.id });
   }

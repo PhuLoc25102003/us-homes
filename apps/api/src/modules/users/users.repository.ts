@@ -1,7 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import { oauthProviderSchema, type AuthUser, type OAuthProvider } from '@homes/shared';
+import {
+  oauthProviderSchema,
+  type AuthUser,
+  type OAuthProvider,
+  type UpdateUserAccessInput,
+  type UserSearch,
+} from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import { Prisma } from '../../generated/prisma/client';
+import { afterName } from '../../common/base/name-cursor';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 const UNIQUE_VIOLATION = 'P2002';
@@ -23,6 +30,75 @@ export function toAuthUser({ id, email, displayName, role }: AuthUser): AuthUser
   return { id, email, displayName, role };
 }
 
+const STAFF_ROLES = ['AGENT', 'BROKER_ADMIN'] as const;
+
+const SUMMARY_SELECT = {
+  id: true,
+  email: true,
+  displayName: true,
+  role: true,
+  lockedAt: true,
+  brokerage: { select: { id: true, name: true } },
+} satisfies Prisma.UserSelect;
+
+/** Người nhận được nhà và khách khi `id` rời công ty. */
+const heirsOf = (id: string, brokerageId: string) =>
+  ({
+    id: { not: id },
+    brokerageId,
+    role: { in: [...STAFF_ROLES] },
+    deletedAt: null,
+    lockedAt: null,
+  }) satisfies Prisma.UserWhereInput;
+
+/**
+ * Nhà và khách của công ty sang tên `transferToId` (hoặc để trống), hồ sơ công khai ẩn đi và mọi
+ * phiên bị đóng. Không đổi vai trò. Trả `null`, không đổi gì, nếu người nhận không hợp lệ.
+ */
+export async function leaveBrokerage(
+  tx: Prisma.TransactionClient,
+  id: string,
+  brokerageId: string,
+  transferToId: string | null,
+): Promise<{ listings: number; leads: number } | null> {
+  if (transferToId) {
+    const heir = await tx.user.count({
+      where: { AND: [{ id: transferToId }, heirsOf(id, brokerageId)] },
+    });
+    if (heir === 0) return null;
+  }
+  const listings = await tx.listing.updateMany({
+    where: { agentId: id, brokerageId },
+    data: { agentId: transferToId },
+  });
+  const leads = await tx.lead.updateMany({
+    where: { assignedAgentId: id, brokerageId },
+    data: { assignedAgentId: transferToId },
+  });
+  await tx.agentProfile.updateMany({ where: { userId: id }, data: { isPublished: false } });
+  await tx.session.deleteMany({ where: { userId: id } });
+  return { listings: listings.count, leads: leads.count };
+}
+
+interface Access {
+  role: UserSearch['role'];
+  brokerageName: string | null;
+}
+export type UpdateAccessResult =
+  | {
+      status: 'updated';
+      /** Công ty có người rời đi, hoặc công ty vừa nhận người. */
+      brokerageId: string | null;
+      before: Access;
+      after: Access;
+      moved: { listings: number; leads: number };
+    }
+  | { status: 'not-found' }
+  | { status: 'is-admin' }
+  | { status: 'unverified' }
+  | { status: 'no-brokerage' }
+  | { status: 'no-heir' };
+
 @Injectable()
 export class UsersRepository extends BaseRepository {
   constructor(prisma: PrismaService) {
@@ -33,6 +109,110 @@ export class UsersRepository extends BaseRepository {
     return this.prisma.user.findFirst({
       where: { id, deletedAt: null },
       select: ACCOUNT_SELECT,
+    });
+  }
+
+  /** Mọi tài khoản còn dùng, xếp theo tên. */
+  search(
+    { text, role }: Pick<UserSearch, 'text' | 'role'>,
+    after: { name: string; id: string } | null,
+    take: number,
+  ) {
+    const contains = { contains: text, mode: 'insensitive' } as const;
+    return this.prisma.user.findMany({
+      where: {
+        deletedAt: null,
+        role,
+        AND: [
+          text ? { OR: [{ email: contains }, { displayName: contains }] } : {},
+          afterName(after) ?? {},
+        ],
+      },
+      orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
+      take,
+      select: SUMMARY_SELECT,
+    });
+  }
+
+  async findDetail(id: string) {
+    const user = await this.prisma.user.findFirst({
+      where: { id, deletedAt: null },
+      select: {
+        ...SUMMARY_SELECT,
+        emailVerified: true,
+        mfaEnabled: true,
+        createdAt: true,
+        accounts: { select: { providerId: true } },
+        _count: { select: { listings: { where: { deletedAt: null } }, assignedLeads: true } },
+      },
+    });
+    if (!user) return null;
+    const coworkers = user.brokerage
+      ? await this.prisma.user.findMany({
+          where: heirsOf(id, user.brokerage.id),
+          orderBy: { displayName: 'asc' },
+          select: { id: true, displayName: true },
+        })
+      : [];
+    return { ...user, coworkers };
+  }
+
+  /** Đổi vai trò và công ty. Rời công ty cũ thì bàn giao nhà và khách trong cùng transaction. */
+  updateAccess(
+    id: string,
+    { role, brokerageId, transferToId }: UpdateUserAccessInput,
+  ): Promise<UpdateAccessResult> {
+    return this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.findFirst({
+        where: { id, deletedAt: null },
+        select: { ...SUMMARY_SELECT, emailVerified: true },
+      });
+      if (!user) return { status: 'not-found' };
+      if (user.role === 'ADMIN') return { status: 'is-admin' };
+      // Chưa xác minh thì có thể không phải chủ email: không trao quyền nhân viên.
+      if (role !== 'BUYER' && !user.emailVerified) return { status: 'unverified' };
+      const next = brokerageId
+        ? await tx.brokerage.findUnique({ where: { id: brokerageId }, select: { name: true } })
+        : null;
+      if (brokerageId && !next) return { status: 'no-brokerage' };
+
+      const old = user.brokerage;
+      let moved = { listings: 0, leads: 0 };
+      if (old && old.id !== brokerageId) {
+        const result = await leaveBrokerage(tx, id, old.id, transferToId);
+        if (!result) return { status: 'no-heir' };
+        moved = result;
+      }
+      await tx.user.update({ where: { id }, data: { role, brokerageId }, select: { id: true } });
+      return {
+        status: 'updated',
+        brokerageId: old?.id ?? brokerageId,
+        before: { role: user.role, brokerageName: old?.name ?? null },
+        after: { role, brokerageName: next?.name ?? null },
+        moved,
+      };
+    });
+  }
+
+  /** Khoá thì đóng mọi phiên. `hasChanged` là `false` khi đã ở trạng thái đó. */
+  setLocked(
+    id: string,
+    isLocked: boolean,
+  ): Promise<{ isAdmin: boolean; brokerageId: string | null; hasChanged: boolean } | null> {
+    return this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.findFirst({
+        where: { id, deletedAt: null },
+        select: { role: true, brokerageId: true },
+      });
+      if (!user) return null;
+      const { brokerageId } = user;
+      if (user.role === 'ADMIN') return { isAdmin: true, brokerageId, hasChanged: false };
+      const { count } = await tx.user.updateMany({
+        where: { id, lockedAt: isLocked ? null : { not: null } },
+        data: { lockedAt: isLocked ? new Date() : null },
+      });
+      if (isLocked) await tx.session.deleteMany({ where: { userId: id } });
+      return { isAdmin: false, brokerageId, hasChanged: count > 0 };
     });
   }
 

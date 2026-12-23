@@ -4,6 +4,7 @@ import {
   CircleUser,
   Ellipsis,
   Heart,
+  History,
   House,
   IdCard,
   Mail,
@@ -19,7 +20,7 @@ import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { cn } from '@/lib/utils';
 import { useMe } from '../hooks';
-import { isAgent, isManager, isStaff } from '../queries';
+import { isAgent, isManager, isSiteSupport, isStaff } from '../queries';
 
 interface Item {
   href: string;
@@ -154,6 +155,12 @@ export function AccountNav({ inboxBadge }: { inboxBadge: ReactNode }) {
         ]
       : []),
     ...(isManager(user) ? [item(routes.staff, t('account.staff'), t('account.staff'), Users)] : []),
+    ...(isSiteSupport(user)
+      ? [item(routes.users, t('account.users'), t('account.users'), Users)]
+      : []),
+    ...(isManager(user) || isSiteSupport(user)
+      ? [item(routes.activity, t('account.activity'), t('account.activity'), History)]
+      : []),
   ];
   const personal = [
     item(routes.savedHomes, t('nav.saved'), t('account.short.saved'), Heart),

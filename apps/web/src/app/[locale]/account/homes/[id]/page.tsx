@@ -1,7 +1,11 @@
-import { BackToHomes } from '../_components/back-to-homes';
+import { BackLink } from '@/components/common/back-link';
+import { localePath } from '@/lib/locale-path';
+import { routes } from '@/lib/routes';
 import { PageHeading } from '@/components/common/page-heading';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
+import { ListingActivity } from '@/features/activity/components/activity-list';
+import { listingActivityOptions } from '@/features/activity/queries';
 import { EditListing } from '@/features/listings/components/edit-listing';
 import { managedListingOptions, photosOptions } from '@/features/listings/queries';
 import { sessionApi } from '@/lib/api/server';
@@ -26,12 +30,22 @@ export default async function EditHomePage({ params }: PageProps<'/[locale]/acco
   await Promise.all([
     queryClient.prefetchQuery(managedListingOptions(id, api)),
     queryClient.prefetchQuery(photosOptions(id, api)),
+    queryClient.prefetchInfiniteQuery(listingActivityOptions(id, api)),
   ]);
   return (
     <>
-      <PageHeading title={t('manage.editTitle')} back={<BackToHomes locale={locale} t={t} />} />
+      <PageHeading
+        title={t('manage.editTitle')}
+        back={<BackLink href={localePath(locale, routes.manageHomes)} label={t('manage.back')} />}
+      />
       <HydrationBoundary state={dehydrate(queryClient)}>
         <EditListing id={id} />
+        <section aria-labelledby="history-title" className="flex flex-col gap-4">
+          <h2 id="history-title" className="text-h2">
+            {t('activity.ofHome')}
+          </h2>
+          <ListingActivity id={id} />
+        </section>
       </HydrationBoundary>
     </>
   );

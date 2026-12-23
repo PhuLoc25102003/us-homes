@@ -21,6 +21,7 @@ import {
   cursorPaginationSchema,
   removeStaffSchema,
   resetStaffMfaSchema,
+  staffDetailResponseSchema,
   staffPageSchema,
   updateAgentProfileSchema,
 } from '@homes/shared';
@@ -129,6 +130,16 @@ export class AgentsController {
     @Ip() ip: string,
   ) {
     return this.agents.resetMfa(id, locale, user, ip);
+  }
+
+  @Get('staff/:id')
+  @Roles('BROKER_ADMIN', 'ADMIN')
+  @CheckOwnership('staff')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'One person on your staff, with how many homes and clients they have' })
+  @ApiZodResponse(staffDetailResponseSchema)
+  staffDetail(@Param('id') id: string) {
+    return this.agents.staffDetail(id);
   }
 
   @Patch('staff/:id')

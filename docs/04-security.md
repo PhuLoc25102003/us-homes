@@ -48,14 +48,17 @@
 
 `AuthGuard` mặc định chặn mọi route. `@Public()` mở route. `@Roles` và `@CheckOwnership` cho vai trò và quyền sở hữu, kèm `brokerageId` để tách tenant. Mỗi route có test "B không đọc được của A".
 
-| Việc                       | AGENT              | BROKER_ADMIN | ADMIN      |
-| -------------------------- | ------------------ | ------------ | ---------- |
-| Xem nhà để quản lý         | Cả công ty         | Cả công ty   | Mọi nhà    |
-| Sửa, gỡ nhà                | Nhà mình đứng tên  | Cả công ty   | Mọi nhà    |
-| Đọc khách hỏi mua          | Khách gửi cho mình | Cả công ty   | Không được |
-| Đọc yêu cầu bán nhà        | Cả công ty         | Cả công ty   | Không được |
-| Xem nhân viên, gỡ hai lớp  | Không được         | Cả công ty   | Mọi người  |
-| Mời, đổi vai trò, gỡ người | Không được         | Cả công ty   | Không được |
+| Việc                                 | AGENT              | BROKER_ADMIN | ADMIN               |
+| ------------------------------------ | ------------------ | ------------ | ------------------- |
+| Xem nhà để quản lý                   | Cả công ty         | Cả công ty   | Mọi nhà             |
+| Sửa, gỡ nhà                          | Nhà mình đứng tên  | Cả công ty   | Mọi nhà             |
+| Đọc khách hỏi mua                    | Khách gửi cho mình | Cả công ty   | Không được          |
+| Đọc yêu cầu bán nhà                  | Cả công ty         | Cả công ty   | Không được          |
+| Xem nhân viên, gỡ hai lớp            | Không được         | Cả công ty   | Mọi người           |
+| Mời, gỡ người                        | Không được         | Cả công ty   | Không được          |
+| Đổi vai trò người trong công ty      | Không được         | Cả công ty   | Mọi người trừ ADMIN |
+| Xem mọi tài khoản, đổi công ty, khoá | Không được         | Không được   | Mọi người trừ ADMIN |
+| Lịch sử thay đổi                     | Nhà mình đứng tên  | Cả công ty   | Cả trang            |
 
 Mỗi lần đọc hộp thư ghi `AuditLog`. ADMIN là hỗ trợ kỹ thuật nên không đọc thông tin cá nhân của khách. Nhà không tồn tại trả 404 cho mọi vai trò.
 
@@ -64,8 +67,20 @@ Lời mời làm nhân viên:
 - Mã trong mail là 32 byte ngẫu nhiên, dùng một lần, 7 ngày. Database chỉ có bản băm; mã gửi bằng POST nên không nằm trong log của API.
 - Cầm mã nghĩa là chủ hộp thư, nên người đã có tài khoản không cần đăng nhập để nhận lời. Nhận lời không mở phiên: vẫn phải đăng nhập và bật hai lớp.
 - Email có tài khoản **chưa xác minh** thì có thể do người khác tạo trước. Nhận lời sẽ đặt lại tên, mật khẩu và xoá mọi phiên, cách đăng nhập, passkey cũ.
-- Không ai đổi vai trò hay gỡ chính mình, nên công ty luôn còn ít nhất một quản lý. `ADMIN` chỉ đặt trong database, không giao được qua API.
+- Quản lý không đổi vai trò hay gỡ chính mình, nên không tự làm công ty mất quản lý cuối cùng. `ADMIN` chỉ đặt trong database, không giao được qua API.
 - Gỡ một người thì họ bị đăng xuất, hồ sơ công khai ẩn đi, và phải chọn người nhận nhà với khách của họ.
+
+ADMIN đổi quyền ở trang "Users":
+
+- Không đổi, khoá được tài khoản ADMIN nào, kể cả của mình, và không phong ai làm ADMIN: chỉ làm trong database.
+- Chỉ trao quyền nhân viên cho email đã xác minh. Đổi quyền có hiệu lực ngay, vì API đọc vai trò từ database ở mỗi request.
+- Rời công ty hoặc bị khoá thì mọi phiên bị đóng.
+
+Nhật ký (`AuditLog`):
+
+- Mọi thao tác khai báo ở `ACTIVITY_ACTIONS` trong `@homes/shared`; thao tác chưa khai báo thì không biên dịch được.
+- Sửa nhà, đổi vai trò lưu `meta.changes`: trường nào, giá trị cũ, giá trị mới. Bấm lưu mà không đổi gì thì không ghi.
+- API lịch sử không trả IP, tên hay nội dung tin của khách, và nằm trong phạm vi công ty của dòng nhật ký.
 
 Hết phiên khi đang ở `/account` thì chuyển sang `/login`. Đăng xuất ở `/account` tải lại hẳn trang để dữ liệu khách rời bộ nhớ.
 

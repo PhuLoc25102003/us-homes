@@ -5,6 +5,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Ip,
   Param,
   Patch,
   Post,
@@ -33,6 +34,7 @@ import {
   managedListingQuerySchema,
   sitemapAreasResponseSchema,
   updateListingSchema,
+  photoUploadResponseSchema,
 } from '@homes/shared';
 import type {
   CreateListingInput,
@@ -54,12 +56,16 @@ import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { PublicCache } from '../../common/interceptors/public-cache.interceptor';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
+import { ListingPhotosService } from './listing-photos.service';
 import { ListingsService } from './listings.service';
 
 @ApiTags('listings')
 @Controller('listings')
 export class ListingsController {
-  constructor(private readonly listings: ListingsService) {}
+  constructor(
+    private readonly listings: ListingsService,
+    private readonly photos: ListingPhotosService,
+  ) {}
 
   @Public()
   @PublicCache()
@@ -191,6 +197,15 @@ export class ListingsController {
     return this.listings.similar(id);
   }
 
+  @Get('photo-upload')
+  @Roles('AGENT', 'BROKER_ADMIN', 'ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Whether this server accepts photos, asked before a listing exists' })
+  @ApiZodResponse(photoUploadResponseSchema)
+  photoUpload() {
+    return this.photos.canUpload();
+  }
+
   @Post()
   @Roles('AGENT', 'BROKER_ADMIN', 'ADMIN')
   @ApiCookieAuth()
@@ -200,8 +215,9 @@ export class ListingsController {
   create(
     @Body(new ZodValidationPipe(createListingSchema)) dto: CreateListingInput,
     @CurrentUser() user: CurrentUserData,
+    @Ip() ip: string,
   ) {
-    return this.listings.create(dto, user);
+    return this.listings.create(dto, user, ip);
   }
 
   @Patch(':id')
@@ -214,8 +230,9 @@ export class ListingsController {
     @Param('id') id: string,
     @Body(new ZodValidationPipe(updateListingSchema)) dto: UpdateListingInput,
     @CurrentUser() user: CurrentUserData,
+    @Ip() ip: string,
   ) {
-    return this.listings.update(id, dto, user);
+    return this.listings.update(id, dto, user, ip);
   }
 
   @Delete(':id')

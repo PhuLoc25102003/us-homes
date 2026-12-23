@@ -128,6 +128,8 @@ Theo `docs/09-tech-stack.md`.
 - [x] Đăng nhập, đăng ký bằng hộp nhỏ ngay trên trang đang xem, xong thì về lại trang đó; nhớ tài khoản cũ trên máy; vào bằng mã gửi qua mail (#73).
 - [x] Đăng nhập hỏi mật khẩu trước, mã gửi qua mail là cách phụ; đăng xuất có hộp hỏi lại; trang của người mua bỏ cột menu tài khoản, chuyển vào menu ở header (#75).
 - [x] Quản lý mời người qua email, đổi vai trò và gỡ người, chuyển nhà với khách sang người khác; tài khoản mẫu và test cho hỗ trợ hệ thống; trang sửa nhà dùng hết bề ngang (#77).
+- [x] Hỗ trợ hệ thống tìm, đổi vai trò, đổi công ty, khoá tài khoản; quản lý xem chi tiết từng nhân viên; lịch sử thay đổi có giá trị cũ và mới (#79).
+- [x] Thêm ảnh ngay lúc tạo nhà, chọn nhiều ảnh một lần, lưới ảnh gọn với nút thêm luôn trong tầm tay (#79).
 - [ ] Hỗ trợ hệ thống tạo công ty mới và mời quản lý đầu tiên, làm khi có công ty thứ hai dùng web.
 - [x] Trang dưới `/account` không còn chớp khung chờ khi mở; link chia sẻ luôn có ảnh (#40).
 - [x] Bản đồ: tìm khi kéo (`/listings/map` theo bbox) (#20).

@@ -11,6 +11,22 @@ export function assertPhotoFile(file: File): void {
   }
 }
 
+const previews = new WeakMap<File, string>();
+
+/** Địa chỉ để xem ảnh trong máy khi chưa tải lên. Mỗi file chỉ tạo một lần. */
+export function previewUrl(file: File): string {
+  const url = previews.get(file) ?? URL.createObjectURL(file);
+  previews.set(file, url);
+  return url;
+}
+
+/** Trả bộ nhớ khi không còn hiện ảnh này. */
+export function releasePreview(file: File): void {
+  const url = previews.get(file);
+  if (url) URL.revokeObjectURL(url);
+  previews.delete(file);
+}
+
 const REASONS: Partial<Record<string, 'type' | 'size' | 'limit'>> = {
   [ERROR_CODES.UNSUPPORTED_MEDIA_TYPE]: 'type',
   [ERROR_CODES.PAYLOAD_TOO_LARGE]: 'size',

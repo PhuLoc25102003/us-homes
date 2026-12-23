@@ -27,7 +27,7 @@ import type {
 import { browserApi, photoRequest } from '@/lib/api/client';
 import { useLocale } from '@/lib/use-locale';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
-import { assertPhotoFile } from '@/lib/photo-file';
+import { assertPhotoFile, releasePreview } from '@/lib/photo-file';
 import {
   areasOptions,
   listingDetailOptions,
@@ -39,6 +39,7 @@ import {
   savedHomesOptions,
   savedSearchesOptions,
   openHousesOptions,
+  canUploadPhotosOptions,
   photosOptions,
   priceEmailOptions,
   relaxOptions,
@@ -340,9 +341,9 @@ export function useRemoveSearch(id: string) {
   });
 }
 
-export function useManagedListings(status: ListingStatus | null) {
+export function useManagedListings(status: ListingStatus | null, agentId?: string) {
   return useInfiniteQuery({
-    ...managedListingsOptions(status, browserApi),
+    ...managedListingsOptions(status, browserApi, agentId),
     placeholderData: keepPreviousData,
   });
 }
@@ -419,34 +420,48 @@ function useSetPhotos(id: string) {
 }
 
 /**
- * Tải ảnh lên lần lượt từng tấm, theo đúng thứ tự đã chọn. `uploads` là các ảnh đang chờ, đang tải
- * và bị lỗi; chúng nằm ở bộ nhớ của TanStack Query nên sang trang khác rồi quay lại vẫn còn.
+ * Tải ảnh lên lần lượt từng tấm, theo đúng thứ tự đã chọn. Các lượt tải nằm ở bộ nhớ của TanStack
+ * Query, nên chạy tiếp khi sang trang khác. Nhận `id` lúc gọi, vì nhà mới chỉ có `id` sau khi lưu.
  */
-export function usePhotoUploads(id: string) {
+export function useUploadPhotos() {
   const queryClient = useQueryClient();
   const refresh = useRefreshListings();
-  const setPhotos = useSetPhotos(id);
-  const mutationKey = listingKeys.photoUploads(id);
-  const cache = queryClient.getMutationCache();
-  const { mutate: upload } = useMutation({
-    mutationKey,
-    scope: { id: mutationKey.join() },
-    gcTime: 60 * 60_000,
-    mutationFn: async (file: File) => {
-      assertPhotoFile(file);
-      const { data, error, response } = await browserApi.POST('/api/v1/listings/{id}/photos', {
-        params: { path: { id } },
-        ...photoRequest(file),
+  return (id: string, files: File[]) => {
+    const mutationKey = listingKeys.photoUploads(id);
+    for (const file of files) {
+      const upload = queryClient.getMutationCache().build(queryClient, {
+        mutationKey,
+        scope: { id: mutationKey.join() },
+        gcTime: 60 * 60_000,
+        mutationFn: async (photo: File) => {
+          assertPhotoFile(photo);
+          const { data, error, response } = await browserApi.POST('/api/v1/listings/{id}/photos', {
+            params: { path: { id } },
+            ...photoRequest(photo),
+          });
+          if (!data) throw toHttpError(response.status, error);
+          return data.data;
+        },
+        onSuccess: (added: ManagedPhoto) => {
+          queryClient.setQueryData(
+            photosOptions(id, browserApi).queryKey,
+            (old) => old && { ...old, photos: [...old.photos, added] },
+          );
+          releasePreview(file);
+          // Chỉ làm mới các trang khác sau tấm cuối.
+          if (queryClient.isMutating({ mutationKey }) === 1) void refresh();
+        },
       });
-      if (!data) throw toHttpError(response.status, error);
-      return data.data;
-    },
-    onSuccess: (photo) => {
-      setPhotos((photos) => [...photos, photo]);
-      // Chỉ làm mới các trang khác sau tấm cuối.
-      if (queryClient.isMutating({ mutationKey }) === 1) void refresh();
-    },
-  });
+      // Lỗi hiện ở danh sách ảnh, từ trạng thái của lượt tải.
+      void upload.execute(file).catch(() => undefined);
+    }
+  };
+}
+
+/** Các ảnh của một nhà đang chờ, đang tải hoặc bị lỗi. */
+export function usePhotoUploads(id: string) {
+  const cache = useQueryClient().getMutationCache();
+  const mutationKey = listingKeys.photoUploads(id);
   const uploads = useMutationState({
     filters: { mutationKey, predicate: ({ state }) => state.status !== 'success' },
     select: ({ mutationId, state }) => ({
@@ -460,8 +475,10 @@ export function usePhotoUploads(id: string) {
     const failed = cache.find({ mutationKey, predicate: (item) => item.mutationId === uploadId });
     if (failed) cache.remove(failed);
   };
-  return { uploads, upload, dismiss };
+  return { uploads, dismiss };
 }
+
+export const useCanUploadPhotos = () => useQuery(canUploadPhotosOptions(browserApi));
 
 /** Lưu thứ tự, mô tả và ngày đêm. Màn hình đổi ngay; các lần lưu chạy lần lượt để không đè nhau. */
 export function useUpdatePhotos(id: string) {

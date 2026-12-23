@@ -289,6 +289,8 @@ export type UpdateListingInput = z.infer<typeof updateListingSchema>;
 /** Danh sách nhà trong trang quản lý: mọi trạng thái, lọc được theo trạng thái. */
 export const managedListingQuerySchema = cursorPaginationSchema.extend({
   status: listingStatusSchema.optional(),
+  /** Chỉ nhà do người này đứng tên. */
+  agentId: z.string().min(1).max(100).optional(),
 });
 export type ManagedListingQuery = z.infer<typeof managedListingQuerySchema>;
 
@@ -324,6 +326,7 @@ export const managedPhotoSchema = listingPhotoSchema.extend({
 export type ManagedPhoto = z.infer<typeof managedPhotoSchema>;
 export const managedPhotoResponseSchema = envelope(managedPhotoSchema);
 /** `canUpload` là `false` khi máy chủ chưa có kho ảnh. */
+export const photoUploadResponseSchema = envelope(z.object({ canUpload: z.boolean() }));
 export const managedPhotosResponseSchema = envelope(
   z.object({ canUpload: z.boolean(), photos: z.array(managedPhotoSchema) }),
 );

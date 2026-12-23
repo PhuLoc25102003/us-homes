@@ -9,7 +9,6 @@ import type {
   ListingMapQuery,
   ListingRelaxQuery,
   ListingSearch,
-  ListingStatus,
   ManagedListingQuery,
   RelaxedFilter,
   UpdateListingInput,
@@ -102,10 +101,33 @@ const detailSelect = () =>
         brokerageId: true,
         role: true,
         deletedAt: true,
+        lockedAt: true,
         agentProfile: { select: { photoUrl: true, isPublished: true } },
       },
     },
   }) satisfies Prisma.ListingSelect;
+
+/** Các trường sửa được trong form, để so trước và sau khi sửa. */
+const EDITABLE_SELECT = {
+  priceUsd: true,
+  status: true,
+  type: true,
+  beds: true,
+  baths: true,
+  sqft: true,
+  lotSqft: true,
+  yearBuilt: true,
+  hoaMonthlyUsd: true,
+  propertyTaxYearlyUsd: true,
+  addressLine: true,
+  city: true,
+  state: true,
+  postalCode: true,
+  latitude: true,
+  longitude: true,
+  description: true,
+} satisfies Record<keyof UpdateListingInput, true>;
+export type EditableRow = Prisma.ListingGetPayload<{ select: typeof EDITABLE_SELECT }>;
 
 export type DetailRow = Prisma.ListingGetPayload<{ select: ReturnType<typeof detailSelect> }>;
 
@@ -371,13 +393,14 @@ export class ListingsRepository extends BaseRepository {
    */
   listManaged(
     scope: { agentId: string; brokerageId: string | null } | null,
-    { status, cursor, limit }: ManagedListingQuery,
+    { status, agentId: ownerId, cursor, limit }: ManagedListingQuery,
   ): Promise<ManagedRow[]> {
     const { agentId, brokerageId } = scope ?? {};
     return this.prisma.listing.findMany({
       where: {
         AND: [
           { deletedAt: null, source: { in: OWN_LISTING_SOURCES }, ...(status && { status }) },
+          ownerId ? { agentId: ownerId } : {},
           scope ? { OR: [{ agentId }, ...(brokerageId ? [{ brokerageId }] : [])] } : {},
           keysetWhere('newest', cursor),
         ],
@@ -386,6 +409,15 @@ export class ListingsRepository extends BaseRepository {
       take: limit + 1,
       select: managedSelect(),
     });
+  }
+
+  /** Công ty của nhà, để ghi nhật ký đúng công ty khi ADMIN sửa hộ. */
+  async findBrokerageId(id: string): Promise<string | null> {
+    const row = await this.prisma.listing.findUnique({
+      where: { id },
+      select: { brokerageId: true },
+    });
+    return row?.brokerageId ?? null;
   }
 
   findAddress(id: string) {
@@ -421,18 +453,20 @@ export class ListingsRepository extends BaseRepository {
   update(
     id: string,
     data: UpdateListingInput | Prisma.ListingUncheckedUpdateInput,
-  ): Promise<{ id: string; brokerageId: string | null }> {
+  ): Promise<{ id: string; brokerageId: string | null; before: EditableRow }> {
     return this.prisma.$transaction(async (tx) => {
       // Khoá dòng: hai người sửa cùng lúc thì người sau thấy đúng giá người trước vừa đặt.
-      const [before] = await tx.$queryRaw<{ priceUsd: number; status: ListingStatus }[]>`
-        SELECT "priceUsd", "status"::text AS "status" FROM "Listing" WHERE "id" = ${id} FOR UPDATE
-      `;
+      await tx.$queryRaw`SELECT 1 FROM "Listing" WHERE "id" = ${id} FOR UPDATE`;
+      const before = await tx.listing.findUniqueOrThrow({
+        where: { id },
+        select: EDITABLE_SELECT,
+      });
       const after = await tx.listing.update({
         where: { id },
         data,
         select: { id: true, brokerageId: true, priceUsd: true, status: true },
       });
-      if (before && (before.priceUsd !== after.priceUsd || before.status !== after.status)) {
+      if (before.priceUsd !== after.priceUsd || before.status !== after.status) {
         await tx.listingPriceEvent.create({
           data: {
             listingId: id,
@@ -443,7 +477,7 @@ export class ListingsRepository extends BaseRepository {
           select: { id: true },
         });
       }
-      return { id: after.id, brokerageId: after.brokerageId };
+      return { id: after.id, brokerageId: after.brokerageId, before };
     });
   }
 

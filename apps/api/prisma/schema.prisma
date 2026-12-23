@@ -455,6 +455,7 @@ model AuditLog {
   @@index([createdAt])
   @@index([actorId, createdAt])
   @@index([brokerageId, createdAt])
+  @@index([entityId, createdAt])
 }
 
 /// Passkey, do Better Auth ghi. Chỉ có khoá công khai: khoá bí mật không rời máy của người dùng.
