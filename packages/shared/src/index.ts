@@ -8,6 +8,7 @@ export * from './schemas/lead';
 export * from './schemas/listing';
 export * from './schemas/open-house';
 export * from './schemas/saved-home';
+export * from './schemas/search-group';
 export * from './schemas/pagination';
 export * from './schemas/passkey';
 export * from './schemas/seller-request';

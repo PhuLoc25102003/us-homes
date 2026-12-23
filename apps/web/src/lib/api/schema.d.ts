@@ -1156,6 +1156,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/search-group": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People the caller looks for a home with */
+        get: operations["SearchGroupsController_find"];
+        put?: never;
+        post?: never;
+        /** Leave the group. Any open invite stops working */
+        delete: operations["SearchGroupsController_leave"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search-group/homes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Homes saved by anyone in the group, most saved first */
+        get: operations["SearchGroupsController_homes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search-group/invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make a one-time invite. The one made before stops working */
+        post: operations["SearchGroupsController_invite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search-group/offer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Who is in the group that the invite opens */
+        post: operations["SearchGroupsController_offer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search-group/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Join with an invite */
+        post: operations["SearchGroupsController_join"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/leads": {
         parameters: {
             query?: never;
@@ -2722,6 +2808,7 @@ export interface operations {
                                 sentAt: string;
                             }[];
                             priceEmailLocale: string | null;
+                            searchGroupJoinedAt: string | null;
                             savedSearches: {
                                 filters: {
                                     state?: string;
@@ -4593,6 +4680,189 @@ export interface operations {
                         /** @enum {string} */
                         signal?: "good" | "problem";
                     };
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SearchGroupsController_find: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            members: {
+                                name: string;
+                                isMe: boolean;
+                            }[];
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    SearchGroupsController_leave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SearchGroupsController_homes: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            /** @enum {string} */
+                            status: "active" | "pending" | "sold" | "off_market";
+                            /** @enum {string} */
+                            type: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                            priceUsd: number;
+                            beds: number;
+                            baths: number;
+                            sqft: number | null;
+                            addressLine: string;
+                            city: string;
+                            state: string;
+                            postalCode: string;
+                            latitude: number;
+                            longitude: number;
+                            /** @default null */
+                            hoaMonthlyUsd: number | null;
+                            /** @default null */
+                            propertyTaxYearlyUsd: number | null;
+                            coverPhotoUrl: string | null;
+                            listedAt: string;
+                            /** @default null */
+                            priceCutUsd: number | null;
+                            /** @default null */
+                            nextOpenHouse: {
+                                id: string;
+                                startsAt: string;
+                                endsAt: string;
+                                /** @enum {string} */
+                                timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                            } | null;
+                            savedBy: {
+                                name: string;
+                                isMe: boolean;
+                            }[];
+                        }[];
+                        meta: {
+                            page: number;
+                            limit: number;
+                            total: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    SearchGroupsController_invite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            token: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    SearchGroupsController_offer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            names: string[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    SearchGroupsController_join: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
                 };
             };
         };

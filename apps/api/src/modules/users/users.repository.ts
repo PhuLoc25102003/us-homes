@@ -358,6 +358,7 @@ export class UsersRepository extends BaseRepository {
           },
         },
         priceAlert: { select: { locale: true } },
+        searchGroup: { select: { joinedAt: true } },
         savedSearches: {
           ...newestFirst,
           select: { filters: true, createdAt: true, lastViewedAt: true, emailLocale: true },
