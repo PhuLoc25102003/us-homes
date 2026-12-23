@@ -526,7 +526,7 @@ export interface paths {
         /** Search listings (cursor pagination) */
         get: operations["ListingsController_search"];
         put?: never;
-        /** Create a listing owned by the caller */
+        /** Create a listing for the caller, or for an agent the caller manages */
         post: operations["ListingsController_create"];
         delete?: never;
         options?: never;
@@ -757,6 +757,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/listings/{id}/agent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put another agent in charge of a listing */
+        put: operations["ListingsController_assign"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/listings/{id}/photos": {
         parameters: {
             query?: never;
@@ -837,6 +854,23 @@ export interface paths {
         };
         /** Names of every brokerage */
         get: operations["BrokeragesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brokerages/assignees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People who can be put in charge of a home or a client */
+        get: operations["BrokeragesController_assignees"];
         put?: never;
         post?: never;
         delete?: never;
@@ -984,6 +1018,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/leads/{id}/agent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Give a lead to someone else in the brokerage */
+        put: operations["LeadsController_assign"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/leads/{id}": {
         parameters: {
             query?: never;
@@ -1013,6 +1064,23 @@ export interface paths {
         put?: never;
         /** Ask what a home could sell for */
         post: operations["SellerRequestsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/seller-requests/{id}/agent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Take a seller request, give it back, or give it to someone */
+        put: operations["SellerRequestsController_assign"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2339,7 +2407,7 @@ export interface operations {
                         data: {
                             id: string;
                             /** @enum {string} */
-                            action: "listing.create" | "listing.update" | "listing.delete" | "listing.photo.add" | "listing.photo.update" | "listing.photo.delete" | "listing.open-house.add" | "listing.open-house.remove" | "staff.invite" | "staff.invite.cancel" | "staff.join" | "staff.role" | "staff.remove" | "mfa.reset" | "user.update" | "user.lock" | "user.unlock" | "lead.update" | "seller-request.update" | "agent.profile.update" | "agent.photo.update" | "agent.photo.delete" | "mfa.enable" | "mfa.disable" | "mfa.backup-codes.renew" | "passkey.add" | "passkey.remove" | "lead.list" | "seller-request.list" | "user.list" | "user.view" | "user.export";
+                            action: "listing.create" | "listing.update" | "listing.assign" | "listing.delete" | "listing.photo.add" | "listing.photo.update" | "listing.photo.delete" | "listing.open-house.add" | "listing.open-house.remove" | "staff.invite" | "staff.invite.cancel" | "staff.join" | "staff.role" | "staff.remove" | "mfa.reset" | "user.update" | "user.lock" | "user.unlock" | "lead.update" | "lead.assign" | "seller-request.update" | "seller-request.assign" | "agent.profile.update" | "agent.photo.update" | "agent.photo.delete" | "mfa.enable" | "mfa.disable" | "mfa.backup-codes.renew" | "passkey.add" | "passkey.remove" | "lead.list" | "seller-request.list" | "user.list" | "user.view" | "user.export";
                             at: string;
                             actorName: string | null;
                             subject: {
@@ -2387,7 +2455,7 @@ export interface operations {
                         data: {
                             id: string;
                             /** @enum {string} */
-                            action: "listing.create" | "listing.update" | "listing.delete" | "listing.photo.add" | "listing.photo.update" | "listing.photo.delete" | "listing.open-house.add" | "listing.open-house.remove" | "staff.invite" | "staff.invite.cancel" | "staff.join" | "staff.role" | "staff.remove" | "mfa.reset" | "user.update" | "user.lock" | "user.unlock" | "lead.update" | "seller-request.update" | "agent.profile.update" | "agent.photo.update" | "agent.photo.delete" | "mfa.enable" | "mfa.disable" | "mfa.backup-codes.renew" | "passkey.add" | "passkey.remove" | "lead.list" | "seller-request.list" | "user.list" | "user.view" | "user.export";
+                            action: "listing.create" | "listing.update" | "listing.assign" | "listing.delete" | "listing.photo.add" | "listing.photo.update" | "listing.photo.delete" | "listing.open-house.add" | "listing.open-house.remove" | "staff.invite" | "staff.invite.cancel" | "staff.join" | "staff.role" | "staff.remove" | "mfa.reset" | "user.update" | "user.lock" | "user.unlock" | "lead.update" | "lead.assign" | "seller-request.update" | "seller-request.assign" | "agent.profile.update" | "agent.photo.update" | "agent.photo.delete" | "mfa.enable" | "mfa.disable" | "mfa.backup-codes.renew" | "passkey.add" | "passkey.remove" | "lead.list" | "seller-request.list" | "user.list" | "user.view" | "user.export";
                             at: string;
                             actorName: string | null;
                             subject: {
@@ -2514,6 +2582,7 @@ export interface operations {
                     longitude?: number;
                     /** @default  */
                     description?: string;
+                    agentId?: string;
                 };
             };
         };
@@ -2986,6 +3055,11 @@ export interface operations {
                                 /** @default null */
                                 licenseNumber: string | null;
                             } | null;
+                            brokerageId: string | null;
+                            assignedAgent: {
+                                id: string;
+                                name: string;
+                            } | null;
                         };
                     };
                 };
@@ -3218,6 +3292,31 @@ export interface operations {
             };
         };
     };
+    ListingsController_assign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    agentId: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     ListingPhotosController_list: {
         parameters: {
             query?: never;
@@ -3444,6 +3543,32 @@ export interface operations {
                         data: {
                             id: string;
                             name: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    BrokeragesController_assignees: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            brokerageId: string;
+                            brokerageName: string;
                         }[];
                     };
                 };
@@ -3696,6 +3821,10 @@ export interface operations {
                             tourDate: string | null;
                             tourPart: ("morning" | "afternoon" | "evening") | null;
                             createdAt: string;
+                            agent: {
+                                id: string;
+                                name: string;
+                            } | null;
                             /** @enum {string} */
                             status: "new" | "contacted" | "closed";
                             note: string;
@@ -3775,6 +3904,31 @@ export interface operations {
             };
         };
     };
+    LeadsController_assign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    agentId: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     LeadsController_update: {
         parameters: {
             query?: never;
@@ -3834,6 +3988,10 @@ export interface operations {
                             address: string;
                             phone: string;
                             createdAt: string;
+                            agent: {
+                                id: string;
+                                name: string;
+                            } | null;
                             /** @enum {string} */
                             status: "new" | "contacted" | "closed";
                             note: string;
@@ -3877,6 +4035,31 @@ export interface operations {
                         };
                     };
                 };
+            };
+        };
+    };
+    SellerRequestsController_assign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    agentId: string | null;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

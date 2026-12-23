@@ -75,6 +75,10 @@ export async function leaveBrokerage(
     where: { assignedAgentId: id, brokerageId },
     data: { assignedAgentId: transferToId },
   });
+  await tx.sellerRequest.updateMany({
+    where: { assignedAgentId: id, brokerageId },
+    data: { assignedAgentId: transferToId },
+  });
   await tx.agentProfile.updateMany({ where: { userId: id }, data: { isPublished: false } });
   await tx.session.deleteMany({ where: { userId: id } });
   return { listings: listings.count, leads: leads.count };

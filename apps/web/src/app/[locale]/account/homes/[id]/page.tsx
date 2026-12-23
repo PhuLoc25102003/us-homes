@@ -8,6 +8,8 @@ import { ListingActivity } from '@/features/activity/components/activity-list';
 import { listingActivityOptions } from '@/features/activity/queries';
 import { EditListing } from '@/features/listings/components/edit-listing';
 import { managedListingOptions, photosOptions } from '@/features/listings/queries';
+import { meOptions } from '@/features/auth/queries';
+import { assigneesOptions } from '@/lib/api/assignees';
 import { sessionApi } from '@/lib/api/server';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
@@ -27,7 +29,10 @@ export default async function EditHomePage({ params }: PageProps<'/[locale]/acco
   const { t } = await getT(locale);
   const queryClient = getQueryClient();
   const api = await sessionApi();
+  const user = await queryClient.fetchQuery(meOptions(api)).catch(() => null);
+  const canAssign = user?.role === 'BROKER_ADMIN' || user?.role === 'ADMIN';
   await Promise.all([
+    ...(canAssign ? [queryClient.prefetchQuery(assigneesOptions(api))] : []),
     queryClient.prefetchQuery(managedListingOptions(id, api)),
     queryClient.prefetchQuery(photosOptions(id, api)),
     queryClient.prefetchInfiniteQuery(listingActivityOptions(id, api)),
@@ -39,7 +44,7 @@ export default async function EditHomePage({ params }: PageProps<'/[locale]/acco
         back={<BackLink href={localePath(locale, routes.manageHomes)} label={t('manage.back')} />}
       />
       <HydrationBoundary state={dehydrate(queryClient)}>
-        <EditListing id={id} />
+        <EditListing id={id} canAssign={canAssign} />
         <section aria-labelledby="history-title" className="flex flex-col gap-4">
           <h2 id="history-title" className="text-h2">
             {t('activity.ofHome')}

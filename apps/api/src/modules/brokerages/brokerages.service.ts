@@ -1,11 +1,25 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { ERROR_CODES } from '@homes/shared';
 import { ok } from '../../common/base/pagination';
+import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
+import { AppError } from '../../common/errors/app-error';
 import type { Env } from '../../config/env';
 import { webPageUrl } from '../../config/web-url';
 import { MailService } from '../../infrastructure/mail/mail.service';
 import { newMessageMail, type NewMessage } from '../../infrastructure/mail/new-message-mail';
-import { BrokeragesRepository, type SiteBrokerage } from './brokerages.repository';
+import {
+  type AssigneeRow,
+  BrokeragesRepository,
+  type SiteBrokerage,
+} from './brokerages.repository';
+
+export const invalidAssignee = () =>
+  new AppError(
+    ERROR_CODES.UNPROCESSABLE_ENTITY,
+    'Choose an active agent or manager of this brokerage',
+    HttpStatus.UNPROCESSABLE_ENTITY,
+  );
 
 @Injectable()
 export class BrokeragesService {
@@ -53,6 +67,24 @@ export class BrokeragesService {
     } catch (error) {
       this.logger.error('Không báo được tin mới', error instanceof Error ? error.stack : undefined);
     }
+  }
+
+  /** Quản lý giao việc cho người của công ty mình, ADMIN cho người của mọi công ty. */
+  private async findAssignees(user: CurrentUserData, id?: string): Promise<AssigneeRow[]> {
+    if (user.role === 'ADMIN') return this.brokerages.listAssignees(null, id);
+    return user.brokerageId ? this.brokerages.listAssignees(user.brokerageId, id) : [];
+  }
+
+  async assignees(user: CurrentUserData) {
+    const rows = await this.findAssignees(user);
+    return ok(rows.map(({ email: _email, ...person }) => person));
+  }
+
+  /** Người sắp nhận việc. Báo lỗi nếu người này không nhận được, hoặc không thuộc công ty của `user`. */
+  async assignee(id: string, user: CurrentUserData): Promise<AssigneeRow> {
+    const [person] = await this.findAssignees(user, id);
+    if (!person) throw invalidAssignee();
+    return person;
   }
 
   async listNames() {

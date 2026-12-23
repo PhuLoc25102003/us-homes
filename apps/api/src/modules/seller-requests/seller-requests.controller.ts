@@ -7,12 +7,14 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
+  assignSellerRequestSchema,
   createSellerRequestSchema,
   followUpResponseSchema,
   inboxQuerySchema,
@@ -20,7 +22,12 @@ import {
   sellerRequestListResponseSchema,
   updateFollowUpSchema,
 } from '@homes/shared';
-import type { CreateSellerRequestInput, InboxQuery, UpdateFollowUpInput } from '@homes/shared';
+import type {
+  AssignSellerRequestInput,
+  CreateSellerRequestInput,
+  InboxQuery,
+  UpdateFollowUpInput,
+} from '@homes/shared';
 import type { FastifyRequest } from 'fastify';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
 import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
@@ -66,6 +73,22 @@ export class SellerRequestsController {
     @Req() request: FastifyRequest,
   ) {
     return this.requests.list(query, user, request.ip);
+  }
+
+  /** Đã có người khác nhận thì trả 404, như với yêu cầu của công ty khác. */
+  @Put(':id/agent')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Take a seller request, give it back, or give it to someone' })
+  @ApiZodBody(assignSellerRequestSchema)
+  assign(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(assignSellerRequestSchema)) { agentId }: AssignSellerRequestInput,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.requests.assign(id, agentId, user, request.ip);
   }
 
   @Patch(':id')

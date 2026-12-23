@@ -7,12 +7,14 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
+  assignAgentSchema,
   createLeadSchema,
   followUpResponseSchema,
   inboxQuerySchema,
@@ -21,7 +23,12 @@ import {
   leadListResponseSchema,
   updateFollowUpSchema,
 } from '@homes/shared';
-import type { CreateLeadInput, InboxQuery, UpdateFollowUpInput } from '@homes/shared';
+import type {
+  AssignAgentInput,
+  CreateLeadInput,
+  InboxQuery,
+  UpdateFollowUpInput,
+} from '@homes/shared';
 import type { FastifyRequest } from 'fastify';
 import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
@@ -76,6 +83,22 @@ export class LeadsController {
   @ApiZodResponse(inboxCountsResponseSchema)
   counts(@CurrentUser() user: CurrentUserData) {
     return this.leads.counts(user);
+  }
+
+  /** Chỉ trong công ty của người gọi: lead của công ty khác trả 404. */
+  @Put(':id/agent')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Roles('BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Give a lead to someone else in the brokerage' })
+  @ApiZodBody(assignAgentSchema)
+  assign(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(assignAgentSchema)) { agentId }: AssignAgentInput,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.leads.assign(id, agentId, user, request.ip);
   }
 
   @Patch(':id')

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { assignedAgentSchema } from './agent';
 import { envelope } from './api';
 import { turnstileTokenSchema } from './bot-check';
 import { followUpSchema, usPhoneSchema } from './lead';
@@ -23,6 +24,7 @@ export const sellerRequestSchema = z.object({
   address: z.string(),
   phone: z.string(),
   createdAt: z.string(),
+  agent: assignedAgentSchema,
   ...followUpSchema.shape,
 });
 

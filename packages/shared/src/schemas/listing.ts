@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { assignedAgentSchema } from './agent';
 import { envelope } from './api';
 import { openHouseSchema } from './open-house';
 import { cursorMetaSchema, cursorPaginationSchema } from './pagination';
@@ -263,7 +264,11 @@ const hasWholePoint = (value: { latitude?: number; longitude?: number }) =>
 const POINT_ERROR = { path: ['longitude'], message: 'Send both latitude and longitude' };
 
 export const createListingSchema = listingFieldsSchema
-  .extend({ description: listingFieldsSchema.shape.description.default('') })
+  .extend({
+    description: listingFieldsSchema.shape.description.default(''),
+    /** Người đứng tên nhà, mặc định là người gửi. ADMIN không đứng tên nhà nên phải chọn. */
+    agentId: z.string().min(1).max(100).optional(),
+  })
   .refine(hasWholePoint, POINT_ERROR);
 export type CreateListingInput = z.infer<typeof createListingSchema>;
 /** Giá trị trong form trước khi kiểm tra và chuẩn hoá. */
@@ -285,6 +290,14 @@ export const updateListingSchema = listingFieldsSchema
   .refine((value) => Object.keys(value).length > 0, 'No changes')
   .refine(hasWholePoint, POINT_ERROR);
 export type UpdateListingInput = z.infer<typeof updateListingSchema>;
+
+/** Bản cho trang sửa nhà: có người phụ trách kể cả khi họ chưa đăng hồ sơ. */
+export const managedListingDetailSchema = listingDetailSchema.extend({
+  brokerageId: z.string().nullable(),
+  assignedAgent: assignedAgentSchema,
+});
+export type ManagedListingDetail = z.infer<typeof managedListingDetailSchema>;
+export const managedListingDetailResponseSchema = envelope(managedListingDetailSchema);
 
 /** Danh sách nhà trong trang quản lý: mọi trạng thái, lọc được theo trạng thái. */
 export const managedListingQuerySchema = cursorPaginationSchema.extend({

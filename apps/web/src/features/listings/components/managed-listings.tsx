@@ -73,10 +73,10 @@ function ManagedRow({ listing }: { listing: ManagedListing }) {
           {[
             t('manage.leads', { count: listing.leadCount }),
             t('manage.saves', { count: listing.savedCount }),
-            listing.agentName ? t('manage.agent', { name: listing.agentName }) : null,
-          ]
-            .filter(Boolean)
-            .join(' · ')}
+            listing.agentName
+              ? t('manage.agent', { name: listing.agentName })
+              : t('manage.noAgent'),
+          ].join(' · ')}
         </p>
       </div>
       {listing.canEdit ? (

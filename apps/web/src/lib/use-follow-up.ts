@@ -1,6 +1,6 @@
 'use client';
 
-import type { FollowUp, UpdateFollowUpInput } from '@homes/shared';
+import type { FollowUp } from '@homes/shared';
 import {
   useMutation,
   useQueryClient,
@@ -9,19 +9,19 @@ import {
 } from '@tanstack/react-query';
 import { inboxCountsKey } from './api/account-key';
 
-type Pages = InfiniteData<{ data: ({ id: string } & FollowUp)[] }>;
+type Pages = InfiniteData<{ data: { id: string }[] }>;
 
 /**
- * Đổi trạng thái hay ghi chú của một tin, dùng cho cả hai danh sách. Thấy kết quả ngay, lỗi thì trả
+ * Đổi trạng thái, ghi chú hay người phụ trách (`Change`) của một tin, dùng cho cả hai danh sách. Thấy kết quả ngay, lỗi thì trả
  * lại như cũ. Tin vẫn nằm yên trong danh sách đang lọc, để người dùng còn ghi chú tiếp.
  */
-export function useFollowUp(
+export function useFollowUp<Change extends object = Partial<FollowUp>>(
   id: string,
   listsKey: QueryKey,
-  send: (body: UpdateFollowUpInput) => Promise<void>,
+  send: (next: Change) => Promise<void>,
 ) {
   const queryClient = useQueryClient();
-  const write = (change: Partial<FollowUp>) =>
+  const write = (change: Change) =>
     queryClient.setQueriesData<Pages>({ queryKey: listsKey }, (current) =>
       current
         ? {
@@ -34,7 +34,7 @@ export function useFollowUp(
         : current,
     );
   return useMutation({
-    mutationFn: ({ next }: { next: Partial<FollowUp>; previous: Partial<FollowUp> }) => send(next),
+    mutationFn: ({ next }: { next: Change; previous: Change }) => send(next),
     onMutate: async ({ next }) => {
       await queryClient.cancelQueries({ queryKey: listsKey });
       write(next);

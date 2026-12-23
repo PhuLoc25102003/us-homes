@@ -21,6 +21,9 @@ const scopeOf = (user: CurrentUserData): LeadScope =>
     ? { brokerageId: user.brokerageId }
     : { assignedAgentId: user.id };
 
+const leadNotFound = () =>
+  new AppError(ERROR_CODES.LEAD_NOT_FOUND, 'Lead not found', HttpStatus.NOT_FOUND);
+
 @Injectable()
 export class LeadsService {
   constructor(
@@ -68,8 +71,9 @@ export class LeadsService {
     });
     return {
       ...page,
-      data: page.data.map(({ listing: { deletedAt, ...listing }, ...lead }) => ({
+      data: page.data.map(({ listing: { deletedAt, ...listing }, assignee, ...lead }) => ({
         ...lead,
+        agent: assignee && { id: assignee.id, name: assignee.displayName },
         createdAt: lead.createdAt.toISOString(),
         tourDate: lead.tourDate?.toISOString().slice(0, 10) ?? null,
         listing: { ...listing, isRemoved: deletedAt !== null },
@@ -87,9 +91,7 @@ export class LeadsService {
 
   async update(id: string, input: UpdateFollowUpInput, user: CurrentUserData, ip: string) {
     const updated = await this.leads.update(id, scopeOf(user), input);
-    if (!updated) {
-      throw new AppError(ERROR_CODES.LEAD_NOT_FOUND, 'Lead not found', HttpStatus.NOT_FOUND);
-    }
+    if (!updated) throw leadNotFound();
     await this.audit.record({
       actorId: user.id,
       brokerageId: user.brokerageId,
@@ -100,6 +102,30 @@ export class LeadsService {
       meta: { fields: Object.keys(input), status: updated.status },
     });
     return ok(updated);
+  }
+
+  /** Chuyển khách cho người khác trong công ty, và báo cho người nhận. */
+  async assign(id: string, agentId: string, user: CurrentUserData, ip: string): Promise<void> {
+    const person = await this.brokerages.assignee(agentId, user);
+    const lead = await this.leads.assign(id, person.brokerageId, person.id);
+    if (!lead) throw leadNotFound();
+    const { assignee, listing, tourDate } = lead;
+    if (assignee?.id === person.id) return;
+    await this.audit.record({
+      actorId: user.id,
+      brokerageId: person.brokerageId,
+      action: 'lead.assign',
+      entity: 'lead',
+      entityId: id,
+      ip,
+      meta: { changes: [{ field: 'agent', from: assignee?.displayName ?? null, to: person.name }] },
+    });
+    if (person.id === user.id) return;
+    await this.brokerages.notifyStaff(() => Promise.resolve([person.email]), {
+      kind: 'buyer',
+      address: `${listing.addressLine}, ${listing.city}, ${listing.state}`,
+      wantsTour: tourDate !== null,
+    });
   }
 
   /** Agent phụ trách; nhà không có agent đang hoạt động thì các quản lý của công ty. */

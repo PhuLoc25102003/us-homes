@@ -16,6 +16,7 @@ const LEAD_SELECT = {
   status: true,
   note: true,
   createdAt: true,
+  assignee: { select: { id: true, displayName: true } },
   listing: {
     select: {
       id: true,
@@ -67,6 +68,24 @@ export class LeadsRepository extends BaseRepository {
 
   countNew(scope: LeadScope): Promise<number> {
     return this.prisma.lead.count({ where: { ...scope, status: 'new' } });
+  }
+
+  /** Chỉ trong công ty `brokerageId`. `null` khi công ty không có lead này. */
+  async assign(id: string, brokerageId: string, agentId: string) {
+    const lead = await this.prisma.lead.findFirst({
+      where: { id, brokerageId },
+      select: {
+        tourDate: true,
+        assignee: { select: { id: true, displayName: true } },
+        listing: { select: { addressLine: true, city: true, state: true } },
+      },
+    });
+    if (!lead) return null;
+    await this.prisma.lead.updateMany({
+      where: { id, brokerageId },
+      data: { assignedAgentId: agentId },
+    });
+    return lead;
   }
 
   /** `null` khi không có lead này trong phạm vi được xem. */

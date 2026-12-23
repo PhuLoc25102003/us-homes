@@ -7,11 +7,17 @@ import {
 } from '@homes/shared';
 import { newestPage, ok } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
-import { AppError } from '../../common/errors/app-error';
+import { AppError, forbiddenError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
 import { TurnstileService } from '../../infrastructure/turnstile/turnstile.service';
 import { BrokeragesService } from '../brokerages/brokerages.service';
-import { SellerRequestsRepository } from './seller-requests.repository';
+import { type RequestScope, SellerRequestsRepository } from './seller-requests.repository';
+
+const requestNotFound = () =>
+  new AppError(ERROR_CODES.NOT_FOUND, 'Request not found', HttpStatus.NOT_FOUND);
+
+const scopeOf = ({ id, role, brokerageId }: CurrentUserData): RequestScope | null =>
+  brokerageId ? { brokerageId, agentId: role === 'BROKER_ADMIN' ? null : id } : null;
 
 @Injectable()
 export class SellerRequestsService {
@@ -49,11 +55,9 @@ export class SellerRequestsService {
     return ok(created);
   }
 
-  /** Mọi agent và quản lý của công ty nhận yêu cầu đều đọc được, vì yêu cầu chưa giao cho ai. */
   async list({ cursor, limit, status }: InboxQuery, user: CurrentUserData, ip: string) {
-    const rows = user.brokerageId
-      ? await this.requests.listByBrokerage(user.brokerageId, status, limit + 1, cursor)
-      : [];
+    const scope = scopeOf(user);
+    const rows = scope ? await this.requests.list(scope, status, limit + 1, cursor) : [];
     const page = newestPage(rows, limit);
     await this.audit.record({
       actorId: user.id,
@@ -65,21 +69,23 @@ export class SellerRequestsService {
     });
     return {
       ...page,
-      data: page.data.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() })),
+      data: page.data.map(({ assignee, ...row }) => ({
+        ...row,
+        createdAt: row.createdAt.toISOString(),
+        agent: assignee && { id: assignee.id, name: assignee.displayName },
+      })),
     };
   }
 
   async countNew(user: CurrentUserData): Promise<number> {
-    return user.brokerageId ? this.requests.countNew(user.brokerageId) : 0;
+    const scope = scopeOf(user);
+    return scope ? this.requests.countNew(scope) : 0;
   }
 
   async update(id: string, input: UpdateFollowUpInput, user: CurrentUserData, ip: string) {
-    const updated = user.brokerageId
-      ? await this.requests.update(id, user.brokerageId, input)
-      : null;
-    if (!updated) {
-      throw new AppError(ERROR_CODES.NOT_FOUND, 'Request not found', HttpStatus.NOT_FOUND);
-    }
+    const scope = scopeOf(user);
+    const updated = scope && (await this.requests.update(id, scope, input));
+    if (!updated) throw requestNotFound();
     await this.audit.record({
       actorId: user.id,
       brokerageId: user.brokerageId,
@@ -90,6 +96,35 @@ export class SellerRequestsService {
       meta: { fields: Object.keys(input), status: updated.status },
     });
     return ok(updated);
+  }
+
+  /** Quản lý giao cho ai cũng được, agent chỉ nhận về mình hoặc trả lại. `null` là chưa ai nhận. */
+  async assign(id: string, agentId: string | null, user: CurrentUserData, ip: string) {
+    if (user.role === 'AGENT' && agentId !== null && agentId !== user.id) throw forbiddenError();
+    const scope = scopeOf(user);
+    const person = agentId === null ? null : await this.brokerages.assignee(agentId, user);
+    const before = scope && (await this.requests.assign(id, scope, agentId));
+    if (!before) throw requestNotFound();
+    if ((before.assignee?.id ?? null) === agentId) return;
+    await this.audit.record({
+      actorId: user.id,
+      brokerageId: user.brokerageId,
+      action: 'seller-request.assign',
+      entity: 'seller-request',
+      entityId: id,
+      ip,
+      meta: {
+        changes: [
+          {
+            field: 'agent',
+            from: before.assignee?.displayName ?? null,
+            to: person?.name ?? null,
+          },
+        ],
+      },
+    });
+    if (!person || person.id === user.id) return;
+    await this.brokerages.notifyStaff(() => Promise.resolve([person.email]), { kind: 'seller' });
   }
 
   /** Các quản lý chia việc; công ty không có quản lý thì báo mọi agent. */

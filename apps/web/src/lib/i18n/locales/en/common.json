@@ -482,7 +482,8 @@
     "leads_one": "{{count}} message",
     "leads_other": "{{count}} messages",
     "saves_one": "{{count}} save",
-    "saves_other": "{{count}} saves"
+    "saves_other": "{{count}} saves",
+    "noAgent": "No agent yet"
   },
   "inbox": {
     "title": "Inbox",
@@ -1084,7 +1085,38 @@
       "seller_request_list": "Seller requests opened",
       "user_list": "User list opened",
       "user_view": "Account details opened",
-      "user_export": "Own data downloaded"
+      "user_export": "Own data downloaded",
+      "listing_assign": "Listing agent changed",
+      "lead_assign": "Buyer moved to someone else",
+      "seller_request_assign": "Seller request reassigned"
     }
+  },
+  "assign": {
+    "label": "Handled by",
+    "labelOf": "Handled by: {{about}}",
+    "nobody": "Nobody yet",
+    "done": "{{name}} now handles {{about}}.",
+    "cleared": "{{about}} is open to the whole team again.",
+    "failed": "Could not change who handles this. Try again.",
+    "homeTitle": "Listing agent",
+    "homeAgent": "Agent",
+    "homeHint": "New buyer messages go to this person. Buyers who already wrote stay with the person helping them.",
+    "homeNobody": "Nobody is in charge of this home. Choose who gets the messages from buyers.",
+    "homeInactive": "{{name}} can no longer work on this home. Choose someone else.",
+    "homeNoCompany": "This home has no brokerage, so nobody can read messages from buyers. Choose who takes it.",
+    "homeSave": "Change agent",
+    "homeDone": "{{name}} is now the listing agent.",
+    "choose": "Choose an agent",
+    "chooseCompany": "Choose a brokerage",
+    "required": "Choose who is in charge of this home.",
+    "mine": "You are handling this request.",
+    "open": "Nobody is handling this request yet.",
+    "take": "Take this request",
+    "takeOf": "Take this request: {{about}}",
+    "giveBack": "Give it back",
+    "giveBackOf": "Give it back: {{about}}",
+    "took": "This request is yours.",
+    "gaveBack": "The request is open to the whole team again.",
+    "taken": "Someone else just took this request."
   }
 }

@@ -50,14 +50,17 @@ describe('quyền ghi listing', () => {
     expect(after).toMatchObject({ priceUsd: 500_000, deletedAt: null });
   });
 
-  it('chủ sở hữu lấy từ phiên, bỏ qua giá trị client gửi', async () => {
+  it('agent không đứng tên hộ người khác được, công ty luôn lấy từ phiên', async () => {
     const agent = await createUser(app, { role: 'AGENT' });
     const other = await createUser(app, { role: 'AGENT' });
-    const { body } = await http()
-      .post('/api/v1/listings')
-      .set(agent.auth)
-      .send({ ...NEW_LISTING, agentId: other.id, brokerageId: 'other-brokerage' })
-      .expect(201);
+    const create = (extra: object) =>
+      http()
+        .post('/api/v1/listings')
+        .set(agent.auth)
+        .send({ ...NEW_LISTING, ...extra });
+    await create({ agentId: other.id }).expect(403);
+    expect(await prisma.listing.count()).toBe(0);
+    const { body } = await create({ brokerageId: 'other-brokerage' }).expect(201);
 
     const created = await prisma.listing.findUniqueOrThrow({ where: { id: body.data.id } });
     expect(created).toMatchObject({ agentId: agent.id, brokerageId: null, state: 'CA' });

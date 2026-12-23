@@ -21,7 +21,7 @@ import {
 import { canManageListing } from '../../common/auth/can-manage-listing';
 import { cursorPage, ok } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
-import { AppError } from '../../common/errors/app-error';
+import { AppError, forbiddenError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
 import {
   type GeoPoint,
@@ -29,7 +29,7 @@ import {
   type PostalAddress,
 } from '../../infrastructure/geocoding/geocoding.service';
 import { WebCacheService } from '../../infrastructure/web-cache/web-cache.service';
-import { BrokeragesService } from '../brokerages/brokerages.service';
+import { BrokeragesService, invalidAssignee } from '../brokerages/brokerages.service';
 import {
   type CardRow,
   type DetailRow,
@@ -290,6 +290,18 @@ export class ListingsService {
     return ok(toDetail(row, site?.id));
   }
 
+  /** Quyền sửa nhà do `OwnershipGuard` kiểm tra trước. */
+  async managedDetail(id: string) {
+    const row = await this.listings.findDetail(id);
+    if (!row) throw notFound();
+    const site = await this.brokerages.findSite();
+    return ok({
+      ...toDetail(row, site?.id),
+      brokerageId: row.brokerageId,
+      assignedAgent: row.agent && { id: row.agent.id, name: row.agent.displayName },
+    });
+  }
+
   async managed(query: ManagedListingQuery, user: CurrentUserData) {
     const scope =
       user.role === 'ADMIN' ? null : { agentId: user.id, brokerageId: user.brokerageId };
@@ -301,19 +313,31 @@ export class ListingsService {
     return { ...page, data: page.data.map((row) => toManaged(row, user)) };
   }
 
-  async create(input: CreateListingInput, user: CurrentUserData, ip: string) {
+  /** Agent chỉ đứng tên nhà của mình. ADMIN không đọc được tin của khách nên không đứng tên nhà. */
+  private async ownerOf(agentId: string | undefined, user: CurrentUserData) {
+    const isSelf = agentId === undefined || agentId === user.id;
+    if (user.role === 'ADMIN') {
+      if (agentId === undefined) throw invalidAssignee();
+    } else if (isSelf) {
+      return { agentId: user.id, brokerageId: user.brokerageId };
+    } else if (user.role !== 'BROKER_ADMIN') {
+      throw forbiddenError();
+    }
+    const person = await this.brokerages.assignee(agentId, user);
+    return { agentId: person.id, brokerageId: person.brokerageId };
+  }
+
+  async create({ agentId, ...input }: CreateListingInput, user: CurrentUserData, ip: string) {
+    const owner = await this.ownerOf(agentId, user);
     const { latitude, longitude } = input;
     const point =
       latitude !== undefined && longitude !== undefined
         ? { latitude, longitude }
         : await this.locate(input);
-    const created = await this.listings.create(
-      { ...input, ...point },
-      { agentId: user.id, brokerageId: user.brokerageId },
-    );
+    const created = await this.listings.create({ ...input, ...point }, owner);
     await this.audit.record({
       actorId: user.id,
-      brokerageId: user.brokerageId,
+      brokerageId: owner.brokerageId,
       action: 'listing.create',
       entity: 'listing',
       entityId: created.id,
@@ -341,6 +365,24 @@ export class ListingsService {
     }
     await this.webCache.refresh(['listings']);
     return ok({ id: updated.id });
+  }
+
+  async assign(id: string, agentId: string, user: CurrentUserData, ip: string): Promise<void> {
+    const person = await this.brokerages.assignee(agentId, user);
+    const assigned = await this.listings.assign(id, person);
+    if (!assigned) throw invalidAssignee();
+    const { from } = assigned;
+    if (from?.id === person.id) return;
+    await this.audit.record({
+      actorId: user.id,
+      brokerageId: person.brokerageId,
+      action: 'listing.assign',
+      entity: 'listing',
+      entityId: id,
+      ip,
+      meta: { changes: [{ field: 'agent', from: from?.displayName ?? null, to: person.name }] },
+    });
+    await this.webCache.refresh(['listings']);
   }
 
   async remove(id: string, user: CurrentUserData, ip: string): Promise<void> {

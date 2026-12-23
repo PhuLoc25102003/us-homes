@@ -130,6 +130,9 @@ Theo `docs/09-tech-stack.md`.
 - [x] Quản lý mời người qua email, đổi vai trò và gỡ người, chuyển nhà với khách sang người khác; tài khoản mẫu và test cho hỗ trợ hệ thống; trang sửa nhà dùng hết bề ngang (#77).
 - [x] Hỗ trợ hệ thống tìm, đổi vai trò, đổi công ty, khoá tài khoản; quản lý xem chi tiết từng nhân viên; lịch sử thay đổi có giá trị cũ và mới (#79).
 - [x] Thêm ảnh ngay lúc tạo nhà, chọn nhiều ảnh một lần, lưới ảnh gọn với nút thêm luôn trong tầm tay (#79).
+- [x] Đổi người phụ trách một căn nhà, một khách; giao hoặc tự nhận yêu cầu bán nhà; hỗ trợ hệ thống phải chọn agent khi tạo nhà (#81).
+- [ ] Người mua đổi tên và mật khẩu trong tài khoản, xem lại tin đã gửi, tự xoá tài khoản.
+- [ ] Khôi phục nhà lỡ xoá; quản lý tạm khoá nhân viên.
 - [ ] Hỗ trợ hệ thống tạo công ty mới và mời quản lý đầu tiên, làm khi có công ty thứ hai dùng web.
 - [x] Trang dưới `/account` không còn chớp khung chờ khi mở; link chia sẻ luôn có ảnh (#40).
 - [x] Bản đồ: tìm khi kéo (`/listings/map` theo bbox) (#20).
