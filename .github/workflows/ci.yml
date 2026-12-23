@@ -3,8 +3,10 @@ name: CI
 on:
   pull_request:
     branches: [develop, main]
+  # Không chạy lại sau khi merge vào `develop`: chỉ merge PR đã có đủ commit của `develop`, nên PR
+  # đã test đúng bản sau merge.
   push:
-    branches: [develop, main]
+    branches: [main]
 
 permissions:
   contents: read
@@ -81,10 +83,16 @@ jobs:
           npm run api:contract
           git diff --exit-code apps/web/src/lib/api/schema.d.ts
 
-  e2e:
-    name: E2E
+  # Mỗi phần có máy và database riêng nên không giẫm dữ liệu của nhau. Playwright chia theo file.
+  e2e-part:
+    name: E2E part ${{ matrix.part }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      # Một phần đỏ vẫn chạy hết phần kia, để thấy đủ lỗi trong một lượt.
+      fail-fast: false
+      matrix:
+        part: [1, 2]
 
     services:
       postgres:
@@ -124,15 +132,28 @@ jobs:
         run: npm ci
 
       - name: Install browser
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps --only-shell chromium
 
       - name: Run E2E tests
-        run: npm run test:e2e
+        run: |
+          npx turbo run build --filter=@homes/api
+          npm run test:e2e -w @homes/web -- --shard=${{ matrix.part }}/2
 
       - name: Upload E2E results
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-results
+          name: e2e-results-${{ matrix.part }}
           path: apps/web/test-results
           retention-days: 7
+
+  # Giữ một tên `E2E` cho cả bộ: chỉ xanh khi mọi phần đều xanh.
+  e2e:
+    name: E2E
+    needs: e2e-part
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every part passed
+        run: test "${{ needs.e2e-part.result }}" = success

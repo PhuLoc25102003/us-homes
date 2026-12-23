@@ -31,7 +31,7 @@ Không tắt luật bằng `eslint-disable`. Luật bắt nhầm thì sửa lu�
 
 - Unit: logic thuần (shared, search-params, utils) và component có logic.
 - Integration (API): chạy với Postgres thật; mọi test quyền có ca người dùng khác.
-- E2E: Playwright + axe cho các trang công khai chính.
+- E2E: Playwright + axe cho các trang công khai chính. CI chia theo file test làm hai phần chạy song song, mỗi phần một database mới: file này không được dựa vào dữ liệu do file kia tạo ra. Thêm file thì giữ hai phần lâu gần bằng nhau.
 - Kiểm tra hợp đồng: `npm run api:contract` rồi `git diff` không đổi (CI).
 
 ## Đặt tên

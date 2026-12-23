@@ -130,6 +130,7 @@ Chỉ merge khi **tất cả** điều kiện đều đúng:
 - [ ] PR nhắm vào `develop`
 - [ ] `Verify` và `E2E` xanh trên commit mới nhất
 - [ ] `mergeStateStatus` là `CLEAN`
+- [ ] Nhánh có đủ commit của `develop` (`gh api repos/{owner}/{repo}/compare/develop...<sha> -q .behind_by` trả `0`), vì CI không chạy lại sau khi merge
 - [ ] Lệnh ở bước 5 đều qua và `code-review` không còn "Chưa đạt"
 - [ ] Không chứa việc thuộc mục "Việc phải chờ người dùng"
 
