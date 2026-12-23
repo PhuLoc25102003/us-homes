@@ -91,7 +91,14 @@ export const toManagedFilter = ({ text, status, agent, sort, page }: ManagedStat
 });
 /** Nhà do một người đứng tên, ở trang chi tiết của họ. */
 export const agentHomesFilter = (agentId: string, page = 1): ManagedFilter => ({ agentId, page });
-export type ManagedFilter = Partial<ReturnType<typeof toManagedFilter>>;
+export type ManagedFilter = Partial<ReturnType<typeof toManagedFilter>> & { limit?: number };
+/** Nhà đang bán được hỏi nhiều nhất, ở trang Overview. */
+export const popularHomesFilter = (agentId?: string): ManagedFilter => ({
+  agentId,
+  status: 'active',
+  sort: 'messages',
+  limit: 5,
+});
 
 /** Tạo link tới trang tìm kiếm với bộ lọc có sẵn: `serializeSearch(routes.homes, { city })`. */
 export const serializeSearch = createSerializer(searchParsers);

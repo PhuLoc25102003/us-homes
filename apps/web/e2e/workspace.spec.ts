@@ -25,15 +25,35 @@ test('on a phone every account page is one tap away in the bottom bar', async ({
   await logIn(page, 'manager@example.com');
   await expect(page).toHaveURL(/\/account\/homes$/);
   const bar = page.getByRole('navigation', { name: 'Account' });
-  await expect(bar.getByRole('link')).toHaveText(['Homes', /Inbox$/, 'Profile', 'Staff']);
-  await bar.getByRole('link', { name: 'Staff' }).click();
-  await expect(page).toHaveURL(/\/account\/staff$/);
-  await expect(bar.getByRole('link', { name: 'Staff' })).toHaveAttribute('aria-current', 'page');
+  await expect(bar.getByRole('link')).toHaveText(['Overview', 'Homes', /Inbox$/, 'Profile']);
+  await bar.getByRole('link', { name: 'Overview' }).click();
+  await expect(page).toHaveURL(/\/account\/overview$/);
+  await expect(bar.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');
   await bar.getByRole('button', { name: 'More' }).click();
   await expectAccessible(page);
   await page.getByRole('link', { name: 'Your account' }).click();
   await expect(page).toHaveURL(/\/account\/settings$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Your account' })).toBeVisible();
+});
+
+test('the overview shows a manager the whole team, and an agent only their own numbers', async ({
+  page,
+}) => {
+  await logInAsAgent(page);
+  await page.goto('/account/overview');
+  await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Homes people ask about' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Buyers by agent' })).toHaveCount(0);
+  await expectAccessible(page);
+  await page.getByRole('link', { name: /^Sellers waiting/ }).click();
+  await expect(page).toHaveURL(/\/account\/inbox\?tab=sellers&status=new$/);
+  await page.context().clearCookies();
+  await logIn(page, 'manager@example.com');
+  await expect(page).toHaveURL(/\/account\/homes$/);
+  await page.goto('/account/overview');
+  const team = page.locator('section', { hasText: 'Buyers by agent' });
+  await expect(team.getByRole('listitem')).not.toHaveCount(0);
+  await expectAccessible(page);
 });
 
 test('a visitor is sent to log in, a buyer is told the page is for agents', async ({ page }) => {
@@ -382,6 +402,7 @@ test('workspace pages do not scroll sideways, even in Spanish', async ({ page })
   for (const width of [360, 768, 1024]) {
     await page.setViewportSize({ width, height: 740 });
     for (const path of [
+      'overview',
       'homes',
       'homes/new',
       'inbox',

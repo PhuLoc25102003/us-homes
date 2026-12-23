@@ -232,3 +232,19 @@ Xem vài căn trong một ngày là lẫn căn này với căn kia, và về nh�
 **Kỹ thuật:** cột `SavedHome.rating` và `SavedHome.checks` (JSON, kiểm bằng `visitChecksSchema`). `PUT /saved-homes/:id/visit` ghi đè cả hai, nên gửi lại bao nhiêu lần cũng như một.
 
 **Không làm:** chụp ảnh khi đi xem, chia sẻ sổ với người khác, tự chấm căn nhà thay khách. Danh sách không thay cho người kiểm định nhà (home inspector), và trang nói rõ điều đó.
+
+## L. Trang Overview của nhân viên
+
+Mỗi con số phải trả lời "hôm nay cần làm gì". Quản lý cần biết ai quá tải và khách nào bị bỏ quên; agent cần biết gọi ai trước.
+
+**Tiêu chí**
+
+- [x] Agent và quản lý có trang Overview, đứng đầu menu: khách mua chưa trả lời, chủ nhà chưa trả lời, buổi hẹn trong 7 ngày tới, thời gian trả lời đầu tiên. Bấm vào số nào thì mở đúng danh sách đó.
+- [x] Biểu đồ khách mới theo tuần, 12 tuần. Dưới 10 khách thì không vẽ, chỉ nói rõ lý do. Có bảng số cho trình đọc màn hình.
+- [x] Quản lý thấy số khách đang chờ và đang theo của từng người, ai nhiều khách chờ nhất đứng đầu. Agent không thấy số của người khác.
+- [x] Năm nhà đang bán được hỏi nhiều nhất, kèm số lượt lưu.
+- [x] Công ty B không thấy số của công ty A; người mua và ADMIN không mở được.
+
+**Kỹ thuật:** `GET /leads/overview`, chỉ trả số đếm và tên nhân viên, không có dữ liệu của khách nên không ghi nhật ký. Cột `Lead.firstRepliedAt` ghi lúc tin rời trạng thái `new` lần đầu; tin cũ để trống và không tính. Thời gian trả lời là số trung vị của tin nhận trong 30 ngày, để một tin bị bỏ quên không kéo lệch cả con số.
+
+**Không làm:** xếp hạng agent cho cả công ty xem, đếm lượt xem nhà, trang thống kê cho người mua. Số liệu cho ADMIN để đợt sau.

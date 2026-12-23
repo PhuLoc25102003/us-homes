@@ -16,6 +16,7 @@ export const routes = {
   joinStaff: '/join',
   twoFactor: '/two-factor',
   account: '/account',
+  overview: '/account/overview',
   savedHomes: '/account/saved',
   sentMessages: '/account/messages',
   visitNotes: (id: string) => `/account/saved/${encodeURIComponent(id)}`,

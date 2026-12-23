@@ -1,6 +1,6 @@
-import type { InboxCounts, InboxQuery } from '@homes/shared';
+import type { InboxCounts, InboxQuery, Overview } from '@homes/shared';
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
-import { accountKey, inboxCountsKey } from '@/lib/api/account-key';
+import { accountKey, inboxCountsKey, overviewKey } from '@/lib/api/account-key';
 import { toHttpError } from '@/lib/api/http-error';
 import type { Api } from '@/lib/api/types';
 
@@ -59,6 +59,17 @@ export function sentMessagesOptions(api: Api) {
       return data;
     },
     getNextPageParam: (last) => last.meta.nextCursor ?? undefined,
+  });
+}
+
+export function overviewOptions(api: Api) {
+  return queryOptions({
+    queryKey: overviewKey,
+    queryFn: async ({ signal }): Promise<Overview> => {
+      const { data, error, response } = await api.GET('/api/v1/leads/overview', { signal });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
   });
 }
 
