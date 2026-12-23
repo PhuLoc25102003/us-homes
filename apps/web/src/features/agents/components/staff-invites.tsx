@@ -3,10 +3,12 @@
 import type { StaffInvite } from '@homes/shared';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { LIST_FRAME, LIST_ROW } from '@/components/common/message-list';
 import { LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { FieldError } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 import { useCancelStaffInvite, useInviteStaff, useStaff, useStaffInvites } from '../hooks';
 import { InviteStaff } from './invite-staff';
 
@@ -15,7 +17,9 @@ function InviteRow({ id, email, role, isExpired }: StaffInvite) {
   const resend = useInviteStaff();
   const cancel = useCancelStaffInvite(id);
   return (
-    <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-border py-3">
+    <li
+      className={cn(LIST_ROW, 'flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3')}
+    >
       <div className="min-w-0">
         <p className="font-medium break-all">{email}</p>
         <p className="text-small text-text-muted">
@@ -82,7 +86,7 @@ export function StaffInvites() {
           <h2 id="staff-invites" className="text-h3 font-semibold">
             {t('staff.invites')}
           </h2>
-          <ul className="mt-2 flex flex-col">
+          <ul className={cn(LIST_FRAME, 'mt-3')}>
             {invites.data.map((invite) => (
               <InviteRow key={invite.id} {...invite} />
             ))}
