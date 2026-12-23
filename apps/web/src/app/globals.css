@@ -212,6 +212,22 @@ html {
   }
 }
 
+/* Tờ in của agent: khổ giấy và lề, phần khung trang tự ẩn bằng `print:hidden`. */
+@media print {
+  @page {
+    margin: 0.5in;
+  }
+
+  html {
+    color-scheme: light !important;
+    print-color-adjust: exact;
+  }
+
+  html body {
+    background: var(--surface);
+  }
+}
+
 body {
   /* Ô tick và nút chọn của trình duyệt theo màu của web. */
   accent-color: var(--primary);

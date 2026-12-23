@@ -29,6 +29,8 @@ export const routes = {
   newHome: '/account/homes/new',
   copyHome: (id: string) => `/account/homes/new?from=${encodeURIComponent(id)}`,
   editHome: (id: string) => `/account/homes/${encodeURIComponent(id)}`,
+  flyer: (id: string) => `/account/homes/${encodeURIComponent(id)}/flyer`,
+  openHouseSign: (id: string) => `/account/homes/${encodeURIComponent(id)}/flyer?sheet=sign`,
   inbox: '/account/inbox',
   client: (id: string) => `/account/inbox/${encodeURIComponent(id)}`,
   profile: '/account/profile',
