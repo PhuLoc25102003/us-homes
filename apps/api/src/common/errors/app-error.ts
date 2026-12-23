@@ -3,7 +3,12 @@ import { ERROR_CODES, type ErrorCode } from '@homes/shared';
 
 /** Lỗi nghiệp vụ. `AllExceptionsFilter` đọc `code`, `message`, `details` để trả về client. */
 export class AppError extends HttpException {
-  constructor(code: ErrorCode, message: string, status: HttpStatus, details?: unknown) {
+  constructor(
+    readonly code: ErrorCode,
+    message: string,
+    status: HttpStatus,
+    details?: unknown,
+  ) {
     super({ code, message, details }, status);
   }
 }

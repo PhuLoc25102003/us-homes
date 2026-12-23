@@ -1673,5 +1673,66 @@
     "done": "감사합니다. 에이전트가 답을 볼 수 있습니다.",
     "progress": "{{total}}곳 중 {{answered}}곳 답함",
     "invalidHint": "링크가 만료되었을 수 있습니다. 에이전트에게 새 링크를 요청하거나 직접 집을 찾아보세요."
+  },
+  "quick": {
+    "edit": "{{address}} 가격과 상태 변경"
+  },
+  "bulk": {
+    "label": "선택한 집",
+    "selected_other": "집 {{count}}채 선택됨",
+    "select": "{{address}} 선택",
+    "selectPage_other": "이 페이지의 집 {{count}}채 모두 선택",
+    "clear": "선택 해제",
+    "newStatus": "새 상태",
+    "chooseStatus": "상태 선택",
+    "apply_other": "집 {{count}}채 업데이트",
+    "statusDone_other": "집 {{count}}채의 상태가 바뀌었습니다: {{status}}",
+    "agentDone_other": "이제 {{name}} 님이 집 {{count}}채를 담당합니다.",
+    "removeTitle_other": "집 {{count}}채를 내릴까요?",
+    "removeDone_other": "집 {{count}}채를 내렸습니다.",
+    "keep": "그대로 두기",
+    "failed": "이 집들을 변경하지 못했습니다. 페이지를 새로 고친 뒤 다시 시도하세요."
+  },
+  "needs": {
+    "label": "보완 필요",
+    "any": "점검: 끔",
+    "photos": "사진 없음",
+    "details": "정보 부족",
+    "quiet": "30일간 메시지 없음",
+    "noneTitle": "고칠 것이 없습니다",
+    "noneHint": "판매 중인 모든 집이 이 항목을 통과했습니다."
+  },
+  "draft": {
+    "restored": "지난번에 입력한 내용을 불러왔습니다. 사진은 다시 추가하세요.",
+    "startOver": "처음부터 다시",
+    "copied": "{{address}}에서 복사했습니다. 새 주소를 입력하고 사진을 추가하세요.",
+    "copy": "비슷한 집 추가"
+  },
+  "csv": {
+    "open": "스프레드시트",
+    "title": "스프레드시트로 집 관리",
+    "hint": "Excel이나 Google 스프레드시트의 CSV 파일을 사용하세요.",
+    "download": "집 다운로드",
+    "downloadCount_other": "집 {{count}}채 다운로드",
+    "downloadFailed": "파일을 만들지 못했습니다. 다시 시도하세요.",
+    "add": "여러 집 추가",
+    "stepTemplate": "빈 양식을 다운로드하세요.",
+    "stepFill": "한 행에 집 하나씩, 최대 {{max}}채까지 입력하세요. 열 이름은 그대로 두세요. 상태를 비우면 Active입니다.",
+    "stepCheck": "CSV로 저장한 뒤 여기에서 선택하세요. 추가하기 전에 먼저 확인합니다.",
+    "template": "양식",
+    "choose": "CSV 파일 선택",
+    "invalid": "이 파일을 읽을 수 없습니다. 양식을 사용해 CSV로 저장하고 {{max}}채 이하로 맞추세요.",
+    "checkFailed": "파일을 확인하지 못했습니다. 다시 시도하세요.",
+    "ready_other": "집 {{count}}채를 추가할 수 있습니다.",
+    "addCount_other": "집 {{count}}채 추가",
+    "adding": "집 추가 중: {{total}}채 중 {{done}}채",
+    "added_other": "집 {{count}}채를 추가했습니다.",
+    "addPhotos": "이 집들에 사진 추가",
+    "addFailed": "끝나기 전에 중단되었습니다. 같은 파일을 다시 선택하면 나머지를 추가합니다. 이미 추가된 집은 건너뜁니다.",
+    "skipped_other": "{{count}}개 행은 추가되지 않습니다",
+    "row": "{{row}}행",
+    "duplicate": "이 주소의 집이 이미 있습니다.",
+    "location": "지도에서 이 주소를 찾지 못했습니다. 주소를 고치거나 Latitude와 Longitude를 입력하세요.",
+    "columns": "다음 열을 확인하세요: {{columns}}"
   }
 }

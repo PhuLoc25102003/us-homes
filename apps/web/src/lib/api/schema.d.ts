@@ -894,6 +894,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/listings/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CSV file with the homes that match the managed list filters */
+        get: operations["ListingsController_exportCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/listings/{id}": {
         parameters: {
             query?: never;
@@ -941,6 +958,40 @@ export interface paths {
         get: operations["ListingsController_photoUpload"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change status, agent, or remove up to 50 homes; all must be editable */
+        post: operations["ListingsController_bulk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check a CSV file of homes, or add the next group of homes from it */
+        post: operations["ListingsController_importCsv"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3937,6 +3988,7 @@ export interface operations {
                 text?: string;
                 status?: "active" | "pending" | "sold" | "off_market" | "removed";
                 agentId?: string;
+                needs?: "photos" | "details" | "quiet";
                 sort?: "newest" | "priceHigh" | "priceLow" | "messages" | "saves";
             };
             header?: never;
@@ -4095,6 +4147,31 @@ export interface operations {
                             } | null;
                         };
                     };
+                };
+            };
+        };
+    };
+    ListingsController_exportCsv: {
+        parameters: {
+            query?: {
+                text?: string;
+                status?: "active" | "pending" | "sold" | "off_market" | "removed";
+                agentId?: string;
+                needs?: "photos" | "details" | "quiet";
+                sort?: "newest" | "priceHigh" | "priceLow" | "messages" | "saves";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
                 };
             };
         };
@@ -4325,6 +4402,80 @@ export interface operations {
                     "application/json": {
                         data: {
                             canUpload: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ListingsController_bulk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @constant */
+                    action: "status";
+                    ids: string[];
+                    /** @enum {string} */
+                    status: "active" | "pending" | "sold" | "off_market";
+                } | {
+                    /** @constant */
+                    action: "agent";
+                    ids: string[];
+                    agentId: string;
+                } | {
+                    /** @constant */
+                    action: "remove";
+                    ids: string[];
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ListingsController_importCsv: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    csv: string;
+                    agentId?: string;
+                    start?: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            total: number;
+                            created: number;
+                            skipped: {
+                                row: number;
+                                address: string;
+                                problems: ("addressLine" | "city" | "state" | "postalCode" | "priceUsd" | "type" | "status" | "beds" | "baths" | "sqft" | "lotSqft" | "yearBuilt" | "hoaMonthlyUsd" | "propertyTaxYearlyUsd" | "description" | "latitude" | "longitude" | "duplicate" | "location")[];
+                            }[];
+                            next: number | null;
                         };
                     };
                 };

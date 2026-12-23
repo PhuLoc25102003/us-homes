@@ -14,10 +14,13 @@ import type { ManagedFilter } from './search-params';
 import { ERROR_CODES, hasVisit } from '@homes/shared';
 import type {
   Bbox,
+  BulkListingsInput,
   CreateLeadInput,
   CreateListingInput,
   CreateOpenHouseInput,
   HomeOpinion,
+  ImportListingsInput,
+  ImportResult,
   ListingCard,
   ListingFilters,
   ManagedPhoto,
@@ -26,6 +29,7 @@ import type {
   UpdateListingInput,
   Visit,
 } from '@homes/shared';
+import { downloadFile } from '@/lib/download-file';
 import { SEND_ON_LEAVE, browserApi, photoRequest } from '@/lib/api/client';
 import { useLocale } from '@/lib/use-locale';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
@@ -455,6 +459,71 @@ export function useAssignListing(id: string) {
       if (!response.ok) throw toHttpError(response.status, error);
     },
     onSuccess: refresh,
+  });
+}
+
+/** Đổi trạng thái, đổi người phụ trách hoặc gỡ nhiều nhà một lần. */
+export function useBulkListings() {
+  const refresh = useRefreshListings();
+  return useMutation({
+    mutationFn: async (input: BulkListingsInput) => {
+      const { error, response } = await browserApi.POST('/api/v1/listings/bulk', { body: input });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: refresh,
+  });
+}
+
+/** File CSV của mọi nhà đang lọc, không chỉ trang đang xem. */
+export function useDownloadHomes() {
+  return useMutation({
+    mutationFn: async ({ page: _page, limit: _limit, ...query }: ManagedFilter) => {
+      const { data, error, response } = await browserApi.GET('/api/v1/listings/export', {
+        params: { query },
+        // Đọc dạng chữ thì mất dấu BOM mà Excel cần.
+        parseAs: 'blob',
+      });
+      if (!data) throw toHttpError(response.status, error);
+      downloadFile('homes.csv', data);
+    },
+  });
+}
+
+async function sendCsv(body: ImportListingsInput): Promise<ImportResult> {
+  const { data, error, response } = await browserApi.POST('/api/v1/listings/import', { body });
+  if (!data) throw toHttpError(response.status, error);
+  return data.data;
+}
+
+const isCsvInvalid = (error: unknown) =>
+  error instanceof HttpError && (error.code === ERROR_CODES.CSV_INVALID || error.status === 413);
+
+/** Kiểm tra file CSV, chưa thêm nhà nào. */
+export function useCheckCsv() {
+  const mutation = useMutation({
+    mutationFn: ({ csv, agentId }: Omit<ImportListingsInput, 'start'>) => sendCsv({ csv, agentId }),
+  });
+  return { ...mutation, isInvalid: isCsvInvalid(mutation.error) };
+}
+
+/** Thêm nhà theo từng nhóm. `onStep` nhận kết quả cộng dồn sau mỗi nhóm. */
+export function useImportCsv(onStep: (sum: ImportResult) => void) {
+  const refresh = useRefreshListings();
+  return useMutation({
+    mutationFn: async (input: Omit<ImportListingsInput, 'start'>) => {
+      let created = 0;
+      const skipped: ImportResult['skipped'] = [];
+      let start: number | null = 0;
+      while (start !== null) {
+        const step: ImportResult = await sendCsv({ ...input, start });
+        created += step.created;
+        skipped.push(...step.skipped);
+        onStep({ ...step, created, skipped: [...skipped] });
+        start = step.next;
+      }
+    },
+    // Hỏng giữa chừng thì các nhóm trước vẫn đã vào danh sách.
+    onSettled: refresh,
   });
 }
 

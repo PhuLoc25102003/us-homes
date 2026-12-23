@@ -27,6 +27,7 @@ export const routes = {
   compareHomes: '/account/saved/compare',
   manageHomes: '/account/homes',
   newHome: '/account/homes/new',
+  copyHome: (id: string) => `/account/homes/new?from=${encodeURIComponent(id)}`,
   editHome: (id: string) => `/account/homes/${encodeURIComponent(id)}`,
   inbox: '/account/inbox',
   client: (id: string) => `/account/inbox/${encodeURIComponent(id)}`,

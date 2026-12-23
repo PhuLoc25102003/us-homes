@@ -309,6 +309,7 @@ Khách là một công ty nhỏ hoặc một agent tự làm. Ưu tiên việc �
 | Người mua | Không đọc tốt tiếng Anh hay tiếng Tây Ban Nha           | Cao     | Vừa  | P   |
 | Agent     | Hẹn xem nhà phải nhắn qua lại, quên gọi lại khách       | Cao     | Vừa  | Q   |
 | Agent     | Mỗi khách nhiều tin rời rạc, gửi nhà phải dán từng link | Cao     | Vừa  | R   |
+| Agent     | Đăng và sửa nhiều nhà mất công, gõ dở là mất            | Cao     | Vừa  | S   |
 
 ## P. Bảy ngôn ngữ, nền sáng hiện trước
 
@@ -358,3 +359,21 @@ Một khách thường hỏi vài căn, mỗi lần một tin. Agent cần thấ
 **Kỹ thuật:** không có bảng khách riêng, hồ sơ mở từ một tin bất kỳ và gom theo email, số điện thoại. Hai người dùng chung số điện thoại sẽ nằm chung hồ sơ.
 
 **Không làm:** gộp yêu cầu bán nhà vào hồ sơ (form đó không hỏi email), nêu địa chỉ nhà trong mail (nhiều MLS không cho).
+
+## S. Đăng nhà nhanh, sửa nhiều nhà
+
+Agent đăng nhà thường gõ lại những thứ giống nhau, và mỗi lần đổi giá phải mở cả trang sửa. Công ty mới dùng web thì đã có sẵn danh sách nhà trong bảng tính.
+
+**Tiêu chí**
+
+- [x] Form thêm nhà tự giữ chữ đang gõ trong trình duyệt, riêng từng tài khoản. Mở lại thì hiện lại kèm nút làm lại từ đầu. Lưu xong thì xoá nháp. Ảnh không giữ được.
+- [x] "Add a similar home" ở trang sửa nhà mở form điền sẵn mọi thứ trừ địa chỉ và ảnh.
+- [x] Bấm giá trong danh sách để đổi giá và trạng thái ngay tại chỗ.
+- [x] Chọn nhiều nhà (tối đa một trang) để đổi trạng thái, đổi người phụ trách (quản lý) hoặc gỡ. Có một nhà không được phép thì không nhà nào đổi.
+- [x] Lọc nhà đang rao cần xem lại: thiếu ảnh, thiếu thông tin, 30 ngày không có tin nhắn.
+- [x] Tải CSV đúng những nhà đang lọc. Thêm tối đa 500 nhà bằng CSV: kiểm tra trước, báo rõ dòng nào sai cột nào, dòng đúng vẫn thêm được, đưa lại cùng file không sinh nhà trùng.
+- [x] Dữ liệu nhiều: CSV được thêm theo nhóm 10 nhà, có số đang chạy; danh sách dòng lỗi cuộn trong khung riêng.
+
+**Kỹ thuật:** không đổi database. Tên cột và giá trị trong CSV luôn là tiếng Anh, để file tải về ở ngôn ngữ nào cũng đưa lên lại được. Cột Latitude, Longitude trống thì tìm theo địa chỉ.
+
+**Không làm:** ảnh trong CSV, sửa nhà có sẵn bằng CSV (dễ ghi đè nhầm), đổi giá hàng loạt (mỗi nhà một giá).

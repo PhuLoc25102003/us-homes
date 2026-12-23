@@ -34,7 +34,7 @@ export function ListToolbar({ search, filters = [], action }: Props) {
   const onCount = filters.filter(isOn).length;
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="relative min-w-0 flex-1 sm:max-w-sm">
+      <div className="relative min-w-0 flex-1 sm:max-w-sm sm:min-w-64">
         <label htmlFor={`${id}-search`} className="sr-only">
           {search.label}
         </label>

@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  HOME_NEEDS,
   LISTING_STATUSES,
   MANAGED_SORTS,
   MANAGED_STATUSES,
@@ -33,7 +34,10 @@ import {
   toManagedFilter,
   type ManagedState,
 } from '../search-params';
+import { BulkBar } from './bulk-bar';
+import { HomesCsv } from './homes-csv';
 import { ListingStatus } from './listing-status';
+import { QuickEdit } from './quick-edit';
 import { RemoveListing } from './remove-listing';
 import { RestoreListing } from './restore-listing';
 
@@ -64,7 +68,23 @@ export function ManagedListingsSkeleton() {
   );
 }
 
-function ManagedRow({ listing, from }: { listing: ManagedListing; from?: ManagedState }) {
+interface RowProps {
+  listing: ManagedListing;
+  from?: ManagedState;
+  /** Chọn để sửa nhiều nhà một lần. Không có thì dòng không có ô chọn. */
+  selection?: Selection;
+}
+
+interface Selection {
+  ids: string[];
+  onChange: (ids: string[]) => void;
+}
+
+const canSelect = ({ canEdit, removedAt }: ManagedListing) => canEdit && !removedAt;
+const toggled = (ids: string[], id: string) =>
+  ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id];
+
+function ManagedRow({ listing, from, selection }: RowProps) {
   const { t } = useTranslation();
   const toPath = useLocalePath();
   const { addressLine, city, state, postalCode } = listing;
@@ -74,10 +94,23 @@ function ManagedRow({ listing, from }: { listing: ManagedListing; from?: Managed
         {listing.coverPhotoUrl ? (
           <Image src={listing.coverPhotoUrl} alt="" fill sizes="144px" className="object-cover" />
         ) : (
-          <span className="absolute inset-0 grid place-items-center text-small text-text-muted">
+          <span className="absolute inset-x-0 bottom-2 text-center text-small text-text-muted">
             {t('listing.noPhoto')}
           </span>
         )}
+        {selection && canSelect(listing) ? (
+          <label className="absolute start-0 top-0 grid size-11 cursor-pointer place-items-center">
+            <span className="sr-only">{t('bulk.select', { address: addressLine })}</span>
+            <span className="grid rounded-sm bg-surface p-0.5 shadow-md">
+              <input
+                type="checkbox"
+                className="size-5"
+                checked={selection.ids.includes(listing.id)}
+                onChange={() => selection.onChange(toggled(selection.ids, listing.id))}
+              />
+            </span>
+          </label>
+        ) : null}
       </div>
       <div className="flex min-w-0 flex-col items-start gap-1">
         {/* `before` nới vùng bấm cho đủ 44 px mà không đẩy các dòng ra xa. */}
@@ -107,13 +140,19 @@ function ManagedRow({ listing, from }: { listing: ManagedListing; from?: Managed
         </p>
       </div>
       <div className="col-start-2 flex flex-wrap items-center gap-x-3 gap-y-1 xl:col-start-3 xl:flex-col xl:items-start">
-        <p className="text-h3 font-semibold tracking-tight">{formatUsd(listing.priceUsd)}</p>
-        {listing.removedAt ? (
-          <p className="text-small text-text-muted">
-            {t('manage.removedOn')} <LocalTime value={listing.removedAt} dateOnly />
-          </p>
+        {canSelect(listing) ? (
+          <QuickEdit listing={listing} />
         ) : (
-          <ListingStatus status={listing.status} />
+          <>
+            <p className="text-h3 font-semibold tracking-tight">{formatUsd(listing.priceUsd)}</p>
+            {listing.removedAt ? (
+              <p className="text-small text-text-muted">
+                {t('manage.removedOn')} <LocalTime value={listing.removedAt} dateOnly />
+              </p>
+            ) : (
+              <ListingStatus status={listing.status} />
+            )}
+          </>
         )}
       </div>
       {listing.canEdit && listing.removedAt ? (
@@ -143,24 +182,39 @@ interface HomesPageProps {
   onPage: (page: number) => void;
   empty: ReactNode;
   from?: ManagedState;
+  selection?: Selection;
 }
 
 /** Một trang nhà, đủ 4 trạng thái. */
-function HomesPage({ query, onPage, empty, from }: HomesPageProps) {
+function HomesPage({ query, onPage, empty, from, selection }: HomesPageProps) {
+  const { t } = useTranslation();
   if (query.isPending) return <ManagedListingsSkeleton />;
   if (query.isError) {
     return <AccountError error={query.error} onRetry={() => void query.refetch()} />;
   }
   const { data: homes, meta } = query.data;
   if (homes.length === 0) return empty;
+  const selectable = homes.filter(canSelect).map((home) => home.id);
+  const isAll = selectable.every((id) => selection?.ids.includes(id));
   return (
     <>
+      {selection && selectable.length > 1 ? (
+        <label className="-mb-2 flex min-h-11 cursor-pointer items-center gap-3 self-start pe-2">
+          <input
+            type="checkbox"
+            className="size-5"
+            checked={isAll}
+            onChange={() => selection.onChange(isAll ? [] : selectable)}
+          />
+          {t('bulk.selectPage', { count: selectable.length })}
+        </label>
+      ) : null}
       <ul
         aria-busy={query.isPlaceholderData}
         className={cn(FRAME, 'transition-opacity', query.isPlaceholderData && 'opacity-60')}
       >
         {homes.map((home) => (
-          <ManagedRow key={home.id} listing={home} from={from} />
+          <ManagedRow key={home.id} listing={home} from={from} selection={selection} />
         ))}
       </ul>
       <Pagination meta={meta} onPage={onPage} />
@@ -179,12 +233,20 @@ export function ManagedListings({ viewer }: { viewer: Viewer }) {
   const { t } = useTranslation();
   const toPath = useLocalePath();
   const [state, setState] = useQueryStates(managedParsers);
-  const query = useManagedListings(toManagedFilter(state));
+  const listFilter = toManagedFilter(state);
+  const query = useManagedListings(listFilter);
+  // Đổi trang hay bộ lọc thì bỏ chọn: không ai nhớ mình đã chọn gì ở chỗ không còn thấy.
+  const listKey = serializeManaged(state);
+  const [selected, setSelected] = useState<{ listKey: string; ids: string[] } | null>(null);
+  const selectedIds = selected?.listKey === listKey ? selected.ids : [];
+  const selectedHomes = query.isPlaceholderData
+    ? []
+    : (query.data?.data ?? []).filter((home) => canSelect(home) && selectedIds.includes(home.id));
   const people = useAssigneeOptions({ enabled: viewer.canAssign });
   // Đổi điều kiện thì về trang đầu.
   const filter = (next: Partial<ManagedState>) => void setState({ ...next, page: null });
-  const { text, status, agent, sort } = state;
-  const isFiltered = Boolean(text || status || agent);
+  const { text, status, agent, needs, sort } = state;
+  const isFiltered = Boolean(text || status || agent || needs);
   const counts = query.data?.meta.statusCounts;
 
   return (
@@ -216,6 +278,16 @@ export function ManagedListings({ viewer }: { viewer: Viewer }) {
                   ]
                 : []),
               {
+                label: t('needs.label'),
+                value: needs ?? '',
+                onChange: (value) =>
+                  filter({ needs: HOME_NEEDS.find((item) => item === value) ?? null }),
+                options: [
+                  { value: '', label: t('needs.any') },
+                  ...HOME_NEEDS.map((value) => ({ value, label: t(`needs.${value}`) })),
+                ],
+              },
+              {
                 label: t('manage.sort'),
                 value: sort,
                 onChange: (value) =>
@@ -227,12 +299,29 @@ export function ManagedListings({ viewer }: { viewer: Viewer }) {
               },
             ]}
             action={
-              <Button asChild className="max-sm:w-full">
-                <AppLink href={toPath(routes.newHome)}>
-                  <Plus aria-hidden className="size-5" />
-                  {t('manage.add')}
-                </AppLink>
-              </Button>
+              <div className="flex flex-wrap gap-2 *:max-sm:flex-auto">
+                <HomesCsv
+                  viewer={viewer}
+                  filter={listFilter}
+                  total={query.data?.meta.total ?? 0}
+                  onShowNoPhotos={() =>
+                    void setState({
+                      text: null,
+                      status: null,
+                      agent: null,
+                      needs: 'photos',
+                      sort: null,
+                      page: null,
+                    })
+                  }
+                />
+                <Button asChild>
+                  <AppLink href={toPath(routes.newHome)}>
+                    <Plus aria-hidden className="size-5" />
+                    {t('manage.add')}
+                  </AppLink>
+                </Button>
+              </div>
             }
           />
           <ChipFilter
@@ -258,9 +347,15 @@ export function ManagedListings({ viewer }: { viewer: Viewer }) {
       <HomesPage
         query={query}
         from={state}
+        selection={{
+          ids: selectedHomes.map((home) => home.id),
+          onChange: (ids) => setSelected({ listKey, ids }),
+        }}
         onPage={(page) => void setState({ page }, { history: 'push', scroll: true })}
         empty={
-          status === 'removed' && !text && !agent ? (
+          needs && !text && !agent && !status ? (
+            <EmptyState title={t('needs.noneTitle')} description={t('needs.noneHint')} />
+          ) : status === 'removed' && !text && !agent && !needs ? (
             <EmptyState
               title={t('manage.noneRemovedTitle')}
               description={t('manage.noneRemovedHint')}
@@ -272,7 +367,7 @@ export function ManagedListings({ viewer }: { viewer: Viewer }) {
               action={
                 <Button
                   variant="secondary"
-                  onClick={() => filter({ text: '', status: null, agent: null })}
+                  onClick={() => filter({ text: '', status: null, agent: null, needs: null })}
                 >
                   {t('manage.showAll')}
                 </Button>
@@ -283,6 +378,13 @@ export function ManagedListings({ viewer }: { viewer: Viewer }) {
           )
         }
       />
+      {selectedHomes.length > 0 ? (
+        <BulkBar
+          homes={selectedHomes}
+          canAssign={viewer.canAssign}
+          onClear={() => setSelected(null)}
+        />
+      ) : null}
     </div>
   );
 }

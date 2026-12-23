@@ -1,6 +1,7 @@
 import {
   bboxSchema,
   FILTER_FIELDS,
+  HOME_NEEDS,
   LISTING_SORTS,
   MANAGED_STATUSES,
   MANAGED_SORTS,
@@ -76,6 +77,7 @@ export const managedParsers = {
   text: parseAsString.withDefault(''),
   status: parseAsStringLiteral(MANAGED_STATUSES),
   agent: parseAsString,
+  needs: parseAsStringLiteral(HOME_NEEDS),
   sort: parseAsStringLiteral(MANAGED_SORTS).withDefault('newest'),
   page: parseAsInteger.withDefault(1),
 };
@@ -83,10 +85,11 @@ export type ManagedState = inferParserType<typeof managedParsers>;
 /** Trang sửa nhà giữ bộ lọc trên URL, để nút quay lại về đúng chỗ đang xem. */
 export const serializeManaged = createSerializer(managedParsers);
 
-export const toManagedFilter = ({ text, status, agent, sort, page }: ManagedState) => ({
+export const toManagedFilter = ({ text, status, agent, needs, sort, page }: ManagedState) => ({
   text: text.slice(0, 100),
   status: status ?? undefined,
   agentId: agent ?? undefined,
+  needs: needs ?? undefined,
   sort,
   page: Math.max(1, page),
 });

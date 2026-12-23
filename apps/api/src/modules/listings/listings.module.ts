@@ -3,6 +3,7 @@ import { BrokeragesModule } from '../brokerages/brokerages.module';
 import { HomeReportsController } from './home-reports.controller';
 import { HomeReportsRepository } from './home-reports.repository';
 import { HomeReportsService } from './home-reports.service';
+import { ListingBatchesService } from './listing-batches.service';
 import { ListingPhotosController } from './listing-photos.controller';
 import { ListingPhotosRepository } from './listing-photos.repository';
 import { ListingPhotosService } from './listing-photos.service';
@@ -25,6 +26,7 @@ import { ReportLinksController } from './report-links.controller';
   ],
   providers: [
     ListingsService,
+    ListingBatchesService,
     ListingsRepository,
     ListingPhotosService,
     ListingPhotosRepository,
