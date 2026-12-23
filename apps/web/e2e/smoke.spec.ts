@@ -445,6 +445,72 @@ test('a buyer saves a search, opens it again and removes it', async ({ page }) =
   await expect(searches.getByText(/^No saved searches yet/)).toBeVisible();
 });
 
+test('two people share their saved homes with a link, then stop', async ({ page, browser }) => {
+  const saveNth = async (who: Page, index: number) => {
+    const homeSaved = saveResponse(who);
+    await who.getByRole('article').nth(index).getByRole('button', { name: 'Save home' }).click();
+    expect((await homeSaved).ok()).toBe(true);
+  };
+  const stamp = Date.now();
+  await signUp(page, `together-a-${stamp}@example.com`, 'a-new-test-password');
+  await page.goto('/homes');
+  await saveNth(page, 0);
+  await saveNth(page, 1);
+  await page.goto('/account/saved');
+  await page.getByRole('link', { name: 'Search with someone' }).click();
+  await page.getByRole('button', { name: 'Make an invite link' }).click();
+  const link = await page.getByLabel('Invite link').inputValue();
+  expect(link).toContain('/account/saved/together?token=');
+  await expectAccessible(page);
+
+  // Người nhận chưa đăng nhập: đăng nhập xong thì quay lại đúng lời mời.
+  const context = await browser.newContext();
+  const other = await context.newPage();
+  const email = `together-b-${stamp}@example.com`;
+  await signUp(other, email, 'a-new-test-password');
+  await other.goto('/homes');
+  await saveNth(other, 1);
+  await context.clearCookies();
+  await other.goto(link);
+  await other.getByRole('button', { name: 'Log in', exact: true }).last().click();
+  const dialog = other.getByRole('dialog');
+  const another = dialog.getByRole('button', { name: /another account/i });
+  await expect(dialog).toBeVisible();
+  if (await another.isVisible()) await another.click();
+  await dialog.getByLabel('Email', { exact: true }).fill(email);
+  await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
+  await other.getByLabel('Password', { exact: true }).fill('a-new-test-password');
+  await other.getByRole('main').getByRole('button', { name: 'Log in', exact: true }).click();
+  await expect(other).toHaveURL(link);
+  await expect(
+    other.getByRole('heading', { name: 'Search for a home with Ann Lee' }),
+  ).toBeVisible();
+  await expectAccessible(other);
+  await other.getByRole('button', { name: 'Search together' }).click();
+  await expect(other).toHaveURL(/\/account\/saved\/together$/);
+
+  // Căn cả hai cùng lưu đứng đầu. Bấm tim ở căn còn lại là đồng ý.
+  const cards = other
+    .getByRole('main')
+    .getByRole('listitem')
+    .filter({ has: other.locator('article') });
+  await expect(cards).toHaveCount(2);
+  await expect(cards.nth(0)).toContainText('You all saved this');
+  await expect(cards.nth(1)).toContainText('Saved by Ann Lee');
+  await expectAccessible(other);
+  await cards.nth(1).getByRole('button', { name: 'Save home' }).click();
+  await expect(cards.nth(1)).toContainText('You all saved this');
+
+  await other.getByRole('button', { name: 'Leave' }).click();
+  await other.getByRole('button', { name: 'Stop sharing' }).click();
+  await expect(other.getByRole('heading', { name: 'Buying with someone?' })).toBeVisible();
+  await page.goto(link);
+  await expect(page.getByText(/expired or was already used/)).toBeVisible();
+  await page.goto('/account/saved/together');
+  await expect(page.getByRole('heading', { name: 'Nobody has joined yet' })).toBeVisible();
+  await context.close();
+});
+
 test('a buyer writes a note and compares saved homes', async ({ page }) => {
   await signUp(page, `compare-${Date.now()}@example.com`, 'a-new-test-password');
   await page.goto('/homes');

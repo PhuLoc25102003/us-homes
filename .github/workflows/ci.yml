@@ -50,14 +50,6 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      # Database chỉ sống trong lượt chạy này nên không cần chờ ghi xuống đĩa.
-      - name: Speed up the throwaway database
-        run: |
-          for setting in fsync synchronous_commit full_page_writes; do
-            psql "$DATABASE_URL" -c "ALTER SYSTEM SET $setting = off"
-          done
-          psql "$DATABASE_URL" -c "SELECT pg_reload_conf()"
-
       - name: Install dependencies
         run: npm ci
 
@@ -135,14 +127,6 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-
-      # Database chỉ sống trong lượt chạy này nên không cần chờ ghi xuống đĩa.
-      - name: Speed up the throwaway database
-        run: |
-          for setting in fsync synchronous_commit full_page_writes; do
-            psql "$DATABASE_URL" -c "ALTER SYSTEM SET $setting = off"
-          done
-          psql "$DATABASE_URL" -c "SELECT pg_reload_conf()"
 
       - name: Install dependencies
         run: npm ci

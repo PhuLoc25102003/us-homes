@@ -4,6 +4,7 @@ import * as SelectPrimitive from '@radix-ui/react-select';
 import { Check, ChevronDown } from 'lucide-react';
 import { useState, type Ref } from 'react';
 import { cn } from '@/lib/utils';
+import { Combobox } from './combobox';
 import { PANEL } from './popover';
 
 const SHAPES = {
@@ -12,6 +13,9 @@ const SHAPES = {
   /** Đứng cạnh danh sách để lọc, sắp xếp: cùng dáng với nút mở bảng chọn. */
   pill: 'rounded-full px-4 font-medium hover:bg-surface-muted',
 };
+
+/** Nhiều hơn chừng này thì cuộn tìm một tên lâu hơn gõ nó. */
+const SEARCH_FROM = 20;
 
 /** Radix không nhận mục có giá trị rỗng, nên "Tất cả" mang giá trị này ở bên trong. */
 const NO_VALUE = '__none';
@@ -27,6 +31,8 @@ interface Props<Value extends string> {
   ref?: Ref<HTMLButtonElement>;
   shape?: keyof typeof SHAPES;
   className?: string;
+  /** Danh sách dài ra theo dữ liệu, như người hay công ty: nhiều quá 20 mục thì có ô gõ để tìm. */
+  searchable?: boolean;
   /** Tên ô khi gửi form HTML thường. Có tên thì khi tắt JS sẽ hiện `select` của trình duyệt. */
   name?: string;
   /** Tên đọc được của `select` lúc tắt JS. Bắt buộc khi có `name`. */
@@ -43,6 +49,7 @@ export function Select<Value extends string>({
   ref,
   shape = 'field',
   className,
+  searchable = false,
   name,
   label,
 }: Props<Value>) {
@@ -59,6 +66,20 @@ export function Select<Value extends string>({
     SHAPES[shape],
     className,
   );
+
+  if (searchable && options.length > SEARCH_FROM) {
+    return (
+      <Combobox
+        id={id}
+        ref={ref}
+        options={options}
+        value={current}
+        onPick={(next) => onPick(toItem(next))}
+        onBlur={onBlur}
+        className={look}
+      />
+    );
+  }
 
   return (
     <>

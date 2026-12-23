@@ -109,6 +109,7 @@ model User {
   savedHomes             SavedHome[]
   savedSearches          SavedSearch[]
   priceAlert             PriceAlert?
+  searchGroup            SearchGroupMember?
   assignedLeads          Lead[]           @relation("LeadAssignee")
   assignedSellerRequests SellerRequest[]  @relation("SellerRequestAssignee")
   agentProfile           AgentProfile?
@@ -370,6 +371,29 @@ model SavedHome {
 
   @@id([userId, listingId])
   @@index([userId, createdAt])
+}
+
+/// Vài người cùng tìm nhà, thấy nhà đã lưu của nhau. Người cuối rời đi thì xoá nhóm.
+model SearchGroup {
+  id              String    @id @default(cuid())
+  /// SHA-256 của mã trong link mời, trống là không có lời mời nào. Mỗi mã dùng một lần.
+  inviteHash      String?   @unique
+  inviteExpiresAt DateTime?
+  createdAt       DateTime  @default(now())
+
+  members SearchGroupMember[]
+}
+
+/// Khoá chính là `userId`: mỗi người chỉ ở một nhóm.
+model SearchGroupMember {
+  userId   String   @id
+  groupId  String
+  joinedAt DateTime @default(now())
+
+  user  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  group SearchGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId])
 }
 
 /// Bộ lọc người mua lưu lại để xem nhà mới.

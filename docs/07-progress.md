@@ -144,7 +144,8 @@ Theo `docs/09-tech-stack.md`.
 - [x] Sổ đi xem nhà: chấm điểm, danh sách cần xem, hiện ở nhà đã lưu và bảng so sánh (mục K) (#95).
 - [x] Trang Overview cho agent và quản lý, ghi giờ trả lời đầu tiên; test trình duyệt trên CI chạy hai phần song song (mục L) (#97).
 - [x] Overview riêng cho từng vai trò, danh sách gọn khi dữ liệu nhiều; biểu đồ lịch sử giá ở trang nhà, dùng Recharts (mục M) (#99).
-- [ ] Ô chọn công ty và ô chọn người phụ trách: gõ để tìm khi có hơn khoảng 20 lựa chọn.
+- [x] Ô chọn công ty, người phụ trách, khu vực: gõ để tìm khi có hơn 20 lựa chọn (#101).
+- [x] Tìm nhà cùng người thân: mời bằng link, thấy nhà đã lưu của nhau, căn cùng thích lên đầu (mục N) (#101).
 - [ ] Hỗ trợ hệ thống tạo công ty mới và mời quản lý đầu tiên, làm khi có công ty thứ hai dùng web.
 - [x] Trang dưới `/account` không còn chớp khung chờ khi mở; link chia sẻ luôn có ảnh (#40).
 - [x] Bản đồ: tìm khi kéo (`/listings/map` theo bbox) (#20).

@@ -90,6 +90,7 @@ export class UsersService {
       savedHomes,
       savedSearches,
       priceAlert,
+      searchGroup,
       ...account
     } = row;
     const data: AccountExport = {
@@ -125,6 +126,7 @@ export class UsersService {
         sentAt: createdAt.toISOString(),
       })),
       priceEmailLocale: priceAlert?.locale ?? null,
+      searchGroupJoinedAt: searchGroup?.joinedAt.toISOString() ?? null,
       savedSearches: savedSearches.map(({ filters, createdAt, lastViewedAt, emailLocale }) => ({
         filters: savedSearchFiltersSchema.parse(filters),
         createdAt: createdAt.toISOString(),

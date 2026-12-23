@@ -44,6 +44,9 @@ import {
   photosOptions,
   priceEmailOptions,
   relaxOptions,
+  searchGroupHomesOptions,
+  searchGroupOfferOptions,
+  searchGroupOptions,
 } from './queries';
 
 /** Gợi ý nơi tìm. Không tải được thì khách vẫn gõ tay được, nên không cần báo lỗi. */
@@ -102,7 +105,7 @@ export function useSavedHomes() {
 }
 
 /** `select` trả boolean, nên nút chỉ render lại khi trạng thái của chính nhà đó đổi. */
-function useIsSaved(listingId: string) {
+export function useIsSaved(listingId: string) {
   const { data = false } = useQuery({
     ...savedHomesOptions(browserApi),
     retry: false,
@@ -250,7 +253,11 @@ export function useToggleSaved(
       else void queryClient.resetQueries({ queryKey: listingKeys.saved });
       onFailed({ needsLogin: error instanceof HttpError && error.status === 401 });
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: listingKeys.saved }),
+    onSettled: () => {
+      // Trang tìm nhà chung xếp lại ở lần mở sau, để thẻ vừa bấm không nhảy chỗ.
+      void queryClient.invalidateQueries({ queryKey: listingKeys.group, refetchType: 'none' });
+      return queryClient.invalidateQueries({ queryKey: listingKeys.saved });
+    },
   });
 
   return { isSaved, toggle: () => mutation.mutate(!isSaved), pending: mutation.isPending };
@@ -645,4 +652,73 @@ export function useCreateLead() {
   /** Gửi quá nhiều lần trong thời gian ngắn, cần thông báo khác lỗi thường. */
   const isRateLimited = mutation.error instanceof HttpError && mutation.error.status === 429;
   return { ...mutation, isRateLimited };
+}
+
+export function useSearchGroup() {
+  return useQuery({ ...searchGroupOptions(browserApi), retry: false });
+}
+
+export function useSearchGroupHomes(page: number) {
+  return useQuery({
+    ...searchGroupHomesOptions(page, browserApi),
+    retry: false,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Tạo link mời dùng một lần. Link tạo trước đó hết dùng được. */
+export function useInviteToGroup() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error, response } = await browserApi.POST('/api/v1/search-group/invite');
+      if (!data) throw toHttpError(response.status, error);
+      return data.data.token;
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: listingKeys.group });
+    },
+  });
+}
+
+/** Vì sao lời mời tìm nhà chung không dùng được. */
+function groupErrorKey(error: Error | null) {
+  if (!error) return null;
+  const code = error instanceof HttpError ? error.code : null;
+  if (code === ERROR_CODES.LINK_INVALID || code === ERROR_CODES.VALIDATION_ERROR) {
+    return 'together.invalid';
+  }
+  if (code === ERROR_CODES.CONFLICT) return 'together.busy';
+  return code === ERROR_CODES.UNPROCESSABLE_ENTITY ? 'together.full' : 'errors.hint';
+}
+
+export function useGroupOffer(token: string) {
+  const offer = useQuery(searchGroupOfferOptions(token, browserApi));
+  const needsLogin = offer.error instanceof HttpError && offer.error.status === 401;
+  return { ...offer, needsLogin, errorKey: groupErrorKey(offer.error) } as const;
+}
+
+export function useJoinGroup(token: string) {
+  const queryClient = useQueryClient();
+  const join = useMutation({
+    mutationFn: async () => {
+      const { error, response } = await browserApi.POST('/api/v1/search-group/join', {
+        body: { token },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: listingKeys.group }),
+  });
+  return { ...join, errorKey: groupErrorKey(join.error) } as const;
+}
+
+export function useLeaveGroup() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { error, response } = await browserApi.DELETE('/api/v1/search-group');
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: listingKeys.group }),
+  });
 }

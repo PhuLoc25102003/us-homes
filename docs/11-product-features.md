@@ -197,7 +197,7 @@ Các mục A đến F đã xong. Đánh giá lại từ code đang chạy: việ
 
 # Đợt đánh giá thứ ba (23/12/2026)
 
-So với Zillow và Redfin (nghiên cứu ngày 23/12/2026): họ mạnh ở dữ liệu và tìm bằng AI, web của một công ty môi giới không đua nổi. Chỗ thắng được là nói rõ tiền: thuế, bảo hiểm và sửa chữa là các khoản làm chủ nhà bất ngờ nhất sau khi mua. Làm J trước, rồi K. Các ý còn lại chưa làm: tìm nhà cùng người thân, cổng theo dõi cho người bán.
+So với Zillow và Redfin (nghiên cứu ngày 23/12/2026): họ mạnh ở dữ liệu và tìm bằng AI, web của một công ty môi giới không đua nổi. Chỗ thắng được là nói rõ tiền: thuế, bảo hiểm và sửa chữa là các khoản làm chủ nhà bất ngờ nhất sau khi mua. Làm J trước, rồi K. Tìm nhà cùng người thân ở mục N. Ý còn lại chưa làm: cổng theo dõi cho người bán.
 
 ## J. Chi phí thật của căn nhà
 
@@ -265,3 +265,20 @@ ADMIN giữ trang chạy an toàn, nên cần biết ai chưa bật xác thực 
 **Kỹ thuật:** `GET /users/overview`, chỉ ADMIN, trả số đếm và tên nhân viên. Biểu đồ dùng Recharts, chỉ tải khi có hình để vẽ. Khách và tài khoản mới theo tuần là cột chồng; đường giá là bậc thang vì giá đứng yên giữa hai lần đổi, dữ liệu là `priceHistory` có sẵn.
 
 **Không làm:** ước tính giá trị căn nhà, dự đoán giá, so với giá trung bình của khu vực.
+
+## N. Tìm nhà cùng người thân
+
+Ít ai mua nhà một mình. Hai vợ chồng thường gửi link qua lại trong tin nhắn rồi quên mất căn nào cả hai cùng thích. Ở đây mỗi người cứ bấm tim như thường; trang chung tự xếp căn nhiều người cùng lưu lên đầu.
+
+**Tiêu chí**
+
+- [x] Từ trang nhà đã lưu, một người tạo link mời và tự gửi cho người thân. Link dùng một lần, hết hạn sau 7 ngày; tạo link mới thì link cũ hết dùng được.
+- [x] Người nhận thấy ai mời và những gì sẽ được chia sẻ, rồi mới bấm đồng ý. Chưa đăng nhập thì đăng nhập xong quay lại đúng lời mời.
+- [x] Trang chung liệt kê nhà của cả nhóm, căn nhiều người lưu nhất lên đầu, ghi rõ ai đã lưu. Bấm tim ngay tại đó để đồng ý với người kia.
+- [x] Ghi chú, điểm và sổ đi xem vẫn riêng tư. Chỉ tên và danh sách nhà được chia sẻ, không có email.
+- [x] Rời nhóm lúc nào cũng được: hai bên hết thấy nhà của nhau ngay, link mời đang mở bị huỷ, nhà đã lưu của mình còn nguyên.
+- [x] Dữ liệu nhiều: tối đa 6 người một nhóm, danh sách chia theo trang 24 căn.
+
+**Kỹ thuật:** `SearchGroup` giữ SHA-256 của mã mời, `SearchGroupMember` có khoá chính là `userId` nên mỗi người chỉ ở một nhóm. Danh sách tính từ `SavedHome` lúc đọc, không chép dữ liệu.
+
+**Không làm:** đuổi người khác khỏi nhóm (rời rồi lập nhóm mới), chat, bình chọn riêng (bấm tim đã là đồng ý), email mời do web gửi (tự gửi link thì không ai dùng web để gửi thư rác).

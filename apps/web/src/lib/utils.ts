@@ -51,3 +51,7 @@ export const initials = (name: string) =>
     .slice(0, 2)
     .map((word) => word.charAt(0))
     .join('');
+
+/** "Ann, Ben and Cal" theo ngôn ngữ đang xem. */
+export const joinNames = (names: string[], locale: string) =>
+  new Intl.ListFormat(locale, { type: 'conjunction' }).format(names);

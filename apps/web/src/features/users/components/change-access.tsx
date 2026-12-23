@@ -64,6 +64,7 @@ function AccessForm({ user, onDone }: { user: UserDetail; onDone: () => void }) 
           <FieldLabel htmlFor={`${id}-brokerage`}>{t('users.brokerage')}</FieldLabel>
           <Select
             id={`${id}-brokerage`}
+            searchable
             value={brokerageId ?? ''}
             onValueChange={setPicked}
             options={brokerages.data.map((item) => ({ value: item.id, label: item.name }))}
@@ -75,6 +76,7 @@ function AccessForm({ user, onDone }: { user: UserDetail; onDone: () => void }) 
           <FieldLabel htmlFor={`${id}-heir`}>{t('staff.transferTo')}</FieldLabel>
           <Select
             id={`${id}-heir`}
+            searchable
             value={transferToId}
             onValueChange={setTransferToId}
             options={[
