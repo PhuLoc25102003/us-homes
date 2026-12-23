@@ -17,6 +17,18 @@ Gợi ý khởi đầu (đổi được): web trên Vercel, API trên Render ho�
 - `REVALIDATE_SECRET` (từ 32 ký tự) đặt giống nhau ở API và web; `WEB_REVALIDATE_URL` ở API là `https://<web>/api/revalidate`. Thiếu thì trang công khai chỉ cập nhật theo chu kỳ, tối đa 5 phút.
 - `GEOCODER_URL` để mặc định (US Census); máy chủ API cần gọi được ra ngoài.
 
+## Bản demo miễn phí
+
+Để khách xem online trước khi chốt, không cần tên miền: API và database trên Render, web trên Vercel, dữ liệu mẫu. Không dùng cho production.
+
+Địa chỉ `vercel.app` và `onrender.com` là hai trang khác nhau nên cookie phiên không đi qua được. Vì vậy web khai báo API nằm ở chính địa chỉ của web, và `next.config.ts` chuyển tiếp `/api/v1` sang Render (`lib/api-rewrite.ts`). Chỉ chuyển tiếp khi `NEXT_PUBLIC_API_URL` trùng origin với `SITE_URL` và có `API_INTERNAL_URL`.
+
+1. Render: New, Blueprint, chọn repo. `render.yaml` tạo database, API, khoá phiên và nạp dữ liệu mẫu. Hai ô được hỏi, `CORS_ORIGINS` và `API_PUBLIC_URL`, đều là địa chỉ web sẽ dùng, như `https://<tên>.vercel.app`, không có `/` ở cuối.
+2. Vercel: Root Directory `apps/web`, đặt `SITE_URL` và `NEXT_PUBLIC_API_URL` là địa chỉ web đó, `API_INTERNAL_URL` là địa chỉ `onrender.com` của API. Deploy sau khi API đã chạy.
+3. Địa chỉ web khác với dự tính thì sửa cả hai nơi rồi deploy lại.
+
+Giới hạn: API ngủ sau 15 phút không có ai dùng và mất khoảng một phút để dậy; database miễn phí hết hạn sau 30 ngày; không gửi mail nên khách không tự đăng ký được, dùng tài khoản mẫu trong `apps/api/prisma/seed.ts`; không tải ảnh lên được. Mật khẩu mẫu ai có mã nguồn cũng biết, nên không nhập dữ liệu thật của khách.
+
 ## Gửi mail (Resend)
 
 1. Tạo tài khoản ở [Resend](https://resend.com), thêm tên miền và đặt các bản ghi DNS họ đưa (SPF, DKIM).
