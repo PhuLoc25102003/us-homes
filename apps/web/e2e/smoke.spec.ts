@@ -1248,3 +1248,19 @@ test('the home page of a listing shows facts, a map on scroll and directions', a
   await page.getByRole('button', { name: 'Send message' }).click();
   await expect(page.getByText('Message sent.')).toBeVisible();
 });
+
+test('switching the language keeps the theme and the filters', async ({ page }) => {
+  // Máy để tối, khách chọn sáng: lỡ mất lựa chọn thì trang thành tối ngay.
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/homes?beds=2');
+  await page.getByRole('button', { name: 'Switch between light and dark' }).click();
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await page.getByRole('link', { name: 'Español' }).first().click();
+  await expect(html).toHaveAttribute('lang', 'es');
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await expect(page).toHaveURL(/\/es\/homes\?beds=2$/);
+  await page.getByRole('link', { name: 'English' }).first().click();
+  await expect(html).toHaveAttribute('lang', 'en');
+  await expect(html).toHaveAttribute('data-theme', 'light');
+});
