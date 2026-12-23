@@ -76,6 +76,27 @@ export const staffPageSchema = z.object({
   meta: cursorMetaSchema,
 });
 
+/** Người phụ trách một căn nhà, một khách hay một yêu cầu bán nhà. `null` khi chưa có ai. */
+export const assignedAgentSchema = z.object({ id: z.string(), name: z.string() }).nullable();
+export type AssignedAgent = z.infer<typeof assignedAgentSchema>;
+
+/** Người giao việc được: agent và quản lý đang hoạt động, có công ty. */
+export const assigneeSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  brokerageId: z.string(),
+  brokerageName: z.string(),
+});
+export type Assignee = z.infer<typeof assigneeSchema>;
+export const assigneesResponseSchema = envelope(z.array(assigneeSchema));
+
+const agentIdSchema = z.string().min(1).max(100);
+export const assignAgentSchema = z.object({ agentId: agentIdSchema });
+export type AssignAgentInput = z.infer<typeof assignAgentSchema>;
+/** `null` là trả yêu cầu về cho cả công ty. */
+export const assignSellerRequestSchema = z.object({ agentId: agentIdSchema.nullable() });
+export type AssignSellerRequestInput = z.infer<typeof assignSellerRequestSchema>;
+
 /** `locale` là ngôn ngữ của mail báo cho người bị gỡ. */
 export const resetStaffMfaSchema = z.object({ locale: appLocaleSchema.default('en') });
 export type ResetStaffMfaInput = z.infer<typeof resetStaffMfaSchema>;

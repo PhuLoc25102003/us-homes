@@ -101,19 +101,20 @@ model User {
   deletedAt     DateTime?
   lockedAt      DateTime?
 
-  brokerage       Brokerage?       @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
-  refreshSessions RefreshSession[]
-  listings        Listing[]        @relation("ListingAgent")
-  savedHomes      SavedHome[]
-  savedSearches   SavedSearch[]
-  priceAlert      PriceAlert?
-  assignedLeads   Lead[]           @relation("LeadAssignee")
-  agentProfile    AgentProfile?
-  oauthAccounts   OAuthAccount[]
-  sessions        Session[]
-  accounts        Account[]
-  twoFactor       TwoFactor?
-  passkeys        Passkey[]
+  brokerage              Brokerage?       @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
+  refreshSessions        RefreshSession[]
+  listings               Listing[]        @relation("ListingAgent")
+  savedHomes             SavedHome[]
+  savedSearches          SavedSearch[]
+  priceAlert             PriceAlert?
+  assignedLeads          Lead[]           @relation("LeadAssignee")
+  assignedSellerRequests SellerRequest[]  @relation("SellerRequestAssignee")
+  agentProfile           AgentProfile?
+  oauthAccounts          OAuthAccount[]
+  sessions               Session[]
+  accounts               Account[]
+  twoFactor              TwoFactor?
+  passkeys               Passkey[]
 
   @@index([brokerageId])
 }
@@ -423,21 +424,25 @@ model Lead {
 
 /// Chủ nhà hỏi giá bán. Tách khỏi `Lead` vì lead luôn gắn với một nhà đang đăng.
 model SellerRequest {
-  id          String     @id @default(cuid())
-  brokerageId String
-  address     String
-  phone       String
+  id              String     @id @default(cuid())
+  brokerageId     String
+  address         String
+  phone           String
   /// Bằng chứng TCPA: nguyên văn câu đồng ý, thời điểm và IP do server ghi.
-  consentText String
-  consentAt   DateTime
-  consentIp   String
-  status      LeadStatus @default(new)
-  note        String     @default("")
-  createdAt   DateTime   @default(now())
+  consentText     String
+  consentAt       DateTime
+  consentIp       String
+  status          LeadStatus @default(new)
+  note            String     @default("")
+  createdAt       DateTime   @default(now())
+  /// Trống là chưa ai nhận, mọi agent của công ty đều thấy. Có rồi thì chỉ người đó và quản lý thấy.
+  assignedAgentId String?
 
   brokerage Brokerage @relation(fields: [brokerageId], references: [id], onDelete: Restrict)
+  assignee  User?     @relation("SellerRequestAssignee", fields: [assignedAgentId], references: [id], onDelete: SetNull)
 
   @@index([brokerageId, createdAt])
+  @@index([assignedAgentId, createdAt])
 }
 
 /// Chỉ thêm, không sửa, không xoá: đổi quyền, xem hay xuất lead, xoá listing...

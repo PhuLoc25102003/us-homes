@@ -4,6 +4,7 @@ import type { Lead, LeadStatus } from '@homes/shared';
 import { CalendarDays, Mail, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
+import { AssignAgent } from '@/components/common/assign-agent';
 import { FollowUp } from '@/components/common/follow-up';
 import { LocalTime } from '@/components/common/local-time';
 import { MessageItem, MessageList } from '@/components/common/message-list';
@@ -11,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { formatUsPhone } from '@/lib/utils';
-import { useLeadFollowUp, useLeads } from '../hooks';
+import { useAssignLead, useLeadFollowUp, useLeads } from '../hooks';
 
 /** Ngày hẹn không có giờ, nên phải đọc theo UTC để không bị lùi một ngày. */
 const formatDay = (day: string, locale: string) =>
@@ -26,7 +27,12 @@ function LeadFollowUp({ id, name, status, note }: Pick<Lead, 'id' | 'name' | 'st
   return <FollowUp about={name} status={status} note={note} followUp={useLeadFollowUp(id)} />;
 }
 
-export function LeadList({ status }: { status?: LeadStatus }) {
+function LeadAgent({ id, name, agent }: Pick<Lead, 'id' | 'name' | 'agent'>) {
+  return <AssignAgent about={name} agent={agent} assign={useAssignLead(id)} />;
+}
+
+/** `canAssign`: quản lý thấy khách của cả công ty và chuyển được cho người khác. */
+export function LeadList({ status, canAssign }: { status?: LeadStatus; canAssign: boolean }) {
   const { t, i18n } = useTranslation();
   const toPath = useLocalePath();
   return (
@@ -35,7 +41,19 @@ export function LeadList({ status }: { status?: LeadStatus }) {
       emptyTitle={t(status ? 'inbox.emptyStatusTitle' : 'inbox.buyersEmptyTitle')}
       emptyHint={t(status ? 'inbox.emptyStatusHint' : 'inbox.buyersEmptyHint')}
     >
-      {({ id, name, email, phone, message, tourDate, tourPart, createdAt, listing, ...rest }) => {
+      {({
+        id,
+        name,
+        email,
+        phone,
+        message,
+        tourDate,
+        tourPart,
+        createdAt,
+        listing,
+        agent,
+        ...rest
+      }) => {
         const address = `${listing.addressLine}, ${listing.city}, ${listing.state}`;
         return (
           <MessageItem key={id}>
@@ -81,6 +99,7 @@ export function LeadList({ status }: { status?: LeadStatus }) {
                 </Button>
               ) : null}
             </div>
+            {canAssign ? <LeadAgent id={id} name={name} agent={agent} /> : null}
             <LeadFollowUp id={id} name={name} {...rest} />
           </MessageItem>
         );

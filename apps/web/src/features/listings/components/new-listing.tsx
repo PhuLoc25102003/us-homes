@@ -8,11 +8,11 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { assertPhotoFile, photoErrorKey, releasePreview } from '@/lib/photo-file';
 import { useCanUploadPhotos, useUploadPhotos } from '../hooks';
-import { ListingForm } from './listing-form';
+import { type AgentChoice, ListingForm } from './listing-form';
 import { CoverBadge, LocalPhoto, PHOTO_TILE, PhotoFrame } from './photo-frame';
 
 /** Thêm nhà. Ảnh chọn trước nằm trong máy, lưu nhà xong mới tải lên vì lúc đó nhà mới có `id`. */
-export function NewListing() {
+export function NewListing({ agentChoice }: { agentChoice: AgentChoice | null }) {
   const { t } = useTranslation();
   const [files, setFiles] = useState<File[]>([]);
   const canUpload = useCanUploadPhotos().data ?? false;
@@ -72,7 +72,7 @@ export function NewListing() {
         </div>
       ) : null}
       <div className="min-w-0 xl:col-start-1 xl:row-start-1">
-        <ListingForm onCreated={(id) => upload(id, files)} />
+        <ListingForm agentChoice={agentChoice} onCreated={(id) => upload(id, files)} />
       </div>
     </div>
   );

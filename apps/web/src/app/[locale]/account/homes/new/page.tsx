@@ -5,6 +5,8 @@ import { PageHeading } from '@/components/common/page-heading';
 import type { Metadata } from 'next';
 import { NewListing } from '@/features/listings/components/new-listing';
 import { canUploadPhotosOptions } from '@/features/listings/queries';
+import { meOptions } from '@/features/auth/queries';
+import { assigneesOptions } from '@/lib/api/assignees';
 import { sessionApi } from '@/lib/api/server';
 import { getQueryClient } from '@/lib/query-client';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
@@ -23,7 +25,14 @@ export default async function NewHomePage({ params }: PageProps<'/[locale]/accou
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
   const queryClient = getQueryClient();
-  await queryClient.prefetchQuery(canUploadPhotosOptions(await sessionApi()));
+  const api = await sessionApi();
+  const user = await queryClient.fetchQuery(meOptions(api)).catch(() => null);
+  const isAdmin = user?.role === 'ADMIN';
+  const canChoose = isAdmin || user?.role === 'BROKER_ADMIN';
+  await Promise.all([
+    queryClient.prefetchQuery(canUploadPhotosOptions(api)),
+    ...(canChoose ? [queryClient.prefetchQuery(assigneesOptions(api))] : []),
+  ]);
   return (
     <>
       <PageHeading
@@ -31,7 +40,7 @@ export default async function NewHomePage({ params }: PageProps<'/[locale]/accou
         back={<BackLink href={localePath(locale, routes.manageHomes)} label={t('manage.back')} />}
       />
       <HydrationBoundary state={dehydrate(queryClient)}>
-        <NewListing />
+        <NewListing agentChoice={canChoose ? { defaultId: isAdmin ? '' : user.id } : null} />
       </HydrationBoundary>
     </>
   );

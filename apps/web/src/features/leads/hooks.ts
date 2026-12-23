@@ -1,7 +1,7 @@
 'use client';
 
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import type { LeadStatus } from '@homes/shared';
+import type { AssignedAgent, LeadStatus } from '@homes/shared';
 import { browserApi } from '@/lib/api/client';
 import { toHttpError } from '@/lib/api/http-error';
 import { useFollowUp } from '@/lib/use-follow-up';
@@ -20,6 +20,18 @@ export function useLeadFollowUp(id: string) {
     const { error, response } = await browserApi.PATCH('/api/v1/leads/{id}', {
       params: { path: { id } },
       body,
+    });
+    if (!response.ok) throw toHttpError(response.status, error);
+  });
+}
+
+export function useAssignLead(id: string) {
+  return useFollowUp<{ agent: AssignedAgent }>(id, leadKeys.lists, async ({ agent }) => {
+    // Khách luôn phải có người phụ trách.
+    if (!agent) return;
+    const { error, response } = await browserApi.PUT('/api/v1/leads/{id}/agent', {
+      params: { path: { id } },
+      body: { agentId: agent.id },
     });
     if (!response.ok) throw toHttpError(response.status, error);
   });

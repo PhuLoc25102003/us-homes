@@ -79,6 +79,7 @@ const detailSelect = () =>
     hoaMonthlyUsd: true,
     propertyTaxYearlyUsd: true,
     source: true,
+    brokerageId: true,
     listingBrokerageName: true,
     updatedAt: true,
     sourceUpdatedAt: true,
@@ -429,7 +430,7 @@ export class ListingsRepository extends BaseRepository {
 
   /** Lưu cả tên công ty lúc đăng, vì trang nhà phải ghi rõ môi giới niêm yết. */
   async create(
-    data: CreateListingInput & { latitude: number; longitude: number },
+    data: Omit<CreateListingInput, 'agentId'> & { latitude: number; longitude: number },
     owner: { agentId: string; brokerageId: string | null },
   ): Promise<{ id: string }> {
     const brokerage = owner.brokerageId
@@ -478,6 +479,51 @@ export class ListingsRepository extends BaseRepository {
         });
       }
       return { id: after.id, brokerageId: after.brokerageId, before };
+    });
+  }
+
+  /**
+   * Đổi người phụ trách. Khách cũ ở lại với người đang chăm sóc. Nhà chưa có công ty thì về công ty
+   * của người nhận, kèm những khách chưa ai đọc được. `null` nếu nhà thuộc công ty khác.
+   */
+  assign(
+    id: string,
+    to: { id: string; brokerageId: string; brokerageName: string },
+  ): Promise<{ from: { id: string; displayName: string } | null } | null> {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT 1 FROM "Listing" WHERE "id" = ${id} FOR UPDATE`;
+      const before = await tx.listing.findUniqueOrThrow({
+        where: { id },
+        select: {
+          brokerageId: true,
+          listingBrokerageName: true,
+          agent: { select: { id: true, displayName: true } },
+        },
+      });
+      if (before.brokerageId && before.brokerageId !== to.brokerageId) return null;
+      await tx.listing.update({
+        where: { id },
+        data: {
+          agentId: to.id,
+          brokerageId: to.brokerageId,
+          listingBrokerageName: before.listingBrokerageName ?? to.brokerageName,
+        },
+        select: { id: true },
+      });
+      if (!before.brokerageId) {
+        await tx.lead.updateMany({
+          where: {
+            listingId: id,
+            brokerageId: null,
+            OR: [
+              { assignedAgentId: null },
+              { assignee: { role: { notIn: ['AGENT', 'BROKER_ADMIN'] } } },
+            ],
+          },
+          data: { brokerageId: to.brokerageId, assignedAgentId: to.id },
+        });
+      }
+      return { from: before.agent };
     });
   }
 

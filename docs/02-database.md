@@ -38,7 +38,7 @@ Không còn dùng, xoá ở lần deploy sau: `RefreshSession`, `OAuthAccount`, 
 
 `PriceAlert` là người đã bật email báo giảm giá, không có dòng là không nhận. `checkedAt` giữ nhịp một ngày và là khoá chống gửi trùng, như `emailCheckedAt`.
 
-`SellerRequest` là chủ nhà hỏi giá bán, tách khỏi `Lead` vì lead luôn gắn với một nhà đang đăng. Mọi agent của công ty nhận yêu cầu đều đọc được. Không xoá được công ty khi còn yêu cầu (`onDelete: Restrict`).
+`SellerRequest` là chủ nhà hỏi giá bán, tách khỏi `Lead` vì lead luôn gắn với một nhà đang đăng. `assignedAgentId` trống là chưa ai nhận, mọi agent của công ty đều đọc được; có rồi thì chỉ người đó và quản lý đọc được. Không xoá được công ty khi còn yêu cầu (`onDelete: Restrict`).
 
 `StaffInvite` là lời mời làm nhân viên, mỗi email một lời mời trong một công ty. Chỉ lưu SHA-256 của mã trong link (`tokenHash`). Nhận lời hoặc huỷ thì xoá dòng, lịch sử nằm ở `AuditLog`.
 

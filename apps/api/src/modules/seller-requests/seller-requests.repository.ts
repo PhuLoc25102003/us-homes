@@ -5,6 +5,18 @@ import type { LeadStatus, UpdateFollowUpInput } from '@homes/shared';
 import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
+/** Quản lý thấy cả công ty. Agent (`agentId`) thấy việc của mình và việc chưa ai nhận. */
+export interface RequestScope {
+  brokerageId: string;
+  agentId: string | null;
+}
+
+const scopeWhere = ({ brokerageId, agentId }: RequestScope) =>
+  ({
+    brokerageId,
+    ...(agentId && { OR: [{ assignedAgentId: null }, { assignedAgentId: agentId }] }),
+  }) satisfies Prisma.SellerRequestWhereInput;
+
 @Injectable()
 export class SellerRequestsRepository extends BaseRepository {
   constructor(prisma: PrismaService) {
@@ -15,28 +27,50 @@ export class SellerRequestsRepository extends BaseRepository {
     return this.prisma.sellerRequest.create({ data, select: { id: true } });
   }
 
-  listByBrokerage(
-    brokerageId: string,
-    status: LeadStatus | undefined,
-    take: number,
-    cursor?: string,
-  ) {
+  list(scope: RequestScope, status: LeadStatus | undefined, take: number, cursor?: string) {
     return this.prisma.sellerRequest.findMany({
-      where: { brokerageId, status, ...olderThan(cursor) },
+      where: { AND: [scopeWhere(scope), { status }, olderThan(cursor)] },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take,
-      select: { id: true, address: true, phone: true, status: true, note: true, createdAt: true },
+      select: {
+        id: true,
+        address: true,
+        phone: true,
+        status: true,
+        note: true,
+        createdAt: true,
+        assignee: { select: { id: true, displayName: true } },
+      },
     });
   }
 
-  countNew(brokerageId: string): Promise<number> {
-    return this.prisma.sellerRequest.count({ where: { brokerageId, status: 'new' } });
+  countNew(scope: RequestScope): Promise<number> {
+    return this.prisma.sellerRequest.count({
+      where: { ...scopeWhere(scope), status: 'new' },
+    });
   }
 
-  /** `null` khi công ty không có yêu cầu này. */
-  async update(id: string, brokerageId: string, data: UpdateFollowUpInput) {
+  /**
+   * Đổi người phụ trách. `null` khi yêu cầu nằm ngoài phạm vi: phạm vi được xét lại ngay lúc ghi, nên
+   * hai agent cùng nhận thì chỉ một người được.
+   */
+  async assign(id: string, scope: RequestScope, agentId: string | null) {
+    const before = await this.prisma.sellerRequest.findFirst({
+      where: { id, ...scopeWhere(scope) },
+      select: { assignee: { select: { id: true, displayName: true } } },
+    });
+    if (!before) return null;
+    const { count } = await this.prisma.sellerRequest.updateMany({
+      where: { id, ...scopeWhere(scope) },
+      data: { assignedAgentId: agentId },
+    });
+    return count > 0 ? before : null;
+  }
+
+  /** `null` khi yêu cầu nằm ngoài phạm vi được xem. */
+  async update(id: string, scope: RequestScope, data: UpdateFollowUpInput) {
     const [row] = await this.prisma.sellerRequest.updateManyAndReturn({
-      where: { id, brokerageId },
+      where: { id, ...scopeWhere(scope) },
       data,
       select: { status: true, note: true },
     });

@@ -45,11 +45,14 @@ function useChangeText() {
     if (field === 'type') return t('filters.type');
     if (field === 'role') return t('users.role');
     if (field === 'brokerage') return t('users.brokerage');
+    if (field === 'agent') return t('assign.label');
     const known = FIELDS.find((name) => name === field);
     return known ? t(`manage.fields.${known}`) : field;
   };
   const valueOf = (field: string, value: ActivityChange['from']) => {
-    if (value === null || value === '') return t('activity.empty');
+    if (value === null || value === '') {
+      return t(field === 'agent' ? 'assign.nobody' : 'activity.empty');
+    }
     if (typeof value === 'number') {
       if (MONEY.includes(field)) return formatUsd(value);
       return AREA.includes(field) ? formatNumber(value) : String(value);

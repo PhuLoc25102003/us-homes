@@ -5,13 +5,14 @@ import { AccountError } from '@/components/common/account-error';
 import { LoadingState } from '@/components/common/state-views';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useManagedListing } from '../hooks';
+import { ListingAgent } from './listing-agent';
 import { ListingForm } from './listing-form';
 import { OpenHouseEditor } from './open-house-editor';
 import { PhotoEditor } from './photo-editor';
 
 const JUMP_LINK = 'inline-flex min-h-11 items-center font-medium underline underline-offset-4';
 
-export function EditListing({ id }: { id: string }) {
+export function EditListing({ id, canAssign }: { id: string; canAssign: boolean }) {
   const { t } = useTranslation();
   const home = useManagedListing(id);
   if (home.isPending) {
@@ -36,6 +37,7 @@ export function EditListing({ id }: { id: string }) {
         </a>
       </div>
       <div className="flex min-w-0 flex-col gap-12">
+        {canAssign ? <ListingAgent {...home.data} /> : null}
         <ListingForm home={home.data} />
         <OpenHouseEditor listingId={id} state={home.data.state} />
       </div>

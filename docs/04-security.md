@@ -48,17 +48,19 @@
 
 `AuthGuard` mặc định chặn mọi route. `@Public()` mở route. `@Roles` và `@CheckOwnership` cho vai trò và quyền sở hữu, kèm `brokerageId` để tách tenant. Mỗi route có test "B không đọc được của A".
 
-| Việc                                 | AGENT              | BROKER_ADMIN | ADMIN               |
-| ------------------------------------ | ------------------ | ------------ | ------------------- |
-| Xem nhà để quản lý                   | Cả công ty         | Cả công ty   | Mọi nhà             |
-| Sửa, gỡ nhà                          | Nhà mình đứng tên  | Cả công ty   | Mọi nhà             |
-| Đọc khách hỏi mua                    | Khách gửi cho mình | Cả công ty   | Không được          |
-| Đọc yêu cầu bán nhà                  | Cả công ty         | Cả công ty   | Không được          |
-| Xem nhân viên, gỡ hai lớp            | Không được         | Cả công ty   | Mọi người           |
-| Mời, gỡ người                        | Không được         | Cả công ty   | Không được          |
-| Đổi vai trò người trong công ty      | Không được         | Cả công ty   | Mọi người trừ ADMIN |
-| Xem mọi tài khoản, đổi công ty, khoá | Không được         | Không được   | Mọi người trừ ADMIN |
-| Lịch sử thay đổi                     | Nhà mình đứng tên  | Cả công ty   | Cả trang            |
+| Việc                                 | AGENT                             | BROKER_ADMIN | ADMIN                          |
+| ------------------------------------ | --------------------------------- | ------------ | ------------------------------ |
+| Xem nhà để quản lý                   | Cả công ty                        | Cả công ty   | Mọi nhà                        |
+| Sửa, gỡ nhà                          | Nhà mình đứng tên                 | Cả công ty   | Mọi nhà                        |
+| Đọc khách hỏi mua                    | Khách gửi cho mình                | Cả công ty   | Không được                     |
+| Đọc yêu cầu bán nhà                  | Của mình và chưa ai nhận          | Cả công ty   | Không được                     |
+| Giao nhà cho agent khác              | Không được                        | Cả công ty   | Mọi nhà, trong công ty của nhà |
+| Giao khách, yêu cầu bán nhà          | Chỉ nhận hoặc trả yêu cầu bán nhà | Cả công ty   | Không được                     |
+| Xem nhân viên, gỡ hai lớp            | Không được                        | Cả công ty   | Mọi người                      |
+| Mời, gỡ người                        | Không được                        | Cả công ty   | Không được                     |
+| Đổi vai trò người trong công ty      | Không được                        | Cả công ty   | Mọi người trừ ADMIN            |
+| Xem mọi tài khoản, đổi công ty, khoá | Không được                        | Không được   | Mọi người trừ ADMIN            |
+| Lịch sử thay đổi                     | Nhà mình đứng tên                 | Cả công ty   | Cả trang                       |
 
 Mỗi lần đọc hộp thư ghi `AuditLog`. ADMIN là hỗ trợ kỹ thuật nên không đọc thông tin cá nhân của khách. Nhà không tồn tại trả 404 cho mọi vai trò.
 

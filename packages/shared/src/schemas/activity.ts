@@ -6,6 +6,7 @@ export const ACTIVITY_ACTIONS = {
   homes: [
     'listing.create',
     'listing.update',
+    'listing.assign',
     'listing.delete',
     'listing.photo.add',
     'listing.photo.update',
@@ -24,7 +25,7 @@ export const ACTIVITY_ACTIONS = {
     'user.lock',
     'user.unlock',
   ],
-  clients: ['lead.update', 'seller-request.update'],
+  clients: ['lead.update', 'lead.assign', 'seller-request.update', 'seller-request.assign'],
   accounts: [
     'agent.profile.update',
     'agent.photo.update',

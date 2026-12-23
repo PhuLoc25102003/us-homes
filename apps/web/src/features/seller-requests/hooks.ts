@@ -1,7 +1,7 @@
 'use client';
 
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query';
-import type { CreateSellerRequestInput, LeadStatus } from '@homes/shared';
+import type { AssignedAgent, CreateSellerRequestInput, LeadStatus } from '@homes/shared';
 import { useFollowUp } from '@/lib/use-follow-up';
 import { browserApi } from '@/lib/api/client';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
@@ -31,4 +31,17 @@ export function useCreateSellerRequest() {
   /** Gửi quá nhiều lần trong thời gian ngắn, cần thông báo khác lỗi thường. */
   const isRateLimited = mutation.error instanceof HttpError && mutation.error.status === 429;
   return { ...mutation, isRateLimited };
+}
+
+/** Người khác vừa nhận mất. */
+export const isGone = (error: unknown) => error instanceof HttpError && error.status === 404;
+
+export function useAssignSellerRequest(id: string) {
+  return useFollowUp<{ agent: AssignedAgent }>(id, sellerRequestKeys.lists, async ({ agent }) => {
+    const { error, response } = await browserApi.PUT('/api/v1/seller-requests/{id}/agent', {
+      params: { path: { id } },
+      body: { agentId: agent?.id ?? null },
+    });
+    if (!response.ok) throw toHttpError(response.status, error);
+  });
 }

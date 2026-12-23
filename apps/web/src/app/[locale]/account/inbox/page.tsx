@@ -4,11 +4,13 @@ import type { Metadata } from 'next';
 import { LinkFilter } from '@/components/common/link-filter';
 import { PageHeading } from '@/components/common/page-heading';
 import { TabNav } from '@/components/common/tab-nav';
+import { meOptions } from '@/features/auth/queries';
 import { LeadList } from '@/features/leads/components/lead-list';
 import { NewCount } from '@/features/leads/components/new-count';
 import { inboxCountsOptions, leadsOptions } from '@/features/leads/queries';
 import { SellerRequestList } from '@/features/seller-requests/components/seller-request-list';
 import { sellerRequestsOptions } from '@/features/seller-requests/queries';
+import { assigneesOptions } from '@/lib/api/assignees';
 import { sessionApi } from '@/lib/api/server';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
@@ -38,7 +40,10 @@ export default async function InboxPage({
   const status = leadStatusSchema.safeParse(query.status).data;
   const queryClient = getQueryClient();
   const api = await sessionApi();
+  const user = await queryClient.fetchQuery(meOptions(api)).catch(() => null);
+  const canAssign = user?.role === 'BROKER_ADMIN';
   await Promise.all([
+    ...(canAssign ? [queryClient.prefetchQuery(assigneesOptions(api))] : []),
     queryClient.prefetchQuery(inboxCountsOptions(api)),
     isSellers
       ? queryClient.prefetchInfiniteQuery(sellerRequestsOptions(status, api))
@@ -75,7 +80,14 @@ export default async function InboxPage({
             }))}
           />
         </div>
-        {isSellers ? <SellerRequestList status={status} /> : <LeadList status={status} />}
+        {isSellers ? (
+          <SellerRequestList
+            status={status}
+            viewer={{ id: user?.id ?? '', name: user?.displayName ?? '', canAssign }}
+          />
+        ) : (
+          <LeadList status={status} canAssign={canAssign} />
+        )}
       </HydrationBoundary>
     </>
   );

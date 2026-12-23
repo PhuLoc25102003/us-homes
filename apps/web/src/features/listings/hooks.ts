@@ -394,6 +394,21 @@ export function useSaveListing() {
   return { ...mutation, isNotLocated };
 }
 
+/** Đổi người đứng tên nhà. */
+export function useAssignListing(id: string) {
+  const refresh = useRefreshListings();
+  return useMutation({
+    mutationFn: async (agentId: string) => {
+      const { error, response } = await browserApi.PUT('/api/v1/listings/{id}/agent', {
+        params: { path: { id } },
+        body: { agentId },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: refresh,
+  });
+}
+
 export function useRemoveListing(id: string) {
   const refresh = useRefreshListings();
   return useMutation({

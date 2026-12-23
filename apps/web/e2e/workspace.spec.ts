@@ -596,3 +596,71 @@ test('a manager opens one agent and sees their homes and what changed', async ({
   await page.goto('/account/users');
   await expect(page.getByText('You cannot open this page')).toBeVisible();
 });
+
+test('a manager hands over a home and a request; an agent takes a request and gives it back', async ({
+  browser,
+}) => {
+  const manager = await (await browser.newContext()).newPage();
+  const agent = await (await browser.newContext()).newPage();
+  const address = `${Date.now()} Handover Ave, Marfa, TX`;
+  const sent = await manager.request.post('http://localhost:4100/api/v1/seller-requests', {
+    data: {
+      address,
+      phone: '408-555-0123',
+      contactConsent: true,
+      consentText: 'I agree to be contacted.',
+    },
+  });
+  expect(sent.status()).toBe(202);
+
+  await logInAsAgent(agent);
+  const openRequests = async (page: Page) => {
+    await page.getByRole('link', { name: 'Inbox' }).click();
+    await page.getByRole('link', { name: 'Sellers' }).click();
+  };
+  await openRequests(agent);
+  await agent.getByRole('button', { name: `Take this request: ${address}` }).click();
+  await expect(agent.getByText('This request is yours.')).toBeVisible();
+  await expectAccessible(agent);
+  await agent.getByRole('button', { name: `Give it back: ${address}` }).click();
+  await expect(agent.getByRole('button', { name: `Take this request: ${address}` })).toBeVisible();
+
+  await logIn(manager, 'manager@example.com');
+  await expect(manager).toHaveURL(/\/account\/homes$/);
+  await openRequests(manager);
+  await pick(manager, `Handled by: ${address}`, 'Demo Manager');
+  await expect(manager.getByText(`Demo Manager now handles ${address}.`)).toBeVisible();
+  await expectAccessible(manager);
+  // Đã có người nhận thì agent khác không thấy nữa.
+  await agent.reload();
+  await expect(agent.getByRole('heading', { level: 1, name: 'Inbox' })).toBeVisible();
+  await expect(agent.getByText(address)).toHaveCount(0);
+
+  await manager.getByRole('link', { name: 'Staff', exact: true }).click();
+  await manager.getByRole('link', { name: 'Demo Agent', exact: true }).click();
+  const home = manager.getByRole('region', { name: 'Homes' }).getByRole('listitem').first();
+  await home.getByRole('link', { name: /^Edit/ }).click();
+  const section = manager.getByRole('region', { name: 'Listing agent' });
+  const change = async (name: string) => {
+    await pick(manager, 'Agent', name);
+    await section.getByRole('button', { name: 'Change agent' }).click();
+    await expect(manager.getByText(`${name} is now the listing agent.`)).toBeVisible();
+  };
+  await change('Demo Manager');
+  const history = manager.getByRole('region', { name: 'History' });
+  await expect(history.getByText('from Demo Agent to Demo Manager').first()).toBeVisible();
+  await expectAccessible(manager);
+  await change('Demo Agent');
+});
+
+test('site support has to say who is in charge of a new home', async ({ page }) => {
+  await logIn(page, 'admin@example.com');
+  await expect(page).toHaveURL(/\/account\/homes$/);
+  await page.getByRole('link', { name: 'Add a home' }).click();
+  await expect(page.getByRole('group', { name: 'Listing agent' })).toBeVisible();
+  await page.getByRole('button', { name: 'Add home' }).click();
+  await expect(page.getByText('Choose who is in charge of this home.')).toBeVisible();
+  await pick(page, 'Agent', 'Demo Agent');
+  await expect(page.getByText('Choose who is in charge of this home.')).toHaveCount(0);
+  await expectAccessible(page);
+});

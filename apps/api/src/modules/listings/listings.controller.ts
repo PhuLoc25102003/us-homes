@@ -9,6 +9,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
   Req,
 } from '@nestjs/common';
@@ -30,6 +31,8 @@ import {
   listingSearchSchema,
   listingSitemapQuerySchema,
   listingSitemapResponseSchema,
+  assignAgentSchema,
+  managedListingDetailResponseSchema,
   managedListingPageSchema,
   managedListingQuerySchema,
   sitemapAreasResponseSchema,
@@ -37,6 +40,7 @@ import {
   photoUploadResponseSchema,
 } from '@homes/shared';
 import type {
+  AssignAgentInput,
   CreateListingInput,
   ListingMapQuery,
   ListingRelaxQuery,
@@ -174,9 +178,9 @@ export class ListingsController {
   @CheckOwnership('listing')
   @ApiCookieAuth()
   @ApiOperation({ summary: 'Listing the caller may edit' })
-  @ApiZodResponse(listingDetailResponseSchema)
+  @ApiZodResponse(managedListingDetailResponseSchema)
   managedDetail(@Param('id') id: string) {
-    return this.listings.detail(id);
+    return this.listings.managedDetail(id);
   }
 
   @Public()
@@ -209,7 +213,7 @@ export class ListingsController {
   @Post()
   @Roles('AGENT', 'BROKER_ADMIN', 'ADMIN')
   @ApiCookieAuth()
-  @ApiOperation({ summary: 'Create a listing owned by the caller' })
+  @ApiOperation({ summary: 'Create a listing for the caller, or for an agent the caller manages' })
   @ApiZodBody(createListingSchema)
   @ApiZodResponse(listingCreatedResponseSchema, 201)
   create(
@@ -233,6 +237,22 @@ export class ListingsController {
     @Ip() ip: string,
   ) {
     return this.listings.update(id, dto, user, ip);
+  }
+
+  @Put(':id/agent')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Roles('BROKER_ADMIN', 'ADMIN')
+  @CheckOwnership('listing')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Put another agent in charge of a listing' })
+  @ApiZodBody(assignAgentSchema)
+  assign(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(assignAgentSchema)) { agentId }: AssignAgentInput,
+    @CurrentUser() user: CurrentUserData,
+    @Ip() ip: string,
+  ) {
+    return this.listings.assign(id, agentId, user, ip);
   }
 
   @Delete(':id')

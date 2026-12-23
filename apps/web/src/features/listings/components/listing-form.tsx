@@ -22,8 +22,10 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { routes } from '@/lib/routes';
+import { useAssignees } from '@/lib/use-assignees';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { useSaveListing } from '../hooks';
+import { AgentPicker } from './agent-picker';
 import { parseNumber, toFormValues, toUpdate } from '../listing-form-values';
 
 const NEW_HOME = {
@@ -66,14 +68,20 @@ function FairHousingNotice({ control }: { control: FormControl }) {
   );
 }
 
+/** Người đang thêm nhà chọn được ai đứng tên. ADMIN không tự đứng tên nên không có `defaultId`. */
+export interface AgentChoice {
+  defaultId: string;
+}
+
 interface Props {
   home?: ListingDetail;
+  agentChoice?: AgentChoice | null;
   /** Nhà mới vừa được lưu, trước khi sang trang sửa. */
   onCreated?: (id: string) => void;
 }
 
 /** Thêm nhà, hoặc sửa nhà khi có `home`. */
-export function ListingForm({ home, onCreated }: Props) {
+export function ListingForm({ home, agentChoice, onCreated }: Props) {
   const { t } = useTranslation();
   const id = useId();
   const router = useRouter();
@@ -81,13 +89,15 @@ export function ListingForm({ home, onCreated }: Props) {
   const save = useSaveListing();
   const form = useForm<CreateListingFields, unknown, CreateListingInput>({
     resolver: zodResolver(createListingSchema),
-    defaultValues: NEW_HOME,
+    defaultValues: agentChoice ? { ...NEW_HOME, agentId: agentChoice.defaultId } : NEW_HOME,
     // Có bản mới từ server thì cập nhật ô chưa sửa, giữ nguyên ô đang gõ dở.
     values: home ? toFormValues(home) : undefined,
     resetOptions: { keepDirtyValues: true },
   });
   const { errors } = form.formState;
   const { isNotLocated } = save;
+
+  const people = useAssignees({ enabled: Boolean(agentChoice) }).data ?? [];
 
   const onSubmit = form.handleSubmit((values) =>
     save.mutate(home ? { id: home.id, values: toUpdate(values) } : { id: null, values }, {
@@ -131,6 +141,26 @@ export function ListingForm({ home, onCreated }: Props) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex min-w-0 flex-col gap-8">
+      {agentChoice ? (
+        <fieldset className="grid gap-4 sm:grid-cols-3">
+          <legend className="mb-3 text-h2">{t('assign.homeTitle')}</legend>
+          <Controller
+            control={form.control}
+            name="agentId"
+            render={({ field }) => (
+              <AgentPicker
+                id={id}
+                ref={field.ref}
+                people={people}
+                value={field.value ?? ''}
+                onChange={field.onChange}
+                error={errors.agentId ? t('assign.required') : null}
+              />
+            )}
+          />
+        </fieldset>
+      ) : null}
+
       <fieldset className="grid gap-4 sm:grid-cols-3">
         <legend className="mb-3 text-h2">{t('manage.sections.price')}</legend>
         {number('priceUsd')}

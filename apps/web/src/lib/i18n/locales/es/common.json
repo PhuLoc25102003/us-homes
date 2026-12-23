@@ -482,7 +482,8 @@
     "leads_one": "{{count}} mensaje",
     "leads_other": "{{count}} mensajes",
     "saves_one": "Guardada {{count}} vez",
-    "saves_other": "Guardada {{count}} veces"
+    "saves_other": "Guardada {{count}} veces",
+    "noAgent": "Sin agente todavía"
   },
   "inbox": {
     "title": "Mensajes",
@@ -1084,7 +1085,38 @@
       "seller_request_list": "Solicitudes de vendedores abiertas",
       "user_list": "Lista de usuarios abierta",
       "user_view": "Datos de una cuenta abiertos",
-      "user_export": "Descarga de datos propios"
+      "user_export": "Descarga de datos propios",
+      "listing_assign": "Cambio de agente de la casa",
+      "lead_assign": "Comprador asignado a otra persona",
+      "seller_request_assign": "Solicitud de venta reasignada"
     }
+  },
+  "assign": {
+    "label": "A cargo de",
+    "labelOf": "A cargo de: {{about}}",
+    "nobody": "Nadie todavía",
+    "done": "{{name}} ahora atiende a {{about}}.",
+    "cleared": "{{about}} vuelve a estar disponible para todo el equipo.",
+    "failed": "No se pudo cambiar quién lo atiende. Inténtalo de nuevo.",
+    "homeTitle": "Agente de la casa",
+    "homeAgent": "Agente",
+    "homeHint": "Los mensajes nuevos de compradores llegan a esta persona. Quienes ya escribieron siguen con quien los atiende.",
+    "homeNobody": "Nadie está a cargo de esta casa. Elige quién recibe los mensajes de compradores.",
+    "homeInactive": "{{name}} ya no puede trabajar en esta casa. Elige a otra persona.",
+    "homeNoCompany": "Esta casa no tiene agencia, así que nadie puede leer los mensajes de compradores. Elige quién se encarga.",
+    "homeSave": "Cambiar agente",
+    "homeDone": "{{name}} ahora es el agente de la casa.",
+    "choose": "Elige un agente",
+    "chooseCompany": "Elige una agencia",
+    "required": "Elige quién está a cargo de esta casa.",
+    "mine": "Tú atiendes esta solicitud.",
+    "open": "Nadie atiende esta solicitud todavía.",
+    "take": "Atender esta solicitud",
+    "takeOf": "Atender esta solicitud: {{about}}",
+    "giveBack": "Devolverla",
+    "giveBackOf": "Devolverla: {{about}}",
+    "took": "Esta solicitud es tuya.",
+    "gaveBack": "La solicitud vuelve a estar disponible para todo el equipo.",
+    "taken": "Otra persona acaba de tomar esta solicitud."
   }
 }

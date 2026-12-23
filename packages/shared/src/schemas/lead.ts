@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { assignedAgentSchema } from './agent';
 import { envelope } from './api';
 import { emailSchema } from './auth';
 import { turnstileTokenSchema } from './bot-check';
@@ -104,6 +105,7 @@ export const leadSchema = z.object({
   tourDate: z.string().nullable(),
   tourPart: tourPartSchema.nullable(),
   createdAt: z.string(),
+  agent: assignedAgentSchema,
   ...followUpSchema.shape,
 });
 export type Lead = z.infer<typeof leadSchema>;
