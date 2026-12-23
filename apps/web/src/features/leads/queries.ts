@@ -1,16 +1,21 @@
-import type { InboxCounts, InboxQuery, Overview } from '@homes/shared';
+import type { InboxCounts, LeadQuery, ListingStatus, Overview } from '@homes/shared';
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 import { accountKey, inboxCountsKey, overviewKey } from '@/lib/api/account-key';
 import { toHttpError } from '@/lib/api/http-error';
 import type { Api } from '@/lib/api/types';
 
 /** `text`: chữ đang tìm, chỉ gửi trong thân request vì là dữ liệu cá nhân. */
-export type InboxFilter = Pick<InboxQuery, 'status' | 'agentId' | 'due'> & { text?: string };
+export type InboxFilter = Pick<LeadQuery, 'status' | 'agentId' | 'due' | 'sameClientAs'> & {
+  text?: string;
+};
 
 export const leadKeys = {
   lists: [...accountKey, 'leads'] as const,
   sent: [...accountKey, 'sent-messages'] as const,
   homes: [...accountKey, 'client-homes'] as const,
+  /** Ngoài `lists`: không phải danh sách tin nên `patchItem` không đụng tới. */
+  client: (id: string) => [...accountKey, 'client', id] as const,
+  homeSets: (id: string) => [...leadKeys.client(id), 'home-sets'] as const,
   visit: (token: string) => ['visit', token] as const,
 };
 
@@ -89,17 +94,48 @@ export function inboxCountsOptions(api: Api) {
 }
 
 /** Vài nhà khớp nhất, để chọn khi thêm khách bằng tay. */
-export function clientHomesOptions(text: string, api: Api) {
+export function clientHomesOptions(text: string, status: ListingStatus | undefined, api: Api) {
   return queryOptions({
-    queryKey: [...leadKeys.homes, text],
+    queryKey: [...leadKeys.homes, text, status ?? ''],
     queryFn: async ({ signal }) => {
       const { data, error, response } = await api.GET('/api/v1/listings/managed', {
-        params: { query: { text, limit: 5 } },
+        params: { query: { text, status, limit: 5 } },
         signal,
       });
       if (!data) throw toHttpError(response.status, error);
       return data.data;
     },
+  });
+}
+
+export function clientOptions(id: string, api: Api) {
+  return queryOptions({
+    queryKey: leadKeys.client(id),
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/leads/{id}', {
+        params: { path: { id } },
+        signal,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+  });
+}
+
+/** Các bộ nhà đã gửi cho khách này, mới nhất trước. */
+export function homeSetsOptions(id: string, api: Api) {
+  return infiniteQueryOptions({
+    queryKey: leadKeys.homeSets(id),
+    initialPageParam: undefined as string | undefined,
+    queryFn: async ({ pageParam, signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/leads/{id}/home-sets', {
+        params: { path: { id }, query: { cursor: pageParam } },
+        signal,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data;
+    },
+    getNextPageParam: (last) => last.meta.nextCursor ?? undefined,
   });
 }
 

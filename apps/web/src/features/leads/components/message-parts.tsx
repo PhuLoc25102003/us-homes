@@ -1,14 +1,39 @@
 'use client';
 
 import type { Lead } from '@homes/shared';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, Mail, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
+import { Button } from '@/components/ui/button';
 import { formatDay, formatVisit } from '@/lib/format-day';
 import { routes } from '@/lib/routes';
 import { useLocale } from '@/lib/use-locale';
 import { useLocalePath } from '@/lib/use-locale-path';
-import { cn } from '@/lib/utils';
+import { cn, formatUsPhone } from '@/lib/utils';
+
+/** Viết mail hoặc gọi cho khách bằng ứng dụng của máy. */
+export function ContactButtons({ email, phone }: Pick<Lead, 'email' | 'phone'>) {
+  return (
+    <>
+      {email ? (
+        <Button asChild variant="secondary" className="max-w-full">
+          <a href={`mailto:${email}`}>
+            <Mail aria-hidden className="size-5 shrink-0" />
+            <span className="truncate">{email}</span>
+          </a>
+        </Button>
+      ) : null}
+      {phone ? (
+        <Button asChild variant="secondary">
+          <a href={`tel:${phone}`}>
+            <Phone aria-hidden className="size-5" />
+            <span dir="ltr">{formatUsPhone(phone)}</span>
+          </a>
+        </Button>
+      ) : null}
+    </>
+  );
+}
 
 /** Nhà mà tin nhắn hỏi về. Nhà đã gỡ thì không còn trang để mở. */
 export function MessageHome({ listing }: Pick<Lead, 'listing'>) {

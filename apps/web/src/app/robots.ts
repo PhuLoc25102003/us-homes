@@ -15,6 +15,7 @@ const PRIVATE_PATHS = [
   '/join',
   '/home-report',
   '/visit',
+  '/homes-for-you',
 ];
 
 export default function robots(): MetadataRoute.Robots {
