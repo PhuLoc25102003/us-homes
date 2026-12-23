@@ -8,7 +8,7 @@
 - Danh sách chọn luôn dùng `Select` trong `components/ui/select.tsx`: `shape="field"` trong form, `shape="pill"` cạnh danh sách. Không dùng `<select>` của trình duyệt. Mọi bảng mở ra từ nút dùng chung khung `PANEL`.
 - Header dính ở trên (`z-30`; hộp thoại `z-40`, bảng chọn `z-20`). Trên ảnh tràn viền thì trong suốt rồi đặc dần khi cuộn (`header-over-photo`).
 - Cấm hex và màu mặc định của Tailwind (`bg-blue-500`) trong `.tsx`. Màu cho thư viện ngoài (bản đồ) đọc từ biến CSS.
-- Mỗi token ghi cả hai màu bằng `light-dark(sáng, tối)`. Mặc định theo máy; nút trên header đặt `data-theme` trên `<html>` và nhớ trong `localStorage` (`lib/theme.ts`). Class `dark:` chỉ dùng khi token không đủ, như đổi icon hoặc ảnh. Nhớ kiểm cả hai chế độ; mọi cặp chữ/nền đạt tương phản AA.
+- Mỗi token ghi cả hai màu bằng `light-dark(sáng, tối)`. Ai cũng thấy sáng trước, kể cả khi máy để tối; nút trên header đặt `data-theme="dark"` trên `<html>` và nhớ trong `localStorage` (`lib/theme.ts`). Class `dark:` chỉ dùng khi token không đủ, như đổi icon hoặc ảnh. Nhớ kiểm cả hai chế độ; mọi cặp chữ/nền đạt tương phản AA.
 - Mảng tối thương hiệu (header, footer, tìm nhà, khu vực) dùng `on-brand`: đặt nền, màu chữ và đổi viền focus sang `highlight`, vì viền xanh không thấy được trên nền này. Nút trên đó dùng `variant="highlight"` hoặc `variant="onBrand"`.
 - `chart-1`, `chart-2`: chỉ cho cột và chú thích của biểu đồ, luôn theo thứ tự này. Chữ trong biểu đồ vẫn dùng `text`, `text-muted`. Cặp màu đã kiểm với người mù màu ở cả hai chế độ.
 - `highlight` chỉ dùng trên nền tối, không làm màu chữ trên nền sáng.

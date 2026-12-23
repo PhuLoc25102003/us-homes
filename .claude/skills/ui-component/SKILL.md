@@ -130,7 +130,7 @@ Form dùng React Hook Form với `zodResolver` và schema từ `@homes/shared`: 
 - [ ] Không có chữ cứng, đủ key ở `en` và `es`
 - [ ] Có loading, empty, error, success nếu component hiển thị dữ liệu
 - [ ] Danh sách vẫn dùng được khi có vài trăm dòng (`docs/10-design-direction.md`, mục "Dữ liệu nhiều thì sao")
-- [ ] Đúng ở light và dark (dark theo `prefers-color-scheme`, giả lập trong DevTools)
+- [ ] Đúng ở light và dark (sáng là mặc định, bấm nút trên header để sang tối)
 - [ ] Dùng được bằng bàn phím, vòng focus thấy rõ, thứ tự tab hợp lý
 - [ ] Vùng bấm tối thiểu 44 × 44 px
 - [ ] Không tràn ngang ở 360 px, kể cả bản tiếng Tây Ban Nha dài hơn

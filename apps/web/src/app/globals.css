@@ -7,21 +7,16 @@
   &:where([data-theme='dark'] *) {
     @slot;
   }
-  @media (prefers-color-scheme: dark) {
-    &:where(html:not([data-theme='light']) *) {
-      @slot;
-    }
-  }
 }
 
 /*
  * Design token: chỉ dùng class sinh từ các token này trong .tsx (không hex, không màu mặc định
  * của Tailwind). Đổi bảng màu ở đây là đổi toàn bộ giao diện. Xem docs/05-ui-tokens.md.
- * Mỗi token ghi cả hai màu bằng `light-dark()`: theo máy, hoặc theo
- * `data-theme` khi khách đã chọn (`lib/theme.ts`). Mọi cặp chữ/nền đạt tương phản AA.
+ * Mỗi token ghi cả hai màu bằng `light-dark()`: mặc định sáng, tối khi
+ * khách chọn (`data-theme`, `lib/theme.ts`). Mọi cặp chữ/nền đạt tương phản AA.
  */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: light-dark(#f5f8f6, #0c1411);
   --surface: light-dark(#ffffff, #141f1a);
   --surface-muted: light-dark(#e8eeea, #1c2a24);
@@ -62,10 +57,6 @@
   --apple: light-dark(#ffffff, #000000);
   --apple-hover: light-dark(#f2f2f2, #2b2b2b);
   --apple-fg: light-dark(#000000, #ffffff);
-}
-
-:root[data-theme='light'] {
-  color-scheme: light;
 }
 
 :root[data-theme='dark'] {

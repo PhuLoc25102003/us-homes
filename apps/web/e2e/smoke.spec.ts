@@ -715,8 +715,9 @@ test.describe('home page', () => {
   });
 
   test('dark mode passes axe', async ({ page }) => {
-    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
     await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     const { violations } = await new AxeBuilder({ page }).analyze();
     const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
     expect(serious, serious.map((v) => v.id).join(', ')).toEqual([]);
@@ -814,9 +815,11 @@ test('select lists open in place, work by keyboard and pass axe', async ({ page 
 });
 
 test('buttons stay readable while the pointer is over them', async ({ page }) => {
-  for (const colorScheme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const theme of ['light', 'dark']) {
     await page.goto('/login');
+    await page.evaluate((value) => localStorage.setItem('theme', value), theme);
+    await page.reload();
     for (const name of [
       'Continue with Google',
       'Continue with Apple',
@@ -828,7 +831,7 @@ test('buttons stay readable while the pointer is over them', async ({ page }) =>
       const button = main.getByRole('button', { name, exact: true });
       await ((await button.count()) ? button : main.getByRole('link', { name })).hover();
       const { violations } = await new AxeBuilder({ page }).withRules('color-contrast').analyze();
-      expect(violations, `${name}, ${colorScheme}`).toEqual([]);
+      expect(violations, `${name}, ${theme}`).toEqual([]);
     }
   }
 });
@@ -1254,17 +1257,18 @@ test('the home page of a listing shows facts, a map on scroll and directions', a
 });
 
 test('switching the language keeps the theme and the filters', async ({ page }) => {
-  // Máy để tối, khách chọn sáng: lỡ mất lựa chọn thì trang thành tối ngay.
+  // Máy để tối vẫn thấy sáng trước; khách chọn tối thì giữ tối khi đổi ngôn ngữ.
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/homes?beds=2');
-  await page.getByRole('button', { name: 'Switch between light and dark' }).click();
   const html = page.locator('html');
-  await expect(html).toHaveAttribute('data-theme', 'light');
+  await expect(html).toHaveCSS('color-scheme', 'light');
+  await page.getByRole('button', { name: 'Switch between light and dark' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('link', { name: 'Español' }).first().click();
   await expect(html).toHaveAttribute('lang', 'es');
-  await expect(html).toHaveAttribute('data-theme', 'light');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
   await expect(page).toHaveURL(/\/es\/homes\?beds=2$/);
   await page.getByRole('link', { name: 'English' }).first().click();
   await expect(html).toHaveAttribute('lang', 'en');
-  await expect(html).toHaveAttribute('data-theme', 'light');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
 });

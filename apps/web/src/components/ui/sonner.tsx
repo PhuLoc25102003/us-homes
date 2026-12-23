@@ -16,7 +16,7 @@ export function Toaster() {
   const { t } = useTranslation();
   return (
     <Sonner
-      theme="system"
+      theme="light"
       style={TOKENS}
       mobileOffset={{ bottom: 'var(--above-bottom-nav, 16px)' }}
       containerAriaLabel={t('states.notifications')}
