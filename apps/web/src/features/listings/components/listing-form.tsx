@@ -66,8 +66,14 @@ function FairHousingNotice({ control }: { control: FormControl }) {
   );
 }
 
+interface Props {
+  home?: ListingDetail;
+  /** Nhà mới vừa được lưu, trước khi sang trang sửa. */
+  onCreated?: (id: string) => void;
+}
+
 /** Thêm nhà, hoặc sửa nhà khi có `home`. */
-export function ListingForm({ home }: { home?: ListingDetail }) {
+export function ListingForm({ home, onCreated }: Props) {
   const { t } = useTranslation();
   const id = useId();
   const router = useRouter();
@@ -87,7 +93,8 @@ export function ListingForm({ home }: { home?: ListingDetail }) {
     save.mutate(home ? { id: home.id, values: toUpdate(values) } : { id: null, values }, {
       onSuccess: (homeId) => {
         toast.success(t('manage.saved', { address: values.addressLine }));
-        // Nhà mới chưa có ảnh, nên đưa thẳng tới chỗ thêm ảnh.
+        if (!home) onCreated?.(homeId);
+        // Nhà mới mở tiếp phần ảnh: thấy ảnh đang tải lên, hoặc thêm ảnh nếu chưa chọn.
         router.push(
           home ? toPath(routes.manageHomes) : `${toPath(routes.editHome(homeId))}#photos`,
         );

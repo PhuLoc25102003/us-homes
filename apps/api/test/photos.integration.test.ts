@@ -64,6 +64,16 @@ const list = async (url: string, agent: Agent) =>
 const pathOf = (url: string) => join(dir, new URL(url).pathname.replace('/uploads/', ''));
 
 describe('ảnh nhà', () => {
+  it('hỏi được máy chủ có nhận ảnh không trước khi có nhà', async () => {
+    const agent = await createUser(app, { role: 'AGENT' });
+    const buyer = await createUser(app);
+    const ask = '/api/v1/listings/photo-upload';
+    await http().get(ask).expect(401);
+    await http().get(ask).set(buyer.auth).expect(403);
+    const { body } = await http().get(ask).set(agent.auth).expect(200);
+    expect(body.data).toEqual({ canUpload: true });
+  });
+
   it('khách nhận 401, người mua và agent khác nhận 403 ở mọi thao tác', async () => {
     const { agent, url } = await createAgentHome();
     const { id } = await add(url, agent);

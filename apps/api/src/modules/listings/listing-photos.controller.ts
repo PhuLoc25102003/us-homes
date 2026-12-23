@@ -48,8 +48,13 @@ export class ListingPhotosController {
   @ApiOperation({ summary: 'Add a JPEG, PNG or WebP photo, up to 15 MB' })
   @ApiPhotoBody()
   @ApiZodResponse(managedPhotoResponseSchema, 201)
-  add(@Param('id') id: string, @PhotoFile() file: Buffer) {
-    return this.photos.add(id, file);
+  add(
+    @Param('id') id: string,
+    @PhotoFile() file: Buffer,
+    @CurrentUser() user: CurrentUserData,
+    @Ip() ip: string,
+  ) {
+    return this.photos.add(id, file, user, ip);
   }
 
   @Patch()
@@ -59,8 +64,10 @@ export class ListingPhotosController {
   update(
     @Param('id') id: string,
     @Body(new ZodValidationPipe(updateListingPhotosSchema)) dto: UpdateListingPhotosInput,
+    @CurrentUser() user: CurrentUserData,
+    @Ip() ip: string,
   ): Promise<void> {
-    return this.photos.update(id, dto);
+    return this.photos.update(id, dto, user, ip);
   }
 
   @Delete(':photoId')

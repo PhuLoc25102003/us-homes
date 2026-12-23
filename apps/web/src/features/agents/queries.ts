@@ -28,6 +28,7 @@ export async function fetchAgents(api: Api): Promise<Agent[] | null> {
 export const agentKeys = {
   profile: [...accountKey, 'agent-profile'] as const,
   staff: [...accountKey, 'staff'] as const,
+  staffMember: (id: string) => [...accountKey, 'staff-member', id] as const,
   staffInvites: [...accountKey, 'staff-invites'] as const,
 };
 
@@ -58,6 +59,20 @@ export function staffOptions(api: Api) {
       return data;
     },
     getNextPageParam: (last) => last.meta.nextCursor ?? undefined,
+  });
+}
+
+export function staffMemberOptions(id: string, api: Api) {
+  return queryOptions({
+    queryKey: agentKeys.staffMember(id),
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/agents/staff/{id}', {
+        params: { path: { id } },
+        signal,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
   });
 }
 

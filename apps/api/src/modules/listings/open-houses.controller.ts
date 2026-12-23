@@ -1,4 +1,14 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Ip,
+  Param,
+  Post,
+} from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   createOpenHouseSchema,
@@ -9,6 +19,8 @@ import type { CreateOpenHouseInput } from '@homes/shared';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
 import { CheckOwnership } from '../../common/decorators/check-ownership.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { OpenHousesService } from './open-houses.service';
@@ -36,14 +48,21 @@ export class OpenHousesController {
   add(
     @Param('id') id: string,
     @Body(new ZodValidationPipe(createOpenHouseSchema)) dto: CreateOpenHouseInput,
+    @CurrentUser() user: CurrentUserData,
+    @Ip() ip: string,
   ) {
-    return this.openHouses.add(id, dto);
+    return this.openHouses.add(id, dto, user, ip);
   }
 
   @Delete(':openHouseId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Cancel an open house' })
-  remove(@Param('id') id: string, @Param('openHouseId') openHouseId: string): Promise<void> {
-    return this.openHouses.remove(id, openHouseId);
+  remove(
+    @Param('id') id: string,
+    @Param('openHouseId') openHouseId: string,
+    @CurrentUser() user: CurrentUserData,
+    @Ip() ip: string,
+  ): Promise<void> {
+    return this.openHouses.remove(id, openHouseId, user, ip);
   }
 }

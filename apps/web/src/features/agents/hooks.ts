@@ -3,11 +3,18 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CreateStaffInviteInput, StaffRole, UpdateAgentProfileInput } from '@homes/shared';
 import { useRouter } from 'next/navigation';
+import { accountKey } from '@/lib/api/account-key';
 import { browserApi, photoRequest } from '@/lib/api/client';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
 import { assertPhotoFile } from '@/lib/photo-file';
 import { useLocale } from '@/lib/use-locale';
-import { agentKeys, agentProfileOptions, staffInvitesOptions, staffOptions } from './queries';
+import {
+  agentKeys,
+  agentProfileOptions,
+  staffInvitesOptions,
+  staffMemberOptions,
+  staffOptions,
+} from './queries';
 
 export function useAgentProfile() {
   return useQuery(agentProfileOptions(browserApi));
@@ -50,6 +57,8 @@ export function useSaveAgentPhoto() {
   });
 }
 
+export const useStaffMember = (id: string) => useQuery(staffMemberOptions(id, browserApi));
+
 export const useStaff = () => useInfiniteQuery(staffOptions(browserApi));
 
 /** Gỡ xác thực hai lớp của một nhân viên. Người đó nhận mail bằng ngôn ngữ đang xem. */
@@ -64,9 +73,10 @@ export function useResetStaffMfa(id: string) {
       });
       if (!response.ok) throw toHttpError(response.status, error);
     },
-    // Không chờ tải lại: danh sách mới bỏ nút này đi, khi đó lời báo thành công sẽ không chạy.
+    // Nút này cũng đứng ở trang tài khoản của ADMIN, nên tải lại mọi thứ đang mở. Không chờ: danh
+    // sách mới bỏ nút đi, khi đó lời báo thành công sẽ không chạy.
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: agentKeys.staff });
+      void queryClient.invalidateQueries({ queryKey: accountKey });
     },
   });
 }

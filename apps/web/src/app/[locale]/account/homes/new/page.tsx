@@ -1,8 +1,13 @@
-import { BackToHomes } from '../_components/back-to-homes';
+import { BackLink } from '@/components/common/back-link';
+import { localePath } from '@/lib/locale-path';
+import { routes } from '@/lib/routes';
 import { PageHeading } from '@/components/common/page-heading';
 import type { Metadata } from 'next';
-import { connection } from 'next/server';
-import { ListingForm } from '@/features/listings/components/listing-form';
+import { NewListing } from '@/features/listings/components/new-listing';
+import { canUploadPhotosOptions } from '@/features/listings/queries';
+import { sessionApi } from '@/lib/api/server';
+import { getQueryClient } from '@/lib/query-client';
+import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
 
@@ -15,14 +20,19 @@ export async function generateMetadata({
 }
 
 export default async function NewHomePage({ params }: PageProps<'/[locale]/account/homes/new'>) {
-  // CSP của trang này cần nonce mới cho mỗi request, nên không được render tĩnh.
-  await connection();
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
+  const queryClient = getQueryClient();
+  await queryClient.prefetchQuery(canUploadPhotosOptions(await sessionApi()));
   return (
     <>
-      <PageHeading title={t('manage.addTitle')} back={<BackToHomes locale={locale} t={t} />} />
-      <ListingForm />
+      <PageHeading
+        title={t('manage.addTitle')}
+        back={<BackLink href={localePath(locale, routes.manageHomes)} label={t('manage.back')} />}
+      />
+      <HydrationBoundary state={dehydrate(queryClient)}>
+        <NewListing />
+      </HydrationBoundary>
     </>
   );
 }

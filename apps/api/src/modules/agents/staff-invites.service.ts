@@ -121,7 +121,7 @@ export class StaffInvitesService {
   }
 
   private record(
-    action: string,
+    action: 'staff.invite' | 'staff.invite.cancel' | 'staff.join',
     { id, brokerageId }: Pick<CurrentUserData, 'id' | 'brokerageId'>,
     ip: string,
     entityId: string,

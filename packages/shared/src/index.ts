@@ -1,5 +1,6 @@
 export * from './errors';
 export * from './validation';
+export * from './schemas/activity';
 export * from './schemas/api';
 export * from './schemas/auth';
 export * from './schemas/bot-check';
@@ -22,4 +23,5 @@ export * from './lib/slug';
 export * from './lib/scrub';
 export * from './lib/feature-flags';
 export * from './schemas/feature-flags';
+export * from './schemas/user';
 export * from './schemas/web-cache';

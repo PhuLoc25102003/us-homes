@@ -58,8 +58,10 @@ export const isStaff = (user: AuthUser) => user.role !== 'BUYER';
 /** Người làm việc với khách. ADMIN chỉ hỗ trợ kỹ thuật: không đọc hộp thư, không có hồ sơ. */
 export const isAgent = (user: AuthUser) => isStaff(user) && user.role !== 'ADMIN';
 
-/** Người quản lý nhân viên. */
-export const isManager = (user: AuthUser) => user.role === 'BROKER_ADMIN' || user.role === 'ADMIN';
+/** Quản lý một công ty. */
+export const isManager = (user: AuthUser) => user.role === 'BROKER_ADMIN';
+/** Hỗ trợ cả trang: quản lý mọi tài khoản. */
+export const isSiteSupport = (user: AuthUser) => user.role === 'ADMIN';
 
 /** Trang mở ra sau khi đăng nhập. */
 export const homeOf = (user: AuthUser) => (isStaff(user) ? routes.manageHomes : routes.savedHomes);

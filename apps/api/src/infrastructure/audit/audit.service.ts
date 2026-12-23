@@ -1,12 +1,14 @@
 import { Injectable } from '@nestjs/common';
+import type { ActivityAction, ActivityChange } from '@homes/shared';
 import { AuditRepository } from './audit.repository';
 
-type AuditMeta = Record<string, string | number | boolean | null | string[]>;
+type AuditMeta = Record<string, string | number | boolean | null | string[] | ActivityChange[]>;
 
 export interface AuditEntry {
   actorId: string | null;
   brokerageId?: string | null;
-  action: string;
+  /** Thao tác mới phải khai báo trong `ACTIVITY_ACTIONS`, để trang lịch sử hiện được. */
+  action: ActivityAction;
   entity: string;
   entityId?: string;
   ip?: string;

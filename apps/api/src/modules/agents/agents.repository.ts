@@ -2,25 +2,22 @@ import { Injectable } from '@nestjs/common';
 import type { StaffRole, UpdateAgentProfileInput } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import type { Prisma } from '../../generated/prisma/client';
+import { afterName, type NameCursor } from '../../common/base/name-cursor';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { leaveBrokerage } from '../users/users.repository';
 
 interface PageQuery {
   brokerageId: string;
-  after: { name: string; id: string } | null;
+  after: NameCursor | null;
   take: number;
 }
-
-/** Phần sau cursor của danh sách xếp theo tên, rồi `id`. */
-const afterName = (after: PageQuery['after']) =>
-  after && {
-    OR: [{ displayName: { gt: after.name } }, { displayName: after.name, id: { gt: after.id } }],
-  };
 
 const published = (brokerageId: string) =>
   ({
     brokerageId,
     role: { in: ['AGENT', 'BROKER_ADMIN'] },
     deletedAt: null,
+    lockedAt: null,
     agentProfile: { isPublished: true },
   }) satisfies Prisma.UserWhereInput;
 
@@ -94,8 +91,8 @@ export class AgentsRepository extends BaseRepository {
     });
   }
 
-  /** Gỡ xác thực hai lớp, passkey (có thể nằm trong máy bị mất) và mọi phiên. Trả email, hoặc `null` nếu người này chưa bật. */
-  removeMfa(userId: string): Promise<string | null> {
+  /** Gỡ xác thực hai lớp, passkey (có thể nằm trong máy bị mất) và mọi phiên. Trả email và công ty, hoặc `null` nếu người này chưa bật. */
+  removeMfa(userId: string): Promise<{ email: string; brokerageId: string | null } | null> {
     return this.prisma.$transaction(async (tx) => {
       const { count } = await tx.user.updateMany({
         where: { id: userId, mfaEnabled: true },
@@ -105,16 +102,42 @@ export class AgentsRepository extends BaseRepository {
       await tx.twoFactor.deleteMany({ where: { userId } });
       await tx.passkey.deleteMany({ where: { userId } });
       await tx.session.deleteMany({ where: { userId } });
-      const { email } = await tx.user.findUniqueOrThrow({
+      return tx.user.findUniqueOrThrow({
         where: { id: userId },
-        select: { email: true },
+        select: { email: true, brokerageId: true },
       });
-      return email;
     });
   }
 
-  async changeRole(id: string, role: StaffRole): Promise<void> {
-    await this.prisma.user.update({ where: { id }, data: { role }, select: { id: true } });
+  findStaff(id: string) {
+    return this.prisma.user.findFirst({
+      where: { id, deletedAt: null },
+      select: {
+        id: true,
+        displayName: true,
+        email: true,
+        role: true,
+        mfaEnabled: true,
+        createdAt: true,
+        licenseNumber: true,
+        lockedAt: true,
+        agentProfile: { select: { isPublished: true } },
+        _count: { select: { listings: { where: { deletedAt: null } }, assignedLeads: true } },
+      },
+    });
+  }
+
+  countNewLeads(agentId: string): Promise<number> {
+    return this.prisma.lead.count({ where: { assignedAgentId: agentId, status: 'new' } });
+  }
+
+  /** Trả vai trò trước khi đổi. */
+  changeRole(id: string, role: StaffRole) {
+    return this.prisma.$transaction(async (tx) => {
+      const before = await tx.user.findUniqueOrThrow({ where: { id }, select: { role: true } });
+      await tx.user.update({ where: { id }, data: { role }, select: { id: true } });
+      return before.role;
+    });
   }
 
   /**
@@ -127,31 +150,14 @@ export class AgentsRepository extends BaseRepository {
     transferToId: string,
   ): Promise<{ listings: number; leads: number } | null> {
     return this.prisma.$transaction(async (tx) => {
-      const heirs = await tx.user.count({
-        where: {
-          id: { equals: transferToId, not: id },
-          brokerageId,
-          role: { in: ['AGENT', 'BROKER_ADMIN'] },
-          deletedAt: null,
-        },
-      });
-      if (heirs === 0) return null;
-      const listings = await tx.listing.updateMany({
-        where: { agentId: id, brokerageId },
-        data: { agentId: transferToId },
-      });
-      const leads = await tx.lead.updateMany({
-        where: { assignedAgentId: id, brokerageId },
-        data: { assignedAgentId: transferToId },
-      });
-      await tx.agentProfile.updateMany({ where: { userId: id }, data: { isPublished: false } });
-      await tx.session.deleteMany({ where: { userId: id } });
+      const moved = await leaveBrokerage(tx, id, brokerageId, transferToId);
+      if (!moved) return null;
       await tx.user.update({
         where: { id },
         data: { role: 'BUYER', brokerageId: null },
         select: { id: true },
       });
-      return { listings: listings.count, leads: leads.count };
+      return moved;
     });
   }
 

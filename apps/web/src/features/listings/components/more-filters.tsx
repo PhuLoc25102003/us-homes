@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { searchParsers, type SearchState } from '../search-params';
 import { ChoicePills } from './choice-pills';
-import { DebouncedInput } from './debounced-input';
+import { DebouncedInput } from '@/components/common/debounced-input';
 
 type MoreFilterValues = Pick<
   SearchState,

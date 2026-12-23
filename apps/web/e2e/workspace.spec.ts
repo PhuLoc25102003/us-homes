@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { expectAccessible } from './a11y';
-import { linkFromMail, logIn as fillLogIn, logOut } from './mail';
+import { linkFromMail, logIn as fillLogIn, logOut, signUp } from './mail';
 import { totp } from './totp';
 
 /** Khu quản lý của agent: đăng nhập thật, API thật, database `homes_e2e`. */
@@ -335,7 +335,9 @@ test('an agent sets a profile photo, then manages the photos and open houses of 
   await expect(page.getByText('Photo removed.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Upload a photo' })).toBeVisible();
 
-  await page.goto('/account/homes/new');
+  await page.goto('/account/homes');
+  await page.getByRole('link', { name: 'Add a home' }).click();
+  await expect(page).toHaveURL(/\/account\/homes\/new$/);
   for (const [label, value] of [
     ['Price ($)', '510000'],
     ['Street address and unit', street],
@@ -348,48 +350,75 @@ test('an agent sets a profile photo, then manages the photos and open houses of 
   ] as const) {
     await page.getByLabel(label, { exact: true }).fill(value);
   }
+  // Chọn nhiều ảnh ngay lúc tạo nhà; file không phải ảnh bị từ chối tại chỗ.
+  const photos = page.getByRole('region', { name: 'Photos', exact: true });
+  const picker = photos.locator('input[type=file]');
+  const tiles = photos.getByRole('list', { name: 'Photos' }).getByRole('listitem');
+  const png = await page.screenshot();
+  await picker.setInputFiles([
+    { name: 'front.png', mimeType: 'image/png', buffer: png },
+    { name: 'extra.png', mimeType: 'image/png', buffer: png },
+    { name: 'kitchen.png', mimeType: 'image/png', buffer: png },
+    { name: 'plan.pdf', mimeType: 'application/pdf', buffer: Buffer.from('plan') },
+  ]);
+  await expect(page.getByText(/plan\.pdf: This is not a JPEG/)).toBeVisible();
+  await expect(tiles).toHaveCount(3);
+  await photos.getByRole('button', { name: 'Take out extra.png' }).click();
+  await expect(photos.getByText('2 of 40 photos. They upload when you save')).toBeVisible();
+  await expectAccessible(page);
+
   await page.getByRole('button', { name: 'Add home' }).click();
   await page.getByLabel('Latitude').fill('30.31');
   await page.getByLabel('Longitude').fill('-104.02');
   await page.getByRole('button', { name: 'Add home' }).click();
 
-  // Nhà mới mở thẳng chỗ thêm ảnh.
+  // Nhà mới mở thẳng phần ảnh, ảnh đã chọn tự tải lên.
   await expect(page).toHaveURL(/\/account\/homes\/[^/]+#photos$/);
-  const photos = page.getByRole('region', { name: 'Photos', exact: true });
-  await expect(photos.getByText('This home has no photos yet.')).toBeVisible();
-  const picker = photos.locator('input[type=file]');
-  const png = await page.screenshot();
-  await picker.setInputFiles([
-    { name: 'front.png', mimeType: 'image/png', buffer: png },
-    { name: 'kitchen.png', mimeType: 'image/png', buffer: png },
-    { name: 'fake.png', mimeType: 'image/png', buffer: Buffer.from('not a photo') },
-  ]);
   await expect(photos.getByText('2 of 40 photos.')).toBeVisible();
+  await picker.setInputFiles({
+    name: 'fake.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('not a photo'),
+  });
   await expect(photos.getByText('This is not a JPEG, PNG or WebP photo.')).toBeVisible();
   await photos.getByRole('button', { name: 'Dismiss fake.png' }).click();
   await expect(photos.getByText('fake.png')).toHaveCount(0);
 
-  const rows = photos.getByRole('list').last().getByRole('listitem');
-  await rows.nth(1).getByLabel('What the photo shows').fill('Kitchen');
-  await rows.nth(1).getByLabel('What the photo shows').blur();
+  // Sửa trong hộp thoại; đóng bằng Esc vẫn lưu chữ đang gõ.
+  const details = page.getByRole('dialog');
+  await photos.getByRole('button', { name: 'Edit photo 2' }).click();
+  await expectAccessible(page);
+  await details.getByLabel('What the photo shows').fill('Kitchen');
+  await page.keyboard.press('Escape');
   await expect(page.getByText('Photos saved.')).toBeVisible();
-  // Đổi thứ tự chỉ bằng bàn phím, xong focus vẫn ở ô vị trí của đúng ảnh đó.
-  await rows.nth(1).getByLabel('Position').focus();
+  await expect(photos.getByRole('button', { name: /Edit photo 2/ })).toBeFocused();
+  // Đổi thứ tự chỉ bằng bàn phím, hộp thoại vẫn ở đúng ảnh đó.
+  await page.keyboard.press('Enter');
+  await details.getByLabel('Position').focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('option', { name: '2', exact: true })).toBeFocused();
   await page.keyboard.press('Home');
   await expect(page.getByRole('option', { name: '1, cover' })).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(rows.nth(0).getByRole('img', { name: 'Kitchen' })).toBeVisible();
-  await expect(rows.nth(0).getByLabel('Position')).toBeFocused();
-  await expectAccessible(page);
+  await expect(details.getByRole('heading', { name: 'Photo 1 of 2' })).toBeVisible();
+  await expect(details.getByLabel('What the photo shows')).toHaveValue('Kitchen');
+  await details.getByRole('button', { name: 'Close' }).click();
 
   await page.reload();
-  await expect(rows.nth(0).getByLabel('What the photo shows')).toHaveValue('Kitchen');
-  await rows.nth(1).getByRole('button', { name: 'Delete photo 2' }).click();
+  // Vừa tải lại trang, nút có thể chưa nhận bấm.
+  await expect(async () => {
+    await photos.getByRole('button', { name: /Edit photo 1/ }).click({ timeout: 500 });
+    await expect(details).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await expect(details.getByLabel('What the photo shows')).toHaveValue('Kitchen');
+  await details.getByRole('button', { name: 'Next photo' }).click();
+  await details.getByRole('button', { name: 'Delete photo 2' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByText('Photo deleted.')).toBeVisible();
-  await expect(rows).toHaveCount(1);
+  await expect(tiles).toHaveCount(1);
+  const history = page.getByRole('region', { name: 'History' });
+  await expect(history.getByText('Photo deleted')).toBeVisible();
+  await expect(history.getByText('Home added')).toBeVisible();
 
   const openHouses = page.getByRole('region', { name: 'Open houses' });
   await expect(openHouses.getByLabel('Time zone of the home')).toHaveText('Central');
@@ -484,13 +513,86 @@ test('site support sees homes and staff of every company, but not the clients', 
   await expect(page.getByRole('main').getByRole('listitem').first()).toBeVisible();
   const menu = page.getByRole('navigation', { name: 'Account' });
   await expect(menu.getByRole('link', { name: /Inbox/ })).toHaveCount(0);
-  await menu.getByRole('link', { name: 'Staff' }).click();
+  await page.goto('/account/staff');
   await expect(page.getByRole('main').getByText('Demo Manager')).toBeVisible();
-  // Chỉ quản lý công ty mới thêm, đổi hay gỡ người.
+  // Chỉ quản lý công ty mới thêm, đổi hay gỡ người ở trang này.
   await expect(
     page.getByRole('button', { name: /Invite someone|Make |Remove from staff/ }),
   ).toHaveCount(0);
   await expectAccessible(page);
   await page.goto('/account/inbox');
+  await expect(page.getByText('You cannot open this page')).toBeVisible();
+});
+
+test('site support finds an account, makes it an agent, locks it, and all of it is logged', async ({
+  page,
+  browser,
+}) => {
+  test.slow();
+  const stamp = Date.now();
+  const email = `users-${stamp}@example.com`;
+  const person = await (await browser.newContext()).newPage();
+  await signUp(person, email, 'Password-12345!');
+
+  await logIn(page, 'admin@example.com');
+  await expect(page).toHaveURL(/\/account\/homes$/);
+  await page
+    .getByRole('navigation', { name: 'Account' })
+    .getByRole('link', { name: 'Users' })
+    .click();
+  const main = page.getByRole('main');
+  await main.getByLabel('Name or email').fill(email);
+  const rows = main.getByRole('list').last().getByRole('listitem');
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText('Buyer');
+  // Từ khoá là dữ liệu cá nhân, không được lên URL.
+  expect(page.url()).not.toContain('@');
+  await expectAccessible(page);
+  await rows.getByRole('link').click();
+
+  await page.getByRole('button', { name: 'Change role' }).click();
+  await pick(page, 'Role', 'Agent');
+  await expect(page.getByRole('dialog').getByLabel('Brokerage')).toHaveText('Demo Realty');
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Save role' }).click();
+  await expect(page.getByText(/^Role of .+ changed\.$/)).toBeVisible();
+  await expect(main.getByText('from Buyer to Agent')).toBeVisible();
+  await expectAccessible(page);
+  await person.goto('/account/homes');
+  await expect(person.getByRole('heading', { level: 1, name: 'Manage homes' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Lock account' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Lock account' }).click();
+  await expect(page.getByRole('button', { name: 'Unlock account' })).toBeVisible();
+  await person.goto('/account/homes');
+  await expect(person).toHaveURL(/\/login$/);
+
+  // Trả về người mua, để danh sách nhân viên của test khác không đổi.
+  await page.getByRole('button', { name: 'Change role' }).click();
+  await pick(page, 'Role', 'Buyer');
+  await expect(page.getByText('They leave Demo Realty')).toBeVisible();
+  await page.getByRole('button', { name: 'Save role' }).click();
+  await expect(main.getByText('from Agent to Buyer')).toBeVisible();
+
+  await page.goto('/account/activity?type=people');
+  await expect(main.getByText('Account locked').first()).toBeVisible();
+  await expectAccessible(page);
+});
+
+test('a manager opens one agent and sees their homes and what changed', async ({ page }) => {
+  await logIn(page, 'manager@example.com');
+  await expect(page).toHaveURL(/\/account\/homes$/);
+  await page.goto('/account/staff');
+  await page.getByRole('link', { name: 'Demo Agent', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Demo Agent' })).toBeVisible();
+  await expect(page.getByRole('main').getByText('agent@example.com')).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Homes' }).getByRole('listitem').first(),
+  ).toBeVisible();
+  await expectAccessible(page);
+  await page.goto('/account/activity');
+  await expect(page.getByRole('heading', { level: 1, name: 'Activity' })).toBeVisible();
+  await expectAccessible(page);
+  await page.goto('/account/users');
   await expect(page.getByText('You cannot open this page')).toBeVisible();
 });

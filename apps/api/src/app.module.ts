@@ -20,6 +20,7 @@ import { RedisModule } from './infrastructure/redis/redis.module';
 import { StorageModule } from './infrastructure/storage/storage.module';
 import { TurnstileModule } from './infrastructure/turnstile/turnstile.module';
 import { WebCacheModule } from './infrastructure/web-cache/web-cache.module';
+import { ActivityModule } from './modules/activity/activity.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { FeatureFlagsModule } from './modules/feature-flags/feature-flags.module';
 import { HealthModule } from './modules/health/health.module';
@@ -56,6 +57,7 @@ import { UsersModule } from './modules/users/users.module';
     AuthCoreModule,
     AuthModule,
     UsersModule,
+    ActivityModule,
     ListingsModule,
     SavedHomesModule,
     LeadsModule,
