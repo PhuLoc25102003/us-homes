@@ -8,7 +8,7 @@ import {
   newPasswordSchema,
   roleSchema,
 } from './auth';
-import { cursorMetaSchema } from './pagination';
+import { cursorMetaSchema, cursorPaginationSchema } from './pagination';
 
 /** Hồ sơ công khai của agent. Không có email hay dữ liệu riêng. */
 export const agentSchema = z.object({
@@ -87,6 +87,13 @@ export const staffDetailSchema = staffMemberSchema.omit({ isSelf: true }).extend
 export type StaffDetail = z.infer<typeof staffDetailSchema>;
 export const staffDetailResponseSchema = envelope(staffDetailSchema);
 
+/** Tìm theo tên, không theo email: từ khoá nằm trên URL của API. */
+export const staffQuerySchema = cursorPaginationSchema.extend({
+  text: z.string().trim().max(100).default(''),
+  role: roleSchema.optional(),
+});
+export type StaffQuery = z.infer<typeof staffQuerySchema>;
+
 export const staffPageSchema = z.object({
   data: z.array(staffMemberSchema),
   meta: cursorMetaSchema,
@@ -95,6 +102,9 @@ export const staffPageSchema = z.object({
 /** Người phụ trách một căn nhà, một khách hay một yêu cầu bán nhà. `null` khi chưa có ai. */
 export const assignedAgentSchema = z.object({ id: z.string(), name: z.string() }).nullable();
 export type AssignedAgent = z.infer<typeof assignedAgentSchema>;
+
+/** Giá trị của `agentId` khi lọc những thứ chưa ai phụ trách. */
+export const NOBODY = 'none';
 
 /** Người giao việc được: agent và quản lý đang hoạt động, có công ty. */
 export const assigneeSchema = z.object({

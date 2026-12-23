@@ -11,6 +11,7 @@ import {
 } from '@homes/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
+import { useQueryStates } from 'nuqs';
 import { useId, type ComponentProps, type ReactNode } from 'react';
 import { Controller, useForm, useWatch, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -25,6 +26,7 @@ import { routes } from '@/lib/routes';
 import { useAssignees } from '@/lib/use-assignees';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { useSaveListing } from '../hooks';
+import { managedParsers, serializeManaged } from '../search-params';
 import { AgentPicker } from './agent-picker';
 import { parseNumber, toFormValues, toUpdate } from '../listing-form-values';
 
@@ -87,6 +89,9 @@ export function ListingForm({ home, agentChoice, onCreated }: Props) {
   const router = useRouter();
   const toPath = useLocalePath();
   const save = useSaveListing();
+  // Link sửa nhà mang theo bộ lọc của danh sách, nên lưu hay huỷ đều về đúng chỗ đang xem.
+  const [listState] = useQueryStates(managedParsers);
+  const listHref = serializeManaged(toPath(routes.manageHomes), listState);
   const form = useForm<CreateListingFields, unknown, CreateListingInput>({
     resolver: zodResolver(createListingSchema),
     defaultValues: agentChoice ? { ...NEW_HOME, agentId: agentChoice.defaultId } : NEW_HOME,
@@ -105,9 +110,7 @@ export function ListingForm({ home, agentChoice, onCreated }: Props) {
         toast.success(t('manage.saved', { address: values.addressLine }));
         if (!home) onCreated?.(homeId);
         // Nhà mới mở tiếp phần ảnh: thấy ảnh đang tải lên, hoặc thêm ảnh nếu chưa chọn.
-        router.push(
-          home ? toPath(routes.manageHomes) : `${toPath(routes.editHome(homeId))}#photos`,
-        );
+        router.push(home ? listHref : `${toPath(routes.editHome(homeId))}#photos`);
       },
     }),
   );
@@ -247,7 +250,7 @@ export function ListingForm({ home, agentChoice, onCreated }: Props) {
           {t(home ? 'manage.save' : 'manage.publish')}
         </Button>
         <Button asChild variant="ghost">
-          <AppLink href={toPath(routes.manageHomes)}>{t('manage.cancel')}</AppLink>
+          <AppLink href={listHref}>{t('manage.cancel')}</AppLink>
         </Button>
       </div>
     </form>

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { FILTER_FIELDS, OWN_LISTING_SOURCES, TIME_ZONES } from '@homes/shared';
+import { FILTER_FIELDS, NOBODY, OWN_LISTING_SOURCES, TIME_ZONES } from '@homes/shared';
 import type {
   Bbox,
   CreateListingInput,
@@ -9,7 +9,9 @@ import type {
   ListingMapQuery,
   ListingRelaxQuery,
   ListingSearch,
+  ListingStatus,
   ManagedListingQuery,
+  ManagedSort,
   RelaxedFilter,
   UpdateListingInput,
 } from '@homes/shared';
@@ -225,6 +227,51 @@ const ORDER_BY: Record<ListingFilters['sort'], Prisma.ListingOrderByWithRelation
 /** Số id tối đa lấy từ truy vấn khung bản đồ trước khi lọc tiếp bằng bộ lọc khác. */
 const BBOX_CANDIDATES = 1000;
 
+const LAST: Prisma.ListingOrderByWithRelationInput[] = [{ listedAt: 'desc' }, { id: 'desc' }];
+const MANAGED_ORDER: Record<ManagedSort, Prisma.ListingOrderByWithRelationInput[]> = {
+  newest: LAST,
+  priceHigh: [{ priceUsd: 'desc' }, ...LAST],
+  priceLow: [{ priceUsd: 'asc' }, ...LAST],
+  messages: [{ leads: { _count: 'desc' } }, ...LAST],
+  saves: [{ saved: { _count: 'desc' } }, ...LAST],
+};
+
+/**
+ * Nhà của công ty và nhà của chính người gọi. `scope` là `null` thì lấy mọi nhà (ADMIN). Không gồm
+ * nhà từ MLS: có thể là hàng nghìn căn mà không ai sửa được ở đây.
+ */
+export function managedWhere(
+  scope: { agentId: string; brokerageId: string | null } | null,
+  { text, agentId }: Pick<ManagedListingQuery, 'text' | 'agentId'>,
+): Prisma.ListingWhereInput {
+  const words = text.split(/[\s,]+/).filter(Boolean);
+  return {
+    AND: [
+      { deletedAt: null, source: { in: OWN_LISTING_SOURCES } },
+      agentId ? { agentId: agentId === NOBODY ? null : agentId } : {},
+      scope
+        ? {
+            OR: [
+              { agentId: scope.agentId },
+              ...(scope.brokerageId ? [{ brokerageId: scope.brokerageId }] : []),
+            ],
+          }
+        : {},
+      ...words.map((word) => {
+        const contains = { contains: word, mode: 'insensitive' } as const;
+        return {
+          OR: [
+            { addressLine: contains },
+            { city: contains },
+            { state: { equals: word, mode: 'insensitive' } as const },
+            { postalCode: { startsWith: word } },
+          ],
+        };
+      }),
+    ],
+  };
+}
+
 @Injectable()
 export class ListingsRepository extends BaseRepository {
   constructor(prisma: PrismaService) {
@@ -389,28 +436,20 @@ export class ListingsRepository extends BaseRepository {
     });
   }
 
-  /**
-   * Nhà của công ty và nhà của chính người gọi. `scope` là `null` thì lấy mọi nhà (ADMIN). Không gồm
-   * nhà từ MLS: có thể là hàng nghìn căn mà không ai sửa được ở đây.
-   */
-  listManaged(
-    scope: { agentId: string; brokerageId: string | null } | null,
-    { status, agentId: ownerId, cursor, limit }: ManagedListingQuery,
-  ): Promise<ManagedRow[]> {
-    const { agentId, brokerageId } = scope ?? {};
+  listManaged(where: Prisma.ListingWhereInput, sort: ManagedSort, skip: number, take: number) {
     return this.prisma.listing.findMany({
-      where: {
-        AND: [
-          { deletedAt: null, source: { in: OWN_LISTING_SOURCES }, ...(status && { status }) },
-          ownerId ? { agentId: ownerId } : {},
-          scope ? { OR: [{ agentId }, ...(brokerageId ? [{ brokerageId }] : [])] } : {},
-          keysetWhere('newest', cursor),
-        ],
-      },
-      orderBy: ORDER_BY.newest,
-      take: limit + 1,
+      where,
+      orderBy: MANAGED_ORDER[sort],
+      skip,
+      take,
       select: managedSelect(),
     });
+  }
+
+  /** Số nhà ở từng trạng thái. */
+  async countManaged(where: Prisma.ListingWhereInput): Promise<Map<ListingStatus, number>> {
+    const rows = await this.prisma.listing.groupBy({ by: ['status'], where, _count: true });
+    return new Map(rows.map(({ status, _count }) => [status, _count]));
   }
 
   /** Công ty của nhà, để ghi nhật ký đúng công ty khi ADMIN sửa hộ. */

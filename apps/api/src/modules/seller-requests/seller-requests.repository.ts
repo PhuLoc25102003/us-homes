@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { BaseRepository } from '../../common/base/base.repository';
-import { olderThan } from '../../common/base/pagination';
-import type { LeadStatus, UpdateFollowUpInput } from '@homes/shared';
+import { handledBy, olderThan } from '../../common/base/pagination';
+import type { InboxQuery, UpdateFollowUpInput } from '@homes/shared';
 import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
@@ -27,11 +27,11 @@ export class SellerRequestsRepository extends BaseRepository {
     return this.prisma.sellerRequest.create({ data, select: { id: true } });
   }
 
-  list(scope: RequestScope, status: LeadStatus | undefined, take: number, cursor?: string) {
+  list(scope: RequestScope, { status, agentId, cursor, limit }: InboxQuery) {
     return this.prisma.sellerRequest.findMany({
-      where: { AND: [scopeWhere(scope), { status }, olderThan(cursor)] },
+      where: { AND: [scopeWhere(scope), { status }, handledBy(agentId), olderThan(cursor)] },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      take,
+      take: limit + 1,
       select: {
         id: true,
         address: true,

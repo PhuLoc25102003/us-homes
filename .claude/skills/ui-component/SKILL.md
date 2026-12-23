@@ -25,6 +25,7 @@ Tên file kebab-case, tên component PascalCase. Chỉ thêm `'use client'` khi 
 | Nút, liên kết dạng nút          | `Button`: `variant` (primary, secondary, ghost, danger; trên nền tối: highlight, onBrand), `size="lg"` (trang đăng nhập), `size="icon"`, `loading`, `asChild` |
 | Trường trong form               | `Field`, `FieldLabel`, `FieldError` với `Input`, `Textarea`, `Select`                                                                                         |
 | Ô lọc gắn với URL               | `DebouncedInput` trong `components/common/debounced-input.tsx`                                                                                                |
+| Đầu và chân danh sách quản lý   | `ListToolbar`, `ChipFilter`, `Pagination` trong `components/common`                                                                                           |
 | Bảng chọn mở từ nút             | `Popover`, `PopoverTrigger`, `PopoverContent`                                                                                                                 |
 | Nút chọn ảnh từ máy             | `PhotoPicker`; gửi bằng `photoRequest()`, lỗi bằng `photoErrorKey()`                                                                                          |
 | Mời khách đăng nhập             | `useAuthPrompt().setPrompt({ mode, reason })` trong `components/common/auth-prompt.tsx`                                                                       |

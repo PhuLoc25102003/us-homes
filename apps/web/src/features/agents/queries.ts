@@ -1,5 +1,5 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
-import { agentSummarySchema, type AgentSummary } from '@homes/shared';
+import { agentSummarySchema, type AgentSummary, type StaffQuery } from '@homes/shared';
 import { accountKey } from '@/lib/api/account-key';
 import { toHttpError } from '@/lib/api/http-error';
 import { orNull } from '@/lib/api/or-null';
@@ -44,15 +44,17 @@ export function agentProfileOptions(api: Api) {
   });
 }
 
+export type StaffFilter = Pick<StaffQuery, 'text' | 'role'>;
+
 /** Nhân viên mà người đang đăng nhập quản lý. */
-export function staffOptions(api: Api) {
+export function staffOptions(api: Api, filter: StaffFilter = { text: '' }) {
   return infiniteQueryOptions({
-    queryKey: agentKeys.staff,
+    queryKey: [...agentKeys.staff, filter],
     initialPageParam: undefined as string | undefined,
     queryFn: async ({ pageParam, signal }) => {
       const { data, error, response } = await api.GET('/api/v1/agents/staff', {
         // Trang dài nhất: hộp gỡ người cần cả danh sách để chọn người nhận.
-        params: { query: { cursor: pageParam, limit: 50 } },
+        params: { query: { ...filter, cursor: pageParam, limit: 50 } },
         signal,
       });
       if (!data) throw toHttpError(response.status, error);

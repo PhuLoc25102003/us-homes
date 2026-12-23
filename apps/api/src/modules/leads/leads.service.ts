@@ -57,9 +57,9 @@ export class LeadsService {
     return ok(lead);
   }
 
-  async list({ cursor, limit, status }: InboxQuery, user: CurrentUserData, ip: string) {
-    const rows = await this.leads.list(scopeOf(user), status, limit + 1, cursor);
-    const page = newestPage(rows, limit);
+  async list(query: InboxQuery, user: CurrentUserData, ip: string) {
+    const rows = await this.leads.list(scopeOf(user), query);
+    const page = newestPage(rows, query.limit);
     // Xem danh sách lead là thao tác nhạy cảm nên ghi nhật ký.
     await this.audit.record({
       actorId: user.id,

@@ -16,6 +16,9 @@ interface Props {
   /** Chưa hợp lệ, như năm mới gõ hai số, thì báo ra ngoài là rỗng và giữ nguyên chữ trong ô. */
   isValid?: (value: string) => boolean;
   'aria-describedby'?: string;
+  type?: 'search';
+  placeholder?: string;
+  className?: string;
 }
 
 /**
@@ -31,6 +34,7 @@ export function DebouncedInput({
   maxLength = numeric ? 9 : 100,
   isValid = () => true,
   'aria-describedby': describedBy,
+  ...look
 }: Props) {
   const [draft, setDraft] = useState(value);
   const [previous, setPrevious] = useState(value);
@@ -54,6 +58,7 @@ export function DebouncedInput({
 
   return (
     <Input
+      {...look}
       id={id}
       inputMode={numeric ? 'numeric' : undefined}
       maxLength={maxLength}

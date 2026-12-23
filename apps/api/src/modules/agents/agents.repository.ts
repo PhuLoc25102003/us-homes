@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { StaffRole, UpdateAgentProfileInput } from '@homes/shared';
+import type { Role, StaffRole, UpdateAgentProfileInput } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import type { Prisma } from '../../generated/prisma/client';
 import { afterName, type NameCursor } from '../../common/base/name-cursor';
@@ -87,16 +87,27 @@ export class AgentsRepository extends BaseRepository {
   /** Nhân viên một công ty, hoặc mọi nhân viên kể cả ADMIN khi `brokerageId` là `null`. */
   listStaff({
     brokerageId,
+    text,
+    role,
     after,
     take,
-  }: Omit<PageQuery, 'brokerageId'> & { brokerageId: string | null }) {
+  }: Omit<PageQuery, 'brokerageId'> & {
+    brokerageId: string | null;
+    text: string;
+    role?: Role;
+  }) {
     return this.prisma.user.findMany({
       where: {
         ...(brokerageId === null
           ? { role: { not: 'BUYER' } }
           : { brokerageId, role: { in: ['AGENT', 'BROKER_ADMIN'] } }),
         deletedAt: null,
-        ...afterName(after),
+        // `AND` để `role` người dùng chọn chỉ thu hẹp phạm vi ở trên, không thay nó.
+        AND: [
+          { role },
+          text ? { displayName: { contains: text, mode: 'insensitive' } } : {},
+          afterName(after) ?? {},
+        ],
       },
       orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
       take,

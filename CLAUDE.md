@@ -52,7 +52,7 @@ Dự án đang ở dạng khung sườn. Việc chưa làm nằm ở `docs/07-pr
 4. Mọi route cần đăng nhập, trừ route có `@Public()`. Không nới lỏng `AuthGuard`.
 5. Vai trò dùng `@Roles`, quyền sở hữu và tách tenant dùng `brokerageId` cùng guard. Không viết lại `if (ownerId !== userId)` trong service. Mọi test quyền phải có ca "người dùng B không đọc được dữ liệu của A".
 6. Lỗi nghiệp vụ dùng `AppError` với mã trong `packages/shared/src/errors.ts`. Dạng lỗi: `{ error: { code, message, details, requestId } }`.
-7. Danh sách công khai dùng cursor (`cursor`, `limit` tối đa 50), trả `{ data, meta: { nextCursor } }`.
+7. Danh sách công khai dùng cursor (`cursor`, `limit` tối đa 50), trả `{ data, meta: { nextCursor } }`. Danh sách trong khu quản lý được chia theo số trang (`page`).
 8. Frontend gọi API qua `lib/api` (typed client) trong `features/*/queries.ts`. Component không gọi `fetch`; `components/` không import `apps/api`.
 9. Trạng thái tìm kiếm nằm trên URL (nuqs), dữ liệu server nằm ở TanStack Query: prefetch ở server, `HydrationBoundary`, không copy vào store.
 10. Trang công khai phải render tĩnh hoặc ISR, không đọc cookie. Trang cần phiên hoặc nhập mật khẩu phải khớp `NONCE_PATHS` trong `proxy.ts` (CSP nonce).

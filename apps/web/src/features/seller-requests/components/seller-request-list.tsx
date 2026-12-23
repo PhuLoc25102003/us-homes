@@ -1,6 +1,6 @@
 'use client';
 
-import type { LeadStatus, SellerRequest } from '@homes/shared';
+import type { SellerRequest } from '@homes/shared';
 import { Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -16,6 +16,7 @@ import {
   useSellerRequestFollowUp,
   useSellerRequests,
 } from '../hooks';
+import type { InboxFilter } from '../queries';
 
 function RequestFollowUp({
   id,
@@ -66,13 +67,14 @@ interface Viewer {
   canAssign: boolean;
 }
 
-export function SellerRequestList({ status, viewer }: { status?: LeadStatus; viewer: Viewer }) {
+export function SellerRequestList({ filter, viewer }: { filter: InboxFilter; viewer: Viewer }) {
+  const isFiltered = Boolean(filter.status || filter.agentId);
   const { t } = useTranslation();
   return (
     <MessageList
-      query={useSellerRequests(status)}
-      emptyTitle={t(status ? 'inbox.emptyStatusTitle' : 'inbox.sellersEmptyTitle')}
-      emptyHint={t(status ? 'inbox.emptyStatusHint' : 'inbox.sellersEmptyHint')}
+      query={useSellerRequests(filter)}
+      emptyTitle={t(isFiltered ? 'inbox.emptyStatusTitle' : 'inbox.sellersEmptyTitle')}
+      emptyHint={t(isFiltered ? 'inbox.emptyStatusHint' : 'inbox.sellersEmptyHint')}
     >
       {({ id, address, phone, createdAt, agent, ...rest }) => (
         <MessageItem key={id}>

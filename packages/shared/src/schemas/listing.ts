@@ -2,7 +2,12 @@ import { z } from 'zod';
 import { assignedAgentSchema } from './agent';
 import { envelope } from './api';
 import { openHouseSchema } from './open-house';
-import { cursorMetaSchema, cursorPaginationSchema } from './pagination';
+import {
+  cursorMetaSchema,
+  cursorPaginationSchema,
+  pageMetaSchema,
+  pagePaginationSchema,
+} from './pagination';
 
 export const PROPERTY_TYPES = [
   'single_family',
@@ -296,11 +301,17 @@ export const managedListingDetailSchema = listingDetailSchema.extend({
 export type ManagedListingDetail = z.infer<typeof managedListingDetailSchema>;
 export const managedListingDetailResponseSchema = envelope(managedListingDetailSchema);
 
-/** Danh sách nhà trong trang quản lý: mọi trạng thái, lọc được theo trạng thái. */
-export const managedListingQuerySchema = cursorPaginationSchema.extend({
+export const MANAGED_SORTS = ['newest', 'priceHigh', 'priceLow', 'messages', 'saves'] as const;
+export type ManagedSort = (typeof MANAGED_SORTS)[number];
+
+/** Danh sách nhà trong trang quản lý: mọi trạng thái. */
+export const managedListingQuerySchema = pagePaginationSchema.extend({
+  /** Một phần địa chỉ, thành phố, bang hay ZIP. Nhiều từ thì phải khớp hết. */
+  text: z.string().trim().max(100).default(''),
   status: listingStatusSchema.optional(),
-  /** Chỉ nhà do người này đứng tên. */
+  /** Chỉ nhà do người này đứng tên, hoặc `NOBODY`. */
   agentId: z.string().min(1).max(100).optional(),
+  sort: z.enum(MANAGED_SORTS).default('newest'),
 });
 export type ManagedListingQuery = z.infer<typeof managedListingQuerySchema>;
 
@@ -315,7 +326,10 @@ export const managedListingSchema = listingCardSchema.extend({
 export type ManagedListing = z.infer<typeof managedListingSchema>;
 export const managedListingPageSchema = z.object({
   data: z.array(managedListingSchema),
-  meta: cursorMetaSchema,
+  meta: pageMetaSchema.extend({
+    /** Số nhà ở từng trạng thái, tính cả các điều kiện khác. */
+    statusCounts: z.record(listingStatusSchema, z.number()),
+  }),
 });
 
 /** Mỗi ảnh tải lên, và số ảnh tối đa của một căn nhà. */

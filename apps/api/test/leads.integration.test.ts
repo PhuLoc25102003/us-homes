@@ -308,6 +308,17 @@ describe('theo dõi lead', () => {
       .expect(200);
     expect(body.data.map(({ id }: { id: string }) => id)).toEqual([mine.id]);
 
+    const handledBy = async (agentId: string, auth: Record<string, string>) =>
+      (await http().get('/api/v1/leads').query({ agentId }).set(auth).expect(200)).body.data.map(
+        ({ id }: { id: string }) => id,
+      );
+    expect(await handledBy(agent.id, manager.auth)).toContain(mine.id);
+    expect(await handledBy('none', manager.auth)).not.toContain(mine.id);
+    // Lọc theo người khác không mở thêm tin cho agent, và quản lý công ty khác không thấy gì.
+    expect(await handledBy('none', agent.auth)).toEqual([]);
+    const outsider = await createUser(app, { role: 'BROKER_ADMIN', brokerageId: two.id });
+    expect(await handledBy(agent.id, outsider.auth)).toEqual([]);
+
     const counts = async (auth: Record<string, string>) =>
       (await http().get('/api/v1/leads/counts').set(auth).expect(200)).body.data;
     expect(await counts(agent.auth)).toEqual({ leads: 1, sellerRequests: 1 });

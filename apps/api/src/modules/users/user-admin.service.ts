@@ -6,8 +6,7 @@ import {
   type UserDetail,
   type UserSearch,
 } from '@homes/shared';
-import { nameCursor, readNameCursor } from '../../common/base/name-cursor';
-import { cursorPage, ok } from '../../common/base/pagination';
+import { ok, pageOf } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError, forbiddenError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
@@ -28,20 +27,20 @@ export class UserAdminService {
     private readonly webCache: WebCacheService,
   ) {}
 
-  async search({ cursor, limit, ...filters }: UserSearch, admin: CurrentUserData, ip: string) {
-    const rows = await this.users.search(filters, readNameCursor(cursor), limit + 1);
-    const page = cursorPage(rows, limit, nameCursor);
+  async search(query: UserSearch, admin: CurrentUserData, ip: string) {
+    const { skip, meta } = pageOf(query, await this.users.count(query));
+    const rows = await this.users.search(query, skip, query.limit);
     // Không ghi từ khoá: thường là email.
     await this.audit.record({
       actorId: admin.id,
       action: 'user.list',
       entity: 'user',
       ip,
-      meta: { count: page.data.length },
+      meta: { count: rows.length },
     });
     return {
-      ...page,
-      data: page.data.map(({ displayName, lockedAt, brokerage, ...user }) => ({
+      meta,
+      data: rows.map(({ displayName, lockedAt, brokerage, ...user }) => ({
         ...user,
         name: displayName,
         brokerageName: brokerage?.name ?? null,

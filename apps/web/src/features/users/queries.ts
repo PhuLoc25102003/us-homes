@@ -1,10 +1,10 @@
-import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
+import { queryOptions } from '@tanstack/react-query';
 import type { UserSearch } from '@homes/shared';
 import { accountKey } from '@/lib/api/account-key';
 import { toHttpError } from '@/lib/api/http-error';
 import type { Api } from '@/lib/api/types';
 
-export type UserFilter = Pick<UserSearch, 'text' | 'role'>;
+export type UserFilter = Omit<UserSearch, 'limit'>;
 
 const userKeys = {
   all: [...accountKey, 'users'] as const,
@@ -14,18 +14,16 @@ const userKeys = {
 };
 
 export function usersOptions(filter: UserFilter, api: Api) {
-  return infiniteQueryOptions({
+  return queryOptions({
     queryKey: userKeys.list(filter),
-    initialPageParam: undefined as string | undefined,
-    queryFn: async ({ pageParam, signal }) => {
+    queryFn: async ({ signal }) => {
       const { data, error, response } = await api.POST('/api/v1/users/search', {
-        body: { ...filter, cursor: pageParam },
+        body: filter,
         signal,
       });
       if (!data) throw toHttpError(response.status, error);
       return data;
     },
-    getNextPageParam: (last) => last.meta.nextCursor ?? undefined,
   });
 }
 

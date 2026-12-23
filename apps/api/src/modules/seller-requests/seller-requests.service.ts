@@ -55,10 +55,10 @@ export class SellerRequestsService {
     return ok(created);
   }
 
-  async list({ cursor, limit, status }: InboxQuery, user: CurrentUserData, ip: string) {
+  async list(query: InboxQuery, user: CurrentUserData, ip: string) {
     const scope = scopeOf(user);
-    const rows = scope ? await this.requests.list(scope, status, limit + 1, cursor) : [];
-    const page = newestPage(rows, limit);
+    const rows = scope ? await this.requests.list(scope, query) : [];
+    const page = newestPage(rows, query.limit);
     await this.audit.record({
       actorId: user.id,
       brokerageId: user.brokerageId,

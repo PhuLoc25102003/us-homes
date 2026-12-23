@@ -1,16 +1,16 @@
-import { roleSchema } from '@homes/shared';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
+import { createSearchParamsCache } from 'nuqs/server';
 import { PageHeading } from '@/components/common/page-heading';
 import { sessionApi } from '@/lib/api/server';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
 import { getQueryClient } from '@/lib/query-client';
-import { LinkFilter } from '@/components/common/link-filter';
 import { UserList } from '@/features/users/components/user-list';
-import { usersOptions } from '@/features/users/queries';
-import { localePath } from '@/lib/locale-path';
-import { routes } from '@/lib/routes';
+import { brokeragesOptions, usersOptions } from '@/features/users/queries';
+import { toUserFilter, userParsers } from '@/features/users/search-params';
+
+const searchParamsCache = createSearchParamsCache(userParsers);
 
 export async function generateMetadata({
   params,
@@ -27,23 +27,18 @@ export default async function UsersPage({
 }: PageProps<'/[locale]/account/users'>) {
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
-  const query = await searchParams;
-  const role = roleSchema.safeParse(query.role).data;
+  const state = await searchParamsCache.parse(searchParams);
   const queryClient = getQueryClient();
-  await queryClient.prefetchInfiniteQuery(usersOptions({ text: '', role }, await sessionApi()));
+  const api = await sessionApi();
+  await Promise.all([
+    queryClient.prefetchQuery(usersOptions(toUserFilter(state, ''), api)),
+    queryClient.prefetchQuery(brokeragesOptions(api)),
+  ]);
   return (
     <>
       <PageHeading title={t('users.title')} intro={t('users.intro')} />
-      <LinkFilter
-        label={t('users.filter')}
-        options={[undefined, ...roleSchema.options].map((value) => ({
-          href: localePath(locale, routes.users) + (value ? `?role=${value}` : ''),
-          label: value ? t(`staff.roles.${value}`) : t('users.all'),
-          isCurrent: value === role,
-        }))}
-      />
       <HydrationBoundary state={dehydrate(queryClient)}>
-        <UserList role={role} />
+        <UserList />
       </HydrationBoundary>
     </>
   );

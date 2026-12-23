@@ -1,4 +1,5 @@
-import type { CursorMeta } from '@homes/shared';
+import { NOBODY } from '@homes/shared';
+import type { CursorMeta, PageMeta, PagePagination } from '@homes/shared';
 
 export const ok = <T>(data: T) => ({ data });
 
@@ -28,6 +29,10 @@ export function olderThan(cursor?: string) {
   return { OR: [{ createdAt: { lt: at } }, { createdAt: at, id: { lt: id } }] };
 }
 
+/** Lọc tin theo người phụ trách. Phạm vi được xem luôn xét riêng. */
+export const handledBy = (agentId?: string) =>
+  agentId ? { assignedAgentId: agentId === NOBODY ? null : agentId } : {};
+
 /** `cursorPage` cho danh sách xếp theo `createdAt`, rồi `id`, giảm dần. */
 export function newestPage<T extends { id: string; createdAt: Date }>(rows: T[], limit: number) {
   return cursorPage(rows, limit, ({ id, createdAt }) => ({ t: createdAt.toISOString(), id }));
@@ -46,4 +51,13 @@ export function cursorPage<T>(
   const last = data.at(-1);
   const nextCursor = rows.length > limit && last ? encodeCursor(cursorOf(last)) : null;
   return { data, meta: { nextCursor, limit } };
+}
+
+/** Phân trang theo số trang. Trang vượt quá trang cuối thì lấy trang cuối, như khi vừa xoá mục cuối. */
+export function pageOf(
+  { page, limit }: PagePagination,
+  total: number,
+): { skip: number; meta: PageMeta } {
+  const current = Math.min(page, Math.max(1, Math.ceil(total / limit)));
+  return { skip: (current - 1) * limit, meta: { page: current, limit, total } };
 }

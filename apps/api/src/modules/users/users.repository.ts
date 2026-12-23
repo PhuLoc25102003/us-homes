@@ -8,7 +8,6 @@ import {
 } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import { Prisma } from '../../generated/prisma/client';
-import { afterName } from '../../common/base/name-cursor';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 const UNIQUE_VIOLATION = 'P2002';
@@ -103,6 +102,19 @@ export type UpdateAccessResult =
   | { status: 'no-brokerage' }
   | { status: 'no-heir' };
 
+type UserFilter = Pick<UserSearch, 'text' | 'role' | 'brokerageId' | 'isLocked'>;
+
+function searchWhere({ text, role, brokerageId, isLocked }: UserFilter): Prisma.UserWhereInput {
+  const contains = { contains: text, mode: 'insensitive' } as const;
+  return {
+    deletedAt: null,
+    role,
+    brokerageId,
+    ...(isLocked !== undefined && { lockedAt: isLocked ? { not: null } : null }),
+    ...(text && { OR: [{ email: contains }, { displayName: contains }] }),
+  };
+}
+
 @Injectable()
 export class UsersRepository extends BaseRepository {
   constructor(prisma: PrismaService) {
@@ -116,23 +128,16 @@ export class UsersRepository extends BaseRepository {
     });
   }
 
+  count(filter: UserFilter): Promise<number> {
+    return this.prisma.user.count({ where: searchWhere(filter) });
+  }
+
   /** Mọi tài khoản còn dùng, xếp theo tên. */
-  search(
-    { text, role }: Pick<UserSearch, 'text' | 'role'>,
-    after: { name: string; id: string } | null,
-    take: number,
-  ) {
-    const contains = { contains: text, mode: 'insensitive' } as const;
+  search(filter: UserFilter, skip: number, take: number) {
     return this.prisma.user.findMany({
-      where: {
-        deletedAt: null,
-        role,
-        AND: [
-          text ? { OR: [{ email: contains }, { displayName: contains }] } : {},
-          afterName(after) ?? {},
-        ],
-      },
+      where: searchWhere(filter),
       orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
+      skip,
       take,
       select: SUMMARY_SELECT,
     });

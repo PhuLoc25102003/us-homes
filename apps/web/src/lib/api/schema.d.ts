@@ -2239,13 +2239,16 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    cursor?: string;
-                    /** @default 24 */
+                    /** @default 1 */
+                    page?: number;
+                    /** @default 20 */
                     limit?: number;
                     /** @default  */
                     text?: string;
                     /** @enum {string} */
                     role?: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
+                    brokerageId?: string;
+                    isLocked?: boolean;
                 };
             };
         };
@@ -2266,8 +2269,9 @@ export interface operations {
                             isLocked: boolean;
                         }[];
                         meta: {
-                            nextCursor: string | null;
+                            page: number;
                             limit: number;
+                            total: number;
                         };
                     };
                 };
@@ -2913,10 +2917,12 @@ export interface operations {
     ListingsController_managed: {
         parameters: {
             query?: {
-                cursor?: string;
+                page?: number;
                 limit?: number;
+                text?: string;
                 status?: "active" | "pending" | "sold" | "off_market";
                 agentId?: string;
+                sort?: "newest" | "priceHigh" | "priceLow" | "messages" | "saves";
             };
             header?: never;
             path?: never;
@@ -2964,8 +2970,12 @@ export interface operations {
                             leadCount: number;
                         }[];
                         meta: {
-                            nextCursor: string | null;
+                            page: number;
                             limit: number;
+                            total: number;
+                            statusCounts: {
+                                [key: string]: number;
+                            };
                         };
                     };
                 };
@@ -3792,6 +3802,7 @@ export interface operations {
                 cursor?: string;
                 limit?: number;
                 status?: "new" | "contacted" | "closed";
+                agentId?: string;
             };
             header?: never;
             path?: never;
@@ -3971,6 +3982,7 @@ export interface operations {
                 cursor?: string;
                 limit?: number;
                 status?: "new" | "contacted" | "closed";
+                agentId?: string;
             };
             header?: never;
             path?: never;
@@ -4421,6 +4433,8 @@ export interface operations {
             query?: {
                 cursor?: string;
                 limit?: number;
+                text?: string;
+                role?: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
             };
             header?: never;
             path?: never;

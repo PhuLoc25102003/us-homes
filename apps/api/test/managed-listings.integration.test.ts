@@ -103,7 +103,7 @@ describe('danh sách nhà của công ty', () => {
     expect(body.data).toEqual([]);
   });
 
-  it('có mọi trạng thái, lọc được, bỏ nhà đã gỡ, cursor không lặp không sót', async () => {
+  it('có mọi trạng thái, lọc được, bỏ nhà đã gỡ, các trang không lặp không sót', async () => {
     const agent = await createUser(app, { role: 'AGENT' });
     const listedAt = new Date('2026-01-01');
     for (const status of ['active', 'pending', 'sold', 'sold'] as const) {
@@ -115,10 +115,58 @@ describe('danh sách nhà của công ty', () => {
 
     expect((await page({ status: 'sold' })).data).toHaveLength(2);
     const first = await page({ limit: 3 });
-    const second = await page({ limit: 3, cursor: first.meta.nextCursor });
-    expect(second.meta.nextCursor).toBeNull();
+    const second = await page({ limit: 3, page: 2 });
+    expect(first.meta).toMatchObject({
+      page: 1,
+      total: 4,
+      statusCounts: { active: 1, pending: 1, sold: 2 },
+    });
+    // Đang ở trang cuối mà mục cuối vừa bị gỡ: trả trang cuối còn lại.
+    expect(await page({ limit: 3, page: 9 })).toEqual(second);
+    expect((await page({ status: 'sold' })).meta).toMatchObject({
+      total: 2,
+      statusCounts: { active: 1, sold: 2 },
+    });
     const ids = [...first.data, ...second.data].map((row: { id: string }) => row.id);
     expect(new Set(ids).size).toBe(4);
+  });
+
+  it('tìm theo địa chỉ, thành phố, bang, ZIP; lọc người phụ trách; sắp xếp', async () => {
+    const { a, home, agentA, colleagueA, managerA, managerB } = await twoBrokerages();
+    await prisma.listing.update({
+      where: { id: home.id },
+      data: { addressLine: '9 Mueller Loop', city: 'Austin', state: 'TX', postalCode: '78723' },
+    });
+    const other = await createListing(app, {
+      brokerageId: a.id,
+      postalCode: '95113',
+      priceUsd: 99_000_000,
+    });
+    const buyer = await createUser(app);
+    await prisma.savedHome.create({ data: { userId: buyer.id, listingId: home.id } });
+    const ids = async (query: object, { auth } = managerA) =>
+      (await http().get(`${URL}/managed`).query(query).set(auth).expect(200)).body.data.map(
+        ({ id }: { id: string }) => id,
+      );
+    for (const text of ['mueller', 'austin, tx', '787', 'loop 9']) {
+      expect(await ids({ text })).toEqual([home.id]);
+    }
+    expect(await ids({ text: 'austin 95113' })).toEqual([]);
+    expect(await ids({ agentId: agentA.id })).toEqual([home.id]);
+    expect(await ids({ agentId: 'none' })).toEqual([other.id]);
+    expect(await ids({ sort: 'priceHigh' })).toEqual([other.id, home.id]);
+    expect(await ids({ sort: 'priceLow' })).toEqual([home.id, other.id]);
+    expect(await ids({ sort: 'saves' })).toEqual([home.id, other.id]);
+    // Bộ lọc chỉ thu hẹp phạm vi: công ty B vẫn không thấy gì, kể cả số lượng.
+    for (const query of [{ text: 'mueller' }, { agentId: agentA.id }, { agentId: 'none' }]) {
+      const { body } = await http()
+        .get(`${URL}/managed`)
+        .query(query)
+        .set(managerB.auth)
+        .expect(200);
+      expect(body).toMatchObject({ data: [], meta: { total: 0, statusCounts: { active: 0 } } });
+    }
+    expect(await ids({ text: 'mueller' }, colleagueA)).toEqual([home.id]);
   });
 });
 

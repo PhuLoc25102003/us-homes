@@ -153,10 +153,11 @@ test('an agent adds, edits and removes a home and the public site follows', asyn
   await expectAccessible(publicPage);
   await publicPage.close();
 
-  await pick(page, 'Status', 'Sold');
+  const status = page.getByRole('group', { name: 'Status' });
+  await status.getByRole('button', { name: /^Sold/ }).click();
   await expect(page).toHaveURL(/\?status=sold$/);
   await expect(row).toHaveCount(0);
-  await pick(page, 'Status', 'Pending');
+  await status.getByRole('button', { name: /^Pending/ }).click();
 
   await row.getByRole('button', { name: `Remove ${street}` }).click();
   const dialog = page.getByRole('alertdialog');
@@ -460,7 +461,14 @@ test('a manager invites someone, changes their role and removes them', async ({ 
   await logIn(manager, 'manager@example.com');
   await expect(manager).toHaveURL(/\/account\/homes$/);
   await manager.goto('/account/staff');
-  await manager.getByRole('button', { name: 'Invite someone' }).click();
+  const inviteEmail = manager.getByLabel('Their email');
+  // Bấm trước khi JS gắn xong thì hộp không mở.
+  await expect(async () => {
+    if (!(await inviteEmail.isVisible())) {
+      await manager.getByRole('button', { name: 'Invite someone' }).click({ timeout: 1000 });
+    }
+    await expect(inviteEmail).toBeVisible({ timeout: 1000 });
+  }).toPass();
   await expectAccessible(manager);
   await manager.getByLabel('Their email').fill('not an email');
   await manager.getByRole('button', { name: 'Send invite' }).click();
@@ -564,6 +572,10 @@ test('site support finds an account, makes it an agent, locks it, and all of it 
   await page.getByRole('button', { name: 'Lock account' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Lock account' }).click();
   await expect(page.getByRole('button', { name: 'Unlock account' })).toBeVisible();
+  await page.goto('/account/users?access=locked');
+  await main.getByLabel('Name or email').fill(email);
+  await expect(rows).toHaveCount(1);
+  await rows.getByRole('link').click();
   await person.goto('/account/homes');
   await expect(person).toHaveURL(/\/login$/);
 
@@ -576,6 +588,55 @@ test('site support finds an account, makes it an agent, locks it, and all of it 
 
   await page.goto('/account/activity?type=people');
   await expect(main.getByText('Account locked').first()).toBeVisible();
+  await expectAccessible(page);
+});
+
+test('opening an account right after typing works on a slow network', async ({ page }) => {
+  await logIn(page, 'admin@example.com');
+  await expect(page).toHaveURL(/\/account\/homes$/);
+  await page.goto('/account/users');
+  await page.route(/account\/users\/.*_rsc/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  await page.getByLabel('Name or email').fill('e');
+  await page.getByRole('main').getByRole('list').last().getByRole('link').first().click();
+  await expect(page).toHaveURL(/\/account\/users\/.+/);
+});
+
+test('a manager finds a home, edits it and comes back to the same list', async ({ page }) => {
+  await logIn(page, 'manager@example.com');
+  await expect(page).toHaveURL(/\/account\/homes$/);
+  const main = page.getByRole('main');
+  const rows = main.getByRole('list').last().getByRole('listitem');
+  await main.getByRole('searchbox', { name: 'Address, city or ZIP' }).fill('willow san jose');
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText('123 Willow Glen Way');
+  await main.getByRole('button', { name: /^For sale/ }).click();
+  await pick(page, 'Sort by', 'Highest price');
+  await expect(page).toHaveURL(/text=willow\+san\+jose&status=active&sort=priceHigh/);
+  await expect(main.getByText('1–1 of 1')).toBeVisible();
+  await expectAccessible(page);
+
+  await page.getByRole('link', { name: 'Edit 123 Willow Glen Way' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Edit home' })).toBeVisible();
+  await page.getByRole('link', { name: 'All homes' }).click();
+  await expect(main.getByRole('searchbox')).toHaveValue('willow san jose');
+  await page.getByRole('link', { name: 'Edit 123 Willow Glen Way' }).click();
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(main.getByRole('searchbox')).toHaveValue('willow san jose');
+  await expect(rows).toHaveCount(1);
+
+  await main.getByRole('button', { name: /^Sold/ }).click();
+  await main.getByRole('button', { name: 'Show all homes' }).click();
+  await expect(rows.nth(1)).toBeVisible();
+  await expect(page).toHaveURL(/\/account\/homes\?sort=priceHigh$/);
+
+  // Điện thoại: bộ lọc nằm trong một nút.
+  await page.setViewportSize({ width: 360, height: 740 });
+  await main.getByRole('button', { name: 'Filters' }).click();
+  await pick(page, 'Agent', 'Nobody yet');
+  await expect(page).toHaveURL(/agent=none/);
   await expectAccessible(page);
 });
 

@@ -1,6 +1,6 @@
 'use client';
 
-import type { Lead, LeadStatus } from '@homes/shared';
+import type { Lead } from '@homes/shared';
 import { CalendarDays, Mail, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
@@ -13,6 +13,7 @@ import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { formatUsPhone } from '@/lib/utils';
 import { useAssignLead, useLeadFollowUp, useLeads } from '../hooks';
+import type { InboxFilter } from '../queries';
 
 /** Ngày hẹn không có giờ, nên phải đọc theo UTC để không bị lùi một ngày. */
 const formatDay = (day: string, locale: string) =>
@@ -32,14 +33,15 @@ function LeadAgent({ id, name, agent }: Pick<Lead, 'id' | 'name' | 'agent'>) {
 }
 
 /** `canAssign`: quản lý thấy khách của cả công ty và chuyển được cho người khác. */
-export function LeadList({ status, canAssign }: { status?: LeadStatus; canAssign: boolean }) {
+export function LeadList({ filter, canAssign }: { filter: InboxFilter; canAssign: boolean }) {
+  const isFiltered = Boolean(filter.status || filter.agentId);
   const { t, i18n } = useTranslation();
   const toPath = useLocalePath();
   return (
     <MessageList
-      query={useLeads(status)}
-      emptyTitle={t(status ? 'inbox.emptyStatusTitle' : 'inbox.buyersEmptyTitle')}
-      emptyHint={t(status ? 'inbox.emptyStatusHint' : 'inbox.buyersEmptyHint')}
+      query={useLeads(filter)}
+      emptyTitle={t(isFiltered ? 'inbox.emptyStatusTitle' : 'inbox.buyersEmptyTitle')}
+      emptyHint={t(isFiltered ? 'inbox.emptyStatusHint' : 'inbox.buyersEmptyHint')}
     >
       {({
         id,

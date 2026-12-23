@@ -24,7 +24,7 @@ const JUMP_FROM = 4;
 
 /**
  * Mọi thành phố có nhà bán, xếp theo bang: vài thành phố hay vài trăm đều một kiểu. Cùng cách trình
- * bày với phần khu vực ở trang chủ: ảnh lớn đứng yên một bên, rê vào tên nào thì hiện nơi đó. Màn
+ * bày với phần khu vực ở trang chủ nhưng nền theo giao diện sáng hoặc tối: ảnh lớn đứng yên một bên, rê vào tên nào thì hiện nơi đó. Màn
  * hẹp không rê được nên mỗi hàng có ảnh nhỏ. Chữ lọc không lên URL, để HTML tĩnh có đủ link cho máy
  * tìm kiếm.
  */
@@ -57,7 +57,7 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
   };
 
   return (
-    <div className="on-brand grid lg:grid-cols-[53fr_47fr]">
+    <div className="grid bg-bg dark:bg-surface-muted lg:grid-cols-[53fr_47fr]">
       <div className="hidden lg:block">
         <div className="sticky top-0 h-dvh">
           <div className="relative h-full overflow-hidden">
@@ -82,7 +82,7 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
                   <p
                     key={path}
                     aria-hidden
-                    className="absolute inset-0 grid place-items-center p-8 text-center font-display text-section font-light text-brand-muted"
+                    className="absolute inset-0 grid place-items-center p-8 text-center font-display text-section font-light text-text-muted"
                   >
                     {city}
                   </p>
@@ -123,7 +123,7 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
                 <li key={state} className="shrink-0">
                   <a
                     href={`#state-${state}`}
-                    className="inline-flex min-h-11 items-center rounded-full border border-brand-border px-4 transition-colors hover:bg-brand-fg/10"
+                    className="inline-flex min-h-11 items-center rounded-full border border-border-strong bg-surface px-4 transition-colors hover:bg-surface-muted"
                   >
                     {name}
                   </a>
@@ -137,17 +137,15 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
             <p className="text-h3 font-semibold break-words">
               {t('area.noMatch', { text: text.trim() })}
             </p>
-            <p className="text-brand-muted">{t('area.noMatchHint')}</p>
-            <Button variant="highlight" onClick={() => setText('')}>
-              {t('area.showAll')}
-            </Button>
+            <p className="text-text-muted">{t('area.noMatchHint')}</p>
+            <Button onClick={() => setText('')}>{t('area.showAll')}</Button>
           </div>
         ) : (
           groups.map((group) => (
             <section key={group.state} aria-labelledby={`state-${group.state}`}>
               <h2
                 id={`state-${group.state}`}
-                className="mb-3 scroll-mt-28 font-medium text-brand-muted"
+                className="mb-3 scroll-mt-28 font-medium text-text-muted"
               >
                 {group.name}
               </h2>
@@ -157,7 +155,7 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
                   <li
                     key={path}
                     hidden={group.isFolded && !group.top.some((area) => area.path === path)}
-                    className="border-t border-brand-border/50"
+                    className="border-t border-border-strong/50"
                   >
                     <AppLink
                       href={toPath(path)}
@@ -165,7 +163,7 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
                       onFocus={() => show(path)}
                       className="flex items-center gap-4 py-3 lg:py-4"
                     >
-                      <span className="relative aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-md bg-brand-border/40 lg:hidden">
+                      <span className="relative aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-md bg-surface lg:hidden">
                         {photo ? (
                           <Image
                             src={photo.src}
@@ -180,12 +178,12 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
                         <span
                           className={cn(
                             'min-w-0 font-display text-h1 font-light break-words transition-[color,translate] duration-300',
-                            path === active && 'lg:translate-x-2 lg:text-highlight',
+                            path === active && 'lg:translate-x-2 lg:text-primary',
                           )}
                         >
                           {city}
                         </span>
-                        <span className="text-brand-muted">
+                        <span className="text-text-muted">
                           {t('home.areaHomes', { count, price: formatUsd(minPriceUsd) })}
                         </span>
                       </span>
@@ -195,7 +193,7 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
               </ul>
               {group.canFold ? (
                 <Button
-                  variant="onBrand"
+                  variant="ghost"
                   className="mt-1 -ml-4 underline underline-offset-4"
                   aria-expanded={!group.isFolded}
                   onClick={() =>
@@ -214,7 +212,10 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
             </section>
           ))
         )}
-        <PhotoCredits photos={items.map(({ photo }) => photo)} className="mt-auto" />
+        <PhotoCredits
+          photos={items.map(({ photo }) => photo)}
+          className="mt-auto text-text-muted"
+        />
       </div>
     </div>
   );
