@@ -17,9 +17,11 @@ import {
   savedHomeNoteSchema,
   searchEmailSchema,
   unsubscribeSchema,
+  visitSchema,
   type SavedHomeNoteInput,
   type SearchEmailInput,
   type UnsubscribeInput,
+  type Visit,
 } from '@homes/shared';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
 import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
@@ -95,6 +97,18 @@ export class SavedHomesController {
     @Body(new ZodValidationPipe(savedHomeNoteSchema)) { note }: SavedHomeNoteInput,
   ): Promise<void> {
     return this.saved.setNote(user.id, listingId, note);
+  }
+
+  @Put(':listingId/visit')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Replace the private rating and checklist from visiting a saved home' })
+  @ApiZodBody(visitSchema)
+  setVisit(
+    @CurrentUser() user: CurrentUserData,
+    @Param('listingId') listingId: string,
+    @Body(new ZodValidationPipe(visitSchema)) visit: Visit,
+  ): Promise<void> {
+    return this.saved.setVisit(user.id, listingId, visit);
   }
 
   @Delete(':listingId')

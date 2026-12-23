@@ -49,7 +49,14 @@ async function createFullUser(name: string) {
         backedUp: true,
       },
     },
-    savedHomes: { create: { listingId: listing.id, note: `${name} note` } },
+    savedHomes: {
+      create: {
+        listingId: listing.id,
+        note: `${name} note`,
+        rating: 4,
+        checks: { roof: 'problem' },
+      },
+    },
     savedSearches: { create: { filters: { city: `${name} City` }, filterKey: name } },
     priceAlert: { create: { locale: 'es' } },
   });
@@ -75,7 +82,15 @@ describe('tải dữ liệu cá nhân', () => {
       sessions: expect.arrayContaining([
         expect.objectContaining({ ip: '10.0.0.1', userAgent: 'Ann browser' }),
       ]),
-      savedHomes: [{ listingId: user.listing.id, addressLine: 'Ann St', note: 'Ann note' }],
+      savedHomes: [
+        {
+          listingId: user.listing.id,
+          addressLine: 'Ann St',
+          note: 'Ann note',
+          rating: 4,
+          checks: { roof: 'problem' },
+        },
+      ],
       priceEmailLocale: 'es',
       savedSearches: [{ filters: { city: 'Ann City' }, emailLocale: null }],
     });

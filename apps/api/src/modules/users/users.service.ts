@@ -3,6 +3,7 @@ import {
   ERROR_CODES,
   oauthProviderSchema,
   savedSearchFiltersSchema,
+  visitChecksSchema,
   type AccountExport,
   type CursorPagination,
   type SentMessage,
@@ -108,10 +109,12 @@ export class UsersService {
         userAgent,
         expiresAt: expiresAt.toISOString(),
       })),
-      savedHomes: savedHomes.map(({ listing, listingId, note, createdAt }) => ({
+      savedHomes: savedHomes.map(({ listing, listingId, note, rating, checks, createdAt }) => ({
         listingId,
         ...listing,
         note,
+        rating,
+        checks: visitChecksSchema.parse(checks),
         savedAt: createdAt.toISOString(),
       })),
       sentMessages: messages.map(({ listing, message, tourDate, tourPart, createdAt }) => ({

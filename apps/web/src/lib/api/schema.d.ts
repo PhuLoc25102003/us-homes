@@ -1105,6 +1105,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/saved-homes/{listingId}/visit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the private rating and checklist from visiting a saved home */
+        put: operations["SavedHomesController_setVisit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/leads": {
         parameters: {
             query?: never;
@@ -2608,6 +2625,39 @@ export interface operations {
                                 state: string;
                                 postalCode: string;
                                 note: string;
+                                rating: number | null;
+                                checks: {
+                                    /** @enum {string} */
+                                    roof?: "good" | "problem";
+                                    /** @enum {string} */
+                                    walls?: "good" | "problem";
+                                    /** @enum {string} */
+                                    yard?: "good" | "problem";
+                                    /** @enum {string} */
+                                    parking?: "good" | "problem";
+                                    /** @enum {string} */
+                                    layout?: "good" | "problem";
+                                    /** @enum {string} */
+                                    light?: "good" | "problem";
+                                    /** @enum {string} */
+                                    kitchen?: "good" | "problem";
+                                    /** @enum {string} */
+                                    storage?: "good" | "problem";
+                                    /** @enum {string} */
+                                    smell?: "good" | "problem";
+                                    /** @enum {string} */
+                                    noise?: "good" | "problem";
+                                    /** @enum {string} */
+                                    water?: "good" | "problem";
+                                    /** @enum {string} */
+                                    heating?: "good" | "problem";
+                                    /** @enum {string} */
+                                    windows?: "good" | "problem";
+                                    /** @enum {string} */
+                                    outlets?: "good" | "problem";
+                                    /** @enum {string} */
+                                    signal?: "good" | "problem";
+                                };
                                 savedAt: string;
                             }[];
                             sentMessages: {
@@ -4190,6 +4240,41 @@ export interface operations {
                             } | null;
                             /** @default  */
                             note: string;
+                            /** @default null */
+                            rating: number | null;
+                            /** @default {} */
+                            checks: {
+                                /** @enum {string} */
+                                roof?: "good" | "problem";
+                                /** @enum {string} */
+                                walls?: "good" | "problem";
+                                /** @enum {string} */
+                                yard?: "good" | "problem";
+                                /** @enum {string} */
+                                parking?: "good" | "problem";
+                                /** @enum {string} */
+                                layout?: "good" | "problem";
+                                /** @enum {string} */
+                                light?: "good" | "problem";
+                                /** @enum {string} */
+                                kitchen?: "good" | "problem";
+                                /** @enum {string} */
+                                storage?: "good" | "problem";
+                                /** @enum {string} */
+                                smell?: "good" | "problem";
+                                /** @enum {string} */
+                                noise?: "good" | "problem";
+                                /** @enum {string} */
+                                water?: "good" | "problem";
+                                /** @enum {string} */
+                                heating?: "good" | "problem";
+                                /** @enum {string} */
+                                windows?: "good" | "problem";
+                                /** @enum {string} */
+                                outlets?: "good" | "problem";
+                                /** @enum {string} */
+                                signal?: "good" | "problem";
+                            };
                         }[];
                     };
                 };
@@ -4318,6 +4403,63 @@ export interface operations {
             content: {
                 "application/json": {
                     note: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SavedHomesController_setVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    rating: number | null;
+                    checks: {
+                        /** @enum {string} */
+                        roof?: "good" | "problem";
+                        /** @enum {string} */
+                        walls?: "good" | "problem";
+                        /** @enum {string} */
+                        yard?: "good" | "problem";
+                        /** @enum {string} */
+                        parking?: "good" | "problem";
+                        /** @enum {string} */
+                        layout?: "good" | "problem";
+                        /** @enum {string} */
+                        light?: "good" | "problem";
+                        /** @enum {string} */
+                        kitchen?: "good" | "problem";
+                        /** @enum {string} */
+                        storage?: "good" | "problem";
+                        /** @enum {string} */
+                        smell?: "good" | "problem";
+                        /** @enum {string} */
+                        noise?: "good" | "problem";
+                        /** @enum {string} */
+                        water?: "good" | "problem";
+                        /** @enum {string} */
+                        heating?: "good" | "problem";
+                        /** @enum {string} */
+                        windows?: "good" | "problem";
+                        /** @enum {string} */
+                        outlets?: "good" | "problem";
+                        /** @enum {string} */
+                        signal?: "good" | "problem";
+                    };
                 };
             };
         };
