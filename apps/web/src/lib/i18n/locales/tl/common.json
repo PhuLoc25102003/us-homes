@@ -1823,5 +1823,54 @@
     "noAgent": "I-publish ang pampublikong profile mo para lumabas ang pangalan at lisensya mo.",
     "visited": "Bumisita ako sa open house.",
     "guestTitle": "Maligayang pagdating sa open house"
+  },
+  "notifications": {
+    "title": "Mga abiso",
+    "isNew": "Bago",
+    "emptyTitle": "Wala pang bago",
+    "emptyHint": "Makikita rito ang mga bawas-presyo, open house at sagot ng mga kliyente.",
+    "priceCut": "Bumaba ng {{cut}} ang {{address}}, {{price}} na ngayon",
+    "homeStatus": "{{address}}: {{status}}",
+    "openHouse": "Open house sa {{address}}, {{date}}",
+    "newClient": "Bagong mensahe tungkol sa {{address}}",
+    "visitAccepted": "Kinumpirma ng kliyente ang pagbisita sa {{address}}",
+    "visitDeclined": "Humiling ang kliyente ng ibang oras para makita ang {{address}}",
+    "homesAnswered": "Sumagot ang kliyente tungkol sa mga bahay na ipinadala sa kanila",
+    "sellerRequest": "May may-ari na nagtanong kung magkano maibebenta ang bahay nila",
+    "newCount_one": "{{count}} bago",
+    "newCount_other": "{{count}} bago"
+  },
+  "recent": {
+    "title": "Mga bahay na tiningnan mo",
+    "clear": "Burahin ang listahan",
+    "seen": "Nakita na"
+  },
+  "hidden": {
+    "hide": "Itago ang {{address}}",
+    "unhide": "Huwag nang itago ang {{address}}",
+    "done": "Nakatago na ang {{address}} sa mga paghahanap mo.",
+    "collapse": "Itago ulit",
+    "show_one": "Ipakita ang {{count}} nakatagong bahay",
+    "show_other": "Ipakita ang {{count}} nakatagong bahay",
+    "badge": "Nakatago"
+  },
+  "ask": {
+    "title": "Mabilis na tanong",
+    "available": {
+      "label": "Ibinebenta pa ba?",
+      "question": "Ibinebenta pa ba ang bahay na ito?"
+    },
+    "offers": {
+      "label": "May ibang alok?",
+      "question": "May iba pa bang alok sa bahay na ito?"
+    },
+    "repairs": {
+      "label": "Mga inayos?",
+      "question": "Ano ang naayos o napalitan na, at ano pa ang kailangang ayusin?"
+    },
+    "reason": {
+      "label": "Bakit ibinebenta?",
+      "question": "Bakit ibinebenta ng may-ari ang bahay?"
+    }
   }
 }

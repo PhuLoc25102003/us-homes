@@ -1422,3 +1422,36 @@ test('an agent prints a flyer, and an open house guest signs in by scanning', as
   await page.goto(`/account/inbox?text=${stamp}`);
   await expect(page.getByRole('main')).toContainText('I visited the open house.');
 });
+
+test('the bell tells a buyer about a price drop, once', async ({ page, browser }) => {
+  const API = 'http://localhost:4100/api/v1';
+  const headers = { origin: 'http://localhost:3100' };
+  const agent = await (await browser.newContext()).newPage();
+  await logInAsAgent(agent);
+  const found = await agent.request.get(`${API}/listings/managed?text=almaden`);
+  const [home] = ((await found.json()) as { data: { id: string }[] }).data;
+  if (!home) throw new Error('88 Almaden Ct is missing');
+  /** Giá trong dữ liệu mẫu. Đặt lại trước khi thử, phòng khi lần chạy trước dừng giữa chừng. */
+  const SEED_PRICE = 1_120_000;
+  const setPrice = (priceUsd: number) =>
+    agent.request.patch(`${API}/listings/${home.id}`, { headers, data: { priceUsd } });
+
+  await logIn(page, 'buyer@example.com');
+  await expect(page).not.toHaveURL(/login/);
+  await page.request.put(`${API}/saved-homes/${home.id}`, { headers });
+  await setPrice(SEED_PRICE);
+  expect((await setPrice(SEED_PRICE - 5000)).ok()).toBe(true);
+
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Notifications, \d+ new$/ }).click();
+  const panel = page.getByRole('dialog', { name: 'Notifications' });
+  await expect(panel.getByRole('link').first()).toContainText('88 Almaden Ct dropped $5,000');
+  await expectAccessible(page);
+  await panel.getByRole('link').first().click();
+  await expect(page).toHaveURL(/88-almaden-ct/);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Notifications', exact: true })).toBeVisible();
+
+  await setPrice(SEED_PRICE);
+  await page.request.delete(`${API}/saved-homes/${home.id}`, { headers });
+});

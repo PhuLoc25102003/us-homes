@@ -1774,5 +1774,52 @@
     "noAgent": "发布你的公开资料后，页面上会显示你的姓名和执照号。",
     "visited": "我参加了开放参观。",
     "guestTitle": "欢迎参加开放参观"
+  },
+  "notifications": {
+    "title": "通知",
+    "isNew": "新",
+    "emptyTitle": "暂无新消息",
+    "emptyHint": "降价、开放参观和客户回复会显示在这里。",
+    "priceCut": "{{address}} 降价 {{cut}}，现为 {{price}}",
+    "homeStatus": "{{address}}：{{status}}",
+    "openHouse": "{{address}} 开放参观，{{date}}",
+    "newClient": "有关于 {{address}} 的新消息",
+    "visitAccepted": "客户确认了 {{address}} 的看房时间",
+    "visitDeclined": "客户希望改时间参观 {{address}}",
+    "homesAnswered": "客户回复了收到的房屋",
+    "sellerRequest": "有业主询问房屋能卖多少钱",
+    "newCount_other": "{{count}} 条新消息"
+  },
+  "recent": {
+    "title": "你看过的房屋",
+    "clear": "清空列表",
+    "seen": "已看过"
+  },
+  "hidden": {
+    "hide": "隐藏 {{address}}",
+    "unhide": "取消隐藏 {{address}}",
+    "done": "{{address}} 已从你的搜索中隐藏。",
+    "collapse": "重新隐藏",
+    "show_other": "显示 {{count}} 套隐藏的房屋",
+    "badge": "已隐藏"
+  },
+  "ask": {
+    "title": "快速提问",
+    "available": {
+      "label": "还在售吗？",
+      "question": "这套房屋还在售吗？"
+    },
+    "offers": {
+      "label": "有其他报价吗？",
+      "question": "这套房屋有其他人报价吗？"
+    },
+    "repairs": {
+      "label": "维修情况？",
+      "question": "哪些地方维修或更换过？还有哪些需要维修？"
+    },
+    "reason": {
+      "label": "为什么卖？",
+      "question": "业主为什么要卖房？"
+    }
   }
 }

@@ -13,7 +13,7 @@ export interface RequestScope {
   agentId: string | null;
 }
 
-const scopeWhere = ({ brokerageId, agentId }: RequestScope) =>
+export const scopeWhere = ({ brokerageId, agentId }: RequestScope) =>
   ({
     brokerageId,
     ...(agentId && { OR: [{ assignedAgentId: null }, { assignedAgentId: agentId }] }),

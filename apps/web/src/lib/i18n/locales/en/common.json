@@ -1823,5 +1823,54 @@
     "noAgent": "Publish your public profile to put your name and license on the page.",
     "visited": "I visited the open house.",
     "guestTitle": "Welcome to the open house"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "isNew": "New",
+    "emptyTitle": "Nothing new yet",
+    "emptyHint": "Price drops, open houses and replies from clients show up here.",
+    "priceCut": "{{address}} dropped {{cut}} to {{price}}",
+    "homeStatus": "{{address}}: {{status}}",
+    "openHouse": "Open house at {{address}}, {{date}}",
+    "newClient": "New message about {{address}}",
+    "visitAccepted": "A client confirmed the visit to {{address}}",
+    "visitDeclined": "A client asked for another time to see {{address}}",
+    "homesAnswered": "A client answered about the homes sent to them",
+    "sellerRequest": "A home owner asked what their home could sell for",
+    "newCount_one": "{{count}} new",
+    "newCount_other": "{{count}} new"
+  },
+  "recent": {
+    "title": "Homes you looked at",
+    "clear": "Clear list",
+    "seen": "Viewed"
+  },
+  "hidden": {
+    "hide": "Hide {{address}}",
+    "unhide": "Stop hiding {{address}}",
+    "done": "{{address}} is hidden from your searches.",
+    "collapse": "Hide them again",
+    "show_one": "Show {{count}} hidden home",
+    "show_other": "Show {{count}} hidden homes",
+    "badge": "Hidden"
+  },
+  "ask": {
+    "title": "Quick questions",
+    "available": {
+      "label": "Still for sale?",
+      "question": "Is this home still for sale?"
+    },
+    "offers": {
+      "label": "Other offers?",
+      "question": "Are there other offers on this home?"
+    },
+    "repairs": {
+      "label": "Repairs?",
+      "question": "What has been repaired or replaced, and what still needs work?"
+    },
+    "reason": {
+      "label": "Why selling?",
+      "question": "Why is the owner selling?"
+    }
   }
 }

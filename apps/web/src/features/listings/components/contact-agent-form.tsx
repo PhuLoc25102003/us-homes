@@ -16,6 +16,9 @@ import { useCreateLead } from '../hooks';
 import { OPEN_HOUSE_ANCHOR, useIsOpenHouseGuest } from '../open-house-guest';
 import { ChoicePills } from './choice-pills';
 
+/** Câu người mua hay quên hỏi. Hỏi về căn nhà, không hỏi về khu dân cư (luật Fair Housing). */
+const QUESTIONS = ['available', 'offers', 'repairs', 'reason'] as const;
+
 /** Ô không bắt buộc mà để trống là không có, không phải số điện thoại sai. */
 const orUndefined = (value?: string) => value || undefined;
 
@@ -71,6 +74,15 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
       </p>
     );
   }
+
+  /** Thêm vào cuối, giữ chữ khách đã gõ. */
+  const ask = (question: string) => {
+    const message = form.getValues('message') ?? '';
+    if (message.includes(question)) return;
+    form.setValue('message', [message.trim(), question].filter(Boolean).join('\n'), {
+      shouldDirty: true,
+    });
+  };
 
   /** Bật thì chọn sẵn sáng mai, để khách chỉ sửa khi cần. */
   const toggleTour = (isOn: boolean) => {
@@ -156,6 +168,18 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
         <Textarea rows={3} {...field('message')} />
         {error('message')}
       </Field>
+      <div role="group" aria-label={t('ask.title')} className="flex flex-wrap gap-2">
+        {QUESTIONS.map((name) => (
+          <Button
+            key={name}
+            variant="secondary"
+            className="h-auto px-3 text-start text-small whitespace-normal"
+            onClick={() => ask(t(`ask.${name}.question`))}
+          >
+            {t(`ask.${name}.label`)}
+          </Button>
+        ))}
+      </div>
       <label className="flex items-start gap-3 text-small">
         <input
           type="checkbox"

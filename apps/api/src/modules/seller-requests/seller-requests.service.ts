@@ -18,7 +18,7 @@ import { type RequestScope, SellerRequestsRepository } from './seller-requests.r
 const requestNotFound = () =>
   new AppError(ERROR_CODES.NOT_FOUND, 'Request not found', HttpStatus.NOT_FOUND);
 
-const scopeOf = ({ id, role, brokerageId }: CurrentUserData): RequestScope | null =>
+export const scopeOf = ({ id, role, brokerageId }: CurrentUserData): RequestScope | null =>
   brokerageId ? { brokerageId, agentId: role === 'BROKER_ADMIN' ? null : id } : null;
 
 @Injectable()

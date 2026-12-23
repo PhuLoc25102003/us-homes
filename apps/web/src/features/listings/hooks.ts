@@ -10,6 +10,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
+import { seenHomes } from './local-homes';
 import type { ManagedFilter } from './search-params';
 import { ERROR_CODES, hasVisit } from '@homes/shared';
 import type {
@@ -129,6 +130,17 @@ export function useIsSaved(listingId: string) {
 }
 
 /** Hàm nạp sẵn dữ liệu trang chi tiết, gọi khi rê chuột hoặc focus vào card. */
+const RECENT_HOMES = 6;
+
+/** Nhà vừa xem, đọc lại từ API để giá luôn đúng. Nhà đã gỡ thì tự biến mất khỏi danh sách. */
+export function useRecentHomes(): ListingCard[] {
+  const ids = seenHomes.useIds().slice(0, RECENT_HOMES);
+  return useQueries({
+    queries: ids.map((id) => listingDetailOptions(id, browserApi)),
+    combine: (results) => results.flatMap(({ data }) => (data ? [data] : [])),
+  });
+}
+
 export function usePrefetchListing() {
   const queryClient = useQueryClient();
   return (id: string) => void queryClient.prefetchQuery(listingDetailOptions(id, browserApi));

@@ -304,13 +304,14 @@ Chủ nhà hay gọi agent chỉ để hỏi "có ai xem nhà tôi chưa". Trang
 
 Khách là một công ty nhỏ hoặc một agent tự làm. Ưu tiên việc đỡ công mỗi ngày, hạn chế thêm mục menu.
 
-| Ai               | Vướng ở đâu                                                              | Lợi ích | Công | Mục |
-| ---------------- | ------------------------------------------------------------------------ | ------- | ---- | --- |
-| Người mua        | Không đọc tốt tiếng Anh hay tiếng Tây Ban Nha                            | Cao     | Vừa  | P   |
-| Agent            | Hẹn xem nhà phải nhắn qua lại, quên gọi lại khách                        | Cao     | Vừa  | Q   |
-| Agent            | Mỗi khách nhiều tin rời rạc, gửi nhà phải dán từng link                  | Cao     | Vừa  | R   |
-| Agent            | Đăng và sửa nhiều nhà mất công, gõ dở là mất                             | Cao     | Vừa  | S   |
-| Người bán, agent | Không biết bán xong cầm về bao nhiêu; buổi mở cửa phải chép tên bằng tay | Cao     | Vừa  | T   |
+| Ai               | Vướng ở đâu                                                                          | Lợi ích | Công | Mục |
+| ---------------- | ------------------------------------------------------------------------------------ | ------- | ---- | --- |
+| Người mua        | Không đọc tốt tiếng Anh hay tiếng Tây Ban Nha                                        | Cao     | Vừa  | P   |
+| Agent            | Hẹn xem nhà phải nhắn qua lại, quên gọi lại khách                                    | Cao     | Vừa  | Q   |
+| Agent            | Mỗi khách nhiều tin rời rạc, gửi nhà phải dán từng link                              | Cao     | Vừa  | R   |
+| Agent            | Đăng và sửa nhiều nhà mất công, gõ dở là mất                                         | Cao     | Vừa  | S   |
+| Người bán, agent | Không biết bán xong cầm về bao nhiêu; buổi mở cửa phải chép tên bằng tay             | Cao     | Vừa  | T   |
+| Mọi người        | Quên căn đã xem, thấy lại căn không thích, không biết nhà đã lưu hay khách có gì mới | Cao     | Vừa  | U   |
 
 ## P. Bảy ngôn ngữ, nền sáng hiện trước
 
@@ -394,3 +395,22 @@ Câu đầu tiên của người bán là "bán xong tôi cầm về bao nhiêu"
 **Kỹ thuật:** không đổi API hay database. Công thức ở `packages/shared/src/lib/sale.ts`, mức điền sẵn ở `DEFAULT_SALE`. Phần khung trang ẩn khi in bằng `print:hidden`.
 
 **Không làm:** tính thuế trên tiền lời (tuỳ từng người, cần kế toán), tự thiết kế tờ in, theo dõi từng lượt quét.
+
+## U. Nhà vừa xem, ẩn nhà, câu hỏi soạn sẵn, chuông thông báo
+
+**Tiêu chí**
+
+- [x] Trang chủ hiện 6 nhà vừa xem với giá mới nhất, xoá được. Thẻ nhà đã mở có nhãn "Đã xem" ở trang tìm. Không cần tài khoản.
+- [x] Mỗi thẻ ở trang tìm có nút ẩn, hoàn tác được. Ẩn khỏi cả danh sách và bản đồ; luôn thấy đang ẩn bao nhiêu căn và mở lại được.
+- [x] Form liên hệ có bốn câu hỏi bấm là thêm vào tin nhắn, giữ chữ đang gõ.
+- [x] Chuông trên header cho người đã đăng nhập. Nhà đã lưu: giảm giá, đổi trạng thái, ngày mở cửa mới. Nhân viên: khách mới, người bán mới, khách trả lời giờ hẹn hoặc nhà đã gửi.
+- [x] Mở chuông là coi như đã xem. Không ai thấy việc của người khác hay công ty khác.
+
+**Kỹ thuật**
+
+- Nhà vừa xem (50) và nhà đã ẩn (500) chỉ nằm trong `localStorage`, quá giới hạn thì bỏ căn cũ nhất: `features/listings/local-homes.ts`.
+- Chuông không có bảng riêng, đọc thẳng từ dữ liệu gốc trong 30 ngày, tối đa 20 việc, nên không lệch và không phải dọn. Đổi lại, không xoá được từng thông báo. Web hỏi lại mỗi 2 phút khi tab đang mở.
+- Thông báo không nêu tên hay liên hệ của khách. Muốn xem thì mở hộp thư, nơi có ghi nhật ký.
+- Số nhà ở đầu trang tìm vẫn tính cả nhà đã ẩn, vì server không biết khách ẩn căn nào.
+
+**Không làm:** thông báo đẩy của trình duyệt, tắt từng loại thông báo, đồng bộ nhà đã ẩn giữa các máy.

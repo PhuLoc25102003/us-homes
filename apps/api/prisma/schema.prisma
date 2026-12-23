@@ -79,29 +79,31 @@ model StaffInvite {
 }
 
 model User {
-  id              String    @id @default(cuid())
-  email           String    @unique
+  id                  String    @id @default(cuid())
+  email               String    @unique
   /// Chỉ `true` khi chủ hộp thư đã bấm link, hoặc Google, Apple xác nhận.
-  emailVerified   Boolean   @default(false)
+  emailVerified       Boolean   @default(false)
   /// Better Auth đòi có cột này. Ảnh công khai của agent ở `AgentProfile.photoUrl`.
-  image           String?
+  image               String?
   /// Không còn dùng, thay bằng `Account.password`. Xoá ở lần deploy sau.
-  passwordHash    String?
-  displayName     String
-  role            Role      @default(BUYER)
-  brokerageId     String?
+  passwordHash        String?
+  displayName         String
+  role                Role      @default(BUYER)
+  brokerageId         String?
   /// Số giấy phép hành nghề của bang, dùng xác minh agent.
-  licenseNumber   String?
+  licenseNumber       String?
   /// Không còn dùng, thay bằng `Session`. Xoá ở lần deploy sau.
-  tokenVersion    Int       @default(0)
+  tokenVersion        Int       @default(0)
   /// Đã bật xác thực hai lớp. Bắt buộc với AGENT, BROKER_ADMIN, ADMIN để vào khu làm việc.
-  mfaEnabled      Boolean   @default(false)
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  deletedAt       DateTime?
-  lockedAt        DateTime?
+  mfaEnabled          Boolean   @default(false)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  deletedAt           DateTime?
+  lockedAt            DateTime?
   /// Quản lý công ty khoá, nên họ mở lại được. `false` là hỗ trợ của trang khoá.
-  lockedByManager Boolean   @default(false)
+  lockedByManager     Boolean   @default(false)
+  /// Đã mở chuông thông báo tới mốc nào. Trống là chưa mở lần nào.
+  notificationsSeenAt DateTime?
 
   brokerage              Brokerage?         @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
   refreshSessions        RefreshSession[]
@@ -474,6 +476,8 @@ model Lead {
   tourReply       TourReply  @default(waiting)
   /// Lời khách nhắn khi trả lời giờ hẹn.
   tourReplyNote   String     @default("")
+  /// Lần trả lời gần nhất.
+  tourRepliedAt   DateTime?
   /// SHA-256 của mã trong link trả lời. Đổi giờ là mã cũ hết dùng được.
   tourTokenHash   String?    @unique
   /// Ngôn ngữ của khách, để gửi mail.

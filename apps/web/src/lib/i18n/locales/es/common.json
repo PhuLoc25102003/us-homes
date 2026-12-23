@@ -1823,5 +1823,54 @@
     "noAgent": "Publica tu perfil para que aparezcan tu nombre y tu licencia.",
     "visited": "Visité la casa abierta.",
     "guestTitle": "Te damos la bienvenida a la casa abierta"
+  },
+  "notifications": {
+    "title": "Avisos",
+    "isNew": "Nuevo",
+    "emptyTitle": "Aún no hay novedades",
+    "emptyHint": "Aquí verás bajadas de precio, casas abiertas y respuestas de clientes.",
+    "priceCut": "{{address}} bajó {{cut}}, ahora {{price}}",
+    "homeStatus": "{{address}}: {{status}}",
+    "openHouse": "Casa abierta en {{address}}, {{date}}",
+    "newClient": "Mensaje nuevo sobre {{address}}",
+    "visitAccepted": "Un cliente confirmó la visita a {{address}}",
+    "visitDeclined": "Un cliente pidió otra hora para ver {{address}}",
+    "homesAnswered": "Un cliente respondió sobre las casas que recibió",
+    "sellerRequest": "Un propietario preguntó en cuánto se vendería su casa",
+    "newCount_one": "{{count}} nuevo",
+    "newCount_other": "{{count}} nuevos"
+  },
+  "recent": {
+    "title": "Casas que viste",
+    "clear": "Borrar lista",
+    "seen": "Vista"
+  },
+  "hidden": {
+    "hide": "Ocultar {{address}}",
+    "unhide": "Dejar de ocultar {{address}}",
+    "done": "{{address}} ya no aparece en tus búsquedas.",
+    "collapse": "Volver a ocultarlas",
+    "show_one": "Mostrar {{count}} casa oculta",
+    "show_other": "Mostrar {{count}} casas ocultas",
+    "badge": "Oculta"
+  },
+  "ask": {
+    "title": "Preguntas rápidas",
+    "available": {
+      "label": "¿Sigue en venta?",
+      "question": "¿Esta casa sigue en venta?"
+    },
+    "offers": {
+      "label": "¿Otras ofertas?",
+      "question": "¿Hay otras ofertas por esta casa?"
+    },
+    "repairs": {
+      "label": "¿Reparaciones?",
+      "question": "¿Qué se ha reparado o cambiado, y qué falta por arreglar?"
+    },
+    "reason": {
+      "label": "¿Por qué venden?",
+      "question": "¿Por qué vende el propietario?"
+    }
   }
 }

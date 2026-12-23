@@ -4,6 +4,8 @@ import { SiteMenu } from '@/components/common/site-menu';
 import { ThemeToggle } from '@/components/common/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { AuthNav } from '@/features/auth/components/auth-nav';
+import { SignedIn } from '@/features/auth/components/signed-in';
+import { NotificationBell } from '@/features/notifications/components/notification-bell';
 import type { Locale } from '@/lib/i18n/config';
 import { localePath } from '@/lib/locale-path';
 import { routes } from '@/lib/routes';
@@ -40,22 +42,29 @@ export function SiteHeader({ locale, t, hasAreas }: Props) {
             </Button>
           ))}
         </nav>
-        <div className="-me-4 hidden items-center gap-1 justify-self-end lg:flex">
-          <ThemeToggle />
-          <LocaleSwitcher />
-          <AuthNav />
+        <div className="flex items-center gap-1 justify-self-end lg:-me-4">
+          <div className="hidden items-center gap-1 lg:flex">
+            <ThemeToggle />
+            <LocaleSwitcher />
+          </div>
+          <SignedIn>
+            <NotificationBell />
+          </SignedIn>
+          <div className="hidden items-center gap-1 lg:flex">
+            <AuthNav />
+          </div>
+          <SiteMenu
+            links={links}
+            title={t('site.name')}
+            account={<AuthNav inMenu />}
+            settings={
+              <>
+                <ThemeToggle withLabel />
+                <LocaleMenu />
+              </>
+            }
+          />
         </div>
-        <SiteMenu
-          links={links}
-          title={t('site.name')}
-          account={<AuthNav inMenu />}
-          settings={
-            <>
-              <ThemeToggle withLabel />
-              <LocaleMenu />
-            </>
-          }
-        />
       </div>
     </header>
   );

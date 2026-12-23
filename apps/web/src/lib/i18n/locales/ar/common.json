@@ -2014,5 +2014,62 @@
     "noAgent": "انشر ملفك العام ليظهر اسمك ورقم ترخيصك في الصفحة.",
     "visited": "زرت المنزل في الزيارة المفتوحة.",
     "guestTitle": "أهلاً بك في الزيارة المفتوحة"
+  },
+  "notifications": {
+    "title": "الإشعارات",
+    "isNew": "جديد",
+    "emptyTitle": "لا جديد بعد",
+    "emptyHint": "ستظهر هنا تخفيضات الأسعار والزيارات المفتوحة وردود العملاء.",
+    "priceCut": "انخفض سعر {{address}} بمقدار {{cut}} إلى {{price}}",
+    "homeStatus": "{{address}}: {{status}}",
+    "openHouse": "زيارة مفتوحة في {{address}}، {{date}}",
+    "newClient": "رسالة جديدة عن {{address}}",
+    "visitAccepted": "أكّد عميل موعد زيارة {{address}}",
+    "visitDeclined": "طلب عميل موعداً آخر لزيارة {{address}}",
+    "homesAnswered": "رد عميل بشأن المنازل المرسلة إليه",
+    "sellerRequest": "سأل مالك منزل عن السعر الذي قد يُباع به منزله",
+    "newCount_zero": "{{count}} جديد",
+    "newCount_one": "{{count}} جديد",
+    "newCount_two": "{{count}} جديدان",
+    "newCount_few": "{{count}} جديدة",
+    "newCount_many": "{{count}} جديداً",
+    "newCount_other": "{{count}} جديد"
+  },
+  "recent": {
+    "title": "منازل شاهدتها",
+    "clear": "مسح القائمة",
+    "seen": "تمت المشاهدة"
+  },
+  "hidden": {
+    "hide": "إخفاء {{address}}",
+    "unhide": "إلغاء إخفاء {{address}}",
+    "done": "تم إخفاء {{address}} من نتائج بحثك.",
+    "collapse": "إخفاؤها مجدداً",
+    "show_zero": "عرض {{count}} منزل مخفي",
+    "show_one": "عرض منزل واحد مخفي",
+    "show_two": "عرض منزلين مخفيين",
+    "show_few": "عرض {{count}} منازل مخفية",
+    "show_many": "عرض {{count}} منزلاً مخفياً",
+    "show_other": "عرض {{count}} منزل مخفي",
+    "badge": "مخفي"
+  },
+  "ask": {
+    "title": "أسئلة سريعة",
+    "available": {
+      "label": "هل ما زال للبيع؟",
+      "question": "هل ما زال هذا المنزل معروضاً للبيع؟"
+    },
+    "offers": {
+      "label": "هل توجد عروض أخرى؟",
+      "question": "هل توجد عروض أخرى على هذا المنزل؟"
+    },
+    "repairs": {
+      "label": "ما الإصلاحات؟",
+      "question": "ما الذي تم إصلاحه أو استبداله، وما الذي لا يزال يحتاج إلى إصلاح؟"
+    },
+    "reason": {
+      "label": "لماذا البيع؟",
+      "question": "لماذا يبيع المالك المنزل؟"
+    }
   }
 }
