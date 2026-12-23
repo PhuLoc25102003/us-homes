@@ -20,12 +20,19 @@ export const agentSchema = z.object({
 });
 export type Agent = z.infer<typeof agentSchema>;
 
-export const agentResponseSchema = envelope(agentSchema);
-
 /**
- * Agent trong danh sách, kèm tóm tắt nhà đang bán. Trang riêng của agent tải đủ nhà nên không cần.
+ * Trang riêng của agent, kèm số liệu của mọi nhà đang bán: trang chỉ tải những nhà mới nhất.
  * Có giá trị mặc định vì cache của web có thể còn câu trả lời từ trước khi có các trường này.
  */
+export const agentDetailSchema = agentSchema.extend({
+  homeCount: z.number().default(0),
+  minPriceUsd: z.number().nullable().default(null),
+  maxPriceUsd: z.number().nullable().default(null),
+});
+export type AgentDetail = z.infer<typeof agentDetailSchema>;
+export const agentResponseSchema = envelope(agentDetailSchema);
+
+/** Agent trong danh sách, kèm tóm tắt nhà đang bán. Giá trị mặc định: như `agentDetailSchema`. */
 export const agentSummarySchema = agentSchema.extend({
   homeCount: z.number().default(0),
   /** Thành phố có nhà đang bán, nhiều nhà trước. */

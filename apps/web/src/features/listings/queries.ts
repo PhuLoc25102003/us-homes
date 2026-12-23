@@ -1,5 +1,5 @@
 import { infiniteQueryOptions, queryOptions, skipToken } from '@tanstack/react-query';
-import type { Bbox, ListingCard, ListingFilters } from '@homes/shared';
+import type { Bbox, ListingFilters } from '@homes/shared';
 import type { ManagedFilter } from './search-params';
 import { accountKey } from '@/lib/api/account-key';
 import { toHttpError } from '@/lib/api/http-error';
@@ -14,6 +14,7 @@ export const listingKeys = {
     [...listingKeys.all, 'map', filters, bbox] as const,
   relax: (filters: Omit<ListingFilters, 'sort'>, bbox: Bbox | null) =>
     [...listingKeys.all, 'relax', filters, bbox] as const,
+  agent: (agentId: string, after: string) => [...listingKeys.all, 'agent', agentId, after] as const,
   areas: () => [...listingKeys.all, 'areas'] as const,
   detail: (id: string) => [...listingKeys.all, 'detail', id] as const,
   saved: ['saved-homes'] as const,
@@ -303,19 +304,23 @@ export function homeReportOptions(token: string, api: Api) {
   });
 }
 
-/** Mọi nhà đang bán của một agent, gọi ở server. */
-export async function fetchAgentHomes(agentId: string, api: Api) {
-  const homes: ListingCard[] = [];
-  let cursor: string | undefined;
-  do {
-    const { data, error, response } = await api.GET('/api/v1/listings', {
-      params: { query: { agentId, status: 'active', sort: 'newest', limit: 50, cursor } },
-    });
-    if (!data) throw toHttpError(response.status, error);
-    homes.push(...data.data);
-    cursor = data.meta.nextCursor ?? undefined;
-  } while (cursor);
-  return homes;
+/** Một trang nhà đang bán của một agent, mới nhất trước. */
+export async function fetchAgentHomes(agentId: string, cursor: string | undefined, api: Api) {
+  const { data, error, response } = await api.GET('/api/v1/listings', {
+    params: { query: { agentId, status: 'active', sort: 'newest', limit: 50, cursor } },
+  });
+  if (!data) throw toHttpError(response.status, error);
+  return data;
+}
+
+/** Các trang sau `after`: trang của agent dựng sẵn trang đầu ở server. */
+export function moreAgentHomesOptions(agentId: string, after: string, api: Api) {
+  return infiniteQueryOptions({
+    queryKey: listingKeys.agent(agentId, after),
+    initialPageParam: after,
+    queryFn: ({ pageParam }) => fetchAgentHomes(agentId, pageParam, api),
+    getNextPageParam: (last) => last.meta.nextCursor ?? undefined,
+  });
 }
 
 /** Nhà tương tự ở trang chi tiết, gọi ở server. Không tải được thì là mảng rỗng. */
