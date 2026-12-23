@@ -1,22 +1,59 @@
 import { Injectable } from '@nestjs/common';
 import { BaseRepository } from '../../common/base/base.repository';
-import { decodeCursor, handledBy, olderThan } from '../../common/base/pagination';
+import { decodeCursor, dueBy, handledBy, olderThan } from '../../common/base/pagination';
 import { contains, phoneDigits, wordsOf } from '../../common/base/text-search';
-import { TOUR_PARTS, tourPartSchema } from '@homes/shared';
-import type { InboxQuery, TourQuery, UpdateFollowUpInput } from '@homes/shared';
+import { dayOf, usToday } from '../../common/base/weeks';
+import {
+  TOUR_PARTS,
+  timeZoneSchema,
+  tourPartSchema,
+  type InboxQuery,
+  type Tour,
+  type TourQuery,
+  type UpdateFollowUpInput,
+} from '@homes/shared';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+
+/** Buổi khách muốn đến và giờ đã chốt. */
+export const TOUR_SELECT = {
+  tourDate: true,
+  tourPart: true,
+  tourStartsAt: true,
+  tourTimeZone: true,
+  tourReply: true,
+  tourReplyNote: true,
+} satisfies Prisma.LeadSelect;
+
+type TourRow = Prisma.LeadGetPayload<{ select: typeof TOUR_SELECT }>;
+
+/** `null` khi chưa chốt giờ. */
+export function toTour({
+  tourStartsAt,
+  tourTimeZone,
+  tourReply,
+  tourReplyNote,
+}: Omit<TourRow, 'tourDate' | 'tourPart'>): Tour | null {
+  if (!tourStartsAt) return null;
+  return {
+    startsAt: tourStartsAt.toISOString(),
+    timeZone: timeZoneSchema.parse(tourTimeZone),
+    reply: tourReply,
+    replyNote: tourReplyNote,
+  };
+}
 
 const LEAD_SELECT = {
   id: true,
   name: true,
   email: true,
   phone: true,
+  contactConsent: true,
   message: true,
-  tourDate: true,
-  tourPart: true,
+  ...TOUR_SELECT,
   status: true,
   note: true,
+  remindOn: true,
   createdAt: true,
   assignee: { select: { id: true, displayName: true } },
   listing: {
@@ -30,6 +67,15 @@ const LEAD_SELECT = {
     },
   },
 } satisfies Prisma.LeadSelect;
+
+const OWNER_SELECT = {
+  agentId: true,
+  brokerageId: true,
+  addressLine: true,
+  city: true,
+  state: true,
+  agent: { select: { email: true, deletedAt: true, lockedAt: true } },
+} satisfies Prisma.ListingSelect;
 
 /** Agent chỉ thấy lead được giao; quản lý công ty thấy lead của cả công ty. */
 export type LeadScope = { assignedAgentId: string } | { brokerageId: string };
@@ -63,17 +109,26 @@ function matching(text = ''): Prisma.LeadWhereInput {
   };
 }
 
-/** Đọc cursor của `tourCursor`: ngày, buổi trong ngày, rồi `id`. */
+/** Đọc cursor của danh sách buổi hẹn: ngày, buổi trong ngày, giờ đã chốt (chưa chốt đứng sau), rồi `id`. */
 function laterTours(cursor?: string): Prisma.LeadWhereInput {
-  const { d, p, id } = (cursor && decodeCursor(cursor)) || {};
+  const { d, p, s, id } = (cursor && decodeCursor(cursor)) || {};
   const day = new Date(typeof d === 'string' ? d : NaN);
   const part = tourPartSchema.safeParse(p).data;
   if (Number.isNaN(day.getTime()) || !part || typeof id !== 'string') return {};
+  const startsAt = typeof s === 'string' && s ? new Date(s) : null;
+  if (startsAt && Number.isNaN(startsAt.getTime())) return {};
+  const samePart = { tourDate: day, tourPart: part };
   return {
     OR: [
       { tourDate: { gt: day } },
       { tourDate: day, tourPart: { in: TOUR_PARTS.slice(TOUR_PARTS.indexOf(part) + 1) } },
-      { tourDate: day, tourPart: part, id: { gt: id } },
+      { ...samePart, tourStartsAt: startsAt, id: { gt: id } },
+      ...(startsAt
+        ? [
+            { ...samePart, tourStartsAt: { gt: startsAt } },
+            { ...samePart, tourStartsAt: null },
+          ]
+        : []),
     ],
   };
 }
@@ -88,14 +143,7 @@ export class LeadsRepository extends BaseRepository {
   findListingOwner(listingId: string) {
     return this.prisma.listing.findFirst({
       where: { id: listingId, deletedAt: null },
-      select: {
-        agentId: true,
-        brokerageId: true,
-        addressLine: true,
-        city: true,
-        state: true,
-        agent: { select: { email: true, deletedAt: true, lockedAt: true } },
-      },
+      select: OWNER_SELECT,
     });
   }
 
@@ -103,10 +151,35 @@ export class LeadsRepository extends BaseRepository {
     return this.prisma.lead.create({ data, select: { id: true } });
   }
 
-  list(scope: LeadScope, { status, agentId, cursor, limit, text }: InboxQuery & { text?: string }) {
+  /** Nhà còn trong danh sách mà nhân viên này thấy ở trang quản lý. */
+  findStaffListing(id: string, user: { id: string; brokerageId: string | null }) {
+    return this.prisma.listing.findFirst({
+      where: {
+        id,
+        deletedAt: null,
+        OR: [
+          { agentId: user.id },
+          ...(user.brokerageId ? [{ brokerageId: user.brokerageId }] : []),
+        ],
+      },
+      select: OWNER_SELECT,
+    });
+  }
+
+  list(
+    scope: LeadScope,
+    { status, agentId, due, cursor, limit, text }: InboxQuery & { text?: string },
+  ) {
     return this.prisma.lead.findMany({
       where: {
-        AND: [scope, { status }, handledBy(agentId), matching(text), olderThan(cursor)],
+        AND: [
+          scope,
+          { status },
+          due ? dueBy(usToday()) : {},
+          handledBy(agentId),
+          matching(text),
+          olderThan(cursor),
+        ],
       },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: limit + 1,
@@ -125,7 +198,12 @@ export class LeadsRepository extends BaseRepository {
           laterTours(cursor),
         ],
       },
-      orderBy: [{ tourDate: 'asc' }, { tourPart: 'asc' }, { id: 'asc' }],
+      orderBy: [
+        { tourDate: 'asc' },
+        { tourPart: 'asc' },
+        { tourStartsAt: { sort: 'asc', nulls: 'last' } },
+        { id: 'asc' },
+      ],
       take: limit + 1,
       select: LEAD_SELECT,
     });
@@ -136,12 +214,16 @@ export class LeadsRepository extends BaseRepository {
       where: scope,
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take,
-      select: { ...LEAD_SELECT, contactConsent: true },
+      select: LEAD_SELECT,
     });
   }
 
   countNew(scope: LeadScope): Promise<number> {
     return this.prisma.lead.count({ where: { ...scope, status: 'new' } });
+  }
+
+  countDue(scope: LeadScope): Promise<number> {
+    return this.prisma.lead.count({ where: { ...scope, ...dueBy(usToday()) } });
   }
 
   countTours(scope: LeadScope, from: Date, before: Date): Promise<number> {
@@ -213,7 +295,7 @@ export class LeadsRepository extends BaseRepository {
   }
 
   /** `null` khi không có lead này trong phạm vi được xem. */
-  async update(id: string, scope: LeadScope, data: UpdateFollowUpInput) {
+  async update(id: string, scope: LeadScope, { remindOn, ...data }: UpdateFollowUpInput) {
     const isReply = data.status !== undefined && data.status !== 'new';
     const [, [row]] = await this.prisma.$transaction([
       // Chạy trước khi đổi trạng thái: chỉ tin còn `new` mới là trả lời lần đầu.
@@ -223,10 +305,10 @@ export class LeadsRepository extends BaseRepository {
       }),
       this.prisma.lead.updateManyAndReturn({
         where: { id, ...scope },
-        data,
-        select: { status: true, note: true },
+        data: { ...data, remindOn: remindOn && new Date(remindOn) },
+        select: { status: true, note: true, remindOn: true },
       }),
     ]);
-    return row ?? null;
+    return row ? { ...row, remindOn: dayOf(row.remindOn) } : null;
   }
 }

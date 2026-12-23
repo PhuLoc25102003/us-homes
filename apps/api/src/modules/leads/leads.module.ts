@@ -5,10 +5,13 @@ import { SellerRequestsModule } from '../seller-requests/seller-requests.module'
 import { LeadsController } from './leads.controller';
 import { LeadsRepository } from './leads.repository';
 import { LeadsService } from './leads.service';
+import { TourRepliesController } from './tour-replies.controller';
+import { ToursRepository } from './tours.repository';
+import { ToursService } from './tours.service';
 
 @Module({
   imports: [AuthModule, BrokeragesModule, SellerRequestsModule],
-  controllers: [LeadsController],
-  providers: [LeadsService, LeadsRepository],
+  controllers: [LeadsController, TourRepliesController],
+  providers: [LeadsService, LeadsRepository, ToursService, ToursRepository],
 })
 export class LeadsModule {}

@@ -29,6 +29,8 @@ export const ERROR_CODES = {
   OPEN_HOUSE_LIMIT: 'OPEN_HOUSE_LIMIT',
   /** Buổi mở cửa đã qua, hoặc quá xa. */
   OPEN_HOUSE_DATE: 'OPEN_HOUSE_DATE',
+  /** Giờ xem nhà đã qua, hoặc quá xa. */
+  TOUR_DATE: 'TOUR_DATE',
   /** Máy chủ chưa có kho ảnh. */
   UPLOAD_UNAVAILABLE: 'UPLOAD_UNAVAILABLE',
   CONSENT_REQUIRED: 'CONSENT_REQUIRED',

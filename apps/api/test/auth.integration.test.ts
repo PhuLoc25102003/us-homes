@@ -143,6 +143,19 @@ describe('đăng ký và đăng nhập', () => {
     }
     expect(statuses).toEqual([401, 401, 401, 401, 401, 429]);
   });
+
+  it('một IP thử nhiều email quá 20 lần mỗi phút trả 429', async () => {
+    const ip = freshIp();
+    const statuses: number[] = [];
+    for (let attempt = 0; attempt < 21; attempt += 1) {
+      const response = await http()
+        .post('/api/v1/auth/login')
+        .set(ip)
+        .send({ email: `target-${attempt}@example.com`, password: 'guess' });
+      statuses.push(response.status);
+    }
+    expect(statuses).toEqual([...Array<number>(20).fill(401), 429]);
+  });
 });
 
 describe('xác minh email', () => {

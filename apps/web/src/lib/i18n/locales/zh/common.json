@@ -575,7 +575,9 @@
     "nextTours": "你接下来的看房安排",
     "nextToursHint": "最近的在前。",
     "allTours": "查看全部看房安排",
-    "allStaff": "查看全部员工"
+    "allStaff": "查看全部员工",
+    "dueHint": "已到约定的回访日期。",
+    "allDue": "查看所有要回访的客户"
   },
   "siteOverview": {
     "homes": "在售房屋",
@@ -739,7 +741,11 @@
     "toursEmptyHint": "买家要求看房后，日期会显示在这里，直到你关闭该留言。",
     "download": "下载 CSV",
     "downloaded": "文件已下载。最多包含最新的 {{max}} 条留言。",
-    "downloadFailed": "无法生成文件。请重试。"
+    "downloadFailed": "无法生成文件。请重试。",
+    "due": "今天要回访",
+    "dueCount_other": "{{count}} 位客户要回访",
+    "dueEmptyTitle": "今天没有要回访的客户",
+    "dueEmptyHint": "在任意留言上设置回访日期，到当天就会显示在这里。"
   },
   "profile": {
     "title": "你的公开资料",
@@ -1416,7 +1422,9 @@
       "brokerage_update": "已更改经纪公司信息",
       "lead_export": "已下载买家列表",
       "listing_report_share": "已生成业主链接",
-      "listing_report_stop": "已停用业主链接"
+      "listing_report_stop": "已停用业主链接",
+      "lead_create": "已手动添加客户",
+      "lead_tour": "已设定看房时间"
     }
   },
   "assign": {
@@ -1506,5 +1514,118 @@
       "licenseNumber": "请输入执照号码，或将州也留空。",
       "licenseState": "请使用两个字母，例如 CA，或将号码也留空。"
     }
+  },
+  "remind": {
+    "add": "设置回访日期",
+    "addOf": "设置回访日期：{{about}}",
+    "set": "{{day}} 回访",
+    "setOf": "{{day}} 回访：{{about}}",
+    "tomorrow": "明天",
+    "week": "一周后",
+    "day": "或选择日期",
+    "save": "设为这一天",
+    "clear": "取消提醒"
+  },
+  "reply": {
+    "write": "写回复",
+    "writeTo": "写回复给 {{name}}",
+    "title": "回复 {{name}}",
+    "hint": "选一段开头文字，再随意修改。回复会从你自己的邮箱或手机发出。",
+    "pick": "开头文字",
+    "text": "你的回复",
+    "hello": "{{name}}，你好：",
+    "subject": "关于 {{address}}",
+    "email": "用邮件打开",
+    "sms": "用短信打开",
+    "copy": "复制文字",
+    "copied": "已复制文字。",
+    "copyFailed": "无法复制。请选中文字后手动复制。",
+    "noTexts": "这位客户没有同意接收短信，请打电话或发邮件。",
+    "templates": {
+      "available": {
+        "label": "仍在出售",
+        "text": "感谢你的留言。{{address}} 仍在出售。你想了解什么？什么时候方便通话？"
+      },
+      "askTime": {
+        "label": "邀请看房",
+        "text": "我很乐意带你看 {{address}}。这周哪几天、什么时间对你最方便？"
+      },
+      "checkIn": {
+        "label": "跟进",
+        "text": "想问问你对 {{address}} 的想法。你还在找房吗？我可以回答问题，或推荐类似的房子。"
+      },
+      "gone": {
+        "label": "已不再出售",
+        "text": "感谢你询问 {{address}}。这套房已不再出售，但我可以发给你类似的房子。你最看重什么？"
+      }
+    }
+  },
+  "visitTime": {
+    "when": "看房时间：{{when}}",
+    "set": "设定看房时间",
+    "setWith": "设定看房时间：{{name}}",
+    "change": "更改看房时间",
+    "changeWith": "更改看房时间：{{name}}",
+    "hint": "客户会收到一个链接，可以确认或要求改时间，无需账户。",
+    "date": "日期",
+    "time": "时间",
+    "save": "保存并生成链接",
+    "errors": {
+      "date": "请选择未来 90 天内且尚未过去的时间。",
+      "time": "请选择时间。",
+      "save": "无法保存时间，请重试。"
+    },
+    "linkTitle": "看房时间已保存",
+    "emailed": "我们已把此链接发送到 {{email}}。你也可以自己发送。",
+    "notEmailed": "没有发送邮件。请自行把此链接发给 {{name}}。",
+    "linkLabel": "给客户的链接",
+    "reply": {
+      "waiting": "等待客户确认",
+      "accepted": "客户已确认",
+      "declined": "客户要求改时间"
+    },
+    "mine": {
+      "waiting": "经纪人正在等你答复。请使用他们发给你的链接。",
+      "accepted": "你已确认此时间",
+      "declined": "你要求改时间"
+    }
+  },
+  "client": {
+    "add": "添加客户",
+    "hint": "用于打电话或上门的客户。请填写电话或邮箱。",
+    "name": "姓名",
+    "phone": "电话",
+    "email": "邮箱",
+    "home": "客户询问的房子",
+    "homeSearch": "按地址搜索",
+    "homesFailed": "无法加载你的房子。",
+    "homesEmpty": "没有匹配的房子。请检查地址。",
+    "added": "{{name}} 已加入你的收件箱。",
+    "failed": "无法添加此客户，请重试。",
+    "errors": {
+      "name": "请输入姓名。",
+      "phone": "请输入美国电话号码，或在下方填写邮箱。",
+      "email": "请输入完整邮箱，例如 name@example.com。",
+      "home": "请选择一套房子。"
+    }
+  },
+  "myVisit": {
+    "title": "你的看房预约",
+    "with": "经纪人：{{name}}",
+    "accept": "这个时间可以",
+    "ask": "要求改时间",
+    "better": "你什么时间方便？",
+    "send": "发送给经纪人",
+    "back": "返回",
+    "replied": {
+      "accepted": "已安排好。经纪人知道你会来。",
+      "declined": "我们已告知经纪人，他们会联系你商定新时间。"
+    },
+    "failed": "无法发送你的答复，请重试。",
+    "invalidTitle": "此链接已失效",
+    "invalidHint": "看房时间可能已过或已更改。请向经纪人索取新链接。",
+    "addFile": "加入日历",
+    "addGoogle": "加入 Google 日历",
+    "eventName": "看房：{{address}}"
   }
 }

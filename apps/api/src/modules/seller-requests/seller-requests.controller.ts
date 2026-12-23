@@ -111,7 +111,9 @@ export class SellerRequestsController {
   @Patch(':id')
   @Roles('AGENT', 'BROKER_ADMIN')
   @ApiCookieAuth()
-  @ApiOperation({ summary: 'Change the status or the internal note of a seller request' })
+  @ApiOperation({
+    summary: 'Change the status, the internal note or the call-back day of a seller request',
+  })
   @ApiZodBody(updateFollowUpSchema)
   @ApiZodResponse(followUpResponseSchema)
   update(

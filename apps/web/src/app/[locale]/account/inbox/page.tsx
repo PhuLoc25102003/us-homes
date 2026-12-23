@@ -43,7 +43,8 @@ export default async function InboxPage({
   const current = TABS.find((tab) => tab === query.tab) ?? 'buyers';
   const status = leadStatusSchema.safeParse(query.status).data;
   const agentId = typeof query.agent === 'string' && query.agent ? query.agent : undefined;
-  const filter = { status, agentId };
+  const due = query.due === 'today' ? ('today' as const) : undefined;
+  const filter = due ? { due, agentId } : { status, agentId };
   const queryClient = getQueryClient();
   const api = await sessionApi();
   const user = await queryClient.fetchQuery(meOptions(api)).catch(() => null);
@@ -55,10 +56,10 @@ export default async function InboxPage({
     current === 'tours' && queryClient.prefetchInfiniteQuery(toursOptions(agentId, api)),
     current === 'sellers' && queryClient.prefetchInfiniteQuery(sellerRequestsOptions(filter, api)),
   ]);
-  const hrefOf = (tab: Tab, value?: LeadStatus) => {
+  const hrefOf = (tab: Tab, value?: LeadStatus | 'due') => {
     const search = new URLSearchParams({
       ...(tab !== 'buyers' && { tab }),
-      ...(value && { status: value }),
+      ...(value === 'due' ? { due: 'today' } : value && { status: value }),
       ...(agentId && { agent: agentId }),
     }).toString();
     return localePath(locale, routes.inbox) + (search && `?${search}`);
@@ -68,11 +69,19 @@ export default async function InboxPage({
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <LinkFilter
         label={t('inbox.filter')}
-        options={[undefined, ...LEAD_STATUSES].map((value) => ({
-          href: hrefOf(current, value),
-          label: value ? t(`inbox.status.${value}`) : t('inbox.all'),
-          isCurrent: value === status,
-        }))}
+        options={[
+          ...[undefined, ...LEAD_STATUSES].map((value) => ({
+            href: hrefOf(current, value),
+            label: value ? t(`inbox.status.${value}`) : t('inbox.all'),
+            isCurrent: !due && value === status,
+          })),
+          {
+            href: hrefOf(current, 'due'),
+            label: t('inbox.due'),
+            isCurrent: due !== undefined,
+            badge: <NewCount of={current === 'sellers' ? 'dueSellerRequests' : 'dueLeads'} />,
+          },
+        ]}
       />
       {agentFilter}
     </div>

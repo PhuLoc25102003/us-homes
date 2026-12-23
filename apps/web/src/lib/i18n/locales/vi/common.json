@@ -575,7 +575,9 @@
     "nextTours": "Lịch dẫn khách sắp tới",
     "nextToursHint": "Gần nhất trước.",
     "allTours": "Xem tất cả lịch hẹn",
-    "allStaff": "Xem tất cả nhân viên"
+    "allStaff": "Xem tất cả nhân viên",
+    "dueHint": "Đã tới ngày hẹn gọi lại cho họ.",
+    "allDue": "Xem mọi người cần gọi lại"
   },
   "siteOverview": {
     "homes": "Nhà đang bán",
@@ -739,7 +741,11 @@
     "toursEmptyHint": "Khi người mua xin xem nhà, ngày hẹn sẽ hiện ở đây cho tới khi bạn đóng lời nhắn.",
     "download": "Tải CSV",
     "downloaded": "Đã tải file. File có tối đa {{max}} lời nhắn mới nhất.",
-    "downloadFailed": "Không tạo được file. Vui lòng thử lại."
+    "downloadFailed": "Không tạo được file. Vui lòng thử lại.",
+    "due": "Gọi lại hôm nay",
+    "dueCount_other": "{{count}} người cần gọi lại",
+    "dueEmptyTitle": "Hôm nay không cần gọi lại ai",
+    "dueEmptyHint": "Đặt ngày gọi lại ở bất kỳ tin nào, tới ngày đó tin sẽ hiện ở đây."
   },
   "profile": {
     "title": "Hồ sơ công khai của bạn",
@@ -1416,7 +1422,9 @@
       "brokerage_update": "Đã đổi thông tin công ty",
       "lead_export": "Đã tải danh sách người mua",
       "listing_report_share": "Đã tạo link cho chủ nhà",
-      "listing_report_stop": "Đã dừng link của chủ nhà"
+      "listing_report_stop": "Đã dừng link của chủ nhà",
+      "lead_create": "Đã thêm khách bằng tay",
+      "lead_tour": "Đã chốt giờ xem nhà"
     }
   },
   "assign": {
@@ -1506,5 +1514,118 @@
       "licenseNumber": "Nhập số giấy phép, hoặc để trống cả bang.",
       "licenseState": "Dùng hai chữ cái, ví dụ CA, hoặc để trống cả số giấy phép."
     }
+  },
+  "remind": {
+    "add": "Đặt ngày gọi lại",
+    "addOf": "Đặt ngày gọi lại cho {{about}}",
+    "set": "Gọi lại {{day}}",
+    "setOf": "Gọi lại {{day}}: {{about}}",
+    "tomorrow": "Ngày mai",
+    "week": "Một tuần nữa",
+    "day": "Hoặc chọn ngày",
+    "save": "Đặt ngày này",
+    "clear": "Bỏ nhắc"
+  },
+  "reply": {
+    "write": "Soạn trả lời",
+    "writeTo": "Soạn trả lời cho {{name}}",
+    "title": "Trả lời {{name}}",
+    "hint": "Chọn một mẫu rồi sửa theo ý bạn. Tin gửi đi từ email hoặc điện thoại của chính bạn.",
+    "pick": "Mẫu có sẵn",
+    "text": "Nội dung trả lời",
+    "hello": "Chào {{name}},",
+    "subject": "Về căn nhà {{address}}",
+    "email": "Mở trong email",
+    "sms": "Mở trong tin nhắn",
+    "copy": "Chép nội dung",
+    "copied": "Đã chép nội dung.",
+    "copyFailed": "Không chép được. Hãy bôi đen nội dung rồi tự chép.",
+    "noTexts": "Khách này chưa đồng ý nhận tin nhắn, nên hãy gọi điện hoặc gửi email.",
+    "templates": {
+      "available": {
+        "label": "Nhà còn bán",
+        "text": "Cảm ơn bạn đã nhắn tin. Căn {{address}} vẫn đang bán. Bạn muốn biết thêm điều gì, và khi nào tiện nói chuyện?"
+      },
+      "askTime": {
+        "label": "Mời xem nhà",
+        "text": "Tôi rất vui được dẫn bạn xem căn {{address}}. Tuần này ngày giờ nào tiện cho bạn nhất?"
+      },
+      "checkIn": {
+        "label": "Hỏi thăm",
+        "text": "Tôi muốn hỏi thăm về căn {{address}}. Bạn còn đang tìm nhà không? Tôi có thể giải đáp thắc mắc hoặc gợi ý những căn tương tự."
+      },
+      "gone": {
+        "label": "Nhà không còn bán",
+        "text": "Cảm ơn bạn đã hỏi về căn {{address}}. Căn này không còn bán, nhưng tôi có thể gửi bạn những căn tương tự. Điều gì quan trọng nhất với bạn?"
+      }
+    }
+  },
+  "visitTime": {
+    "when": "Xem nhà: {{when}}",
+    "set": "Chốt giờ xem nhà",
+    "setWith": "Chốt giờ xem nhà với {{name}}",
+    "change": "Đổi giờ xem nhà",
+    "changeWith": "Đổi giờ xem nhà với {{name}}",
+    "hint": "Khách nhận một link để đồng ý hoặc xin giờ khác, không cần tài khoản.",
+    "date": "Ngày",
+    "time": "Giờ",
+    "save": "Lưu và tạo link",
+    "errors": {
+      "date": "Chọn giờ chưa qua, trong 90 ngày tới.",
+      "time": "Chọn giờ.",
+      "save": "Không lưu được giờ hẹn. Vui lòng thử lại."
+    },
+    "linkTitle": "Đã lưu giờ xem nhà",
+    "emailed": "Đã gửi link này tới {{email}}. Bạn cũng có thể tự gửi.",
+    "notEmailed": "Chưa có email nào được gửi. Bạn hãy tự gửi link này cho {{name}}.",
+    "linkLabel": "Link cho khách",
+    "reply": {
+      "waiting": "Đang chờ khách đồng ý",
+      "accepted": "Khách đã đồng ý",
+      "declined": "Khách xin giờ khác"
+    },
+    "mine": {
+      "waiting": "Agent đang chờ bạn trả lời. Hãy dùng link họ đã gửi.",
+      "accepted": "Bạn đã đồng ý giờ này",
+      "declined": "Bạn đã xin giờ khác"
+    }
+  },
+  "client": {
+    "add": "Thêm khách",
+    "hint": "Dành cho người gọi điện hoặc tới tận nơi. Nhập số điện thoại hoặc email.",
+    "name": "Tên",
+    "phone": "Điện thoại",
+    "email": "Email",
+    "home": "Căn nhà khách hỏi",
+    "homeSearch": "Tìm theo địa chỉ",
+    "homesFailed": "Không tải được danh sách nhà.",
+    "homesEmpty": "Không có nhà nào khớp. Kiểm tra lại địa chỉ.",
+    "added": "{{name}} đã có trong hộp thư của bạn.",
+    "failed": "Không thêm được khách này. Vui lòng thử lại.",
+    "errors": {
+      "name": "Nhập tên.",
+      "phone": "Nhập số điện thoại Mỹ, hoặc email ở dưới.",
+      "email": "Nhập đủ địa chỉ email, như name@example.com.",
+      "home": "Chọn một căn nhà."
+    }
+  },
+  "myVisit": {
+    "title": "Lịch xem nhà của bạn",
+    "with": "Cùng {{name}}",
+    "accept": "Tôi đến được giờ này",
+    "ask": "Xin giờ khác",
+    "better": "Giờ nào tiện cho bạn?",
+    "send": "Gửi cho agent",
+    "back": "Quay lại",
+    "replied": {
+      "accepted": "Xong rồi. Agent đã biết bạn sẽ đến.",
+      "declined": "Đã báo cho agent. Họ sẽ liên hệ để hẹn giờ mới."
+    },
+    "failed": "Không gửi được câu trả lời. Vui lòng thử lại.",
+    "invalidTitle": "Link này không còn hiệu lực",
+    "invalidHint": "Buổi hẹn có thể đã qua hoặc đã đổi giờ. Hãy xin agent link mới.",
+    "addFile": "Thêm vào lịch",
+    "addGoogle": "Thêm vào Google Calendar",
+    "eventName": "Xem nhà: {{address}}"
   }
 }

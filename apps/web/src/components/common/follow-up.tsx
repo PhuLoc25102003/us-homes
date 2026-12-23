@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Textarea } from '@/components/ui/textarea';
 import type { useFollowUp } from '@/lib/use-follow-up';
+import { Reminder } from './reminder';
 
 const MAX_NOTE = 1000;
 
@@ -18,8 +19,8 @@ interface Props extends FollowUpData {
   followUp: ReturnType<typeof useFollowUp>;
 }
 
-/** Trạng thái và ghi chú nội bộ của một tin. */
-export function FollowUp({ about, status, note, followUp }: Props) {
+/** Trạng thái, ghi chú nội bộ và ngày gọi lại của một tin. */
+export function FollowUp({ about, status, note, remindOn, followUp }: Props) {
   const { t } = useTranslation();
   const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
@@ -58,6 +59,7 @@ export function FollowUp({ about, status, note, followUp }: Props) {
             {t(note ? 'inbox.editNote' : 'inbox.addNote')}
           </Button>
         ) : null}
+        <Reminder about={about} remindOn={remindOn} followUp={followUp} />
       </div>
       {draft === null ? (
         note && (

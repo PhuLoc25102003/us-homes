@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { useLocale } from '@/lib/use-locale';
 import { localDay } from '@/lib/utils';
 import { useCreateLead } from '../hooks';
 import { ChoicePills } from './choice-pills';
@@ -26,6 +27,7 @@ type FieldName = 'name' | 'email' | 'phone' | 'message' | 'tourDate';
 export function ContactAgentForm({ listingId }: { listingId: string }) {
   const { t } = useTranslation();
   const id = useId();
+  const locale = useLocale();
   const create = useCreateLead();
   const consentText = t('lead.consentText');
 
@@ -46,6 +48,7 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
   const onSubmit = form.handleSubmit(async (values) => {
     const input: CreateLeadInput = {
       ...values,
+      locale,
       consentText: values.contactConsent ? consentText : undefined,
     };
     try {

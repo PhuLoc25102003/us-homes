@@ -8,7 +8,7 @@ import { ListPanel, PanelRow } from '@/components/common/list-panel';
 import { LocalTime } from '@/components/common/local-time';
 import { LoadingState } from '@/components/common/state-views';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatDay } from '@/lib/format-day';
+import { formatDay, formatVisit } from '@/lib/format-day';
 import { routes } from '@/lib/routes';
 import { useLocale } from '@/lib/use-locale';
 import { useLocalePath } from '@/lib/use-locale-path';
@@ -84,11 +84,31 @@ export function NextTours() {
       href={`${toPath(routes.inbox)}?tab=tours`}
       moreLabel={t('overview.allTours')}
       query={useTours(undefined)}
-      asideOf={({ tourDate, tourPart }) =>
-        tourDate && tourPart
-          ? `${formatDay(tourDate, locale)}, ${t(`tour.parts.${tourPart}`).toLowerCase()}`
-          : null
+      asideOf={({ tour, tourDate, tourPart }) =>
+        tour
+          ? formatVisit(tour, locale)
+          : tourDate && tourPart
+            ? `${formatDay(tourDate, locale)}, ${t(`tour.parts.${tourPart}`).toLowerCase()}`
+            : null
       }
+    />
+  );
+}
+
+/** Khách đã tới ngày gọi lại. Không có ai thì phần này không hiện. */
+export function DueClients() {
+  const { t } = useTranslation();
+  const toPath = useLocalePath();
+  const locale = useLocale();
+  return (
+    <ClientPanel
+      title={t('inbox.due')}
+      hint={t('overview.dueHint')}
+      emptyHint={t('inbox.dueEmptyTitle')}
+      href={`${toPath(routes.inbox)}?due=today`}
+      moreLabel={t('overview.allDue')}
+      query={useLeads({ due: 'today' })}
+      asideOf={({ remindOn }) => (remindOn ? formatDay(remindOn, locale) : null)}
     />
   );
 }

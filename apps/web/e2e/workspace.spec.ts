@@ -356,7 +356,7 @@ test('the inbox shows buyers and sellers, and closes on log out', async ({ page,
   await linkFromMail(page, 'agent@example.com', 'New message about');
 
   const find = page.getByLabel('Name, email, phone or address');
-  await filter.getByRole('link', { name: 'All' }).click();
+  await filter.getByRole('link', { name: 'All', exact: true }).click();
   await find.fill('nobody like this');
   await expect(page.getByText('No messages match')).toBeVisible();
   await find.fill(`buyer ${stamp}`);
@@ -1020,4 +1020,117 @@ test('an agent sends the owner a private report, then stops sharing it', async (
   await owner.reload();
   await expect(owner.getByRole('heading', { name: 'This link no longer works' })).toBeVisible();
   await expectAccessible(owner);
+});
+
+test.describe('client follow-up', () => {
+  // API tính "hôm nay" theo nơi sang ngày muộn nhất nước Mỹ, nên trình duyệt cũng ở đó.
+  test.use({ timezoneId: 'Pacific/Honolulu' });
+
+  test('an agent adds a caller, sets a visit time, and the client confirms without an account', async ({
+    page,
+    browser,
+  }) => {
+    test.slow();
+    const stamp = Date.now();
+    const name = `Caller ${stamp}`;
+    const email = `caller-${stamp}@example.com`;
+    await logInAsAgent(page);
+    await page.goto('/account/inbox');
+    await page.getByRole('button', { name: 'Add client' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Add client' }).click();
+    await expect(dialog.getByText('Choose a home.')).toBeVisible();
+    await expectAccessible(page);
+    await dialog.getByLabel('Name').fill(name);
+    await dialog.getByLabel('Phone').fill('(408) 555-0177');
+    await dialog.getByLabel('Email').fill(email);
+    await dialog.getByLabel('Search by address').fill('almaden');
+    await expect(dialog.getByRole('radio')).toHaveCount(1);
+    await dialog.getByText('88 Almaden Ct').click();
+    await dialog.getByRole('button', { name: 'Add client' }).click();
+    const row = page.getByRole('main').getByRole('listitem').filter({ hasText: name });
+    await expect(row.getByRole('radio', { name: 'Contacted' })).toBeChecked();
+
+    // Mẫu trả lời: khách chưa đồng ý nhận tin nhắn nên không có nút nhắn tin.
+    await row.getByRole('button', { name: `Write a reply to ${name}` }).click();
+    await pick(page, 'Starting text', 'Offer a visit');
+    await expect(dialog.getByLabel('Your reply')).toHaveValue(/88 Almaden Ct[^]*Which days/);
+    await expect(dialog.getByRole('link', { name: 'Open in text messages' })).toHaveCount(0);
+    await expect(dialog.getByRole('link', { name: 'Open in email' })).toHaveAttribute(
+      'href',
+      new RegExp(`^mailto:${email}\\?subject=About%20`),
+    );
+    await expectAccessible(page);
+    await page.keyboard.press('Escape');
+
+    // Hẹn gọi lại hôm nay thì khách hiện ngay ở mục "Call back today".
+    await row.getByRole('button', { name: `Set a call-back day for ${name}` }).click();
+    await expectAccessible(page);
+    const today = await page.getByLabel('Or pick a day').getAttribute('min');
+    await page.getByLabel('Or pick a day').fill(today!);
+    const reminded = page.waitForResponse(
+      (response) => response.request().method() === 'PATCH' && response.ok(),
+    );
+    await page.getByRole('button', { name: 'Set this day' }).click();
+    await reminded;
+    await page
+      .getByRole('navigation', { name: 'Filter by status' })
+      .getByRole('link', { name: /^Call back today/ })
+      .click();
+    await expect(page).toHaveURL(/\?due=today$/);
+    await expect(row).toBeVisible();
+
+    await row.getByRole('button', { name: `Set visit time with ${name}` }).click();
+    await expectAccessible(page);
+    await dialog.getByLabel('Time', { exact: true }).fill('14:30');
+    await dialog.getByRole('button', { name: 'Save and make a link' }).click();
+    await expect(page.getByText(`We emailed this link to ${email}.`)).toBeVisible();
+    const link = await page.getByLabel('Link for the client').inputValue();
+    expect(await linkFromMail(page, email, 'Your visit to')).toBe(link);
+    await page.keyboard.press('Escape');
+    await expect(row).toContainText('2:30 PM');
+    await expect(row).toContainText('Waiting for the client to confirm');
+    await expectAccessible(page);
+
+    const client = await (await browser.newContext()).newPage();
+    const response = await client.goto(link);
+    expect(response?.headers()['content-security-policy']).toContain("'nonce-");
+    expect(response?.headers()['cache-control']).toContain('no-store');
+    await expect(client.getByRole('heading', { level: 2 })).toContainText('2:30 PM');
+    await expect(client.getByRole('main')).not.toContainText(name);
+    await expectAccessible(client);
+    await client.getByRole('button', { name: 'Ask for another time' }).click();
+    await client.getByLabel('What times work for you?').fill('After 5 pm');
+    await client.getByRole('button', { name: 'Send to the agent' }).click();
+    await expect(client.getByText('We told the agent.')).toBeVisible();
+    await client.getByRole('button', { name: 'This time works' }).click();
+    await expect(client.getByText('You are all set.')).toBeVisible();
+    const started = client.waitForEvent('download');
+    await client.getByRole('link', { name: 'Add to calendar', exact: true }).click();
+    const calendar = await readFile(await (await started).path(), 'utf8');
+    expect(calendar).toContain('BEGIN:VCALENDAR');
+    expect(calendar).toContain('88 Almaden Ct');
+    await client.setViewportSize({ width: 360, height: 740 });
+    await expectAccessible(client);
+    for (const locale of ['', '/tl', '/ar']) {
+      await client.goto(link.replace(':3100/', `:3100${locale}/`));
+      await expect(client.getByRole('heading', { level: 2 })).toBeVisible();
+      expect(
+        await client.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      ).toBeLessThanOrEqual(0);
+    }
+    await linkFromMail(page, 'agent@example.com', 'Visit confirmed');
+    await page.reload();
+    await expect(row).toContainText('Client confirmed');
+    await page.setViewportSize({ width: 360, height: 740 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(0);
+    await page.goto('/account/overview');
+    await expect(page.getByRole('heading', { name: 'Call back today' })).toBeVisible();
+  });
 });

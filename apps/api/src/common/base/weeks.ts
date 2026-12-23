@@ -9,6 +9,9 @@ export function lastWeeks(count: number): string[] {
   );
 }
 
+/** Cột chỉ có ngày thành `2026-12-25`. */
+export const dayOf = (date: Date | null) => date?.toISOString().slice(0, 10) ?? null;
+
 /** Hawaii là nơi sang ngày mới muộn nhất, nên buổi hẹn hôm nay không mất sớm ở bất kỳ bang nào. */
 const LATEST_UTC_OFFSET_MS = 10 * 3_600_000;
 export const usToday = () =>

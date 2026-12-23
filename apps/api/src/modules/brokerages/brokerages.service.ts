@@ -29,6 +29,12 @@ export const invalidAssignee = () =>
     HttpStatus.UNPROCESSABLE_ENTITY,
   );
 
+const INBOX_PATHS: Record<NewMessage['kind'], string> = {
+  buyer: '/account/inbox',
+  tour: '/account/inbox?tab=tours',
+  seller: '/account/inbox?tab=sellers',
+};
+
 @Injectable()
 export class BrokeragesService {
   private readonly logger = new Logger(BrokeragesService.name);
@@ -69,7 +75,7 @@ export class BrokeragesService {
       const url = webPageUrl(
         this.config.get('CORS_ORIGINS', { infer: true }),
         'en',
-        message.kind === 'buyer' ? '/account/inbox' : '/account/inbox?tab=sellers',
+        INBOX_PATHS[message.kind],
       );
       const emails = await findEmails();
       if (emails.length === 0) this.logger.warn('Có tin mới nhưng không có nhân viên nào để báo');

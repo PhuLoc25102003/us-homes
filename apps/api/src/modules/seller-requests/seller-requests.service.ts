@@ -7,6 +7,7 @@ import {
   type UpdateFollowUpInput,
 } from '@homes/shared';
 import { newestPage, ok } from '../../common/base/pagination';
+import { dayOf } from '../../common/base/weeks';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError, forbiddenError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
@@ -72,6 +73,7 @@ export class SellerRequestsService {
       ...page,
       data: page.data.map(({ assignee, ...row }) => ({
         ...row,
+        remindOn: dayOf(row.remindOn),
         createdAt: row.createdAt.toISOString(),
         agent: assignee && { id: assignee.id, name: assignee.displayName },
       })),
@@ -81,6 +83,11 @@ export class SellerRequestsService {
   async countNew(user: CurrentUserData): Promise<number> {
     const scope = scopeOf(user);
     return scope ? this.requests.countNew(scope) : 0;
+  }
+
+  async countDue(user: CurrentUserData): Promise<number> {
+    const scope = scopeOf(user);
+    return scope ? this.requests.countDue(scope) : 0;
   }
 
   async countByWeek(user: CurrentUserData, from: Date): Promise<Map<string, number>> {

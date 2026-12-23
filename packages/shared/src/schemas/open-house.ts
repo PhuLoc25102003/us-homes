@@ -40,7 +40,8 @@ export type OpenHouse = z.infer<typeof openHouseSchema>;
 export const MAX_OPEN_HOUSES = 10;
 export const MAX_OPEN_HOUSE_DAYS = 90;
 
-const clockSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+/** Giờ trên đồng hồ, dạng `13:30`. */
+export const clockSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 /** Ngày và giờ trên đồng hồ ở nơi có nhà. */
 export const createOpenHouseSchema = z
   .object({

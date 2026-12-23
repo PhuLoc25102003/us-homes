@@ -594,7 +594,9 @@
     "nextTours": "Tus próximas visitas",
     "nextToursHint": "Primero las más cercanas.",
     "allTours": "Ver todas las visitas",
-    "allStaff": "Ver todo el personal"
+    "allStaff": "Ver todo el personal",
+    "dueHint": "Ya llegó el día de llamarles.",
+    "allDue": "Ver a todos los que hay que llamar"
   },
   "siteOverview": {
     "homes": "Casas en venta",
@@ -764,7 +766,12 @@
     "toursEmptyHint": "Cuando un comprador pida visitar una casa, el día aparecerá aquí hasta que cierres el mensaje.",
     "download": "Descargar CSV",
     "downloaded": "Archivo descargado. Contiene como máximo los {{max}} mensajes más recientes.",
-    "downloadFailed": "No pudimos crear el archivo. Inténtalo de nuevo."
+    "downloadFailed": "No pudimos crear el archivo. Inténtalo de nuevo.",
+    "due": "Llamar hoy",
+    "dueCount_one": "{{count}} persona por llamar",
+    "dueCount_other": "{{count}} personas por llamar",
+    "dueEmptyTitle": "Nadie a quien llamar hoy",
+    "dueEmptyHint": "Pon un día para llamar en cualquier mensaje y aparecerá aquí ese día."
   },
   "profile": {
     "title": "Tu perfil público",
@@ -1451,7 +1458,9 @@
       "brokerage_update": "Datos de la agencia cambiados",
       "lead_export": "Lista de compradores descargada",
       "listing_report_share": "Enlace del propietario creado",
-      "listing_report_stop": "Enlace del propietario desactivado"
+      "listing_report_stop": "Enlace del propietario desactivado",
+      "lead_create": "Cliente agregado a mano",
+      "lead_tour": "Hora de visita fijada"
     }
   },
   "assign": {
@@ -1541,5 +1550,118 @@
       "licenseNumber": "Escribe el número de licencia o deja vacío también el estado.",
       "licenseState": "Usa dos letras, como CA, o deja vacío también el número."
     }
+  },
+  "remind": {
+    "add": "Poner día para llamar",
+    "addOf": "Poner día para llamar a {{about}}",
+    "set": "Llamar el {{day}}",
+    "setOf": "Llamar el {{day}}: {{about}}",
+    "tomorrow": "Mañana",
+    "week": "En una semana",
+    "day": "O elige un día",
+    "save": "Poner este día",
+    "clear": "Quitar recordatorio"
+  },
+  "reply": {
+    "write": "Escribir respuesta",
+    "writeTo": "Escribir respuesta a {{name}}",
+    "title": "Responder a {{name}}",
+    "hint": "Elige un texto inicial y cámbialo como quieras. Se envía desde tu propio correo o teléfono.",
+    "pick": "Texto inicial",
+    "text": "Tu respuesta",
+    "hello": "Hola, {{name}}:",
+    "subject": "Sobre {{address}}",
+    "email": "Abrir en el correo",
+    "sms": "Abrir en mensajes de texto",
+    "copy": "Copiar texto",
+    "copied": "Texto copiado.",
+    "copyFailed": "No pudimos copiar el texto. Selecciónalo y cópialo a mano.",
+    "noTexts": "Este cliente no aceptó recibir mensajes de texto. Llámalo o escríbele un correo.",
+    "templates": {
+      "available": {
+        "label": "Sigue en venta",
+        "text": "Gracias por tu mensaje. {{address}} sigue en venta. ¿Qué te gustaría saber y cuándo podemos hablar?"
+      },
+      "askTime": {
+        "label": "Ofrecer visita",
+        "text": "Con gusto te muestro {{address}}. ¿Qué días y horas te quedan mejor esta semana?"
+      },
+      "checkIn": {
+        "label": "Dar seguimiento",
+        "text": "Quería saber cómo vas con {{address}}. ¿Sigues buscando? Puedo responder tus preguntas o sugerirte casas parecidas."
+      },
+      "gone": {
+        "label": "Ya no está en venta",
+        "text": "Gracias por preguntar por {{address}}. Ya no está en venta, pero puedo enviarte casas parecidas. ¿Qué es lo más importante para ti?"
+      }
+    }
+  },
+  "visitTime": {
+    "when": "Visita: {{when}}",
+    "set": "Fijar hora de visita",
+    "setWith": "Fijar hora de visita con {{name}}",
+    "change": "Cambiar hora de visita",
+    "changeWith": "Cambiar hora de visita con {{name}}",
+    "hint": "El cliente recibe un enlace para confirmar o pedir otra hora. No necesita una cuenta.",
+    "date": "Día",
+    "time": "Hora",
+    "save": "Guardar y crear enlace",
+    "errors": {
+      "date": "Elige una hora que no haya pasado, en los próximos 90 días.",
+      "time": "Elige una hora.",
+      "save": "No pudimos guardar la hora. Inténtalo de nuevo."
+    },
+    "linkTitle": "Hora de visita guardada",
+    "emailed": "Enviamos este enlace a {{email}}. También puedes enviarlo tú.",
+    "notEmailed": "No se envió ningún correo. Envía tú este enlace a {{name}}.",
+    "linkLabel": "Enlace para el cliente",
+    "reply": {
+      "waiting": "Falta que el cliente confirme",
+      "accepted": "El cliente confirmó",
+      "declined": "El cliente pidió otra hora"
+    },
+    "mine": {
+      "waiting": "Tu agente espera tu respuesta. Usa el enlace que te envió.",
+      "accepted": "Confirmaste esta hora",
+      "declined": "Pediste otra hora"
+    }
+  },
+  "client": {
+    "add": "Agregar cliente",
+    "hint": "Para personas que llamaron o vinieron. Agrega un teléfono o un correo.",
+    "name": "Nombre",
+    "phone": "Teléfono",
+    "email": "Correo electrónico",
+    "home": "Casa por la que preguntó",
+    "homeSearch": "Buscar por dirección",
+    "homesFailed": "No pudimos cargar tus casas.",
+    "homesEmpty": "Ninguna casa coincide. Revisa la dirección.",
+    "added": "{{name}} ya está en tu bandeja.",
+    "failed": "No pudimos agregar a este cliente. Inténtalo de nuevo.",
+    "errors": {
+      "name": "Escribe un nombre.",
+      "phone": "Escribe un teléfono de EE. UU., o un correo abajo.",
+      "email": "Escribe un correo completo, como nombre@example.com.",
+      "home": "Elige una casa."
+    }
+  },
+  "myVisit": {
+    "title": "Tu visita a la casa",
+    "with": "Con {{name}}",
+    "accept": "Me queda bien",
+    "ask": "Pedir otra hora",
+    "better": "¿Qué horas te quedan bien?",
+    "send": "Enviar al agente",
+    "back": "Volver",
+    "replied": {
+      "accepted": "Todo listo. El agente sabe que vas a ir.",
+      "declined": "Le avisamos al agente. Te contactará para acordar otra hora."
+    },
+    "failed": "No pudimos enviar tu respuesta. Inténtalo de nuevo.",
+    "invalidTitle": "Este enlace ya no funciona",
+    "invalidHint": "Quizás la visita ya pasó o cambió la hora. Pide un enlace nuevo a tu agente.",
+    "addFile": "Agregar al calendario",
+    "addGoogle": "Agregar a Google Calendar",
+    "eventName": "Visita a la casa: {{address}}"
   }
 }

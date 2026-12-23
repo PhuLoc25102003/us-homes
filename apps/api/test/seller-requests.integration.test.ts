@@ -161,7 +161,11 @@ describe('theo dõi yêu cầu bán nhà', () => {
     expect((await patch(b.id)).status).toBe(404);
     expect((await patch(null)).status).toBe(404);
     expect((await prisma.sellerRequest.findFirstOrThrow()).status).toBe('new');
-    expect((await patch(a.id)).body.data).toEqual({ status: 'contacted', note: '' });
+    expect((await patch(a.id)).body.data).toEqual({
+      status: 'contacted',
+      note: '',
+      remindOn: null,
+    });
 
     const { auth } = await createUser(app, { role: 'AGENT', brokerageId: a.id });
     const { body } = await http().get(URL).query({ status: 'new' }).set(auth).expect(200);

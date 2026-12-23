@@ -14,10 +14,17 @@ import { Button } from '@/components/ui/button';
 import { formatNumber, formatUsPhone } from '@/lib/utils';
 import { useAssignLead, useDownloadLeads, useLeadFollowUp, useLeads, useTours } from '../hooks';
 import type { InboxFilter } from '../queries';
+import { AddClient } from './add-client';
 import { MessageHome, MessageTour } from './message-parts';
+import { ReplyDraft } from './reply-draft';
+import { SetTour } from './set-tour';
 
-function LeadFollowUp({ id, name, status, note }: Pick<Lead, 'id' | 'name' | 'status' | 'note'>) {
-  return <FollowUp about={name} status={status} note={note} followUp={useLeadFollowUp(id)} />;
+function LeadFollowUp({
+  id,
+  name,
+  ...rest
+}: Pick<Lead, 'id' | 'name' | 'status' | 'note' | 'remindOn'>) {
+  return <FollowUp about={name} {...rest} followUp={useLeadFollowUp(id)} />;
 }
 
 function LeadAgent({ id, name, agent }: Pick<Lead, 'id' | 'name' | 'agent'>) {
@@ -26,7 +33,8 @@ function LeadAgent({ id, name, agent }: Pick<Lead, 'id' | 'name' | 'agent'>) {
 
 /** `canAssign`: quản lý thấy khách của cả công ty và chuyển được cho người khác. */
 function LeadItem({ lead, canAssign }: { lead: Lead; canAssign: boolean }) {
-  const { id, name, email, phone, message, tourDate, tourPart, createdAt, listing, agent } = lead;
+  const { id, name, email, phone, message, createdAt, listing, agent } = lead;
+  const { status, note, remindOn } = lead;
   return (
     <MessageItem>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
@@ -34,15 +42,17 @@ function LeadItem({ lead, canAssign }: { lead: Lead; canAssign: boolean }) {
         <LocalTime value={createdAt} className="text-small text-text-muted" />
       </div>
       <MessageHome listing={listing} />
-      <MessageTour tourDate={tourDate} tourPart={tourPart} />
+      <MessageTour {...lead} />
       {message ? <p className="max-w-[65ch] break-words whitespace-pre-line">{message}</p> : null}
       <div className="flex flex-wrap gap-2">
-        <Button asChild variant="secondary" className="max-w-full">
-          <a href={`mailto:${email}`}>
-            <Mail aria-hidden className="size-5 shrink-0" />
-            <span className="truncate">{email}</span>
-          </a>
-        </Button>
+        {email ? (
+          <Button asChild variant="secondary" className="max-w-full">
+            <a href={`mailto:${email}`}>
+              <Mail aria-hidden className="size-5 shrink-0" />
+              <span className="truncate">{email}</span>
+            </a>
+          </Button>
+        ) : null}
         {phone ? (
           <Button asChild variant="secondary">
             <a href={`tel:${phone}`}>
@@ -51,9 +61,11 @@ function LeadItem({ lead, canAssign }: { lead: Lead; canAssign: boolean }) {
             </a>
           </Button>
         ) : null}
+        <ReplyDraft lead={lead} />
+        {listing.isRemoved ? null : <SetTour lead={lead} />}
       </div>
       {canAssign ? <LeadAgent id={id} name={name} agent={agent} /> : null}
-      <LeadFollowUp id={id} name={name} status={lead.status} note={lead.note} />
+      <LeadFollowUp id={id} name={name} status={status} note={note} remindOn={remindOn} />
     </MessageItem>
   );
 }
@@ -64,7 +76,6 @@ function DownloadLeads() {
   return (
     <Button
       variant="secondary"
-      className="max-sm:w-full"
       loading={download.isPending}
       onClick={() =>
         download.mutate(undefined, {
@@ -90,25 +101,38 @@ interface LeadListProps {
 export function LeadList({ filter, canAssign, children }: LeadListProps) {
   const { t } = useTranslation();
   const [text, setText] = useState('');
-  const isFiltered = Boolean(text || filter.status || filter.agentId);
+  const isFiltered = Boolean(text || filter.status || filter.agentId || filter.due);
   return (
     <>
       <div className="flex flex-col gap-4">
         <ListToolbar
           search={{ label: t('inbox.searchBuyers'), value: text, onCommit: setText }}
-          action={canAssign ? <DownloadLeads /> : null}
+          action={
+            <div className="flex flex-wrap gap-2 *:flex-auto">
+              {canAssign ? <DownloadLeads /> : null}
+              <AddClient />
+            </div>
+          }
         />
         {children}
       </div>
       <MessageList
         query={useLeads({ ...filter, text })}
-        emptyTitle={t(isFiltered ? 'inbox.emptyStatusTitle' : 'inbox.buyersEmptyTitle')}
+        emptyTitle={t(
+          filter.due && !text
+            ? 'inbox.dueEmptyTitle'
+            : isFiltered
+              ? 'inbox.emptyStatusTitle'
+              : 'inbox.buyersEmptyTitle',
+        )}
         emptyHint={t(
           text
             ? 'inbox.emptySearchHint'
-            : isFiltered
-              ? 'inbox.emptyStatusHint'
-              : 'inbox.buyersEmptyHint',
+            : filter.due
+              ? 'inbox.dueEmptyHint'
+              : isFiltered
+                ? 'inbox.emptyStatusHint'
+                : 'inbox.buyersEmptyHint',
         )}
       >
         {(lead) => <LeadItem key={lead.id} lead={lead} canAssign={canAssign} />}

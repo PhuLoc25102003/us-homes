@@ -14,6 +14,7 @@ const PRIVATE_PATHS = [
   '/unsubscribe',
   '/join',
   '/home-report',
+  '/visit',
 ];
 
 export default function robots(): MetadataRoute.Robots {

@@ -5,7 +5,7 @@ import { toHttpError } from '@/lib/api/http-error';
 import type { Api } from '@/lib/api/types';
 
 /** `text`: chữ đang tìm, chỉ gửi trong thân request vì là dữ liệu cá nhân. */
-export type InboxFilter = Pick<InboxQuery, 'status' | 'agentId'> & { text?: string };
+export type InboxFilter = Pick<InboxQuery, 'status' | 'agentId' | 'due'> & { text?: string };
 
 export const sellerRequestKeys = { lists: [...accountKey, 'seller-requests'] as const };
 

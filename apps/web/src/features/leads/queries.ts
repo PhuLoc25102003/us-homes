@@ -5,11 +5,13 @@ import { toHttpError } from '@/lib/api/http-error';
 import type { Api } from '@/lib/api/types';
 
 /** `text`: chữ đang tìm, chỉ gửi trong thân request vì là dữ liệu cá nhân. */
-export type InboxFilter = Pick<InboxQuery, 'status' | 'agentId'> & { text?: string };
+export type InboxFilter = Pick<InboxQuery, 'status' | 'agentId' | 'due'> & { text?: string };
 
 export const leadKeys = {
   lists: [...accountKey, 'leads'] as const,
   sent: [...accountKey, 'sent-messages'] as const,
+  homes: [...accountKey, 'client-homes'] as const,
+  visit: (token: string) => ['visit', token] as const,
 };
 
 export function leadsOptions({ text, ...filter }: InboxFilter, api: Api) {
@@ -79,6 +81,37 @@ export function inboxCountsOptions(api: Api) {
     queryKey: inboxCountsKey,
     queryFn: async (): Promise<InboxCounts> => {
       const { data, error, response } = await api.GET('/api/v1/leads/counts');
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+    retry: false,
+  });
+}
+
+/** Vài nhà khớp nhất, để chọn khi thêm khách bằng tay. */
+export function clientHomesOptions(text: string, api: Api) {
+  return queryOptions({
+    queryKey: [...leadKeys.homes, text],
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/listings/managed', {
+        params: { query: { text, limit: 5 } },
+        signal,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+  });
+}
+
+/** Buổi xem nhà mở bằng link riêng, không cần đăng nhập. */
+export function visitOptions(token: string, api: Api) {
+  return queryOptions({
+    queryKey: leadKeys.visit(token),
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.POST('/api/v1/visit', {
+        body: { token },
+        signal,
+      });
       if (!data) throw toHttpError(response.status, error);
       return data.data;
     },

@@ -594,7 +594,9 @@
     "nextTours": "Your next tours",
     "nextToursHint": "Soonest first.",
     "allTours": "See every tour",
-    "allStaff": "See all staff"
+    "allStaff": "See all staff",
+    "dueHint": "Their call-back day has come.",
+    "allDue": "See everyone to call back"
   },
   "siteOverview": {
     "homes": "Homes for sale",
@@ -764,7 +766,12 @@
     "toursEmptyHint": "When a buyer asks to visit a home, the day appears here until you close the message.",
     "download": "Download CSV",
     "downloaded": "File downloaded. It holds the newest {{max}} messages at most.",
-    "downloadFailed": "We could not make the file. Please try again."
+    "downloadFailed": "We could not make the file. Please try again.",
+    "due": "Call back today",
+    "dueCount_one": "{{count}} person to call back",
+    "dueCount_other": "{{count}} people to call back",
+    "dueEmptyTitle": "Nobody to call back today",
+    "dueEmptyHint": "Set a call-back day on any message and it shows up here on that day."
   },
   "profile": {
     "title": "Your public profile",
@@ -1451,7 +1458,9 @@
       "brokerage_update": "Brokerage details changed",
       "lead_export": "Buyer list downloaded",
       "listing_report_share": "Owner link made",
-      "listing_report_stop": "Owner link stopped"
+      "listing_report_stop": "Owner link stopped",
+      "lead_create": "Client added by hand",
+      "lead_tour": "Visit time set"
     }
   },
   "assign": {
@@ -1541,5 +1550,118 @@
       "licenseNumber": "Enter the license number, or leave the state empty too.",
       "licenseState": "Use two letters, like CA, or leave the number empty too."
     }
+  },
+  "remind": {
+    "add": "Set a call-back day",
+    "addOf": "Set a call-back day for {{about}}",
+    "set": "Call back {{day}}",
+    "setOf": "Call back {{day}}: {{about}}",
+    "tomorrow": "Tomorrow",
+    "week": "In a week",
+    "day": "Or pick a day",
+    "save": "Set this day",
+    "clear": "Remove reminder"
+  },
+  "reply": {
+    "write": "Write a reply",
+    "writeTo": "Write a reply to {{name}}",
+    "title": "Reply to {{name}}",
+    "hint": "Pick a starting text and change it as you like. It goes out from your own email or phone.",
+    "pick": "Starting text",
+    "text": "Your reply",
+    "hello": "Hi {{name}},",
+    "subject": "About {{address}}",
+    "email": "Open in email",
+    "sms": "Open in text messages",
+    "copy": "Copy text",
+    "copied": "Text copied.",
+    "copyFailed": "We could not copy the text. Select it and copy it by hand.",
+    "noTexts": "This client has not agreed to text messages, so please call or email.",
+    "templates": {
+      "available": {
+        "label": "Still for sale",
+        "text": "Thank you for your message. {{address}} is still for sale. What would you like to know, and when is a good time to talk?"
+      },
+      "askTime": {
+        "label": "Offer a visit",
+        "text": "I would be glad to show you {{address}}. Which days and times work best for you this week?"
+      },
+      "checkIn": {
+        "label": "Check in",
+        "text": "I wanted to check in about {{address}}. Are you still looking? I can answer questions or suggest similar homes."
+      },
+      "gone": {
+        "label": "No longer for sale",
+        "text": "Thank you for asking about {{address}}. It is no longer for sale, but I can send you similar homes. What matters most to you?"
+      }
+    }
+  },
+  "visitTime": {
+    "when": "Visit: {{when}}",
+    "set": "Set visit time",
+    "setWith": "Set visit time with {{name}}",
+    "change": "Change visit time",
+    "changeWith": "Change visit time with {{name}}",
+    "hint": "The client gets a link to confirm or ask for another time. They do not need an account.",
+    "date": "Day",
+    "time": "Time",
+    "save": "Save and make a link",
+    "errors": {
+      "date": "Choose a time that has not passed, in the next 90 days.",
+      "time": "Choose a time.",
+      "save": "We could not save the time. Please try again."
+    },
+    "linkTitle": "Visit time saved",
+    "emailed": "We emailed this link to {{email}}. You can also send it yourself.",
+    "notEmailed": "No email was sent. Send this link to {{name}} yourself.",
+    "linkLabel": "Link for the client",
+    "reply": {
+      "waiting": "Waiting for the client to confirm",
+      "accepted": "Client confirmed",
+      "declined": "Client asked for another time"
+    },
+    "mine": {
+      "waiting": "Your agent is waiting for your answer. Use the link they sent you.",
+      "accepted": "You confirmed this time",
+      "declined": "You asked for another time"
+    }
+  },
+  "client": {
+    "add": "Add client",
+    "hint": "For people who called or walked in. Add a phone number or an email.",
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "home": "Home they asked about",
+    "homeSearch": "Search by address",
+    "homesFailed": "We could not load your homes.",
+    "homesEmpty": "No homes match. Check the address.",
+    "added": "{{name}} is in your inbox.",
+    "failed": "We could not add this client. Please try again.",
+    "errors": {
+      "name": "Enter a name.",
+      "phone": "Enter a US phone number, or an email below.",
+      "email": "Enter a full email address, like name@example.com.",
+      "home": "Choose a home."
+    }
+  },
+  "myVisit": {
+    "title": "Your home visit",
+    "with": "With {{name}}",
+    "accept": "This time works",
+    "ask": "Ask for another time",
+    "better": "What times work for you?",
+    "send": "Send to the agent",
+    "back": "Go back",
+    "replied": {
+      "accepted": "You are all set. The agent knows you are coming.",
+      "declined": "We told the agent. They will contact you about a new time."
+    },
+    "failed": "We could not send your answer. Please try again.",
+    "invalidTitle": "This link no longer works",
+    "invalidHint": "The visit may have passed or the time may have changed. Ask your agent for a new link.",
+    "addFile": "Add to calendar",
+    "addGoogle": "Add to Google Calendar",
+    "eventName": "Home visit: {{address}}"
   }
 }
