@@ -1783,5 +1783,45 @@
     "duplicate": "Mayroon ka nang bahay sa address na ito.",
     "location": "Hindi namin makita ang address na ito sa mapa. Ayusin ito, o ilagay ang Latitude at Longitude.",
     "columns": "Tingnan ang mga column na ito: {{columns}}"
+  },
+  "sale": {
+    "title": "Magkano ang maiuuwi mo",
+    "intro": "Baguhin ang anumang numero ayon sa bahay mo. Walang ipinapadala sa amin sa mga inilalagay mo.",
+    "fields": {
+      "priceUsd": "Presyo ng benta ($)",
+      "owedUsd": "Utang mo pa sa bahay ($)",
+      "agentFeesPct": "Bayad sa mga ahente (%)",
+      "closingPct": "Closing costs (%)",
+      "repairsUsd": "Pag-aayos o bawas para sa mamimili ($)"
+    },
+    "takeHome": "Maiuuwi mo ang humigit-kumulang",
+    "short": "Kailangan mong magdagdag ng humigit-kumulang",
+    "parts": "Saan napupunta ang pera",
+    "rows": {
+      "price": "Presyo ng benta",
+      "owed": "Bayad sa lender mo",
+      "agentFees": "Bayad sa mga ahente",
+      "closing": "Closing costs",
+      "repairs": "Pag-aayos at bawas"
+    },
+    "agentFeesNote": "Laging mapag-uusapan. Kasama ang anumang iaalok mo sa ahente ng mamimili.",
+    "closingNote": "Transfer tax, title insurance at escrow. Iba-iba sa bawat estado.",
+    "disclaimer": "Tantiya lang ito. Hindi kasama ang buwis sa tubo mo. Humingi sa ahente mo ng eksaktong gastos na nakasulat bago magpasya."
+  },
+  "flyer": {
+    "title": "Flyer at karatula ng open house",
+    "intro": "I-print ito o i-save bilang PDF. Para mag-print sa ibang wika, palitan muna ang wika ng site.",
+    "open": "Mag-print ng flyer",
+    "print": "I-print",
+    "home": "Flyer",
+    "sign": "Karatula ng open house",
+    "scan": "I-scan para sa lahat ng larawan, gastos at oras ng pagbisita",
+    "qrTitle": "QR code papunta sa pahina ng bahay na ito",
+    "welcome": "Maligayang pagdating",
+    "signIn": "I-scan para mag-sign in at magtanong",
+    "signInHint": "Itapat ang camera ng telepono mo sa code. Makikita mo ang lahat ng larawan at ang totoong gastos sa bahay na ito.",
+    "noAgent": "I-publish ang pampublikong profile mo para lumabas ang pangalan at lisensya mo.",
+    "visited": "Bumisita ako sa open house.",
+    "guestTitle": "Maligayang pagdating sa open house"
   }
 }

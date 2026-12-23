@@ -1310,3 +1310,14 @@ test('Arabic reads from right to left and the language can be changed on a phone
   await expect(html).toHaveAttribute('lang', 'zh');
   await expect(html).toHaveAttribute('dir', 'ltr');
 });
+
+test('a seller sees what they could take home, even when it is not enough', async ({ page }) => {
+  await page.goto('/sell');
+  const sale = page.getByRole('region', { name: 'What you could take home' });
+  await sale.getByLabel('Sale price ($)').fill('$500,000');
+  await sale.getByLabel('What you still owe on it ($)').fill('200000');
+  await expect(sale).toContainText('$265,000');
+  await expectAccessible(page);
+  await sale.getByLabel('What you still owe on it ($)').fill('490000');
+  await expect(sale).toContainText('You would need to add about$25,000');
+});

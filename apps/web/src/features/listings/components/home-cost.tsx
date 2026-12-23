@@ -11,11 +11,10 @@ import {
 } from '@homes/shared';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AmountField, AmountRows, parseAmount } from '@/components/common/amounts';
 import { FRAME } from '@/components/common/message-list';
 import { Button } from '@/components/ui/button';
-import { Field, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
-import { cn, formatNumber, formatUsd } from '@/lib/utils';
+import { cn, formatUsd } from '@/lib/utils';
 import { rememberDownPayment, useDownPayment } from '../down-payment';
 
 const MAIN_FIELDS = ['downUsd', 'rateApr', 'termYears'] as const;
@@ -26,12 +25,6 @@ const MORE_FIELDS = [
   'closingUsd',
 ] as const;
 type FieldName = (typeof MAIN_FIELDS)[number] | (typeof MORE_FIELDS)[number];
-
-/** "50,000" và "$50,000" đều là 50000. Ô trống là chưa nhập. */
-function parseAmount(text: string | undefined): number | undefined {
-  const digits = (text ?? '').replace(/[$,%\s]/g, '');
-  return digits === '' ? undefined : Number(digits);
-}
 
 /** `null` khi khách nhập giá trị không hợp lệ. */
 function estimate(home: HomeCostFacts, choice: CostChoice): Cost | null {
@@ -48,37 +41,6 @@ const loanRow = (cost: Cost) =>
     (rest, part) => rest - Math.round(part),
     Math.round(cost.monthlyUsd),
   );
-
-function Rows({
-  title,
-  rows,
-}: {
-  title: string;
-  rows: { label: string; note?: string | null; value: number; isTotal?: boolean }[];
-}) {
-  return (
-    <div>
-      <h3 className="font-semibold">{title}</h3>
-      <dl className="mt-2">
-        {rows.map(({ label, note, value, isTotal }) => (
-          <div
-            key={label}
-            className={cn(
-              'flex items-baseline justify-between gap-4 border-t border-border py-2',
-              isTotal && 'font-semibold',
-            )}
-          >
-            <dt>
-              {label}
-              {note ? <span className="block text-small text-text-muted">{note}</span> : null}
-            </dt>
-            <dd>{formatUsd(value)}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  );
-}
 
 /** Chi phí thật của căn nhà. Chạy hoàn toàn ở trình duyệt, cùng công thức với bộ lọc của API. */
 export function HomeCost({ home }: { home: HomeCostFacts }) {
@@ -100,7 +62,7 @@ export function HomeCost({ home }: { home: HomeCostFacts }) {
   ) as Record<FieldName, number>;
   const cost = estimate(home, choice);
 
-  const change = (name: FieldName, text: string) => {
+  const change = (name: FieldName, text: string | undefined) => {
     setTyped({ ...typed, [name]: text });
     if (name !== 'downUsd') return;
     const amount = parseAmount(text);
@@ -108,21 +70,13 @@ export function HomeCost({ home }: { home: HomeCostFacts }) {
     else if (Number.isInteger(amount) && amount >= 0) rememberDownPayment(amount);
   };
   const field = (name: FieldName) => (
-    <Field key={name}>
-      <FieldLabel htmlFor={`${id}-${name}`}>{t(`cost.fields.${name}`)}</FieldLabel>
-      <Input
-        id={`${id}-${name}`}
-        inputMode="decimal"
-        autoComplete="off"
-        maxLength={12}
-        value={typed[name] ?? formatNumber(start[name])}
-        onChange={(event) => change(name, event.target.value)}
-        // Để trống rồi rời ô thì hiện lại số ban đầu.
-        onBlur={() => {
-          if (typed[name]?.trim() === '') setTyped({ ...typed, [name]: undefined });
-        }}
-      />
-    </Field>
+    <AmountField
+      key={name}
+      label={t(`cost.fields.${name}`)}
+      typed={typed[name]}
+      start={start[name]}
+      onChange={(text) => change(name, text)}
+    />
   );
   /** Khách đã sửa thì không cần nói số từ đâu ra. */
   const source = (name: FieldName, isListed = false) =>
@@ -173,7 +127,7 @@ export function HomeCost({ home }: { home: HomeCostFacts }) {
       </div>
       {cost ? (
         <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
-          <Rows
+          <AmountRows
             title={t('cost.monthlyParts')}
             rows={[
               { label: t('cost.rows.loan'), value: loanRow(cost) },
@@ -198,7 +152,7 @@ export function HomeCost({ home }: { home: HomeCostFacts }) {
               { label: t('cost.rows.monthly'), value: cost.monthlyUsd, isTotal: true },
             ]}
           />
-          <Rows
+          <AmountRows
             title={t('cost.cashParts')}
             rows={[
               { label: t('cost.rows.down'), value: cost.downUsd },

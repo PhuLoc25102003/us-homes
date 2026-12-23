@@ -1783,5 +1783,45 @@
     "duplicate": "Ya tienes una casa en esta dirección.",
     "location": "No encontramos esta dirección en el mapa. Corrígela o llena Latitude y Longitude.",
     "columns": "Revisa estas columnas: {{columns}}"
+  },
+  "sale": {
+    "title": "Lo que podrías recibir",
+    "intro": "Cambia cualquier número según tu casa. Nada de lo que escribes se nos envía.",
+    "fields": {
+      "priceUsd": "Precio de venta ($)",
+      "owedUsd": "Lo que aún debes por ella ($)",
+      "agentFeesPct": "Honorarios de agentes (%)",
+      "closingPct": "Costos de cierre (%)",
+      "repairsUsd": "Reparaciones o descuentos al comprador ($)"
+    },
+    "takeHome": "Recibes alrededor de",
+    "short": "Tendrías que poner alrededor de",
+    "parts": "A dónde va el dinero",
+    "rows": {
+      "price": "Precio de venta",
+      "owed": "Pago a tu banco",
+      "agentFees": "Honorarios de agentes",
+      "closing": "Costos de cierre",
+      "repairs": "Reparaciones y descuentos"
+    },
+    "agentFeesNote": "Siempre se pueden negociar. Incluyen lo que ofrezcas al agente del comprador.",
+    "closingNote": "Impuesto de transferencia, seguro de título y depósito en garantía. Varían según el estado.",
+    "disclaimer": "Es solo una estimación. No incluye impuestos sobre tu ganancia. Pide a tu agente los costos exactos por escrito antes de decidir."
+  },
+  "flyer": {
+    "title": "Folleto y cartel de casa abierta",
+    "intro": "Imprímelo o guárdalo como PDF. Para imprimir en otro idioma, cambia primero el idioma del sitio.",
+    "open": "Imprimir folleto",
+    "print": "Imprimir",
+    "home": "Folleto",
+    "sign": "Cartel de casa abierta",
+    "scan": "Escanea para ver todas las fotos, los costos y los horarios",
+    "qrTitle": "Código QR de la página de esta casa",
+    "welcome": "Te damos la bienvenida",
+    "signIn": "Escanea para registrarte y hacer preguntas",
+    "signInHint": "Apunta la cámara de tu teléfono al código. Verás todas las fotos y lo que cuesta de verdad esta casa.",
+    "noAgent": "Publica tu perfil para que aparezcan tu nombre y tu licencia.",
+    "visited": "Visité la casa abierta.",
+    "guestTitle": "Te damos la bienvenida a la casa abierta"
   }
 }
