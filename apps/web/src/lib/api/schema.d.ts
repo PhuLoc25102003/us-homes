@@ -1052,6 +1052,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/listings/{id}/report-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the owner has a working report link */
+        get: operations["ReportLinksController_find"];
+        put?: never;
+        /** Make a report link for the owner. The one made before stops working */
+        post: operations["ReportLinksController_share"];
+        /** Stop sharing. The link stops working right away */
+        delete: operations["ReportLinksController_stop"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/home-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** How much interest a home is getting, for its owner. Numbers only */
+        post: operations["HomeReportsController_open"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/saved-homes": {
         parameters: {
             query?: never;
@@ -3236,7 +3272,7 @@ export interface operations {
                         data: {
                             id: string;
                             /** @enum {string} */
-                            action: "listing.create" | "listing.update" | "listing.assign" | "listing.delete" | "listing.restore" | "listing.photo.add" | "listing.photo.update" | "listing.photo.delete" | "listing.open-house.add" | "listing.open-house.remove" | "staff.invite" | "staff.invite.cancel" | "staff.join" | "staff.role" | "staff.remove" | "mfa.reset" | "user.update" | "user.lock" | "user.unlock" | "lead.update" | "lead.assign" | "lead.export" | "seller-request.update" | "seller-request.assign" | "agent.profile.update" | "agent.photo.update" | "agent.photo.delete" | "mfa.enable" | "mfa.disable" | "mfa.backup-codes.renew" | "passkey.add" | "passkey.remove" | "user.rename" | "brokerage.update" | "password.change" | "session.end" | "lead.list" | "seller-request.list" | "user.list" | "user.view" | "user.export";
+                            action: "listing.create" | "listing.update" | "listing.assign" | "listing.delete" | "listing.restore" | "listing.photo.add" | "listing.photo.update" | "listing.photo.delete" | "listing.open-house.add" | "listing.open-house.remove" | "listing.report.share" | "listing.report.stop" | "staff.invite" | "staff.invite.cancel" | "staff.join" | "staff.role" | "staff.remove" | "mfa.reset" | "user.update" | "user.lock" | "user.unlock" | "lead.update" | "lead.assign" | "lead.export" | "seller-request.update" | "seller-request.assign" | "agent.profile.update" | "agent.photo.update" | "agent.photo.delete" | "mfa.enable" | "mfa.disable" | "mfa.backup-codes.renew" | "passkey.add" | "passkey.remove" | "user.rename" | "brokerage.update" | "password.change" | "session.end" | "lead.list" | "seller-request.list" | "user.list" | "user.view" | "user.export";
                             at: string;
                             actorName: string | null;
                             subject: {
@@ -3284,7 +3320,7 @@ export interface operations {
                         data: {
                             id: string;
                             /** @enum {string} */
-                            action: "listing.create" | "listing.update" | "listing.assign" | "listing.delete" | "listing.restore" | "listing.photo.add" | "listing.photo.update" | "listing.photo.delete" | "listing.open-house.add" | "listing.open-house.remove" | "staff.invite" | "staff.invite.cancel" | "staff.join" | "staff.role" | "staff.remove" | "mfa.reset" | "user.update" | "user.lock" | "user.unlock" | "lead.update" | "lead.assign" | "lead.export" | "seller-request.update" | "seller-request.assign" | "agent.profile.update" | "agent.photo.update" | "agent.photo.delete" | "mfa.enable" | "mfa.disable" | "mfa.backup-codes.renew" | "passkey.add" | "passkey.remove" | "user.rename" | "brokerage.update" | "password.change" | "session.end" | "lead.list" | "seller-request.list" | "user.list" | "user.view" | "user.export";
+                            action: "listing.create" | "listing.update" | "listing.assign" | "listing.delete" | "listing.restore" | "listing.photo.add" | "listing.photo.update" | "listing.photo.delete" | "listing.open-house.add" | "listing.open-house.remove" | "listing.report.share" | "listing.report.stop" | "staff.invite" | "staff.invite.cancel" | "staff.join" | "staff.role" | "staff.remove" | "mfa.reset" | "user.update" | "user.lock" | "user.unlock" | "lead.update" | "lead.assign" | "lead.export" | "seller-request.update" | "seller-request.assign" | "agent.profile.update" | "agent.photo.update" | "agent.photo.delete" | "mfa.enable" | "mfa.disable" | "mfa.backup-codes.renew" | "passkey.add" | "passkey.remove" | "user.rename" | "brokerage.update" | "password.change" | "session.end" | "lead.list" | "seller-request.list" | "user.list" | "user.view" | "user.export";
                             at: string;
                             actorName: string | null;
                             subject: {
@@ -4408,6 +4444,188 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    ReportLinksController_find: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            createdAt: string;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    ReportLinksController_share: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            token: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ReportLinksController_stop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HomeReportsController_open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            home: {
+                                id: string;
+                                /** @enum {string} */
+                                status: "active" | "pending" | "sold" | "off_market";
+                                /** @enum {string} */
+                                type: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                                priceUsd: number;
+                                beds: number;
+                                baths: number;
+                                sqft: number | null;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                latitude: number;
+                                longitude: number;
+                                /** @default null */
+                                hoaMonthlyUsd: number | null;
+                                /** @default null */
+                                propertyTaxYearlyUsd: number | null;
+                                coverPhotoUrl: string | null;
+                                listedAt: string;
+                                /** @default null */
+                                priceCutUsd: number | null;
+                                /** @default null */
+                                nextOpenHouse: {
+                                    id: string;
+                                    startsAt: string;
+                                    endsAt: string;
+                                    /** @enum {string} */
+                                    timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                                } | null;
+                                description: string;
+                                lotSqft: number | null;
+                                yearBuilt: number | null;
+                                photos: {
+                                    url: string;
+                                    alt: string;
+                                    width: number | null;
+                                    height: number | null;
+                                }[];
+                                /** @default [] */
+                                priceHistory: {
+                                    at: string;
+                                    priceUsd: number;
+                                    changeUsd: number | null;
+                                    status: ("active" | "pending" | "sold" | "off_market") | null;
+                                }[];
+                                attribution: {
+                                    source: string;
+                                    listingBrokerage: string | null;
+                                    updatedAt: string;
+                                };
+                                /** @default [] */
+                                openHouses: {
+                                    id: string;
+                                    startsAt: string;
+                                    endsAt: string;
+                                    /** @enum {string} */
+                                    timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                                }[];
+                                agent: {
+                                    id: string;
+                                    displayName: string;
+                                    /** @default null */
+                                    photoUrl: string | null;
+                                    /** @default null */
+                                    licenseNumber: string | null;
+                                } | null;
+                            };
+                            savedCount: number;
+                            messageCount: number;
+                            tourCount: number;
+                            weeks: {
+                                start: string;
+                                saved: number;
+                                messages: number;
+                            }[];
+                            tours: {
+                                count: number;
+                                next: {
+                                    date: string;
+                                    part: ("morning" | "afternoon" | "evening") | null;
+                                }[];
+                            };
+                        };
+                    };
+                };
             };
         };
     };

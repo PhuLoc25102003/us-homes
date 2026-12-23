@@ -103,15 +103,15 @@ model User {
   /// Quản lý công ty khoá, nên họ mở lại được. `false` là hỗ trợ của trang khoá.
   lockedByManager Boolean   @default(false)
 
-  brokerage              Brokerage?       @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
+  brokerage              Brokerage?         @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
   refreshSessions        RefreshSession[]
-  listings               Listing[]        @relation("ListingAgent")
+  listings               Listing[]          @relation("ListingAgent")
   savedHomes             SavedHome[]
   savedSearches          SavedSearch[]
   priceAlert             PriceAlert?
   searchGroup            SearchGroupMember?
-  assignedLeads          Lead[]           @relation("LeadAssignee")
-  assignedSellerRequests SellerRequest[]  @relation("SellerRequestAssignee")
+  assignedLeads          Lead[]             @relation("LeadAssignee")
+  assignedSellerRequests SellerRequest[]    @relation("SellerRequestAssignee")
   agentProfile           AgentProfile?
   oauthAccounts          OAuthAccount[]
   sessions               Session[]
@@ -272,6 +272,7 @@ model Listing {
   saved       SavedHome[]
   priceEvents ListingPriceEvent[]
   openHouses  OpenHouse[]
+  reportLink  ListingReportLink?
 
   @@unique([source, externalId])
   @@index([state, city, status, priceUsd])
@@ -280,6 +281,16 @@ model Listing {
   @@index([status, monthlyDefaultDownUsd])
   @@index([agentId])
   @@index([brokerageId])
+}
+
+/// Link riêng cho chủ nhà xem căn nhà được quan tâm ra sao. Mỗi nhà một link.
+model ListingReportLink {
+  listingId String   @id
+  /// SHA-256 của mã trong link.
+  tokenHash String   @unique
+  createdAt DateTime @default(now())
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 }
 
 model ListingPhoto {
@@ -370,6 +381,7 @@ model SavedHome {
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
   @@id([userId, listingId])
+  @@index([listingId, createdAt])
   @@index([userId, createdAt])
 }
 

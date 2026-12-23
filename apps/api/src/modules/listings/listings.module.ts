@@ -1,5 +1,8 @@
 import { Module } from '@nestjs/common';
 import { BrokeragesModule } from '../brokerages/brokerages.module';
+import { HomeReportsController } from './home-reports.controller';
+import { HomeReportsRepository } from './home-reports.repository';
+import { HomeReportsService } from './home-reports.service';
 import { ListingPhotosController } from './listing-photos.controller';
 import { ListingPhotosRepository } from './listing-photos.repository';
 import { ListingPhotosService } from './listing-photos.service';
@@ -9,10 +12,17 @@ import { ListingsService } from './listings.service';
 import { OpenHousesController } from './open-houses.controller';
 import { OpenHousesRepository } from './open-houses.repository';
 import { OpenHousesService } from './open-houses.service';
+import { ReportLinksController } from './report-links.controller';
 
 @Module({
   imports: [BrokeragesModule],
-  controllers: [ListingsController, ListingPhotosController, OpenHousesController],
+  controllers: [
+    ListingsController,
+    ListingPhotosController,
+    OpenHousesController,
+    ReportLinksController,
+    HomeReportsController,
+  ],
   providers: [
     ListingsService,
     ListingsRepository,
@@ -20,6 +30,8 @@ import { OpenHousesService } from './open-houses.service';
     ListingPhotosRepository,
     OpenHousesService,
     OpenHousesRepository,
+    HomeReportsService,
+    HomeReportsRepository,
   ],
   exports: [ListingsRepository],
 })

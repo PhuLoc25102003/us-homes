@@ -15,7 +15,7 @@ import {
   type UpdateFollowUpInput,
 } from '@homes/shared';
 import { cursorPage, newestPage, ok } from '../../common/base/pagination';
-import { DAY_MS, lastWeeks } from '../../common/base/weeks';
+import { DAY_MS, lastWeeks, usToday } from '../../common/base/weeks';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
@@ -41,11 +41,6 @@ const toLead = ({ listing: { deletedAt, ...listing }, assignee, ...lead }: LeadR
   tourDate: lead.tourDate?.toISOString().slice(0, 10) ?? null,
   listing: { ...listing, isRemoved: deletedAt !== null },
 });
-
-/** Hawaii là nơi sang ngày mới muộn nhất, nên buổi hẹn hôm nay không mất sớm ở bất kỳ bang nào. */
-const LATEST_UTC_OFFSET_MS = 10 * 3_600_000;
-const usToday = () =>
-  new Date(new Date(Date.now() - LATEST_UTC_OFFSET_MS).toISOString().slice(0, 10));
 
 const leadNotFound = () =>
   new AppError(ERROR_CODES.LEAD_NOT_FOUND, 'Lead not found', HttpStatus.NOT_FOUND);
