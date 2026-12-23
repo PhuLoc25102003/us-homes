@@ -16,6 +16,9 @@ interface Props {
   settings: ReactNode;
 }
 
+/** Dòng sau vào trễ hơn dòng trước một nhịp. */
+const rowDelay = (row: number) => ({ animationDelay: `${40 + row * 30}ms` });
+
 /**
  * Menu cho màn hẹp, dùng `popover` của trình duyệt: phím Esc, bấm ra ngoài, trả focus và
  * `aria-expanded` có sẵn, mở được cả khi chưa có JS.
@@ -36,7 +39,7 @@ export function SiteMenu({ links, title, account, settings }: Props) {
         ref={panel}
         id={id}
         popover="auto"
-        className="on-brand inset-x-0 top-0 bottom-auto m-0 w-full max-w-none border-0 p-0 shadow-md backdrop:bg-overlay"
+        className="menu-panel on-brand inset-x-0 top-0 bottom-auto m-0 w-full max-w-none border-0 p-0 shadow-md backdrop:bg-overlay"
       >
         <nav aria-label={t('nav.main')} className="gutter flex flex-col pt-3 pb-4">
           {/* Cùng chỗ với logo và nút mở menu của header, nên mở menu không thấy gì nhảy. */}
@@ -53,8 +56,8 @@ export function SiteMenu({ links, title, account, settings }: Props) {
             </Button>
           </div>
           <ul className="mt-2 divide-y divide-brand-border/40">
-            {links.map(({ href, label }) => (
-              <li key={href}>
+            {links.map(({ href, label }, row) => (
+              <li key={href} className="menu-row" style={rowDelay(row)}>
                 <AppLink
                   href={href}
                   onClick={() => panel.current?.hidePopover()}
@@ -65,8 +68,18 @@ export function SiteMenu({ links, title, account, settings }: Props) {
               </li>
             ))}
           </ul>
-          <div className="mt-4 grid grid-cols-2 gap-3 empty:hidden">{account}</div>
-          <div className="-mx-4 mt-3 flex items-center justify-between">{settings}</div>
+          <div
+            className="menu-row mt-4 grid grid-cols-2 gap-3 empty:hidden"
+            style={rowDelay(links.length)}
+          >
+            {account}
+          </div>
+          <div
+            className="menu-row -mx-4 mt-3 flex items-center justify-between"
+            style={rowDelay(links.length + 1)}
+          >
+            {settings}
+          </div>
         </nav>
       </div>
     </div>
