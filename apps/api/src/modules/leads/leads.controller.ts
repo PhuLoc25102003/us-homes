@@ -24,6 +24,7 @@ import {
   leadCreatedResponseSchema,
   leadExportQuerySchema,
   leadListResponseSchema,
+  overviewResponseSchema,
   tourQuerySchema,
   updateFollowUpSchema,
 } from '@homes/shared';
@@ -137,6 +138,15 @@ export class LeadsController {
   @ApiZodResponse(inboxCountsResponseSchema)
   counts(@CurrentUser() user: CurrentUserData) {
     return this.leads.counts(user);
+  }
+
+  @Get('overview')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Numbers for the overview page: own clients, or the whole brokerage' })
+  @ApiZodResponse(overviewResponseSchema)
+  overview(@CurrentUser() user: CurrentUserData) {
+    return this.leads.overview(user);
   }
 
   /** Chỉ trong công ty của người gọi: lead của công ty khác trả 404. */

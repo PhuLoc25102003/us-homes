@@ -59,6 +59,33 @@ export const inboxCountsSchema = z.object({ leads: z.number(), sellerRequests: z
 export type InboxCounts = z.infer<typeof inboxCountsSchema>;
 export const inboxCountsResponseSchema = envelope(inboxCountsSchema);
 
+/** Trang Overview đếm khách mới trong chừng này tuần, và thời gian trả lời trong chừng này ngày. */
+export const OVERVIEW_WEEKS = 12;
+export const REPLY_TIME_DAYS = 30;
+export const UPCOMING_TOUR_DAYS = 7;
+
+/** Chỉ có số đếm và tên nhân viên, không có dữ liệu của khách. */
+export const overviewSchema = z.object({
+  upcomingTours: z.number(),
+  /** `null` khi chưa trả lời tin nào trong khoảng này. */
+  medianReplyMinutes: z.number().nullable(),
+  /** Đủ `OVERVIEW_WEEKS` tuần, cũ trước. `start` là thứ Hai, theo UTC. */
+  weeks: z.array(z.object({ start: z.string(), buyers: z.number(), sellers: z.number() })),
+  /** Khách đang mở của từng người, nhiều khách chờ trước. `null` khi người gọi không phải quản lý. */
+  agents: z
+    .array(
+      z.object({
+        /** `null` là khách chưa có ai phụ trách. */
+        person: assignedAgentSchema,
+        waiting: z.number(),
+        contacted: z.number(),
+      }),
+    )
+    .nullable(),
+});
+export type Overview = z.infer<typeof overviewSchema>;
+export const overviewResponseSchema = envelope(overviewSchema);
+
 export const TOUR_PARTS = ['morning', 'afternoon', 'evening'] as const;
 export const tourPartSchema = z.enum(TOUR_PARTS);
 export type TourPart = z.infer<typeof tourPartSchema>;

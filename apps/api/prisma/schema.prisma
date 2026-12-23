@@ -424,6 +424,8 @@ model Lead {
   tourDate        DateTime?  @db.Date
   tourPart        TourPart?
   status          LeadStatus @default(new)
+  /// Lúc tin rời trạng thái `new` lần đầu. Trống với tin chưa trả lời và tin có trước cột này.
+  firstRepliedAt  DateTime?
   /// Ghi chú nội bộ của công ty, khách không thấy.
   note            String     @default("")
   createdAt       DateTime   @default(now())
