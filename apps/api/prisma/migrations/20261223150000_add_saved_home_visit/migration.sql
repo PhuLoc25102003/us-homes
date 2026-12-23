@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "SavedHome" ADD COLUMN "checks" JSONB NOT NULL DEFAULT '{}',
+ADD COLUMN "rating" SMALLINT;

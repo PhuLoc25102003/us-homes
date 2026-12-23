@@ -28,7 +28,7 @@ PostgreSQL 17 + PostGIS (`postgis/postgis:17-3.5`). Prisma 7 với driver adapte
 
 Không còn dùng, xoá ở lần deploy sau: `RefreshSession`, `OAuthAccount`, `User.passwordHash`, `User.tokenVersion`.
 
-`SavedHome.note` là ghi chú riêng của người lưu: không trả cho agent hay công ty, mất khi bỏ lưu nhà, có trong bản tải dữ liệu cá nhân.
+`SavedHome.note`, `rating`, `checks` là ghi chú, điểm và danh sách đã xem của riêng người lưu: không trả cho agent hay công ty, mất khi bỏ lưu nhà, có trong bản tải dữ liệu cá nhân.
 
 `SavedSearch` giữ bộ lọc dạng JSON, đọc ra luôn qua `savedSearchFiltersSchema`. `filterKey` là cùng bộ lọc viết theo dạng cố định, unique theo người dùng để không lưu trùng. Nhà mới là nhà đang bán có `listedAt` sau `lastViewedAt`.
 

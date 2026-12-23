@@ -18,6 +18,7 @@ export const routes = {
   account: '/account',
   savedHomes: '/account/saved',
   sentMessages: '/account/messages',
+  visitNotes: (id: string) => `/account/saved/${encodeURIComponent(id)}`,
   compareHomes: '/account/saved/compare',
   manageHomes: '/account/homes',
   newHome: '/account/homes/new',

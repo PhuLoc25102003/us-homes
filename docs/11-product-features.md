@@ -197,7 +197,7 @@ Các mục A đến F đã xong. Đánh giá lại từ code đang chạy: việ
 
 # Đợt đánh giá thứ ba (23/12/2026)
 
-So với Zillow và Redfin (nghiên cứu ngày 23/12/2026): họ mạnh ở dữ liệu và tìm bằng AI, web của một công ty môi giới không đua nổi. Chỗ thắng được là nói rõ tiền: thuế, bảo hiểm và sửa chữa là các khoản làm chủ nhà bất ngờ nhất sau khi mua. Làm J trước. Các ý còn lại chưa làm: sổ tay đi xem nhà, tìm nhà cùng người thân, cổng theo dõi cho người bán.
+So với Zillow và Redfin (nghiên cứu ngày 23/12/2026): họ mạnh ở dữ liệu và tìm bằng AI, web của một công ty môi giới không đua nổi. Chỗ thắng được là nói rõ tiền: thuế, bảo hiểm và sửa chữa là các khoản làm chủ nhà bất ngờ nhất sau khi mua. Làm J trước, rồi K. Các ý còn lại chưa làm: tìm nhà cùng người thân, cổng theo dõi cho người bán.
 
 ## J. Chi phí thật của căn nhà
 
@@ -216,3 +216,19 @@ So với Zillow và Redfin (nghiên cứu ngày 23/12/2026): họ mạnh ở d�
 - Bốn cột tự tính trong bảng `Listing`. Trả trước `D` thì `(P − D)·k + E ≤ M` cũng là `P·k + E ≤ M + D·k`, nên chỉ cần cột `P·k + E` là lọc được với mọi `D`. Đổi lãi suất hay mức ước tính thì phải thêm migration dựng lại cột; test sẽ báo nếu quên.
 
 **Không làm:** hỏi thu nhập, nợ, điểm tín dụng; nói khách "đủ khả năng mua"; lấy lãi suất theo từng ngân hàng.
+
+## K. Sổ đi xem nhà
+
+Xem vài căn trong một ngày là lẫn căn này với căn kia, và về nhà mới nhớ ra chưa mở thử vòi nước. Sổ này cho khách biết cần xem gì, ghi lại ngay tại chỗ và so sánh sau đó.
+
+**Tiêu chí**
+
+- [x] Mỗi nhà đã lưu có một trang ghi khi đi xem: chấm điểm 1 đến 5, danh sách các thứ cần xem (bên ngoài, bên trong, điện nước), mỗi thứ chọn "Good" hoặc "Problem", và ghi chú riêng sẵn có.
+- [x] Dùng bằng một tay trên điện thoại: nút cao 44 px, bấm lần nữa là bỏ chọn, tự lưu. Mất mạng thì nói rõ và tự gửi khi có mạng lại, miễn là chưa đóng trang.
+- [x] Trang nhà đã lưu hiện điểm và số vấn đề của từng căn. Bảng so sánh có thêm dòng điểm và dòng các vấn đề.
+- [x] Chỉ người lưu đọc được. Bỏ lưu thì mất, bấm hoàn tác thì lấy lại đủ. Có trong bản tải dữ liệu cá nhân.
+- [x] Danh sách chỉ nói về căn nhà, không hỏi về hàng xóm, trường học hay an ninh khu phố (luật Fair Housing).
+
+**Kỹ thuật:** cột `SavedHome.rating` và `SavedHome.checks` (JSON, kiểm bằng `visitChecksSchema`). `PUT /saved-homes/:id/visit` ghi đè cả hai, nên gửi lại bao nhiêu lần cũng như một.
+
+**Không làm:** chụp ảnh khi đi xem, chia sẻ sổ với người khác, tự chấm căn nhà thay khách. Danh sách không thay cho người kiểm định nhà (home inspector), và trang nói rõ điều đó.

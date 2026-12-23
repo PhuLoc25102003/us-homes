@@ -3,6 +3,7 @@ import { envelope } from './api';
 import { oauthProviderSchema, roleSchema } from './auth';
 import { tourPartSchema } from './lead';
 import { passkeySchema } from './passkey';
+import { visitChecksSchema, visitSchema } from './saved-home';
 import { savedSearchSchema } from './saved-search';
 
 /**
@@ -39,6 +40,8 @@ export const accountExportSchema = z.object({
       state: z.string(),
       postalCode: z.string(),
       note: z.string(),
+      rating: visitSchema.shape.rating,
+      checks: visitChecksSchema,
       savedAt: z.string(),
     }),
   ),

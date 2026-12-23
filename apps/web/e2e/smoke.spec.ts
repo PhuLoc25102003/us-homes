@@ -474,6 +474,29 @@ test('a buyer writes a note and compares saved homes', async ({ page }) => {
   await expect(cards.nth(0).getByLabel('Your note')).toHaveValue('Quiet street, small yard');
   await page.keyboard.press('Escape');
 
+  // Sổ đi xem: bấm là lưu, bấm lại là bỏ, còn sau khi tải lại, và hiện ở thẻ nhà.
+  await cards
+    .nth(0)
+    .getByRole('link', { name: /^Visit notes/ })
+    .click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Visit notes' })).toBeVisible();
+  const mark = (item: string, name: string) =>
+    page.getByRole('group', { name: item }).getByRole('button', { name });
+  await page.getByRole('radio', { name: '4' }).check({ force: true });
+  await mark('Roof and gutters', 'Good').click();
+  await mark('Water pressure', 'Problem').click();
+  await mark('Parking', 'Good').click();
+  await mark('Parking', 'Good').click();
+  await expect(page.getByRole('status').filter({ hasText: '2 of 15 checked' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('radio', { name: '4' })).toBeChecked();
+  await expect(mark('Water pressure', 'Problem')).toHaveAttribute('aria-pressed', 'true');
+  await expect(mark('Parking', 'Good')).toHaveAttribute('aria-pressed', 'false');
+  await settle(page);
+  await expectAccessible(page);
+  await page.getByRole('main').getByRole('link', { name: 'Saved homes' }).click();
+  await expect(cards.nth(0).getByRole('link', { name: /^4 of 5, 1 problem/ })).toBeVisible();
+
   // Mở ra mà không ghi gì thì rời ô là đóng lại, và các thẻ luôn cao bằng nhau.
   await cards.nth(1).getByRole('button', { name: 'Add a note' }).click();
   await expect(cards.nth(1).getByLabel('Your note')).toBeFocused();
@@ -499,6 +522,10 @@ test('a buyer writes a note and compares saved homes', async ({ page }) => {
   const table = page.getByRole('table');
   await expect(table.getByRole('columnheader')).toHaveCount(3);
   await expect(table.getByRole('row', { name: /^Your note/ })).toContainText('Quiet street');
+  await expect(table.getByRole('row', { name: /^Your rating/ })).toContainText('4 of 5');
+  await expect(table.getByRole('row', { name: /^Problems you found/ })).toContainText(
+    'Water pressure',
+  );
   const price = table.getByRole('row', { name: /^Price/ }).first();
   await expect(price.getByText('$689,000')).toContainText('(best)');
   await expect(price).toContainText('+$431,000');

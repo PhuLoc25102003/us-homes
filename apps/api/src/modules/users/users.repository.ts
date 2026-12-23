@@ -321,6 +321,8 @@ export class UsersRepository extends BaseRepository {
           select: {
             listingId: true,
             note: true,
+            rating: true,
+            checks: true,
             createdAt: true,
             listing: { select: { addressLine: true, city: true, state: true, postalCode: true } },
           },

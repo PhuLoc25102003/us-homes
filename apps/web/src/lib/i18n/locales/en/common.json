@@ -215,7 +215,7 @@
     "priceEmailOff": "Email me price cuts",
     "priceEmailStarted": "We will email you when a saved home costs less, once a day at most.",
     "priceEmailStopped": "No more emails about price cuts.",
-    "removedWithNote": "Home and its note removed.",
+    "removedWithNote": "Home and your notes removed.",
     "undo": "Undo"
   },
   "searches": {
@@ -1029,6 +1029,66 @@
     "left_other": "{{count}} characters left",
     "done": "Done",
     "edit": "Edit note"
+  },
+  "visit": {
+    "title": "Visit notes",
+    "intro": "Check these while you are at the home. Everything saves as you tap, and only you can see it.",
+    "rating": "Your rating",
+    "notRated": "Not rated",
+    "score": "{{rating}} of {{max}}",
+    "found": "Problems you found",
+    "problems_zero": "No problems found",
+    "problems_one": "{{count}} problem",
+    "problems_other": "{{count}} problems",
+    "progress": "{{count}} of {{total}} checked",
+    "offline": "No connection. Keep this page open and we will save when you are back online.",
+    "failed": "We could not save your last change.",
+    "emptyTitle": "This home is not in your saved homes",
+    "emptyHint": "Save a home first, then write visit notes for it.",
+    "disclaimer": "This list helps you remember what you saw. It does not replace a professional home inspection.",
+    "marks": {
+      "good": "Good",
+      "problem": "Problem"
+    },
+    "groups": {
+      "outside": "Outside",
+      "inside": "Inside",
+      "systems": "Water, heat and power"
+    },
+    "items": {
+      "roof": "Roof and gutters",
+      "walls": "Walls and foundation",
+      "yard": "Yard and drainage",
+      "parking": "Parking",
+      "layout": "Layout",
+      "light": "Natural light",
+      "kitchen": "Kitchen",
+      "storage": "Storage",
+      "smell": "Damp and smells",
+      "noise": "Noise",
+      "water": "Water pressure",
+      "heating": "Heating and cooling",
+      "windows": "Windows and doors",
+      "outlets": "Outlets and lights",
+      "signal": "Phone signal"
+    },
+    "hints": {
+      "roof": "Look for missing shingles and sagging.",
+      "walls": "Look for long or wide cracks.",
+      "yard": "Look for standing water near the house.",
+      "parking": "Check that your car fits.",
+      "layout": "Walk from the bedrooms to the kitchen.",
+      "light": "Turn the lamps off and look around.",
+      "kitchen": "Open the cabinets and look under the sink.",
+      "storage": "Count the closets and look inside.",
+      "smell": "Check the basement and the corners.",
+      "noise": "Close the windows and listen for a minute.",
+      "water": "Run the shower and a tap together.",
+      "heating": "Turn it on and ask how old it is.",
+      "windows": "Open and close a few.",
+      "outlets": "Count the outlets in each room.",
+      "signal": "Check the bars in every room."
+    }
   },
   "compare": {
     "title": "Compare homes",
