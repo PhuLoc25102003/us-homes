@@ -21,6 +21,18 @@ export function describePrice(
   return null;
 }
 
+/** Mức trả mỗi tháng đang lọc, `null` khi không lọc. */
+export function describeMonthly(
+  t: TFunction,
+  { maxMonthly, downUsd }: Nullable<Pick<SavedSearchFilters, 'maxMonthly' | 'downUsd'>>,
+): string | null {
+  if (maxMonthly == null) return null;
+  const price = formatUsd(maxMonthly);
+  return downUsd == null
+    ? t('filters.monthlyUpTo', { price })
+    : t('filters.monthlyWithDown', { price, down: formatUsdShort(downUsd) });
+}
+
 /** Số phòng đang lọc, `null` khi không lọc. */
 export function describeRooms(
   t: TFunction,
@@ -43,6 +55,7 @@ export function describeEach(
   return {
     place: formatPlace({ city, state, zip }),
     price: describePrice(t, filters),
+    monthly: describeMonthly(t, filters),
     beds: describeRooms(t, { beds }),
     baths: describeRooms(t, { baths }),
     type: type ? t(`filters.types.${type}`) : null,

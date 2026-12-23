@@ -13,6 +13,8 @@ const empty: SearchState = {
   minSqft: null,
   minYear: null,
   maxHoa: null,
+  maxMonthly: null,
+  downUsd: null,
   keyword: null,
   openHouse: null,
   sort: 'newest',
@@ -59,6 +61,14 @@ describe('điều kiện thêm', () => {
       expect(searchParsers.minYear.parse(text)).toBeNull();
     for (const text of ['', 'a', 'a'.repeat(51)])
       expect(searchParsers.keyword.parse(text)).toBeNull();
+  });
+
+  it('tiền trả trước chỉ gửi đi khi có mức trả mỗi tháng', () => {
+    expect(toFilters({ ...empty, downUsd: 50_000 })).not.toHaveProperty('downUsd');
+    expect(toFilters({ ...empty, maxMonthly: 4000, downUsd: 0 })).toMatchObject({
+      maxMonthly: 4000,
+      downUsd: 0,
+    });
   });
 
   it('gửi lên API, kể cả HOA bằng 0', () => {

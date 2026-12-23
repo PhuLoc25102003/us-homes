@@ -19,11 +19,14 @@ import { SaveButton } from './save-button';
 export function ListingCard({
   listing,
   priority = false,
+  monthlyUsd,
   onPhoto,
   className,
 }: {
   listing: Card;
   priority?: boolean;
+  /** Tiền trả mỗi tháng, khi khách đang tìm theo số này. */
+  monthlyUsd?: number;
   /** Nút đặt ở góc dưới của ảnh. */
   onPhoto?: ReactNode;
   className?: string;
@@ -71,6 +74,11 @@ export function ListingCard({
             <p className="text-h3 font-semibold">{formatUsd(listing.priceUsd)}</p>
             <PriceCut amount={listing.priceCutUsd} />
           </div>
+          {monthlyUsd === undefined ? null : (
+            <p className="font-medium text-primary">
+              {t('listing.monthly', { price: formatUsd(monthlyUsd) })}
+            </p>
+          )}
           <p className="text-small text-text-muted">
             {t('listing.beds', { count: listing.beds })} ·{' '}
             {t('listing.baths', { count: listing.baths })}

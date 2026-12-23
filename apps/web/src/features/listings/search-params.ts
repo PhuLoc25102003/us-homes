@@ -31,7 +31,7 @@ const parseAsBbox = createParser({
 });
 
 /** Số theo đúng giới hạn của API. Ngoài giới hạn thì coi như không lọc. */
-const parseAsFilter = (field: 'minSqft' | 'minYear' | 'maxHoa') =>
+const parseAsFilter = (field: 'minSqft' | 'minYear' | 'maxHoa' | 'maxMonthly' | 'downUsd') =>
   createParser<number>({
     parse: (value) =>
       value ? (listingFiltersSchema.shape[field].safeParse(value).data ?? null) : null,
@@ -56,6 +56,8 @@ export const searchParsers = {
   type: parseAsStringLiteral(PROPERTY_TYPES),
   minPrice: parseAsInteger,
   maxPrice: parseAsInteger,
+  maxMonthly: parseAsFilter('maxMonthly'),
+  downUsd: parseAsFilter('downUsd'),
   beds: parseAsInteger,
   baths: parseAsFloat,
   minSqft: parseAsFilter('minSqft'),
@@ -104,6 +106,8 @@ export const NO_FILTERS = {
   type: null,
   minPrice: null,
   maxPrice: null,
+  maxMonthly: null,
+  downUsd: null,
   beds: null,
   baths: null,
   minSqft: null,
@@ -136,6 +140,7 @@ export function toPriceRange({ minPrice, maxPrice }: SearchState) {
 /** Đổi state trên URL thành bộ lọc gửi API, bỏ các giá trị rỗng. */
 export function toFilters(state: SearchState): ListingFilters {
   const { type, beds, baths, sort, minSqft, minYear, maxHoa, keyword, openHouse } = state;
+  const { maxMonthly, downUsd } = state;
   const { state: usState, city, zip } = toPlace(state);
   const { minPrice, maxPrice } = toPriceRange(state);
   return {
@@ -147,6 +152,9 @@ export function toFilters(state: SearchState): ListingFilters {
     ...(type ? { type } : {}),
     ...(minPrice != null ? { minPrice } : {}),
     ...(maxPrice != null ? { maxPrice } : {}),
+    ...(maxMonthly != null ? { maxMonthly } : {}),
+    // Một mình tiền trả trước không lọc gì.
+    ...(maxMonthly != null && downUsd != null ? { downUsd } : {}),
     ...(beds != null ? { beds } : {}),
     ...(baths != null ? { baths } : {}),
     ...(minSqft != null ? { minSqft } : {}),

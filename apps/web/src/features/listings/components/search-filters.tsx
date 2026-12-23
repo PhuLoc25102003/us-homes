@@ -9,10 +9,11 @@ import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-import { describePrice, describeRooms } from '../describe-filters';
+import { describeMonthly, describePrice, describeRooms } from '../describe-filters';
 import { NO_FILTERS, searchParsers, toFilters, toPlace, toPriceRange } from '../search-params';
 import { ChoicePills } from './choice-pills';
 import { DebouncedInput } from '@/components/common/debounced-input';
+import { MonthlyFilter } from './monthly-filter';
 import { MoreFilters } from './more-filters';
 import { PlaceSearch } from './place-search';
 import { PriceRange } from './price-range';
@@ -75,6 +76,8 @@ export function SearchFilters() {
   ).length;
   const { minPrice, maxPrice } = toPriceRange(state);
   const place = toPlace(state);
+  const { maxMonthly, downUsd } = state;
+  const monthly = describeMonthly(t, { maxMonthly, downUsd });
 
   const price = describePrice(t, { minPrice, maxPrice });
   const rooms = describeRooms(t, { beds, baths });
@@ -83,7 +86,15 @@ export function SearchFilters() {
     ...ROOMS.map((count) => ({ value: count, label: `${count}+` })),
   ];
   const isFiltered = Boolean(
-    place.city || place.state || place.zip || price || rooms || type || moreCount || bbox,
+    place.city ||
+    place.state ||
+    place.zip ||
+    price ||
+    monthly ||
+    rooms ||
+    type ||
+    moreCount ||
+    bbox,
   );
 
   return (
@@ -115,6 +126,9 @@ export function SearchFilters() {
             />
           </Field>
         </div>
+      </FilterMenu>
+      <FilterMenu name={t('filters.monthly')} value={monthly}>
+        <MonthlyFilter value={{ maxMonthly, downUsd }} onChange={(next) => void setState(next)} />
       </FilterMenu>
       <FilterMenu name={t('filters.rooms')} value={rooms}>
         <ChoicePills

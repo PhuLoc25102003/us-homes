@@ -140,6 +140,7 @@ Theo `docs/09-tech-stack.md`.
 - [x] Tự lo tài khoản: đổi tên, mật khẩu, xem thiết bị đang đăng nhập, xem lại tin đã gửi (mục G ở `docs/11-product-features.md`) (#87).
 - [x] Quản lý sửa được việc lỡ tay: khôi phục nhà đã gỡ, tạm khoá nhân viên, sửa thông tin công ty (mục H) (#87).
 - [x] Không để lỡ khách: tìm trong hộp thư, lịch hẹn xem nhà, tải danh sách khách (mục I) (#87).
+- [x] Chi phí thật của căn nhà ở trang nhà; tìm nhà theo tiền trả mỗi tháng và tiền trả trước (mục J) (#93).
 - [ ] Hỗ trợ hệ thống tạo công ty mới và mời quản lý đầu tiên, làm khi có công ty thứ hai dùng web.
 - [x] Trang dưới `/account` không còn chớp khung chờ khi mở; link chia sẻ luôn có ảnh (#40).
 - [x] Bản đồ: tìm khi kéo (`/listings/map` theo bbox) (#20).

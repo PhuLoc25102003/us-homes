@@ -23,18 +23,25 @@ describe('so sánh nhà', () => {
     expect(isDifferent([null, null])).toBe(false);
   });
 
-  it('trả góp cộng thuế và HOA, thiếu thì bỏ qua', () => {
-    const home = { priceUsd: 500_000, propertyTaxYearlyUsd: null, hoaMonthlyUsd: null };
+  it('tiền mỗi tháng cộng thuế, bảo hiểm và HOA, thiếu thuế thì ước tính', () => {
+    const home = {
+      type: 'condo' as const,
+      priceUsd: 500_000,
+      propertyTaxYearlyUsd: null,
+      hoaMonthlyUsd: null,
+    };
     const base = monthlyPayment(home);
-    expect(base).toBeCloseTo(2594.39, 1);
+    // Vay 2.594,39, thuế 458,33, bảo hiểm 250.
+    expect(base).toBeCloseTo(3302.72, 1);
     expect(monthlyPayment({ ...home, propertyTaxYearlyUsd: 1200, hoaMonthlyUsd: 50 })).toBeCloseTo(
-      base + 150,
+      base - 458.33 + 150,
       1,
     );
   });
 });
 
 const HOME = {
+  type: 'single_family' as const,
   status: 'active' as const,
   priceUsd: 700_000,
   propertyTaxYearlyUsd: null,

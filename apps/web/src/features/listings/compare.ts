@@ -1,4 +1,4 @@
-import { DEFAULT_LOAN, estimateMonthlyPayment, type ListingDetail } from '@homes/shared';
+import { estimateHomeCost, type HomeCostFacts, type ListingDetail } from '@homes/shared';
 import { createParser, createSerializer, parseAsArrayOf, parseAsStringLiteral } from 'nuqs/server';
 
 export const MIN_COMPARED = 2;
@@ -17,16 +17,8 @@ export const compareParser = createParser<string[]>({
 /** `serializeCompared(routes.compareHomes, { homes })`. */
 export const serializeCompared = createSerializer({ homes: compareParser });
 
-type PaymentFacts = Pick<ListingDetail, 'priceUsd' | 'propertyTaxYearlyUsd' | 'hoaMonthlyUsd'>;
-
-/** Trả góp mỗi tháng với khoản vay giả định, gồm thuế và HOA nếu nhà có ghi. */
-export const monthlyPayment = ({ priceUsd, propertyTaxYearlyUsd, hoaMonthlyUsd }: PaymentFacts) =>
-  estimateMonthlyPayment({
-    ...DEFAULT_LOAN,
-    priceUsd,
-    propertyTaxYearlyUsd: propertyTaxYearlyUsd ?? 0,
-    hoaMonthlyUsd: hoaMonthlyUsd ?? 0,
-  }).totalMonthlyUsd;
+/** Tiền trả mỗi tháng với khoản vay giả định, cùng số với trang nhà khi khách chưa nhập gì. */
+export const monthlyPayment = (home: HomeCostFacts) => estimateHomeCost(home).monthlyUsd;
 
 /** So bằng chữ khách nhìn thấy: hai số làm tròn ra giống nhau thì không in đậm. */
 export const isDifferent = (values: (string | null)[]) => new Set(values).size > 1;
@@ -46,7 +38,7 @@ export const PRIORITIES = ['cost', 'space', 'rooms', 'newer'] as const;
 export type Priority = (typeof PRIORITIES)[number];
 export const priorityParser = parseAsArrayOf(parseAsStringLiteral(PRIORITIES)).withDefault([]);
 
-type RankedFacts = PaymentFacts & Pick<ListingDetail, 'status' | 'sqft' | 'beds' | 'yearBuilt'>;
+type RankedFacts = HomeCostFacts & Pick<ListingDetail, 'status' | 'sqft' | 'beds' | 'yearBuilt'>;
 
 const MEASURES: Record<Priority, { of: (home: RankedFacts) => number | null; better: Better }> = {
   // Làm tròn như số khách thấy, để hai căn cùng số tiền là bằng nhau.
