@@ -12,7 +12,7 @@ import { useLocale } from '@/lib/use-locale';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { cn } from '@/lib/utils';
 import { useInboxCounts, useOverview } from '../hooks';
-import { NextTours, WaitingClients } from './next-clients';
+import { DueClients, NextTours, WaitingClients } from './next-clients';
 import { Workload } from './workload';
 
 /**
@@ -39,7 +39,7 @@ export function OverviewPanel({ homes }: { homes: ReactNode }) {
     );
   }
   const { upcomingTours, medianReplyMinutes, weeks, agents } = overview.data;
-  const { leads, sellerRequests } = counts.data;
+  const { leads, sellerRequests, dueLeads } = counts.data;
   const total = leads + sellerRequests;
   const inbox = toPath(routes.inbox);
   const buyersHref = `${inbox}?status=new`;
@@ -73,6 +73,7 @@ export function OverviewPanel({ homes }: { homes: ReactNode }) {
         ]}
       />
       <div className="grid items-start gap-6 xl:grid-cols-2">
+        {dueLeads > 0 ? <DueClients /> : null}
         {agents ? (
           <Workload {...agents} />
         ) : (

@@ -304,9 +304,10 @@ Chủ nhà hay gọi agent chỉ để hỏi "có ai xem nhà tôi chưa". Trang
 
 Khách là một công ty nhỏ hoặc một agent tự làm. Ưu tiên việc đỡ công mỗi ngày, hạn chế thêm mục menu.
 
-| Ai        | Vướng ở đâu                                   | Lợi ích | Công | Mục |
-| --------- | --------------------------------------------- | ------- | ---- | --- |
-| Người mua | Không đọc tốt tiếng Anh hay tiếng Tây Ban Nha | Cao     | Vừa  | P   |
+| Ai        | Vướng ở đâu                                       | Lợi ích | Công | Mục |
+| --------- | ------------------------------------------------- | ------- | ---- | --- |
+| Người mua | Không đọc tốt tiếng Anh hay tiếng Tây Ban Nha     | Cao     | Vừa  | P   |
+| Agent     | Hẹn xem nhà phải nhắn qua lại, quên gọi lại khách | Cao     | Vừa  | Q   |
 
 ## P. Bảy ngôn ngữ, nền sáng hiện trước
 
@@ -319,3 +320,22 @@ Ngoài tiếng Anh, sáu thứ tiếng được nói ở nhà nhiều nhất t�
 - Chữ do người dùng nhập (mô tả nhà, lời nhắn) giữ nguyên, không tự dịch.
 - Web luôn mở nền sáng, kể cả khi máy đặt nền tối. Khách bấm nút để sang tối, lần sau vẫn nhớ.
 - `locales.test.ts` chặn thiếu khoá, thiếu dạng số nhiều và sai biến.
+
+## Q. Theo dõi khách
+
+Mất khách thường vì quên gọi lại hoặc nhắn qua nhắn lại để chốt một giờ. Mọi việc làm ngay ở tin của khách, không thêm trang mới.
+
+**Tiêu chí**
+
+- [x] Agent chốt ngày giờ xem nhà. Khách nhận mail theo ngôn ngữ của mình, mở link để đồng ý hoặc xin giờ khác, không cần tài khoản. Agent nhận mail khi khách trả lời.
+- [x] Khách đồng ý xong thêm được buổi hẹn vào lịch của điện thoại hoặc Google Calendar.
+- [x] Đổi giờ thì link cũ hết chạy. Buổi hẹn đã qua, tin đã đóng hay nhà đã gỡ thì link cũng hết chạy.
+- [x] Mail không gửi được, hoặc khách không có email, thì web nói rõ và đưa link để agent tự gửi.
+- [x] Đặt ngày gọi lại ở tin của người mua và của chủ nhà. Tới ngày thì có trong bộ lọc "Call back today" và trang Overview, kể cả khi đã quá ngày; đóng tin thì hết nhắc.
+- [x] Bốn mẫu trả lời có sẵn tên khách và địa chỉ, sửa được, mở trong email hoặc tin nhắn của chính agent. Khách chưa đồng ý nhận tin nhắn thì không có nút nhắn tin.
+- [x] Nhập tay khách gọi điện hoặc tới văn phòng. Agent nhập thì là khách của agent đó, quản lý nhập thì giao cho người đứng tên nhà như tin mới, có mail báo.
+- [x] Dữ liệu nhiều: chọn nhà bằng ô tìm, chỉ hiện 5 căn khớp nhất; khách cần gọi lại dùng chung danh sách có cursor.
+
+**Kỹ thuật:** giờ hẹn lưu theo UTC kèm múi giờ của căn nhà, tính theo thư viện nên đúng cả giờ mùa hè. "Hôm nay" tính theo Hawaii như lịch hẹn, nên ở bờ Đông khách tới hạn hiện từ 5 giờ sáng.
+
+**Không làm:** web tự nhắn SMS (cần dịch vụ trả phí và đăng ký nhà mạng), đồng bộ hai chiều với lịch của agent, nhắc bằng email hằng ngày.

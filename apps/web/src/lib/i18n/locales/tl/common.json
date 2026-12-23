@@ -594,7 +594,9 @@
     "nextTours": "Mga susunod mong tour",
     "nextToursHint": "Pinakamalapit na petsa muna.",
     "allTours": "Tingnan ang lahat ng tour",
-    "allStaff": "Tingnan ang lahat ng staff"
+    "allStaff": "Tingnan ang lahat ng staff",
+    "dueHint": "Dumating na ang araw ng pagtawag sa kanila.",
+    "allDue": "Tingnan ang lahat ng tatawagan"
   },
   "siteOverview": {
     "homes": "Mga ibinebentang bahay",
@@ -764,7 +766,12 @@
     "toursEmptyHint": "Kapag humiling bumisita ang isang buyer, lalabas dito ang araw hanggang isara mo ang mensahe.",
     "download": "I-download ang CSV",
     "downloaded": "Na-download ang file. Hanggang {{max}} pinakabagong mensahe ang laman nito.",
-    "downloadFailed": "Hindi magawa ang file. Pakisubukan ulit."
+    "downloadFailed": "Hindi magawa ang file. Pakisubukan ulit.",
+    "due": "Tatawagan ngayon",
+    "dueCount_one": "{{count}} taong tatawagan",
+    "dueCount_other": "{{count}} taong tatawagan",
+    "dueEmptyTitle": "Walang tatawagan ngayon",
+    "dueEmptyHint": "Magtakda ng araw ng pagtawag sa kahit anong mensahe at lalabas ito rito sa araw na iyon."
   },
   "profile": {
     "title": "Ang pampubliko mong profile",
@@ -1451,7 +1458,9 @@
       "brokerage_update": "Binago ang detalye ng brokerage",
       "lead_export": "Na-download ang listahan ng buyer",
       "listing_report_share": "Gumawa ng link ng may-ari",
-      "listing_report_stop": "Itinigil ang link ng may-ari"
+      "listing_report_stop": "Itinigil ang link ng may-ari",
+      "lead_create": "Mano-manong idinagdag ang kliyente",
+      "lead_tour": "Itinakda ang oras ng pagbisita"
     }
   },
   "assign": {
@@ -1541,5 +1550,118 @@
       "licenseNumber": "Ilagay ang numero ng lisensya, o iwan ding blangko ang estado.",
       "licenseState": "Gumamit ng dalawang letra, gaya ng CA, o iwan ding blangko ang numero."
     }
+  },
+  "remind": {
+    "add": "Itakda ang araw ng pagtawag",
+    "addOf": "Itakda ang araw ng pagtawag kay {{about}}",
+    "set": "Tawagan sa {{day}}",
+    "setOf": "Tawagan sa {{day}}: {{about}}",
+    "tomorrow": "Bukas",
+    "week": "Sa isang linggo",
+    "day": "O pumili ng araw",
+    "save": "Itakda ang araw na ito",
+    "clear": "Alisin ang paalala"
+  },
+  "reply": {
+    "write": "Sumulat ng sagot",
+    "writeTo": "Sumulat ng sagot kay {{name}}",
+    "title": "Sagutin si {{name}}",
+    "hint": "Pumili ng panimulang teksto at baguhin ayon sa gusto mo. Ipapadala ito mula sa sarili mong email o telepono.",
+    "pick": "Panimulang teksto",
+    "text": "Ang sagot mo",
+    "hello": "Hi {{name}},",
+    "subject": "Tungkol sa {{address}}",
+    "email": "Buksan sa email",
+    "sms": "Buksan sa text messages",
+    "copy": "Kopyahin ang teksto",
+    "copied": "Nakopya ang teksto.",
+    "copyFailed": "Hindi nakopya ang teksto. Piliin ito at kopyahin nang mano-mano.",
+    "noTexts": "Hindi pumayag ang kliyenteng ito sa text, kaya tumawag o mag-email.",
+    "templates": {
+      "available": {
+        "label": "Ibinebenta pa",
+        "text": "Salamat sa mensahe mo. Ibinebenta pa ang {{address}}. Ano ang gusto mong malaman, at kailan tayo puwedeng mag-usap?"
+      },
+      "askTime": {
+        "label": "Mag-alok ng pagbisita",
+        "text": "Ikalulugod kong ipakita sa iyo ang {{address}}. Anong mga araw at oras ang pinakamainam sa iyo ngayong linggo?"
+      },
+      "checkIn": {
+        "label": "Mangumusta",
+        "text": "Gusto kong mangumusta tungkol sa {{address}}. Naghahanap ka pa ba? Masasagot ko ang mga tanong mo o makapagmumungkahi ng katulad na bahay."
+      },
+      "gone": {
+        "label": "Hindi na ibinebenta",
+        "text": "Salamat sa pagtatanong tungkol sa {{address}}. Hindi na ito ibinebenta, pero mapapadalhan kita ng mga katulad na bahay. Ano ang pinakamahalaga sa iyo?"
+      }
+    }
+  },
+  "visitTime": {
+    "when": "Pagbisita: {{when}}",
+    "set": "Itakda ang oras ng pagbisita",
+    "setWith": "Itakda ang oras ng pagbisita ni {{name}}",
+    "change": "Baguhin ang oras ng pagbisita",
+    "changeWith": "Baguhin ang oras ng pagbisita ni {{name}}",
+    "hint": "Makakakuha ang kliyente ng link para kumpirmahin o humiling ng ibang oras. Hindi kailangan ng account.",
+    "date": "Araw",
+    "time": "Oras",
+    "save": "I-save at gumawa ng link",
+    "errors": {
+      "date": "Pumili ng oras na hindi pa lumilipas, sa loob ng 90 araw.",
+      "time": "Pumili ng oras.",
+      "save": "Hindi na-save ang oras. Pakisubukan ulit."
+    },
+    "linkTitle": "Na-save ang oras ng pagbisita",
+    "emailed": "Na-email namin ang link na ito sa {{email}}. Puwede mo rin itong ipadala mismo.",
+    "notEmailed": "Walang naipadalang email. Ikaw ang magpadala ng link na ito kay {{name}}.",
+    "linkLabel": "Link para sa kliyente",
+    "reply": {
+      "waiting": "Hinihintay ang kumpirmasyon ng kliyente",
+      "accepted": "Kinumpirma ng kliyente",
+      "declined": "Humiling ang kliyente ng ibang oras"
+    },
+    "mine": {
+      "waiting": "Hinihintay ng agent ang sagot mo. Gamitin ang link na ipinadala nila.",
+      "accepted": "Kinumpirma mo ang oras na ito",
+      "declined": "Humiling ka ng ibang oras"
+    }
+  },
+  "client": {
+    "add": "Magdagdag ng kliyente",
+    "hint": "Para sa mga tumawag o pumunta. Maglagay ng telepono o email.",
+    "name": "Pangalan",
+    "phone": "Telepono",
+    "email": "Email",
+    "home": "Bahay na itinanong nila",
+    "homeSearch": "Maghanap ayon sa address",
+    "homesFailed": "Hindi na-load ang mga bahay mo.",
+    "homesEmpty": "Walang tumugmang bahay. Tingnan ang address.",
+    "added": "Nasa inbox mo na si {{name}}.",
+    "failed": "Hindi naidagdag ang kliyente. Pakisubukan ulit.",
+    "errors": {
+      "name": "Maglagay ng pangalan.",
+      "phone": "Maglagay ng numero sa US, o email sa ibaba.",
+      "email": "Maglagay ng buong email, tulad ng name@example.com.",
+      "home": "Pumili ng bahay."
+    }
+  },
+  "myVisit": {
+    "title": "Ang pagbisita mo sa bahay",
+    "with": "Kasama si {{name}}",
+    "accept": "Puwede ako sa oras na ito",
+    "ask": "Humiling ng ibang oras",
+    "better": "Anong mga oras ang puwede sa iyo?",
+    "send": "Ipadala sa agent",
+    "back": "Bumalik",
+    "replied": {
+      "accepted": "Ayos na. Alam ng agent na darating ka.",
+      "declined": "Sinabihan na namin ang agent. Kokontakin ka nila para sa bagong oras."
+    },
+    "failed": "Hindi naipadala ang sagot mo. Pakisubukan ulit.",
+    "invalidTitle": "Hindi na gumagana ang link na ito",
+    "invalidHint": "Maaaring tapos na ang pagbisita o nabago ang oras. Humingi ng bagong link sa agent mo.",
+    "addFile": "Idagdag sa kalendaryo",
+    "addGoogle": "Idagdag sa Google Calendar",
+    "eventName": "Pagbisita sa bahay: {{address}}"
   }
 }

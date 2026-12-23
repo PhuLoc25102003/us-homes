@@ -5,11 +5,32 @@ import {
   useMutation,
   useQueryClient,
   type InfiniteData,
+  type QueryClient,
   type QueryKey,
 } from '@tanstack/react-query';
 import { inboxCountsKey } from './api/account-key';
 
 type Pages = InfiniteData<{ data: { id: string }[] }>;
+
+/** Đổi một tin ngay trong mọi danh sách đã tải. */
+export function patchItem(
+  queryClient: QueryClient,
+  listsKey: QueryKey,
+  id: string,
+  change: object,
+) {
+  queryClient.setQueriesData<Pages>({ queryKey: listsKey }, (current) =>
+    current
+      ? {
+          ...current,
+          pages: current.pages.map((page) => ({
+            ...page,
+            data: page.data.map((item) => (item.id === id ? { ...item, ...change } : item)),
+          })),
+        }
+      : current,
+  );
+}
 
 /**
  * Đổi trạng thái, ghi chú hay người phụ trách (`Change`) của một tin, dùng cho cả hai danh sách. Thấy kết quả ngay, lỗi thì trả
@@ -21,18 +42,7 @@ export function useFollowUp<Change extends object = Partial<FollowUp>>(
   send: (next: Change) => Promise<void>,
 ) {
   const queryClient = useQueryClient();
-  const write = (change: Change) =>
-    queryClient.setQueriesData<Pages>({ queryKey: listsKey }, (current) =>
-      current
-        ? {
-            ...current,
-            pages: current.pages.map((page) => ({
-              ...page,
-              data: page.data.map((item) => (item.id === id ? { ...item, ...change } : item)),
-            })),
-          }
-        : current,
-    );
+  const write = (change: Change) => patchItem(queryClient, listsKey, id, change);
   return useMutation({
     mutationFn: ({ next }: { next: Change; previous: Change }) => send(next),
     onMutate: async ({ next }) => {
