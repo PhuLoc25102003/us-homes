@@ -145,6 +145,7 @@ Mỗi danh sách, kể cả danh sách nhỏ, phải trả lời được câu n
 - Link "See all" mở đúng danh sách đã lọc, tổng số ở hai nơi bằng nhau. Mọi dòng đã hiện thì không có link.
 - API xếp và cắt trong database, không tải hết rồi cắt ở web hay trong service.
 - Test có ca nhiều hơn số dòng được hiện.
+- Không cắt bớt trước khi lọc, và không lặp `while (cursor)` để tải hết nhà hay khách rồi mới vẽ.
 
 ### Trang Overview
 

@@ -1,6 +1,7 @@
 import bundleAnalyzer from '@next/bundle-analyzer';
 import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
+import { buildApiRewrites } from './src/lib/api-rewrite';
 import { buildSecurityHeaders } from './src/lib/security-headers';
 
 const withBundleAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === 'true' });
@@ -37,6 +38,13 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ['lucide-react'],
     // Công tắc riêng của phần nhắc nâng cấp, cũng ghi vào AGENTS.md. Dependabot lo việc này.
     agentUpgrade: false,
+  },
+  async rewrites() {
+    return buildApiRewrites({
+      siteUrl: process.env.SITE_URL,
+      apiUrl: process.env.NEXT_PUBLIC_API_URL,
+      internalApiUrl: process.env.API_INTERNAL_URL,
+    });
   },
   async headers() {
     return [

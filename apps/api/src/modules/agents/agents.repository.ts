@@ -213,6 +213,17 @@ export class AgentsRepository extends BaseRepository {
     });
   }
 
+  /** Số nhà đang bán của một agent, và khoảng giá. */
+  async homeTotals(agentId: string) {
+    const { _count, _min, _max } = await this.prisma.listing.aggregate({
+      where: { ...ACTIVE, agentId },
+      _count: { id: true },
+      _min: { priceUsd: true },
+      _max: { priceUsd: true },
+    });
+    return { homeCount: _count.id, minPriceUsd: _min.priceUsd, maxPriceUsd: _max.priceUsd };
+  }
+
   /** Số nhà đang bán của từng agent ở từng thành phố, nhiều nhà trước. */
   countHomesByCity(agentIds: string[]) {
     return this.prisma.listing.groupBy({

@@ -1,0 +1,39 @@
+# Bản demo miễn phí trên Render: API và database, kèm dữ liệu mẫu. Không dùng cho production.
+# Cách làm và giới hạn: docs/08-deploy.md, mục "Bản demo miễn phí".
+databases:
+  - name: homes-demo-db
+    plan: free
+    region: virginia
+    postgresMajorVersion: '17'
+
+services:
+  - type: web
+    name: homes-demo-api
+    runtime: node
+    plan: free
+    region: virginia
+    # Gói miễn phí không có bước trước khi deploy, nên migrate và nạp dữ liệu mẫu nằm ở đây.
+    buildCommand: npm ci --include=dev && npx turbo run build --filter=@homes/api && npm run prisma:deploy -w @homes/api && npm run prisma:seed -w @homes/api
+    startCommand: npm run start -w @homes/api
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: homes-demo-db
+          property: connectionString
+      - key: AUTH_SECRET
+        generateValue: true
+      # Cả hai là địa chỉ của web trên Vercel: web chuyển tiếp `/api/v1` sang đây.
+      - key: CORS_ORIGINS
+        sync: false
+      - key: API_PUBLIC_URL
+        sync: false
+      # Chỉ cho demo: tài khoản mẫu vào được ngay, và không gửi mail ra ngoài.
+      - key: STAFF_MFA_REQUIRED
+        value: 'false'
+      - key: SMTP_URL
+        value: smtp://localhost:1025
+      - key: MAIL_FROM
+        value: Homes <no-reply@localhost>
+      - key: FEATURE_FLAGS
+        value: compareHomes

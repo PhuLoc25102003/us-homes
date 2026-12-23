@@ -42,9 +42,9 @@ const NEW_HOME = {
   description: '',
 } as const;
 
-const SECTION = cn(FRAME, 'grid gap-4 p-4 sm:grid-cols-3 sm:p-6');
+const SECTION = cn(FRAME, 'grid gap-4 p-4 sm:p-6 @sm:grid-cols-2 @xl:grid-cols-3');
 /** `float` đưa tiêu đề vào trong khung; mặc định trình duyệt vẽ nó đè lên viền trên. */
-const LEGEND = 'float-left text-h3 font-semibold sm:col-span-3';
+const LEGEND = 'float-left text-h3 font-semibold col-span-full';
 
 type TextName = 'addressLine' | 'city' | 'state' | 'postalCode';
 type NumberName =
@@ -149,7 +149,7 @@ export function ListingForm({ home, agentChoice, onCreated }: Props) {
     );
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex min-w-0 flex-col gap-6">
+    <form onSubmit={onSubmit} noValidate className="@container flex min-w-0 flex-col gap-6">
       {agentChoice ? (
         <fieldset className={SECTION}>
           <legend className={LEGEND}>{t('assign.homeTitle')}</legend>
@@ -217,13 +217,13 @@ export function ListingForm({ home, agentChoice, onCreated }: Props) {
 
       <fieldset className={SECTION}>
         <legend className={LEGEND}>{t('manage.sections.address')}</legend>
-        <div className="sm:col-span-3">{text('addressLine', { autoComplete: 'off' })}</div>
+        <div className="col-span-full">{text('addressLine', { autoComplete: 'off' })}</div>
         {text('city', { autoComplete: 'off' })}
         {text('state', { autoComplete: 'off', maxLength: 2 })}
         {text('postalCode', { autoComplete: 'off', inputMode: 'numeric', maxLength: 5 })}
         {isNotLocated ? (
           <>
-            <p role="alert" className="rounded-md bg-warning-soft p-4 text-warning sm:col-span-3">
+            <p role="alert" className="rounded-md bg-warning-soft p-4 text-warning col-span-full">
               {t('manage.notLocated')}
             </p>
             {number('latitude', 'text')}
@@ -241,7 +241,7 @@ export function ListingForm({ home, agentChoice, onCreated }: Props) {
         {number('yearBuilt')}
         {number('hoaMonthlyUsd')}
         {number('propertyTaxYearlyUsd')}
-        <div className="sm:col-span-3">
+        <div className="col-span-full">
           {wrap(
             'description',
             <Textarea rows={6} {...control('description')} {...form.register('description')} />,

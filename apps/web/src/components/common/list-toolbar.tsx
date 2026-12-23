@@ -64,7 +64,7 @@ export function ListToolbar({ search, filters = [], action }: Props) {
             options={filter.options}
             onValueChange={filter.onChange}
             className={cn(
-              'max-w-52',
+              'max-w-56',
               isOn(filter) && 'border-primary bg-primary-soft hover:bg-primary-soft',
             )}
           />

@@ -320,24 +320,25 @@ export class ListingsRepository extends BaseRepository {
   }
 
   /**
-   * Id các nhà trong khung bản đồ. Điều kiện `&&` với `ST_MakeEnvelope` dùng index GiST trên biểu thức
-   * `ST_SetSRID(ST_MakePoint(longitude, latitude), 4326)` (tạo trong migration init).
+   * Điều kiện "nằm trong khung bản đồ". Khung ít nhà thì lấy id qua index GiST trên biểu thức
+   * `ST_SetSRID(ST_MakePoint(longitude, latitude), 4326)` (tạo trong migration init). Khung đông nhà
+   * thì so thẳng toạ độ: cắt bớt id trước khi lọc sẽ làm mất nhà khớp bộ lọc.
    */
-  private async idsInBbox([west, south, east, north]: Bbox): Promise<string[]> {
+  private async insideBbox([west, south, east, north]: Bbox): Promise<Prisma.ListingWhereInput> {
     const rows = await this.prisma.$queryRaw<{ id: string }[]>`
       SELECT id FROM "Listing"
       WHERE "deletedAt" IS NULL
         AND ST_SetSRID(ST_MakePoint(longitude, latitude), 4326)
             && ST_MakeEnvelope(${west}, ${south}, ${east}, ${north}, 4326)
-      LIMIT ${BBOX_CANDIDATES}
+      LIMIT ${BBOX_CANDIDATES + 1}
     `;
-    return rows.map((row) => row.id);
+    if (rows.length <= BBOX_CANDIDATES) return { id: { in: rows.map((row) => row.id) } };
+    return { longitude: { gte: west, lte: east }, latitude: { gte: south, lte: north } };
   }
 
   async inBbox({ bbox, limit, ...filters }: ListingMapQuery): Promise<CardRow[]> {
-    const ids = await this.idsInBbox(bbox);
     return this.prisma.listing.findMany({
-      where: { AND: [filtersToWhere(filters), { id: { in: ids } }] },
+      where: { AND: [filtersToWhere(filters), await this.insideBbox(bbox)] },
       orderBy: ORDER_BY.newest,
       take: limit,
       select: cardSelect(),
@@ -349,7 +350,7 @@ export class ListingsRepository extends BaseRepository {
     { bbox, ...filters }: ListingRelaxQuery,
     names: FilterName[],
   ): Promise<RelaxedFilter[]> {
-    const inBox = bbox ? { id: { in: await this.idsInBbox(bbox) } } : {};
+    const inBox = bbox ? await this.insideBbox(bbox) : {};
     return Promise.all(
       names.map(async (filter) => {
         const dropped = Object.fromEntries(FILTER_FIELDS[filter].map((key) => [key, undefined]));
@@ -388,12 +389,20 @@ export class ListingsRepository extends BaseRepository {
         _min: { priceUsd: true },
         orderBy: [{ _count: { id: 'desc' } }, { city: 'asc' }, { state: 'asc' }],
       }),
-      // Một câu cho mọi thành phố, thay vì mỗi thành phố một câu.
+      // Một câu cho mọi thành phố. Chọn nhà trước rồi mới lấy ảnh, để không phải xếp mọi tấm ảnh.
       this.prisma.$queryRaw<{ state: string; city: string; url: string }[]>`
-        SELECT DISTINCT ON (l.state, l.city) l.state, l.city, p.url
-        FROM "Listing" l JOIN "ListingPhoto" p ON p."listingId" = l.id
-        WHERE l.status = 'active' AND l."deletedAt" IS NULL
-        ORDER BY l.state, l.city, l."listedAt" DESC, l.id DESC, p.position
+        SELECT home.state, home.city, cover.url
+        FROM (
+          SELECT DISTINCT ON (l.state, l.city) l.id, l.state, l.city
+          FROM "Listing" l
+          WHERE l.status = 'active' AND l."deletedAt" IS NULL
+            AND EXISTS (SELECT 1 FROM "ListingPhoto" p WHERE p."listingId" = l.id)
+          ORDER BY l.state, l.city, l."listedAt" DESC, l.id DESC
+        ) home
+        CROSS JOIN LATERAL (
+          SELECT p.url FROM "ListingPhoto" p
+          WHERE p."listingId" = home.id ORDER BY p.position LIMIT 1
+        ) cover
       `,
     ]);
     const photoOf = new Map(photos.map(({ state, city, url }) => [`${state}/${city}`, url]));

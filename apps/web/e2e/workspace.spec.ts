@@ -56,6 +56,38 @@ test('the overview shows a manager the whole team, and an agent only their own n
   await expectAccessible(page);
 });
 
+test('work pages keep the chosen theme and render the same on both sides', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.addInitScript(() => localStorage.setItem('theme', 'light'));
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  // Không dùng tài khoản agent: nhiều ca khác đăng nhập nó trong cùng một phút.
+  await logIn(page, 'manager@example.com');
+  await expect(page).toHaveURL(/\/account\/homes$/);
+  for (const path of ['overview', 'inbox', 'inbox?tab=tours', 'inbox?tab=sellers', 'homes']) {
+    await page.goto(`/account/${path}`);
+    // Menu mở được là React đã chạy xong, nên lỗi dựng lại trang, nếu có, đã nổ ra.
+    await page.getByRole('button', { name: 'Your account menu' }).click();
+    await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  }
+  expect(errors).toEqual([]);
+  await page.goto('/es/account');
+  await expect(page).toHaveURL(/\/es\/account\/homes$/);
+});
+
+test('a home form fits its boxes beside the photos', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await logIn(page, 'admin@example.com');
+  await expect(page).toHaveURL(/\/account\/homes$/);
+  await page.goto('/es/account/homes/new');
+  const boxes = page.getByRole('main').getByRole('combobox');
+  await expect(boxes).toHaveCount(3);
+  for (const box of await boxes.all()) {
+    expect(await box.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  }
+});
+
 test('a visitor is sent to log in, a buyer is told the page is for agents', async ({ page }) => {
   for (const path of ['homes', 'inbox', 'profile', 'saved', 'settings']) {
     await page.goto(`/account/${path}`);

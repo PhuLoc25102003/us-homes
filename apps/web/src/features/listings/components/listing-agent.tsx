@@ -29,7 +29,7 @@ export function ListingAgent({ id: listingId, brokerageId, assignedAgent }: Prop
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className={cn(FRAME, 'flex flex-col gap-4 p-4 sm:p-6')}
+      className={cn(FRAME, '@container flex flex-col gap-4 p-4 sm:p-6')}
     >
       <h2 id={`${id}-title`} className="text-h3 font-semibold">
         {t('assign.homeTitle')}
@@ -57,7 +57,7 @@ export function ListingAgent({ id: listingId, brokerageId, assignedAgent }: Prop
             onError: () => toast.error(t('assign.failed')),
           });
         }}
-        className="grid gap-4 sm:grid-cols-3 sm:items-end"
+        className="grid gap-4 @sm:grid-cols-2 @sm:items-end @xl:grid-cols-3"
       >
         <AgentPicker
           id={id}

@@ -66,24 +66,30 @@ export function HomeReport({ token }: { token: string }) {
   if (report.isPending) return <OverviewSkeleton />;
   if (report.isLinkInvalid) {
     return (
-      <EmptyState
-        title={t('report.invalidTitle')}
-        description={t('report.invalidHint')}
-        action={
-          <Button asChild variant="secondary">
-            <AppLink href={toPath(routes.agents)}>{t('report.findAgent')}</AppLink>
-          </Button>
-        }
-      />
+      <>
+        <PageHeading title={t('report.title')} />
+        <EmptyState
+          title={t('report.invalidTitle')}
+          description={t('report.invalidHint')}
+          action={
+            <Button asChild variant="secondary">
+              <AppLink href={toPath(routes.agents)}>{t('report.findAgent')}</AppLink>
+            </Button>
+          }
+        />
+      </>
     );
   }
   if (!report.data) {
     return (
-      <ErrorState
-        title={t('errors.title')}
-        description={t('errors.hint')}
-        onRetry={() => void report.refetch()}
-      />
+      <>
+        <PageHeading title={t('report.title')} />
+        <ErrorState
+          title={t('errors.title')}
+          description={t('errors.hint')}
+          onRetry={() => void report.refetch()}
+        />
+      </>
     );
   }
   const { home, savedCount, messageCount, tourCount, weeks, tours } = report.data;
