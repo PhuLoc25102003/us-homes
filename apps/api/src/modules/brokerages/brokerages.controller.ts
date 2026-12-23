@@ -1,14 +1,17 @@
-import { Body, Controller, Get, Ip, Put } from '@nestjs/common';
+import { Body, Controller, Get, Ip, Put, Query } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   assigneesResponseSchema,
   brokerageOptionsResponseSchema,
   brokerageResponseSchema,
+  brokerageSizePageSchema,
+  brokerageSizeQuerySchema,
   siteBrokerageResponseSchema,
   updateBrokerageSchema,
 } from '@homes/shared';
-import type { UpdateBrokerageInput } from '@homes/shared';
+import type { BrokerageSizeQuery, UpdateBrokerageInput } from '@homes/shared';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
+import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
@@ -30,6 +33,16 @@ export class BrokeragesController {
   @ApiZodResponse(brokerageOptionsResponseSchema)
   list() {
     return this.brokerages.listNames();
+  }
+
+  @Get('sizes')
+  @Roles('ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Brokerages with how many people and homes for sale they have' })
+  @ApiZodQuery(brokerageSizeQuerySchema)
+  @ApiZodResponse(brokerageSizePageSchema)
+  sizes(@Query(new ZodValidationPipe(brokerageSizeQuerySchema)) query: BrokerageSizeQuery) {
+    return this.brokerages.sizes(query);
   }
 
   @Get('assignees')

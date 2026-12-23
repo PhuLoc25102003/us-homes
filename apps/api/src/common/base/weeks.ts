@@ -1,0 +1,10 @@
+export const DAY_MS = 86_400_000;
+
+/** Thứ Hai của tuần này và các tuần trước, cũ trước, theo UTC như `date_trunc('week')`. */
+export function lastWeeks(count: number): string[] {
+  const today = new Date();
+  const monday = today.getTime() - ((today.getUTCDay() + 6) % 7) * DAY_MS;
+  return Array.from({ length: count }, (_, index) =>
+    new Date(monday - (count - 1 - index) * 7 * DAY_MS).toISOString().slice(0, 10),
+  );
+}

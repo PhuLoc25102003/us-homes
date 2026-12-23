@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
+  siteOverviewResponseSchema,
   updateUserAccessSchema,
   userDetailResponseSchema,
   userPageSchema,
@@ -44,6 +45,16 @@ export class UserAdminController {
     @Ip() ip: string,
   ) {
     return this.users.search(query, admin, ip);
+  }
+
+  /** Đứng trước `:id`, nếu không `overview` bị hiểu là một id. */
+  @Get('overview')
+  @ApiOperation({
+    summary: 'Accounts, homes and brokerages of the whole site, without client data',
+  })
+  @ApiZodResponse(siteOverviewResponseSchema)
+  overview() {
+    return this.users.overview();
   }
 
   @Get(':id')

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { envelope } from './api';
 import { usStateSchema } from './listing';
+import { pageMetaSchema, pagePaginationSchema } from './pagination';
 
 /** Công ty môi giới đứng tên trang web. Quảng cáo nhà đất phải ghi tên và số giấy phép. */
 export const brokerageSchema = z.object({
@@ -36,3 +37,21 @@ export const siteBrokerageResponseSchema = envelope(brokerageSchema.nullable());
 export const brokerageOptionsResponseSchema = envelope(
   z.array(z.object({ id: z.string(), name: z.string() })),
 );
+
+export const brokerageSizeQuerySchema = pagePaginationSchema.extend({
+  text: z.string().trim().max(100).default(''),
+});
+export type BrokerageSizeQuery = z.infer<typeof brokerageSizeQuerySchema>;
+
+/** Quy mô một công ty, cho ADMIN. `homesForSale` không gồm nhà từ MLS. */
+export const brokerageSizeSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  staff: z.number(),
+  homesForSale: z.number(),
+});
+export type BrokerageSize = z.infer<typeof brokerageSizeSchema>;
+export const brokerageSizePageSchema = z.object({
+  data: z.array(brokerageSizeSchema),
+  meta: pageMetaSchema,
+});

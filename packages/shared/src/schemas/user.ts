@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { envelope } from './api';
 import { roleSchema } from './auth';
+import { brokerageSizeSchema } from './brokerage';
 import { pageMetaSchema, pagePaginationSchema } from './pagination';
 
 /** Gửi bằng POST: từ khoá thường là email, không để nằm trên URL và trong log. */
@@ -9,6 +10,8 @@ export const userSearchSchema = pagePaginationSchema.extend({
   role: roleSchema.optional(),
   brokerageId: z.string().min(1).max(100).optional(),
   isLocked: z.boolean().optional(),
+  /** Nhân viên còn vào được mà chưa bật xác thực hai lớp. */
+  needsMfa: z.boolean().optional(),
 });
 export type UserSearch = z.infer<typeof userSearchSchema>;
 
@@ -42,6 +45,26 @@ export const userDetailSchema = userSummarySchema.extend({
 });
 export type UserDetail = z.infer<typeof userDetailSchema>;
 export const userDetailResponseSchema = envelope(userDetailSchema);
+
+/** Số liệu cho ADMIN. Không có gì về khách của các công ty. */
+export const siteOverviewSchema = z.object({
+  /** Nhà đang bán do người trong trang nhập, không gồm nhà từ MLS. */
+  homesForSale: z.number(),
+  lockedCount: z.number(),
+  staffWithoutMfa: z.object({
+    count: z.number(),
+    /** Vài người đầu theo tên. */
+    people: z.array(
+      z.object({ id: z.string(), name: z.string(), brokerageName: z.string().nullable() }),
+    ),
+  }),
+  /** Tài khoản mới, theo vai trò hiện nay. Cũ trước, `start` là thứ Hai theo UTC. */
+  weeks: z.array(z.object({ start: z.string(), buyers: z.number(), staff: z.number() })),
+  /** Công ty có nhiều nhà đang bán nhất đứng đầu. */
+  brokerages: z.object({ count: z.number(), top: z.array(brokerageSizeSchema) }),
+});
+export type SiteOverview = z.infer<typeof siteOverviewSchema>;
+export const siteOverviewResponseSchema = envelope(siteOverviewSchema);
 
 export const updateUserAccessSchema = z
   .object({

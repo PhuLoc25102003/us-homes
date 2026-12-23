@@ -102,3 +102,45 @@ describe('thông tin công ty của quản lý', () => {
     expect(body.data).toEqual({ name: 'Oak', licenseNumber: null, licenseState: null });
   });
 });
+
+describe('GET /brokerages/sizes', () => {
+  const URL = '/api/v1/brokerages/sizes';
+
+  it('khách 401, mọi vai trò khác ADMIN 403', async () => {
+    const { id: brokerageId } = await createBrokerage(app);
+    await http().get(URL).expect(401);
+    for (const role of ['BUYER', 'AGENT', 'BROKER_ADMIN'] as const) {
+      const { auth } = await createUser(app, { role, ...(role !== 'BUYER' && { brokerageId }) });
+      await http().get(URL).set(auth).expect(403);
+    }
+  });
+
+  it('nhiều nhà đang bán đứng đầu, chia trang, tìm theo tên với ký tự đặc biệt', async () => {
+    const { auth } = await createUser(app, { role: 'ADMIN' });
+    const [a, b, c] = [
+      await createBrokerage(app),
+      await createBrokerage(app),
+      await createBrokerage(app),
+    ];
+    await prisma.brokerage.update({ where: { id: a.id }, data: { name: '100% Homes' } });
+    await createListing(app, { brokerageId: c.id });
+    await createListing(app, { brokerageId: b.id, status: 'sold' });
+    await createListing(app, { brokerageId: b.id, source: 'mls-demo', externalId: '1' });
+    await createUser(app, { role: 'AGENT', brokerageId: c.id });
+    const read = async (query: object) =>
+      (await http().get(URL).query(query).set(auth).expect(200)).body as {
+        data: { id: string }[];
+        meta: object;
+      };
+
+    const first = await read({ limit: 2 });
+    expect(first.data[0]).toEqual({ id: c.id, name: c.name, staff: 1, homesForSale: 1 });
+    expect(first.meta).toEqual({ page: 1, limit: 2, total: 3 });
+    const second = await read({ limit: 2, page: 2 });
+    expect([...first.data, ...second.data].map(({ id }) => id).sort()).toEqual(
+      [a.id, b.id, c.id].sort(),
+    );
+    expect((await read({ text: '%' })).data.map(({ id }) => id)).toEqual([a.id]);
+    expect((await read({ text: 'nobody' })).data).toEqual([]);
+  });
+});

@@ -1,16 +1,21 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
   ERROR_CODES,
+  OVERVIEW_ROWS,
+  OVERVIEW_WEEKS,
   type ActivityChange,
+  type SiteOverview,
   type UpdateUserAccessInput,
   type UserDetail,
   type UserSearch,
 } from '@homes/shared';
 import { ok, pageOf } from '../../common/base/pagination';
+import { lastWeeks } from '../../common/base/weeks';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError, forbiddenError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
 import { WebCacheService } from '../../infrastructure/web-cache/web-cache.service';
+import { BrokeragesService } from '../brokerages/brokerages.service';
 import { UsersRepository } from './users.repository';
 
 const LOGINS = { credential: 'password', google: 'google', apple: 'apple' } as const;
@@ -23,6 +28,7 @@ const notFound = (message = 'User not found') =>
 export class UserAdminService {
   constructor(
     private readonly users: UsersRepository,
+    private readonly brokerages: BrokeragesService,
     private readonly audit: AuditService,
     private readonly webCache: WebCacheService,
   ) {}
@@ -47,6 +53,40 @@ export class UserAdminService {
         isLocked: lockedAt !== null,
       })),
     };
+  }
+
+  /** Số đếm và tên nhân viên, không có email hay dữ liệu của khách, nên không ghi nhật ký. */
+  async overview(): Promise<{ data: SiteOverview }> {
+    const starts = lastWeeks(OVERVIEW_WEEKS);
+    const noMfa = { text: '', needsMfa: true };
+    const [homesForSale, lockedCount, noMfaCount, people, created, sizes] = await Promise.all([
+      this.users.countHomesForSale(),
+      this.users.count({ text: '', isLocked: true }),
+      this.users.count(noMfa),
+      this.users.search(noMfa, 0, OVERVIEW_ROWS),
+      this.users.createdByWeek(new Date(starts[0]!)),
+      this.brokerages.sizes({ text: '', page: 1, limit: OVERVIEW_ROWS }),
+    ]);
+    const countOf = (start: string, isStaff: boolean) =>
+      created.find((row) => row.week === start && row.isStaff === isStaff)?.count ?? 0;
+    return ok({
+      homesForSale,
+      lockedCount,
+      staffWithoutMfa: {
+        count: noMfaCount,
+        people: people.map(({ id, displayName, brokerage }) => ({
+          id,
+          name: displayName,
+          brokerageName: brokerage?.name ?? null,
+        })),
+      },
+      weeks: starts.map((start) => ({
+        start,
+        buyers: countOf(start, false),
+        staff: countOf(start, true),
+      })),
+      brokerages: { count: sizes.meta.total, top: sizes.data },
+    });
   }
 
   async detail(id: string, admin: CurrentUserData, ip: string): Promise<{ data: UserDetail }> {
