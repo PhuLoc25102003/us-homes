@@ -5,7 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { createTestApp } from './support/app';
 import { resetDatabase } from './support/database';
-import { createListing, createUser } from './support/factories';
+import { createListing, createUser, freshIp } from './support/factories';
 
 let app: NestFastifyApplication;
 let prisma: PrismaService;
@@ -418,4 +418,15 @@ describe('lọc theo diện tích, năm xây, HOA, từ khoá', () => {
     expect(await relax({ minSqft: 5000, minYear: 2020 })).toEqual([]);
     expect(await relax({})).toEqual([]);
   });
+});
+
+it('một IP chưa đăng nhập gọi quá 300 lần mỗi phút trả 429', async () => {
+  const ip = freshIp();
+  const call = () => http().get('/api/v1/listings/nope').set(ip);
+  for (let sent = 0; sent < 300; sent += 50) {
+    const batch = await Promise.all(Array.from({ length: 50 }, call));
+    expect(batch.every(({ status }) => status === 404)).toBe(true);
+  }
+  await call().expect(429);
+  await http().get('/api/v1/listings/nope').set(freshIp()).expect(404);
 });

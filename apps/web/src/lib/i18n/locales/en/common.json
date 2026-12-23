@@ -1460,7 +1460,9 @@
       "listing_report_share": "Owner link made",
       "listing_report_stop": "Owner link stopped",
       "lead_create": "Client added by hand",
-      "lead_tour": "Visit time set"
+      "lead_tour": "Visit time set",
+      "lead_homes": "Homes sent to a client",
+      "lead_view": "Client details opened"
     }
   },
   "assign": {
@@ -1643,7 +1645,12 @@
       "phone": "Enter a US phone number, or an email below.",
       "email": "Enter a full email address, like name@example.com.",
       "home": "Choose a home."
-    }
+    },
+    "profile": "Client",
+    "missingTitle": "We could not find this client",
+    "missingHint": "They may have been moved to someone else. Go back to your inbox to see your clients.",
+    "messages": "Messages, visits and notes",
+    "messagesHint": "Everything from the same email address or phone number."
   },
   "myVisit": {
     "title": "Your home visit",
@@ -1663,5 +1670,45 @@
     "addFile": "Add to calendar",
     "addGoogle": "Add to Google Calendar",
     "eventName": "Home visit: {{address}}"
+  },
+  "homeSet": {
+    "send": "Send homes",
+    "sendTo": "Send homes to {{name}}",
+    "hint": "Pick a few homes. The client gets a link and says which ones they like. They do not need an account.",
+    "picked": "Homes to send: {{chosen}} of {{max}}",
+    "remove": "Remove {{address}}",
+    "sentBefore": "Sent before",
+    "noneForSale": "No homes for sale match. Check the address.",
+    "chooseOne": "Choose at least one home.",
+    "message": "Message to the client (optional)",
+    "submit": "Send and make a link",
+    "failed": "We could not send the homes. Please try again.",
+    "homeGone": "One of these homes is no longer for sale. Remove it and try again.",
+    "linkTitle": "Homes sent",
+    "sent": "Homes you sent",
+    "opened": "The client opened the link",
+    "notOpened": "The client has not opened the link yet",
+    "emptyTitle": "No homes sent yet",
+    "emptyHint": "Send a few homes and you will see here which ones the client likes.",
+    "more": "Show older homes",
+    "count_one": "{{count}} home",
+    "count_other": "{{count}} homes",
+    "answers": {
+      "liked": "Likes it",
+      "passed": "Not for them",
+      "none": "No answer yet"
+    }
+  },
+  "forYou": {
+    "title": "Homes picked for you",
+    "titleBy": "Homes {{name}} picked for you",
+    "intro": "Say which ones you like. Your agent sees your answers and can set up visits.",
+    "about": "What you think of {{address}}",
+    "liked": "I like it",
+    "passed": "Not for me",
+    "failed": "We could not save your answer. Please try again.",
+    "done": "Thank you. Your agent can see your answers.",
+    "progress": "{{answered}} of {{total}} answered",
+    "invalidHint": "The link may have expired. Ask your agent for a new one, or search homes yourself."
   }
 }

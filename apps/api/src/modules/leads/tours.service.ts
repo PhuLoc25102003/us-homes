@@ -18,10 +18,11 @@ import { AppError } from '../../common/errors/app-error';
 import type { Env } from '../../config/env';
 import { webPageUrl } from '../../config/web-url';
 import { AuditService } from '../../infrastructure/audit/audit.service';
-import { describeMailError, MailService, type Mail } from '../../infrastructure/mail/mail.service';
+import { MailService } from '../../infrastructure/mail/mail.service';
 import { tourTimeMail } from '../../infrastructure/mail/tour-time-mail';
+import { tryDeliver } from '../../infrastructure/mail/try-deliver';
 import { BrokeragesService } from '../brokerages/brokerages.service';
-import { leadNotFound, scopeOf } from './lead-access';
+import { leadNotFound, linkInvalid, scopeOf } from './lead-access';
 import { LeadsRepository, toTour } from './leads.repository';
 import { ToursRepository } from './tours.repository';
 
@@ -78,7 +79,9 @@ export class ToursService {
     const locale = appLocaleSchema.catch('en').parse(lead.locale);
     const emailed =
       email !== null &&
-      (await this.deliver(
+      (await tryDeliver(
+        this.mail,
+        this.logger,
         tourTimeMail({
           to: email,
           locale,
@@ -108,7 +111,7 @@ export class ToursService {
   async invite(token: string) {
     const lead = await this.tours.findInvite(hashToken(token));
     const tour = lead && toTour(lead);
-    if (!tour) throw this.linkInvalid();
+    if (!tour) throw linkInvalid();
     return ok({
       ...tour,
       listing: { ...lead.listing, isRemoved: false },
@@ -120,15 +123,12 @@ export class ToursService {
   async reply({ token, ...input }: ReplyTourInput) {
     const tokenHash = hashToken(token);
     const before = await this.tours.findInvite(tokenHash);
-    if (!before || !(await this.tours.reply(tokenHash, input))) throw this.linkInvalid();
+    if (!before || !(await this.tours.reply(tokenHash, input))) throw linkInvalid();
     const { assignee, brokerageId, listing, tourReply, tourReplyNote } = before;
     // Bấm hai lần thì agent chỉ nhận một mail.
     if (tourReply !== input.reply || tourReplyNote !== input.note) {
       await this.brokerages.notifyStaff(
-        async () => {
-          if (assignee && !assignee.deletedAt && !assignee.lockedAt) return [assignee.email];
-          return brokerageId ? this.brokerages.managerEmails(brokerageId) : [];
-        },
+        () => this.brokerages.handlerEmails(assignee, brokerageId),
         {
           kind: 'tour',
           address: `${listing.addressLine}, ${listing.city}, ${listing.state}`,
@@ -137,24 +137,5 @@ export class ToursService {
       );
     }
     return this.invite(token);
-  }
-
-  /** Chờ gửi xong để nói đúng cho agent: mail hỏng thì agent phải tự gửi link. */
-  private async deliver(mail: Mail): Promise<boolean> {
-    try {
-      await this.mail.deliver(mail);
-      return true;
-    } catch (error) {
-      this.logger.error(`Không gửi được mail chốt giờ: ${describeMailError(error)}`);
-      return false;
-    }
-  }
-
-  private linkInvalid() {
-    return new AppError(
-      ERROR_CODES.LINK_INVALID,
-      'This link no longer works',
-      HttpStatus.BAD_REQUEST,
-    );
   }
 }

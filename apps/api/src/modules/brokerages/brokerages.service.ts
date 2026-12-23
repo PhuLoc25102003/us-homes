@@ -29,11 +29,13 @@ export const invalidAssignee = () =>
     HttpStatus.UNPROCESSABLE_ENTITY,
   );
 
-const INBOX_PATHS: Record<NewMessage['kind'], string> = {
+const INBOX_PATHS: Record<Exclude<NewMessage['kind'], 'homes'>, string> = {
   buyer: '/account/inbox',
   tour: '/account/inbox?tab=tours',
   seller: '/account/inbox?tab=sellers',
 };
+const inboxPath = (message: NewMessage) =>
+  message.kind === 'homes' ? `/account/inbox/${message.leadId}` : INBOX_PATHS[message.kind];
 
 @Injectable()
 export class BrokeragesService {
@@ -57,6 +59,15 @@ export class BrokeragesService {
     return first && !second ? first : null;
   }
 
+  /** Người phụ trách; không có ai đang hoạt động thì các quản lý của công ty. */
+  async handlerEmails(
+    person: { email: string; deletedAt: Date | null; lockedAt: Date | null } | null,
+    brokerageId: string | null,
+  ): Promise<string[]> {
+    if (person && !person.deletedAt && !person.lockedAt) return [person.email];
+    return brokerageId ? this.managerEmails(brokerageId) : [];
+  }
+
   /** Email quản lý của công ty. */
   managerEmails(brokerageId: string): Promise<string[]> {
     return this.brokerages.staffEmails(brokerageId, 'BROKER_ADMIN');
@@ -75,7 +86,7 @@ export class BrokeragesService {
       const url = webPageUrl(
         this.config.get('CORS_ORIGINS', { infer: true }),
         'en',
-        INBOX_PATHS[message.kind],
+        inboxPath(message),
       );
       const emails = await findEmails();
       if (emails.length === 0) this.logger.warn('Có tin mới nhưng không có nhân viên nào để báo');

@@ -1424,7 +1424,9 @@
       "listing_report_share": "Đã tạo link cho chủ nhà",
       "listing_report_stop": "Đã dừng link của chủ nhà",
       "lead_create": "Đã thêm khách bằng tay",
-      "lead_tour": "Đã chốt giờ xem nhà"
+      "lead_tour": "Đã chốt giờ xem nhà",
+      "lead_homes": "Gửi nhà cho khách",
+      "lead_view": "Mở thông tin khách"
     }
   },
   "assign": {
@@ -1607,7 +1609,12 @@
       "phone": "Nhập số điện thoại Mỹ, hoặc email ở dưới.",
       "email": "Nhập đủ địa chỉ email, như name@example.com.",
       "home": "Chọn một căn nhà."
-    }
+    },
+    "profile": "Khách hàng",
+    "missingTitle": "Không tìm thấy khách này",
+    "missingHint": "Có thể khách đã được chuyển cho người khác. Quay lại hộp thư để xem khách của bạn.",
+    "messages": "Tin nhắn, lịch hẹn và ghi chú",
+    "messagesHint": "Mọi thứ gửi từ cùng một email hoặc số điện thoại."
   },
   "myVisit": {
     "title": "Lịch xem nhà của bạn",
@@ -1627,5 +1634,44 @@
     "addFile": "Thêm vào lịch",
     "addGoogle": "Thêm vào Google Calendar",
     "eventName": "Xem nhà: {{address}}"
+  },
+  "homeSet": {
+    "send": "Gửi nhà",
+    "sendTo": "Gửi nhà cho {{name}}",
+    "hint": "Chọn vài căn nhà. Khách nhận link và cho biết thích căn nào, không cần tài khoản.",
+    "picked": "Nhà sẽ gửi: {{chosen}} trên {{max}}",
+    "remove": "Bỏ {{address}}",
+    "sentBefore": "Đã gửi trước đây",
+    "noneForSale": "Không có nhà đang bán nào khớp. Kiểm tra lại địa chỉ.",
+    "chooseOne": "Chọn ít nhất một căn nhà.",
+    "message": "Lời nhắn cho khách (không bắt buộc)",
+    "submit": "Gửi và tạo link",
+    "failed": "Chưa gửi được nhà. Vui lòng thử lại.",
+    "homeGone": "Có căn không còn bán nữa. Bỏ căn đó ra rồi thử lại.",
+    "linkTitle": "Đã gửi nhà",
+    "sent": "Nhà bạn đã gửi",
+    "opened": "Khách đã mở link",
+    "notOpened": "Khách chưa mở link",
+    "emptyTitle": "Chưa gửi căn nhà nào",
+    "emptyHint": "Gửi vài căn nhà, bạn sẽ thấy ở đây khách thích căn nào.",
+    "more": "Xem các lần gửi trước",
+    "count_other": "{{count}} căn nhà",
+    "answers": {
+      "liked": "Thích",
+      "passed": "Không hợp",
+      "none": "Chưa trả lời"
+    }
+  },
+  "forYou": {
+    "title": "Nhà chọn riêng cho bạn",
+    "titleBy": "Nhà {{name}} chọn cho bạn",
+    "intro": "Cho biết bạn thích căn nào. Agent của bạn thấy câu trả lời và có thể hẹn đi xem.",
+    "about": "Bạn thấy {{address}} thế nào",
+    "liked": "Tôi thích",
+    "passed": "Không hợp với tôi",
+    "failed": "Chưa lưu được câu trả lời. Vui lòng thử lại.",
+    "done": "Cảm ơn bạn. Agent của bạn đã thấy câu trả lời.",
+    "progress": "Đã trả lời {{answered}} trên {{total}} căn",
+    "invalidHint": "Có thể link đã hết hạn. Hỏi agent để lấy link mới, hoặc tự tìm nhà."
   }
 }

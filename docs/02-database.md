@@ -4,11 +4,11 @@ PostgreSQL 17 + PostGIS (`postgis/postgis:17-3.5`). Prisma 7 với driver adapte
 
 ## Phân loại dữ liệu
 
-| Loại      | Bảng                                                                                                                                                                                       | Quy tắc                                                             |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| Công khai | `Listing`, `ListingPhoto`, `OpenHouse`, `Brokerage`, `AgentProfile`                                                                                                                        | Cache được, trả qua endpoint `@Public()`.                           |
-| Cá nhân   | `User`, `Lead`, `SellerRequest`, `StaffInvite`, `SavedHome`, `SavedSearch`, `PriceAlert`, `SearchGroup`, `SearchGroupMember`, `Account`, `Session`, `Verification`, `TwoFactor`, `Passkey` | Không log, không trả ngoài chủ sở hữu hoặc brokerage.               |
-| Nhạy cảm  | (chưa có)                                                                                                                                                                                  | Không lưu SSN, số thẻ, số tài khoản. Dùng bên thứ ba có chứng nhận. |
+| Loại      | Bảng                                                                                                                                                                                                                 | Quy tắc                                                             |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Công khai | `Listing`, `ListingPhoto`, `OpenHouse`, `Brokerage`, `AgentProfile`                                                                                                                                                  | Cache được, trả qua endpoint `@Public()`.                           |
+| Cá nhân   | `User`, `Lead`, `HomeSet`, `HomeSetItem`, `SellerRequest`, `StaffInvite`, `SavedHome`, `SavedSearch`, `PriceAlert`, `SearchGroup`, `SearchGroupMember`, `Account`, `Session`, `Verification`, `TwoFactor`, `Passkey` | Không log, không trả ngoài chủ sở hữu hoặc brokerage.               |
+| Nhạy cảm  | (chưa có)                                                                                                                                                                                                            | Không lưu SSN, số thẻ, số tài khoản. Dùng bên thứ ba có chứng nhận. |
 
 `AuditLog` chỉ thêm, không sửa, không xoá. Index `[entityId, createdAt]` cho lịch sử của một nhà hoặc một người.
 
@@ -61,6 +61,8 @@ Bốn cột `Listing.monthly…Usd` do PostgreSQL tự tính (`GENERATED ALWAYS 
 `Lead.tourStartsAt` và `tourTimeZone` là giờ xem nhà agent đã chốt; có giờ thì `tourDate`, `tourPart` luôn khớp với nó. `tourReply` (`waiting`, `accepted`, `declined`) và `tourReplyNote` là câu trả lời của khách. `tourTokenHash` là SHA-256 của mã trong link gửi khách, đổi giờ thì mã cũ hết dùng.
 
 `remindOn` của `Lead` và `SellerRequest` là ngày cần gọi lại. `Lead.email` trống được, vì khách nhập tay có thể chỉ có số điện thoại; `contactConsent` khi đó là `false` nên web không mời nhắn tin. `Lead.locale` là ngôn ngữ khách dùng lúc gửi tin, để viết mail đúng tiếng.
+
+`HomeSet` là vài căn nhà nhân viên chọn cho khách của một `Lead`, ai xem được `Lead` thì xem được. Chỉ giữ SHA-256 của mã trong link; link chạy tới `expiresAt` hoặc khi tin đóng. `HomeSetItem.opinion` (`liked`, `passed`, trống) là câu trả lời của khách. `answeredAt` là lần trả lời đầu tiên, để chỉ báo mail cho agent một lần.
 
 ## PostGIS
 

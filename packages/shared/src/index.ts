@@ -5,6 +5,7 @@ export * from './schemas/api';
 export * from './schemas/auth';
 export * from './schemas/bot-check';
 export * from './schemas/home-report';
+export * from './schemas/home-set';
 export * from './schemas/lead';
 export * from './schemas/listing';
 export * from './schemas/open-house';

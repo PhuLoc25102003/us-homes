@@ -1460,7 +1460,9 @@
       "listing_report_share": "Enlace del propietario creado",
       "listing_report_stop": "Enlace del propietario desactivado",
       "lead_create": "Cliente agregado a mano",
-      "lead_tour": "Hora de visita fijada"
+      "lead_tour": "Hora de visita fijada",
+      "lead_homes": "Casas enviadas a un cliente",
+      "lead_view": "Datos de un cliente abiertos"
     }
   },
   "assign": {
@@ -1643,7 +1645,12 @@
       "phone": "Escribe un teléfono de EE. UU., o un correo abajo.",
       "email": "Escribe un correo completo, como nombre@example.com.",
       "home": "Elige una casa."
-    }
+    },
+    "profile": "Cliente",
+    "missingTitle": "No encontramos a este cliente",
+    "missingHint": "Es posible que ahora lo atienda otra persona. Vuelve a tu bandeja para ver tus clientes.",
+    "messages": "Mensajes, visitas y notas",
+    "messagesHint": "Todo lo que llegó con el mismo correo o número de teléfono."
   },
   "myVisit": {
     "title": "Tu visita a la casa",
@@ -1663,5 +1670,45 @@
     "addFile": "Agregar al calendario",
     "addGoogle": "Agregar a Google Calendar",
     "eventName": "Visita a la casa: {{address}}"
+  },
+  "homeSet": {
+    "send": "Enviar casas",
+    "sendTo": "Enviar casas a {{name}}",
+    "hint": "Elige algunas casas. El cliente recibe un enlace y dice cuáles le gustan. No necesita una cuenta.",
+    "picked": "Casas para enviar: {{chosen}} de {{max}}",
+    "remove": "Quitar {{address}}",
+    "sentBefore": "Ya enviada",
+    "noneForSale": "No hay casas en venta que coincidan. Revisa la dirección.",
+    "chooseOne": "Elige al menos una casa.",
+    "message": "Mensaje para el cliente (opcional)",
+    "submit": "Enviar y crear un enlace",
+    "failed": "No pudimos enviar las casas. Inténtalo de nuevo.",
+    "homeGone": "Una de estas casas ya no está en venta. Quítala e inténtalo de nuevo.",
+    "linkTitle": "Casas enviadas",
+    "sent": "Casas que enviaste",
+    "opened": "El cliente abrió el enlace",
+    "notOpened": "El cliente aún no ha abierto el enlace",
+    "emptyTitle": "Aún no has enviado casas",
+    "emptyHint": "Envía algunas casas y aquí verás cuáles le gustan al cliente.",
+    "more": "Ver casas anteriores",
+    "count_one": "{{count}} casa",
+    "count_other": "{{count}} casas",
+    "answers": {
+      "liked": "Le gusta",
+      "passed": "No le convence",
+      "none": "Sin respuesta"
+    }
+  },
+  "forYou": {
+    "title": "Casas elegidas para ti",
+    "titleBy": "Casas que {{name}} eligió para ti",
+    "intro": "Di cuáles te gustan. Tu agente ve tus respuestas y puede organizar visitas.",
+    "about": "Qué te parece {{address}}",
+    "liked": "Me gusta",
+    "passed": "No es para mí",
+    "failed": "No pudimos guardar tu respuesta. Inténtalo de nuevo.",
+    "done": "Gracias. Tu agente ya puede ver tus respuestas.",
+    "progress": "{{answered}} de {{total}} respondidas",
+    "invalidHint": "Es posible que el enlace haya vencido. Pide uno nuevo a tu agente o busca casas por tu cuenta."
   }
 }

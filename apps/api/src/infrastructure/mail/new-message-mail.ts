@@ -5,6 +5,7 @@ export type NewMessage =
   /** `address` là địa chỉ nhà đang đăng, vốn công khai. */
   | { kind: 'buyer'; address: string; wantsTour: boolean }
   | { kind: 'tour'; address: string; accepted: boolean }
+  | { kind: 'homes'; leadId: string }
   | { kind: 'seller' };
 
 function describe(message: NewMessage): { subject: string; body: string } {
@@ -12,6 +13,12 @@ function describe(message: NewMessage): { subject: string; body: string } {
     return {
       subject: 'A homeowner asked for a price',
       body: 'A homeowner wants to know what their home could sell for.',
+    };
+  }
+  if (message.kind === 'homes') {
+    return {
+      subject: 'Your client looked at the homes you sent',
+      body: 'Your client started to say which of the homes you sent they like.',
     };
   }
   const { address } = message;
