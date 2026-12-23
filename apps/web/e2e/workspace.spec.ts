@@ -1455,3 +1455,75 @@ test('the bell tells a buyer about a price drop, once', async ({ page, browser }
   await setPrice(SEED_PRICE);
   await page.request.delete(`${API}/saved-homes/${home.id}`, { headers });
 });
+
+test('a manager shares new clients, marks time off and records why a buyer left', async ({
+  page,
+}) => {
+  await logIn(page, 'manager@example.com');
+  await expect(page).not.toHaveURL(/login/);
+  const share = page.getByRole('checkbox', { name: 'Share new clients automatically' });
+  const saveBrokerage = async (isOn: boolean) => {
+    await page.goto('/account/brokerage');
+    await share.setChecked(isOn);
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('Brokerage details saved.').first()).toBeVisible();
+  };
+  await saveBrokerage(true);
+  await expectAccessible(page);
+  await page.reload();
+  await expect(share).toBeChecked();
+
+  await page.goto('/account/staff');
+  await page.getByRole('link', { name: 'Demo Agent', exact: true }).click();
+  await page.getByRole('button', { name: 'Set time off' }).click();
+  const off = page.getByRole('dialog', { name: 'Time off' });
+  const lastDay = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
+  await off.getByLabel('Last day off').fill(lastDay);
+  await expectAccessible(page);
+  await off.getByRole('button', { name: 'Save time off' }).click();
+  await expect(page.getByRole('button', { name: /^Off until / })).toBeVisible();
+  // Agent của nhà nghỉ thì khách mới tới người khác.
+  const homes = await page.request.get('http://localhost:4100/api/v1/listings?limit=50');
+  const [home] = (
+    (await homes.json()) as { data: { id: string; addressLine: string }[] }
+  ).data.filter(({ addressLine }) => addressLine === '88 Almaden Ct');
+  const name = `Shared ${Date.now()}`;
+  const sent = await page.request.post('http://localhost:4100/api/v1/leads', {
+    headers: { origin: 'http://localhost:3100' },
+    data: { listingId: home?.id, name, email: 'shared@example.com', turnstileToken: 'test' },
+  });
+  expect(sent.ok()).toBe(true);
+  await page.goto('/account/inbox');
+  const shared = page.getByRole('main').getByRole('listitem').filter({ hasText: name });
+  const handler = shared.getByRole('combobox', { name: /^Handled by/ });
+  await expect(handler).toContainText(/Agent/);
+  await expect(handler).not.toContainText('Demo Agent');
+  await page.goBack();
+  await page.getByRole('button', { name: 'Back at work' }).click();
+  await expect(page.getByRole('button', { name: 'Set time off' })).toBeVisible();
+
+  await page.goto('/account/inbox');
+  const lead = page.getByRole('main').getByRole('listitem').filter({ hasText: 'Status' }).first();
+  await lead.getByText('Closed', { exact: true }).click();
+  await lead.getByRole('combobox', { name: /^What happened with/ }).click();
+  await page.getByRole('option', { name: 'Price too high' }).click();
+  await expect(lead.getByRole('combobox', { name: /^What happened with/ })).toContainText(
+    'Price too high',
+  );
+  await expectAccessible(page);
+  await page.reload();
+  await expect(lead.getByRole('combobox', { name: /^What happened with/ })).toContainText(
+    'Price too high',
+  );
+
+  await page.goto('/account/overview');
+  const results = page.locator('section').filter({ hasText: 'How buyers ended up' }).last();
+  await expect(results.getByRole('listitem').filter({ hasText: 'Price too high' })).toBeVisible();
+  await expectAccessible(page);
+
+  // Mở lại thì kết quả mất.
+  await page.goto('/account/inbox');
+  await lead.getByText('Contacted', { exact: true }).click();
+  await expect(lead.getByRole('combobox', { name: /^What happened with/ })).toBeHidden();
+  await saveBrokerage(false);
+});
