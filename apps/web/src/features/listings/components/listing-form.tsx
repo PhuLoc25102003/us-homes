@@ -8,6 +8,7 @@ import {
   type CreateListingFields,
   type CreateListingInput,
   type ListingDetail,
+  type ManagedListingDetail,
 } from '@homes/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
@@ -30,7 +31,8 @@ import { cn } from '@/lib/utils';
 import { useSaveListing } from '../hooks';
 import { managedParsers, serializeManaged } from '../search-params';
 import { AgentPicker } from './agent-picker';
-import { parseNumber, toFormValues, toUpdate } from '../listing-form-values';
+import { HomeDraft } from './home-draft';
+import { parseNumber, toCopyValues, toFormValues, toUpdate } from '../listing-form-values';
 
 const NEW_HOME = {
   status: 'active',
@@ -84,12 +86,16 @@ export interface AgentChoice {
 interface Props {
   home?: ListingDetail;
   agentChoice?: AgentChoice | null;
+  /** Điền sẵn thông tin của nhà này, trừ địa chỉ. */
+  copyOf?: ManagedListingDetail | null;
+  /** Giữ nháp cho người này. Bỏ trống thì không giữ. */
+  draft?: { userId: string; onStartOver: () => void };
   /** Nhà mới vừa được lưu, trước khi sang trang sửa. */
   onCreated?: (id: string) => void;
 }
 
 /** Thêm nhà, hoặc sửa nhà khi có `home`. */
-export function ListingForm({ home, agentChoice, onCreated }: Props) {
+export function ListingForm({ home, agentChoice, copyOf, draft, onCreated }: Props) {
   const { t } = useTranslation();
   const id = useId();
   const router = useRouter();
@@ -100,7 +106,11 @@ export function ListingForm({ home, agentChoice, onCreated }: Props) {
   const listHref = serializeManaged(toPath(routes.manageHomes), listState);
   const form = useForm<CreateListingFields, unknown, CreateListingInput>({
     resolver: zodResolver(createListingSchema),
-    defaultValues: agentChoice ? { ...NEW_HOME, agentId: agentChoice.defaultId } : NEW_HOME,
+    defaultValues: {
+      ...NEW_HOME,
+      ...(copyOf ? toCopyValues(copyOf) : {}),
+      ...(agentChoice ? { agentId: copyOf?.assignedAgent?.id ?? agentChoice.defaultId } : {}),
+    },
     // Có bản mới từ server thì cập nhật ô chưa sửa, giữ nguyên ô đang gõ dở.
     values: home ? toFormValues(home) : undefined,
     resetOptions: { keepDirtyValues: true },
@@ -150,6 +160,12 @@ export function ListingForm({ home, agentChoice, onCreated }: Props) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="@container flex min-w-0 flex-col gap-6">
+      {draft ? <HomeDraft form={form} isSaved={save.isSuccess} {...draft} /> : null}
+      {copyOf ? (
+        <p className="rounded-md bg-primary-soft px-4 py-3">
+          {t('draft.copied', { address: copyOf.addressLine })}
+        </p>
+      ) : null}
       {agentChoice ? (
         <fieldset className={SECTION}>
           <legend className={LEGEND}>{t('assign.homeTitle')}</legend>

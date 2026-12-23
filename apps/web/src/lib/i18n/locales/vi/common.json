@@ -1673,5 +1673,66 @@
     "done": "Cảm ơn bạn. Agent của bạn đã thấy câu trả lời.",
     "progress": "Đã trả lời {{answered}} trên {{total}} căn",
     "invalidHint": "Có thể link đã hết hạn. Hỏi agent để lấy link mới, hoặc tự tìm nhà."
+  },
+  "quick": {
+    "edit": "Đổi giá và trạng thái của {{address}}"
+  },
+  "bulk": {
+    "label": "Nhà đang chọn",
+    "selected_other": "Đã chọn {{count}} nhà",
+    "select": "Chọn {{address}}",
+    "selectPage_other": "Chọn cả {{count}} nhà ở trang này",
+    "clear": "Bỏ chọn",
+    "newStatus": "Trạng thái mới",
+    "chooseStatus": "Chọn trạng thái",
+    "apply_other": "Cập nhật {{count}} nhà",
+    "statusDone_other": "Đã chuyển {{count}} nhà sang: {{status}}.",
+    "agentDone_other": "{{name}} giờ phụ trách {{count}} nhà.",
+    "removeTitle_other": "Gỡ {{count}} nhà?",
+    "removeDone_other": "Đã gỡ {{count}} nhà.",
+    "keep": "Giữ lại",
+    "failed": "Chưa đổi được các nhà này. Hãy tải lại trang rồi thử lại."
+  },
+  "needs": {
+    "label": "Cần xem lại",
+    "any": "Kiểm tra: tắt",
+    "photos": "Thiếu ảnh",
+    "details": "Thiếu thông tin",
+    "quiet": "30 ngày không có tin nhắn",
+    "noneTitle": "Không có gì cần sửa",
+    "noneHint": "Mọi nhà đang rao đều đạt mục này."
+  },
+  "draft": {
+    "restored": "Đã lấy lại những gì bạn gõ lần trước. Ảnh thì cần thêm lại.",
+    "startOver": "Làm lại từ đầu",
+    "copied": "Đã chép từ {{address}}. Nhập địa chỉ mới và thêm ảnh.",
+    "copy": "Thêm nhà tương tự"
+  },
+  "csv": {
+    "open": "Bảng tính",
+    "title": "Nhà trong bảng tính",
+    "hint": "Dùng file CSV từ Excel hoặc Google Sheets.",
+    "download": "Tải nhà về",
+    "downloadCount_other": "Tải {{count}} nhà",
+    "downloadFailed": "Chưa tạo được file. Hãy thử lại.",
+    "add": "Thêm nhiều nhà",
+    "stepTemplate": "Tải file mẫu trống.",
+    "stepFill": "Mỗi dòng điền một nhà, tối đa {{max}} nhà. Giữ nguyên tên cột. Để trống trạng thái nghĩa là Active.",
+    "stepCheck": "Lưu dạng CSV rồi chọn file ở đây. File được kiểm tra trước khi thêm.",
+    "template": "File mẫu",
+    "choose": "Chọn file CSV",
+    "invalid": "Không đọc được file này. Hãy dùng file mẫu, lưu dạng CSV và không quá {{max}} nhà.",
+    "checkFailed": "Chưa kiểm tra được file. Hãy thử lại.",
+    "ready_other": "{{count}} nhà sẵn sàng để thêm.",
+    "addCount_other": "Thêm {{count}} nhà",
+    "adding": "Đang thêm nhà: {{done}} trên {{total}}",
+    "added_other": "Đã thêm {{count}} nhà.",
+    "addPhotos": "Thêm ảnh cho các nhà này",
+    "addFailed": "Đã dừng giữa chừng. Chọn lại đúng file này để thêm phần còn lại. Nhà đã thêm sẽ được bỏ qua.",
+    "skipped_other": "{{count}} dòng sẽ không được thêm",
+    "row": "Dòng {{row}}",
+    "duplicate": "Bạn đã có nhà ở địa chỉ này.",
+    "location": "Không tìm thấy địa chỉ này trên bản đồ. Hãy sửa lại, hoặc điền Latitude và Longitude.",
+    "columns": "Kiểm tra các cột: {{columns}}"
   }
 }

@@ -1238,3 +1238,135 @@ test('an agent sends a client a set of homes, and sees which ones the client lik
   await page.goto('/account/inbox/nobody');
   await expect(page.getByText('We could not find this client')).toBeVisible();
 });
+
+test('a home form keeps what was typed, and a home can be copied and repriced from the list', async ({
+  page,
+}) => {
+  const street = `${Date.now()} Draft Way`;
+  await logInAsAgent(page);
+  await page.getByRole('link', { name: 'Add a home' }).click();
+  await page.getByLabel('Price ($)').fill('510000');
+  await page.getByLabel('Street address and unit').fill(street);
+  await pick(page, 'Home type', 'Condo');
+  // Rời trang ngay, chưa kịp tự lưu theo nhịp.
+  await page.getByRole('link', { name: 'All homes' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Manage homes' })).toBeVisible();
+  await page.goto('/account/homes/new');
+  await expect(page.getByText('We brought back what you typed last time.')).toBeVisible();
+  await expect(page.getByLabel('Price ($)')).toHaveValue('510000');
+  await expect(page.getByLabel('Street address and unit')).toHaveValue(street);
+  await expect(page.getByRole('combobox', { name: 'Home type' })).toContainText('Condo');
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await expect(page.getByLabel('Price ($)')).toHaveValue('');
+  await page.reload();
+  await expect(page.getByLabel('Price ($)')).toHaveValue('');
+  await expect(page.getByText('We brought back')).toHaveCount(0);
+
+  await page.goto('/account/homes');
+  await page.getByRole('link', { name: 'Edit 123 Willow Glen Way' }).click();
+  await page.getByRole('link', { name: 'Add a similar home' }).click();
+  await expect(page.getByText('Copied from 123 Willow Glen Way.')).toBeVisible();
+  await expect(page.getByLabel('City')).toHaveValue('San Jose');
+  await expect(page.getByLabel('Street address and unit')).toHaveValue('');
+  await page.getByLabel('Street address and unit').fill(street);
+  await page.getByRole('button', { name: 'Add home' }).click();
+  await page.getByLabel('Latitude').fill('37.3');
+  await page.getByLabel('Longitude').fill('-121.9');
+  await page.getByRole('button', { name: 'Add home' }).click();
+  await expect(page).toHaveURL(/#photos$/);
+
+  await page.goto('/account/homes');
+  const row = page.locator('#content').getByRole('listitem').filter({ hasText: street });
+  await row.getByRole('button', { name: `Change price and status of ${street}` }).click();
+  const editor = page.getByRole('dialog');
+  await editor.getByLabel('Price ($)').fill('free');
+  await editor.getByRole('button', { name: 'Save changes' }).click();
+  await expect(editor.getByText('Enter a price in whole dollars.')).toBeVisible();
+  await editor.getByLabel('Price ($)').fill('$499,000');
+  await pick(page, 'Status', 'Pending');
+  await expectAccessible(page);
+  await editor.getByRole('button', { name: 'Save changes' }).click();
+  await expect(editor).toBeHidden();
+  await expect(row).toContainText('$499,000');
+  await expect(row).toContainText('Pending');
+  await row.getByRole('button', { name: `Remove ${street}` }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Remove' }).click();
+  await expect(row).toHaveCount(0);
+});
+
+test('a manager adds homes from a spreadsheet, then changes several at once', async ({ page }) => {
+  const stamp = Date.now();
+  await logIn(page, 'manager@example.com');
+  await expect(page).toHaveURL(/\/account\/homes$/);
+  const main = page.getByRole('main');
+  await main.getByRole('button', { name: 'Spreadsheet' }).click();
+  const dialog = page.getByRole('dialog');
+
+  const saving = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: /^Download \d+ homes$/ }).click();
+  const homes = await readFile(await (await saving).path(), 'utf8');
+  expect(homes).toContain('Address,City,State,ZIP,Price,Type,Status');
+  expect(homes).toContain('123 Willow Glen Way');
+
+  const templating = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Template' }).click();
+  const template = (await readFile(await (await templating).path(), 'utf8')).trim();
+  const home = (index: number) =>
+    `${stamp} Sheet St ${index},Marfa,TX,79843,"$300,00${index}",Condo,,2,1,900,,1990,,,Bright,30.31,-104.02`;
+  const choose = async (csv: string) => {
+    const chooser = page.waitForEvent('filechooser');
+    await dialog.getByRole('button', { name: 'Choose CSV file' }).click();
+    await (
+      await chooser
+    ).setFiles({ name: 'homes.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  };
+  await choose('not,the,template');
+  await expect(dialog.getByText('We could not read this file.')).toBeVisible();
+  const csv = [template, home(1), home(2), 'No Price St,Marfa,TX,79843,,Condo,,2,1'].join('\r\n');
+  await choose(csv);
+  await expect(dialog.getByText('2 homes are ready to add.')).toBeVisible();
+  await expect(dialog.getByText('Check these columns: Price')).toBeVisible();
+  await expectAccessible(page);
+  await dialog.getByRole('button', { name: 'Add 2 homes' }).click();
+  await expect(dialog.getByText('2 homes added.')).toBeVisible();
+  await choose(csv);
+  await expect(dialog.getByText('You already have a home at this address.')).toHaveCount(2);
+  await page.keyboard.press('Escape');
+
+  await pick(page, 'Needs work', 'Missing photos');
+  await expect(page).toHaveURL(/needs=photos/);
+  await main.getByRole('searchbox').fill(`${stamp} Sheet`);
+  await expect(page).toHaveURL(new RegExp(`text=${stamp}`));
+  await expect(main.getByText('1–2 of 2')).toBeVisible();
+  const rows = main.getByRole('list').last().getByRole('listitem');
+  await expect(rows).toHaveCount(2);
+  await main.getByRole('checkbox', { name: `Select ${stamp} Sheet St 1` }).check();
+  const bar = page.getByRole('region', { name: 'Selected homes' });
+  await expect(bar).toContainText('1 home selected');
+  await main.getByRole('checkbox', { name: 'Select all 2 homes on this page' }).check();
+  await expect(bar).toContainText('2 homes selected');
+  await expectAccessible(page);
+
+  await bar.getByRole('button', { name: 'Status' }).click();
+  await pick(page, 'New status', 'Pending');
+  await page.getByRole('button', { name: 'Update 2 homes' }).click();
+  await expect(page.getByText('2 homes are now: Pending.')).toBeVisible();
+  await expect(bar).toHaveCount(0);
+  await expect(rows.filter({ hasText: 'Pending' })).toHaveCount(2);
+
+  await main.getByRole('checkbox', { name: 'Select all 2 homes on this page' }).check();
+  await bar.getByRole('button', { name: 'Agent' }).click();
+  await page.getByRole('dialog').getByRole('combobox', { name: 'Agent' }).click();
+  await page.getByRole('option', { name: 'Demo Agent', exact: true }).click();
+  await page.getByRole('button', { name: 'Update 2 homes' }).click();
+  await expect(rows.filter({ hasText: 'Agent: Demo Agent' })).toHaveCount(2);
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  await main.getByRole('checkbox', { name: 'Select all 2 homes on this page' }).check();
+  await expectAccessible(page);
+  await bar.getByRole('button', { name: 'Remove' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Remove' }).click();
+  await expect(page.getByText('2 homes removed.')).toBeVisible();
+  await expect(rows.filter({ hasText: 'Sheet St' })).toHaveCount(0);
+});

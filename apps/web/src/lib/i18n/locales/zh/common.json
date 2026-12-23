@@ -1673,5 +1673,66 @@
     "done": "谢谢。你的经纪人可以看到你的回复。",
     "progress": "已回复 {{answered}}/{{total}}",
     "invalidHint": "链接可能已过期。请向你的经纪人索取新链接，或自行搜索房源。"
+  },
+  "quick": {
+    "edit": "修改 {{address}} 的价格和状态"
+  },
+  "bulk": {
+    "label": "已选房屋",
+    "selected_other": "已选 {{count}} 套房屋",
+    "select": "选择 {{address}}",
+    "selectPage_other": "选择本页全部 {{count}} 套房屋",
+    "clear": "取消选择",
+    "newStatus": "新状态",
+    "chooseStatus": "选择状态",
+    "apply_other": "更新 {{count}} 套房屋",
+    "statusDone_other": "{{count}} 套房屋已改为：{{status}}。",
+    "agentDone_other": "{{name}} 现在负责 {{count}} 套房屋。",
+    "removeTitle_other": "移除 {{count}} 套房屋？",
+    "removeDone_other": "已移除 {{count}} 套房屋。",
+    "keep": "保留房屋",
+    "failed": "无法更改这些房屋。请刷新页面后重试。"
+  },
+  "needs": {
+    "label": "待完善",
+    "any": "检查：关",
+    "photos": "缺少照片",
+    "details": "信息不全",
+    "quiet": "30 天无留言",
+    "noneTitle": "没有需要处理的房屋",
+    "noneHint": "所有在售房屋都通过了这项检查。"
+  },
+  "draft": {
+    "restored": "已恢复您上次填写的内容。照片需要重新添加。",
+    "startOver": "重新开始",
+    "copied": "已从 {{address}} 复制。请输入新地址并添加照片。",
+    "copy": "添加类似房屋"
+  },
+  "csv": {
+    "open": "电子表格",
+    "title": "用电子表格管理房屋",
+    "hint": "使用 Excel 或 Google 表格导出的 CSV 文件。",
+    "download": "下载房屋",
+    "downloadCount_other": "下载 {{count}} 套房屋",
+    "downloadFailed": "无法生成文件。请重试。",
+    "add": "批量添加房屋",
+    "stepTemplate": "下载空白模板。",
+    "stepFill": "每行填写一套房屋，最多 {{max}} 套。请保留列名。状态留空表示 Active。",
+    "stepCheck": "存为 CSV 后在此选择。添加前我们会先检查。",
+    "template": "模板",
+    "choose": "选择 CSV 文件",
+    "invalid": "无法读取此文件。请使用模板，存为 CSV，并且不超过 {{max}} 套房屋。",
+    "checkFailed": "无法检查此文件。请重试。",
+    "ready_other": "{{count}} 套房屋可以添加。",
+    "addCount_other": "添加 {{count}} 套房屋",
+    "adding": "正在添加房屋：{{done}} / {{total}}",
+    "added_other": "已添加 {{count}} 套房屋。",
+    "addPhotos": "为这些房屋添加照片",
+    "addFailed": "添加中途停止。请再次选择同一文件以添加其余房屋，已添加的会跳过。",
+    "skipped_other": "{{count}} 行不会添加",
+    "row": "第 {{row}} 行",
+    "duplicate": "您已有此地址的房屋。",
+    "location": "在地图上找不到此地址。请更正，或填写 Latitude 和 Longitude。",
+    "columns": "请检查这些列：{{columns}}"
   }
 }
