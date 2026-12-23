@@ -1,6 +1,6 @@
 'use client';
 
-import type { FollowUp } from '@homes/shared';
+import type { LeadFollowUp } from '@homes/shared';
 import {
   useMutation,
   useQueryClient,
@@ -36,7 +36,7 @@ export function patchItem(
  * Đổi trạng thái, ghi chú hay người phụ trách (`Change`) của một tin, dùng cho cả hai danh sách. Thấy kết quả ngay, lỗi thì trả
  * lại như cũ. Tin vẫn nằm yên trong danh sách đang lọc, để người dùng còn ghi chú tiếp.
  */
-export function useFollowUp<Change extends object = Partial<FollowUp>>(
+export function useFollowUp<Change extends object = Partial<LeadFollowUp>>(
   id: string,
   listsKey: QueryKey,
   send: (next: Change) => Promise<void>,

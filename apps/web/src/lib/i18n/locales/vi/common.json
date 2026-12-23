@@ -1426,7 +1426,8 @@
       "lead_create": "Đã thêm khách bằng tay",
       "lead_tour": "Đã chốt giờ xem nhà",
       "lead_homes": "Gửi nhà cho khách",
-      "lead_view": "Mở thông tin khách"
+      "lead_view": "Mở thông tin khách",
+      "staff_away": "Đổi ngày nghỉ"
     }
   },
   "assign": {
@@ -1515,7 +1516,9 @@
       "name": "Nhập tên công ty, tối đa 100 ký tự.",
       "licenseNumber": "Nhập số giấy phép, hoặc để trống cả bang.",
       "licenseState": "Dùng hai chữ cái, ví dụ CA, hoặc để trống cả số giấy phép."
-    }
+    },
+    "autoAssign": "Tự chia khách mới",
+    "autoAssignHint": "Khách mua mới tới agent của căn nhà. Người đó nghỉ hoặc nhà chưa có agent thì tới agent đang ít khách nhất. Chủ nhà muốn bán cũng vậy."
   },
   "remind": {
     "add": "Đặt ngày gọi lại",
@@ -1820,6 +1823,34 @@
     "reason": {
       "label": "Vì sao bán?",
       "question": "Vì sao chủ nhà bán?"
+    }
+  },
+  "away": {
+    "title": "Ngày nghỉ",
+    "hint": "Trong lúc bạn nghỉ, khách mua mới có thể được giao cho người khác. Khách đang có vẫn là của bạn.",
+    "set": "Báo nghỉ",
+    "until": "Nghỉ đến hết {{day}}",
+    "lastDay": "Ngày nghỉ cuối cùng",
+    "save": "Lưu ngày nghỉ",
+    "back": "Đi làm lại",
+    "saved": "Đã lưu ngày nghỉ đến hết {{day}}.",
+    "cleared": "Đã bỏ ngày nghỉ."
+  },
+  "results": {
+    "title": "Kết quả của khách mua",
+    "empty": "Đóng một khách trong hộp thư rồi chọn chuyện gì đã xảy ra. Các lý do được cộng lại ở đây.",
+    "none": "Chưa chọn",
+    "ask": "Kết quả ra sao?",
+    "askOf": "Kết quả của {{about}} ra sao?",
+    "summary_other": "{{bought}} trong {{count}} khách đã đóng mua qua bạn trong {{days}} ngày qua.",
+    "outcome": {
+      "bought": "Mua qua mình",
+      "bought_elsewhere": "Mua căn khác",
+      "price": "Giá quá cao",
+      "financing": "Không vay được",
+      "stopped_looking": "Ngừng tìm nhà",
+      "no_reply": "Không trả lời",
+      "other": "Lý do khác"
     }
   }
 }

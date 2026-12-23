@@ -1426,7 +1426,8 @@
       "lead_create": "已手动添加客户",
       "lead_tour": "已设定看房时间",
       "lead_homes": "已向客户发送房源",
-      "lead_view": "已查看客户资料"
+      "lead_view": "已查看客户资料",
+      "staff_away": "休假已更改"
     }
   },
   "assign": {
@@ -1515,7 +1516,9 @@
       "name": "请输入经纪公司名称，最多 100 个字符。",
       "licenseNumber": "请输入执照号码，或将州也留空。",
       "licenseState": "请使用两个字母，例如 CA，或将号码也留空。"
-    }
+    },
+    "autoAssign": "自动分配新客户",
+    "autoAssignHint": "新买家会分给房屋的经纪人。如果此人休假或房屋没有经纪人，则分给未完成客户最少的经纪人。业主也按此分配。"
   },
   "remind": {
     "add": "设置回访日期",
@@ -1820,6 +1823,34 @@
     "reason": {
       "label": "为什么卖？",
       "question": "业主为什么要卖房？"
+    }
+  },
+  "away": {
+    "title": "休假",
+    "hint": "休假期间，新买家可以交给其他人。你已有的客户仍归你负责。",
+    "set": "设置休假",
+    "until": "休假至 {{day}}",
+    "lastDay": "休假最后一天",
+    "save": "保存休假",
+    "back": "已回来上班",
+    "saved": "休假已保存，至 {{day}}。",
+    "cleared": "已取消休假。"
+  },
+  "results": {
+    "title": "买家的结果",
+    "empty": "在收件箱关闭买家并选择结果，原因会汇总在这里。",
+    "none": "未填写",
+    "ask": "结果如何？",
+    "askOf": "{{about}} 的结果如何？",
+    "summary_other": "过去 {{days}} 天关闭的 {{count}} 位买家中，有 {{bought}} 位通过你们购买。",
+    "outcome": {
+      "bought": "通过我们购买",
+      "bought_elsewhere": "买了别的房屋",
+      "price": "价格太高",
+      "financing": "贷款未批",
+      "stopped_looking": "不再找房",
+      "no_reply": "没有回复",
+      "other": "其他"
     }
   }
 }

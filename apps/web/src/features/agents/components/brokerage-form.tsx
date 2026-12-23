@@ -1,6 +1,6 @@
 'use client';
 
-import { updateBrokerageSchema, type Brokerage } from '@homes/shared';
+import { updateBrokerageSchema, type OwnBrokerage } from '@homes/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
@@ -18,7 +18,7 @@ import { useBrokerage, useSaveBrokerage } from '../hooks';
 
 const FIELDS = ['name', 'licenseNumber', 'licenseState'] as const;
 
-function Form({ brokerage }: { brokerage: Brokerage }) {
+function Form({ brokerage }: { brokerage: OwnBrokerage }) {
   const { t } = useTranslation();
   const id = useId();
   const save = useSaveBrokerage();
@@ -28,6 +28,7 @@ function Form({ brokerage }: { brokerage: Brokerage }) {
       name: brokerage.name,
       licenseNumber: brokerage.licenseNumber ?? '',
       licenseState: brokerage.licenseState ?? '',
+      autoAssign: brokerage.autoAssign,
     },
     resetOptions: { keepDirtyValues: true },
   });
@@ -56,6 +57,20 @@ function Form({ brokerage }: { brokerage: Brokerage }) {
           </FieldError>
         </Field>
       ))}
+      <div>
+        <label className="flex min-h-11 items-center gap-3">
+          <input
+            type="checkbox"
+            className="size-5 shrink-0"
+            aria-describedby={`${id}-auto-hint`}
+            {...form.register('autoAssign')}
+          />
+          <span>{t('brokerage.autoAssign')}</span>
+        </label>
+        <p id={`${id}-auto-hint`} className="ms-8 text-small text-text-muted">
+          {t('brokerage.autoAssignHint')}
+        </p>
+      </div>
       <FieldError>{save.isError ? t('brokerage.saveFailed') : null}</FieldError>
       <Button type="submit" className="self-start" loading={save.isPending}>
         {t('manage.save')}

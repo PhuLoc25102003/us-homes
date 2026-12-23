@@ -9,6 +9,7 @@ import { RoleBadge } from '@/components/common/person';
 import { LoadingState } from '@/components/common/state-views';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSetStaffLocked, useStaffMember } from '../hooks';
+import { TimeOff } from './time-off';
 
 /** Thông tin một nhân viên. `canManage`: quản lý của họ, không phải ADMIN. */
 export function StaffMemberFacts({ id, canManage }: { id: string; canManage: boolean }) {
@@ -33,7 +34,8 @@ export function StaffMemberFacts({ id, canManage }: { id: string; canManage: boo
         <p className="text-text-muted">{t('staff.lockedBySupport')}</p>
       ) : null}
       {canManage && !member.isLockedBySupport ? (
-        <div>
+        <div className="flex flex-wrap items-center gap-2">
+          <TimeOff id={id} awayUntil={member.awayUntil} />
           <LockAccount name={member.name} isLocked={member.isLocked} setLocked={setLocked} />
         </div>
       ) : null}
