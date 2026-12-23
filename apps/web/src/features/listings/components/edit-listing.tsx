@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { Copy } from 'lucide-react';
+import { Copy, Printer } from 'lucide-react';
 import { AccountError } from '@/components/common/account-error';
 import { LoadingState } from '@/components/common/state-views';
 import { AppLink } from '@/components/common/app-link';
@@ -44,12 +44,20 @@ export function EditListing({ id, canAssign }: { id: string; canAssign: boolean 
         </a>
       </div>
       <div className="flex min-w-0 flex-col gap-6">
-        <Button asChild variant="secondary" className="self-start">
-          <AppLink href={toPath(routes.copyHome(id))}>
-            <Copy aria-hidden className="size-5" />
-            {t('draft.copy')}
-          </AppLink>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="secondary">
+            <AppLink href={toPath(routes.copyHome(id))}>
+              <Copy aria-hidden className="size-5" />
+              {t('draft.copy')}
+            </AppLink>
+          </Button>
+          <Button asChild variant="secondary">
+            <AppLink href={toPath(routes.flyer(id))}>
+              <Printer aria-hidden className="size-5" />
+              {t('flyer.open')}
+            </AppLink>
+          </Button>
+        </div>
         {canAssign ? <ListingAgent {...home.data} /> : null}
         <ListingForm home={home.data} />
         <OpenHouseEditor listingId={id} state={home.data.state} />

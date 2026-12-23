@@ -1734,5 +1734,45 @@
     "duplicate": "您已有此地址的房屋。",
     "location": "在地图上找不到此地址。请更正，或填写 Latitude 和 Longitude。",
     "columns": "请检查这些列：{{columns}}"
+  },
+  "sale": {
+    "title": "卖房后你大约能拿到多少",
+    "intro": "可更改任何数字以符合你的房屋。你输入的内容不会发送给我们。",
+    "fields": {
+      "priceUsd": "售价（$）",
+      "owedUsd": "尚欠贷款（$）",
+      "agentFeesPct": "经纪人费用（%）",
+      "closingPct": "过户费用（%）",
+      "repairsUsd": "维修或给买家的补贴（$）"
+    },
+    "takeHome": "你大约可拿到",
+    "short": "你大约需要补足",
+    "parts": "钱花在哪里",
+    "rows": {
+      "price": "售价",
+      "owed": "偿还贷款机构",
+      "agentFees": "经纪人费用",
+      "closing": "过户费用",
+      "repairs": "维修和补贴"
+    },
+    "agentFeesNote": "始终可以协商。包括你愿意支付给买方经纪人的部分。",
+    "closingNote": "转让税、产权保险和托管费。各州不同。",
+    "disclaimer": "仅为估算，不包括售房利润的税款。做决定前，请让经纪人以书面形式提供确切费用。"
+  },
+  "flyer": {
+    "title": "宣传单和开放参观标牌",
+    "intro": "可打印或存为 PDF。要用其他语言打印，请先更改网站语言。",
+    "open": "打印宣传单",
+    "print": "打印",
+    "home": "宣传单",
+    "sign": "开放参观标牌",
+    "scan": "扫码查看全部照片、费用和参观时间",
+    "qrTitle": "此房屋页面的二维码",
+    "welcome": "欢迎",
+    "signIn": "扫码登记并提问",
+    "signInHint": "用手机相机对准二维码，即可查看全部照片和此房屋的实际费用。",
+    "noAgent": "发布你的公开资料后，页面上会显示你的姓名和执照号。",
+    "visited": "我参加了开放参观。",
+    "guestTitle": "欢迎参加开放参观"
   }
 }

@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Cookie, type Page } from '@playwright/test';
 import { expectAccessible } from './a11y';
 import { linkFromMail, logIn as fillLogIn, logOut, signUp } from './mail';
 import { totp } from './totp';
@@ -10,9 +10,23 @@ async function logIn(page: Page, email: string) {
   await fillLogIn(page, email, 'Password-12345!');
 }
 
+let agentCookies: Cookie[] = [];
+
+/**
+ * Nhiều ca dùng chung agent này, mà mỗi email chỉ được đăng nhập 5 lần mỗi phút. Phiên còn dùng được
+ * thì dùng lại; ca trước đã đăng xuất thì đăng nhập mới.
+ */
 async function logInAsAgent(page: Page) {
-  await logIn(page, 'agent@example.com');
+  await page.context().addCookies(agentCookies);
+  const me = await page.request.get('http://localhost:4100/api/v1/agents/me');
+  if (me.ok()) {
+    await page.goto('/account/homes');
+  } else {
+    await page.context().clearCookies();
+    await logIn(page, 'agent@example.com');
+  }
   await expect(page).toHaveURL(/\/account\/homes$/);
+  agentCookies = await page.context().cookies();
 }
 
 const pick = async (page: Page, label: string, option: string) => {
@@ -1369,4 +1383,42 @@ test('a manager adds homes from a spreadsheet, then changes several at once', as
   await page.getByRole('alertdialog').getByRole('button', { name: 'Remove' }).click();
   await expect(page.getByText('2 homes removed.')).toBeVisible();
   await expect(rows.filter({ hasText: 'Sheet St' })).toHaveCount(0);
+});
+
+test('an agent prints a flyer, and an open house guest signs in by scanning', async ({ page }) => {
+  const stamp = Date.now();
+  await logInAsAgent(page);
+  await page.goto('/account/homes?text=almaden');
+  await page.getByRole('main').getByRole('link', { name: 'Edit 88 Almaden Ct' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Print a flyer' }).click();
+  const sheet = page.getByRole('article');
+  await expect(sheet.getByRole('heading', { name: '88 Almaden Ct' })).toBeVisible();
+  await expect(sheet).toContainText('Equal Housing Opportunity');
+  await expect(sheet.getByRole('img', { name: 'QR code' })).toBeVisible();
+  await expectAccessible(page);
+
+  // In ra chỉ còn tờ giấy, vừa đúng một trang.
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByRole('banner')).toBeHidden();
+  await expect(page.getByRole('navigation')).toHaveCount(0);
+  const pdf = (await page.pdf({ format: 'Letter' })).toString('latin1');
+  expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+  await page.emulateMedia({ media: null });
+
+  await page.getByRole('link', { name: 'Open house sign' }).click();
+  await expect(sheet.getByText('Scan to sign in and ask questions')).toBeVisible();
+  const homePath = '/homes/ca/san-jose/88-almaden-ct/';
+  const listingId = new URL(page.url()).pathname.split('/').at(-2);
+  await page.goto(`${homePath}${listingId}#open-house`);
+  await expect(page.getByRole('heading', { name: 'Welcome to the open house' })).toBeInViewport();
+  await expect(page.getByRole('textbox', { name: 'Message' })).toHaveValue(
+    'I visited the open house.',
+  );
+  await page.getByLabel('Your name').fill(`Guest ${stamp}`);
+  await page.getByLabel('Email').fill(`guest-${stamp}@example.com`);
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByRole('status')).toBeVisible();
+
+  await page.goto(`/account/inbox?text=${stamp}`);
+  await expect(page.getByRole('main')).toContainText('I visited the open house.');
 });

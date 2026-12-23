@@ -21,7 +21,7 @@ export default async function AccountLayout({ children }: LayoutProps<'/[locale]
     <SeedMe user={user}>
       <div
         data-full-bleed="below-header"
-        className="gutter grid min-h-[70vh] gap-x-16 py-8 content-start lg:py-12 lg:has-data-side-nav:grid-cols-[13rem_minmax(0,1fr)]"
+        className="gutter grid min-h-[70vh] gap-x-16 py-8 content-start lg:py-12 lg:has-data-side-nav:grid-cols-[13rem_minmax(0,1fr)] print:block print:min-h-0 print:p-0"
       >
         <HydrationBoundary state={dehydrate(counts)}>
           <AccountNav inboxBadge={<NewCount of="all" />} />

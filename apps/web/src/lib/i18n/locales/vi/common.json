@@ -1734,5 +1734,45 @@
     "duplicate": "Bạn đã có nhà ở địa chỉ này.",
     "location": "Không tìm thấy địa chỉ này trên bản đồ. Hãy sửa lại, hoặc điền Latitude và Longitude.",
     "columns": "Kiểm tra các cột: {{columns}}"
+  },
+  "sale": {
+    "title": "Bán xong bạn cầm về bao nhiêu",
+    "intro": "Đổi bất kỳ con số nào cho đúng với nhà bạn. Những gì bạn nhập không gửi cho chúng tôi.",
+    "fields": {
+      "priceUsd": "Giá bán ($)",
+      "owedUsd": "Tiền nhà còn nợ ($)",
+      "agentFeesPct": "Phí agent (%)",
+      "closingPct": "Chi phí hoàn tất (%)",
+      "repairsUsd": "Sửa chữa hoặc bớt cho người mua ($)"
+    },
+    "takeHome": "Bạn cầm về khoảng",
+    "short": "Bạn cần bù thêm khoảng",
+    "parts": "Tiền đi đâu",
+    "rows": {
+      "price": "Giá bán",
+      "owed": "Trả cho bên cho vay",
+      "agentFees": "Phí agent",
+      "closing": "Chi phí hoàn tất",
+      "repairs": "Sửa chữa và khoản bớt"
+    },
+    "agentFeesNote": "Luôn thương lượng được. Gồm cả phần bạn muốn trả cho agent của người mua.",
+    "closingNote": "Thuế chuyển nhượng, bảo hiểm quyền sở hữu và phí ký quỹ. Mỗi bang một khác.",
+    "disclaimer": "Đây chỉ là ước tính, chưa gồm thuế trên tiền lời. Hãy xin agent ghi rõ chi phí chính xác bằng văn bản trước khi quyết định."
+  },
+  "flyer": {
+    "title": "Tờ giới thiệu và bảng mở cửa",
+    "intro": "In ra hoặc lưu thành PDF. Muốn in bằng ngôn ngữ khác, hãy đổi ngôn ngữ của trang trước.",
+    "open": "In tờ giới thiệu",
+    "print": "In",
+    "home": "Tờ giới thiệu",
+    "sign": "Bảng mở cửa",
+    "scan": "Quét để xem mọi ảnh, chi phí và giờ xem nhà",
+    "qrTitle": "Mã QR tới trang của căn nhà này",
+    "welcome": "Chào mừng bạn",
+    "signIn": "Quét để ghi tên và đặt câu hỏi",
+    "signInHint": "Hướng camera điện thoại vào mã. Bạn sẽ thấy mọi ảnh và chi phí thật của căn nhà này.",
+    "noAgent": "Hãy đăng hồ sơ công khai để tên và số giấy phép của bạn hiện trên tờ in.",
+    "visited": "Tôi đã ghé buổi mở cửa xem nhà.",
+    "guestTitle": "Chào mừng bạn tới buổi mở cửa"
   }
 }

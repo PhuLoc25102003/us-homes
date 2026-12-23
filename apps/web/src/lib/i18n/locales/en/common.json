@@ -1783,5 +1783,45 @@
     "duplicate": "You already have a home at this address.",
     "location": "We could not find this address on the map. Fix it, or fill in Latitude and Longitude.",
     "columns": "Check these columns: {{columns}}"
+  },
+  "sale": {
+    "title": "What you could take home",
+    "intro": "Change any number to match your home. Nothing you type is sent to us.",
+    "fields": {
+      "priceUsd": "Sale price ($)",
+      "owedUsd": "What you still owe on it ($)",
+      "agentFeesPct": "Agent fees (%)",
+      "closingPct": "Closing costs (%)",
+      "repairsUsd": "Repairs or credits to the buyer ($)"
+    },
+    "takeHome": "You take home about",
+    "short": "You would need to add about",
+    "parts": "Where the money goes",
+    "rows": {
+      "price": "Sale price",
+      "owed": "Paid to your lender",
+      "agentFees": "Agent fees",
+      "closing": "Closing costs",
+      "repairs": "Repairs and credits"
+    },
+    "agentFeesNote": "Always negotiable. Includes any part you offer the buyer’s agent.",
+    "closingNote": "Transfer tax, title insurance and escrow. Varies by state.",
+    "disclaimer": "Estimate only. It does not include tax on your profit. Ask your agent for the exact costs in writing before you decide."
+  },
+  "flyer": {
+    "title": "Flyer and open house sign",
+    "intro": "Print it or save it as a PDF. To print in another language, change the language of the site first.",
+    "open": "Print a flyer",
+    "print": "Print",
+    "home": "Flyer",
+    "sign": "Open house sign",
+    "scan": "Scan for all photos, costs and visit times",
+    "qrTitle": "QR code to this home’s page",
+    "welcome": "Welcome",
+    "signIn": "Scan to sign in and ask questions",
+    "signInHint": "Point your phone camera at the code. You will see every photo and what this home really costs.",
+    "noAgent": "Publish your public profile to put your name and license on the page.",
+    "visited": "I visited the open house.",
+    "guestTitle": "Welcome to the open house"
   }
 }

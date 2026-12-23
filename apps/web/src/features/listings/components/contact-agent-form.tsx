@@ -2,7 +2,7 @@
 
 import { createLeadSchema, MAX_TOUR_DAYS, TOUR_PARTS, type CreateLeadInput } from '@homes/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useId } from 'react';
+import { useEffect, useId } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useBotCheck } from '@/components/common/bot-check';
@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useLocale } from '@/lib/use-locale';
 import { localDay } from '@/lib/utils';
 import { useCreateLead } from '../hooks';
+import { OPEN_HOUSE_ANCHOR, useIsOpenHouseGuest } from '../open-house-guest';
 import { ChoicePills } from './choice-pills';
 
 /** Ô không bắt buộc mà để trống là không có, không phải số điện thoại sai. */
@@ -41,6 +42,11 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
       contactConsent: false,
     },
   });
+  // Khách quét mã ở cửa: agent cần biết người này đã ghé, khách không phải tự gõ.
+  const isGuest = useIsOpenHouseGuest();
+  useEffect(() => {
+    if (isGuest && !form.getValues('message')) form.setValue('message', t('flyer.visited'));
+  }, [isGuest, form, t]);
   const { errors, isDirty, isSubmitting } = form.formState;
   const tourPart = useWatch({ control: form.control, name: 'tourPart' });
   const { botCheck, withBotToken } = useBotCheck(isDirty);
@@ -93,11 +99,12 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
 
   return (
     <form
+      id={OPEN_HOUSE_ANCHOR}
       onSubmit={onSubmit}
       noValidate
       className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4"
     >
-      <h2 className="text-h3 font-semibold">{t('lead.title')}</h2>
+      <h2 className="text-h3 font-semibold">{t(isGuest ? 'flyer.guestTitle' : 'lead.title')}</h2>
       <Field>
         <FieldLabel htmlFor={`${id}-name`}>{t('lead.name')}</FieldLabel>
         <Input autoComplete="name" {...field('name')} />

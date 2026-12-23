@@ -304,12 +304,13 @@ Chủ nhà hay gọi agent chỉ để hỏi "có ai xem nhà tôi chưa". Trang
 
 Khách là một công ty nhỏ hoặc một agent tự làm. Ưu tiên việc đỡ công mỗi ngày, hạn chế thêm mục menu.
 
-| Ai        | Vướng ở đâu                                             | Lợi ích | Công | Mục |
-| --------- | ------------------------------------------------------- | ------- | ---- | --- |
-| Người mua | Không đọc tốt tiếng Anh hay tiếng Tây Ban Nha           | Cao     | Vừa  | P   |
-| Agent     | Hẹn xem nhà phải nhắn qua lại, quên gọi lại khách       | Cao     | Vừa  | Q   |
-| Agent     | Mỗi khách nhiều tin rời rạc, gửi nhà phải dán từng link | Cao     | Vừa  | R   |
-| Agent     | Đăng và sửa nhiều nhà mất công, gõ dở là mất            | Cao     | Vừa  | S   |
+| Ai               | Vướng ở đâu                                                              | Lợi ích | Công | Mục |
+| ---------------- | ------------------------------------------------------------------------ | ------- | ---- | --- |
+| Người mua        | Không đọc tốt tiếng Anh hay tiếng Tây Ban Nha                            | Cao     | Vừa  | P   |
+| Agent            | Hẹn xem nhà phải nhắn qua lại, quên gọi lại khách                        | Cao     | Vừa  | Q   |
+| Agent            | Mỗi khách nhiều tin rời rạc, gửi nhà phải dán từng link                  | Cao     | Vừa  | R   |
+| Agent            | Đăng và sửa nhiều nhà mất công, gõ dở là mất                             | Cao     | Vừa  | S   |
+| Người bán, agent | Không biết bán xong cầm về bao nhiêu; buổi mở cửa phải chép tên bằng tay | Cao     | Vừa  | T   |
 
 ## P. Bảy ngôn ngữ, nền sáng hiện trước
 
@@ -377,3 +378,19 @@ Agent đăng nhà thường gõ lại những thứ giống nhau, và mỗi lầ
 **Kỹ thuật:** không đổi database. Tên cột và giá trị trong CSV luôn là tiếng Anh, để file tải về ở ngôn ngữ nào cũng đưa lên lại được. Cột Latitude, Longitude trống thì tìm theo địa chỉ.
 
 **Không làm:** ảnh trong CSV, sửa nhà có sẵn bằng CSV (dễ ghi đè nhầm), đổi giá hàng loạt (mỗi nhà một giá).
+
+## T. Tiền chủ nhà nhận về, tờ in và mã QR
+
+Câu đầu tiên của người bán là "bán xong tôi cầm về bao nhiêu". Ở buổi mở cửa, agent vẫn đưa giấy và để khách viết tên bằng tay rồi gõ lại.
+
+**Tiêu chí**
+
+- [x] Trang bán nhà và trang theo dõi của chủ nhà có phần ước tính: giá bán, tiền còn nợ, phí agent, phí thủ tục, sửa chữa. Thiếu tiền thì nói cần bù bao nhiêu.
+- [x] Số nhập vào chỉ nằm trong trình duyệt, không gửi đi. Ghi rõ phí agent thương lượng được và chưa tính thuế trên tiền lời.
+- [x] Từ trang sửa nhà, agent in tờ giới thiệu hoặc bảng đặt ở cửa. Mỗi tờ vừa một trang, luôn nền trắng, có công ty, giấy phép và "Equal Housing Opportunity".
+- [x] Tờ in theo ngôn ngữ đang chọn; mã QR mở trang nhà cùng ngôn ngữ đó.
+- [x] Quét mã ở bảng mở cửa thì tới thẳng form, tin nhắn điền sẵn là đã ghé. Khách vào hộp thư của agent như mọi tin khác.
+
+**Kỹ thuật:** không đổi API hay database. Công thức ở `packages/shared/src/lib/sale.ts`, mức điền sẵn ở `DEFAULT_SALE`. Phần khung trang ẩn khi in bằng `print:hidden`.
+
+**Không làm:** tính thuế trên tiền lời (tuỳ từng người, cần kế toán), tự thiết kế tờ in, theo dõi từng lượt quét.
