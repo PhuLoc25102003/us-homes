@@ -282,3 +282,20 @@ ADMIN giữ trang chạy an toàn, nên cần biết ai chưa bật xác thực 
 **Kỹ thuật:** `SearchGroup` giữ SHA-256 của mã mời, `SearchGroupMember` có khoá chính là `userId` nên mỗi người chỉ ở một nhóm. Danh sách tính từ `SavedHome` lúc đọc, không chép dữ liệu.
 
 **Không làm:** đuổi người khác khỏi nhóm (rời rồi lập nhóm mới), chat, bình chọn riêng (bấm tim đã là đồng ý), email mời do web gửi (tự gửi link thì không ai dùng web để gửi thư rác).
+
+## O. Trang theo dõi cho chủ nhà
+
+Chủ nhà hay gọi agent chỉ để hỏi "có ai xem nhà tôi chưa". Trang này trả lời thay: agent gửi một link riêng, chủ nhà mở lúc nào cũng thấy số mới nhất, không cần tài khoản.
+
+**Tiêu chí**
+
+- [x] Ở trang sửa nhà, agent hoặc quản lý tạo link cho chủ nhà và tự gửi. Mỗi nhà một link: tạo link mới thì link cũ hết chạy, ngừng chia sẻ thì hết chạy ngay.
+- [x] Chủ nhà thấy số tin nhắn, số người xin đến xem, số người đã lưu, mức quan tâm theo tuần trong 12 tuần, các buổi khách xin đến, lịch mở cửa và lịch sử giá.
+- [x] Chỉ có con số. Tên, email và nội dung tin của người mua không bao giờ có trong dữ liệu trả về.
+- [x] Link không được Google lập chỉ mục, không lộ sang trang khác; gỡ nhà thì link ngừng chạy.
+- [x] Tạo và ngừng chia sẻ đều có trong lịch sử của căn nhà.
+- [x] Dữ liệu nhiều: chỉ liệt kê 5 buổi hẹn gần nhất rồi ghi còn bao nhiêu; biểu đồ luôn 12 cột. Dưới 10 lượt thì không vẽ biểu đồ.
+
+**Kỹ thuật:** `ListingReportLink` giữ SHA-256 của mã, khoá chính là `listingId`. Số liệu đếm lúc đọc từ `Lead` và `SavedHome`.
+
+**Không làm:** đếm lượt xem trang (cần ghi thêm một loại dữ liệu theo dõi khách), tài khoản cho chủ nhà, email định kỳ. Làm khi chủ nhà thật hỏi tới.

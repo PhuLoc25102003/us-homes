@@ -9,6 +9,7 @@ import { ListingAgent } from './listing-agent';
 import { ListingForm } from './listing-form';
 import { OpenHouseEditor } from './open-house-editor';
 import { PhotoEditor } from './photo-editor';
+import { ReportLink } from './report-link';
 
 const JUMP_LINK = 'inline-flex min-h-11 items-center font-medium underline underline-offset-4';
 
@@ -40,6 +41,7 @@ export function EditListing({ id, canAssign }: { id: string; canAssign: boolean 
         {canAssign ? <ListingAgent {...home.data} /> : null}
         <ListingForm home={home.data} />
         <OpenHouseEditor listingId={id} state={home.data.state} />
+        <ReportLink listingId={id} />
       </div>
       <PhotoEditor listingId={id} />
     </div>

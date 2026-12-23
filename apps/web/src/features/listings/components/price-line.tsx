@@ -15,6 +15,8 @@ import { useLocale } from '@/lib/use-locale';
 import { formatUsd, formatUsdShort } from '@/lib/utils';
 import type { PricePoint } from '../price-series';
 
+/** Đủ cho nhãn dài nhất như "$1.25M". `width="auto"` đôi khi đo trước khi có chữ và cắt mất nhãn. */
+const AXIS_WIDTH = 60;
 const TICK = { fill: 'var(--text-muted)', fontSize: 12 };
 
 /**
@@ -48,7 +50,7 @@ export default function PriceLine({ points }: { points: PricePoint[] }) {
           axisLine={{ stroke: 'var(--border-strong)' }}
         />
         <YAxis
-          width="auto"
+          width={AXIS_WIDTH}
           domain={['auto', 'auto']}
           tickCount={4}
           tickFormatter={formatUsdShort}

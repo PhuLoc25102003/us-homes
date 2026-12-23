@@ -40,6 +40,8 @@ Không còn dùng, xoá ở lần deploy sau: `RefreshSession`, `OAuthAccount`, 
 
 `OpenHouse` là một buổi mở cửa của một nhà, xoá theo nhà. `startsAt`, `endsAt` là thời điểm tuyệt đối; `timeZone` (tên IANA) là múi giờ nơi có nhà, dùng để hiện giờ và để tính "cuối tuần này". Buổi đã qua không trả ra ngoài và không xoá.
 
+`ListingReportLink` là link riêng để chủ nhà xem căn nhà được quan tâm ra sao. Mỗi nhà một dòng, chỉ giữ SHA-256 của mã (`tokenHash`); tạo lại là thay mã cũ.
+
 `SearchGroup` là vài người cùng tìm nhà, tối đa 6. Chỉ giữ SHA-256 của mã mời (`inviteHash`), dùng một lần, hết hạn sau 7 ngày. `SearchGroupMember` có khoá chính là `userId`, nên mỗi người chỉ ở một nhóm; xoá theo `User`, người cuối rời đi thì xoá nhóm. Nhà của nhóm đọc thẳng từ `SavedHome`, không chép, và không bao giờ kèm `note`, `rating`, `checks` hay email.
 
 `PriceAlert` là người đã bật email báo giảm giá, không có dòng là không nhận. `checkedAt` giữ nhịp một ngày và là khoá chống gửi trùng, như `emailCheckedAt`.

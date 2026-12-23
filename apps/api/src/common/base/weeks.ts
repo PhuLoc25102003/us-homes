@@ -8,3 +8,8 @@ export function lastWeeks(count: number): string[] {
     new Date(monday - (count - 1 - index) * 7 * DAY_MS).toISOString().slice(0, 10),
   );
 }
+
+/** Hawaii là nơi sang ngày mới muộn nhất, nên buổi hẹn hôm nay không mất sớm ở bất kỳ bang nào. */
+const LATEST_UTC_OFFSET_MS = 10 * 3_600_000;
+export const usToday = () =>
+  new Date(new Date(Date.now() - LATEST_UTC_OFFSET_MS).toISOString().slice(0, 10));

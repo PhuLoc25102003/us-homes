@@ -34,12 +34,20 @@ function Row({ openHouse }: { openHouse: OpenHouse }) {
 }
 
 /** Các buổi mở cửa ở trang nhà. Buổi cuối qua thì cả phần tự ẩn. */
-export function OpenHouses({ openHouses }: { openHouses: OpenHouse[] }) {
+export function OpenHouses({ openHouses, hint }: { openHouses: OpenHouse[]; hint?: string }) {
   const last = openHouses.toSorted((a, b) => a.endsAt.localeCompare(b.endsAt)).at(-1);
-  return last ? <Section openHouses={openHouses} last={last} /> : null;
+  return last ? <Section openHouses={openHouses} last={last} hint={hint} /> : null;
 }
 
-function Section({ openHouses, last }: { openHouses: OpenHouse[]; last: OpenHouse }) {
+function Section({
+  openHouses,
+  last,
+  hint,
+}: {
+  openHouses: OpenHouse[];
+  last: OpenHouse;
+  hint: string | undefined;
+}) {
   const { t } = useTranslation();
   if (useIsOver(last)) return null;
   return (
@@ -47,7 +55,7 @@ function Section({ openHouses, last }: { openHouses: OpenHouse[]; last: OpenHous
       <h2 id="open-houses-title" className="text-h3 font-semibold">
         {t('openHouse.title')}
       </h2>
-      <p className="mt-1 mb-3 text-text-muted">{t('openHouse.hint')}</p>
+      <p className="mt-1 mb-3 text-text-muted">{hint ?? t('openHouse.hint')}</p>
       <ul>
         {openHouses.map((openHouse) => (
           <Row key={openHouse.id} openHouse={openHouse} />

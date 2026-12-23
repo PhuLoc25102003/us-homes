@@ -44,6 +44,8 @@ import {
   photosOptions,
   priceEmailOptions,
   relaxOptions,
+  homeReportOptions,
+  reportLinkOptions,
   searchGroupHomesOptions,
   searchGroupOfferOptions,
   searchGroupOptions,
@@ -640,6 +642,45 @@ export function useRemoveOpenHouse(id: string) {
     },
     onSuccess: refresh,
   });
+}
+
+export const useReportLink = (id: string) => useQuery(reportLinkOptions(id, browserApi));
+
+/** Tạo link cho chủ nhà. Link tạo trước đó hết dùng được. */
+export function useShareReport(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error, response } = await browserApi.POST('/api/v1/listings/{id}/report-link', {
+        params: { path: { id } },
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data.token;
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: listingKeys.managed });
+    },
+  });
+}
+
+export function useStopReport(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { error, response } = await browserApi.DELETE('/api/v1/listings/{id}/report-link', {
+        params: { path: { id } },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: listingKeys.managed }),
+  });
+}
+
+export function useHomeReport(token: string) {
+  const report = useQuery(homeReportOptions(token, browserApi));
+  const status = report.error instanceof HttpError ? report.error.status : null;
+  // Thiếu mã hay mã hỏng thì API cũng trả 400.
+  return { ...report, isLinkInvalid: status === 400 } as const;
 }
 
 export function useCreateLead() {
