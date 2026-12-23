@@ -251,7 +251,12 @@ describe('theo dõi lead', () => {
 
     await patch(lead.id, agent.auth, { status: 'contacted' }).expect(200);
     const { body } = await patch(lead.id, manager.auth, { note: ' Call Monday ' }).expect(200);
-    expect(body.data).toEqual({ status: 'contacted', note: 'Call Monday', remindOn: null });
+    expect(body.data).toEqual({
+      status: 'contacted',
+      outcome: null,
+      note: 'Call Monday',
+      remindOn: null,
+    });
 
     const logs = await prisma.auditLog.findMany({ where: { action: 'lead.update' } });
     expect(logs).toHaveLength(2);

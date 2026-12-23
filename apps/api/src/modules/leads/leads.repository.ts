@@ -10,7 +10,7 @@ import {
   type InboxQuery,
   type Tour,
   type TourQuery,
-  type UpdateFollowUpInput,
+  type UpdateLeadInput,
 } from '@homes/shared';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
@@ -52,6 +52,7 @@ const LEAD_SELECT = {
   message: true,
   ...TOUR_SELECT,
   status: true,
+  outcome: true,
   note: true,
   remindOn: true,
   createdAt: true,
@@ -76,7 +77,7 @@ const OWNER_SELECT = {
   addressLine: true,
   city: true,
   state: true,
-  agent: { select: { email: true, deletedAt: true, lockedAt: true } },
+  agent: { select: { email: true, deletedAt: true, lockedAt: true, awayUntil: true } },
 } satisfies Prisma.ListingSelect;
 
 /** Agent chỉ thấy lead được giao; quản lý công ty thấy lead của cả công ty. */
@@ -280,6 +281,17 @@ export class LeadsRepository extends BaseRepository {
     return row?.minutes ?? null;
   }
 
+  /** Số khách đóng từ `from` theo kết quả, nhiều trước. */
+  async results(scope: LeadScope, from: Date) {
+    const groups = await this.prisma.lead.groupBy({
+      by: ['outcome'],
+      where: { ...scope, status: 'closed', closedAt: { gte: from } },
+      _count: { id: true },
+      orderBy: { _count: { id: 'desc' } },
+    });
+    return groups.map(({ outcome, _count }) => ({ outcome, count: _count.id }));
+  }
+
   /** Khách chưa đóng của từng người. */
   async openByAgent(brokerageId: string) {
     const groups = await this.prisma.lead.groupBy({
@@ -321,18 +333,30 @@ export class LeadsRepository extends BaseRepository {
   }
 
   /** `null` khi không có lead này trong phạm vi được xem. */
-  async update(id: string, scope: LeadScope, { remindOn, ...data }: UpdateFollowUpInput) {
+  async update(id: string, scope: LeadScope, { remindOn, ...data }: UpdateLeadInput) {
+    // Có kết quả nghĩa là đã xong với khách này.
+    if (data.outcome) data.status = 'closed';
+    if (data.status && data.status !== 'closed') data.outcome = null;
     const isReply = data.status !== undefined && data.status !== 'new';
-    const [, [row]] = await this.prisma.$transaction([
+    const [, , [row]] = await this.prisma.$transaction([
       // Chạy trước khi đổi trạng thái: chỉ tin còn `new` mới là trả lời lần đầu.
       this.prisma.lead.updateMany({
         where: { id: isReply ? id : '', ...scope, status: 'new', firstRepliedAt: null },
         data: { firstRepliedAt: new Date() },
       }),
+      // Đóng lần nữa khi đã đóng thì giữ lúc đóng đầu tiên.
+      this.prisma.lead.updateMany({
+        where: {
+          id: data.status ? id : '',
+          ...scope,
+          ...(data.status === 'closed' ? { status: { not: 'closed' } } : {}),
+        },
+        data: { closedAt: data.status === 'closed' ? new Date() : null },
+      }),
       this.prisma.lead.updateManyAndReturn({
         where: { id, ...scope },
         data: { ...data, remindOn: remindOn && new Date(remindOn) },
-        select: { status: true, note: true, remindOn: true },
+        select: { status: true, outcome: true, note: true, remindOn: true },
       }),
     ]);
     return row ? { ...row, remindOn: dayOf(row.remindOn) } : null;

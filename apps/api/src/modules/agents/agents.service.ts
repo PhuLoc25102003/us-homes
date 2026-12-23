@@ -14,6 +14,7 @@ import {
 import { AccountMailer } from '../../common/auth/account-mailer';
 import { nameCursor, readNameCursor } from '../../common/base/name-cursor';
 import { cursorPage, ok } from '../../common/base/pagination';
+import { awayDay } from '../../common/base/weeks';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError, forbiddenError } from '../../common/errors/app-error';
 import type { Env } from '../../config/env';
@@ -28,7 +29,7 @@ import { type AgentRow, AgentsRepository } from './agents.repository';
 type ProfileRow = NonNullable<Awaited<ReturnType<AgentsRepository['findProfile']>>>;
 
 function toProfile(
-  { displayName, licenseNumber, agentProfile }: ProfileRow,
+  { displayName, licenseNumber, awayUntil, agentProfile }: ProfileRow,
   canUploadPhoto: boolean,
 ): AgentProfile {
   return {
@@ -37,6 +38,7 @@ function toProfile(
     photoUrl: agentProfile?.photoUrl ?? null,
     bio: agentProfile?.bio ?? '',
     isPublished: agentProfile?.isPublished ?? false,
+    awayUntil: awayDay(awayUntil),
     canUploadPhoto,
   };
 }
@@ -79,10 +81,11 @@ export class AgentsService {
     const page = cursorPage(rows, limit, nameCursor);
     return {
       ...page,
-      data: page.data.map(({ displayName, lockedAt, ...member }) => ({
+      data: page.data.map(({ displayName, lockedAt, awayUntil, ...member }) => ({
         ...member,
         name: displayName,
         isLocked: lockedAt !== null,
+        awayUntil: awayDay(awayUntil),
         isSelf: member.id === user.id,
       })),
     };
@@ -96,13 +99,22 @@ export class AgentsService {
     if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND, 'Staff member not found', HttpStatus.NOT_FOUND);
     }
-    const { displayName, createdAt, lockedAt, lockedByManager, agentProfile, _count, ...member } =
-      row;
+    const {
+      displayName,
+      createdAt,
+      lockedAt,
+      lockedByManager,
+      awayUntil,
+      agentProfile,
+      _count,
+      ...member
+    } = row;
     return ok({
       ...member,
       name: displayName,
       createdAt: createdAt.toISOString(),
       isLocked: lockedAt !== null,
+      awayUntil: awayDay(awayUntil),
       isLockedBySupport: lockedAt !== null && !lockedByManager,
       isPublished: agentProfile?.isPublished ?? false,
       homeCount: _count.listings,
@@ -144,6 +156,21 @@ export class AgentsService {
       entityId: id,
       ip,
       meta: { changes: [{ field: 'role', from, to: role }] },
+    });
+  }
+
+  /** Khách đang có vẫn của người nghỉ; chỉ khách mới tới người khác. */
+  async setAway(id: string, until: string | null, user: CurrentUserData, ip: string) {
+    const from = awayDay(await this.agents.setAway(id, until === null ? null : new Date(until)));
+    if (from === until) return;
+    await this.audit.record({
+      actorId: user.id,
+      brokerageId: user.brokerageId,
+      action: 'staff.away',
+      entity: 'user',
+      entityId: id,
+      ip,
+      meta: { changes: [{ field: 'awayUntil', from, to: until }] },
     });
   }
 

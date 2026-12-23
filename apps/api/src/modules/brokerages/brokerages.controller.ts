@@ -3,7 +3,7 @@ import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   assigneesResponseSchema,
   brokerageOptionsResponseSchema,
-  brokerageResponseSchema,
+  ownBrokerageResponseSchema,
   brokerageSizePageSchema,
   brokerageSizeQuerySchema,
   siteBrokerageResponseSchema,
@@ -59,7 +59,7 @@ export class BrokeragesController {
   @Roles('BROKER_ADMIN')
   @ApiCookieAuth()
   @ApiOperation({ summary: 'Name and license of the caller brokerage' })
-  @ApiZodResponse(brokerageResponseSchema)
+  @ApiZodResponse(ownBrokerageResponseSchema)
   mine(@CurrentUser() user: CurrentUserData) {
     return this.brokerages.mine(user);
   }
@@ -69,7 +69,7 @@ export class BrokeragesController {
   @ApiCookieAuth()
   @ApiOperation({ summary: 'Change the name and license of the caller brokerage' })
   @ApiZodBody(updateBrokerageSchema)
-  @ApiZodResponse(brokerageResponseSchema)
+  @ApiZodResponse(ownBrokerageResponseSchema)
   updateMine(
     @Body(new ZodValidationPipe(updateBrokerageSchema)) dto: UpdateBrokerageInput,
     @CurrentUser() user: CurrentUserData,

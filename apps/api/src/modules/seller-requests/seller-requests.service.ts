@@ -45,15 +45,17 @@ export class SellerRequestsService {
       );
     }
     const { address, phone, consentText } = input;
+    const next = await this.brokerages.nextAgent(brokerage.id);
     const created = await this.requests.create({
       brokerageId: brokerage.id,
+      assignedAgentId: next?.id,
       address,
       phone,
       consentText,
       consentAt: new Date(),
       consentIp: ip,
     });
-    await this.notify(brokerage.id);
+    await this.notify(brokerage.id, next?.email);
     return ok(created);
   }
 
@@ -140,10 +142,11 @@ export class SellerRequestsService {
     await this.brokerages.notifyStaff(() => Promise.resolve([person.email]), { kind: 'seller' });
   }
 
-  /** Các quản lý chia việc; công ty không có quản lý thì báo mọi agent. */
-  private notify(brokerageId: string): Promise<void> {
+  /** Người được tự giao; không có thì các quản lý chia việc; công ty không có quản lý thì báo mọi agent. */
+  private notify(brokerageId: string, assigned?: string): Promise<void> {
     return this.brokerages.notifyStaff(
       async () => {
+        if (assigned) return [assigned];
         const managers = await this.brokerages.managerEmails(brokerageId);
         return managers.length > 0 ? managers : this.brokerages.agentEmails(brokerageId);
       },

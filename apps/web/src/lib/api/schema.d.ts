@@ -1497,7 +1497,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Change the status, the internal note or the call-back day of a lead */
+        /** Change the status, the result, the internal note or the call-back day of a lead */
         patch: operations["LeadsController_update"];
         trace?: never;
     };
@@ -1778,6 +1778,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/agents/me/away": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the last day off of the caller, or null when back at work */
+        put: operations["AgentsController_setOwnAway"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/agents/staff": {
         parameters: {
             query?: never;
@@ -1828,6 +1845,23 @@ export interface paths {
         head?: never;
         /** Make someone on your staff an agent or a manager */
         patch: operations["AgentsController_changeRole"];
+        trace?: never;
+    };
+    "/api/v1/agents/staff/{id}/away": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the last day off of someone on your staff */
+        put: operations["AgentsController_setAway"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/agents/staff/{id}/lock": {
@@ -3406,6 +3440,7 @@ export interface operations {
                             name: string;
                             licenseNumber: string | null;
                             licenseState: string | null;
+                            autoAssign: boolean;
                         };
                     };
                 };
@@ -3425,6 +3460,7 @@ export interface operations {
                     name: string;
                     licenseNumber: string;
                     licenseState: "" | string;
+                    autoAssign?: boolean;
                 };
             };
         };
@@ -3439,6 +3475,7 @@ export interface operations {
                             name: string;
                             licenseNumber: string | null;
                             licenseState: string | null;
+                            autoAssign: boolean;
                         };
                     };
                 };
@@ -3493,7 +3530,7 @@ export interface operations {
                         data: {
                             id: string;
                             /** @enum {string} */
-                            action: "listing.create" | "listing.update" | "listing.assign" | "listing.delete" | "listing.restore" | "listing.photo.add" | "listing.photo.update" | "listing.photo.delete" | "listing.open-house.add" | "listing.open-house.remove" | "listing.report.share" | "listing.report.stop" | "staff.invite" | "staff.invite.cancel" | "staff.join" | "staff.role" | "staff.remove" | "mfa.reset" | "user.update" | "user.lock" | "user.unlock" | "lead.create" | "lead.update" | "lead.tour" | "lead.homes" | "lead.assign" | "lead.export" | "seller-request.update" | "seller-request.assign" | "agent.profile.update" | "agent.photo.update" | "agent.photo.delete" | "mfa.enable" | "mfa.disable" | "mfa.backup-codes.renew" | "passkey.add" | "passkey.remove" | "user.rename" | "brokerage.update" | "password.change" | "session.end" | "lead.list" | "lead.view" | "seller-request.list" | "user.list" | "user.view" | "user.export";
+                            action: "listing.create" | "listing.update" | "listing.assign" | "listing.delete" | "listing.restore" | "listing.photo.add" | "listing.photo.update" | "listing.photo.delete" | "listing.open-house.add" | "listing.open-house.remove" | "listing.report.share" | "listing.report.stop" | "staff.invite" | "staff.invite.cancel" | "staff.join" | "staff.role" | "staff.remove" | "staff.away" | "mfa.reset" | "user.update" | "user.lock" | "user.unlock" | "lead.create" | "lead.update" | "lead.tour" | "lead.homes" | "lead.assign" | "lead.export" | "seller-request.update" | "seller-request.assign" | "agent.profile.update" | "agent.photo.update" | "agent.photo.delete" | "mfa.enable" | "mfa.disable" | "mfa.backup-codes.renew" | "passkey.add" | "passkey.remove" | "user.rename" | "brokerage.update" | "password.change" | "session.end" | "lead.list" | "lead.view" | "seller-request.list" | "user.list" | "user.view" | "user.export";
                             at: string;
                             actorName: string | null;
                             subject: {
@@ -3541,7 +3578,7 @@ export interface operations {
                         data: {
                             id: string;
                             /** @enum {string} */
-                            action: "listing.create" | "listing.update" | "listing.assign" | "listing.delete" | "listing.restore" | "listing.photo.add" | "listing.photo.update" | "listing.photo.delete" | "listing.open-house.add" | "listing.open-house.remove" | "listing.report.share" | "listing.report.stop" | "staff.invite" | "staff.invite.cancel" | "staff.join" | "staff.role" | "staff.remove" | "mfa.reset" | "user.update" | "user.lock" | "user.unlock" | "lead.create" | "lead.update" | "lead.tour" | "lead.homes" | "lead.assign" | "lead.export" | "seller-request.update" | "seller-request.assign" | "agent.profile.update" | "agent.photo.update" | "agent.photo.delete" | "mfa.enable" | "mfa.disable" | "mfa.backup-codes.renew" | "passkey.add" | "passkey.remove" | "user.rename" | "brokerage.update" | "password.change" | "session.end" | "lead.list" | "lead.view" | "seller-request.list" | "user.list" | "user.view" | "user.export";
+                            action: "listing.create" | "listing.update" | "listing.assign" | "listing.delete" | "listing.restore" | "listing.photo.add" | "listing.photo.update" | "listing.photo.delete" | "listing.open-house.add" | "listing.open-house.remove" | "listing.report.share" | "listing.report.stop" | "staff.invite" | "staff.invite.cancel" | "staff.join" | "staff.role" | "staff.remove" | "staff.away" | "mfa.reset" | "user.update" | "user.lock" | "user.unlock" | "lead.create" | "lead.update" | "lead.tour" | "lead.homes" | "lead.assign" | "lead.export" | "seller-request.update" | "seller-request.assign" | "agent.profile.update" | "agent.photo.update" | "agent.photo.delete" | "mfa.enable" | "mfa.disable" | "mfa.backup-codes.renew" | "passkey.add" | "passkey.remove" | "user.rename" | "brokerage.update" | "password.change" | "session.end" | "lead.list" | "lead.view" | "seller-request.list" | "user.list" | "user.view" | "user.export";
                             at: string;
                             actorName: string | null;
                             subject: {
@@ -5470,6 +5507,7 @@ export interface operations {
                             status: "new" | "contacted" | "closed";
                             note: string;
                             remindOn: string | null;
+                            outcome: ("bought" | "bought_elsewhere" | "price" | "financing" | "stopped_looking" | "no_reply" | "other") | null;
                         }[];
                         meta: {
                             nextCursor: string | null;
@@ -5624,6 +5662,7 @@ export interface operations {
                             status: "new" | "contacted" | "closed";
                             note: string;
                             remindOn: string | null;
+                            outcome: ("bought" | "bought_elsewhere" | "price" | "financing" | "stopped_looking" | "no_reply" | "other") | null;
                         }[];
                         meta: {
                             nextCursor: string | null;
@@ -5687,6 +5726,7 @@ export interface operations {
                             status: "new" | "contacted" | "closed";
                             note: string;
                             remindOn: string | null;
+                            outcome: ("bought" | "bought_elsewhere" | "price" | "financing" | "stopped_looking" | "no_reply" | "other") | null;
                         }[];
                         meta: {
                             nextCursor: string | null;
@@ -5762,6 +5802,10 @@ export interface operations {
                         data: {
                             upcomingTours: number;
                             medianReplyMinutes: number | null;
+                            results: {
+                                outcome: ("bought" | "bought_elsewhere" | "price" | "financing" | "stopped_looking" | "no_reply" | "other") | null;
+                                count: number;
+                            }[];
                             weeks: {
                                 start: string;
                                 buyers: number;
@@ -5905,6 +5949,7 @@ export interface operations {
                     status?: "new" | "contacted" | "closed";
                     note?: string;
                     remindOn?: string | null;
+                    outcome?: ("bought" | "bought_elsewhere" | "price" | "financing" | "stopped_looking" | "no_reply" | "other") | null;
                 };
             };
         };
@@ -5920,6 +5965,7 @@ export interface operations {
                             status: "new" | "contacted" | "closed";
                             note: string;
                             remindOn: string | null;
+                            outcome: ("bought" | "bought_elsewhere" | "price" | "financing" | "stopped_looking" | "no_reply" | "other") | null;
                         };
                     };
                 };
@@ -6584,6 +6630,7 @@ export interface operations {
                             bio: string;
                             licenseNumber: string | null;
                             isPublished: boolean;
+                            awayUntil: string | null;
                             canUploadPhoto: boolean;
                         };
                     };
@@ -6621,6 +6668,7 @@ export interface operations {
                             bio: string;
                             licenseNumber: string | null;
                             isPublished: boolean;
+                            awayUntil: string | null;
                             canUploadPhoto: boolean;
                         };
                     };
@@ -6656,6 +6704,7 @@ export interface operations {
                             bio: string;
                             licenseNumber: string | null;
                             isPublished: boolean;
+                            awayUntil: string | null;
                             canUploadPhoto: boolean;
                         };
                     };
@@ -6684,10 +6733,34 @@ export interface operations {
                             bio: string;
                             licenseNumber: string | null;
                             isPublished: boolean;
+                            awayUntil: string | null;
                             canUploadPhoto: boolean;
                         };
                     };
                 };
+            };
+        };
+    };
+    AgentsController_setOwnAway: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    until: string | null;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -6719,6 +6792,7 @@ export interface operations {
                             role: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
                             mfaEnabled: boolean;
                             isLocked: boolean;
+                            awayUntil: string | null;
                             isSelf: boolean;
                         }[];
                         meta: {
@@ -6784,6 +6858,7 @@ export interface operations {
                             role: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
                             mfaEnabled: boolean;
                             isLocked: boolean;
+                            awayUntil: string | null;
                             createdAt: string;
                             licenseNumber: string | null;
                             isPublished: boolean;
@@ -6811,6 +6886,31 @@ export interface operations {
                 "application/json": {
                     /** @enum {string} */
                     role: "AGENT" | "BROKER_ADMIN";
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AgentsController_setAway: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    until: string | null;
                 };
             };
         };

@@ -16,3 +16,6 @@ export const dayOf = (date: Date | null) => date?.toISOString().slice(0, 10) ?? 
 const LATEST_UTC_OFFSET_MS = 10 * 3_600_000;
 export const usToday = () =>
   new Date(new Date(Date.now() - LATEST_UTC_OFFSET_MS).toISOString().slice(0, 10));
+
+/** Ngày nghỉ đã qua thì người đó đi làm lại rồi. */
+export const awayDay = (until: Date | null) => (until && until >= usToday() ? dayOf(until) : null);
