@@ -82,6 +82,43 @@ describe('saved-homes', () => {
     expect(await noteOf(a.auth)).toBe('');
   });
 
+  it('sổ đi xem: chỉ người lưu đọc và sửa được, ghi đè cả điểm lẫn danh sách', async () => {
+    const [a, b] = [await createUser(app), await createUser(app)];
+    const agent = await createUser(app, { role: 'AGENT' });
+    const { id } = await createListing(app, { agentId: agent.id });
+    const url = `/api/v1/saved-homes/${id}`;
+    const visit = (body: object, auth = a.auth) => http().put(`${url}/visit`).set(auth).send(body);
+    const visitOf = async (auth: { cookie: string; origin: string }) => {
+      const { body } = await http().get('/api/v1/saved-homes').set(auth).expect(200);
+      const { rating, checks } = body.data[0];
+      return { rating, checks };
+    };
+    const seen = { rating: 4, checks: { roof: 'good', water: 'problem' } };
+
+    await http().put(`${url}/visit`).send(seen).expect(401);
+    await visit(seen).expect(404);
+    for (const { auth } of [a, b]) await http().put(url).set(auth).expect(204);
+    expect(await visitOf(a.auth)).toEqual({ rating: null, checks: {} });
+    await visit(seen).expect(204);
+    expect(await visitOf(a.auth)).toEqual(seen);
+    expect(await visitOf(b.auth)).toEqual({ rating: null, checks: {} });
+    for (const path of [`/listings/${id}`, `/listings/${id}/edit`, '/listings/managed', '/leads']) {
+      const { text } = await http().get(`/api/v1${path}`).set(agent.auth);
+      expect(text).not.toContain('"checks"');
+    }
+
+    for (const bad of [
+      { ...seen, rating: 6 },
+      { ...seen, rating: 0 },
+      { rating: 3 },
+      { rating: 3, checks: { roof: 'bad' } },
+    ]) {
+      await visit(bad).expect(400);
+    }
+    await visit({ rating: null, checks: { yard: 'good' } }).expect(204);
+    expect(await visitOf(a.auth)).toEqual({ rating: null, checks: { yard: 'good' } });
+  });
+
   it('listing không tồn tại trả 404', async () => {
     const user = await createUser(app);
     const { body } = await http()

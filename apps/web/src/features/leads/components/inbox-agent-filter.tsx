@@ -20,6 +20,7 @@ export function InboxAgentFilter() {
       <Select
         id={id}
         shape="pill"
+        searchable
         value={agent ?? ''}
         options={useAssigneeOptions()}
         onValueChange={(value) => void setAgent(value || null)}

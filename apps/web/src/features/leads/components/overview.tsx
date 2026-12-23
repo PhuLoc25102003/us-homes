@@ -1,0 +1,98 @@
+'use client';
+
+import { REPLY_TIME_DAYS, UPCOMING_TOUR_DAYS } from '@homes/shared';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { AccountError } from '@/components/common/account-error';
+import { FocusBand, OverviewSkeleton } from '@/components/common/focus-band';
+import { WeeklyChart } from '@/components/common/weekly-chart';
+import { formatDuration } from '@/lib/format-duration';
+import { routes } from '@/lib/routes';
+import { useLocale } from '@/lib/use-locale';
+import { useLocalePath } from '@/lib/use-locale-path';
+import { cn } from '@/lib/utils';
+import { useInboxCounts, useOverview } from '../hooks';
+import { NextTours, WaitingClients } from './next-clients';
+import { Workload } from './workload';
+
+/**
+ * Agent: ai đang chờ mình và sắp tới mình đi đâu. Quản lý: ai trong công ty đang nhiều khách chờ.
+ * `homes`: nhà được hỏi nhiều.
+ */
+export function OverviewPanel({ homes }: { homes: ReactNode }) {
+  const { t } = useTranslation();
+  const toPath = useLocalePath();
+  const locale = useLocale();
+  const overview = useOverview();
+  const counts = useInboxCounts();
+
+  if (overview.isPending || counts.isPending) return <OverviewSkeleton />;
+  if (overview.isError || counts.isError) {
+    return (
+      <AccountError
+        error={overview.error ?? counts.error ?? new Error('No data')}
+        onRetry={() => {
+          void overview.refetch();
+          void counts.refetch();
+        }}
+      />
+    );
+  }
+  const { upcomingTours, medianReplyMinutes, weeks, agents } = overview.data;
+  const { leads, sellerRequests } = counts.data;
+  const total = leads + sellerRequests;
+  const inbox = toPath(routes.inbox);
+  const buyersHref = `${inbox}?status=new`;
+  const sellersHref = `${inbox}?tab=sellers&status=new`;
+  return (
+    <div className="flex flex-col gap-6">
+      <FocusBand
+        headline={t(agents ? 'overview.teamWaiting' : 'overview.youWaiting', { count: total })}
+        isClear={total === 0}
+        action={{
+          href: leads > 0 ? buyersHref : sellersHref,
+          label: t('overview.openInbox'),
+        }}
+        facts={[
+          { label: t('overview.buyersWaiting'), value: leads, href: buyersHref },
+          { label: t('overview.sellersWaiting'), value: sellerRequests, href: sellersHref },
+          {
+            label: t('inbox.tours'),
+            value: upcomingTours,
+            hint: t('overview.toursHint', { count: UPCOMING_TOUR_DAYS }),
+            href: `${inbox}?tab=tours`,
+          },
+          {
+            label: t('overview.reply'),
+            value: medianReplyMinutes === null ? '–' : formatDuration(medianReplyMinutes, locale),
+            hint:
+              medianReplyMinutes === null
+                ? t('overview.replyNone')
+                : t('overview.replyHint', { count: REPLY_TIME_DAYS }),
+          },
+        ]}
+      />
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+        {agents ? (
+          <Workload {...agents} />
+        ) : (
+          <>
+            <WaitingClients />
+            <NextTours />
+          </>
+        )}
+        {homes}
+        <div className={cn('grid', agents && 'xl:col-span-2')}>
+          <WeeklyChart
+            title={t('overview.weekly')}
+            series={[t('inbox.buyers'), t('inbox.sellers')]}
+            weeks={weeks.map(({ start, buyers, sellers }) => ({
+              start,
+              values: [buyers, sellers],
+            }))}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -4,11 +4,11 @@ PostgreSQL 17 + PostGIS (`postgis/postgis:17-3.5`). Prisma 7 với driver adapte
 
 ## Phân loại dữ liệu
 
-| Loại      | Bảng                                                                                                                                                   | Quy tắc                                                             |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| Công khai | `Listing`, `ListingPhoto`, `OpenHouse`, `Brokerage`, `AgentProfile`                                                                                    | Cache được, trả qua endpoint `@Public()`.                           |
-| Cá nhân   | `User`, `Lead`, `SellerRequest`, `StaffInvite`, `SavedHome`, `SavedSearch`, `PriceAlert`, `Account`, `Session`, `Verification`, `TwoFactor`, `Passkey` | Không log, không trả ngoài chủ sở hữu hoặc brokerage.               |
-| Nhạy cảm  | (chưa có)                                                                                                                                              | Không lưu SSN, số thẻ, số tài khoản. Dùng bên thứ ba có chứng nhận. |
+| Loại      | Bảng                                                                                                                                                                                       | Quy tắc                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| Công khai | `Listing`, `ListingPhoto`, `OpenHouse`, `Brokerage`, `AgentProfile`                                                                                                                        | Cache được, trả qua endpoint `@Public()`.                           |
+| Cá nhân   | `User`, `Lead`, `SellerRequest`, `StaffInvite`, `SavedHome`, `SavedSearch`, `PriceAlert`, `SearchGroup`, `SearchGroupMember`, `Account`, `Session`, `Verification`, `TwoFactor`, `Passkey` | Không log, không trả ngoài chủ sở hữu hoặc brokerage.               |
+| Nhạy cảm  | (chưa có)                                                                                                                                                                                  | Không lưu SSN, số thẻ, số tài khoản. Dùng bên thứ ba có chứng nhận. |
 
 `AuditLog` chỉ thêm, không sửa, không xoá. Index `[entityId, createdAt]` cho lịch sử của một nhà hoặc một người.
 
@@ -28,7 +28,9 @@ PostgreSQL 17 + PostGIS (`postgis/postgis:17-3.5`). Prisma 7 với driver adapte
 
 Không còn dùng, xoá ở lần deploy sau: `RefreshSession`, `OAuthAccount`, `User.passwordHash`, `User.tokenVersion`.
 
-`SavedHome.note` là ghi chú riêng của người lưu: không trả cho agent hay công ty, mất khi bỏ lưu nhà, có trong bản tải dữ liệu cá nhân.
+`Lead.firstRepliedAt` là lúc tin rời trạng thái `new` lần đầu, chỉ ghi một lần. Tin có trước cột này để trống.
+
+`SavedHome.note`, `rating`, `checks` là ghi chú, điểm và danh sách đã xem của riêng người lưu: không trả cho agent hay công ty, mất khi bỏ lưu nhà, có trong bản tải dữ liệu cá nhân.
 
 `SavedSearch` giữ bộ lọc dạng JSON, đọc ra luôn qua `savedSearchFiltersSchema`. `filterKey` là cùng bộ lọc viết theo dạng cố định, unique theo người dùng để không lưu trùng. Nhà mới là nhà đang bán có `listedAt` sau `lastViewedAt`.
 
@@ -37,6 +39,10 @@ Không còn dùng, xoá ở lần deploy sau: `RefreshSession`, `OAuthAccount`, 
 `ListingPriceEvent` là lịch sử giá và trạng thái của một nhà, xoá theo nhà. Dòng đầu là lúc đăng, sau đó mỗi lần đổi một dòng, ghi trong cùng transaction với `Listing`. Mọi chỗ đổi giá phải đi qua `ListingsRepository.update`. `previousPriceUsd` là giá ngay trước đó: giá tại một mốc là `previousPriceUsd` của lần đổi đầu tiên sau mốc ấy, nên chỉ cần đọc một dòng.
 
 `OpenHouse` là một buổi mở cửa của một nhà, xoá theo nhà. `startsAt`, `endsAt` là thời điểm tuyệt đối; `timeZone` (tên IANA) là múi giờ nơi có nhà, dùng để hiện giờ và để tính "cuối tuần này". Buổi đã qua không trả ra ngoài và không xoá.
+
+`ListingReportLink` là link riêng để chủ nhà xem căn nhà được quan tâm ra sao. Mỗi nhà một dòng, chỉ giữ SHA-256 của mã (`tokenHash`); tạo lại là thay mã cũ.
+
+`SearchGroup` là vài người cùng tìm nhà, tối đa 6. Chỉ giữ SHA-256 của mã mời (`inviteHash`), dùng một lần, hết hạn sau 7 ngày. `SearchGroupMember` có khoá chính là `userId`, nên mỗi người chỉ ở một nhóm; xoá theo `User`, người cuối rời đi thì xoá nhóm. Nhà của nhóm đọc thẳng từ `SavedHome`, không chép, và không bao giờ kèm `note`, `rating`, `checks` hay email.
 
 `PriceAlert` là người đã bật email báo giảm giá, không có dòng là không nhận. `checkedAt` giữ nhịp một ngày và là khoá chống gửi trùng, như `emailCheckedAt`.
 
@@ -47,6 +53,8 @@ Không còn dùng, xoá ở lần deploy sau: `RefreshSession`, `OAuthAccount`, 
 `Lead` và `SellerRequest` có `status` (`new`, `contacted`, `closed`) và `note`. `note` là ghi chú nội bộ về khách, nên cũng là dữ liệu cá nhân: không log, không trả cho khách. `Lead.tourDate` và `tourPart` là ngày, buổi khách muốn xem nhà, theo giờ nơi có nhà; có cả hai hoặc không có gì.
 
 `Listing.source` là `manual` (tự nhập), `demo` (dữ liệu mẫu) hoặc tên MLS; cùng `externalId` là khoá để nhập lại không tạo trùng. `sourceUpdatedAt` là lần sửa cuối ở MLS, trống với nhà tự nhập.
+
+Bốn cột `Listing.monthly…Usd` do PostgreSQL tự tính (`GENERATED ALWAYS AS … STORED`), để lọc nhà theo tiền trả mỗi tháng; Prisma chỉ đọc, không ghi. Công thức giống `packages/shared/src/lib/mortgage.ts`. Đổi `DEFAULT_LOAN` hoặc `COST_RATES` thì thêm migration xoá và tạo lại các cột; test ở `listings.integration.test.ts` so hai bên và báo nếu quên.
 
 `ListingSync` là tiến độ lấy nhà của một nguồn MLS, mỗi nguồn một dòng. `modifiedSince` là mốc đã nhập tới, lưu sau mỗi trang dữ liệu. `lockedBy`, `lockedUntil` là khoá để chỉ một máy chủ chạy, tự hết hạn sau 10 phút nếu máy đó chết. Muốn đọc lại toàn bộ nguồn thì đặt `modifiedSince` về trống.
 

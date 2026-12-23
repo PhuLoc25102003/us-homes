@@ -57,7 +57,7 @@ export function PasskeySection() {
         {passkeys.data.length === 0 ? (
           <p className="text-text-muted">{t('passkeys.empty')}</p>
         ) : (
-          <ul className="flex flex-col">
+          <ul className="flex flex-col border-t border-border">
             {passkeys.data.map(({ id, name, createdAt }) => {
               const label = name ?? t('passkeys.unnamed');
               return (

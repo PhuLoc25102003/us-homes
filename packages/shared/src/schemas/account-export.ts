@@ -3,6 +3,7 @@ import { envelope } from './api';
 import { oauthProviderSchema, roleSchema } from './auth';
 import { tourPartSchema } from './lead';
 import { passkeySchema } from './passkey';
+import { visitChecksSchema, visitSchema } from './saved-home';
 import { savedSearchSchema } from './saved-search';
 
 /**
@@ -39,6 +40,8 @@ export const accountExportSchema = z.object({
       state: z.string(),
       postalCode: z.string(),
       note: z.string(),
+      rating: visitSchema.shape.rating,
+      checks: visitChecksSchema,
       savedAt: z.string(),
     }),
   ),
@@ -60,6 +63,8 @@ export const accountExportSchema = z.object({
   ),
   /** Ngôn ngữ của email báo giảm giá, `null` khi không nhận. */
   priceEmailLocale: z.string().nullable(),
+  /** Lúc vào nhóm tìm nhà chung, `null` khi không ở nhóm nào. Tên người khác không nằm trong này. */
+  searchGroupJoinedAt: z.string().nullable(),
   savedSearches: z.array(
     z.object({
       filters: savedSearchSchema.shape.filters,

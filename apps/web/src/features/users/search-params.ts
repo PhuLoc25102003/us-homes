@@ -10,7 +10,7 @@ import {
 export const userParsers = {
   role: parseAsStringLiteral(roleSchema.options),
   company: parseAsString,
-  access: parseAsStringLiteral(['open', 'locked']),
+  access: parseAsStringLiteral(['open', 'locked', 'no-mfa']),
   page: parseAsInteger.withDefault(1),
 };
 
@@ -21,6 +21,17 @@ export const toUserFilter = (
   text,
   role: role ?? undefined,
   brokerageId: company ?? undefined,
-  isLocked: access ? access === 'locked' : undefined,
+  isLocked: access === 'locked' ? true : access === 'open' ? false : undefined,
+  needsMfa: access === 'no-mfa' || undefined,
+  page: Math.max(1, page),
+});
+
+export const brokerageParsers = {
+  text: parseAsString.withDefault(''),
+  page: parseAsInteger.withDefault(1),
+};
+
+export const toBrokerageFilter = ({ text, page }: inferParserType<typeof brokerageParsers>) => ({
+  text,
   page: Math.max(1, page),
 });

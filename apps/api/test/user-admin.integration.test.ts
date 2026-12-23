@@ -1,4 +1,5 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
+import { OVERVIEW_ROWS, OVERVIEW_WEEKS, type SiteOverview } from '@homes/shared';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
@@ -194,4 +195,81 @@ it('khoá thì đăng xuất và rời trang agent, mở khoá thì vào lại �
   const logs = await prisma.auditLog.findMany({ where: { entityId: agent.id } });
   expect(logs.map(({ action }) => action).sort()).toEqual(['user.lock', 'user.unlock']);
   await lock(admin, 'nope').expect(404);
+});
+
+describe('GET /users/overview', () => {
+  const overview = async (user: User) =>
+    (await http().get(`${URL}/overview`).set(user.auth).expect(200)).body.data as SiteOverview;
+
+  it('chỉ ADMIN vào được', async () => {
+    const { manager, agent } = await createCompany();
+    const buyer = await createUser(app);
+    await http().get(`${URL}/overview`).expect(401);
+    for (const { auth } of [buyer, agent, manager]) {
+      await http().get(`${URL}/overview`).set(auth).expect(403);
+    }
+  });
+
+  it('đếm nhà đang bán, tài khoản khoá, nhân viên chưa bật hai lớp và tài khoản mới', async () => {
+    const admin = await createAdmin();
+    const small = await createCompany();
+    const big = await createCompany();
+    const locked = { lockedAt: new Date() };
+    const unsafe = await createUser(app, {
+      role: 'AGENT',
+      brokerageId: big.brokerageId,
+      displayName: 'No Phone',
+      mfaEnabled: false,
+    });
+    await createUser(app, { role: 'AGENT', mfaEnabled: false, ...locked });
+    await createUser(app, { role: 'AGENT', mfaEnabled: false, deletedAt: new Date() });
+    await createUser(app);
+    await createUser(app, { createdAt: new Date('2020-01-01') });
+    const home = { brokerageId: big.brokerageId };
+    await createListing(app, home);
+    await createListing(app, home);
+    await createListing(app, { ...home, status: 'sold' });
+    await createListing(app, { ...home, deletedAt: new Date() });
+    await createListing(app, { ...home, source: 'mls-demo', externalId: '1' });
+
+    const data = await overview(admin);
+    expect(data).toMatchObject({
+      homesForSale: 2,
+      lockedCount: 1,
+      staffWithoutMfa: {
+        count: 1,
+        people: [{ id: unsafe.id, name: 'No Phone', brokerageName: big.name }],
+      },
+      brokerages: {
+        count: 2,
+        top: [
+          { id: big.brokerageId, staff: 3, homesForSale: 2 },
+          { id: small.brokerageId, staff: 2, homesForSale: 0 },
+        ],
+      },
+    });
+    expect(data.weeks).toHaveLength(OVERVIEW_WEEKS);
+    // ADMIN, hai công ty hai người, người chưa bật và người bị khoá.
+    expect(data.weeks.at(-1)).toMatchObject({ buyers: 1, staff: 7 });
+    expect(data.weeks.slice(0, -1).every(({ buyers, staff }) => buyers + staff === 0)).toBe(true);
+    expect(JSON.stringify(data)).not.toContain('@');
+    // Bấm vào con số thì trang tài khoản hiện đúng những người đó.
+    const list = (await search(admin, { needsMfa: true }).expect(200)).body;
+    expect(list.data.map(({ id }: { id: string }) => id)).toEqual([unsafe.id]);
+    expect((await search(admin, { needsMfa: true, role: 'BUYER' })).body.meta.total).toBe(0);
+  });
+
+  it('dữ liệu nhiều thì chỉ nêu vài dòng, kèm tổng số', async () => {
+    const admin = await createAdmin();
+    const total = OVERVIEW_ROWS + 2;
+    for (let index = 0; index < total; index++) {
+      const { brokerageId } = await createCompany();
+      await createUser(app, { role: 'AGENT', brokerageId, mfaEnabled: false });
+    }
+    const { staffWithoutMfa, brokerages } = await overview(admin);
+    expect(staffWithoutMfa.count).toBe(total);
+    expect(staffWithoutMfa.people).toHaveLength(OVERVIEW_ROWS);
+    expect(brokerages.count).toBe(total);
+    expect(brokerages.top).toHaveLength(OVERVIEW_ROWS);
+  });
 });

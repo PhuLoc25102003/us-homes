@@ -1,5 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { FILTER_FIELDS, NOBODY, OWN_LISTING_SOURCES, TIME_ZONES } from '@homes/shared';
+import {
+  FILTER_FIELDS,
+  MAX_INT,
+  monthlyLimits,
+  NOBODY,
+  OWN_LISTING_SOURCES,
+  TIME_ZONES,
+} from '@homes/shared';
 import type {
   Bbox,
   CreateListingInput,
@@ -48,6 +55,8 @@ export const cardSelect = () =>
     postalCode: true,
     latitude: true,
     longitude: true,
+    hoaMonthlyUsd: true,
+    propertyTaxYearlyUsd: true,
     listedAt: true,
     photos: { select: { url: true }, orderBy: { position: 'asc' }, take: 1 },
     priceEvents: {
@@ -80,8 +89,6 @@ const detailSelect = () =>
     description: true,
     lotSqft: true,
     yearBuilt: true,
-    hoaMonthlyUsd: true,
-    propertyTaxYearlyUsd: true,
     source: true,
     brokerageId: true,
     listingBrokerageName: true,
@@ -157,11 +164,29 @@ const INDEXED = {
   deletedAt: null,
 } satisfies Prisma.ListingWhereInput;
 
-/** `%` và `_` là ký tự đại diện của `LIKE`, Prisma không tự thoát chúng. */
+/** Khách thấy số đã làm tròn, nên lẻ dưới nửa đô vẫn là vừa mức. */
+const HALF_DOLLAR = 0.5;
+
+/** Tiền trả mỗi tháng không quá mức khách chọn. Các cột `monthly…Usd` do database tự tính. */
+function monthlyWhere(maxMonthly: number, downUsd?: number): Prisma.ListingWhereInput {
+  const max = maxMonthly + HALF_DOLLAR;
+  if (downUsd === undefined) return { monthlyDefaultDownUsd: { lt: max } };
+  const { noPmiPriceUsd, withoutPmiUsd, withPmiUsd } = monthlyLimits(max, downUsd);
+  // Lớn hơn mọi giá nhà, để không vượt giới hạn của cột `Int`.
+  const noPmiPrice = Math.min(noPmiPriceUsd, MAX_INT);
+  return {
+    // Trả trước nhiều hơn giá nhà thì vẫn còn thuế, bảo hiểm và HOA.
+    monthlyUpkeepUsd: { lt: max },
+    OR: [
+      { priceUsd: { lte: noPmiPrice }, monthlyNoDownUsd: { lt: withoutPmiUsd } },
+      { priceUsd: { gt: noPmiPrice }, monthlyNoDownPmiUsd: { lt: withPmiUsd } },
+    ],
+  };
+}
 
 export function filtersToWhere(filters: Partial<ListingFilters>): Prisma.ListingWhereInput {
   const { state, city, zip, minPrice, maxPrice, beds, baths, type, status } = filters;
-  const { minSqft, minYear, maxHoa, keyword, openHouse } = filters;
+  const { minSqft, minYear, maxHoa, keyword, openHouse, maxMonthly, downUsd } = filters;
   return {
     deletedAt: null,
     ...(status ? { status } : {}),
@@ -179,6 +204,7 @@ export function filtersToWhere(filters: Partial<ListingFilters>): Prisma.Listing
           },
         }
       : {}),
+    ...(maxMonthly !== undefined ? { AND: monthlyWhere(maxMonthly, downUsd) } : {}),
     // So sánh với NULL luôn sai, nên nhà thiếu diện tích hay năm xây tự bị loại.
     ...(minSqft !== undefined ? { sqft: { gte: minSqft } } : {}),
     ...(minYear !== undefined ? { yearBuilt: { gte: minYear } } : {}),

@@ -3,7 +3,7 @@ import { BaseRepository } from '../../common/base/base.repository';
 import { handledBy, olderThan } from '../../common/base/pagination';
 import { contains, phoneDigits, wordsOf } from '../../common/base/text-search';
 import type { InboxQuery, UpdateFollowUpInput } from '@homes/shared';
-import type { Prisma } from '../../generated/prisma/client';
+import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 /** Quản lý thấy cả công ty. Agent (`agentId`) thấy việc của mình và việc chưa ai nhận. */
@@ -67,6 +67,19 @@ export class SellerRequestsRepository extends BaseRepository {
     return this.prisma.sellerRequest.count({
       where: { ...scopeWhere(scope), status: 'new' },
     });
+  }
+
+  /** Số yêu cầu theo tuần, khoá là thứ Hai dạng `2026-12-21`. */
+  async countByWeek({ brokerageId, agentId }: RequestScope, from: Date) {
+    const mine = agentId
+      ? Prisma.sql`AND ("assignedAgentId" IS NULL OR "assignedAgentId" = ${agentId})`
+      : Prisma.empty;
+    const rows = await this.prisma.$queryRaw<{ week: string; count: number }[]>`
+      SELECT to_char(date_trunc('week', "createdAt"), 'YYYY-MM-DD') AS week, count(*)::int AS count
+      FROM "SellerRequest" WHERE "brokerageId" = ${brokerageId} ${mine} AND "createdAt" >= ${from}
+      GROUP BY 1
+    `;
+    return new Map(rows.map(({ week, count }) => [week, count]));
   }
 
   /**

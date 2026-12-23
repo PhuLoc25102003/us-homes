@@ -1,3 +1,4 @@
+import { estimateHomeCost } from '@homes/shared';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -326,6 +327,31 @@ describe('lọc theo diện tích, năm xây, HOA, từ khoá', () => {
     expect(await found({ maxHoa: 0 })).toEqual(['B', 'C']);
     expect(await found({ maxHoa: 300, minSqft: 1000 })).toEqual(['B']);
     expect(await found({ maxHoa: 0, bbox: '-122,37,-121,38' }, '/map')).toEqual(['B', 'C']);
+  });
+
+  it('lọc theo tiền mỗi tháng khớp từng đô với công thức của trang nhà', async () => {
+    const facts = [
+      { type: 'condo', priceUsd: 400_000, hoaMonthlyUsd: 500, propertyTaxYearlyUsd: null },
+      { type: 'single_family', priceUsd: 450_000, hoaMonthlyUsd: null, propertyTaxYearlyUsd: 0 },
+      { type: 'townhouse', priceUsd: 250_000, hoaMonthlyUsd: 40, propertyTaxYearlyUsd: 6000 },
+      { type: 'land', priceUsd: 91_000, hoaMonthlyUsd: null, propertyTaxYearlyUsd: null },
+    ] as const;
+    await Promise.all(
+      facts.map((home, index) => createListing(app, { ...home, addressLine: String(index) })),
+    );
+    for (const downUsd of [undefined, 0, 50_000, 80_000, 300_000]) {
+      for (const [index, home] of facts.entries()) {
+        const monthly = Math.round(estimateHomeCost(home, { downUsd }).monthlyUsd);
+        const query: Record<string, number> = downUsd === undefined ? {} : { downUsd };
+        expect(await found({ ...query, maxMonthly: monthly })).toContain(String(index));
+        expect(await found({ ...query, maxMonthly: monthly - 1 })).not.toContain(String(index));
+      }
+    }
+    expect(await found({ maxMonthly: 1000, bbox: '-122,37,-121,38' }, '/map')).toEqual(['3']);
+    expect(await found({ downUsd: 0 })).toHaveLength(facts.length);
+    // Gấp năm lần số này vượt cột `Int`.
+    expect(await found({ maxMonthly: 2000, downUsd: 1_000_000_000 })).toHaveLength(facts.length);
+    await http().get('/api/v1/listings').query({ maxMonthly: 0 }).expect(400);
   });
 
   it('HOA vẫn đúng khi sang trang sau', async () => {

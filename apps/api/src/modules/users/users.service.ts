@@ -3,6 +3,7 @@ import {
   ERROR_CODES,
   oauthProviderSchema,
   savedSearchFiltersSchema,
+  visitChecksSchema,
   type AccountExport,
   type CursorPagination,
   type SentMessage,
@@ -89,6 +90,7 @@ export class UsersService {
       savedHomes,
       savedSearches,
       priceAlert,
+      searchGroup,
       ...account
     } = row;
     const data: AccountExport = {
@@ -108,10 +110,12 @@ export class UsersService {
         userAgent,
         expiresAt: expiresAt.toISOString(),
       })),
-      savedHomes: savedHomes.map(({ listing, listingId, note, createdAt }) => ({
+      savedHomes: savedHomes.map(({ listing, listingId, note, rating, checks, createdAt }) => ({
         listingId,
         ...listing,
         note,
+        rating,
+        checks: visitChecksSchema.parse(checks),
         savedAt: createdAt.toISOString(),
       })),
       sentMessages: messages.map(({ listing, message, tourDate, tourPart, createdAt }) => ({
@@ -122,6 +126,7 @@ export class UsersService {
         sentAt: createdAt.toISOString(),
       })),
       priceEmailLocale: priceAlert?.locale ?? null,
+      searchGroupJoinedAt: searchGroup?.joinedAt.toISOString() ?? null,
       savedSearches: savedSearches.map(({ filters, createdAt, lastViewedAt, emailLocale }) => ({
         filters: savedSearchFiltersSchema.parse(filters),
         createdAt: createdAt.toISOString(),

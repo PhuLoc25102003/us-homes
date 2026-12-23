@@ -9,6 +9,7 @@ import { ListingAgent } from './listing-agent';
 import { ListingForm } from './listing-form';
 import { OpenHouseEditor } from './open-house-editor';
 import { PhotoEditor } from './photo-editor';
+import { ReportLink } from './report-link';
 
 const JUMP_LINK = 'inline-flex min-h-11 items-center font-medium underline underline-offset-4';
 
@@ -27,7 +28,7 @@ export function EditListing({ id, canAssign }: { id: string; canAssign: boolean 
   if (!home.data) return <AccountError error={home.error} onRetry={() => void home.refetch()} />;
   return (
     // Màn hình rộng: ảnh đứng cạnh form, nên không cần link nhảy xuống.
-    <div className="grid gap-12 xl:grid-cols-[minmax(0,1fr)_26rem]">
+    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
       <div className="flex flex-wrap gap-x-6 xl:hidden">
         <a href="#open-houses" className={JUMP_LINK}>
           {t('openHouse.goTo')}
@@ -36,10 +37,11 @@ export function EditListing({ id, canAssign }: { id: string; canAssign: boolean 
           {t('photoEditor.goTo')}
         </a>
       </div>
-      <div className="flex min-w-0 flex-col gap-12">
+      <div className="flex min-w-0 flex-col gap-6">
         {canAssign ? <ListingAgent {...home.data} /> : null}
         <ListingForm home={home.data} />
         <OpenHouseEditor listingId={id} state={home.data.state} />
+        <ReportLink listingId={id} />
       </div>
       <PhotoEditor listingId={id} />
     </div>

@@ -4,8 +4,13 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 import { AccountError } from './account-error';
 import { EmptyState, LoadingState } from './state-views';
+
+/** Khung của danh sách, bảng thông tin và phần của form trong khu tài khoản, tách hẳn khỏi nền trang. */
+export const FRAME = 'overflow-clip rounded-xl border border-border bg-surface shadow-sm';
+export const LIST_ROW = 'border-b border-border px-4 last:border-b-0 sm:px-5';
 
 export function MessageListSkeleton({ label }: { label?: string }) {
   const { t } = useTranslation();
@@ -60,7 +65,7 @@ export function MessageList<T>({
   if (items.length === 0) return <EmptyState title={emptyTitle} description={emptyHint} />;
   return (
     <div className="flex flex-col gap-6">
-      <ul className="flex flex-col">{items.map(children)}</ul>
+      <ul className={FRAME}>{items.map(children)}</ul>
       {query.hasNextPage ? (
         <Button
           variant="secondary"
@@ -75,6 +80,6 @@ export function MessageList<T>({
   );
 }
 
-export function MessageItem({ children }: { children: ReactNode }) {
-  return <li className="flex flex-col gap-2 border-b border-border py-5 first:pt-0">{children}</li>;
+export function MessageItem({ className, children }: { className?: string; children: ReactNode }) {
+  return <li className={cn(LIST_ROW, 'flex flex-col gap-2 py-5', className)}>{children}</li>;
 }

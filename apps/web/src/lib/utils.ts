@@ -51,3 +51,14 @@ export const initials = (name: string) =>
     .slice(0, 2)
     .map((word) => word.charAt(0))
     .join('');
+
+/** "Ann, Ben and Cal" theo ngôn ngữ đang xem. */
+export const joinNames = (names: string[], locale: string) =>
+  new Intl.ListFormat(locale, { type: 'conjunction' }).format(names);
+
+/** Link riêng có mã, địa chỉ đầy đủ để gửi đi. Chỉ gọi ở trình duyệt. */
+export function tokenUrl(path: string, token: string): string {
+  const url = new URL(path, window.location.origin);
+  url.searchParams.set('token', token);
+  return url.toString();
+}

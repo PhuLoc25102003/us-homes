@@ -388,6 +388,12 @@ test('guest saving a home is asked to log in', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Remove from saved' })).toHaveCount(0);
 });
 
+/** Tim đổi ngay khi bấm; trang sau do server dựng, nên chờ lưu xong mới mở. */
+const saveResponse = (page: Page) =>
+  page.waitForResponse(
+    (response) => response.url().includes('/saved-homes/') && response.request().method() === 'PUT',
+  );
+
 test('a buyer saves a search, opens it again and removes it', async ({ page }) => {
   const saveSearch = page.getByRole('button', { name: 'Save search' });
   await page.goto('/homes');
@@ -403,8 +409,10 @@ test('a buyer saves a search, opens it again and removes it', async ({ page }) =
   await saveSearch.click();
   await expect(page.getByText(/^Search saved/)).toBeVisible();
 
+  const homeSaved = saveResponse(page);
   await page.getByRole('button', { name: 'Save home' }).first().click();
   await expect(page.getByRole('button', { name: 'Remove from saved' })).toHaveCount(1);
+  expect((await homeSaved).ok()).toBe(true);
   await page.goto('/account/saved');
   const searches = page.getByRole('region', { name: 'Saved searches' });
   await expect(searches.getByRole('listitem')).toHaveCount(1);
@@ -437,12 +445,80 @@ test('a buyer saves a search, opens it again and removes it', async ({ page }) =
   await expect(searches.getByText(/^No saved searches yet/)).toBeVisible();
 });
 
+test('two people share their saved homes with a link, then stop', async ({ page, browser }) => {
+  const saveNth = async (who: Page, index: number) => {
+    const homeSaved = saveResponse(who);
+    await who.getByRole('article').nth(index).getByRole('button', { name: 'Save home' }).click();
+    expect((await homeSaved).ok()).toBe(true);
+  };
+  const stamp = Date.now();
+  await signUp(page, `together-a-${stamp}@example.com`, 'a-new-test-password');
+  await page.goto('/homes');
+  await saveNth(page, 0);
+  await saveNth(page, 1);
+  await page.goto('/account/saved');
+  await page.getByRole('link', { name: 'Search with someone' }).click();
+  await page.getByRole('button', { name: 'Make an invite link' }).click();
+  const link = await page.getByLabel('Invite link').inputValue();
+  expect(link).toContain('/account/saved/together?token=');
+  await expectAccessible(page);
+
+  // Người nhận chưa đăng nhập: đăng nhập xong thì quay lại đúng lời mời.
+  const context = await browser.newContext();
+  const other = await context.newPage();
+  const email = `together-b-${stamp}@example.com`;
+  await signUp(other, email, 'a-new-test-password');
+  await other.goto('/homes');
+  await saveNth(other, 1);
+  await context.clearCookies();
+  await other.goto(link);
+  await other.getByRole('button', { name: 'Log in', exact: true }).last().click();
+  const dialog = other.getByRole('dialog');
+  const another = dialog.getByRole('button', { name: /another account/i });
+  await expect(dialog).toBeVisible();
+  if (await another.isVisible()) await another.click();
+  await dialog.getByLabel('Email', { exact: true }).fill(email);
+  await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
+  await other.getByLabel('Password', { exact: true }).fill('a-new-test-password');
+  await other.getByRole('main').getByRole('button', { name: 'Log in', exact: true }).click();
+  await expect(other).toHaveURL(link);
+  await expect(
+    other.getByRole('heading', { name: 'Search for a home with Ann Lee' }),
+  ).toBeVisible();
+  await expectAccessible(other);
+  await other.getByRole('button', { name: 'Search together' }).click();
+  await expect(other).toHaveURL(/\/account\/saved\/together$/);
+
+  // Căn cả hai cùng lưu đứng đầu. Bấm tim ở căn còn lại là đồng ý.
+  const cards = other
+    .getByRole('main')
+    .getByRole('listitem')
+    .filter({ has: other.locator('article') });
+  await expect(cards).toHaveCount(2);
+  await expect(cards.nth(0)).toContainText('You all saved this');
+  await expect(cards.nth(1)).toContainText('Saved by Ann Lee');
+  await expectAccessible(other);
+  await cards.nth(1).getByRole('button', { name: 'Save home' }).click();
+  await expect(cards.nth(1)).toContainText('You all saved this');
+
+  await other.getByRole('button', { name: 'Leave' }).click();
+  await other.getByRole('button', { name: 'Stop sharing' }).click();
+  await expect(other.getByRole('heading', { name: 'Buying with someone?' })).toBeVisible();
+  await page.goto(link);
+  await expect(page.getByText(/expired or was already used/)).toBeVisible();
+  await page.goto('/account/saved/together');
+  await expect(page.getByRole('heading', { name: 'Nobody has joined yet' })).toBeVisible();
+  await context.close();
+});
+
 test('a buyer writes a note and compares saved homes', async ({ page }) => {
   await signUp(page, `compare-${Date.now()}@example.com`, 'a-new-test-password');
   await page.goto('/homes');
   for (const count of [1, 2, 3]) {
+    const homeSaved = saveResponse(page);
     await page.getByRole('button', { name: 'Save home' }).first().click();
     await expect(page.getByRole('button', { name: 'Remove from saved' })).toHaveCount(count);
+    expect((await homeSaved).ok()).toBe(true);
   }
   await page.goto('/account/saved');
   const cards = page
@@ -463,6 +539,29 @@ test('a buyer writes a note and compares saved homes', async ({ page }) => {
   await written.click();
   await expect(cards.nth(0).getByLabel('Your note')).toHaveValue('Quiet street, small yard');
   await page.keyboard.press('Escape');
+
+  // Sổ đi xem: bấm là lưu, bấm lại là bỏ, còn sau khi tải lại, và hiện ở thẻ nhà.
+  await cards
+    .nth(0)
+    .getByRole('link', { name: /^Visit notes/ })
+    .click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Visit notes' })).toBeVisible();
+  const mark = (item: string, name: string) =>
+    page.getByRole('group', { name: item }).getByRole('button', { name });
+  await page.getByRole('radio', { name: '4' }).check({ force: true });
+  await mark('Roof and gutters', 'Good').click();
+  await mark('Water pressure', 'Problem').click();
+  await mark('Parking', 'Good').click();
+  await mark('Parking', 'Good').click();
+  await expect(page.getByRole('status').filter({ hasText: '2 of 15 checked' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('radio', { name: '4' })).toBeChecked();
+  await expect(mark('Water pressure', 'Problem')).toHaveAttribute('aria-pressed', 'true');
+  await expect(mark('Parking', 'Good')).toHaveAttribute('aria-pressed', 'false');
+  await settle(page);
+  await expectAccessible(page);
+  await page.getByRole('main').getByRole('link', { name: 'Saved homes' }).click();
+  await expect(cards.nth(0).getByRole('link', { name: /^4 of 5, 1 problem/ })).toBeVisible();
 
   // Mở ra mà không ghi gì thì rời ô là đóng lại, và các thẻ luôn cao bằng nhau.
   await cards.nth(1).getByRole('button', { name: 'Add a note' }).click();
@@ -489,6 +588,10 @@ test('a buyer writes a note and compares saved homes', async ({ page }) => {
   const table = page.getByRole('table');
   await expect(table.getByRole('columnheader')).toHaveCount(3);
   await expect(table.getByRole('row', { name: /^Your note/ })).toContainText('Quiet street');
+  await expect(table.getByRole('row', { name: /^Your rating/ })).toContainText('4 of 5');
+  await expect(table.getByRole('row', { name: /^Problems you found/ })).toContainText(
+    'Water pressure',
+  );
   const price = table.getByRole('row', { name: /^Price/ }).first();
   await expect(price.getByText('$689,000')).toContainText('(best)');
   await expect(price).toContainText('+$431,000');
@@ -1098,6 +1201,32 @@ test('all photos open full screen, move with the keyboard and return focus', asy
   await expect(open).toBeFocused();
 });
 
+test('a buyer searches by monthly cost and the home page agrees', async ({ page }) => {
+  await page.goto('/homes');
+  await settle(page);
+  await page.getByRole('button', { name: 'Monthly cost' }).click();
+  await page.getByLabel(/^Most you want to pay per month/).fill('6000');
+  await page.getByLabel(/^Down payment/).fill('90000');
+  await expect(page).toHaveURL(/maxMonthly=6000&downUsd=90000/);
+  await expectAccessible(page);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: /Up to \$6,000\/mo, \$90K down/ })).toBeVisible();
+
+  const cards = page.getByRole('main').getByRole('article');
+  await expect(cards.first().getByText(/^About \$/)).toBeVisible();
+  const costs = await cards.getByText(/^About \$/).allTextContents();
+  expect(costs).toHaveLength(await cards.count());
+  const amounts = costs.map((text) => Number(text.replace(/\D/g, '')));
+  expect(Math.max(...amounts)).toBeLessThanOrEqual(6000);
+
+  await cards.first().getByRole('link').click();
+  const cost = page.getByRole('region', { name: 'What this home really costs' });
+  await expect(cost.getByLabel('Down payment ($)')).toHaveValue('90,000');
+  const monthly = `$${amounts[0]!.toLocaleString('en-US')}`;
+  await expect(cost.getByText(monthly, { exact: true }).first()).toBeVisible();
+  await expectAccessible(page);
+});
+
 test('the home page of a listing shows facts, a map on scroll and directions', async ({ page }) => {
   await stubTiles(page);
   await page.goto('/homes');
@@ -1118,4 +1247,20 @@ test('the home page of a listing shows facts, a map on scroll and directions', a
   await page.getByLabel('Email').fill('ann@example.com');
   await page.getByRole('button', { name: 'Send message' }).click();
   await expect(page.getByText('Message sent.')).toBeVisible();
+});
+
+test('switching the language keeps the theme and the filters', async ({ page }) => {
+  // Máy để tối, khách chọn sáng: lỡ mất lựa chọn thì trang thành tối ngay.
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/homes?beds=2');
+  await page.getByRole('button', { name: 'Switch between light and dark' }).click();
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await page.getByRole('link', { name: 'Español' }).first().click();
+  await expect(html).toHaveAttribute('lang', 'es');
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await expect(page).toHaveURL(/\/es\/homes\?beds=2$/);
+  await page.getByRole('link', { name: 'English' }).first().click();
+  await expect(html).toHaveAttribute('lang', 'en');
+  await expect(html).toHaveAttribute('data-theme', 'light');
 });

@@ -192,3 +192,110 @@ Các mục A đến F đã xong. Đánh giá lại từ code đang chạy: việ
 - [x] Mục "Tours" liệt kê các buổi hẹn từ hôm nay, xếp theo ngày, kèm nhà, khách và cách liên hệ. Tin đã đóng thì không hiện.
 - [x] Quản lý tải danh sách khách thành CSV; mỗi lần tải ghi `AuditLog`. Ô bắt đầu bằng `=`, `+`, `-`, `@` được vô hiệu để Excel không chạy công thức.
 - [x] Phạm vi xem dùng lại đúng phạm vi của `GET /leads`; có test công ty B không tìm ra khách của công ty A.
+
+---
+
+# Đợt đánh giá thứ ba (23/12/2026)
+
+So với Zillow và Redfin (nghiên cứu ngày 23/12/2026): họ mạnh ở dữ liệu và tìm bằng AI, web của một công ty môi giới không đua nổi. Chỗ thắng được là nói rõ tiền: thuế, bảo hiểm và sửa chữa là các khoản làm chủ nhà bất ngờ nhất sau khi mua. Làm J trước, rồi K. Tìm nhà cùng người thân ở mục N. Ý còn lại chưa làm: cổng theo dõi cho người bán.
+
+## J. Chi phí thật của căn nhà
+
+**Tiêu chí**
+
+- [x] Trang nhà nói ba con số: tiền cần có ngày nhận nhà, tiền trả mỗi tháng, tổng tiền sau 5 năm (kèm phần thành vốn của mình).
+- [x] Mỗi tháng gồm gốc và lãi, thuế, bảo hiểm, bảo hiểm khoản vay (khi trả trước dưới 20%), HOA. Tiền sửa chữa tách riêng, không tính là tiền phải trả.
+- [x] Khoản nào lấy từ tin đăng, khoản nào là ước tính: ghi rõ từng dòng. Khách sửa được mọi con số.
+- [x] Tìm nhà theo tiền trả tối đa mỗi tháng và số tiền trả trước. Không nhập tiền trả trước thì tính 20% giá nhà. Kết quả ghi tiền mỗi tháng trên từng thẻ.
+- [x] Căn nào lọt qua bộ lọc thì trang nhà cũng ra số không vượt mức đó: cùng công thức, có test so database với code. Tiền trả trước được nhớ trên máy của khách, không gửi vào tài khoản.
+- [x] Dùng được ở bản đồ, tìm kiếm đã lưu, email báo nhà mới, gợi ý bỏ điều kiện.
+
+**Kỹ thuật**
+
+- Công thức và mức ước tính nằm ở `packages/shared/src/lib/mortgage.ts`: khoản vay 30 năm lãi 6,75%; thuế 1,1%, bảo hiểm 0,6%, sửa chữa 1% giá nhà mỗi năm; bảo hiểm khoản vay 0,5% số tiền vay mỗi năm; phí làm thủ tục 3%. Đất trống không có bảo hiểm nhà và sửa chữa.
+- Bốn cột tự tính trong bảng `Listing`. Trả trước `D` thì `(P − D)·k + E ≤ M` cũng là `P·k + E ≤ M + D·k`, nên chỉ cần cột `P·k + E` là lọc được với mọi `D`. Đổi lãi suất hay mức ước tính thì phải thêm migration dựng lại cột; test sẽ báo nếu quên.
+
+**Không làm:** hỏi thu nhập, nợ, điểm tín dụng; nói khách "đủ khả năng mua"; lấy lãi suất theo từng ngân hàng.
+
+## K. Sổ đi xem nhà
+
+Xem vài căn trong một ngày là lẫn căn này với căn kia, và về nhà mới nhớ ra chưa mở thử vòi nước. Sổ này cho khách biết cần xem gì, ghi lại ngay tại chỗ và so sánh sau đó.
+
+**Tiêu chí**
+
+- [x] Mỗi nhà đã lưu có một trang ghi khi đi xem: chấm điểm 1 đến 5, danh sách các thứ cần xem (bên ngoài, bên trong, điện nước), mỗi thứ chọn "Good" hoặc "Problem", và ghi chú riêng sẵn có.
+- [x] Dùng bằng một tay trên điện thoại: nút cao 44 px, bấm lần nữa là bỏ chọn, tự lưu. Mất mạng thì nói rõ và tự gửi khi có mạng lại, miễn là chưa đóng trang.
+- [x] Trang nhà đã lưu hiện điểm và số vấn đề của từng căn. Bảng so sánh có thêm dòng điểm và dòng các vấn đề.
+- [x] Chỉ người lưu đọc được. Bỏ lưu thì mất, bấm hoàn tác thì lấy lại đủ. Có trong bản tải dữ liệu cá nhân.
+- [x] Danh sách chỉ nói về căn nhà, không hỏi về hàng xóm, trường học hay an ninh khu phố (luật Fair Housing).
+
+**Kỹ thuật:** cột `SavedHome.rating` và `SavedHome.checks` (JSON, kiểm bằng `visitChecksSchema`). `PUT /saved-homes/:id/visit` ghi đè cả hai, nên gửi lại bao nhiêu lần cũng như một.
+
+**Không làm:** chụp ảnh khi đi xem, chia sẻ sổ với người khác, tự chấm căn nhà thay khách. Danh sách không thay cho người kiểm định nhà (home inspector), và trang nói rõ điều đó.
+
+## L. Trang Overview của nhân viên
+
+Mỗi con số phải trả lời "hôm nay cần làm gì". Quản lý cần biết ai quá tải và khách nào bị bỏ quên; agent cần biết gọi ai trước.
+
+**Tiêu chí**
+
+- [x] Agent và quản lý có trang Overview, đứng đầu menu: khách mua chưa trả lời, chủ nhà chưa trả lời, buổi hẹn trong 7 ngày tới, thời gian trả lời đầu tiên. Bấm vào số nào thì mở đúng danh sách đó.
+- [x] Biểu đồ khách mới theo tuần, 12 tuần. Dưới 10 khách thì không vẽ, chỉ nói rõ lý do. Có bảng số cho trình đọc màn hình.
+- [x] Quản lý thấy số khách đang chờ và đang theo của từng người, ai nhiều khách chờ nhất đứng đầu. Agent không thấy số của người khác.
+- [x] Năm nhà đang bán được hỏi nhiều nhất, kèm số lượt lưu.
+- [x] Công ty B không thấy số của công ty A; người mua không mở được, ADMIN có trang riêng (mục M).
+
+**Kỹ thuật:** `GET /leads/overview`, chỉ trả số đếm và tên nhân viên, không có dữ liệu của khách nên không ghi nhật ký. Cột `Lead.firstRepliedAt` ghi lúc tin rời trạng thái `new` lần đầu; tin cũ để trống và không tính. Thời gian trả lời là số trung vị của tin nhận trong 30 ngày, để một tin bị bỏ quên không kéo lệch cả con số.
+
+**Không làm:** xếp hạng agent cho cả công ty xem, đếm lượt xem nhà, trang thống kê cho người mua.
+
+## M. Overview cho hỗ trợ hệ thống, biểu đồ lịch sử giá
+
+ADMIN giữ trang chạy an toàn, nên cần biết ai chưa bật xác thực hai lớp và tài khoản có tăng bất thường không. Người mua cần thấy giá một căn nhà đã đi thế nào để trả giá.
+
+**Tiêu chí**
+
+- [x] ADMIN có trang Overview: nhà đang bán, tài khoản mới trong tuần, nhân viên chưa bật xác thực hai lớp, tài khoản bị khoá; tài khoản mới theo tuần; quy mô từng công ty.
+- [x] ADMIN thấy tên người chưa bật xác thực hai lớp để nhắc, và không thấy gì về khách của công ty.
+- [x] Mỗi danh sách ở Overview hiện tối đa 5 dòng, kèm tổng số và link tới trang đầy đủ. ADMIN có trang Brokerages để tìm công ty.
+- [x] Đầu trang Overview nói thành câu việc quan trọng nhất của từng vai trò: agent, quản lý, hỗ trợ hệ thống.
+- [x] Trang nhà vẽ đường giá khi giá đã đổi từ hai lần, ít hơn thì chỉ có danh sách. Nhà không còn bán thì đường giá dừng ở lần đổi cuối.
+- [x] Danh sách các lần đổi giá vẫn có đủ số, cho trình đọc màn hình và người không xem được hình.
+
+**Kỹ thuật:** `GET /users/overview`, chỉ ADMIN, trả số đếm và tên nhân viên. Biểu đồ dùng Recharts, chỉ tải khi có hình để vẽ. Khách và tài khoản mới theo tuần là cột chồng; đường giá là bậc thang vì giá đứng yên giữa hai lần đổi, dữ liệu là `priceHistory` có sẵn.
+
+**Không làm:** ước tính giá trị căn nhà, dự đoán giá, so với giá trung bình của khu vực.
+
+## N. Tìm nhà cùng người thân
+
+Ít ai mua nhà một mình. Hai vợ chồng thường gửi link qua lại trong tin nhắn rồi quên mất căn nào cả hai cùng thích. Ở đây mỗi người cứ bấm tim như thường; trang chung tự xếp căn nhiều người cùng lưu lên đầu.
+
+**Tiêu chí**
+
+- [x] Từ trang nhà đã lưu, một người tạo link mời và tự gửi cho người thân. Link dùng một lần, hết hạn sau 7 ngày; tạo link mới thì link cũ hết dùng được.
+- [x] Người nhận thấy ai mời và những gì sẽ được chia sẻ, rồi mới bấm đồng ý. Chưa đăng nhập thì đăng nhập xong quay lại đúng lời mời.
+- [x] Trang chung liệt kê nhà của cả nhóm, căn nhiều người lưu nhất lên đầu, ghi rõ ai đã lưu. Bấm tim ngay tại đó để đồng ý với người kia.
+- [x] Ghi chú, điểm và sổ đi xem vẫn riêng tư. Chỉ tên và danh sách nhà được chia sẻ, không có email.
+- [x] Rời nhóm lúc nào cũng được: hai bên hết thấy nhà của nhau ngay, link mời đang mở bị huỷ, nhà đã lưu của mình còn nguyên.
+- [x] Dữ liệu nhiều: tối đa 6 người một nhóm, danh sách chia theo trang 24 căn.
+
+**Kỹ thuật:** `SearchGroup` giữ SHA-256 của mã mời, `SearchGroupMember` có khoá chính là `userId` nên mỗi người chỉ ở một nhóm. Danh sách tính từ `SavedHome` lúc đọc, không chép dữ liệu.
+
+**Không làm:** đuổi người khác khỏi nhóm (rời rồi lập nhóm mới), chat, bình chọn riêng (bấm tim đã là đồng ý), email mời do web gửi (tự gửi link thì không ai dùng web để gửi thư rác).
+
+## O. Trang theo dõi cho chủ nhà
+
+Chủ nhà hay gọi agent chỉ để hỏi "có ai xem nhà tôi chưa". Trang này trả lời thay: agent gửi một link riêng, chủ nhà mở lúc nào cũng thấy số mới nhất, không cần tài khoản.
+
+**Tiêu chí**
+
+- [x] Ở trang sửa nhà, agent hoặc quản lý tạo link cho chủ nhà và tự gửi. Mỗi nhà một link: tạo link mới thì link cũ hết chạy, ngừng chia sẻ thì hết chạy ngay.
+- [x] Chủ nhà thấy số tin nhắn, số người xin đến xem, số người đã lưu, mức quan tâm theo tuần trong 12 tuần, các buổi khách xin đến, lịch mở cửa và lịch sử giá.
+- [x] Chỉ có con số. Tên, email và nội dung tin của người mua không bao giờ có trong dữ liệu trả về.
+- [x] Link không được Google lập chỉ mục, không lộ sang trang khác; gỡ nhà thì link ngừng chạy.
+- [x] Tạo và ngừng chia sẻ đều có trong lịch sử của căn nhà.
+- [x] Dữ liệu nhiều: chỉ liệt kê 5 buổi hẹn gần nhất rồi ghi còn bao nhiêu; biểu đồ luôn 12 cột. Dưới 10 lượt thì không vẽ biểu đồ.
+
+**Kỹ thuật:** `ListingReportLink` giữ SHA-256 của mã, khoá chính là `listingId`. Số liệu đếm lúc đọc từ `Lead` và `SavedHome`.
+
+**Không làm:** đếm lượt xem trang (cần ghi thêm một loại dữ liệu theo dõi khách), tài khoản cho chủ nhà, email định kỳ. Làm khi chủ nhà thật hỏi tới.

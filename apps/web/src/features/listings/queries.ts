@@ -19,11 +19,17 @@ export const listingKeys = {
   saved: ['saved-homes'] as const,
   savedSearches: ['saved-searches'] as const,
   priceEmail: ['price-email'] as const,
+  group: [...accountKey, 'search-group'] as const,
+  groupHomes: (page: number) => [...listingKeys.group, 'homes', page] as const,
+  groupOffer: (token: string) => [...accountKey, 'search-group-offer', token] as const,
   managed: [...accountKey, 'homes'] as const,
   managedList: (filter: ManagedFilter) => [...listingKeys.managed, 'list', filter] as const,
   managedDetail: (id: string) => [...listingKeys.managed, 'detail', id] as const,
   photos: (id: string) => [...accountKey, 'home-photos', id] as const,
   openHouses: (id: string) => [...accountKey, 'open-houses', id] as const,
+  /** Dưới `managed`, để đổi link thì lịch sử của căn nhà cũng đọc lại. */
+  reportLink: (id: string) => [...listingKeys.managed, 'report-link', id] as const,
+  report: (token: string) => ['home-report', token] as const,
   photoUploads: (id: string) => [...listingKeys.photos(id), 'upload'] as const,
 };
 
@@ -143,6 +149,47 @@ export function priceEmailOptions(api: Api) {
   });
 }
 
+/** Người cùng tìm nhà với mình, `null` khi chưa ở nhóm nào. */
+export function searchGroupOptions(api: Api) {
+  return queryOptions({
+    queryKey: listingKeys.group,
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/search-group', { signal });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+  });
+}
+
+export function searchGroupHomesOptions(page: number, api: Api) {
+  return queryOptions({
+    queryKey: listingKeys.groupHomes(page),
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/search-group/homes', {
+        params: { query: { page } },
+        signal,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data;
+    },
+  });
+}
+
+/** Ai đang ở trong nhóm mà lời mời này mở ra. */
+export function searchGroupOfferOptions(token: string, api: Api) {
+  return queryOptions({
+    queryKey: listingKeys.groupOffer(token),
+    queryFn: async () => {
+      const { data, error, response } = await api.POST('/api/v1/search-group/offer', {
+        body: { token },
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data.names;
+    },
+    retry: false,
+  });
+}
+
 export function savedSearchesOptions(api: Api) {
   return queryOptions({
     queryKey: listingKeys.savedSearches,
@@ -222,6 +269,37 @@ export function openHousesOptions(id: string, api: Api) {
       if (!data) throw toHttpError(response.status, error);
       return data.data;
     },
+  });
+}
+
+/** Link đang chạy của chủ nhà, `null` khi chưa chia sẻ. */
+export function reportLinkOptions(id: string, api: Api) {
+  return queryOptions({
+    queryKey: listingKeys.reportLink(id),
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/listings/{id}/report-link', {
+        params: { path: { id } },
+        signal,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+  });
+}
+
+/** Trang theo dõi của chủ nhà. */
+export function homeReportOptions(token: string, api: Api) {
+  return queryOptions({
+    queryKey: listingKeys.report(token),
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.POST('/api/v1/home-report', {
+        body: { token },
+        signal,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+    retry: false,
   });
 }
 

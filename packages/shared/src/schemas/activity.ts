@@ -14,6 +14,8 @@ export const ACTIVITY_ACTIONS = {
     'listing.photo.delete',
     'listing.open-house.add',
     'listing.open-house.remove',
+    'listing.report.share',
+    'listing.report.stop',
   ],
   people: [
     'staff.invite',

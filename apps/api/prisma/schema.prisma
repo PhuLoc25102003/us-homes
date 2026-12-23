@@ -103,14 +103,15 @@ model User {
   /// Quản lý công ty khoá, nên họ mở lại được. `false` là hỗ trợ của trang khoá.
   lockedByManager Boolean   @default(false)
 
-  brokerage              Brokerage?       @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
+  brokerage              Brokerage?         @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
   refreshSessions        RefreshSession[]
-  listings               Listing[]        @relation("ListingAgent")
+  listings               Listing[]          @relation("ListingAgent")
   savedHomes             SavedHome[]
   savedSearches          SavedSearch[]
   priceAlert             PriceAlert?
-  assignedLeads          Lead[]           @relation("LeadAssignee")
-  assignedSellerRequests SellerRequest[]  @relation("SellerRequestAssignee")
+  searchGroup            SearchGroupMember?
+  assignedLeads          Lead[]             @relation("LeadAssignee")
+  assignedSellerRequests SellerRequest[]    @relation("SellerRequestAssignee")
   agentProfile           AgentProfile?
   oauthAccounts          OAuthAccount[]
   sessions               Session[]
@@ -223,38 +224,46 @@ model RefreshSession {
 }
 
 model Listing {
-  id                   String        @id @default(cuid())
+  id                    String        @id @default(cuid())
   /// Nguồn dữ liệu: `manual` hoặc tên feed MLS. Cặp (source, externalId) để đồng bộ tăng dần.
-  source               String        @default("manual")
-  externalId           String?
-  agentId              String?
-  brokerageId          String?
-  status               ListingStatus @default(active)
-  type                 PropertyType
-  priceUsd             Int
-  beds                 Int
-  baths                Float
-  sqft                 Int?
-  lotSqft              Int?
-  yearBuilt            Int?
-  hoaMonthlyUsd        Int?
-  propertyTaxYearlyUsd Int?
-  addressLine          String
-  city                 String
+  source                String        @default("manual")
+  externalId            String?
+  agentId               String?
+  brokerageId           String?
+  status                ListingStatus @default(active)
+  type                  PropertyType
+  priceUsd              Int
+  beds                  Int
+  baths                 Float
+  sqft                  Int?
+  lotSqft               Int?
+  yearBuilt             Int?
+  hoaMonthlyUsd         Int?
+  propertyTaxYearlyUsd  Int?
+  /// Bốn cột dưới do PostgreSQL tự tính (GENERATED), không ghi được. Công thức: `mortgage.ts` ở shared.
+  /// Thuế, bảo hiểm, HOA mỗi tháng.
+  monthlyUpkeepUsd      Float?        @default(dbgenerated())
+  /// Trả trước 20%.
+  monthlyDefaultDownUsd Float?        @default(dbgenerated())
+  /// Vay cả giá nhà, chưa và đã cộng bảo hiểm khoản vay.
+  monthlyNoDownUsd      Float?        @default(dbgenerated())
+  monthlyNoDownPmiUsd   Float?        @default(dbgenerated())
+  addressLine           String
+  city                  String
   /// Mã bang 2 chữ hoa (CA, TX).
-  state                String
-  postalCode           String
-  latitude             Float
-  longitude            Float
-  description          String        @default("")
+  state                 String
+  postalCode            String
+  latitude              Float
+  longitude             Float
+  description           String        @default("")
   /// Tên môi giới niêm yết, hiển thị theo quy định IDX.
-  listingBrokerageName String?
+  listingBrokerageName  String?
   /// Lần sửa cuối ở MLS. Trống với nhà tự nhập.
-  sourceUpdatedAt      DateTime?
-  listedAt             DateTime      @default(now())
-  createdAt            DateTime      @default(now())
-  updatedAt            DateTime      @updatedAt
-  deletedAt            DateTime?
+  sourceUpdatedAt       DateTime?
+  listedAt              DateTime      @default(now())
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  deletedAt             DateTime?
 
   agent       User?               @relation("ListingAgent", fields: [agentId], references: [id], onDelete: SetNull)
   brokerage   Brokerage?          @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
@@ -263,13 +272,25 @@ model Listing {
   saved       SavedHome[]
   priceEvents ListingPriceEvent[]
   openHouses  OpenHouse[]
+  reportLink  ListingReportLink?
 
   @@unique([source, externalId])
   @@index([state, city, status, priceUsd])
   @@index([postalCode, status])
   @@index([status, listedAt, id])
+  @@index([status, monthlyDefaultDownUsd])
   @@index([agentId])
   @@index([brokerageId])
+}
+
+/// Link riêng cho chủ nhà xem căn nhà được quan tâm ra sao. Mỗi nhà một link.
+model ListingReportLink {
+  listingId String   @id
+  /// SHA-256 của mã trong link.
+  tokenHash String   @unique
+  createdAt DateTime @default(now())
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 }
 
 model ListingPhoto {
@@ -350,13 +371,41 @@ model SavedHome {
   listingId String
   /// Ghi chú riêng của người lưu. Không trả cho agent hay công ty.
   note      String   @default("") @db.VarChar(500)
+  /// Điểm 1 đến 5 người lưu tự chấm sau khi đi xem.
+  rating    Int?     @db.SmallInt
+  /// Thứ đã xem và tốt hay có vấn đề, dạng `visitChecksSchema`. Riêng tư như `note`.
+  checks    Json     @default("{}")
   createdAt DateTime @default(now())
 
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
   @@id([userId, listingId])
+  @@index([listingId, createdAt])
   @@index([userId, createdAt])
+}
+
+/// Vài người cùng tìm nhà, thấy nhà đã lưu của nhau. Người cuối rời đi thì xoá nhóm.
+model SearchGroup {
+  id              String    @id @default(cuid())
+  /// SHA-256 của mã trong link mời, trống là không có lời mời nào. Mỗi mã dùng một lần.
+  inviteHash      String?   @unique
+  inviteExpiresAt DateTime?
+  createdAt       DateTime  @default(now())
+
+  members SearchGroupMember[]
+}
+
+/// Khoá chính là `userId`: mỗi người chỉ ở một nhóm.
+model SearchGroupMember {
+  userId   String   @id
+  groupId  String
+  joinedAt DateTime @default(now())
+
+  user  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  group SearchGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId])
 }
 
 /// Bộ lọc người mua lưu lại để xem nhà mới.
@@ -411,6 +460,8 @@ model Lead {
   tourDate        DateTime?  @db.Date
   tourPart        TourPart?
   status          LeadStatus @default(new)
+  /// Lúc tin rời trạng thái `new` lần đầu. Trống với tin chưa trả lời và tin có trước cột này.
+  firstRepliedAt  DateTime?
   /// Ghi chú nội bộ của công ty, khách không thấy.
   note            String     @default("")
   createdAt       DateTime   @default(now())

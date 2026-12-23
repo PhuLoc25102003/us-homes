@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
+  OWN_LISTING_SOURCES,
   oauthProviderSchema,
   type AuthUser,
   type CursorPagination,
@@ -33,6 +34,13 @@ export function toAuthUser({ id, email, displayName, role }: AuthUser): AuthUser
 }
 
 const STAFF_ROLES = ['AGENT', 'BROKER_ADMIN'] as const;
+
+/** Cùng điều kiện với trang quản lý nhà, để bấm vào con số thì thấy đúng chừng ấy nhà. */
+const HOME_FOR_SALE = {
+  status: 'active',
+  deletedAt: null,
+  source: { in: OWN_LISTING_SOURCES },
+} satisfies Prisma.ListingWhereInput;
 
 const SUMMARY_SELECT = {
   id: true,
@@ -105,15 +113,23 @@ export type UpdateAccessResult =
   | { status: 'no-brokerage' }
   | { status: 'no-heir' };
 
-type UserFilter = Pick<UserSearch, 'text' | 'role' | 'brokerageId' | 'isLocked'>;
+type UserFilter = Pick<UserSearch, 'text' | 'role' | 'brokerageId' | 'isLocked' | 'needsMfa'>;
 
-function searchWhere({ text, role, brokerageId, isLocked }: UserFilter): Prisma.UserWhereInput {
+function searchWhere({
+  text,
+  role,
+  brokerageId,
+  isLocked,
+  needsMfa,
+}: UserFilter): Prisma.UserWhereInput {
   return {
     deletedAt: null,
     role,
     brokerageId,
     ...(isLocked !== undefined && { lockedAt: isLocked ? { not: null } : null }),
     ...(text && { OR: [{ email: contains(text) }, { displayName: contains(text) }] }),
+    // `AND` để không đè `role` và `isLocked` người dùng đã chọn.
+    ...(needsMfa && { AND: { role: { not: 'BUYER' }, mfaEnabled: false, lockedAt: null } }),
   };
 }
 
@@ -163,6 +179,20 @@ export class UsersRepository extends BaseRepository {
 
   count(filter: UserFilter): Promise<number> {
     return this.prisma.user.count({ where: searchWhere(filter) });
+  }
+
+  countHomesForSale(): Promise<number> {
+    return this.prisma.listing.count({ where: HOME_FOR_SALE });
+  }
+
+  /** Tài khoản mở theo tuần, `week` là thứ Hai dạng `2026-12-21`. Không đếm tài khoản đã xoá. */
+  createdByWeek(from: Date) {
+    return this.prisma.$queryRaw<{ week: string; isStaff: boolean; count: number }[]>`
+      SELECT to_char(date_trunc('week', "createdAt"), 'YYYY-MM-DD') AS week,
+        role <> 'BUYER' AS "isStaff", count(*)::int AS count
+      FROM "User" WHERE "deletedAt" IS NULL AND "createdAt" >= ${from}
+      GROUP BY 1, 2
+    `;
   }
 
   /** Mọi tài khoản còn dùng, xếp theo tên. */
@@ -321,11 +351,14 @@ export class UsersRepository extends BaseRepository {
           select: {
             listingId: true,
             note: true,
+            rating: true,
+            checks: true,
             createdAt: true,
             listing: { select: { addressLine: true, city: true, state: true, postalCode: true } },
           },
         },
         priceAlert: { select: { locale: true } },
+        searchGroup: { select: { joinedAt: true } },
         savedSearches: {
           ...newestFirst,
           select: { filters: true, createdAt: true, lastViewedAt: true, emailLocale: true },

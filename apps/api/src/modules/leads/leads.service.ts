@@ -2,14 +2,20 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import {
   ERROR_CODES,
   LEAD_EXPORT_LIMIT,
+  OVERVIEW_ROWS,
+  OVERVIEW_WEEKS,
+  REPLY_TIME_DAYS,
+  UPCOMING_TOUR_DAYS,
   type AppLocale,
   type CreateLeadInput,
   type InboxQuery,
   type InboxSearch,
+  type Overview,
   type TourQuery,
   type UpdateFollowUpInput,
 } from '@homes/shared';
 import { cursorPage, newestPage, ok } from '../../common/base/pagination';
+import { DAY_MS, lastWeeks, usToday } from '../../common/base/weeks';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
@@ -35,11 +41,6 @@ const toLead = ({ listing: { deletedAt, ...listing }, assignee, ...lead }: LeadR
   tourDate: lead.tourDate?.toISOString().slice(0, 10) ?? null,
   listing: { ...listing, isRemoved: deletedAt !== null },
 });
-
-/** Hawaii là nơi sang ngày mới muộn nhất, nên buổi hẹn hôm nay không mất sớm ở bất kỳ bang nào. */
-const LATEST_UTC_OFFSET_MS = 10 * 3_600_000;
-const usToday = () =>
-  new Date(new Date(Date.now() - LATEST_UTC_OFFSET_MS).toISOString().slice(0, 10));
 
 const leadNotFound = () =>
   new AppError(ERROR_CODES.LEAD_NOT_FOUND, 'Lead not found', HttpStatus.NOT_FOUND);
@@ -126,6 +127,53 @@ export class LeadsService {
       this.sellerRequests.countNew(user),
     ]);
     return ok({ leads, sellerRequests });
+  }
+
+  async overview(user: CurrentUserData) {
+    const scope = scopeOf(user);
+    const starts = lastWeeks(OVERVIEW_WEEKS);
+    const from = new Date(starts[0]!);
+    const today = usToday();
+    const [upcomingTours, medianReplyMinutes, buyers, sellers, agents] = await Promise.all([
+      this.leads.countTours(scope, today, new Date(today.getTime() + UPCOMING_TOUR_DAYS * DAY_MS)),
+      this.leads.medianReplyMinutes(scope, new Date(Date.now() - REPLY_TIME_DAYS * DAY_MS)),
+      this.leads.countByWeek(scope, from),
+      this.sellerRequests.countByWeek(user, from),
+      this.workload(user),
+    ]);
+    return ok({
+      upcomingTours,
+      medianReplyMinutes,
+      weeks: starts.map((start) => ({
+        start,
+        buyers: buyers.get(start) ?? 0,
+        sellers: sellers.get(start) ?? 0,
+      })),
+      agents,
+    } satisfies Overview);
+  }
+
+  /**
+   * Tính cả người chưa có khách, và người đã nghỉ mà còn khách. Khách chưa có ai phụ trách luôn đứng
+   * đầu, để không bị cắt mất.
+   */
+  private async workload(user: CurrentUserData): Promise<Overview['agents']> {
+    if (user.role !== 'BROKER_ADMIN' || !user.brokerageId) return null;
+    const [{ data: staff }, open] = await Promise.all([
+      this.brokerages.assignees(user),
+      this.leads.openByAgent(user.brokerageId),
+    ]);
+    const idle = staff.filter(({ id }) => !open.some(({ person }) => person?.id === id));
+    const everyone = [
+      ...open,
+      ...idle.map(({ id, name }) => ({ person: { id, name }, waiting: 0, contacted: 0 })),
+    ].sort(
+      (a, b) =>
+        Number(b.person === null) - Number(a.person === null) ||
+        b.waiting - a.waiting ||
+        b.contacted - a.contacted,
+    );
+    return { count: everyone.length, top: everyone.slice(0, OVERVIEW_ROWS) };
   }
 
   async update(id: string, input: UpdateFollowUpInput, user: CurrentUserData, ip: string) {

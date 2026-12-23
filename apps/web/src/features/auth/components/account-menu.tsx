@@ -1,6 +1,6 @@
 'use client';
 
-import { CircleUser, Heart, LogOut, Mail } from 'lucide-react';
+import { CircleUser, Heart, House, LayoutDashboard, LogOut, Mail } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useRef, useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,8 +18,8 @@ const ROW =
   'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-md px-3 text-left transition-colors hover:bg-surface-muted';
 
 /**
- * Phần của người đã đăng nhập trên header: link tới trang chính của họ, rồi nút tên mở ra tài khoản
- * và đăng xuất. Trong menu điện thoại thì bày hết ra, không mở thêm bảng.
+ * Phần của người đã đăng nhập trên header: nút tên mở ra tài khoản và đăng xuất. Người mua có thêm
+ * link nhà đã lưu bên cạnh; việc của nhân viên nằm trong bảng mở ra. Trong menu điện thoại thì bày hết ra, không mở thêm bảng.
  */
 export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean }) {
   const { t } = useTranslation();
@@ -34,8 +34,6 @@ export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean 
   const main = staff
     ? { href: toPath(routes.manageHomes), label: t('account.homes') }
     : { href: toPath(routes.savedHomes), label: t('nav.saved') };
-  // Nhân viên đang ở khu làm việc thì link này đã có ở menu bên.
-  const isMainShown = !staff || !pathname.startsWith(toPath(routes.account));
 
   const askToLeave = (event: MouseEvent<HTMLElement>) => {
     // Menu điện thoại nằm trên mọi thứ khác. Đóng nó thì con trỏ về nút mở menu.
@@ -88,7 +86,7 @@ export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean 
   }
   return (
     <>
-      {isMainShown ? mainLink : null}
+      {staff ? null : mainLink}
       <Popover open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
           <Button ref={trigger} variant="onBrand" size="icon" className="mr-4 ml-1">
@@ -114,10 +112,20 @@ export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean 
           </div>
           <div className="pt-2" onClick={() => setIsOpen(false)}>
             {staff ? (
-              <AppLink href={toPath(routes.savedHomes)} className={ROW}>
-                <Heart aria-hidden className="size-5 text-text-muted" />
-                {t('nav.saved')}
-              </AppLink>
+              <>
+                <AppLink href={toPath(routes.overview)} className={ROW}>
+                  <LayoutDashboard aria-hidden className="size-5 text-text-muted" />
+                  {t('overview.title')}
+                </AppLink>
+                <AppLink href={main.href} className={ROW}>
+                  <House aria-hidden className="size-5 text-text-muted" />
+                  {main.label}
+                </AppLink>
+                <AppLink href={toPath(routes.savedHomes)} className={ROW}>
+                  <Heart aria-hidden className="size-5 text-text-muted" />
+                  {t('nav.saved')}
+                </AppLink>
+              </>
             ) : (
               <AppLink href={toPath(routes.sentMessages)} className={ROW}>
                 <Mail aria-hidden className="size-5 text-text-muted" />

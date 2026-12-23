@@ -48,6 +48,8 @@ Lý do chọn màu, theo các trang đã xem ngày 22/12/2026:
 | `highlight`       | `#f0c274` | `#f0c274` | Mặt trời, nút trên nền tối            |
 | `highlight-hover` | `#f7d394` | `#f7d394` | Rê chuột vào `highlight`              |
 | `highlight-fg`    | `#231a08` | `#231a08` | Chữ trên `highlight`                  |
+| `chart-1`         | `#0a7f59` | `#4aa886` | Cột thứ nhất của biểu đồ              |
+| `chart-2`         | `#c4820f` | `#c98a1a` | Cột thứ hai của biểu đồ               |
 
 - `danger`, `success`, `warning` giữ nguyên.
 - Mọi cặp chữ và nền ở trên đạt ít nhất 4,5:1. Thấp nhất là `text-muted` trên `surface-muted`: 6,2:1.
@@ -111,7 +113,7 @@ Nhân viên có khu làm việc. Từ 1024 px: cột menu 13rem bên trái, dín
 
 - Form dùng hết bề ngang của khu làm việc. Trang sửa nhà từ 1280 px chia hai cột: form và lịch mở cửa bên trái, ảnh bên phải; hẹp hơn thì xếp một cột và có link nhảy tới từng phần. Trang thêm nhà chia giống vậy, màn hẹp thì ảnh đứng trước form.
 - Ảnh nhà là lưới ảnh nhỏ. Tiêu đề và nút thêm ảnh dính trên đầu khi cuộn, chọn hoặc thả nhiều ảnh một lần, ảnh đang tải hiện ngay trong lưới. Bấm một ảnh thì mở hộp thoại để ghi mô tả, đổi vị trí, xoá.
-- Header không lặp lại link "Manage homes" khi nhân viên đang ở trong đó.
+- "Manage homes" nằm trong bảng mở ra từ nút tên, không nằm riêng trên header.
 - Mỗi trang một nút chính. Việc phá huỷ (gỡ nhà) là nút biểu tượng xám, đỏ khi rê chuột, luôn hỏi lại.
 - Trang agent (`/agents`): mỗi người một hàng gồm ảnh nhỏ, tên, giấy phép, số nhà đang bán, thành phố và ba ảnh nhà. Không xếp ảnh chân dung lớn chồng nhau. Quá 8 người thì có ô tìm theo tên, lọc theo thành phố và nút xem thêm; mọi link vẫn nằm trong HTML.
 - Trang của một agent: nền tối đầu trang có ảnh, giới thiệu và số liệu, dưới là nhà xếp theo thành phố. Màn hẹp thì mỗi thành phố là một hàng vuốt ngang.
@@ -125,7 +127,30 @@ Nhân viên có khu làm việc. Từ 1024 px: cột menu 13rem bên trái, dín
 - Hai danh sách của cùng một trang (khách mua, chủ nhà) dùng công tắc `TabNav`.
 - Trang cài đặt chia phần bằng `SettingsSection`, đầu trang dùng `PageHeading`.
 
-Mọi danh sách quản lý có cùng phần đầu: một hàng gồm ô tìm, các ô lọc có viền và nút chính (`ListToolbar`), rồi một khung bo tròn chứa các lựa chọn chính như trạng thái hay vai trò (`ChipFilter`, `LinkFilter`). Danh sách bên dưới chỉ có đường kẻ, không đóng khung. Dưới 1024 px các ô lọc gom vào một nút, khung lựa chọn vuốt ngang. Chân danh sách là `Pagination`: đang xem mục nào trên tổng số, và số trang nếu có hơn một trang.
+Mọi danh sách quản lý có cùng phần đầu: một hàng gồm ô tìm, các ô lọc có viền và nút chính (`ListToolbar`), rồi một khung bo tròn chứa các lựa chọn chính như trạng thái hay vai trò (`ChipFilter`, `LinkFilter`). Danh sách bên dưới nằm trong một khung nền `surface` (`FRAME`), các dòng ngăn nhau bằng đường kẻ (người dùng chê bản không khung là không biết nhìn vào đâu). Mỗi dòng có một điểm neo bên trái (ảnh nhà, chữ cái đầu của tên, biểu tượng nhóm việc), tên đậm nhất, phần phụ nhỏ và xám; giá, vai trò, trạng thái nằm thành cột hoặc nhãn màu. Tìm kiếm đã lưu, bảng thông tin của một người (`FactList`), mỗi phần của form nhà và mỗi `SettingsSection` dùng cùng khung; không lồng khung trong khung. Dưới 1024 px các ô lọc gom vào một nút, khung lựa chọn vuốt ngang. Chân danh sách là `Pagination`: đang xem mục nào trên tổng số, và số trang nếu có hơn một trang.
+
+### Dữ liệu nhiều thì sao
+
+Mỗi danh sách, kể cả danh sách nhỏ, phải trả lời được câu này trước khi viết code. Thử với 0, 1, vài dòng và vài trăm dòng.
+
+| Danh sách                                 | Khi dữ liệu nhiều                                                                                             |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Tóm tắt, ở Overview hay trang chủ         | Vài dòng quan trọng nhất (`OVERVIEW_ROWS` = 5), tổng số, và link "See all" tới trang đầy đủ. Dùng `ListPanel` |
+| Trang quản lý                             | Tìm, lọc, chia trang: `ListToolbar`, `Pagination`                                                             |
+| Dòng thời gian, tin nhắn, trang công khai | Cursor, nút xem thêm (`MessageList`)                                                                          |
+| Ô chọn                                    | Quá khoảng 20 lựa chọn thì phải gõ để tìm (`Command`), không bắt cuộn                                         |
+| Biểu đồ                                   | Số cột cố định theo thời gian; quá nhiều nhóm thì gộp phần còn lại                                            |
+
+- Nói rõ vì sao những dòng này được chọn ("Newest first"). Việc cần xử lý gấp, như khách chưa có ai phụ trách, luôn đứng đầu để không bị cắt.
+- Link "See all" mở đúng danh sách đã lọc, tổng số ở hai nơi bằng nhau. Mọi dòng đã hiện thì không có link.
+- API xếp và cắt trong database, không tải hết rồi cắt ở web hay trong service.
+- Test có ca nhiều hơn số dòng được hiện.
+
+### Trang Overview
+
+Mỗi vai trò có một câu hỏi, và câu trả lời nằm trong dải xanh đậm đầu trang (`FocusBand`): agent "ai đang chờ mình", quản lý "đội mình có theo kịp không", hỗ trợ hệ thống "ai chưa làm việc được". Dưới câu đó là một nút và bốn số phụ. Hết việc thì mặt trời của trang chủ hiện lên và nút biến mất. Tiêu đề trang vẫn dùng `PageHeading` như mọi trang tài khoản. Không xếp bốn ô số bằng nhau ở đầu trang: người dùng chê không biết nhìn vào đâu.
+
+Dưới dải đầu trang là danh sách của riêng vai trò (agent: khách cần trả lời, buổi hẹn; quản lý: việc của từng người; hỗ trợ: người cần nhắc, các công ty), rồi mới tới biểu đồ.
 
 ## Trang theo khu vực
 

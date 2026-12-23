@@ -31,6 +31,7 @@ export function AgentPicker({ id, people, value, onChange, error, ref }: Props) 
           <FieldLabel htmlFor={`${id}-company`}>{t('users.brokerage')}</FieldLabel>
           <Select
             id={`${id}-company`}
+            searchable
             value={company}
             onValueChange={(next) => {
               setPicked(next);
@@ -47,6 +48,7 @@ export function AgentPicker({ id, people, value, onChange, error, ref }: Props) 
         <FieldLabel htmlFor={`${id}-agent`}>{t('assign.homeAgent')}</FieldLabel>
         <Select
           id={`${id}-agent`}
+          searchable
           ref={ref}
           value={value}
           onValueChange={onChange}

@@ -11,7 +11,7 @@ import {
 } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import type { ManagedFilter } from './search-params';
-import { ERROR_CODES } from '@homes/shared';
+import { ERROR_CODES, hasVisit } from '@homes/shared';
 import type {
   Bbox,
   CreateLeadInput,
@@ -23,8 +23,9 @@ import type {
   SavedHome,
   SavedSearchFilters,
   UpdateListingInput,
+  Visit,
 } from '@homes/shared';
-import { browserApi, photoRequest } from '@/lib/api/client';
+import { SEND_ON_LEAVE, browserApi, photoRequest } from '@/lib/api/client';
 import { useLocale } from '@/lib/use-locale';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
 import { assertPhotoFile, releasePreview } from '@/lib/photo-file';
@@ -43,6 +44,11 @@ import {
   photosOptions,
   priceEmailOptions,
   relaxOptions,
+  homeReportOptions,
+  reportLinkOptions,
+  searchGroupHomesOptions,
+  searchGroupOfferOptions,
+  searchGroupOptions,
 } from './queries';
 
 /** Gợi ý nơi tìm. Không tải được thì khách vẫn gõ tay được, nên không cần báo lỗi. */
@@ -101,7 +107,7 @@ export function useSavedHomes() {
 }
 
 /** `select` trả boolean, nên nút chỉ render lại khi trạng thái của chính nhà đó đổi. */
-function useIsSaved(listingId: string) {
+export function useIsSaved(listingId: string) {
   const { data = false } = useQuery({
     ...savedHomesOptions(browserApi),
     retry: false,
@@ -118,6 +124,7 @@ export function usePrefetchListing() {
 
 async function putSaved(listingId: string) {
   const { error, response } = await browserApi.PUT('/api/v1/saved-homes/{listingId}', {
+    ...SEND_ON_LEAVE,
     params: { path: { listingId } },
   });
   if (!response.ok) throw toHttpError(response.status, error);
@@ -125,6 +132,7 @@ async function putSaved(listingId: string) {
 
 async function putNote(listingId: string, note: string) {
   const { error, response } = await browserApi.PUT('/api/v1/saved-homes/{listingId}/note', {
+    ...SEND_ON_LEAVE,
     params: { path: { listingId } },
     body: { note },
   });
@@ -142,6 +150,31 @@ export function useSaveNote(listingId: string) {
     onSuccess: (_data, note) => {
       queryClient.setQueryData<SavedHome[]>(listingKeys.saved, (homes) =>
         homes?.map((home) => (home.id === listingId ? { ...home, note } : home)),
+      );
+    },
+  });
+}
+
+async function putVisit(listingId: string, { rating, checks }: Visit) {
+  const { error, response } = await browserApi.PUT('/api/v1/saved-homes/{listingId}/visit', {
+    ...SEND_ON_LEAVE,
+    params: { path: { listingId } },
+    body: { rating, checks },
+  });
+  if (!response.ok) throw toHttpError(response.status, error);
+}
+
+/** Sổ đi xem của một nhà đã lưu. Mỗi lần gửi cả sổ, lần lượt, nên lần bấm sau luôn thắng. */
+export function useSaveVisit(listingId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    scope: { id: `visit-${listingId}` },
+    mutationFn: (visit: Visit) => putVisit(listingId, visit),
+    // Danh sách đang tải dở có thể mang sổ cũ về sau.
+    onMutate: () => queryClient.cancelQueries({ queryKey: listingKeys.saved }),
+    onSuccess: (_data, visit) => {
+      queryClient.setQueryData<SavedHome[]>(listingKeys.saved, (homes) =>
+        homes?.map((home) => (home.id === listingId ? { ...home, ...visit } : home)),
       );
     },
   });
@@ -166,8 +199,8 @@ export function useComparedHomes(ids: string[]) {
 
 /**
  * Lưu hoặc bỏ lưu một nhà: cập nhật danh sách ngay (optimistic), lỗi thì hoàn lại rồi gọi
- * `onFailed`. `needsLogin` đúng khi lỗi vì chưa đăng nhập. Bỏ lưu làm mất ghi chú, nên nhà có ghi
- * chú thì gọi `onNoteLost` kèm hàm lấy lại.
+ * `onFailed`. `needsLogin` đúng khi lỗi vì chưa đăng nhập. Bỏ lưu làm mất ghi chú và sổ đi xem, nên
+ * nhà có một trong hai thì gọi `onNoteLost` kèm hàm lấy lại.
  */
 export function useToggleSaved(
   listing: ListingCard,
@@ -182,9 +215,10 @@ export function useToggleSaved(
   const queryClient = useQueryClient();
   const isSaved = useIsSaved(listing.id);
   const restore = useMutation({
-    mutationFn: async (note: string) => {
+    mutationFn: async (home: SavedHome) => {
       await putSaved(listing.id);
-      await putNote(listing.id, note);
+      if (home.note) await putNote(listing.id, home.note);
+      if (hasVisit(home)) await putVisit(listing.id, home);
     },
     onError: () => onFailed({ needsLogin: false }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: listingKeys.saved }),
@@ -194,6 +228,7 @@ export function useToggleSaved(
     mutationFn: async (nextSaved: boolean) => {
       if (nextSaved) return putSaved(listing.id);
       const { error, response } = await browserApi.DELETE('/api/v1/saved-homes/{listingId}', {
+        ...SEND_ON_LEAVE,
         params: { path: { listingId: listing.id } },
       });
       if (!response.ok) throw toHttpError(response.status, error);
@@ -203,14 +238,16 @@ export function useToggleSaved(
       const previous = queryClient.getQueryData<SavedHome[]>(listingKeys.saved);
       queryClient.setQueryData<SavedHome[]>(listingKeys.saved, (current = []) =>
         nextSaved
-          ? [{ ...listing, note: '' }, ...current]
+          ? [{ ...listing, note: '', rating: null, checks: {} }, ...current]
           : current.filter((home) => home.id !== listing.id),
       );
       return { previous };
     },
     onSuccess: (_data, nextSaved, { previous }) => {
-      const note = previous?.find((home) => home.id === listing.id)?.note;
-      if (!nextSaved && note) onNoteLost(() => restore.mutate(note));
+      const home = previous?.find(({ id }) => id === listing.id);
+      if (!nextSaved && home && (home.note || hasVisit(home))) {
+        onNoteLost(() => restore.mutate(home));
+      }
     },
     onError: (error, _next, context) => {
       // Chưa từng tải được danh sách (khách): `setQueryData(undefined)` không xoá được bản tạm.
@@ -218,7 +255,11 @@ export function useToggleSaved(
       else void queryClient.resetQueries({ queryKey: listingKeys.saved });
       onFailed({ needsLogin: error instanceof HttpError && error.status === 401 });
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: listingKeys.saved }),
+    onSettled: () => {
+      // Trang tìm nhà chung xếp lại ở lần mở sau, để thẻ vừa bấm không nhảy chỗ.
+      void queryClient.invalidateQueries({ queryKey: listingKeys.group, refetchType: 'none' });
+      return queryClient.invalidateQueries({ queryKey: listingKeys.saved });
+    },
   });
 
   return { isSaved, toggle: () => mutation.mutate(!isSaved), pending: mutation.isPending };
@@ -603,6 +644,45 @@ export function useRemoveOpenHouse(id: string) {
   });
 }
 
+export const useReportLink = (id: string) => useQuery(reportLinkOptions(id, browserApi));
+
+/** Tạo link cho chủ nhà. Link tạo trước đó hết dùng được. */
+export function useShareReport(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error, response } = await browserApi.POST('/api/v1/listings/{id}/report-link', {
+        params: { path: { id } },
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data.token;
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: listingKeys.managed });
+    },
+  });
+}
+
+export function useStopReport(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { error, response } = await browserApi.DELETE('/api/v1/listings/{id}/report-link', {
+        params: { path: { id } },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: listingKeys.managed }),
+  });
+}
+
+export function useHomeReport(token: string) {
+  const report = useQuery(homeReportOptions(token, browserApi));
+  const status = report.error instanceof HttpError ? report.error.status : null;
+  // Thiếu mã hay mã hỏng thì API cũng trả 400.
+  return { ...report, isLinkInvalid: status === 400 } as const;
+}
+
 export function useCreateLead() {
   const mutation = useMutation({
     mutationFn: async (input: CreateLeadInput) => {
@@ -613,4 +693,73 @@ export function useCreateLead() {
   /** Gửi quá nhiều lần trong thời gian ngắn, cần thông báo khác lỗi thường. */
   const isRateLimited = mutation.error instanceof HttpError && mutation.error.status === 429;
   return { ...mutation, isRateLimited };
+}
+
+export function useSearchGroup() {
+  return useQuery({ ...searchGroupOptions(browserApi), retry: false });
+}
+
+export function useSearchGroupHomes(page: number) {
+  return useQuery({
+    ...searchGroupHomesOptions(page, browserApi),
+    retry: false,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Tạo link mời dùng một lần. Link tạo trước đó hết dùng được. */
+export function useInviteToGroup() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error, response } = await browserApi.POST('/api/v1/search-group/invite');
+      if (!data) throw toHttpError(response.status, error);
+      return data.data.token;
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: listingKeys.group });
+    },
+  });
+}
+
+/** Vì sao lời mời tìm nhà chung không dùng được. */
+function groupErrorKey(error: Error | null) {
+  if (!error) return null;
+  const code = error instanceof HttpError ? error.code : null;
+  if (code === ERROR_CODES.LINK_INVALID || code === ERROR_CODES.VALIDATION_ERROR) {
+    return 'together.invalid';
+  }
+  if (code === ERROR_CODES.CONFLICT) return 'together.busy';
+  return code === ERROR_CODES.UNPROCESSABLE_ENTITY ? 'together.full' : 'errors.hint';
+}
+
+export function useGroupOffer(token: string) {
+  const offer = useQuery(searchGroupOfferOptions(token, browserApi));
+  const needsLogin = offer.error instanceof HttpError && offer.error.status === 401;
+  return { ...offer, needsLogin, errorKey: groupErrorKey(offer.error) } as const;
+}
+
+export function useJoinGroup(token: string) {
+  const queryClient = useQueryClient();
+  const join = useMutation({
+    mutationFn: async () => {
+      const { error, response } = await browserApi.POST('/api/v1/search-group/join', {
+        body: { token },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: listingKeys.group }),
+  });
+  return { ...join, errorKey: groupErrorKey(join.error) } as const;
+}
+
+export function useLeaveGroup() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { error, response } = await browserApi.DELETE('/api/v1/search-group');
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: listingKeys.group }),
+  });
 }

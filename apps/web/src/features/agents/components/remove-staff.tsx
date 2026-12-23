@@ -53,6 +53,7 @@ export function RemoveStaff({ id, name }: Pick<StaffMember, 'id' | 'name'>) {
           <FieldLabel htmlFor={fieldId}>{t('staff.transferTo')}</FieldLabel>
           <Select
             id={fieldId}
+            searchable
             value={heir}
             onValueChange={setPicked}
             options={others.map((member) => ({

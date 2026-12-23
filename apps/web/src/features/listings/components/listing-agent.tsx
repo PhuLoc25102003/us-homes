@@ -4,6 +4,8 @@ import type { ManagedListingDetail } from '@homes/shared';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { FRAME } from '@/components/common/message-list';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useAssignees } from '@/lib/use-assignees';
 import { useAssignListing } from '../hooks';
@@ -25,8 +27,11 @@ export function ListingAgent({ id: listingId, brokerageId, assignedAgent }: Prop
   const next = people.find((person) => person.id === (picked ?? current?.id));
 
   return (
-    <section aria-labelledby={`${id}-title`} className="flex flex-col gap-4">
-      <h2 id={`${id}-title`} className="text-h2">
+    <section
+      aria-labelledby={`${id}-title`}
+      className={cn(FRAME, 'flex flex-col gap-4 p-4 sm:p-6')}
+    >
+      <h2 id={`${id}-title`} className="text-h3 font-semibold">
         {t('assign.homeTitle')}
       </h2>
       {current ? (

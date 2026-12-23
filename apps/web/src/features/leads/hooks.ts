@@ -2,7 +2,7 @@
 
 import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import type { AssignedAgent } from '@homes/shared';
-import { browserApi } from '@/lib/api/client';
+import { SEND_ON_LEAVE, browserApi } from '@/lib/api/client';
 import { toHttpError } from '@/lib/api/http-error';
 import { downloadFile } from '@/lib/download-file';
 import { useLocale } from '@/lib/use-locale';
@@ -11,6 +11,7 @@ import {
   inboxCountsOptions,
   leadKeys,
   leadsOptions,
+  overviewOptions,
   sentMessagesOptions,
   toursOptions,
   type InboxFilter,
@@ -44,6 +45,10 @@ export function useSentMessages() {
   return useInfiniteQuery(sentMessagesOptions(browserApi));
 }
 
+export function useOverview() {
+  return useQuery(overviewOptions(browserApi));
+}
+
 export function useInboxCounts() {
   return useQuery(inboxCountsOptions(browserApi));
 }
@@ -51,6 +56,7 @@ export function useInboxCounts() {
 export function useLeadFollowUp(id: string) {
   return useFollowUp(id, leadKeys.lists, async (body) => {
     const { error, response } = await browserApi.PATCH('/api/v1/leads/{id}', {
+      ...SEND_ON_LEAVE,
       params: { path: { id } },
       body,
     });
@@ -63,6 +69,7 @@ export function useAssignLead(id: string) {
     // Khách luôn phải có người phụ trách.
     if (!agent) return;
     const { error, response } = await browserApi.PUT('/api/v1/leads/{id}/agent', {
+      ...SEND_ON_LEAVE,
       params: { path: { id } },
       body: { agentId: agent.id },
     });

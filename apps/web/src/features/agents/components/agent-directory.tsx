@@ -67,6 +67,7 @@ export function AgentDirectory({ agents, locale }: { agents: AgentSummary[]; loc
           <Select
             id={`${id}-area`}
             shape="pill"
+            searchable
             value={area}
             onValueChange={(value) => filter({ area: value })}
             options={[

@@ -4,7 +4,7 @@ import { decodeCursor, handledBy, olderThan } from '../../common/base/pagination
 import { contains, phoneDigits, wordsOf } from '../../common/base/text-search';
 import { TOUR_PARTS, tourPartSchema } from '@homes/shared';
 import type { InboxQuery, TourQuery, UpdateFollowUpInput } from '@homes/shared';
-import type { Prisma } from '../../generated/prisma/client';
+import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 const LEAD_SELECT = {
@@ -33,6 +33,11 @@ const LEAD_SELECT = {
 
 /** Agent chỉ thấy lead được giao; quản lý công ty thấy lead của cả công ty. */
 export type LeadScope = { assignedAgentId: string } | { brokerageId: string };
+
+const scopeSql = (scope: LeadScope) =>
+  'brokerageId' in scope
+    ? Prisma.sql`"brokerageId" = ${scope.brokerageId}`
+    : Prisma.sql`"assignedAgentId" = ${scope.assignedAgentId}`;
 
 /** Mọi từ phải có trong tên, email hay địa chỉ nhà, hoặc cả dòng là một phần số điện thoại. */
 function matching(text = ''): Prisma.LeadWhereInput {
@@ -139,6 +144,56 @@ export class LeadsRepository extends BaseRepository {
     return this.prisma.lead.count({ where: { ...scope, status: 'new' } });
   }
 
+  countTours(scope: LeadScope, from: Date, before: Date): Promise<number> {
+    return this.prisma.lead.count({
+      where: { ...scope, tourDate: { gte: from, lt: before }, status: { not: 'closed' } },
+    });
+  }
+
+  /** Số tin theo tuần, khoá là thứ Hai dạng `2026-12-21`. Tuần không có tin thì không có khoá. */
+  async countByWeek(scope: LeadScope, from: Date): Promise<Map<string, number>> {
+    const rows = await this.prisma.$queryRaw<{ week: string; count: number }[]>`
+      SELECT to_char(date_trunc('week', "createdAt"), 'YYYY-MM-DD') AS week, count(*)::int AS count
+      FROM "Lead" WHERE ${scopeSql(scope)} AND "createdAt" >= ${from}
+      GROUP BY 1
+    `;
+    return new Map(rows.map(({ week, count }) => [week, count]));
+  }
+
+  /** Trung vị của các tin nhận từ `from` và đã trả lời. */
+  async medianReplyMinutes(scope: LeadScope, from: Date): Promise<number | null> {
+    const [row] = await this.prisma.$queryRaw<{ minutes: number | null }[]>`
+      SELECT (percentile_cont(0.5) WITHIN GROUP (
+        ORDER BY extract(epoch FROM "firstRepliedAt" - "createdAt") / 60
+      ))::float8 AS minutes
+      FROM "Lead"
+      WHERE ${scopeSql(scope)} AND "createdAt" >= ${from} AND "firstRepliedAt" IS NOT NULL
+    `;
+    return row?.minutes ?? null;
+  }
+
+  /** Khách chưa đóng của từng người. */
+  async openByAgent(brokerageId: string) {
+    const groups = await this.prisma.lead.groupBy({
+      by: ['assignedAgentId', 'status'],
+      where: { brokerageId, status: { not: 'closed' } },
+      _count: true,
+    });
+    const ids = [...new Set(groups.map(({ assignedAgentId }) => assignedAgentId))];
+    const people = await this.prisma.user.findMany({
+      where: { id: { in: ids.filter((id) => id !== null) } },
+      select: { id: true, displayName: true },
+    });
+    const nameOf = new Map(people.map(({ id, displayName }) => [id, displayName]));
+    const countOf = (id: string | null, status: 'new' | 'contacted') =>
+      groups.find((group) => group.assignedAgentId === id && group.status === status)?._count ?? 0;
+    return ids.map((id) => ({
+      person: id === null ? null : { id, name: nameOf.get(id) ?? '' },
+      waiting: countOf(id, 'new'),
+      contacted: countOf(id, 'contacted'),
+    }));
+  }
+
   /** Chỉ trong công ty `brokerageId`. `null` khi công ty không có lead này. */
   async assign(id: string, brokerageId: string, agentId: string) {
     const lead = await this.prisma.lead.findFirst({
@@ -159,11 +214,19 @@ export class LeadsRepository extends BaseRepository {
 
   /** `null` khi không có lead này trong phạm vi được xem. */
   async update(id: string, scope: LeadScope, data: UpdateFollowUpInput) {
-    const [row] = await this.prisma.lead.updateManyAndReturn({
-      where: { id, ...scope },
-      data,
-      select: { status: true, note: true },
-    });
+    const isReply = data.status !== undefined && data.status !== 'new';
+    const [, [row]] = await this.prisma.$transaction([
+      // Chạy trước khi đổi trạng thái: chỉ tin còn `new` mới là trả lời lần đầu.
+      this.prisma.lead.updateMany({
+        where: { id: isReply ? id : '', ...scope, status: 'new', firstRepliedAt: null },
+        data: { firstRepliedAt: new Date() },
+      }),
+      this.prisma.lead.updateManyAndReturn({
+        where: { id, ...scope },
+        data,
+        select: { status: true, note: true },
+      }),
+    ]);
     return row ?? null;
   }
 }

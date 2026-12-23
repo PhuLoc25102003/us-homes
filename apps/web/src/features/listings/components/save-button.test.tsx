@@ -4,7 +4,7 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Profiler } from 'react';
 import { http, HttpResponse } from 'msw';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthPromptProvider, useAuthPrompt } from '@/components/common/auth-prompt';
 import { Toaster } from '@/components/ui/sonner';
 import { apiUrl, server } from '@/test/server';
@@ -44,9 +44,29 @@ describe('SaveButton', () => {
     expect(renders.b).toBe(before.b);
   });
 
-  it('bỏ lưu nhà có ghi chú: bấm hoàn tác thì lưu lại nhà và ghi chú', async () => {
+  it('rời trang ngay sau khi bấm thì yêu cầu lưu vẫn được gửi xong', async () => {
+    // Đọc ở `fetch`: msw tạo lại yêu cầu và làm mất `keepalive`.
+    const send = vi.spyOn(globalThis, 'fetch');
+    server.use(
+      http.get(apiUrl('/saved-homes'), () => HttpResponse.json({ data: [] })),
+      http.put(apiUrl('/saved-homes/a'), () => new HttpResponse(null, { status: 204 })),
+    );
+    render(
+      <QueryClientProvider client={client}>
+        <SaveButton listing={a} />
+      </QueryClientProvider>,
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Save home' }));
+    const isSave = (request: unknown) => request instanceof Request && request.method === 'PUT';
+    await waitFor(() => expect(send.mock.calls.some(([request]) => isSave(request))).toBe(true));
+    const [request] = send.mock.calls.find(([request]) => isSave(request)) ?? [];
+    expect(request).toHaveProperty('keepalive', true);
+    send.mockRestore();
+  });
+
+  it('bỏ lưu nhà có ghi chú: bấm hoàn tác thì lưu lại nhà, ghi chú và sổ đi xem', async () => {
     const calls: string[] = [];
-    let saved = [{ ...a, note: 'Loud street' }];
+    let saved = [{ ...a, note: 'Loud street', rating: null, checks: { roof: 'good' } }];
     server.use(
       http.get(apiUrl('/saved-homes'), () => HttpResponse.json({ data: saved })),
       http.delete(apiUrl('/saved-homes/a'), () => {
@@ -62,6 +82,12 @@ describe('SaveButton', () => {
         return new HttpResponse(null, { status: 204 });
       }),
     );
+    server.use(
+      http.put(apiUrl('/saved-homes/a/visit'), async ({ request }) => {
+        calls.push(await request.text());
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
     render(
       <QueryClientProvider client={client}>
         <SaveButton listing={a} />
@@ -72,7 +98,9 @@ describe('SaveButton', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Remove from saved' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Undo' }));
 
-    await waitFor(() => expect(calls).toEqual(['save', 'Loud street']));
+    await waitFor(() =>
+      expect(calls).toEqual(['save', 'Loud street', '{"rating":null,"checks":{"roof":"good"}}']),
+    );
   });
 
   it('khách bấm lưu: tim trở lại như cũ và hiện lời mời đăng nhập', async () => {

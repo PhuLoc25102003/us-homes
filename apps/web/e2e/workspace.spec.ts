@@ -25,15 +25,35 @@ test('on a phone every account page is one tap away in the bottom bar', async ({
   await logIn(page, 'manager@example.com');
   await expect(page).toHaveURL(/\/account\/homes$/);
   const bar = page.getByRole('navigation', { name: 'Account' });
-  await expect(bar.getByRole('link')).toHaveText(['Homes', /Inbox$/, 'Profile', 'Staff']);
-  await bar.getByRole('link', { name: 'Staff' }).click();
-  await expect(page).toHaveURL(/\/account\/staff$/);
-  await expect(bar.getByRole('link', { name: 'Staff' })).toHaveAttribute('aria-current', 'page');
+  await expect(bar.getByRole('link')).toHaveText(['Overview', 'Homes', /Inbox$/, 'Profile']);
+  await bar.getByRole('link', { name: 'Overview' }).click();
+  await expect(page).toHaveURL(/\/account\/overview$/);
+  await expect(bar.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');
   await bar.getByRole('button', { name: 'More' }).click();
   await expectAccessible(page);
   await page.getByRole('link', { name: 'Your account' }).click();
   await expect(page).toHaveURL(/\/account\/settings$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Your account' })).toBeVisible();
+});
+
+test('the overview shows a manager the whole team, and an agent only their own numbers', async ({
+  page,
+}) => {
+  await logInAsAgent(page);
+  await page.goto('/account/overview');
+  await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Homes people ask about' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Buyers by agent' })).toHaveCount(0);
+  await expectAccessible(page);
+  await page.getByRole('link', { name: /^Sellers waiting/ }).click();
+  await expect(page).toHaveURL(/\/account\/inbox\?tab=sellers&status=new$/);
+  await page.context().clearCookies();
+  await logIn(page, 'manager@example.com');
+  await expect(page).toHaveURL(/\/account\/homes$/);
+  await page.goto('/account/overview');
+  const team = page.locator('section', { hasText: 'Buyers by agent' });
+  await expect(team.getByRole('listitem')).not.toHaveCount(0);
+  await expectAccessible(page);
 });
 
 test('a visitor is sent to log in, a buyer is told the page is for agents', async ({ page }) => {
@@ -382,6 +402,7 @@ test('workspace pages do not scroll sideways, even in Spanish', async ({ page })
   for (const width of [360, 768, 1024]) {
     await page.setViewportSize({ width, height: 740 });
     for (const path of [
+      'overview',
       'homes',
       'homes/new',
       'inbox',
@@ -529,7 +550,10 @@ test('an agent sets a profile photo, then manages the photos and open houses of 
   await page.reload();
   // Vừa tải lại trang, nút có thể chưa nhận bấm.
   await expect(async () => {
-    await photos.getByRole('button', { name: /Edit photo 1/ }).click({ timeout: 500 });
+    // Hộp thoại mở chậm hơn nửa giây thì đã che nút: không bấm lại.
+    if (!(await details.isVisible())) {
+      await photos.getByRole('button', { name: /Edit photo 1/ }).click({ timeout: 500 });
+    }
     await expect(details).toBeVisible({ timeout: 500 });
   }).toPass();
   await expect(details.getByLabel('What the photo shows')).toHaveValue('Kitchen');
@@ -656,6 +680,18 @@ test('site support sees homes and staff of every company, but not the clients', 
   await expect(page.getByRole('main').getByRole('listitem').first()).toBeVisible();
   const menu = page.getByRole('navigation', { name: 'Account' });
   await expect(menu.getByRole('link', { name: /Inbox/ })).toHaveCount(0);
+  await menu.getByRole('link', { name: 'Overview' }).click();
+  await expect(page.getByRole('heading', { name: 'Brokerages' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Demo Realty' })).toBeVisible();
+  await expectAccessible(page);
+  await menu.getByRole('link', { name: 'Brokerages' }).click();
+  await page.getByRole('searchbox', { name: 'Brokerage name' }).fill('demo');
+  await expect(page).toHaveURL(/\/account\/brokerages\?text=demo$/);
+  await expectAccessible(page);
+  await page.getByRole('link', { name: 'Demo Realty' }).click();
+  await expect(page).toHaveURL(/\/account\/users\?company=/);
+  await page.goto('/account/users?access=no-mfa');
+  await expect(page.getByRole('main').getByText('Buyer', { exact: true })).toHaveCount(0);
   await page.goto('/account/staff');
   await expect(page.getByRole('main').getByText('Demo Manager')).toBeVisible();
   // Chỉ quản lý công ty mới thêm, đổi hay gỡ người ở trang này.
@@ -897,4 +933,50 @@ test('site support has to say who is in charge of a new home', async ({ page }) 
   await pick(page, 'Agent', 'Demo Agent');
   await expect(page.getByText('Choose who is in charge of this home.')).toHaveCount(0);
   await expectAccessible(page);
+});
+
+test('an agent sends the owner a private report, then stops sharing it', async ({
+  page,
+  browser,
+  request,
+}) => {
+  await logInAsAgent(page);
+  await page.goto('/account/homes?text=almaden');
+  await page.getByRole('main').getByRole('link', { name: 'Edit 88 Almaden Ct' }).click();
+  await expect(page).toHaveURL(/\/account\/homes\/[^/?]+/);
+  const listingId = new URL(page.url()).pathname.split('/').at(-1);
+  const stamp = Date.now();
+  await request.post('http://localhost:4100/api/v1/leads', {
+    data: { listingId, name: `Hidden ${stamp}`, email: `hidden-${stamp}@example.com` },
+  });
+
+  const panel = page.locator('section', { hasText: 'Report for the owner' });
+  await panel.getByRole('button', { name: /^Make a (new )?link$/ }).click();
+  const link = await page.getByLabel('Owner link').inputValue();
+  await expectAccessible(page);
+  await page.keyboard.press('Escape');
+
+  // Chủ nhà không có tài khoản.
+  const owner = await (await browser.newContext()).newPage();
+  const response = await owner.goto(link);
+  expect(response?.headers()['content-security-policy']).toContain("'nonce-");
+  expect(response?.headers()['cache-control']).toContain('no-store');
+  await expect(owner.getByRole('heading', { level: 1, name: '88 Almaden Ct' })).toBeVisible();
+  await expect(
+    owner.getByRole('heading', { name: /buyer messages? about your home/ }),
+  ).toBeVisible();
+  await expect(owner.getByRole('main')).not.toContainText(`${stamp}`);
+  await expectAccessible(owner);
+  await owner.setViewportSize({ width: 360, height: 740 });
+  const overflow = () =>
+    owner.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+  expect(await overflow()).toBeLessThanOrEqual(0);
+
+  await panel.getByRole('button', { name: 'Stop sharing' }).click();
+  await expect(panel.getByRole('button', { name: 'Make a link' })).toBeVisible();
+  await owner.reload();
+  await expect(owner.getByRole('heading', { name: 'This link no longer works' })).toBeVisible();
+  await expectAccessible(owner);
 });

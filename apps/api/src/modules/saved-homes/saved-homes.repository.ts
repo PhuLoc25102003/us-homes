@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { AppLocale } from '@homes/shared';
+import type { AppLocale, Visit } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
@@ -23,7 +23,7 @@ export class SavedHomesRepository extends BaseRepository {
       where: { userId, listing: { deletedAt: null } },
       orderBy: { createdAt: 'desc' },
       take: 200,
-      select: { note: true, listing: { select: cardSelect() } },
+      select: { note: true, rating: true, checks: true, listing: { select: cardSelect() } },
     });
   }
 
@@ -50,6 +50,15 @@ export class SavedHomesRepository extends BaseRepository {
     const { count } = await this.prisma.savedHome.updateMany({
       where: { userId, listingId },
       data: { note },
+    });
+    return count > 0;
+  }
+
+  /** Trả `false` nếu người này chưa lưu nhà đó. */
+  async setVisit(userId: string, listingId: string, { rating, checks }: Visit): Promise<boolean> {
+    const { count } = await this.prisma.savedHome.updateMany({
+      where: { userId, listingId },
+      data: { rating, checks },
     });
     return count > 0;
   }

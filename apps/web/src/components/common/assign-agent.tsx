@@ -48,6 +48,7 @@ export function AssignAgent({ about, agent, assign, canClear = false }: Props) {
       <Select
         id={id}
         shape="pill"
+        searchable
         className="max-w-full"
         value={agent?.id ?? ''}
         onValueChange={onPick}
