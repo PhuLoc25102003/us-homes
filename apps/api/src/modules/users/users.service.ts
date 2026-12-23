@@ -4,11 +4,14 @@ import {
   oauthProviderSchema,
   savedSearchFiltersSchema,
   type AccountExport,
+  type CursorPagination,
+  type SentMessage,
 } from '@homes/shared';
-import { ok } from '../../common/base/pagination';
+import { newestPage, ok } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
+import { WebCacheService } from '../../infrastructure/web-cache/web-cache.service';
 import { toAuthUser, UsersRepository } from './users.repository';
 
 const notFound = () => new AppError(ERROR_CODES.NOT_FOUND, 'User not found', HttpStatus.NOT_FOUND);
@@ -18,12 +21,49 @@ export class UsersService {
   constructor(
     private readonly users: UsersRepository,
     private readonly audit: AuditService,
+    private readonly webCache: WebCacheService,
   ) {}
 
   async getMe(id: string) {
     const account = await this.users.findAccount(id);
     if (!account) throw notFound();
     return ok({ user: toAuthUser(account) });
+  }
+
+  /** Tên của nhân viên có trên trang công khai và trong lịch sử của công ty. */
+  async rename({ id, brokerageId }: CurrentUserData, displayName: string, ip: string) {
+    const { account, before } = await this.users.rename(id, displayName);
+    if (before !== account.displayName) {
+      await this.audit.record({
+        actorId: id,
+        brokerageId,
+        action: 'user.rename',
+        entity: 'user',
+        entityId: id,
+        ip,
+        // Nhật ký giữ lâu dài: tên của người mua thì không chép vào.
+        ...(brokerageId && {
+          meta: { changes: [{ field: 'name', from: before, to: account.displayName }] },
+        }),
+      });
+      if (brokerageId) await this.webCache.refresh(['agents', 'listings']);
+    }
+    return ok({ user: toAuthUser(account) });
+  }
+
+  async sentMessages({ id }: CurrentUserData, query: CursorPagination) {
+    const page = newestPage(await this.users.listSentMessages(id, query), query.limit);
+    return {
+      ...page,
+      data: page.data.map(
+        ({ listing: { deletedAt, ...listing }, tourDate, createdAt, ...message }): SentMessage => ({
+          ...message,
+          listing: { ...listing, isRemoved: deletedAt !== null },
+          tourDate: tourDate?.toISOString().slice(0, 10) ?? null,
+          createdAt: createdAt.toISOString(),
+        }),
+      ),
+    };
   }
 
   /** Có email, IP và thiết bị nên mỗi lần tải ghi nhật ký. */

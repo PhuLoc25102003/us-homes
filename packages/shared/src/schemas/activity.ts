@@ -8,6 +8,7 @@ export const ACTIVITY_ACTIONS = {
     'listing.update',
     'listing.assign',
     'listing.delete',
+    'listing.restore',
     'listing.photo.add',
     'listing.photo.update',
     'listing.photo.delete',
@@ -25,7 +26,13 @@ export const ACTIVITY_ACTIONS = {
     'user.lock',
     'user.unlock',
   ],
-  clients: ['lead.update', 'lead.assign', 'seller-request.update', 'seller-request.assign'],
+  clients: [
+    'lead.update',
+    'lead.assign',
+    'lead.export',
+    'seller-request.update',
+    'seller-request.assign',
+  ],
   accounts: [
     'agent.profile.update',
     'agent.photo.update',
@@ -35,6 +42,10 @@ export const ACTIVITY_ACTIONS = {
     'mfa.backup-codes.renew',
     'passkey.add',
     'passkey.remove',
+    'user.rename',
+    'brokerage.update',
+    'password.change',
+    'session.end',
   ],
   /** Mở xem dữ liệu cá nhân. Rất nhiều dòng nên chỉ hiện khi chọn nhóm này. */
   views: ['lead.list', 'seller-request.list', 'user.list', 'user.view', 'user.export'],

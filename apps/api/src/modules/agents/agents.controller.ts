@@ -160,6 +160,26 @@ export class AgentsController {
     return this.agents.changeRole(id, role, user, ip);
   }
 
+  @Post('staff/:id/lock')
+  @Roles('BROKER_ADMIN')
+  @CheckOwnership('staff')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Lock someone on your staff: log them out and hide their profile' })
+  lock(@Param('id') id: string, @CurrentUser() user: CurrentUserData, @Ip() ip: string) {
+    return this.agents.setLocked(id, true, user, ip);
+  }
+
+  @Post('staff/:id/unlock')
+  @Roles('BROKER_ADMIN')
+  @CheckOwnership('staff')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Unlock someone a manager locked' })
+  unlock(@Param('id') id: string, @CurrentUser() user: CurrentUserData, @Ip() ip: string) {
+    return this.agents.setLocked(id, false, user, ip);
+  }
+
   /** Người bị gỡ giữ tài khoản, chỉ mất vai trò. */
   @Post('staff/:id/remove')
   @Roles('BROKER_ADMIN')

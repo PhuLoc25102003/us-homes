@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { assignedAgentSchema } from './agent';
 import { envelope } from './api';
-import { emailSchema } from './auth';
+import { appLocaleSchema, emailSchema } from './auth';
 import { turnstileTokenSchema } from './bot-check';
 import { cursorMetaSchema, cursorPaginationSchema } from './pagination';
 
@@ -37,6 +37,22 @@ export const inboxQuerySchema = cursorPaginationSchema.extend({
   agentId: z.string().min(1).max(100).optional(),
 });
 export type InboxQuery = z.infer<typeof inboxQuerySchema>;
+
+/** Gửi bằng POST: từ khoá là tên, email hay số điện thoại của khách, không để trên URL và trong log. */
+export const inboxSearchSchema = inboxQuerySchema.extend({
+  text: z.string().trim().min(1).max(100),
+});
+export type InboxSearch = z.infer<typeof inboxSearchSchema>;
+
+/** Các buổi hẹn sắp tới. Tin đã đóng không có ở đây nên không lọc theo trạng thái. */
+export const tourQuerySchema = inboxQuerySchema.omit({ status: true });
+export type TourQuery = z.infer<typeof tourQuerySchema>;
+
+/** Một file CSV chỉ có chừng này tin mới nhất. */
+export const LEAD_EXPORT_LIMIT = 10_000;
+/** Ngôn ngữ của tên cột. */
+export const leadExportQuerySchema = z.object({ locale: appLocaleSchema.default('en') });
+export type LeadExportQuery = z.infer<typeof leadExportQuerySchema>;
 
 /** Số tin chưa ai trả lời. */
 export const inboxCountsSchema = z.object({ leads: z.number(), sellerRequests: z.number() });
@@ -111,6 +127,24 @@ export const leadSchema = z.object({
   ...followUpSchema.shape,
 });
 export type Lead = z.infer<typeof leadSchema>;
+
+/**
+ * Tin mình đã gửi. Form không cần đăng nhập, có thể người khác gõ nhầm email, nên không kèm tên và số
+ * điện thoại. Trạng thái và ghi chú là việc nội bộ của công ty.
+ */
+export const sentMessageSchema = leadSchema.pick({
+  id: true,
+  listing: true,
+  message: true,
+  tourDate: true,
+  tourPart: true,
+  createdAt: true,
+});
+export type SentMessage = z.infer<typeof sentMessageSchema>;
+export const sentMessagePageSchema = z.object({
+  data: z.array(sentMessageSchema),
+  meta: cursorMetaSchema,
+});
 
 export const leadCreatedResponseSchema = envelope(z.object({ id: z.string() }));
 export const leadListResponseSchema = z.object({

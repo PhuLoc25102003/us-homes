@@ -22,6 +22,7 @@ import { AuditService } from '../../infrastructure/audit/audit.service';
 import { StorageService } from '../../infrastructure/storage/storage.service';
 import { WebCacheService } from '../../infrastructure/web-cache/web-cache.service';
 import { BrokeragesService } from '../brokerages/brokerages.service';
+import { UsersRepository } from '../users/users.repository';
 import { type AgentRow, AgentsRepository } from './agents.repository';
 
 type ProfileRow = NonNullable<Awaited<ReturnType<AgentsRepository['findProfile']>>>;
@@ -55,6 +56,7 @@ const PHOTO_EDGE = 1200;
 export class AgentsService {
   constructor(
     private readonly agents: AgentsRepository,
+    private readonly users: UsersRepository,
     private readonly brokerages: BrokeragesService,
     private readonly audit: AuditService,
     private readonly webCache: WebCacheService,
@@ -77,9 +79,10 @@ export class AgentsService {
     const page = cursorPage(rows, limit, nameCursor);
     return {
       ...page,
-      data: page.data.map(({ displayName, ...member }) => ({
+      data: page.data.map(({ displayName, lockedAt, ...member }) => ({
         ...member,
         name: displayName,
+        isLocked: lockedAt !== null,
         isSelf: member.id === user.id,
       })),
     };
@@ -93,12 +96,14 @@ export class AgentsService {
     if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND, 'Staff member not found', HttpStatus.NOT_FOUND);
     }
-    const { displayName, createdAt, lockedAt, agentProfile, _count, ...member } = row;
+    const { displayName, createdAt, lockedAt, lockedByManager, agentProfile, _count, ...member } =
+      row;
     return ok({
       ...member,
       name: displayName,
       createdAt: createdAt.toISOString(),
       isLocked: lockedAt !== null,
+      isLockedBySupport: lockedAt !== null && !lockedByManager,
       isPublished: agentProfile?.isPublished ?? false,
       homeCount: _count.listings,
       clientCount: _count.assignedLeads,
@@ -140,6 +145,29 @@ export class AgentsService {
       ip,
       meta: { changes: [{ field: 'role', from, to: role }] },
     });
+  }
+
+  /** Tạm khoá: nhà và khách giữ nguyên người phụ trách, tin mới thì báo cho quản lý. */
+  async setLocked(id: string, isLocked: boolean, user: CurrentUserData, ip: string) {
+    const result = await this.users.setLocked(id, isLocked, true);
+    if (!result || result.isAdmin) throw forbiddenError();
+    if (result.isHeld) {
+      throw new AppError(
+        ERROR_CODES.CONFLICT,
+        'Site support locked this account. Contact them to unlock it.',
+        HttpStatus.CONFLICT,
+      );
+    }
+    if (!result.hasChanged) return;
+    await this.audit.record({
+      actorId: user.id,
+      brokerageId: user.brokerageId,
+      action: isLocked ? 'user.lock' : 'user.unlock',
+      entity: 'user',
+      entityId: id,
+      ip,
+    });
+    await this.webCache.refresh(['agents', 'listings']);
   }
 
   /** Thẻ agent còn hiện ở trang nhà, nên làm mới cả hai nhóm trang. */

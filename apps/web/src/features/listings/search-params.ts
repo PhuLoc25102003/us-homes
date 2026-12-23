@@ -2,7 +2,7 @@ import {
   bboxSchema,
   FILTER_FIELDS,
   LISTING_SORTS,
-  LISTING_STATUSES,
+  MANAGED_STATUSES,
   MANAGED_SORTS,
   listingFiltersSchema,
   PROPERTY_TYPES,
@@ -71,7 +71,7 @@ export const searchParsers = {
 /** Bộ lọc của trang quản lý nhà. `null` là không lọc. */
 export const managedParsers = {
   text: parseAsString.withDefault(''),
-  status: parseAsStringLiteral(LISTING_STATUSES),
+  status: parseAsStringLiteral(MANAGED_STATUSES),
   agent: parseAsString,
   sort: parseAsStringLiteral(MANAGED_SORTS).withDefault('newest'),
   page: parseAsInteger.withDefault(1),

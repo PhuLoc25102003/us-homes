@@ -1,17 +1,22 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
   ERROR_CODES,
+  LEAD_EXPORT_LIMIT,
+  type AppLocale,
   type CreateLeadInput,
   type InboxQuery,
+  type InboxSearch,
+  type TourQuery,
   type UpdateFollowUpInput,
 } from '@homes/shared';
-import { newestPage, ok } from '../../common/base/pagination';
+import { cursorPage, newestPage, ok } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
 import { TurnstileService } from '../../infrastructure/turnstile/turnstile.service';
 import { BrokeragesService } from '../brokerages/brokerages.service';
 import { SellerRequestsService } from '../seller-requests/seller-requests.service';
+import { leadsCsv } from './leads-csv';
 import { LeadsRepository, type LeadScope } from './leads.repository';
 
 type ListingOwner = NonNullable<Awaited<ReturnType<LeadsRepository['findListingOwner']>>>;
@@ -20,6 +25,21 @@ const scopeOf = (user: CurrentUserData): LeadScope =>
   user.role === 'BROKER_ADMIN' && user.brokerageId
     ? { brokerageId: user.brokerageId }
     : { assignedAgentId: user.id };
+
+type LeadRow = Awaited<ReturnType<LeadsRepository['list']>>[number];
+
+const toLead = ({ listing: { deletedAt, ...listing }, assignee, ...lead }: LeadRow) => ({
+  ...lead,
+  agent: assignee && { id: assignee.id, name: assignee.displayName },
+  createdAt: lead.createdAt.toISOString(),
+  tourDate: lead.tourDate?.toISOString().slice(0, 10) ?? null,
+  listing: { ...listing, isRemoved: deletedAt !== null },
+});
+
+/** Hawaii là nơi sang ngày mới muộn nhất, nên buổi hẹn hôm nay không mất sớm ở bất kỳ bang nào. */
+const LATEST_UTC_OFFSET_MS = 10 * 3_600_000;
+const usToday = () =>
+  new Date(new Date(Date.now() - LATEST_UTC_OFFSET_MS).toISOString().slice(0, 10));
 
 const leadNotFound = () =>
   new AppError(ERROR_CODES.LEAD_NOT_FOUND, 'Lead not found', HttpStatus.NOT_FOUND);
@@ -57,28 +77,47 @@ export class LeadsService {
     return ok(lead);
   }
 
-  async list(query: InboxQuery, user: CurrentUserData, ip: string) {
+  async list(query: InboxQuery | InboxSearch, user: CurrentUserData, ip: string) {
     const rows = await this.leads.list(scopeOf(user), query);
     const page = newestPage(rows, query.limit);
-    // Xem danh sách lead là thao tác nhạy cảm nên ghi nhật ký.
+    await this.recordView(page.data.length, user, ip);
+    return { ...page, data: page.data.map(toLead) };
+  }
+
+  async tours(query: TourQuery, user: CurrentUserData, ip: string) {
+    const rows = await this.leads.tours(scopeOf(user), usToday(), query);
+    const page = cursorPage(rows, query.limit, ({ id, tourDate, tourPart }) => ({
+      d: tourDate?.toISOString() ?? '',
+      p: tourPart ?? '',
+      id,
+    }));
+    await this.recordView(page.data.length, user, ip);
+    return { ...page, data: page.data.map(toLead) };
+  }
+
+  async exportCsv(locale: AppLocale, user: CurrentUserData, ip: string): Promise<string> {
+    const rows = await this.leads.forExport(scopeOf(user), LEAD_EXPORT_LIMIT);
     await this.audit.record({
+      actorId: user.id,
+      brokerageId: user.brokerageId,
+      action: 'lead.export',
+      entity: 'lead',
+      ip,
+      meta: { count: rows.length },
+    });
+    return leadsCsv(rows, locale);
+  }
+
+  /** Xem danh sách lead là thao tác nhạy cảm nên ghi nhật ký. */
+  private recordView(count: number, user: CurrentUserData, ip: string) {
+    return this.audit.record({
       actorId: user.id,
       brokerageId: user.brokerageId,
       action: 'lead.list',
       entity: 'lead',
       ip,
-      meta: { count: page.data.length },
+      meta: { count },
     });
-    return {
-      ...page,
-      data: page.data.map(({ listing: { deletedAt, ...listing }, assignee, ...lead }) => ({
-        ...lead,
-        agent: assignee && { id: assignee.id, name: assignee.displayName },
-        createdAt: lead.createdAt.toISOString(),
-        tourDate: lead.tourDate?.toISOString().slice(0, 10) ?? null,
-        listing: { ...listing, isRemoved: deletedAt !== null },
-      })),
-    };
   }
 
   async counts(user: CurrentUserData) {

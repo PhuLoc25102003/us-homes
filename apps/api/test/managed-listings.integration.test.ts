@@ -267,3 +267,57 @@ describe('thêm và sửa nhà', () => {
     ]);
   });
 });
+
+describe('khôi phục nhà đã gỡ', () => {
+  const restore = (id: string, user: Awaited<ReturnType<typeof createUser>>) =>
+    http().post(`${URL}/${id}/restore`).set(user.auth);
+  const removedList = (user: Awaited<ReturnType<typeof createUser>>, query: object = {}) =>
+    http()
+      .get(`${URL}/managed`)
+      .query({ status: 'removed', ...query })
+      .set(user.auth)
+      .expect(200);
+
+  it('về trạng thái ngừng bán, có lịch sử và AuditLog; nhà chưa gỡ thì 404', async () => {
+    const { home, agentA, a } = await twoBrokerages();
+    await restore(home.id, agentA).expect(404);
+    await http().delete(`${URL}/${home.id}`).set(agentA.auth).expect(204);
+    const { body } = await removedList(agentA, { text: 'main' });
+    expect(body.data).toMatchObject([
+      { id: home.id, canEdit: true, removedAt: expect.any(String) },
+    ]);
+    expect(body.meta).toMatchObject({ total: 1, statusCounts: { active: 0, removed: 1 } });
+
+    await restore(home.id, agentA).expect(204);
+    expect(await stored(home.id)).toMatchObject({ deletedAt: null, status: 'off_market' });
+    expect((await removedList(agentA)).body.data).toEqual([]);
+    const search = await http().get(URL).expect(200);
+    expect(search.body.data).toEqual([]);
+    expect(webCache.refresh).toHaveBeenLastCalledWith(['listings']);
+    expect(await prisma.auditLog.findMany({ where: { action: 'listing.restore' } })).toMatchObject([
+      { actorId: agentA.id, brokerageId: a.id, entityId: home.id },
+    ]);
+    expect(await prisma.listingPriceEvent.count({ where: { status: 'off_market' } })).toBe(1);
+  });
+
+  it('chỉ người gỡ được mới khôi phục được; công ty B không thấy nhà đã gỡ của A', async () => {
+    const all = await twoBrokerages();
+    const { home, agentB, managerB, colleagueA, managerA, admin } = all;
+    const remove = () =>
+      prisma.listing.update({ where: { id: home.id }, data: { deletedAt: new Date() } });
+    await remove();
+    await http().post(`${URL}/${home.id}/restore`).expect(401);
+    await restore(home.id, await createUser(app)).expect(403);
+    for (const user of [agentB, managerB]) {
+      await restore(home.id, user).expect(403);
+      const { body } = await removedList(user);
+      expect(body).toMatchObject({ data: [], meta: { total: 0, statusCounts: { removed: 0 } } });
+    }
+    await restore(home.id, colleagueA).expect(403);
+    expect((await removedList(colleagueA)).body.data).toMatchObject([{ canEdit: false }]);
+    expect((await stored(home.id)).deletedAt).not.toBeNull();
+    await restore(home.id, managerA).expect(204);
+    await remove();
+    await restore(home.id, admin).expect(204);
+  });
+});

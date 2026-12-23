@@ -3,7 +3,7 @@ import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { BaseRepository } from '../base/base.repository';
 import type { ResourceOwner } from './can-manage-listing';
 
-export type OwnedResource = 'listing' | 'lead' | 'staff' | 'staffInvite';
+export type OwnedResource = 'listing' | 'removedListing' | 'lead' | 'staff' | 'staffInvite';
 
 @Injectable()
 export class OwnershipRepository extends BaseRepository {
@@ -11,14 +11,14 @@ export class OwnershipRepository extends BaseRepository {
     super(prisma);
   }
 
-  /** Agent và công ty của tài nguyên, hoặc `null` nếu không tồn tại hay đã xoá mềm. */
+  /** Agent và công ty của tài nguyên, hoặc `null` nếu không tồn tại hay đã xoá mềm (`removedListing` thì ngược lại). */
   async findOwner(
     resource: OwnedResource,
     id: string,
   ): Promise<(ResourceOwner & { source?: string }) | null> {
-    if (resource === 'listing') {
+    if (resource === 'listing' || resource === 'removedListing') {
       return this.prisma.listing.findFirst({
-        where: { id, deletedAt: null },
+        where: { id, deletedAt: resource === 'listing' ? null : { not: null } },
         select: { agentId: true, brokerageId: true, source: true },
       });
     }

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type {
   AppLocale,
+  ChangePasswordInput,
   ForgotPasswordInput,
   LoginCodeInput,
   LoginInput,
@@ -15,8 +16,10 @@ import { unauthorizedError } from '../../common/errors/app-error';
 import { PasskeyAuthService } from '../../common/auth/passkey-auth.service';
 import { AccountMailer } from '../../common/auth/account-mailer';
 import { SessionService, type SessionResult } from '../../common/auth/session.service';
+import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import type { Env } from '../../config/env';
 import { webPageUrl } from '../../config/web-url';
+import { AuditService } from '../../infrastructure/audit/audit.service';
 import { TurnstileService } from '../../infrastructure/turnstile/turnstile.service';
 import { toAuthUser, UsersRepository } from '../users/users.repository';
 
@@ -30,6 +33,7 @@ export class AuthService {
     private readonly passkeys: PasskeyAuthService,
     private readonly turnstile: TurnstileService,
     private readonly mail: AccountMailer,
+    private readonly audit: AuditService,
     private readonly config: ConfigService<Env, true>,
   ) {}
 
@@ -84,6 +88,32 @@ export class AuthService {
     await this.turnstile.assertHuman(turnstileToken, ip);
     await this.sessions.requestPasswordReset(email, locale);
     return accepted();
+  }
+
+  /** Báo cho chủ tài khoản: người chiếm được máy cũng có thể biết mật khẩu cũ. */
+  async changePassword(user: CurrentUserData, input: ChangePasswordInput, request: FastifyRequest) {
+    const cookies = await this.sessions.changePassword(input, request);
+    await this.audit.record({
+      actorId: user.id,
+      brokerageId: user.brokerageId,
+      action: 'password.change',
+      entity: 'user',
+      entityId: user.id,
+      ip: request.ip,
+    });
+    const account = await this.users.findAccount(user.id);
+    if (account) {
+      const url = this.webUrl(input.locale, '/forgot-password');
+      this.mail.sendAccountMail('passwordChanged', account.email, input.locale, url);
+    }
+    return cookies;
+  }
+
+  /** Cho người chỉ dùng Google hoặc Apple: chưa có mật khẩu cũ để hỏi. */
+  async sendPasswordLink({ id }: CurrentUserData, locale: AppLocale) {
+    const account = await this.users.findAccount(id);
+    if (!account) throw unauthorizedError();
+    await this.sessions.requestPasswordReset(account.email, locale);
   }
 
   private webUrl(locale: AppLocale, path: string): string {

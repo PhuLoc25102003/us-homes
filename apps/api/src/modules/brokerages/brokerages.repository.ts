@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { Assignee, Brokerage } from '@homes/shared';
+import { OWN_LISTING_SOURCES, type Assignee, type Brokerage } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
@@ -18,6 +18,31 @@ export class BrokeragesRepository extends BaseRepository {
       where: { id },
       take,
       select: { id: true, name: true, licenseNumber: true, licenseState: true },
+    });
+  }
+
+  /**
+   * Trả giá trị trước khi đổi. Nhà do công ty tự đăng ghi sẵn tên công ty, nên đổi theo: quảng cáo
+   * phải ghi tên hiện tại. Nhà mang tên khác (đăng hộ, từ MLS) thì giữ nguyên.
+   */
+  update(id: string, data: Brokerage): Promise<Brokerage> {
+    return this.prisma.$transaction(async (tx) => {
+      const before = await tx.brokerage.findUniqueOrThrow({
+        where: { id },
+        select: { name: true, licenseNumber: true, licenseState: true },
+      });
+      await tx.brokerage.update({ where: { id }, data, select: { id: true } });
+      if (before.name !== data.name) {
+        await tx.listing.updateMany({
+          where: {
+            brokerageId: id,
+            listingBrokerageName: before.name,
+            source: { in: OWN_LISTING_SOURCES },
+          },
+          data: { listingBrokerageName: data.name },
+        });
+      }
+      return before;
     });
   }
 

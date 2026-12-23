@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
@@ -12,21 +13,27 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiOkResponse, ApiOperation, ApiProduces, ApiTags } from '@nestjs/swagger';
 import {
   assignAgentSchema,
   createLeadSchema,
   followUpResponseSchema,
   inboxQuerySchema,
   inboxCountsResponseSchema,
+  inboxSearchSchema,
   leadCreatedResponseSchema,
+  leadExportQuerySchema,
   leadListResponseSchema,
+  tourQuerySchema,
   updateFollowUpSchema,
 } from '@homes/shared';
 import type {
   AssignAgentInput,
   CreateLeadInput,
   InboxQuery,
+  InboxSearch,
+  LeadExportQuery,
+  TourQuery,
   UpdateFollowUpInput,
 } from '@homes/shared';
 import type { FastifyRequest } from 'fastify';
@@ -74,6 +81,53 @@ export class LeadsController {
     @Req() request: FastifyRequest,
   ) {
     return this.leads.list(query, user, request.ip);
+  }
+
+  @Post('search')
+  @HttpCode(HttpStatus.OK)
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Find leads by name, email, phone or address, same scope as the list' })
+  @ApiZodBody(inboxSearchSchema)
+  @ApiZodResponse(leadListResponseSchema)
+  search(
+    @Body(new ZodValidationPipe(inboxSearchSchema)) query: InboxSearch,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.leads.list(query, user, request.ip);
+  }
+
+  @Get('tours')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Open leads with a visit from today on, soonest first' })
+  @ApiZodQuery(tourQuerySchema)
+  @ApiZodResponse(leadListResponseSchema)
+  tours(
+    @Query(new ZodValidationPipe(tourQuerySchema)) query: TourQuery,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.leads.tours(query, user, request.ip);
+  }
+
+  @Get('export')
+  @Roles('BROKER_ADMIN')
+  @ApiCookieAuth()
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  @Header('Content-Disposition', 'attachment; filename="clients.csv"')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: 'CSV file with the newest leads of the brokerage' })
+  @ApiZodQuery(leadExportQuerySchema)
+  @ApiProduces('text/csv')
+  @ApiOkResponse({ schema: { type: 'string' } })
+  exportCsv(
+    @Query(new ZodValidationPipe(leadExportQuerySchema)) { locale }: LeadExportQuery,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.leads.exportCsv(locale, user, request.ip);
   }
 
   @Get('counts')

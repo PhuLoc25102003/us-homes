@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { BaseRepository } from '../../common/base/base.repository';
 import { handledBy, olderThan } from '../../common/base/pagination';
+import { contains, phoneDigits, wordsOf } from '../../common/base/text-search';
 import type { InboxQuery, UpdateFollowUpInput } from '@homes/shared';
 import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
@@ -17,6 +18,19 @@ const scopeWhere = ({ brokerageId, agentId }: RequestScope) =>
     ...(agentId && { OR: [{ assignedAgentId: null }, { assignedAgentId: agentId }] }),
   }) satisfies Prisma.SellerRequestWhereInput;
 
+/** Mọi từ phải có trong địa chỉ, hoặc cả dòng là một phần số điện thoại. */
+function matching(text = ''): Prisma.SellerRequestWhereInput {
+  const words = wordsOf(text);
+  if (words.length === 0) return {};
+  const digits = phoneDigits(text);
+  return {
+    OR: [
+      { AND: words.map((word) => ({ address: contains(word) })) },
+      ...(digits ? [{ phone: { contains: digits } }] : []),
+    ],
+  };
+}
+
 @Injectable()
 export class SellerRequestsRepository extends BaseRepository {
   constructor(prisma: PrismaService) {
@@ -27,9 +41,14 @@ export class SellerRequestsRepository extends BaseRepository {
     return this.prisma.sellerRequest.create({ data, select: { id: true } });
   }
 
-  list(scope: RequestScope, { status, agentId, cursor, limit }: InboxQuery) {
+  list(
+    scope: RequestScope,
+    { status, agentId, cursor, limit, text }: InboxQuery & { text?: string },
+  ) {
     return this.prisma.sellerRequest.findMany({
-      where: { AND: [scopeWhere(scope), { status }, handledBy(agentId), olderThan(cursor)] },
+      where: {
+        AND: [scopeWhere(scope), { status }, handledBy(agentId), matching(text), olderThan(cursor)],
+      },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: limit + 1,
       select: {

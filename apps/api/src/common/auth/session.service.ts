@@ -2,6 +2,7 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import {
   ERROR_CODES,
   type AppLocale,
+  type ChangePasswordInput,
   type LoginCodeInput,
   type LoginInput,
   type MfaSetup,
@@ -247,6 +248,42 @@ export class SessionService {
     await this.useLink(() =>
       this.auth.api.resetPassword({ body: { token, newPassword: password } }),
     );
+  }
+
+  /** Đóng mọi phiên cũ và mở phiên mới cho trình duyệt này: trả cookie của phiên mới. */
+  async changePassword(
+    { currentPassword, newPassword }: ChangePasswordInput,
+    request: FastifyRequest,
+  ): Promise<string[]> {
+    try {
+      const { headers } = await this.auth.api.changePassword({
+        body: { currentPassword, newPassword, revokeOtherSessions: true },
+        headers: headersOf(request),
+        returnHeaders: true,
+      });
+      return headers.getSetCookie();
+    } catch (error) {
+      const code = codeOf(error);
+      if (code === null) throw error;
+      if (code === 'INVALID_PASSWORD') {
+        throw new AppError(
+          ERROR_CODES.PASSWORD_INVALID,
+          'Incorrect password',
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+      throw new AppError(
+        ERROR_CODES.CONFLICT,
+        'This account has no password yet. Ask for a link to set one.',
+        HttpStatus.CONFLICT,
+      );
+    }
+  }
+
+  /** Phiên của trình duyệt đang gọi. */
+  async currentId(request: FastifyRequest): Promise<string | null> {
+    const session = await this.auth.api.getSession({ headers: headersOf(request) });
+    return session?.session.id ?? null;
   }
 
   /** Trả cookie để xoá phiên ở trình duyệt. */

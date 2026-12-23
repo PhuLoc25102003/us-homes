@@ -329,3 +329,157 @@ describe('theo dõi lead', () => {
       .expect(403);
   });
 });
+
+describe('tìm khách, buổi hẹn và file CSV', () => {
+  type User = Awaited<ReturnType<typeof createUser>>;
+  const names = (body: { data: { name: string }[] }) => body.data.map(({ name }) => name);
+  const search = async (user: User, text: string, rest: object = {}) =>
+    names(
+      (
+        await http()
+          .post('/api/v1/leads/search')
+          .set(user.auth)
+          .send({ text, ...rest })
+          .expect(200)
+      ).body,
+    );
+  const exportCsv = (user: User, locale = 'en') =>
+    http().get('/api/v1/leads/export').query({ locale }).set(user.auth);
+
+  async function company(city: string) {
+    const { id: brokerageId } = await createBrokerage(app);
+    const agent = await createUser(app, { role: 'AGENT', brokerageId });
+    const manager = await createUser(app, { role: 'BROKER_ADMIN', brokerageId });
+    const home = await createListing(app, {
+      agentId: agent.id,
+      brokerageId,
+      addressLine: '5 Market St',
+      city,
+    });
+    const add = (name: string, data: object = {}) =>
+      prisma.lead.create({
+        data: {
+          listingId: home.id,
+          brokerageId,
+          assignedAgentId: agent.id,
+          name,
+          email: `${name.toLowerCase().replaceAll(' ', '_')}@example.com`,
+          ...data,
+        },
+      });
+    return { agent, manager, add };
+  }
+
+  it('khách 401, người mua 403; agent không tải được CSV', async () => {
+    const buyer = await createUser(app);
+    await http().post('/api/v1/leads/search').send({ text: 'jane' }).expect(401);
+    await http().post('/api/v1/leads/search').set(buyer.auth).send({ text: 'jane' }).expect(403);
+    for (const path of ['tours', 'export']) {
+      await http().get(`/api/v1/leads/${path}`).expect(401);
+      await http().get(`/api/v1/leads/${path}`).set(buyer.auth).expect(403);
+    }
+    await exportCsv((await company('Austin')).agent).expect(403);
+    expect(await prisma.auditLog.count()).toBe(0);
+  });
+
+  it('tìm theo tên, email, số điện thoại gõ kiểu nào cũng được, và địa chỉ', async () => {
+    const { manager, add } = await company('San Jose');
+    await add('Ann Lee', { phone: '+14085550123' });
+    await add('Bob Ray', { status: 'closed' });
+    expect(await search(manager, 'lee ann')).toEqual(['Ann Lee']);
+    expect(await search(manager, 'BOB_RAY@')).toEqual(['Bob Ray']);
+    // `_` là chữ thường, không khớp với ký tự bất kỳ.
+    expect(await search(manager, 'b_b')).toEqual([]);
+    for (const phone of ['(408) 555-0123', '408.555', '+1 408 555 0123']) {
+      expect(await search(manager, phone)).toEqual(['Ann Lee']);
+    }
+    expect(await search(manager, '5 market st, san jose')).toEqual(['Bob Ray', 'Ann Lee']);
+    expect(await search(manager, 'market', { status: 'closed' })).toEqual(['Bob Ray']);
+    await http().post('/api/v1/leads/search').set(manager.auth).send({ text: ' ' }).expect(400);
+  });
+
+  it('công ty B và đồng nghiệp không tìm ra khách của người khác, không thấy trong hẹn hay CSV', async () => {
+    const a = await company('Austin');
+    const b = await company('Boise');
+    const colleague = await createUser(app, {
+      role: 'AGENT',
+      brokerageId: (await prisma.user.findUniqueOrThrow({ where: { id: a.agent.id } }))
+        .brokerageId!,
+    });
+    await a.add('Ann Lee', {
+      phone: '+14085550123',
+      tourDate: new Date(isoDay(2)),
+      tourPart: 'morning',
+    });
+    for (const user of [b.agent, b.manager, colleague]) {
+      for (const text of ['ann', '4085550123', 'market', 'austin']) {
+        expect(await search(user, text)).toEqual([]);
+      }
+      const { body } = await http().get('/api/v1/leads/tours').set(user.auth).expect(200);
+      expect(body.data).toEqual([]);
+    }
+    expect((await exportCsv(b.manager).expect(200)).text).not.toContain('Ann Lee');
+    expect(await search(a.agent, 'ann')).toEqual(['Ann Lee']);
+  });
+
+  it('buổi hẹn từ hôm nay, theo ngày rồi buổi, bỏ tin đã đóng; cursor đi hết', async () => {
+    const { agent, manager, add } = await company('Austin');
+    const tour = (offset: number, tourPart: string) => ({
+      tourDate: new Date(isoDay(offset)),
+      tourPart,
+    });
+    await add('Later', tour(9, 'morning'));
+    await add('Evening', tour(3, 'evening'));
+    await add('Morning', tour(3, 'morning'));
+    await add('Morning too', tour(3, 'morning'));
+    await add('Afternoon', tour(3, 'afternoon'));
+    await add('Past', tour(-3, 'morning'));
+    await add('Done', { ...tour(3, 'morning'), status: 'closed' });
+    await add('No visit');
+    const seen: string[] = [];
+    let cursor: string | undefined;
+    do {
+      const { body } = await http()
+        .get('/api/v1/leads/tours')
+        .query({ limit: 1, ...(cursor && { cursor }) })
+        .set(agent.auth)
+        .expect(200);
+      seen.push(...names(body));
+      cursor = body.meta.nextCursor ?? undefined;
+    } while (cursor && seen.length < 10);
+    expect(seen.slice(0, 2).sort()).toEqual(['Morning', 'Morning too']);
+    expect(seen.slice(2)).toEqual(['Afternoon', 'Evening', 'Later']);
+    const { body } = await http()
+      .get('/api/v1/leads/tours')
+      .query({ agentId: manager.id })
+      .set(manager.auth)
+      .expect(200);
+    expect(body.data).toEqual([]);
+  });
+
+  it('CSV vô hiệu ô công thức, giữ dấu và xuống dòng, ghi AuditLog không có dữ liệu khách', async () => {
+    const { manager, add } = await company('Austin');
+    await add('=HYPERLINK("http://evil.example")', {
+      phone: '+14085550123',
+      contactConsent: true,
+      message: '@SUM(1)\nline "two"',
+      note: '-1+1',
+      email: '+cmd@example.com',
+    });
+    await add('Núñez', { tourDate: new Date('2026-12-30'), tourPart: 'evening' });
+    const { headers, text } = await exportCsv(manager).expect(200);
+    expect(headers['content-type']).toContain('text/csv');
+    expect(headers['cache-control']).toBe('no-store');
+    expect(text.replace(/^\uFEFF/, '')).toMatch(/^Received \(UTC\),Name,Email,Phone,/);
+    expect(text).toContain(`"'=HYPERLINK(""http://evil.example"")"`);
+    expect(text).toContain(`,'+cmd@example.com,(408) 555-0123,Yes,`);
+    expect(text).toContain(`"'@SUM(1)\nline ""two"""`);
+    expect(text).toContain(`,'-1+1\r\n`);
+    expect(text).toContain('Núñez');
+    expect(text).toContain(',2026-12-30,Evening,New,');
+    expect((await exportCsv(manager, 'es').expect(200)).text).toContain(',2026-12-30,Noche,Nuevo,');
+    const [log] = await prisma.auditLog.findMany({ where: { action: 'lead.export' } });
+    expect(log).toMatchObject({ actorId: manager.id, meta: { count: 2 } });
+    expect(JSON.stringify(log)).not.toContain('Núñez');
+  });
+});

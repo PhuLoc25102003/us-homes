@@ -10,8 +10,11 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDownloadMyData, useMe } from '../hooks';
 import { signedOutError } from '../queries';
+import { DevicesSection } from './devices-section';
 import { MfaSection } from './mfa-section';
+import { NameForm } from './name-form';
 import { PasskeySection } from './passkey-section';
+import { PasswordSection } from './password-section';
 
 export function AccountSettings() {
   const { t } = useTranslation();
@@ -38,19 +41,16 @@ export function AccountSettings() {
   return (
     <>
       <SettingsSection id="your-details" title={t('settings.details')}>
-        <dl className="flex flex-col gap-4">
-          <div>
-            <dt className="text-small text-text-muted">{t('settings.name')}</dt>
-            <dd className="break-words">{me.data.displayName}</dd>
-          </div>
-          <div>
-            <dt className="text-small text-text-muted">{t('settings.email')}</dt>
-            <dd className="break-all">{me.data.email}</dd>
-          </div>
+        <NameForm user={me.data} />
+        <dl>
+          <dt className="text-small text-text-muted">{t('settings.email')}</dt>
+          <dd className="break-all">{me.data.email}</dd>
         </dl>
       </SettingsSection>
+      <PasswordSection email={me.data.email} />
       <PasskeySection />
       <MfaSection />
+      <DevicesSection />
       <SettingsSection id="your-data" title={t('settings.dataTitle')}>
         <p>{t('settings.dataHint')}</p>
         <p className="text-small text-text-muted">{t('settings.dataExcluded')}</p>

@@ -3,15 +3,17 @@
 import { useTranslation } from 'react-i18next';
 import { AccountError } from '@/components/common/account-error';
 import { FactList } from '@/components/common/fact-list';
+import { LockAccount } from '@/components/common/lock-account';
 import { LocalTime } from '@/components/common/local-time';
 import { LoadingState } from '@/components/common/state-views';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useStaffMember } from '../hooks';
+import { useSetStaffLocked, useStaffMember } from '../hooks';
 
-/** Thông tin một nhân viên, cho quản lý của họ. */
-export function StaffMemberFacts({ id }: { id: string }) {
+/** Thông tin một nhân viên. `canManage`: quản lý của họ, không phải ADMIN. */
+export function StaffMemberFacts({ id, canManage }: { id: string; canManage: boolean }) {
   const { t } = useTranslation();
   const query = useStaffMember(id);
+  const setLocked = useSetStaffLocked(id);
   if (query.isPending) {
     return (
       <LoadingState label={t('states.loading')}>
@@ -25,33 +27,43 @@ export function StaffMemberFacts({ id }: { id: string }) {
   }
   const member = query.data;
   return (
-    <FactList
-      facts={[
-        { label: t('users.email'), value: member.email },
-        { label: t('users.role'), value: t(`staff.roles.${member.role}`) },
-        {
-          label: t('users.status'),
-          value: t(member.isLocked ? 'users.locked' : 'users.open'),
-        },
-        {
-          label: t('users.license'),
-          value: member.licenseNumber ?? t('users.none'),
-        },
-        {
-          label: t('users.publicProfile'),
-          value: t(member.isPublished ? 'users.shown' : 'users.hidden'),
-        },
-        { label: t('users.mfa'), value: t(member.mfaEnabled ? 'users.on' : 'users.off') },
-        { label: t('users.homes'), value: member.homeCount },
-        {
-          label: t('users.clients'),
-          value: t('users.clientsNew', {
-            count: member.newClientCount,
-            total: member.clientCount,
-          }),
-        },
-        { label: t('users.joined'), value: <LocalTime value={member.createdAt} dateOnly /> },
-      ]}
-    />
+    <div className="flex flex-col gap-6">
+      {canManage && member.isLockedBySupport ? (
+        <p className="text-text-muted">{t('staff.lockedBySupport')}</p>
+      ) : null}
+      {canManage && !member.isLockedBySupport ? (
+        <div>
+          <LockAccount name={member.name} isLocked={member.isLocked} setLocked={setLocked} />
+        </div>
+      ) : null}
+      <FactList
+        facts={[
+          { label: t('users.email'), value: member.email },
+          { label: t('users.role'), value: t(`staff.roles.${member.role}`) },
+          {
+            label: t('users.status'),
+            value: t(member.isLocked ? 'users.locked' : 'users.open'),
+          },
+          {
+            label: t('users.license'),
+            value: member.licenseNumber ?? t('users.none'),
+          },
+          {
+            label: t('users.publicProfile'),
+            value: t(member.isPublished && !member.isLocked ? 'users.shown' : 'users.hidden'),
+          },
+          { label: t('users.mfa'), value: t(member.mfaEnabled ? 'users.on' : 'users.off') },
+          { label: t('users.homes'), value: member.homeCount },
+          {
+            label: t('users.clients'),
+            value: t('users.clientsNew', {
+              count: member.newClientCount,
+              total: member.clientCount,
+            }),
+          },
+          { label: t('users.joined'), value: <LocalTime value={member.createdAt} dateOnly /> },
+        ]}
+      />
+    </div>
   );
 }

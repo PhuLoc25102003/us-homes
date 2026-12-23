@@ -7,6 +7,8 @@ import { UsersDataModule } from '../users/users-data.module';
 import { AUTH_THROTTLE_OPTIONS } from './auth-throttler.guard';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { DevicesController } from './devices.controller';
+import { DevicesService } from './devices.service';
 import { MfaController } from './mfa.controller';
 import { MfaService } from './mfa.service';
 import { OAuthFlowCookie } from './oauth-flow-cookie';
@@ -27,7 +29,20 @@ import { PasskeysService } from './passkeys.service';
     UsersDataModule,
     OidcModule,
   ],
-  controllers: [AuthController, MfaController, OAuthController, PasskeysController],
-  providers: [AuthService, MfaService, OAuthFlowCookie, OAuthService, PasskeysService],
+  controllers: [
+    AuthController,
+    DevicesController,
+    MfaController,
+    OAuthController,
+    PasskeysController,
+  ],
+  providers: [
+    AuthService,
+    DevicesService,
+    MfaService,
+    OAuthFlowCookie,
+    OAuthService,
+    PasskeysService,
+  ],
 })
 export class AuthModule {}

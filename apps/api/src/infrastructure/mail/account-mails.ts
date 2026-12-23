@@ -42,6 +42,12 @@ const CONTENT: Record<AppLocale, Record<AccountMail, Content>> = {
       button: 'See your passkeys',
       note: 'If this was you, there is nothing to do. If it was not, remove the passkey and reset your password now.',
     },
+    passwordChanged: {
+      subject: 'Your password was changed',
+      body: 'The password of your account was changed, and every other device was logged out.',
+      button: 'Reset password',
+      note: 'If this was you, there is nothing to do. If it was not, reset your password now.',
+    },
   },
   es: {
     verifyEmail: {
@@ -79,6 +85,12 @@ const CONTENT: Record<AppLocale, Record<AccountMail, Content>> = {
       body: 'Alguien agregó una llave de acceso a tu cuenta. Permite entrar con la huella, la cara o el PIN del dispositivo en lugar de la contraseña.',
       button: 'Ver tus llaves de acceso',
       note: 'Si fuiste tú, no tienes que hacer nada. Si no, quita la llave de acceso y restablece tu contraseña ahora.',
+    },
+    passwordChanged: {
+      subject: 'Se cambió tu contraseña',
+      body: 'Se cambió la contraseña de tu cuenta y se cerró la sesión en los demás dispositivos.',
+      button: 'Restablecer contraseña',
+      note: 'Si fuiste tú, no tienes que hacer nada. Si no, restablece tu contraseña ahora.',
     },
   },
 };

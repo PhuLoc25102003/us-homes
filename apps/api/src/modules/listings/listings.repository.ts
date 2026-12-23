@@ -16,6 +16,7 @@ import type {
   UpdateListingInput,
 } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
+import { contains, wordsOf } from '../../common/base/text-search';
 import { decodeCursor } from '../../common/base/pagination';
 import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
@@ -64,6 +65,7 @@ const managedSelect = () =>
     agentId: true,
     brokerageId: true,
     source: true,
+    deletedAt: true,
     agent: { select: { displayName: true } },
     _count: { select: { saved: true, leads: true } },
   }) satisfies Prisma.ListingSelect;
@@ -156,7 +158,6 @@ const INDEXED = {
 } satisfies Prisma.ListingWhereInput;
 
 /** `%` và `_` là ký tự đại diện của `LIKE`, Prisma không tự thoát chúng. */
-const escapeLike = (text: string) => text.replace(/[\\%_]/g, '\\$&');
 
 export function filtersToWhere(filters: Partial<ListingFilters>): Prisma.ListingWhereInput {
   const { state, city, zip, minPrice, maxPrice, beds, baths, type, status } = filters;
@@ -184,7 +185,7 @@ export function filtersToWhere(filters: Partial<ListingFilters>): Prisma.Listing
     ...(maxHoa !== undefined
       ? { OR: [{ hoaMonthlyUsd: null }, { hoaMonthlyUsd: { lte: maxHoa } }] }
       : {}),
-    ...(keyword ? { description: { contains: escapeLike(keyword), mode: 'insensitive' } } : {}),
+    ...(keyword ? { description: contains(keyword) } : {}),
     // Cuối tuần bắt đầu khác lúc nhau giữa các múi giờ.
     ...(openHouse
       ? {
@@ -228,26 +229,31 @@ const ORDER_BY: Record<ListingFilters['sort'], Prisma.ListingOrderByWithRelation
 const BBOX_CANDIDATES = 1000;
 
 const LAST: Prisma.ListingOrderByWithRelationInput[] = [{ listedAt: 'desc' }, { id: 'desc' }];
-const MANAGED_ORDER: Record<ManagedSort, Prisma.ListingOrderByWithRelationInput[]> = {
+export const MANAGED_ORDER: Record<ManagedSort, Prisma.ListingOrderByWithRelationInput[]> = {
   newest: LAST,
   priceHigh: [{ priceUsd: 'desc' }, ...LAST],
   priceLow: [{ priceUsd: 'asc' }, ...LAST],
   messages: [{ leads: { _count: 'desc' } }, ...LAST],
   saves: [{ saved: { _count: 'desc' } }, ...LAST],
 };
+/** Vừa gỡ đứng đầu, để người lỡ tay thấy ngay. */
+export const REMOVED_ORDER: Prisma.ListingOrderByWithRelationInput[] = [
+  { deletedAt: 'desc' },
+  { id: 'desc' },
+];
 
 /**
- * Nhà của công ty và nhà của chính người gọi. `scope` là `null` thì lấy mọi nhà (ADMIN). Không gồm
+ * Nhà của công ty và nhà của chính người gọi, đã gỡ hoặc chưa. `scope` là `null` thì lấy mọi nhà (ADMIN). Không gồm
  * nhà từ MLS: có thể là hàng nghìn căn mà không ai sửa được ở đây.
  */
 export function managedWhere(
   scope: { agentId: string; brokerageId: string | null } | null,
   { text, agentId }: Pick<ManagedListingQuery, 'text' | 'agentId'>,
+  isRemoved = false,
 ): Prisma.ListingWhereInput {
-  const words = text.split(/[\s,]+/).filter(Boolean);
   return {
     AND: [
-      { deletedAt: null, source: { in: OWN_LISTING_SOURCES } },
+      { deletedAt: isRemoved ? { not: null } : null, source: { in: OWN_LISTING_SOURCES } },
       agentId ? { agentId: agentId === NOBODY ? null : agentId } : {},
       scope
         ? {
@@ -257,12 +263,11 @@ export function managedWhere(
             ],
           }
         : {},
-      ...words.map((word) => {
-        const contains = { contains: word, mode: 'insensitive' } as const;
+      ...wordsOf(text).map((word) => {
         return {
           OR: [
-            { addressLine: contains },
-            { city: contains },
+            { addressLine: contains(word) },
+            { city: contains(word) },
             { state: { equals: word, mode: 'insensitive' } as const },
             { postalCode: { startsWith: word } },
           ],
@@ -436,14 +441,23 @@ export class ListingsRepository extends BaseRepository {
     });
   }
 
-  listManaged(where: Prisma.ListingWhereInput, sort: ManagedSort, skip: number, take: number) {
+  listManaged(
+    where: Prisma.ListingWhereInput,
+    orderBy: Prisma.ListingOrderByWithRelationInput[],
+    skip: number,
+    take: number,
+  ) {
     return this.prisma.listing.findMany({
       where,
-      orderBy: MANAGED_ORDER[sort],
+      orderBy,
       skip,
       take,
       select: managedSelect(),
     });
+  }
+
+  count(where: Prisma.ListingWhereInput): Promise<number> {
+    return this.prisma.listing.count({ where });
   }
 
   /** Số nhà ở từng trạng thái. */

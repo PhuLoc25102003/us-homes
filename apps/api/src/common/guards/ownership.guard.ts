@@ -8,20 +8,23 @@ import { CHECK_OWNERSHIP_KEY, type OwnershipCheck } from '../decorators/check-ow
 import { AppError, forbiddenError, unauthorizedError } from '../errors/app-error';
 import type { CurrentUserData } from '../decorators/current-user.decorator';
 
-const RESOURCES: Record<
-  OwnedResource,
-  {
-    canAccess: (owner: ResourceOwner & { source?: string }, user: CurrentUserData) => boolean;
-    notFoundCode: ErrorCode;
-    notFoundMessage: string;
-  }
-> = {
-  listing: {
-    // Không rõ nguồn thì coi như không sửa được.
-    canAccess: ({ source = '', ...owner }, user) => canManageListing({ ...owner, source }, user),
-    notFoundCode: ERROR_CODES.LISTING_NOT_FOUND,
-    notFoundMessage: 'Listing not found',
-  },
+interface ResourceRule {
+  canAccess: (owner: ResourceOwner & { source?: string }, user: CurrentUserData) => boolean;
+  notFoundCode: ErrorCode;
+  notFoundMessage: string;
+}
+
+const listingRule: ResourceRule = {
+  // Không rõ nguồn thì coi như không sửa được.
+  canAccess: ({ source = '', ...owner }, user) => canManageListing({ ...owner, source }, user),
+  notFoundCode: ERROR_CODES.LISTING_NOT_FOUND,
+  notFoundMessage: 'Listing not found',
+};
+
+const RESOURCES: Record<OwnedResource, ResourceRule> = {
+  listing: listingRule,
+  // Người gỡ được thì khôi phục được.
+  removedListing: listingRule,
   // Lead chứa thông tin cá nhân: chỉ agent được giao, ADMIN vào qua audit log.
   lead: {
     canAccess: (owner, user) => owner.agentId === user.id,

@@ -18,6 +18,7 @@ import {
   createSellerRequestSchema,
   followUpResponseSchema,
   inboxQuerySchema,
+  inboxSearchSchema,
   sellerRequestCreatedResponseSchema,
   sellerRequestListResponseSchema,
   updateFollowUpSchema,
@@ -26,6 +27,7 @@ import type {
   AssignSellerRequestInput,
   CreateSellerRequestInput,
   InboxQuery,
+  InboxSearch,
   UpdateFollowUpInput,
 } from '@homes/shared';
 import type { FastifyRequest } from 'fastify';
@@ -69,6 +71,21 @@ export class SellerRequestsController {
   @ApiZodResponse(sellerRequestListResponseSchema)
   list(
     @Query(new ZodValidationPipe(inboxQuerySchema)) query: InboxQuery,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.requests.list(query, user, request.ip);
+  }
+
+  @Post('search')
+  @HttpCode(HttpStatus.OK)
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Find seller requests by phone or address, same scope as the list' })
+  @ApiZodBody(inboxSearchSchema)
+  @ApiZodResponse(sellerRequestListResponseSchema)
+  search(
+    @Body(new ZodValidationPipe(inboxSearchSchema)) query: InboxSearch,
     @CurrentUser() user: CurrentUserData,
     @Req() request: FastifyRequest,
   ) {

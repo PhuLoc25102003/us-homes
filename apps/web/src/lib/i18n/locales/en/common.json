@@ -449,7 +449,7 @@
     "emptyHint": "Add your first home and it appears on the site right away.",
     "showAll": "Show all homes",
     "removeTitle": "Remove {{address}}?",
-    "removeHint": "The page for this home closes and buyers can no longer find it. If the home sold, change its status to Sold instead.",
+    "removeHint": "The page for this home closes and buyers can no longer find it. You can restore it later from Removed. If the home sold, change its status to Sold instead.",
     "keep": "Keep home",
     "removed": "{{address}} removed.",
     "removeError": "We could not remove this home. Please try again.",
@@ -519,7 +519,15 @@
       "saves": "Most saved"
     },
     "noMatchTitle": "No homes match",
-    "noMatchHint": "Try part of the address, or remove a filter."
+    "noMatchHint": "Try part of the address, or remove a filter.",
+    "restore": "Restore",
+    "restoreHome": "Restore {{address}}",
+    "restored": "{{address}} is back, off the market. Set its status to For sale when it is ready.",
+    "restoreError": "We could not restore this home. Please try again.",
+    "removedTab": "Removed",
+    "removedOn": "Removed on",
+    "noneRemovedTitle": "No removed homes",
+    "noneRemovedHint": "Homes you remove wait here, so you can restore them."
   },
   "inbox": {
     "title": "Inbox",
@@ -553,7 +561,18 @@
     "emptyStatusHint": "Choose All, or another agent, to see more.",
     "newCount_one": "{{count}} new message",
     "newCount_other": "{{count}} new messages",
-    "tour": "Wants to visit on {{day}}, {{part}}"
+    "tour": "Wants to visit on {{day}}, {{part}}",
+    "tours": "Tours",
+    "searchBuyers": "Name, email, phone or address",
+    "searchSellers": "Phone or address",
+    "emptySearchHint": "Check the spelling, or choose All to search every message.",
+    "toursLoading": "Loading tours",
+    "toursMore": "Show more tours",
+    "toursEmptyTitle": "No tours coming up",
+    "toursEmptyHint": "When a buyer asks to visit a home, the day appears here until you close the message.",
+    "download": "Download CSV",
+    "downloaded": "File downloaded. It holds the newest {{max}} messages at most.",
+    "downloadFailed": "We could not make the file. Please try again."
   },
   "profile": {
     "title": "Your public profile",
@@ -647,7 +666,11 @@
     "download": "Download my data",
     "downloaded": "Your data was downloaded.",
     "downloadFailed": "We could not prepare your data. Please try again.",
-    "details": "Your details"
+    "details": "Your details",
+    "saveName": "Save name",
+    "nameSaved": "Your name was changed.",
+    "nameFailed": "We could not change your name. Please try again.",
+    "nameHint": "Your public profile uses this name too."
   },
   "twoFactor": {
     "title": "Enter your code",
@@ -758,7 +781,8 @@
     "back": "All staff",
     "detail": "Staff member",
     "search": "Name",
-    "noMatchHint": "Try part of the name, or choose Everyone."
+    "noMatchHint": "Try part of the name, or choose Everyone.",
+    "lockedBySupport": "Site support locked this account, so only they can unlock it."
   },
   "join": {
     "pageTitle": "Join a brokerage",
@@ -1164,7 +1188,13 @@
       "user_export": "Own data downloaded",
       "listing_assign": "Listing agent changed",
       "lead_assign": "Buyer moved to someone else",
-      "seller_request_assign": "Seller request reassigned"
+      "seller_request_assign": "Seller request reassigned",
+      "user_rename": "Name changed",
+      "password_change": "Password changed",
+      "session_end": "Other devices logged out",
+      "listing_restore": "Home restored",
+      "brokerage_update": "Brokerage details changed",
+      "lead_export": "Buyer list downloaded"
     }
   },
   "assign": {
@@ -1203,5 +1233,52 @@
     "next": "Next page",
     "page": "Page {{page}}",
     "anyAgent": "All agents"
+  },
+  "password": {
+    "title": "Password",
+    "intro": "When you change it, every other device is logged out and we email you.",
+    "change": "Change password",
+    "save": "Save password",
+    "changed": "Your password was changed. Other devices were logged out.",
+    "failed": "Your password was not changed. Please try again.",
+    "currentMissing": "Enter your current password.",
+    "none": "You log in with Google, Apple or a code, so you have no password. We can email you a link to set one.",
+    "sendLink": "Email me a link",
+    "linkSent": "We sent the link to {{email}}.",
+    "linkFailed": "The link was not sent. Wait a minute and try again."
+  },
+  "devices": {
+    "title": "Where you are logged in",
+    "intro": "If you do not recognize a device, log it out and change your password.",
+    "name": "{{browser}} on {{os}}",
+    "unknown": "Unknown device",
+    "current": "This device",
+    "lastUsed": "Last used",
+    "endNamed": "Log out of {{name}}",
+    "ended": "{{name}} was logged out.",
+    "endOthers": "Log out of every other device",
+    "othersEnded": "Every other device was logged out.",
+    "endFailed": "That device is still logged in. Please try again."
+  },
+  "sent": {
+    "title": "Your messages",
+    "intro": "What you asked agents about homes. They answer by email or phone.",
+    "emptyTitle": "No messages yet",
+    "emptyHint": "Open a home and write to its agent. The message appears here when you use the email of this account.",
+    "tour": "You asked to visit on {{day}}, {{part}}"
+  },
+  "brokerage": {
+    "title": "Brokerage",
+    "intro": "This name and license appear at the bottom of every page.",
+    "name": "Brokerage name",
+    "licenseNumber": "License number",
+    "licenseState": "State that issued the license",
+    "saved": "Brokerage details saved.",
+    "saveFailed": "We could not save the details. Please try again.",
+    "errors": {
+      "name": "Enter the brokerage name, up to 100 characters.",
+      "licenseNumber": "Enter the license number, or leave the state empty too.",
+      "licenseState": "Use two letters, like CA, or leave the number empty too."
+    }
   }
 }

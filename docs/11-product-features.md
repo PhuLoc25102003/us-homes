@@ -166,29 +166,29 @@ Các mục A đến F đã xong. Đánh giá lại từ code đang chạy: việ
 
 **Tiêu chí**
 
-- [ ] Sửa tên ở trang tài khoản; header và các nơi khác đổi theo ngay.
-- [ ] Đổi mật khẩu: hỏi mật khẩu cũ. Xong thì mọi thiết bị khác bị đăng xuất, máy đang dùng thì không, và chủ tài khoản nhận mail báo.
-- [ ] Tài khoản chỉ dùng Google hoặc Apple: nút gửi link đặt mật khẩu tới email của mình.
-- [ ] Xem các thiết bị đang đăng nhập (trình duyệt, hệ điều hành, lần dùng cuối), đăng xuất từng máy hoặc mọi máy khác. Không trả token phiên ra ngoài.
-- [ ] Người mua xem lại tin đã gửi: nhà, nội dung, ngày hẹn. Chỉ khi email đã xác minh. Không thấy ghi chú hay trạng thái nội bộ của công ty.
-- [ ] Người dùng B không thấy và không đóng được phiên, không đọc được tin của A.
+- [x] Sửa tên ở trang tài khoản; header và các nơi khác đổi theo ngay.
+- [x] Đổi mật khẩu: hỏi mật khẩu cũ. Xong thì mọi thiết bị khác bị đăng xuất, máy đang dùng thì không, và chủ tài khoản nhận mail báo.
+- [x] Tài khoản chỉ dùng Google hoặc Apple: nút gửi link đặt mật khẩu tới email của mình.
+- [x] Xem các thiết bị đang đăng nhập (trình duyệt, hệ điều hành, lần dùng cuối), đăng xuất từng máy hoặc mọi máy khác. Không trả token phiên ra ngoài.
+- [x] Người mua xem lại tin đã gửi: nhà, nội dung, ngày hẹn. Chỉ khi email đã xác minh. Không thấy ghi chú hay trạng thái nội bộ của công ty.
+- [x] Người dùng B không thấy và không đóng được phiên, không đọc được tin của A.
 
 ## H. Quản lý sửa được việc lỡ tay
 
 **Tiêu chí**
 
-- [ ] Trang quản lý nhà có mục "Removed": tìm được, thấy ngày gỡ, bấm khôi phục. Nhà trở lại ở trạng thái "Off market", để không tự lên trang công khai khi chưa ai xem lại.
-- [ ] Người khôi phục được là người gỡ được: agent phụ trách, quản lý của công ty, ADMIN. Công ty khác: không thấy.
-- [ ] Quản lý tạm khoá và mở khoá nhân viên. Khoá thì mọi phiên bị đóng và hồ sơ công khai ẩn đi; nhà và khách giữ nguyên người phụ trách. Không tự khoá mình.
-- [ ] Người do hỗ trợ hệ thống khoá thì quản lý không mở được.
-- [ ] Quản lý sửa tên, số giấy phép và bang cấp phép của công ty; footer đổi theo ngay.
-- [ ] Mọi thao tác trên ghi `AuditLog` và hiện ở trang Activity.
+- [x] Trang quản lý nhà có mục "Removed": tìm được, thấy ngày gỡ, bấm khôi phục. Nhà trở lại ở trạng thái "Off market", để không tự lên trang công khai khi chưa ai xem lại.
+- [x] Người khôi phục được là người gỡ được: agent phụ trách, quản lý của công ty, ADMIN. Công ty khác: không thấy.
+- [x] Quản lý tạm khoá và mở khoá nhân viên. Khoá thì mọi phiên bị đóng và hồ sơ công khai ẩn đi; nhà và khách giữ nguyên người phụ trách. Không tự khoá mình.
+- [x] Người do hỗ trợ hệ thống khoá thì quản lý không mở được.
+- [x] Quản lý sửa tên, số giấy phép và bang cấp phép của công ty; footer đổi theo ngay.
+- [x] Mọi thao tác trên ghi `AuditLog` và hiện ở trang Activity.
 
 ## I. Không để lỡ khách
 
 **Tiêu chí**
 
-- [ ] Hộp thư tìm theo tên, email, số điện thoại, địa chỉ nhà. Từ khoá là dữ liệu cá nhân nên gửi bằng POST, không nằm trên URL.
-- [ ] Mục "Tours" liệt kê các buổi hẹn từ hôm nay, xếp theo ngày, kèm nhà, khách và cách liên hệ. Tin đã đóng thì không hiện.
-- [ ] Quản lý tải danh sách khách thành CSV; mỗi lần tải ghi `AuditLog`. Ô bắt đầu bằng `=`, `+`, `-`, `@` được vô hiệu để Excel không chạy công thức.
-- [ ] Phạm vi xem dùng lại đúng phạm vi của `GET /leads`; có test công ty B không tìm ra khách của công ty A.
+- [x] Hộp thư tìm theo tên, email, số điện thoại, địa chỉ nhà. Từ khoá là dữ liệu cá nhân nên gửi bằng POST, không nằm trên URL.
+- [x] Mục "Tours" liệt kê các buổi hẹn từ hôm nay, xếp theo ngày, kèm nhà, khách và cách liên hệ. Tin đã đóng thì không hiện.
+- [x] Quản lý tải danh sách khách thành CSV; mỗi lần tải ghi `AuditLog`. Ô bắt đầu bằng `=`, `+`, `-`, `@` được vô hiệu để Excel không chạy công thức.
+- [x] Phạm vi xem dùng lại đúng phạm vi của `GET /leads`; có test công ty B không tìm ra khách của công ty A.

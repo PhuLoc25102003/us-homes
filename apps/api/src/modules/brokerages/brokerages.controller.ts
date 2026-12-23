@@ -1,16 +1,21 @@
-import { Controller, Get } from '@nestjs/common';
+import { Body, Controller, Get, Ip, Put } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   assigneesResponseSchema,
   brokerageOptionsResponseSchema,
+  brokerageResponseSchema,
   siteBrokerageResponseSchema,
+  updateBrokerageSchema,
 } from '@homes/shared';
+import type { UpdateBrokerageInput } from '@homes/shared';
+import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { PublicCache } from '../../common/interceptors/public-cache.interceptor';
+import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { BrokeragesService } from './brokerages.service';
 
 @ApiTags('brokerages')
@@ -34,6 +39,30 @@ export class BrokeragesController {
   @ApiZodResponse(assigneesResponseSchema)
   assignees(@CurrentUser() user: CurrentUserData) {
     return this.brokerages.assignees(user);
+  }
+
+  /** Chỉ công ty của chính người gọi, nên không nhận `id`. */
+  @Get('mine')
+  @Roles('BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Name and license of the caller brokerage' })
+  @ApiZodResponse(brokerageResponseSchema)
+  mine(@CurrentUser() user: CurrentUserData) {
+    return this.brokerages.mine(user);
+  }
+
+  @Put('mine')
+  @Roles('BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Change the name and license of the caller brokerage' })
+  @ApiZodBody(updateBrokerageSchema)
+  @ApiZodResponse(brokerageResponseSchema)
+  updateMine(
+    @Body(new ZodValidationPipe(updateBrokerageSchema)) dto: UpdateBrokerageInput,
+    @CurrentUser() user: CurrentUserData,
+    @Ip() ip: string,
+  ) {
+    return this.brokerages.updateMine(dto, user, ip);
   }
 
   @Public()

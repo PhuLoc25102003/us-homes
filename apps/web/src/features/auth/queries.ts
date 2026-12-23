@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import type { AuthUser, MfaStatus, OAuthProvider, Passkey } from '@homes/shared';
+import type { AuthUser, Device, MfaStatus, OAuthProvider, Passkey } from '@homes/shared';
 import { env } from '@/env';
 import { accountKey } from '@/lib/api/account-key';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
@@ -11,6 +11,7 @@ export const authKeys = {
   me: ['auth', 'me'] as const,
   mfa: [...accountKey, 'mfa'] as const,
   passkeys: [...accountKey, 'passkeys'] as const,
+  devices: [...accountKey, 'devices'] as const,
 };
 
 /** Người dùng hiện tại, `null` khi chưa đăng nhập (401 không phải lỗi). */
@@ -44,6 +45,17 @@ export function passkeysOptions(api: Api) {
     queryKey: authKeys.passkeys,
     queryFn: async (): Promise<Passkey[]> => {
       const { data, error, response } = await api.GET('/api/v1/auth/passkeys');
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+  });
+}
+
+export function devicesOptions(api: Api) {
+  return queryOptions({
+    queryKey: authKeys.devices,
+    queryFn: async (): Promise<Device[]> => {
+      const { data, error, response } = await api.GET('/api/v1/auth/devices');
       if (!data) throw toHttpError(response.status, error);
       return data.data;
     },

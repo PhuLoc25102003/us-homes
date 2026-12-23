@@ -66,13 +66,13 @@ test('a buyer finds the account and log out in the phone menu', async ({ page })
   await page.getByRole('link', { name: 'Your account' }).click();
   await expect(page).toHaveURL(/\/account\/settings$/);
   await opener.click();
-  await page.getByRole('button', { name: 'Log out' }).click();
+  await page.getByRole('button', { name: 'Log out', exact: true }).click();
   const question = page.getByRole('alertdialog');
   await expectAccessible(page);
   await question.getByRole('button', { name: 'Stay logged in' }).click();
   await expect(opener).toBeFocused();
   await opener.click();
-  await page.getByRole('button', { name: 'Log out' }).click();
+  await page.getByRole('button', { name: 'Log out', exact: true }).click();
   await question.getByRole('button', { name: 'Log out' }).click();
   await expect(page).toHaveURL(/localhost:3100\/$/);
 });
@@ -91,6 +91,76 @@ test('a buyer downloads a copy of their own data', async ({ page }) => {
   const data = JSON.parse(await readFile(await download.path(), 'utf8'));
   expect(data.account.email).toBe('buyer@example.com');
   await expect(page.getByText('Your data was downloaded.')).toBeVisible();
+});
+
+test('a buyer changes their name and password, and logs out another device', async ({
+  page,
+  browser,
+}) => {
+  const email = `self-${Date.now()}@example.com`;
+  await signUp(page, email, 'First-Password-1');
+  const phone = await (await browser.newContext()).newPage();
+  await phone.goto('/login');
+  await fillLogIn(phone, email, 'First-Password-1');
+  await expect(phone).toHaveURL(/\/account\/saved$/);
+
+  await page.goto('/account/settings');
+  const saveName = page.getByRole('button', { name: 'Save name' });
+  // Gõ trước khi JS gắn xong thì form chưa nhận.
+  await expect(async () => {
+    await page.getByLabel('Name', { exact: true }).fill('');
+    await page.getByLabel('Name', { exact: true }).fill('Ann Q. Lee');
+    await expect(saveName).toBeEnabled({ timeout: 1000 });
+  }).toPass();
+  await saveName.click();
+  await expect(page.getByText('Your name was changed.')).toBeVisible();
+  await page.getByRole('button', { name: 'Your account menu' }).click();
+  await expect(page.getByRole('dialog').getByText('Ann Q. Lee')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: /^Log out of Chrome/ }).click();
+  await expect(page.getByText(/^Chrome.* was logged out\.$/)).toBeVisible();
+  await phone.goto('/account/settings');
+  await expect(phone).toHaveURL(/\/login$/);
+
+  await page.getByRole('button', { name: 'Change password' }).click();
+  await page.getByLabel('Your current password').fill('Not-My-Password-1');
+  await page.getByLabel('New password').fill('Second-Password-2');
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Save password' }).click();
+  await expect(page.getByText('Incorrect password.')).toBeVisible();
+  await page.getByLabel('Your current password').fill('First-Password-1');
+  await page.getByRole('button', { name: 'Save password' }).click();
+  await expect(page.getByText('Your password was changed.', { exact: false })).toBeVisible();
+  // Máy đang dùng vẫn đăng nhập.
+  await page.reload();
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Ann Q. Lee');
+
+  await phone.goto('/login');
+  await fillLogIn(phone, email, 'Second-Password-2');
+  await expect(phone).toHaveURL(/\/account\/saved$/);
+  await phone.context().close();
+});
+
+test('a buyer reads the messages they sent', async ({ page, request }) => {
+  const home = (await (await request.get('http://localhost:4100/api/v1/listings?limit=1')).json())
+    .data[0];
+  await request.post('http://localhost:4100/api/v1/leads', {
+    data: {
+      listingId: home.id,
+      name: 'Demo buyer',
+      email: 'buyer@example.com',
+      message: 'Is the garage included?',
+    },
+  });
+  await page.setViewportSize({ width: 360, height: 740 });
+  await logIn(page, 'buyer@example.com');
+  await expect(page).toHaveURL(/\/account\/saved$/);
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('link', { name: 'Your messages' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Your messages' })).toBeVisible();
+  await expect(page.getByText('Is the garage included?').first()).toBeVisible();
+  await expectAccessible(page);
 });
 
 test('an agent adds, edits and removes a home and the public site follows', async ({ page }) => {
@@ -168,6 +238,19 @@ test('an agent adds, edits and removes a home and the public site follows', asyn
   await dialog.getByRole('button', { name: 'Remove' }).click();
   await expect(page.getByText(`${street} removed.`)).toBeVisible();
   await expect(row).toHaveCount(0);
+
+  await status.getByRole('button', { name: /^Removed/ }).click();
+  await expect(row).toContainText('Removed on');
+  await expectAccessible(page);
+  await row.getByRole('button', { name: `Restore ${street}` }).click();
+  await expect(page.getByText(`${street} is back, off the market.`)).toBeVisible();
+  await expect(row).toHaveCount(0);
+  await status.getByRole('button', { name: /^Off market/ }).click();
+  await expect(row).toContainText('Off market');
+  expect(await publicHome()).not.toContain(street);
+  await row.getByRole('button', { name: `Remove ${street}` }).click();
+  await dialog.getByRole('button', { name: 'Remove' }).click();
+  await expect(row).toHaveCount(0);
 });
 
 test('the inbox shows buyers and sellers, and closes on log out', async ({ page, request }) => {
@@ -176,6 +259,16 @@ test('the inbox shows buyers and sellers, and closes on log out', async ({ page,
   const { data } = await (await request.get(`${api}/listings?limit=1`)).json();
   await request.post(`${api}/leads`, {
     data: { listingId: data[0].id, name: `Buyer ${stamp}`, email: 'b@example.com', message: 'Hi' },
+  });
+  await request.post(`${api}/leads`, {
+    data: {
+      listingId: data[0].id,
+      name: `Visitor ${stamp}`,
+      email: 'v@example.com',
+      // Hôm nay, để đứng đầu danh sách hẹn dù database còn khách của lần chạy trước.
+      tourDate: new Date().toISOString().slice(0, 10),
+      tourPart: 'morning',
+    },
   });
   await request.post(`${api}/seller-requests`, {
     data: {
@@ -210,6 +303,33 @@ test('the inbox shows buyers and sellers, and closes on log out', async ({ page,
   await expect(page.getByRole('heading', { name: `Buyer ${stamp}` })).toBeVisible();
   await expect(page.getByText(`Call ${stamp} on Monday`)).toBeVisible();
   await linkFromMail(page, 'agent@example.com', 'New message about');
+
+  const find = page.getByLabel('Name, email, phone or address');
+  await filter.getByRole('link', { name: 'All' }).click();
+  await find.fill('nobody like this');
+  await expect(page.getByText('No messages match')).toBeVisible();
+  await find.fill(`buyer ${stamp}`);
+  await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveCount(1);
+  // Tên khách là dữ liệu cá nhân, không được lên URL. Đổi bộ lọc thì chữ đang tìm vẫn còn.
+  expect(page.url()).not.toContain(String(stamp));
+  await filter.getByRole('link', { name: 'New' }).click();
+  await expect(page.getByText('No messages match')).toBeVisible();
+  await expect(find).toHaveValue(`buyer ${stamp}`);
+  await expect(page.getByRole('button', { name: 'Download CSV' })).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Tours' }).click();
+  const visit = page.getByRole('listitem').filter({ hasText: `Visitor ${stamp}` });
+  await expect(visit).toContainText('Wants to visit on');
+  await expect(page.getByRole('heading', { name: `Buyer ${stamp}` })).toHaveCount(0);
+  await expectAccessible(page);
+  const closed = page.waitForResponse(
+    (response) => response.request().method() === 'PATCH' && response.ok(),
+  );
+  await visit.getByText('Closed').click();
+  await closed;
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'Inbox' })).toBeVisible();
+  await expect(visit).toHaveCount(0);
 
   await page.getByRole('link', { name: 'Sellers' }).click();
   await expect(page.getByRole('heading', { name: `${stamp} Seller St` })).toBeVisible();
@@ -265,6 +385,7 @@ test('workspace pages do not scroll sideways, even in Spanish', async ({ page })
       'homes',
       'homes/new',
       'inbox',
+      'inbox?tab=tours',
       'inbox?tab=sellers',
       'profile',
       'settings',
@@ -502,6 +623,20 @@ test('a manager invites someone, changes their role and removes them', async ({ 
   await expect(manager.getByRole('button', { name: `Make agent: ${name}` })).toBeVisible();
   await expect(manager.getByRole('button', { name: /: Demo Manager$/ })).toHaveCount(0);
 
+  await manager.getByRole('link', { name, exact: true }).click();
+  await manager.getByRole('button', { name: 'Lock account' }).click();
+  await dialog.getByRole('button', { name: 'Lock account' }).click();
+  await expect(manager.getByRole('button', { name: 'Unlock account' })).toBeVisible();
+  await expectAccessible(manager);
+  await hire.goto('/account/homes');
+  await expect(hire).toHaveURL(/\/login$/);
+  await manager.getByRole('button', { name: 'Unlock account' }).click();
+  await dialog.getByRole('button', { name: 'Unlock account' }).click();
+  await expect(manager.getByRole('button', { name: 'Lock account', exact: true })).toBeVisible();
+  await fillLogIn(hire, email, 'Password-12345!');
+  await expect(hire).toHaveURL(/\/account\/homes$/);
+  await manager.getByRole('link', { name: 'All staff' }).click();
+
   await manager.getByRole('button', { name: `Remove from staff: ${name}` }).click();
   await expect(dialog.getByRole('combobox')).toHaveText(/Demo Manager/);
   await expectAccessible(manager);
@@ -640,7 +775,10 @@ test('a manager finds a home, edits it and comes back to the same list', async (
   await expectAccessible(page);
 });
 
-test('a manager opens one agent and sees their homes and what changed', async ({ page }) => {
+test('a manager opens one agent, sees what changed and edits the brokerage', async ({
+  page,
+  request,
+}) => {
   await logIn(page, 'manager@example.com');
   await expect(page).toHaveURL(/\/account\/homes$/);
   await page.goto('/account/staff');
@@ -656,6 +794,41 @@ test('a manager opens one agent and sees their homes and what changed', async ({
   await expectAccessible(page);
   await page.goto('/account/users');
   await expect(page.getByText('You cannot open this page')).toBeVisible();
+
+  await page.goto('/account/inbox');
+  // Ô tìm chạy được nghĩa là JS đã gắn xong, nút tải mới có tác dụng.
+  const find = page.getByLabel('Name, email, phone or address');
+  await expect(async () => {
+    await find.fill('');
+    await find.fill('nobody like this');
+    await expect(page.getByText('No messages match')).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  const downloading = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download CSV' }).click();
+  const file = await downloading;
+  expect(file.suggestedFilename()).toBe('clients.csv');
+  expect(await readFile(await file.path(), 'utf8')).toMatch(/^\uFEFFReceived \(UTC\),Name,Email/);
+  await page.goto('/account/activity?type=clients');
+  await expect(page.getByRole('main').getByText('Buyer list downloaded').first()).toBeVisible();
+
+  // Cùng phiên với phần trên: mỗi tài khoản chỉ đăng nhập được 5 lần một phút.
+  const footer = async () => (await request.get('/')).text();
+  await page.getByRole('link', { name: 'Brokerage', exact: true }).click();
+  const license = page.getByLabel('License number');
+  await expect(license).toHaveValue('DEMO-0001');
+  await page.getByLabel('State that issued the license').fill('');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('Use two letters, like CA')).toBeVisible();
+  await expectAccessible(page);
+  await page.getByLabel('State that issued the license').fill('ca');
+  await license.fill('DEMO-0002');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('Brokerage details saved.')).toBeVisible();
+  await expect.poll(footer).toContain('DEMO-0002');
+  // Trả lại như cũ cho test khác.
+  await license.fill('DEMO-0001');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect.poll(footer).toContain('DEMO-0001');
 });
 
 test('a manager hands over a home and a request; an agent takes a request and gives it back', async ({

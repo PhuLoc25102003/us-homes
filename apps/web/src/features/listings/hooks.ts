@@ -422,6 +422,23 @@ export function useRemoveListing(id: string) {
   });
 }
 
+/** Nhà trở lại ở trạng thái ngừng bán. */
+export function useRestoreListing(id: string) {
+  const refresh = useRefreshListings();
+  return useMutation({
+    mutationFn: async () => {
+      const { error, response } = await browserApi.POST('/api/v1/listings/{id}/restore', {
+        params: { path: { id } },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    // Không chờ tải lại: dòng này rời danh sách, khi đó lời báo thành công sẽ không chạy.
+    onSuccess: () => {
+      void refresh();
+    },
+  });
+}
+
 export const usePhotos = (id: string) => useQuery(photosOptions(id, browserApi));
 
 /** Sửa danh sách ảnh đang giữ, không cần tải lại. */

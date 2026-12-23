@@ -12,21 +12,25 @@ import {
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import {
+  changePasswordSchema,
   forgotPasswordSchema,
   loginCodeSchema,
   loginResponseSchema,
   loginSchema,
   meResponseSchema,
   mfaCodeSchema,
+  passwordLinkSchema,
   registerSchema,
   resetPasswordSchema,
   verifyEmailSchema,
 } from '@homes/shared';
 import type {
+  ChangePasswordInput,
   ForgotPasswordInput,
   LoginCodeInput,
   LoginInput,
   MfaCodeInput,
+  PasswordLinkInput,
   RegisterInput,
   ResetPasswordInput,
   VerifyEmailInput,
@@ -34,11 +38,18 @@ import type {
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { SkipApiRateLimit } from '../../common/decorators/skip-api-rate-limit.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { applyCookies, SessionService } from '../../common/auth/session.service';
-import { AuthThrottlerGuard, MailThrottle, SignupThrottle } from './auth-throttler.guard';
+import {
+  AccountThrottle,
+  AuthThrottlerGuard,
+  MailThrottle,
+  SignupThrottle,
+} from './auth-throttler.guard';
 import { AuthService } from './auth.service';
 
 @ApiTags('auth')
@@ -153,6 +164,34 @@ export class AuthController {
   @ApiZodBody(resetPasswordSchema)
   resetPassword(@Body(new ZodValidationPipe(resetPasswordSchema)) dto: ResetPasswordInput) {
     return this.sessions.resetPassword(dto);
+  }
+
+  @Post('password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @AccountThrottle()
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Change the password and log out of every other device' })
+  @ApiZodBody(changePasswordSchema)
+  async changePassword(
+    @CurrentUser() user: CurrentUserData,
+    @Body(new ZodValidationPipe(changePasswordSchema)) dto: ChangePasswordInput,
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    applyCookies(reply, await this.auth.changePassword(user, dto, request));
+  }
+
+  @Post('password/link')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @AccountThrottle()
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Email the caller a link for setting a password' })
+  @ApiZodBody(passwordLinkSchema)
+  sendPasswordLink(
+    @CurrentUser() user: CurrentUserData,
+    @Body(new ZodValidationPipe(passwordLinkSchema)) { locale }: PasswordLinkInput,
+  ) {
+    return this.auth.sendPasswordLink(user, locale);
   }
 
   @Post('logout')

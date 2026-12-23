@@ -90,6 +90,33 @@ export const resetPasswordSchema = z.object({
 });
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
+/** Đổi mật khẩu khi đang đăng nhập. `locale` là ngôn ngữ của mail báo. */
+export const changePasswordSchema = z.object({
+  currentPassword: existingPasswordSchema,
+  newPassword: newPasswordSchema,
+  locale: appLocaleSchema.default('en'),
+});
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
+/** Xin link đặt mật khẩu gửi tới email của chính mình. */
+export const passwordLinkSchema = z.object({ locale: appLocaleSchema.default('en') });
+export type PasswordLinkInput = z.infer<typeof passwordLinkSchema>;
+
+export const updateMeSchema = z.object({ displayName: displayNameSchema });
+export type UpdateMeInput = z.infer<typeof updateMeSchema>;
+
+/** Một nơi đang đăng nhập. Không có token hay IP. */
+export const deviceSchema = z.object({
+  id: z.string(),
+  browser: z.string().nullable(),
+  os: z.string().nullable(),
+  /** Chỉ chính xác tới ngày: phiên được ghi lại mỗi ngày một lần. */
+  lastUsedAt: z.string(),
+  isCurrent: z.boolean(),
+});
+export type Device = z.infer<typeof deviceSchema>;
+export const devicesResponseSchema = z.object({ data: z.array(deviceSchema) });
+
 export const authUserSchema = z.object({
   id: z.string(),
   email: z.string(),

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Role, StaffRole, UpdateAgentProfileInput } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
+import { contains } from '../../common/base/text-search';
 import type { Prisma } from '../../generated/prisma/client';
 import { afterName, type NameCursor } from '../../common/base/name-cursor';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
@@ -103,15 +104,18 @@ export class AgentsRepository extends BaseRepository {
           : { brokerageId, role: { in: ['AGENT', 'BROKER_ADMIN'] } }),
         deletedAt: null,
         // `AND` để `role` người dùng chọn chỉ thu hẹp phạm vi ở trên, không thay nó.
-        AND: [
-          { role },
-          text ? { displayName: { contains: text, mode: 'insensitive' } } : {},
-          afterName(after) ?? {},
-        ],
+        AND: [{ role }, text ? { displayName: contains(text) } : {}, afterName(after) ?? {}],
       },
       orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
       take,
-      select: { id: true, displayName: true, email: true, role: true, mfaEnabled: true },
+      select: {
+        id: true,
+        displayName: true,
+        email: true,
+        role: true,
+        mfaEnabled: true,
+        lockedAt: true,
+      },
     });
   }
 
@@ -145,6 +149,7 @@ export class AgentsRepository extends BaseRepository {
         createdAt: true,
         licenseNumber: true,
         lockedAt: true,
+        lockedByManager: true,
         agentProfile: { select: { isPublished: true } },
         _count: { select: { listings: { where: { deletedAt: null } }, assignedLeads: true } },
       },
@@ -180,6 +185,11 @@ export class AgentsRepository extends BaseRepository {
         where: { id },
         data: { role: 'BUYER', brokerageId: null },
         select: { id: true },
+      });
+      // Không còn quản lý nào mở khoá được cho họ nữa.
+      await tx.user.updateMany({
+        where: { id, lockedByManager: true },
+        data: { lockedAt: null, lockedByManager: false },
       });
       return moved;
     });

@@ -69,6 +69,7 @@ export const staffMemberSchema = z.object({
   email: z.string(),
   role: roleSchema,
   mfaEnabled: z.boolean(),
+  isLocked: z.boolean(),
   /** Chính người đang xem: tự tắt ở trang tài khoản, cần mật khẩu. */
   isSelf: z.boolean(),
 });
@@ -78,7 +79,8 @@ export const staffDetailSchema = staffMemberSchema.omit({ isSelf: true }).extend
   createdAt: z.string(),
   licenseNumber: z.string().nullable(),
   isPublished: z.boolean(),
-  isLocked: z.boolean(),
+  /** Hỗ trợ của trang khoá: quản lý công ty không mở được. */
+  isLockedBySupport: z.boolean(),
   homeCount: z.number(),
   clientCount: z.number(),
   /** Khách chưa ai liên hệ. */
