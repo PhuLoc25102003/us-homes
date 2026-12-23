@@ -3,7 +3,9 @@ import type { Mail } from './mail.service';
 
 export type NewMessage =
   /** `address` là địa chỉ nhà đang đăng, vốn công khai. */
-  { kind: 'buyer'; address: string; wantsTour: boolean } | { kind: 'seller' };
+  | { kind: 'buyer'; address: string; wantsTour: boolean }
+  | { kind: 'tour'; address: string; accepted: boolean }
+  | { kind: 'seller' };
 
 function describe(message: NewMessage): { subject: string; body: string } {
   if (message.kind === 'seller') {
@@ -13,6 +15,17 @@ function describe(message: NewMessage): { subject: string; body: string } {
     };
   }
   const { address } = message;
+  if (message.kind === 'tour') {
+    return message.accepted
+      ? {
+          subject: `Visit confirmed for ${address}`,
+          body: `Your client confirmed the visit to ${address}.`,
+        }
+      : {
+          subject: `New time needed for ${address}`,
+          body: `Your client cannot make the visit to ${address} and asked for another time.`,
+        };
+  }
   return message.wantsTour
     ? { subject: `Visit request for ${address}`, body: `Someone wants to see ${address}.` }
     : { subject: `New message about ${address}`, body: `Someone contacted you about ${address}.` };

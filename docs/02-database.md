@@ -58,6 +58,10 @@ Bốn cột `Listing.monthly…Usd` do PostgreSQL tự tính (`GENERATED ALWAYS 
 
 `ListingSync` là tiến độ lấy nhà của một nguồn MLS, mỗi nguồn một dòng. `modifiedSince` là mốc đã nhập tới, lưu sau mỗi trang dữ liệu. `lockedBy`, `lockedUntil` là khoá để chỉ một máy chủ chạy, tự hết hạn sau 10 phút nếu máy đó chết. Muốn đọc lại toàn bộ nguồn thì đặt `modifiedSince` về trống.
 
+`Lead.tourStartsAt` và `tourTimeZone` là giờ xem nhà agent đã chốt; có giờ thì `tourDate`, `tourPart` luôn khớp với nó. `tourReply` (`waiting`, `accepted`, `declined`) và `tourReplyNote` là câu trả lời của khách. `tourTokenHash` là SHA-256 của mã trong link gửi khách, đổi giờ thì mã cũ hết dùng.
+
+`remindOn` của `Lead` và `SellerRequest` là ngày cần gọi lại. `Lead.email` trống được, vì khách nhập tay có thể chỉ có số điện thoại; `contactConsent` khi đó là `false` nên web không mời nhắn tin. `Lead.locale` là ngôn ngữ khách dùng lúc gửi tin, để viết mail đúng tiếng.
+
 ## PostGIS
 
 Migration đầu tạo `CREATE EXTENSION postgis` và index GiST trên biểu thức `geography(Point)` từ `latitude/longitude`. Truy vấn theo khung bản đồ (`/listings/map`) dùng `$queryRaw` trong `ListingsRepository` vì Prisma không biết kiểu này. Khung có hơn 1.000 nhà thì so thẳng `longitude`, `latitude`: không bao giờ cắt bớt nhà trước khi lọc, vì sẽ mất nhà khớp bộ lọc.

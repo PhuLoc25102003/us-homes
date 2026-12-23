@@ -1,6 +1,6 @@
-import { createHash, randomBytes } from 'node:crypto';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { ERROR_CODES } from '@homes/shared';
+import { createLinkToken, hashToken } from '../../common/base/link-token';
 import { ok } from '../../common/base/pagination';
 import { lastWeeks, usToday } from '../../common/base/weeks';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
@@ -11,7 +11,6 @@ import { ListingsRepository } from './listings.repository';
 import { ListingsService } from './listings.service';
 
 const WEEKS = 12;
-const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
 /** Trang theo dõi cho chủ nhà. Quyền trên căn nhà do `OwnershipGuard` kiểm tra trước. */
 @Injectable()
@@ -29,8 +28,8 @@ export class HomeReportsService {
   }
 
   async share(listingId: string, user: CurrentUserData, ip: string) {
-    const token = randomBytes(32).toString('base64url');
-    await this.reports.saveLink(listingId, hashToken(token));
+    const { token, tokenHash } = createLinkToken();
+    await this.reports.saveLink(listingId, tokenHash);
     await this.record('listing.report.share', listingId, user, ip);
     return ok({ token });
   }

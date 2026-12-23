@@ -15,6 +15,7 @@ import {
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiOkResponse, ApiOperation, ApiProduces, ApiTags } from '@nestjs/swagger';
 import {
+  addClientSchema,
   assignAgentSchema,
   createLeadSchema,
   followUpResponseSchema,
@@ -25,15 +26,19 @@ import {
   leadExportQuerySchema,
   leadListResponseSchema,
   overviewResponseSchema,
+  setTourSchema,
   tourQuerySchema,
+  tourSetResponseSchema,
   updateFollowUpSchema,
 } from '@homes/shared';
 import type {
+  AddClientInput,
   AssignAgentInput,
   CreateLeadInput,
   InboxQuery,
   InboxSearch,
   LeadExportQuery,
+  SetTourInput,
   TourQuery,
   UpdateFollowUpInput,
 } from '@homes/shared';
@@ -48,11 +53,15 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { AuthThrottlerGuard, RegisterThrottle } from '../auth/auth-throttler.guard';
 import { LeadsService } from './leads.service';
+import { ToursService } from './tours.service';
 
 @ApiTags('leads')
 @Controller('leads')
 export class LeadsController {
-  constructor(private readonly leads: LeadsService) {}
+  constructor(
+    private readonly leads: LeadsService,
+    private readonly tours: ToursService,
+  ) {}
 
   /** Khách chưa đăng nhập gửi được. Giới hạn theo IP như đăng ký, vì có thể dùng để spam agent. */
   @Public()
@@ -84,6 +93,20 @@ export class LeadsController {
     return this.leads.list(query, user, request.ip);
   }
 
+  @Post('clients')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Add a client who called or came in, about a home of the brokerage' })
+  @ApiZodBody(addClientSchema)
+  @ApiZodResponse(leadCreatedResponseSchema, 201)
+  addClient(
+    @Body(new ZodValidationPipe(addClientSchema)) dto: AddClientInput,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.leads.addClient(dto, user, request.ip);
+  }
+
   @Post('search')
   @HttpCode(HttpStatus.OK)
   @Roles('AGENT', 'BROKER_ADMIN')
@@ -105,7 +128,7 @@ export class LeadsController {
   @ApiOperation({ summary: 'Open leads with a visit from today on, soonest first' })
   @ApiZodQuery(tourQuerySchema)
   @ApiZodResponse(leadListResponseSchema)
-  tours(
+  listTours(
     @Query(new ZodValidationPipe(tourQuerySchema)) query: TourQuery,
     @CurrentUser() user: CurrentUserData,
     @Req() request: FastifyRequest,
@@ -165,10 +188,25 @@ export class LeadsController {
     return this.leads.assign(id, agentId, user, request.ip);
   }
 
+  @Put(':id/tour')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Set the time of a visit and send the client a link to reply' })
+  @ApiZodBody(setTourSchema)
+  @ApiZodResponse(tourSetResponseSchema)
+  setTour(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(setTourSchema)) dto: SetTourInput,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.tours.set(id, dto, user, request.ip);
+  }
+
   @Patch(':id')
   @Roles('AGENT', 'BROKER_ADMIN')
   @ApiCookieAuth()
-  @ApiOperation({ summary: 'Change the status or the internal note of a lead' })
+  @ApiOperation({ summary: 'Change the status, the internal note or the call-back day of a lead' })
   @ApiZodBody(updateFollowUpSchema)
   @ApiZodResponse(followUpResponseSchema)
   update(

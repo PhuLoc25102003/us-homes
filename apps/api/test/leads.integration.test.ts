@@ -251,7 +251,7 @@ describe('theo dõi lead', () => {
 
     await patch(lead.id, agent.auth, { status: 'contacted' }).expect(200);
     const { body } = await patch(lead.id, manager.auth, { note: ' Call Monday ' }).expect(200);
-    expect(body.data).toEqual({ status: 'contacted', note: 'Call Monday' });
+    expect(body.data).toEqual({ status: 'contacted', note: 'Call Monday', remindOn: null });
 
     const logs = await prisma.auditLog.findMany({ where: { action: 'lead.update' } });
     expect(logs).toHaveLength(2);
@@ -319,10 +319,11 @@ describe('theo dõi lead', () => {
     const outsider = await createUser(app, { role: 'BROKER_ADMIN', brokerageId: two.id });
     expect(await handledBy(agent.id, outsider.auth)).toEqual([]);
 
+    const noneDue = { dueLeads: 0, dueSellerRequests: 0 };
     const counts = async (auth: Record<string, string>) =>
       (await http().get('/api/v1/leads/counts').set(auth).expect(200)).body.data;
-    expect(await counts(agent.auth)).toEqual({ leads: 1, sellerRequests: 1 });
-    expect(await counts(manager.auth)).toEqual({ leads: 2, sellerRequests: 1 });
+    expect(await counts(agent.auth)).toEqual({ leads: 1, sellerRequests: 1, ...noneDue });
+    expect(await counts(manager.auth)).toEqual({ leads: 2, sellerRequests: 1, ...noneDue });
     await http()
       .get('/api/v1/leads/counts')
       .set((await createUser(app)).auth)

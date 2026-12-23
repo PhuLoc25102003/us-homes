@@ -1,4 +1,3 @@
-import { createHash, randomBytes } from 'node:crypto';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
@@ -10,6 +9,7 @@ import {
   type StaffRole,
 } from '@homes/shared';
 import { passwordHash } from '../../common/auth/password-hash';
+import { createLinkToken, hashToken } from '../../common/base/link-token';
 import { ok } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError, forbiddenError } from '../../common/errors/app-error';
@@ -21,7 +21,6 @@ import { staffInviteMail } from '../../infrastructure/mail/staff-invite-mail';
 import { canJoin, type InviteRow, StaffInvitesRepository } from './staff-invites.repository';
 
 const INVITE_MS = 7 * 86_400_000;
-const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
 const toInvite = ({ id, email, role, expiresAt }: InviteRow): StaffInvite => ({
   id,
@@ -64,12 +63,12 @@ export class StaffInvitesService {
         HttpStatus.CONFLICT,
       );
     }
-    const token = randomBytes(32).toString('base64url');
+    const { token, tokenHash } = createLinkToken();
     const { invite, brokerageName } = await this.invites.save({
       brokerageId,
       email,
       role,
-      tokenHash: hashToken(token),
+      tokenHash,
       expiresAt: new Date(Date.now() + INVITE_MS),
     });
     await this.record('staff.invite', user, ip, invite.id, { role });

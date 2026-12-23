@@ -1,4 +1,3 @@
-import { createHash, randomBytes } from 'node:crypto';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
   ERROR_CODES,
@@ -6,13 +5,13 @@ import {
   type SearchGroupHomesQuery,
   type SearchGroupMember,
 } from '@homes/shared';
+import { createLinkToken, hashToken } from '../../common/base/link-token';
 import { ok, pageOf } from '../../common/base/pagination';
 import { AppError } from '../../common/errors/app-error';
 import { toCard } from '../listings/listings.service';
 import { SearchGroupsRepository } from './search-groups.repository';
 
 const INVITE_MS = SEARCH_GROUP_INVITE_DAYS * 86_400_000;
-const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
 type Members = NonNullable<Awaited<ReturnType<SearchGroupsRepository['membersWith']>>>;
 
@@ -58,8 +57,8 @@ export class SearchGroupsService {
   }
 
   async invite(userId: string) {
-    const token = randomBytes(32).toString('base64url');
-    await this.groups.saveInvite(userId, hashToken(token), new Date(Date.now() + INVITE_MS));
+    const { token, tokenHash } = createLinkToken();
+    await this.groups.saveInvite(userId, tokenHash, new Date(Date.now() + INVITE_MS));
     return ok({ token });
   }
 

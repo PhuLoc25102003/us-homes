@@ -29,7 +29,9 @@ export const ACTIVITY_ACTIONS = {
     'user.unlock',
   ],
   clients: [
+    'lead.create',
     'lead.update',
+    'lead.tour',
     'lead.assign',
     'lead.export',
     'seller-request.update',
