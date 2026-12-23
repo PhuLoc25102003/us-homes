@@ -591,6 +591,19 @@ test('site support finds an account, makes it an agent, locks it, and all of it 
   await expectAccessible(page);
 });
 
+test('opening an account right after typing works on a slow network', async ({ page }) => {
+  await logIn(page, 'admin@example.com');
+  await expect(page).toHaveURL(/\/account\/homes$/);
+  await page.goto('/account/users');
+  await page.route(/account\/users\/.*_rsc/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  await page.getByLabel('Name or email').fill('e');
+  await page.getByRole('main').getByRole('list').last().getByRole('link').first().click();
+  await expect(page).toHaveURL(/\/account\/users\/.+/);
+});
+
 test('a manager finds a home, edits it and comes back to the same list', async ({ page }) => {
   await logIn(page, 'manager@example.com');
   await expect(page).toHaveURL(/\/account\/homes$/);

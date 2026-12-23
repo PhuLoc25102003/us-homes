@@ -42,7 +42,8 @@ export function UserList() {
           value: text,
           onCommit: (value) => {
             setText(value);
-            filter({});
+            // Ghi lại URL khi không cần sẽ huỷ lượt mở trang đang chạy, nếu vừa gõ vừa bấm tên.
+            if (state.page !== 1) filter({});
           },
         }}
         filters={[
