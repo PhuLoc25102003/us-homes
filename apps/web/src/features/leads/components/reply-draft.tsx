@@ -38,7 +38,7 @@ export function ReplyDraft({ lead }: { lead: Lead }) {
           {t('reply.write')}
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-w-2xl">
         <DialogTitle className="font-display text-h1 font-light break-words">
           {t('reply.title', { name: lead.name })}
         </DialogTitle>
@@ -111,7 +111,7 @@ function Draft({ lead, onSent }: { lead: Lead; onSent: () => void }) {
           onChange={(event) => setText(event.target.value)}
         />
       </Field>
-      <div className="flex flex-wrap gap-2 *:flex-auto">
+      <div className="flex flex-wrap gap-2 max-sm:*:flex-auto">
         {email ? (
           <Button asChild>
             <a href={mailUrl(email, t('reply.subject', { address }), text)} onClick={markContacted}>

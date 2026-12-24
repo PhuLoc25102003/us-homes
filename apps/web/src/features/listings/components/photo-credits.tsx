@@ -22,7 +22,7 @@ export function PhotoCredits({
         <span key={url}>
           {index > 0 ? ', ' : ''}
           <a href={url} className="underline underline-offset-2">
-            {author}
+            <bdi>{author}</bdi>
           </a>
         </span>
       ))}{' '}

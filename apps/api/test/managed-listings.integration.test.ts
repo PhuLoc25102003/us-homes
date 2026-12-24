@@ -80,7 +80,7 @@ describe('danh sách nhà của công ty', () => {
   });
 
   it('kèm số người lưu và số khách, không cho biết là ai', async () => {
-    const { home, agentA } = await twoBrokerages();
+    const { home, agentA, colleagueA, managerA } = await twoBrokerages();
     const buyer = await createUser(app);
     await prisma.savedHome.create({ data: { userId: buyer.id, listingId: home.id } });
     for (const name of ['Ann', 'Bob']) {
@@ -91,6 +91,17 @@ describe('danh sách nhà của công ty', () => {
     const { body } = await http().get(`${URL}/managed`).set(agentA.auth).expect(200);
     expect(body.data[0]).toMatchObject({ savedCount: 1, leadCount: 2 });
     expect(JSON.stringify(body)).not.toMatch(/secret|Ann|user-\d/);
+
+    // Quản lý thấy số của cả công ty, đồng nghiệp thì không, kể cả trong file tải về.
+    const seen = async (path: string, { auth }: typeof agentA) =>
+      http().get(`${URL}/${path}`).set(auth).expect(200);
+    expect((await seen('managed', managerA)).body.data[0]).toMatchObject({ leadCount: 2 });
+    expect((await seen('managed', colleagueA)).body.data[0]).toMatchObject({
+      savedCount: null,
+      leadCount: null,
+    });
+    expect((await seen('export', agentA)).text.trim()).toMatch(/,2,1$/);
+    expect((await seen('export', colleagueA)).text.trim()).toMatch(/,,$/);
   });
 
   it('hai người chưa thuộc công ty nào không thấy nhà của nhau', async () => {

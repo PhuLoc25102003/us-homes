@@ -13,7 +13,7 @@ import { useLocalePath } from '@/lib/use-locale-path';
 import { cn } from '@/lib/utils';
 import { useHomeOffer, useHomeOpinion } from '../hooks';
 import { ListingCard } from './listing-card';
-import { ListingGrid, ListingGridSkeleton } from './listing-grid';
+import { INNER_CARD, ListingGrid, ListingGridSkeleton, ListingWithActions } from './listing-grid';
 
 const CHOICES = [
   { value: 'liked', icon: Heart, chosen: 'border-primary bg-primary-soft text-primary' },
@@ -108,15 +108,19 @@ export function HomesForYou({ token }: { token: string }) {
         </p>
         <ListingGrid>
           {homes.map((home, index) => (
-            <li key={home.id} className="flex flex-col gap-3">
-              <ListingCard
-                listing={home}
-                priority={index === 0}
-                canSave={false}
-                className="h-auto flex-1"
-              />
+            <ListingWithActions
+              key={home.id}
+              card={
+                <ListingCard
+                  listing={home}
+                  priority={index === 0}
+                  canSave={false}
+                  className={INNER_CARD}
+                />
+              }
+            >
               <Opinion token={token} home={home} />
-            </li>
+            </ListingWithActions>
           ))}
         </ListingGrid>
       </>

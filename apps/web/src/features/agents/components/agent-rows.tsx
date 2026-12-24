@@ -33,7 +33,7 @@ export function AgentRows({ agents, nameAs: Name, shown = agents.length, locale,
               photoUrl={agent.photoUrl}
               alt={t('agents.photoAlt', { name: agent.name })}
               sizes="(min-width: 1024px) 176px, 88px"
-              className="aspect-[4/5] self-start font-display text-city font-light"
+              className="aspect-[4/5] self-start rounded-t-full font-display text-city font-light"
             />
             <div className="flex min-w-0 flex-col">
               <Name className="font-display text-h1 font-light tracking-tight text-balance break-words lg:text-city">
@@ -68,7 +68,7 @@ export function AgentRows({ agents, nameAs: Name, shown = agents.length, locale,
             </div>
           </div>
           {agent.homePhotos.length > 0 ? (
-            <div className="flex h-24 gap-1 sm:h-40 lg:h-full lg:min-h-55">
+            <div className="flex h-24 gap-1.5 overflow-clip rounded-2xl sm:h-40 lg:gap-2 lg:h-full lg:min-h-55">
               {agent.homePhotos.map((url, index) => (
                 <div
                   key={`${index}-${url}`}

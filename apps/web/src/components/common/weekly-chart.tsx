@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useLocale } from '@/lib/use-locale';
 import { cn } from '@/lib/utils';
-import { FRAME } from './message-list';
+import { FRAME } from './frame';
 import type { Week } from './weekly-bars';
 
 /** Ít hơn chừng này thì cột cao thấp chỉ là ngẫu nhiên, vẽ ra dễ hiểu lầm. */

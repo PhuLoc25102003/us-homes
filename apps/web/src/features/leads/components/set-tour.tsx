@@ -149,7 +149,7 @@ function TourForm({ lead, onSaved }: { lead: Lead; onSaved: (sent: Sent) => void
           )}
         />
       </Field>
-      <div className="col-span-2 flex flex-col gap-2">
+      <div className="col-span-2 flex flex-col gap-2 sm:items-end">
         <FieldError>
           {setTour.isError
             ? t(setTour.isWrongTime ? 'visitTime.errors.date' : 'visitTime.errors.save')

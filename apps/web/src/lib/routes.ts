@@ -22,7 +22,7 @@ export const routes = {
   overview: '/account/overview',
   savedHomes: '/account/saved',
   sentMessages: '/account/messages',
-  visitNotes: (id: string) => `/account/saved/${encodeURIComponent(id)}`,
+  homeNotes: (id: string) => `/account/saved?notes=${encodeURIComponent(id)}`,
   searchTogether: '/account/saved/together',
   compareHomes: '/account/saved/compare',
   manageHomes: '/account/homes',

@@ -43,7 +43,7 @@ export function AddClient() {
           {t('client.add')}
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-w-3xl">
         <DialogTitle className="font-display text-h1 font-light">{t('client.add')}</DialogTitle>
         <DialogDescription className="mt-2 text-text-muted">{t('client.hint')}</DialogDescription>
         <ClientForm onAdded={() => setIsOpen(false)} />
@@ -71,23 +71,25 @@ function ClientForm({ onAdded }: { onAdded: () => void }) {
     }),
   );
   return (
-    <form noValidate onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
-      {CONTACT.map(({ name, type }) => (
-        <Field key={name}>
-          <FieldLabel htmlFor={`${id}-${name}`}>{t(`client.${name}`)}</FieldLabel>
-          <Input
-            id={`${id}-${name}`}
-            type={type}
-            autoComplete="off"
-            invalid={Boolean(errors[name])}
-            aria-describedby={errors[name] ? `${id}-${name}-error` : undefined}
-            {...form.register(name, name === 'name' ? undefined : { setValueAs: orUndefined })}
-          />
-          <FieldError id={`${id}-${name}-error`}>
-            {errors[name] ? t(`client.errors.${name}`) : null}
-          </FieldError>
-        </Field>
-      ))}
+    <form noValidate onSubmit={onSubmit} className="mt-6 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+      <div className="flex min-w-0 flex-col gap-4">
+        {CONTACT.map(({ name, type }) => (
+          <Field key={name}>
+            <FieldLabel htmlFor={`${id}-${name}`}>{t(`client.${name}`)}</FieldLabel>
+            <Input
+              id={`${id}-${name}`}
+              type={type}
+              autoComplete="off"
+              invalid={Boolean(errors[name])}
+              aria-describedby={errors[name] ? `${id}-${name}-error` : undefined}
+              {...form.register(name, name === 'name' ? undefined : { setValueAs: orUndefined })}
+            />
+            <FieldError id={`${id}-${name}-error`}>
+              {errors[name] ? t(`client.errors.${name}`) : null}
+            </FieldError>
+          </Field>
+        ))}
+      </div>
       <HomeField
         value={listingId}
         onChange={(next) =>
@@ -95,14 +97,16 @@ function ClientForm({ onAdded }: { onAdded: () => void }) {
         }
         error={errors.listingId ? t('client.errors.home') : null}
       />
-      <Field>
+      <Field className="sm:col-span-2">
         <FieldLabel htmlFor={`${id}-note`}>{t('inbox.noteLabel')}</FieldLabel>
         <Textarea id={`${id}-note`} rows={3} maxLength={1000} {...form.register('note')} />
       </Field>
-      <FieldError>{add.isError ? t('client.failed') : null}</FieldError>
-      <Button type="submit" loading={add.isPending}>
-        {t('client.add')}
-      </Button>
+      <div className="flex flex-col gap-2 sm:col-span-2 sm:items-end">
+        <FieldError>{add.isError ? t('client.failed') : null}</FieldError>
+        <Button type="submit" loading={add.isPending}>
+          {t('client.add')}
+        </Button>
+      </div>
     </form>
   );
 }
@@ -120,7 +124,10 @@ function HomeField({ value, onChange, error }: HomeFieldProps) {
   const [text, setText] = useState('');
   const homes = useClientHomes(text);
   return (
-    <fieldset className="flex flex-col gap-2" aria-describedby={error ? `${id}-error` : undefined}>
+    <fieldset
+      className="flex min-w-0 flex-col gap-2"
+      aria-describedby={error ? `${id}-error` : undefined}
+    >
       <legend className="mb-1 text-small font-medium">{t('client.home')}</legend>
       <label htmlFor={id} className="sr-only">
         {t('client.homeSearch')}

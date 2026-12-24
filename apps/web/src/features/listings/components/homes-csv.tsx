@@ -21,9 +21,9 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { FieldError } from '@/components/ui/field';
-import { downloadFile } from '@/lib/download-file';
 import { useAssignees } from '@/lib/use-assignees';
 import { useCheckCsv, useDownloadHomes, useImportCsv } from '../hooks';
+import { readHomesFile } from '../read-homes-file';
 import type { ManagedFilter } from '../search-params';
 import { AgentPicker } from './agent-picker';
 
@@ -32,7 +32,7 @@ interface Props {
   filter: ManagedFilter;
   /** Số nhà đang lọc, tức số nhà trong file tải về. */
   total: number;
-  /** Lọc ra nhà chưa có ảnh: CSV không mang theo ảnh. */
+  /** Lọc ra nhà chưa có ảnh: bảng tính không mang theo ảnh. */
   onShowNoPhotos: () => void;
 }
 
@@ -40,12 +40,8 @@ interface Props {
 const inWords = (codes: readonly string[]) =>
   codes.map((code) => code.replaceAll('_', ' ')).join(', ');
 
-const downloadTemplate = () =>
-  // Dấu BOM để Excel đọc đúng chữ có dấu.
-  downloadFile(
-    'homes-template.csv',
-    new Blob([`\uFEFF${Object.values(LISTING_CSV_COLUMNS).join(',')}\r\n`], { type: 'text/csv' }),
-  );
+/** Trang `Homes` để điền, có ô chọn Type và Status. Trang `Example` chỉ để xem. */
+const TEMPLATE = '/files/homes-template.xlsx';
 
 /** Tải danh sách nhà về bảng tính, hoặc thêm nhiều nhà từ bảng tính. */
 export function HomesCsv(props: Props) {
@@ -61,7 +57,7 @@ export function HomesCsv(props: Props) {
           {t('csv.open')}
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-w-3xl">
         <DialogTitle className="font-display text-h1 font-light">{t('csv.title')}</DialogTitle>
         <DialogDescription className="mt-2 text-text-muted">{t('csv.hint')}</DialogDescription>
         <div className="mt-6 flex flex-col gap-6">
@@ -84,7 +80,7 @@ function Export({ filter, total }: Pick<Props, 'filter' | 'total'>) {
   const { t } = useTranslation();
   const download = useDownloadHomes();
   return (
-    <section className="flex flex-col items-start gap-2">
+    <section className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
       <h3 className="text-h3 font-semibold">{t('csv.download')}</h3>
       <Button
         variant="secondary"
@@ -128,8 +124,8 @@ function Import({
     add.reset();
     check.reset();
     if (agentId === '') return setError('agent');
-    const text = await file.text();
-    if (text.length === 0 || text.length > MAX_CSV_CHARS) return setError('file');
+    const text = await readHomesFile(file);
+    if (!text || text.length > MAX_CSV_CHARS) return setError('file');
     setError(null);
     setCsv(text);
     check.mutate({ csv: text, agentId });
@@ -171,12 +167,14 @@ function Import({
         </div>
       ) : null}
       <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" onClick={downloadTemplate}>
-          <Download aria-hidden className="size-5" />
-          {t('csv.template')}
+        <Button asChild variant="secondary">
+          <a href={TEMPLATE} download>
+            <Download aria-hidden className="size-5" />
+            {t('csv.template')}
+          </a>
         </Button>
         <FilePicker
-          accept=".csv,text/csv"
+          accept=".xlsx,.csv,text/csv"
           variant="secondary"
           loading={check.isPending}
           disabled={add.isPending}

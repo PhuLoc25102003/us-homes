@@ -63,7 +63,7 @@ export function PhotoDetails({
           event.preventDefault();
           onReturnFocus();
         }}
-        className="max-w-lg px-5 py-5 sm:px-6 sm:py-6"
+        className="max-w-4xl px-5 py-5 sm:px-6 sm:py-6"
       >
         <div className="mb-3 flex items-center justify-between gap-2">
           <DialogTitle className="text-h3 font-semibold">
@@ -95,59 +95,61 @@ export function PhotoDetails({
             </DialogClose>
           </div>
         </div>
-        <div className="relative mb-4 aspect-[3/2] overflow-hidden rounded-md bg-surface-muted">
-          <Image
-            src={photo.url}
-            alt={photo.alt || t('photoEditor.photo', { number })}
-            fill
-            sizes="(min-width: 640px) 464px, 100vw"
-            className="object-contain"
-          />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <Field className="col-span-2">
-            <FieldLabel htmlFor={`${id}-alt`}>{t('photoEditor.alt')}</FieldLabel>
-            <Input
-              key={photo.id}
-              ref={alt}
-              id={`${id}-alt`}
-              maxLength={200}
-              defaultValue={photo.alt}
-              placeholder={t('photoEditor.altHint')}
-              onBlur={saveAlt}
+        <div className="grid gap-x-6 gap-y-4 md:grid-cols-[3fr_2fr]">
+          <div className="relative aspect-[3/2] overflow-hidden rounded-md bg-surface-muted">
+            <Image
+              src={photo.url}
+              alt={photo.alt || t('photoEditor.photo', { number })}
+              fill
+              sizes="(min-width: 768px) 500px, 100vw"
+              className="object-contain"
             />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor={`${id}-position`}>{t('photoEditor.position')}</FieldLabel>
-            <Select
-              id={`${id}-position`}
-              value={String(number)}
-              onValueChange={(value) => onMove(Number(value) - 1)}
-              options={Array.from({ length: count }, (_, at) => ({
-                value: String(at + 1),
-                label: at === 0 ? t('photoEditor.first') : String(at + 1),
-              }))}
-            />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor={`${id}-light`}>{t('photoEditor.light')}</FieldLabel>
-            <Select
-              id={`${id}-light`}
-              value={photo.light ?? ''}
-              onValueChange={(value) =>
-                onChange({ light: PHOTO_LIGHTS.find((light) => light === value) ?? null })
-              }
-              options={[
-                { value: '', label: t('photoEditor.lights.none') },
-                ...PHOTO_LIGHTS.map((value) => ({
-                  value,
-                  label: t(`photoEditor.lights.${value}`),
-                })),
-              ]}
-            />
-          </Field>
-          <div className="col-span-2">
-            <RemovePhoto listingId={listingId} photo={photo} number={number} />
+          </div>
+          <div className="grid grid-cols-2 content-start gap-3">
+            <Field className="col-span-2">
+              <FieldLabel htmlFor={`${id}-alt`}>{t('photoEditor.alt')}</FieldLabel>
+              <Input
+                key={photo.id}
+                ref={alt}
+                id={`${id}-alt`}
+                maxLength={200}
+                defaultValue={photo.alt}
+                placeholder={t('photoEditor.altHint')}
+                onBlur={saveAlt}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor={`${id}-position`}>{t('photoEditor.position')}</FieldLabel>
+              <Select
+                id={`${id}-position`}
+                value={String(number)}
+                onValueChange={(value) => onMove(Number(value) - 1)}
+                options={Array.from({ length: count }, (_, at) => ({
+                  value: String(at + 1),
+                  label: at === 0 ? t('photoEditor.first') : String(at + 1),
+                }))}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor={`${id}-light`}>{t('photoEditor.light')}</FieldLabel>
+              <Select
+                id={`${id}-light`}
+                value={photo.light ?? ''}
+                onValueChange={(value) =>
+                  onChange({ light: PHOTO_LIGHTS.find((light) => light === value) ?? null })
+                }
+                options={[
+                  { value: '', label: t('photoEditor.lights.none') },
+                  ...PHOTO_LIGHTS.map((value) => ({
+                    value,
+                    label: t(`photoEditor.lights.${value}`),
+                  })),
+                ]}
+              />
+            </Field>
+            <div className="col-span-2">
+              <RemovePhoto listingId={listingId} photo={photo} number={number} />
+            </div>
           </div>
         </div>
       </DialogContent>

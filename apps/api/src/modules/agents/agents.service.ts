@@ -7,6 +7,7 @@ import {
   type AgentSummary,
   type AppLocale,
   type CursorPagination,
+  type SetAwayInput,
   type StaffQuery,
   type StaffRole,
   type UpdateAgentProfileInput,
@@ -14,7 +15,7 @@ import {
 import { AccountMailer } from '../../common/auth/account-mailer';
 import { nameCursor, readNameCursor } from '../../common/base/name-cursor';
 import { cursorPage, ok } from '../../common/base/pagination';
-import { awayDay } from '../../common/base/weeks';
+import { awayPeriod } from '../../common/base/weeks';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError, forbiddenError } from '../../common/errors/app-error';
 import type { Env } from '../../config/env';
@@ -29,7 +30,7 @@ import { type AgentRow, AgentsRepository } from './agents.repository';
 type ProfileRow = NonNullable<Awaited<ReturnType<AgentsRepository['findProfile']>>>;
 
 function toProfile(
-  { displayName, licenseNumber, awayUntil, agentProfile }: ProfileRow,
+  { displayName, licenseNumber, awayFrom, awayUntil, agentProfile }: ProfileRow,
   canUploadPhoto: boolean,
 ): AgentProfile {
   return {
@@ -38,7 +39,7 @@ function toProfile(
     photoUrl: agentProfile?.photoUrl ?? null,
     bio: agentProfile?.bio ?? '',
     isPublished: agentProfile?.isPublished ?? false,
-    awayUntil: awayDay(awayUntil),
+    ...awayPeriod({ awayFrom, awayUntil }),
     canUploadPhoto,
   };
 }
@@ -81,11 +82,11 @@ export class AgentsService {
     const page = cursorPage(rows, limit, nameCursor);
     return {
       ...page,
-      data: page.data.map(({ displayName, lockedAt, awayUntil, ...member }) => ({
+      data: page.data.map(({ displayName, lockedAt, awayFrom, awayUntil, ...member }) => ({
         ...member,
         name: displayName,
         isLocked: lockedAt !== null,
-        awayUntil: awayDay(awayUntil),
+        ...awayPeriod({ awayFrom, awayUntil }),
         isSelf: member.id === user.id,
       })),
     };
@@ -104,6 +105,7 @@ export class AgentsService {
       createdAt,
       lockedAt,
       lockedByManager,
+      awayFrom,
       awayUntil,
       agentProfile,
       _count,
@@ -114,7 +116,7 @@ export class AgentsService {
       name: displayName,
       createdAt: createdAt.toISOString(),
       isLocked: lockedAt !== null,
-      awayUntil: awayDay(awayUntil),
+      ...awayPeriod({ awayFrom, awayUntil }),
       isLockedBySupport: lockedAt !== null && !lockedByManager,
       isPublished: agentProfile?.isPublished ?? false,
       homeCount: _count.listings,
@@ -160,9 +162,17 @@ export class AgentsService {
   }
 
   /** Khách đang có vẫn của người nghỉ; chỉ khách mới tới người khác. */
-  async setAway(id: string, until: string | null, user: CurrentUserData, ip: string) {
-    const from = awayDay(await this.agents.setAway(id, until === null ? null : new Date(until)));
-    if (from === until) return;
+  async setAway(id: string, { from, until }: SetAwayInput, user: CurrentUserData, ip: string) {
+    const away = {
+      awayFrom: from && until ? new Date(from) : null,
+      awayUntil: until ? new Date(until) : null,
+    };
+    const before = awayPeriod(await this.agents.setAway(id, away));
+    const after = awayPeriod(away);
+    const changes = (['awayFrom', 'awayUntil'] as const)
+      .filter((field) => before[field] !== after[field])
+      .map((field) => ({ field, from: before[field], to: after[field] }));
+    if (changes.length === 0) return;
     await this.audit.record({
       actorId: user.id,
       brokerageId: user.brokerageId,
@@ -170,7 +180,7 @@ export class AgentsService {
       entity: 'user',
       entityId: id,
       ip,
-      meta: { changes: [{ field: 'awayUntil', from, to: until }] },
+      meta: { changes },
     });
   }
 

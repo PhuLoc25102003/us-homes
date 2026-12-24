@@ -50,6 +50,7 @@ import type {
   UpdateLeadInput,
 } from '@homes/shared';
 import type { FastifyRequest } from 'fastify';
+import { EXCEL_TYPE } from '../../common/base/table-file';
 import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
@@ -148,19 +149,17 @@ export class LeadsController {
   @Get('export')
   @Roles('BROKER_ADMIN')
   @ApiCookieAuth()
-  @Header('Content-Type', 'text/csv; charset=utf-8')
-  @Header('Content-Disposition', 'attachment; filename="clients.csv"')
   @Header('Cache-Control', 'no-store')
-  @ApiOperation({ summary: 'CSV file with the newest leads of the brokerage' })
+  @ApiOperation({ summary: 'CSV or Excel file with the newest leads of the brokerage' })
   @ApiZodQuery(leadExportQuerySchema)
-  @ApiProduces('text/csv')
+  @ApiProduces('text/csv', EXCEL_TYPE)
   @ApiOkResponse({ schema: { type: 'string' } })
-  exportCsv(
-    @Query(new ZodValidationPipe(leadExportQuerySchema)) { locale }: LeadExportQuery,
+  exportFile(
+    @Query(new ZodValidationPipe(leadExportQuerySchema)) query: LeadExportQuery,
     @CurrentUser() user: CurrentUserData,
     @Req() request: FastifyRequest,
   ) {
-    return this.leads.exportCsv(locale, user, request.ip);
+    return this.leads.exportFile(query, user, request.ip);
   }
 
   @Get('counts')

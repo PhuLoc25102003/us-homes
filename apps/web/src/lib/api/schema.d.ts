@@ -901,8 +901,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** CSV file with the homes that match the managed list filters */
-        get: operations["ListingsController_exportCsv"];
+        /** CSV or Excel file with the homes that match the managed list filters */
+        get: operations["ListingsController_exportFile"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1405,8 +1405,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** CSV file with the newest leads of the brokerage */
-        get: operations["LeadsController_exportCsv"];
+        /** CSV or Excel file with the newest leads of the brokerage */
+        get: operations["LeadsController_exportFile"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4108,8 +4108,8 @@ export interface operations {
                             } | null;
                             agentName: string | null;
                             canEdit: boolean;
-                            savedCount: number;
-                            leadCount: number;
+                            savedCount: number | null;
+                            leadCount: number | null;
                             removedAt: string | null;
                         }[];
                         meta: {
@@ -4222,7 +4222,7 @@ export interface operations {
             };
         };
     };
-    ListingsController_exportCsv: {
+    ListingsController_exportFile: {
         parameters: {
             query?: {
                 text?: string;
@@ -4230,6 +4230,7 @@ export interface operations {
                 agentId?: string;
                 needs?: "photos" | "details" | "quiet";
                 sort?: "newest" | "priceHigh" | "priceLow" | "messages" | "saves";
+                format?: "csv" | "xlsx";
             };
             header?: never;
             path?: never;
@@ -4243,6 +4244,7 @@ export interface operations {
                 };
                 content: {
                     "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
         };
@@ -5737,10 +5739,11 @@ export interface operations {
             };
         };
     };
-    LeadsController_exportCsv: {
+    LeadsController_exportFile: {
         parameters: {
             query?: {
                 locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                format?: "csv" | "xlsx";
             };
             header?: never;
             path?: never;
@@ -5754,6 +5757,7 @@ export interface operations {
                 };
                 content: {
                     "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
         };
@@ -6630,6 +6634,7 @@ export interface operations {
                             bio: string;
                             licenseNumber: string | null;
                             isPublished: boolean;
+                            awayFrom: string | null;
                             awayUntil: string | null;
                             canUploadPhoto: boolean;
                         };
@@ -6668,6 +6673,7 @@ export interface operations {
                             bio: string;
                             licenseNumber: string | null;
                             isPublished: boolean;
+                            awayFrom: string | null;
                             awayUntil: string | null;
                             canUploadPhoto: boolean;
                         };
@@ -6704,6 +6710,7 @@ export interface operations {
                             bio: string;
                             licenseNumber: string | null;
                             isPublished: boolean;
+                            awayFrom: string | null;
                             awayUntil: string | null;
                             canUploadPhoto: boolean;
                         };
@@ -6733,6 +6740,7 @@ export interface operations {
                             bio: string;
                             licenseNumber: string | null;
                             isPublished: boolean;
+                            awayFrom: string | null;
                             awayUntil: string | null;
                             canUploadPhoto: boolean;
                         };
@@ -6751,6 +6759,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @default null */
+                    from?: string | null;
                     until: string | null;
                 };
             };
@@ -6792,6 +6802,7 @@ export interface operations {
                             role: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
                             mfaEnabled: boolean;
                             isLocked: boolean;
+                            awayFrom: string | null;
                             awayUntil: string | null;
                             isSelf: boolean;
                         }[];
@@ -6858,6 +6869,7 @@ export interface operations {
                             role: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
                             mfaEnabled: boolean;
                             isLocked: boolean;
+                            awayFrom: string | null;
                             awayUntil: string | null;
                             createdAt: string;
                             licenseNumber: string | null;
@@ -6910,6 +6922,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @default null */
+                    from?: string | null;
                     until: string | null;
                 };
             };

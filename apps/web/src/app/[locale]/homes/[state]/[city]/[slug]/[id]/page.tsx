@@ -9,6 +9,7 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { cache } from 'react';
 import { AppLink } from '@/components/common/app-link';
+import { PANEL } from '@/components/common/frame';
 import { JsonLd } from '@/components/common/json-ld';
 import { Button } from '@/components/ui/button';
 import { AgentCard } from '@/features/agents/components/agent-card';
@@ -146,7 +147,7 @@ export default async function ListingPage({ params }: Props) {
       <PhotoGallery listingId={listing.id} photos={listing.photos} address={address} />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
-        <div className="flex min-w-0 flex-col gap-8">
+        <div className="flex min-w-0 flex-col gap-6">
           <header className="flex items-start justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-x-3">
@@ -170,7 +171,7 @@ export default async function ListingPage({ params }: Props) {
           <OpenHouses openHouses={listing.openHouses} />
           <HomeFacts listing={listing} t={t} />
           {listing.description ? (
-            <section>
+            <section className={PANEL}>
               <h2 className="text-h3 font-semibold">{t('listing.description')}</h2>
               <p className="mt-2 max-w-[65ch] whitespace-pre-line">{listing.description}</p>
             </section>

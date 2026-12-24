@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { AppLink } from './app-link';
-import { FRAME, LIST_ROW } from './message-list';
+import { FRAME, LIST_ROW } from './frame';
 
 interface PanelProps {
   title: string;

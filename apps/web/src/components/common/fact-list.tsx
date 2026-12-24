@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import { FRAME } from './message-list';
+import { FRAME } from './frame';
 
 /** Thông tin một người hay một vật: nhãn và giá trị, xếp hai hay ba cột khi đủ rộng. */
 export function FactList({ facts }: { facts: { label: string; value: ReactNode }[] }) {

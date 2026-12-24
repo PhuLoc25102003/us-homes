@@ -36,25 +36,25 @@ export function AreaHomes({ area, locale, t }: { area: Area; locale: Locale; t: 
 
   return (
     <div data-full-bleed="below-header" className="pb-16 lg:pb-24">
-      <header className={cn('on-brand', photo && 'grid lg:min-h-[34rem] lg:grid-cols-[53fr_47fr]')}>
+      <header
+        className={cn(
+          'on-brand gutter',
+          photo && 'grid items-center gap-x-20 lg:grid-cols-[1fr_minmax(0,30rem)]',
+        )}
+      >
         {photo ? (
-          <div className="relative aspect-[16/10] overflow-hidden lg:aspect-auto">
+          <div className="relative mt-6 aspect-square w-56 overflow-hidden rounded-full sm:w-72 lg:order-last lg:my-12 lg:w-full">
             <Image
               src={photo.src}
               alt={t('listing.photoAlt', { address: area.cityPlace })}
               fill
               priority
-              sizes="(min-width: 1024px) 53vw, 100vw"
+              sizes="(min-width: 1024px) 30rem, 18rem"
               className="object-cover"
             />
           </div>
         ) : null}
-        <div
-          className={cn(
-            'flex min-w-0 flex-col items-start gap-6 pt-4 pb-10 lg:gap-8 lg:pb-14',
-            photo ? 'max-lg:gutter lg:gutter-end lg:pt-8 lg:ps-20' : 'gutter',
-          )}
-        >
+        <div className="flex min-w-0 flex-col items-start gap-6 self-stretch pt-4 pb-10 lg:gap-8 lg:pt-8 lg:pb-14">
           <AppLink
             href={localePath(locale, zip ? routes.area(state, city) : routes.areas)}
             className="-ms-1 inline-flex min-h-11 items-center gap-1 text-brand-muted hover:text-brand-fg"
@@ -107,7 +107,7 @@ export function AreaHomes({ area, locale, t }: { area: Area; locale: Locale; t: 
         ) : null}
         {!zip && zips.length > 0 ? (
           <nav aria-labelledby="area-zips" className="flex flex-col gap-4">
-            <h2 id="area-zips" className="text-h2 font-medium tracking-tight">
+            <h2 id="area-zips" className="font-display text-h1 font-light text-balance">
               {t('area.zips')}
             </h2>
             <ul className="flex flex-wrap gap-2">
@@ -136,7 +136,7 @@ function OtherAreas({ areas, locale, t }: { areas: Area['others']; locale: Local
   return (
     <nav aria-labelledby="other-areas" className="flex flex-col gap-4 lg:gap-6">
       <div className="flex flex-wrap items-center justify-between gap-x-6">
-        <h2 id="other-areas" className="text-h2 font-medium tracking-tight">
+        <h2 id="other-areas" className="font-display text-h1 font-light text-balance">
           {t('area.others')}
         </h2>
         <AppLink

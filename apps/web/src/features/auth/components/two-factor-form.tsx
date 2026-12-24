@@ -28,7 +28,7 @@ export function TwoFactorForm() {
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
-      router.push(toPath(homeOf(await finish.mutateAsync(values))));
+      router.replace(toPath(homeOf(await finish.mutateAsync(values))));
     } catch {
       /* hiển thị qua finish.isError */
     }

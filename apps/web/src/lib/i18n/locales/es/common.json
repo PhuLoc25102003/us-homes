@@ -764,7 +764,7 @@
     "toursMore": "Mostrar más visitas",
     "toursEmptyTitle": "No hay visitas próximas",
     "toursEmptyHint": "Cuando un comprador pida visitar una casa, el día aparecerá aquí hasta que cierres el mensaje.",
-    "download": "Descargar CSV",
+    "download": "Descargar archivo de Excel",
     "downloaded": "Archivo descargado. Contiene como máximo los {{max}} mensajes más recientes.",
     "downloadFailed": "No pudimos crear el archivo. Inténtalo de nuevo.",
     "due": "Llamar hoy",
@@ -774,6 +774,8 @@
     "dueEmptyHint": "Pon un día para llamar en cualquier mensaje y aparecerá aquí ese día."
   },
   "profile": {
+    "photoTitle": "Foto",
+    "detailsTitle": "Datos",
     "title": "Tu perfil público",
     "intro": "Compradores y vendedores lo ven en la página de inicio y en Nuestros agentes.",
     "name": "Nombre",
@@ -869,7 +871,7 @@
     "saveName": "Guardar nombre",
     "nameSaved": "Tu nombre cambió.",
     "nameFailed": "No pudimos cambiar tu nombre. Inténtalo de nuevo.",
-    "nameHint": "Tu perfil público también usa este nombre."
+    "editInProfile": "Cambiar tu nombre en Perfil público"
   },
   "twoFactor": {
     "title": "Escribe tu código",
@@ -1194,20 +1196,20 @@
     }
   },
   "note": {
-    "add": "Agregar una nota",
+    "title": "Notas",
+    "close": "Cerrar notas",
+    "add": "Agregar notas",
     "label": "Tu nota",
     "private": "Solo tú puedes verla.",
     "saving": "Guardando",
     "saved": "Guardada. Solo tú puedes verla.",
-    "failed": "No pudimos guardar tu nota.",
     "left_one": "Queda {{count}} carácter",
     "left_other": "Quedan {{count}} caracteres",
     "done": "Listo",
     "edit": "Editar nota"
   },
   "visit": {
-    "title": "Notas de la visita",
-    "intro": "Revisa esto mientras estás en la casa. Todo se guarda al tocar y solo tú puedes verlo.",
+    "title": "Cuando la visites",
     "rating": "Tu calificación",
     "notRated": "Sin calificar",
     "score": "{{rating}} de {{max}}",
@@ -1218,8 +1220,6 @@
     "progress": "{{count}} de {{total}} revisados",
     "offline": "Sin conexión. Deja esta página abierta y guardaremos cuando vuelva.",
     "failed": "No pudimos guardar tu último cambio.",
-    "emptyTitle": "Esta casa no está en tus casas guardadas",
-    "emptyHint": "Primero guarda una casa y luego escribe las notas de la visita.",
     "disclaimer": "Esta lista te ayuda a recordar lo que viste. No reemplaza una inspección profesional de la casa.",
     "marks": {
       "good": "Bien",
@@ -1295,6 +1295,7 @@
       "rooms": "Más habitaciones",
       "newer": "Casa más nueva"
     },
+    "notListed": "{{choices, list}} no se puede usar: faltan datos en estas casas para compararlas.",
     "ask": "Elige una o más opciones y te diremos qué casa te conviene más.",
     "matchTitle": "{{address}} es la que mejor te queda",
     "match": "La que mejor te queda",
@@ -1758,18 +1759,18 @@
   "csv": {
     "open": "Hoja de cálculo",
     "title": "Casas en una hoja de cálculo",
-    "hint": "Usa un archivo CSV de Excel o Google Sheets.",
+    "hint": "Funciona con Excel y Google Sheets.",
     "download": "Descargar casas",
     "downloadCount_one": "Descargar {{count}} casa",
     "downloadCount_other": "Descargar {{count}} casas",
     "downloadFailed": "No pudimos crear el archivo. Inténtalo de nuevo.",
     "add": "Agregar muchas casas",
-    "stepTemplate": "Descarga la plantilla vacía.",
+    "stepTemplate": "Descarga la plantilla. La segunda hoja muestra un ejemplo.",
     "stepFill": "Escribe una casa por fila, hasta {{max}} casas. No cambies los nombres de las columnas. Sin estado significa Active.",
-    "stepCheck": "Guárdala como CSV y elígela aquí. La revisamos antes de agregar nada.",
+    "stepCheck": "Guarda el archivo y elígelo aquí. Lo revisamos antes de agregar nada.",
     "template": "Plantilla",
-    "choose": "Elegir archivo CSV",
-    "invalid": "No pudimos leer este archivo. Usa la plantilla, guárdala como CSV y no pases de {{max}} casas.",
+    "choose": "Elegir archivo",
+    "invalid": "No pudimos leer este archivo. Usa la plantilla, guárdala como .xlsx o .csv y no pases de {{max}} casas.",
     "checkFailed": "No pudimos revisar el archivo. Inténtalo de nuevo.",
     "ready_one": "{{count}} casa lista para agregar.",
     "ready_other": "{{count}} casas listas para agregar.",
@@ -1881,9 +1882,13 @@
     "hint": "Mientras no estés, los compradores nuevos pueden ir a otra persona. Conservas los clientes que ya tienes.",
     "set": "Marcar días libres",
     "until": "Libre hasta el {{day}}",
+    "between": "Libre del {{from}} al {{to}}",
+    "firstDay": "Primer día libre",
     "lastDay": "Último día libre",
     "save": "Guardar días libres",
     "back": "Ya volví",
+    "cancel": "Cancelar días libres",
+    "savedBetween": "Días libres guardados, del {{from}} al {{to}}.",
     "saved": "Días libres guardados hasta el {{day}}.",
     "cleared": "Días libres eliminados."
   },

@@ -85,10 +85,17 @@ export type ManagedState = inferParserType<typeof managedParsers>;
 /** Trang sửa nhà giữ bộ lọc trên URL, để nút quay lại về đúng chỗ đang xem. */
 export const serializeManaged = createSerializer(managedParsers);
 
-export const toManagedFilter = ({ text, status, agent, needs, sort, page }: ManagedState) => ({
+/** Giá trị `agent` trên URL khi agent chọn xem nhà của cả công ty. */
+export const EVERYONE = 'all';
+
+/** `mineId`: người chưa chọn gì thì chỉ xem nhà của chính mình. */
+export const toManagedFilter = (
+  { text, status, agent, needs, sort, page }: ManagedState,
+  mineId?: string,
+) => ({
   text: text.slice(0, 100),
   status: status ?? undefined,
-  agentId: agent ?? undefined,
+  agentId: agent === EVERYONE ? undefined : (agent ?? mineId),
   needs: needs ?? undefined,
   sort,
   page: Math.max(1, page),

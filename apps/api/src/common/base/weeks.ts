@@ -17,5 +17,23 @@ const LATEST_UTC_OFFSET_MS = 10 * 3_600_000;
 export const usToday = () =>
   new Date(new Date(Date.now() - LATEST_UTC_OFFSET_MS).toISOString().slice(0, 10));
 
-/** Ngày nghỉ đã qua thì người đó đi làm lại rồi. */
-export const awayDay = (until: Date | null) => (until && until >= usToday() ? dayOf(until) : null);
+interface AwayDays {
+  awayFrom: Date | null;
+  awayUntil: Date | null;
+}
+
+/** Kỳ nghỉ đang diễn ra hoặc sắp tới. Đã qua thì coi như không có; đã bắt đầu thì `awayFrom` là `null`. */
+export function awayPeriod({ awayFrom, awayUntil }: AwayDays) {
+  const today = usToday();
+  const isOver = !awayUntil || awayUntil < today;
+  return {
+    awayFrom: isOver || !awayFrom || awayFrom <= today ? null : dayOf(awayFrom),
+    awayUntil: isOver ? null : dayOf(awayUntil),
+  };
+}
+
+/** Hôm nay có nghỉ không. Kỳ nghỉ chưa tới thì vẫn đang đi làm. */
+export function isAway(days: AwayDays): boolean {
+  const { awayFrom, awayUntil } = awayPeriod(days);
+  return awayUntil !== null && awayFrom === null;
+}

@@ -53,7 +53,7 @@ export default async function StaffMemberPage({
         <StaffMemberFacts id={id} canManage={user?.role === 'BROKER_ADMIN' && user.id !== id} />
         {hasHomes ? (
           <section aria-labelledby="homes-title" className="flex flex-col gap-4">
-            <h2 id="homes-title" className="text-h2">
+            <h2 id="homes-title" className="font-display text-h1 font-light text-balance">
               {t('users.homes')}
             </h2>
             <AgentHomes agentId={id} />
@@ -61,7 +61,7 @@ export default async function StaffMemberPage({
         ) : null}
         {person ? (
           <section aria-labelledby="history-title" className="flex flex-col gap-4">
-            <h2 id="history-title" className="text-h2">
+            <h2 id="history-title" className="font-display text-h1 font-light text-balance">
               {t('activity.ofPerson')}
             </h2>
             <ActivityList personId={id} />

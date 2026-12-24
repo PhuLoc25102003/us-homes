@@ -12,7 +12,7 @@ import {
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AmountField, AmountRows, parseAmount } from '@/components/common/amounts';
-import { FRAME } from '@/components/common/message-list';
+import { FRAME } from '@/components/common/frame';
 import { Button } from '@/components/ui/button';
 import { cn, formatUsd } from '@/lib/utils';
 import { rememberDownPayment, useDownPayment } from '../down-payment';

@@ -63,7 +63,8 @@ export function LoginForm({ isContinuing, providers }: Props) {
   const enter = (user: AuthUser | null) => {
     // Người mua về lại căn nhà đang xem; nhân viên vào thẳng chỗ làm việc.
     const isGoingBack = user && !isStaff(user) && draft.returnTo;
-    router.push(isGoingBack || toPath(user ? homeOf(user) : routes.twoFactor));
+    // `replace`: bấm Back sau khi vào không quay lại form này.
+    router.replace(isGoingBack || toPath(user ? homeOf(user) : routes.twoFactor));
   };
   const logIn = form.handleSubmit(async (values) => {
     try {

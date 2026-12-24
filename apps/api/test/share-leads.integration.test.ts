@@ -35,8 +35,14 @@ async function company(autoAssign: boolean) {
   return { brokerageId, ann, ben, manager, listing };
 }
 
-const away = (id: string, days: number) =>
-  prisma.user.update({ where: { id }, data: { awayUntil: new Date(isoDay(days)) } });
+const away = (id: string, days: number, from: number | null = null) =>
+  prisma.user.update({
+    where: { id },
+    data: {
+      awayFrom: from === null ? null : new Date(isoDay(from)),
+      awayUntil: new Date(isoDay(days)),
+    },
+  });
 
 /** Khách gửi tin. Trả người được giao và người nhận mail. */
 async function ask(listingId: string) {
@@ -64,6 +70,19 @@ describe('tự giao khách mới', () => {
     expect(await ask(listing.id)).toMatchObject({ agentId: ben.id, mailed: [ben.email] });
     await away(ann.id, -3);
     expect(await ask(listing.id)).toMatchObject({ agentId: ann.id });
+  });
+
+  it('kỳ nghỉ chưa tới thì vẫn nhận khách, đã bắt đầu thì thôi', async () => {
+    const { ann, ben, listing, brokerageId } = await company(true);
+    await away(ann.id, 9, 5);
+    expect(await ask(listing.id)).toMatchObject({ agentId: ann.id });
+    // Người sắp nghỉ vẫn được chia nhà chưa có agent.
+    await prisma.user.update({ where: { id: ben.id }, data: { lockedAt: new Date() } });
+    const open = await createListing(app, { brokerageId });
+    expect(await ask(open.id)).toMatchObject({ agentId: ann.id });
+    await prisma.user.update({ where: { id: ben.id }, data: { lockedAt: null } });
+    await away(ann.id, 9, -2);
+    expect(await ask(listing.id)).toMatchObject({ agentId: ben.id });
   });
 
   it('không bật thì khách vẫn đứng tên agent, quản lý nhận mail để chia', async () => {
@@ -152,6 +171,39 @@ describe('báo nghỉ', () => {
     expect(logs.map(({ actorId }) => actorId)).toEqual([ann.id, manager.id, manager.id]);
     expect(logs[1]?.meta).toEqual({
       changes: [{ field: 'awayUntil', from: isoDay(5), to: isoDay(7) }],
+    });
+  });
+});
+
+describe('kỳ nghỉ nhiều ngày', () => {
+  it('hẹn trước được, sửa được, đi làm lại thì xoá cả hai ngày; ngày cuối trước ngày đầu thì 400', async () => {
+    const { ann } = await company(false);
+    const set = (from: string | null, until: string | null) =>
+      http().put('/api/v1/agents/me/away').set(ann.auth).send({ from, until });
+    const saved = async () => {
+      const { body } = await http().get('/api/v1/agents/me').set(ann.auth).expect(200);
+      const { awayFrom, awayUntil } = (
+        body as { data: { awayFrom: string | null; awayUntil: string | null } }
+      ).data;
+      return [awayFrom, awayUntil];
+    };
+    await set(isoDay(8), isoDay(5)).expect(400);
+    await set(isoDay(5), isoDay(8)).expect(204);
+    expect(await saved()).toEqual([isoDay(5), isoDay(8)]);
+    // Đã bắt đầu thì không còn là kỳ nghỉ sắp tới.
+    await set(isoDay(-3), isoDay(8)).expect(204);
+    expect(await saved()).toEqual([null, isoDay(8)]);
+    await set(null, null).expect(204);
+    expect(await saved()).toEqual([null, null]);
+    const [first] = await prisma.auditLog.findMany({
+      where: { action: 'staff.away' },
+      orderBy: { createdAt: 'asc' },
+    });
+    expect(first?.meta).toEqual({
+      changes: [
+        { field: 'awayFrom', from: null, to: isoDay(5) },
+        { field: 'awayUntil', from: null, to: isoDay(8) },
+      ],
     });
   });
 });

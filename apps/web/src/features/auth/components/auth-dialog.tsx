@@ -50,6 +50,7 @@ export function AuthDialog({ providers }: { providers: OAuthProvider[] }) {
     <Dialog open={prompt !== null} onOpenChange={(isOpen) => !isOpen && setPrompt(null)}>
       <DialogContent
         ref={content}
+        className="max-w-md"
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           opener.current = document.activeElement;

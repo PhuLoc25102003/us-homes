@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { AccountError } from '@/components/common/account-error';
 import { LinkDialog } from '@/components/common/link-dialog';
 import { LocalTime } from '@/components/common/local-time';
-import { FRAME } from '@/components/common/message-list';
+import { FRAME } from '@/components/common/frame';
 import { LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';

@@ -59,7 +59,7 @@ export default async function EditHomePage({
       <HydrationBoundary state={dehydrate(queryClient)}>
         <EditListing id={id} canAssign={canAssign} />
         <section aria-labelledby="history-title" className="flex flex-col gap-4">
-          <h2 id="history-title" className="text-h2">
+          <h2 id="history-title" className="font-display text-h1 font-light text-balance">
             {t('activity.ofHome')}
           </h2>
           <ListingActivity id={id} />

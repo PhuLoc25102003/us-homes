@@ -23,7 +23,7 @@ Lý do chọn màu, theo các trang đã xem ngày 22/12/2026:
 | Village Properties | Xanh mòng két đậm `#133e45` | Bw Beto Grande            |
 
 - Xanh dương đã được nhiều công ty lớn dùng. Xanh lá đậm vẫn cho cảm giác tin cậy mà dễ phân biệt.
-- Tiêu đề dùng font có chân nét mảnh cho sang; giá và địa chỉ dùng font không chân để dễ đọc.
+- Tiêu đề dùng font có chân nét mảnh cho sang; giá và địa chỉ dùng font không chân để dễ đọc. Tiêu đề đứng thẳng trên nền trang luôn dùng font có chân (`font-display font-light`), kể cả trong khu tài khoản; tiêu đề nhỏ nằm trong khung dùng font không chân. Người dùng đã nhiều lần chỉ ra chỗ lệch.
 - Bốn trong năm trang (trừ Village Properties) có ô nhập địa điểm hoặc địa chỉ ngay đầu trang. Ta giữ thói quen đó.
 
 ## Màu
@@ -74,14 +74,14 @@ Không bật `tabular-nums` cho giá: font này làm dấu phẩy giãn ra.
 
 ## Bố cục trang chủ
 
-Lề 64px ở 1440px; màn rộng hơn thì nội dung giữ 1312px và nằm giữa, ảnh vẫn chạm mép. Ảnh nhà vuông góc, được chạm mép màn hình. Nút bo tròn hết cỡ.
+Lề 64px ở 1440px; màn rộng hơn thì nội dung giữ 1312px và nằm giữa, ảnh vẫn chạm mép. Ảnh nhà vuông góc và được chạm mép màn hình, trừ trong khung cửa vòm. Nút bo tròn hết cỡ.
 
 1. **Đầu trang:** ảnh đêm, mặt trời kéo được, giá và link tới chính nhà đó. Phải dùng được bằng bàn phím (phím mũi tên). Nhà được chọn là nhà đang bán mới nhất có đủ ảnh ngày và đêm (`ListingPhoto.light`). Chưa nhà nào có đủ thì hiện ảnh của nhà mới nhất, bỏ mặt trời.
 2. **Tìm nhà:** dải tối nối liền ảnh đầu trang, là form GET, chạy khi chưa có JS.
-3. **Nhà mới nhất:** một nhà lớn, hai nhà nhỏ, thẳng lề. Giá rồi địa chỉ luôn nằm ngay dưới ảnh, canh trái. Màn hẹp xếp một cột.
-4. **Theo khu vực:** danh sách thành phố kèm số nhà và giá thấp nhất; rê chuột hoặc focus thì đổi ảnh. Không cố định thành phố: lấy từ nhà đang bán, xếp theo số nhà giảm dần, tối đa 6; nhiều hơn thì có nút sang trang `/areas`. Chỉ có một thành phố thì ẩn phần này. Từ 2 đến 6 dòng đều chia đều chiều cao; thành phố chưa có ảnh thì hiện tên. Ảnh: ảnh khu vực khách cung cấp, chưa có thì dùng ảnh nhà mới nhất ở đó. Khai báo ở `features/listings/area-photos.ts`.
-5. **Bán nhà:** form bên trái, ảnh phòng khách có nắng trong hình tròn bên phải.
-6. **Agent:** tối đa ba người, mỗi người một hàng như trang `/agents`. Chưa có hồ sơ nào được đăng thì ẩn.
+3. **Nhà mới nhất:** ba ô cửa vòm đứng thành dãy, theo ý "mặt trời là ô cửa". Ô đầu mở rộng và sáng như ban ngày, hai ô kia khép và tối như ban đêm; rê chuột hoặc đi phím tới ô nào thì ô đó mở và sáng lên. Địa chỉ, giá, thông số nằm dưới ảnh, trên nền trang, không có ô màu. Màn hẹp xếp một cột, ô nào cũng sáng.
+4. **Theo khu vực:** nền tối, ảnh thành phố ban ngày trong một mặt trời lớn, cạnh danh sách thành phố kèm số nhà và giá thấp nhất; rê chuột hoặc focus thì mặt trời của nơi đó lướt ngang che nơi trước như nhật thực. Nội dung giữ trong lề trang, không chạm mép. Không cố định thành phố: lấy từ nhà đang bán, xếp theo số nhà giảm dần, tối đa 6; nhiều hơn thì có nút sang trang `/areas`. Chỉ có một thành phố thì ẩn phần này. Thành phố chưa có ảnh thì hiện tên. Ảnh: ảnh khu vực khách cung cấp, chưa có thì dùng ảnh nhà mới nhất ở đó. Khai báo ở `features/listings/area-photos.ts`.
+5. **Bán nhà:** form bên trái trên mảng `primary-soft`, bên phải là một ô cửa vòm cao đứng sát mép dưới mảng, nhìn vào phòng khách có nắng. Không dùng ảnh tròn vì ngay trên là mặt trời của phần khu vực. Ô nhập chỉ có đường gạch dưới. Người dùng không chịu form trong hộp trắng có viền ở đây. Ba bước ở `/sell` là ba ô màu liền nhau.
+6. **Agent:** tối đa ba người, mỗi người một hàng như trang `/agents`, chân dung trong ô vòm nhỏ cùng kiểu với khung nhà mới nhất. Chưa có hồ sơ nào được đăng thì ẩn.
 7. **Footer:** tên công ty có giấy phép, số giấy phép, Equal Housing Opportunity.
 
 Phần tính tiền trả hằng tháng chuyển sang trang chi tiết nhà.
@@ -105,6 +105,20 @@ Bước email không hỏi máy chủ, và không nơi nào nói email có tài 
 
 Ảnh, rồi giá và địa chỉ, bảng thông tin, mô tả, vị trí. Mục không có dữ liệu thì không hiện. Bấm ảnh nào mở đúng ảnh đó trên cả màn hình. Bản đồ chỉ tải khi cuộn tới. Form liên hệ có ô "I want to see this home"; bật lên thì chọn sẵn sáng mai. Trên điện thoại, nút liên hệ dính ở đáy cho tới form.
 
+## Chỗ nào có khung
+
+Người dùng thấy chữ ghi thẳng lên nền là thiếu sót khi phần ngay cạnh lại có khung. Quy tắc chung cho mọi trang:
+
+| Có khung (`FRAME`, `PANEL` trong `components/common/frame.ts`)                        | Để thẳng trên nền                                              |
+| ------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Danh sách, bảng, form, khối số liệu, từng phần thông tin của trang chi tiết, các bước | Tiêu đề trang, giá và địa chỉ đầu trang, bộ lọc, link quay lại |
+| Thẻ nhà; nút riêng của nhà nằm cùng khung với thẻ (`ListingWithActions`)              | Phần dẫn bằng ảnh lớn: trang chủ, khu vực, danh sách agent     |
+| Trạng thái trống và lỗi                                                               | Trang đọc dài: chính sách, điều khoản                          |
+
+Trang giới thiệu (trang chủ, `/sell`) không dùng hộp trắng có viền và bóng: gom nội dung bằng mảng màu và hình ô cửa.
+
+Trong một cột, mọi phần cùng cấp phải cùng một kiểu. Không lồng khung trong khung.
+
 ## Khu tài khoản
 
 Người mua không có menu riêng: Saved homes là một trang như trang tìm nhà, dùng hết bề ngang. Header có link "Saved homes" và nút chữ cái đầu của tên, mở ra tên, email, "Your account", "Log out"; trên điện thoại các mục này nằm trong menu của trang. Đăng xuất luôn hỏi lại (`LogoutDialog`).
@@ -112,17 +126,19 @@ Người mua không có menu riêng: Saved homes là một trang như trang tìm
 Nhân viên có khu làm việc. Từ 1024 px: cột menu 13rem bên trái, dính khi cuộn, có tên và vai trò, chia hai nhóm "Work" và "Personal". Hẹp hơn: thanh dưới đáy, tối đa 5 ô; nhiều hơn thì 4 ô và "More". Không dùng hàng tab cuộn ngang để đi giữa các trang: mục cuối bị khuất, không biết mình đang ở đâu.
 
 - Form dùng hết bề ngang của khu làm việc. Trang sửa nhà từ 1280 px chia hai cột: form và lịch mở cửa bên trái, ảnh bên phải; hẹp hơn thì xếp một cột và có link nhảy tới từng phần. Trang thêm nhà chia giống vậy, màn hẹp thì ảnh đứng trước form.
+- Hộp thoại rộng theo nội dung: đăng nhập, đăng ký, đăng xuất `max-w-md`; hỏi xác nhận `max-w-lg`; form vài ô `max-w-xl` (mặc định), ô liên quan nằm cạnh nhau; vừa chọn vừa điền thì `max-w-3xl` hai cột; danh sách dài như sổ đi xem thì `max-w-6xl` ba cột, đầu và chân hộp đứng yên. Dưới 640 px luôn một cột.
 - Ảnh nhà là lưới ảnh nhỏ. Tiêu đề và nút thêm ảnh dính trên đầu khi cuộn, chọn hoặc thả nhiều ảnh một lần, ảnh đang tải hiện ngay trong lưới. Bấm một ảnh thì mở hộp thoại để ghi mô tả, đổi vị trí, xoá.
 - "Manage homes" nằm trong bảng mở ra từ nút tên, không nằm riêng trên header.
 - Mỗi trang một nút chính. Việc phá huỷ (gỡ nhà) là nút biểu tượng xám, đỏ khi rê chuột, luôn hỏi lại.
 - Trang agent (`/agents`): mỗi người một hàng gồm ảnh nhỏ, tên, giấy phép, số nhà đang bán, thành phố và ba ảnh nhà. Không xếp ảnh chân dung lớn chồng nhau. Quá 8 người thì có ô tìm theo tên, lọc theo thành phố và nút xem thêm; mọi link vẫn nằm trong HTML.
 - Trang của một agent: nền tối đầu trang có ảnh, giới thiệu và số liệu, dưới là nhà xếp theo thành phố. Màn hẹp thì mỗi thành phố là một hàng vuốt ngang.
-- Trang khu vực (`/areas`): cùng cách trình bày với phần khu vực ở trang chủ, nhưng nền theo giao diện sáng hoặc tối (người dùng chê nền tối cố định), ảnh lớn đứng yên một bên và đổi theo tên đang rê. Màn hẹp thì mỗi hàng có ảnh nhỏ. Từ 12 thành phố thì có ô tìm, mỗi bang chỉ hiện 5 nơi nhiều nhà nhất kèm nút xem hết, và từ 4 bang thì có hàng tên bang để nhảy tới. Chỉ có một thành phố thì ẩn khỏi menu.
-- Trang một thành phố hoặc ZIP: đầu trang có ảnh nơi đó, số nhà, giá thấp nhất, lịch mở cửa và nút xem trên bản đồ; cuối trang có ba khu vực khác, cùng bang đứng trước.
-- Cột tối nằm sát mép phải dùng `gutter-end` để chữ thẳng hàng với phần còn lại của trang.
+- Trang khu vực (`/areas`): cùng cách trình bày với phần khu vực ở trang chủ, nhưng nền theo giao diện sáng hoặc tối (người dùng chê nền tối cố định), mặt trời (`AreaSun`) đứng yên một bên khi cuộn và đổi theo tên đang rê; trên 6 nơi thì chỉ tải ảnh của nơi đã xem. Màn hẹp thì mỗi hàng có ảnh tròn nhỏ, chưa có ảnh thì là chữ cái đầu. Từ 12 thành phố thì có ô tìm, mỗi bang chỉ hiện 5 nơi nhiều nhà nhất kèm nút xem hết, và từ 4 bang thì có hàng tên bang để nhảy tới. Chỉ có một thành phố thì ẩn khỏi menu.
+- Trang một thành phố hoặc ZIP: đầu trang nền tối có ảnh nơi đó trong mặt trời, số nhà, giá thấp nhất, lịch mở cửa và nút xem trên bản đồ; cuối trang có ba khu vực khác, cùng bang đứng trước.
 - Thẻ nhà cùng hàng luôn cao bằng nhau. Nút chọn để so sánh nằm ngay trên ảnh.
 - Ghi chú chỉ là một dòng chữ, bấm vào mới thành ô nhập, rời ô thì thu lại.
 - So sánh nhà: hỏi khách cần gì nhất rồi nói căn nào hợp nhất, được gì, mất gì. Chỉ dựa trên số liệu của căn nhà, không bao giờ nói về khu dân cư. Nhà hết bán không được khuyên; số nào thiếu thì nói là thiếu; bằng nhau thì nói là bằng.
+- Trang quản lý nhà: agent vào là thấy nhà mình bán, chọn "All homes" mới thấy nhà đồng nghiệp (chỉ để xem). Quản lý thấy cả công ty, lọc theo từng người.
+- Menu ở ảnh đại diện không lặp lại cột bên trái: trong khu làm việc chỉ có tên và đăng xuất; ở trang công khai, nhân viên có thêm đường vào Overview và tài khoản.
 - Danh sách nhà của agent: địa chỉ trước, giá sau, vì agent tìm theo địa chỉ. Trang tìm nhà của khách thì giá trước.
 - Hai danh sách của cùng một trang (khách mua, chủ nhà) dùng công tắc `TabNav`.
 - Trang cài đặt chia phần bằng `SettingsSection`, đầu trang dùng `PageHeading`.

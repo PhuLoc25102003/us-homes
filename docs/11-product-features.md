@@ -375,6 +375,7 @@ Agent đăng nhà thường gõ lại những thứ giống nhau, và mỗi lầ
 - [x] Chọn nhiều nhà (tối đa một trang) để đổi trạng thái, đổi người phụ trách (quản lý) hoặc gỡ. Có một nhà không được phép thì không nhà nào đổi.
 - [x] Lọc nhà đang rao cần xem lại: thiếu ảnh, thiếu thông tin, 30 ngày không có tin nhắn.
 - [x] Tải CSV đúng những nhà đang lọc. Thêm tối đa 500 nhà bằng CSV: kiểm tra trước, báo rõ dòng nào sai cột nào, dòng đúng vẫn thêm được, đưa lại cùng file không sinh nhà trùng.
+- [x] File tải về và file mẫu là `.xlsx`, mở đúng cột ở Excel mọi nước; đưa lên được cả `.xlsx` và `.csv`. File mẫu có ô chọn loại nhà, trạng thái và một trang ví dụ.
 - [x] Dữ liệu nhiều: CSV được thêm theo nhóm 10 nhà, có số đang chạy; danh sách dòng lỗi cuộn trong khung riêng.
 
 **Kỹ thuật:** không đổi database. Tên cột và giá trị trong CSV luôn là tiếng Anh, để file tải về ở ngôn ngữ nào cũng đưa lên lại được. Cột Latitude, Longitude trống thì tìm theo địa chỉ.
@@ -422,7 +423,7 @@ Câu đầu tiên của người bán là "bán xong tôi cầm về bao nhiêu"
 
 - [x] Quản lý bật "Tự chia khách mới" ở trang Công ty, mặc định tắt. Khách mới tới agent của căn nhà; người đó nghỉ, bị khoá hoặc nhà chưa có agent thì tới agent đang ít khách chưa đóng nhất, bằng nhau thì lần lượt. Yêu cầu bán nhà cũng được chia.
 - [x] Không bật thì như cũ: khách đứng tên agent của nhà. Người đó nghỉ thì các quản lý nhận mail để chia.
-- [x] Agent báo nghỉ ở trang hồ sơ, quản lý báo hộ ở trang nhân viên, chỉ cần ngày nghỉ cuối cùng. Qua ngày đó tự đi làm lại.
+- [x] Agent báo nghỉ ở trang hồ sơ, quản lý báo hộ ở trang nhân viên, chọn ngày đầu và ngày cuối, hẹn trước được. Qua ngày đó tự đi làm lại.
 - [x] Đóng một khách mua thì chọn được kết quả: mua qua mình, mua căn khác, giá cao, không vay được, ngừng tìm, không trả lời, lý do khác. Mở lại thì kết quả bị xoá.
 - [x] Trang Overview cộng kết quả 90 ngày qua: agent thấy của mình, quản lý thấy cả công ty. File CSV có thêm cột kết quả.
 

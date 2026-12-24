@@ -1,5 +1,5 @@
 import type { AppLocale, LeadOutcome, LeadStatus, TourPart } from '@homes/shared';
-import { stringify } from 'csv-stringify/sync';
+import type { Table } from '../../common/base/table-file';
 import type { LeadsRepository } from './leads.repository';
 
 type Row = Awaited<ReturnType<LeadsRepository['forExport']>>[number];
@@ -229,14 +229,11 @@ const LABELS: Record<AppLocale, Labels> = {
 /** Bỏ dấu cộng ở đầu, vì ô bắt đầu bằng `+` bị coi là công thức. */
 const usPhone = (phone: string) => phone.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '($1) $2-$3');
 
-/**
- * Khách tự gõ tên và lời nhắn, nên `escape_formulas` bắt buộc phải bật: ô bắt đầu bằng `=`, `+`, `-`
- * hay `@` sẽ chạy như công thức khi mở bằng Excel. `bom` để Excel đọc đúng chữ có dấu.
- */
-export function leadsCsv(rows: Row[], locale: AppLocale): string {
+export function leadsTable(rows: Row[], locale: AppLocale): Table {
   const { columns, parts, status, outcome, yes, no } = LABELS[locale];
-  return stringify(
-    rows.map((row) => [
+  return {
+    columns,
+    rows: rows.map((row) => [
       row.createdAt.toISOString().slice(0, 16).replace('T', ' '),
       row.name,
       row.email,
@@ -251,6 +248,5 @@ export function leadsCsv(rows: Row[], locale: AppLocale): string {
       row.assignee?.displayName,
       row.note,
     ]),
-    { header: true, columns, bom: true, escape_formulas: true, record_delimiter: 'windows' },
-  );
+  };
 }

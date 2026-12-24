@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-query';
 import type {
   CreateStaffInviteInput,
+  SetAwayInput,
   StaffRole,
   UpdateAgentProfileInput,
   UpdateBrokerageInput,
@@ -44,6 +45,8 @@ export function useSaveAgentProfile() {
     },
     onSuccess: (profile) => {
       queryClient.setQueryData(agentKeys.profile, profile);
+      // Tên cũng nằm ở menu tài khoản, trang cài đặt và danh sách nhân viên.
+      void queryClient.invalidateQueries({ queryKey: accountKey });
       // Bỏ bản trang công khai mà router đang giữ.
       router.refresh();
     },
@@ -157,13 +160,13 @@ export function useSetStaffLocked(id: string) {
 export function useSetAway(id?: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (until: string | null) => {
+    mutationFn: async (body: SetAwayInput) => {
       const { error, response } = id
         ? await browserApi.PUT('/api/v1/agents/staff/{id}/away', {
             params: { path: { id } },
-            body: { until },
+            body,
           })
-        : await browserApi.PUT('/api/v1/agents/me/away', { body: { until } });
+        : await browserApi.PUT('/api/v1/agents/me/away', { body });
       if (!response.ok) throw toHttpError(response.status, error);
     },
     onSuccess: () =>
