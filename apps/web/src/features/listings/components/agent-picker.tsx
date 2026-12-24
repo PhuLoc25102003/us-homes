@@ -5,6 +5,7 @@ import { useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
+import { usePersonLabel } from '@/lib/use-assignees';
 
 interface Props {
   id: string;
@@ -18,6 +19,7 @@ interface Props {
 /** Chọn người đứng tên nhà. Có nhiều công ty thì chọn công ty trước, để danh sách người không quá dài. */
 export function AgentPicker({ id, people, value, onChange, error, ref }: Props) {
   const { t } = useTranslation();
+  const labelOf = usePersonLabel();
   const [picked, setPicked] = useState<string | null>(null);
   const companies = new Map(people.map((person) => [person.brokerageId, person.brokerageName]));
   const agent = people.find((person) => person.id === value);
@@ -56,7 +58,7 @@ export function AgentPicker({ id, people, value, onChange, error, ref }: Props) 
             ...(agent ? [] : [{ value: '', label: t('assign.choose') }]),
             ...people
               .filter((person) => person.brokerageId === company)
-              .map((person) => ({ value: person.id, label: person.name })),
+              .map((person) => ({ value: person.id, label: labelOf(person) })),
           ]}
         />
         <FieldError>{error}</FieldError>

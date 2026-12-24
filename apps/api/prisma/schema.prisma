@@ -110,8 +110,13 @@ model User {
   awayFrom            DateTime? @db.Date
   /// Ngày nghỉ cuối cùng. Qua ngày này là đi làm lại, không cần xoá.
   awayUntil           DateTime? @db.Date
+  /// Đồng nghiệp trực thay trong kỳ nghỉ. Chỉ có tác dụng khi đang nghỉ và còn cùng công ty.
+  awayCoverId         String?
 
   brokerage              Brokerage?         @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
+  awayCover              User?              @relation("AwayCover", fields: [awayCoverId], references: [id], onDelete: SetNull)
+  notificationReads      NotificationRead[]
+  covering               User[]             @relation("AwayCover")
   refreshSessions        RefreshSession[]
   listings               Listing[]          @relation("ListingAgent")
   savedHomes             SavedHome[]
@@ -119,6 +124,7 @@ model User {
   priceAlert             PriceAlert?
   searchGroup            SearchGroupMember?
   assignedLeads          Lead[]             @relation("LeadAssignee")
+  sentLeads              Lead[]             @relation("LeadSender")
   assignedSellerRequests SellerRequest[]    @relation("SellerRequestAssignee")
   agentProfile           AgentProfile?
   oauthAccounts          OAuthAccount[]
@@ -126,8 +132,11 @@ model User {
   accounts               Account[]
   twoFactor              TwoFactor?
   passkeys               Passkey[]
+  leadReplies            LeadReply[]
+  calendarNotes          CalendarNote[]
 
   @@index([brokerageId])
+  @@index([awayCoverId])
 }
 
 /// Phần công khai của một agent. Mặc định chưa đăng, để không lộ ai ngoài ý muốn.
@@ -475,6 +484,8 @@ model Lead {
   listingId       String
   brokerageId     String?
   assignedAgentId String?
+  /// Tài khoản đang đăng nhập lúc gửi form. Trống khi khách không đăng nhập, hoặc nhân viên tự nhập.
+  senderId        String?
   name            String
   /// Trống khi nhân viên tự nhập khách chỉ có số điện thoại.
   email           String?
@@ -512,16 +523,63 @@ model Lead {
   remindOn        DateTime?    @db.Date
   createdAt       DateTime     @default(now())
 
-  listing   Listing    @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  brokerage Brokerage? @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
-  assignee  User?      @relation("LeadAssignee", fields: [assignedAgentId], references: [id], onDelete: SetNull)
+  listing   Listing     @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  brokerage Brokerage?  @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
+  sender    User?       @relation("LeadSender", fields: [senderId], references: [id], onDelete: SetNull)
+  assignee  User?       @relation("LeadAssignee", fields: [assignedAgentId], references: [id], onDelete: SetNull)
   homeSets  HomeSet[]
+  replies   LeadReply[]
 
   @@index([assignedAgentId, createdAt])
   @@index([brokerageId, createdAt])
   @@index([listingId])
+  @@index([senderId])
   @@index([email])
   @@index([phone])
+}
+
+/// Lời trao đổi sau tin đầu: mail nhân viên gửi từ hộp thư, và lời khách viết lại trên web. Ai xem được `Lead` thì xem được.
+model LeadReply {
+  id         String   @id @default(cuid())
+  leadId     String
+  /// Trống khi tài khoản người gửi không còn.
+  senderId   String?
+  /// Khách viết từ trang tin nhắn của họ. `false` là nhân viên gửi.
+  fromClient Boolean  @default(false)
+  message    String
+  createdAt  DateTime @default(now())
+
+  lead   Lead  @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  sender User? @relation(fields: [senderId], references: [id], onDelete: SetNull)
+
+  @@index([leadId, createdAt])
+  @@index([senderId])
+}
+
+/// Thông báo người này đã đọc. `key` là loại, mã và lúc xảy ra của việc, do module `notifications` đặt.
+model NotificationRead {
+  userId String
+  key    String
+  readAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, key])
+}
+
+/// Việc riêng nhân viên tự ghi vào lịch. Chỉ người viết thấy.
+model CalendarNote {
+  id        String   @id @default(cuid())
+  userId    String
+  day       DateTime @db.Date
+  /// Giờ trên đồng hồ của người viết, dạng `13:30`. Trống là cả ngày.
+  time      String?
+  text      String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, day])
 }
 
 /// Vài căn nhà nhân viên chọn cho một khách, khách mở bằng link riêng. Ai xem được `Lead` thì xem được.

@@ -1321,9 +1321,7 @@ test('a seller sees what they could take home, even when it is not enough', asyn
   await expect(sale).toContainText('You would need to add about$25,000');
 });
 
-test('a visitor sees homes they looked at, hides one and asks a ready question', async ({
-  page,
-}) => {
+test('a visitor sees homes they looked at and asks a ready question', async ({ page }) => {
   await page.goto('/homes');
   const main = page.getByRole('main');
   const card = main.getByRole('article').filter({ hasText: '88 Almaden Ct' });
@@ -1346,18 +1344,8 @@ test('a visitor sees homes they looked at, hides one and asks a ready question',
   await expect(recent).toBeHidden();
 
   await page.goto('/homes');
-  await card.getByRole('button', { name: 'Hide 88 Almaden Ct' }).click();
-  await expect(card).toBeHidden();
-  await page.getByRole('button', { name: 'Undo' }).click();
   await expect(card).toBeVisible();
-  await card.getByRole('button', { name: 'Hide 88 Almaden Ct' }).click();
-  await page.reload();
-  await expect(main.getByRole('button', { name: 'Show 1 hidden home' })).toBeVisible();
-  await expect(card).toBeHidden();
-  await main.getByRole('button', { name: 'Show 1 hidden home' }).click();
-  await expectAccessible(page);
-  await card.getByRole('button', { name: 'Stop hiding 88 Almaden Ct' }).click();
-  await expect(main.getByRole('button', { name: 'Hide them again' })).toBeHidden();
+  await expect(card.getByText('Viewed')).toBeHidden();
 });
 
 test('someone already logged in never sees the log in and sign up forms', async ({ page }) => {

@@ -13,7 +13,7 @@ import { contains } from '../../common/base/text-search';
 import { olderThan } from '../../common/base/pagination';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
-import { TOUR_SELECT } from '../leads/leads.repository';
+import { sentByUser, THREAD_SELECT, TOUR_SELECT } from '../leads/leads.repository';
 
 const UNIQUE_VIOLATION = 'P2002';
 
@@ -89,6 +89,11 @@ export async function leaveBrokerage(
   await tx.sellerRequest.updateMany({
     where: { assignedAgentId: id, brokerageId },
     data: { assignedAgentId: transferToId },
+  });
+  // Không còn là đồng nghiệp thì không trực thay cho nhau nữa.
+  await tx.user.updateMany({
+    where: { OR: [{ id }, { awayCoverId: id }] },
+    data: { awayCoverId: null },
   });
   await tx.agentProfile.updateMany({ where: { userId: id }, data: { isPublished: false } });
   await tx.session.deleteMany({ where: { userId: id } });
@@ -369,27 +374,28 @@ export class UsersRepository extends BaseRepository {
   }
 
   /** Email đã xác minh, để biết tin nào là của người này. */
-  private async findVerifiedEmail(id: string): Promise<string | null> {
-    const user = await this.prisma.user.findFirst({
-      where: { id, deletedAt: null, emailVerified: true },
-      select: { email: true },
-    });
-    return user?.email ?? null;
-  }
-
-  /** Một trang tin đã gửi, mới nhất trước. Chưa xác minh email thì trống. */
+  /** Một trang tin đã gửi, mới nhất trước. */
   async listSentMessages(id: string, { cursor, limit }: CursorPagination) {
-    const email = await this.findVerifiedEmail(id);
-    if (!email) return [];
+    const mine = await sentByUser(this.prisma, id);
     return this.prisma.lead.findMany({
-      where: { AND: [{ email }, olderThan(cursor)] },
+      where: { AND: [mine, olderThan(cursor)] },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: limit + 1,
       select: {
         id: true,
         message: true,
         ...TOUR_SELECT,
+        ...THREAD_SELECT,
         createdAt: true,
+        brokerage: { select: { name: true } },
+        assignee: {
+          select: { displayName: true, agentProfile: { select: { isPublished: true } } },
+        },
+        homeSets: {
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+          take: 1,
+          select: { createdAt: true, _count: { select: { homes: true } } },
+        },
         listing: {
           select: {
             id: true,
@@ -404,12 +410,11 @@ export class UsersRepository extends BaseRepository {
     });
   }
 
-  /** Mọi tin gửi qua form bằng email này. Chỉ khi chủ tài khoản đã xác minh email, nếu không thì trống. */
+  /** Mọi tin người này đã gửi qua form. */
   async findSentMessages(id: string) {
-    const email = await this.findVerifiedEmail(id);
-    if (!email) return [];
+    const mine = await sentByUser(this.prisma, id);
     return this.prisma.lead.findMany({
-      where: { email },
+      where: mine,
       orderBy: { createdAt: 'desc' },
       select: {
         message: true,

@@ -60,7 +60,7 @@ export function OverviewPanel({ homes }: { homes: ReactNode }) {
             label: t('inbox.tours'),
             value: upcomingTours,
             hint: t('overview.toursHint', { count: UPCOMING_TOUR_DAYS }),
-            href: `${inbox}?tab=tours`,
+            href: toPath(routes.calendarVisits()),
           },
           {
             label: t('overview.reply'),

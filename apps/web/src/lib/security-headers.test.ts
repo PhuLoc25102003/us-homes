@@ -27,6 +27,20 @@ describe('buildContentSecurityPolicy', () => {
     expect(buildContentSecurityPolicy({ isDev: false, sentryDsn: '' })).not.toContain('sentry');
   });
 
+  it('mở WebSocket tới API, hoặc tới máy chủ riêng của bản demo', () => {
+    const apiUrl = 'https://web.example.com';
+    expect(buildContentSecurityPolicy({ apiUrl, isDev: false })).toContain(
+      ' wss://web.example.com ',
+    );
+    const demo = buildContentSecurityPolicy({
+      apiUrl,
+      liveUrl: 'https://api.example.com',
+      isDev: false,
+    });
+    expect(demo).toContain(' wss://api.example.com ');
+    expect(demo).not.toContain('wss://web.example.com');
+  });
+
   it('chỉ lấy origin của API, bỏ đường dẫn', () => {
     expect(
       buildContentSecurityPolicy({ apiUrl: 'https://api.example.com/api/v1', isDev: false }),

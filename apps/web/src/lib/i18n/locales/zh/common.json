@@ -430,6 +430,7 @@
     "consentText": "我同意就这套房屋接受电话或短信联系。可能会产生短信和流量费用。",
     "submit": "发送留言",
     "success": "留言已发送。经纪人会尽快联系你。",
+    "successFrom": "留言已发送。{{name}}会尽快联系你。",
     "error": "无法发送你的留言。请重试。",
     "tooMany": "请求过多。请等一分钟再试。",
     "errors": {
@@ -745,7 +746,14 @@
     "due": "今天要回访",
     "dueCount_other": "{{count}} 位客户要回访",
     "dueEmptyTitle": "今天没有要回访的客户",
-    "dueEmptyHint": "在任意留言上设置回访日期，到当天就会显示在这里。"
+    "dueEmptyHint": "在任意留言上设置回访日期，到当天就会显示在这里。",
+    "back": "所有消息",
+    "team": "仅你的团队可见",
+    "noMessage": "没有留言，只有联系方式。",
+    "copyEmail": "复制邮箱 {{email}}",
+    "emailCopied": "邮箱已复制。",
+    "emailCopyFailed": "无法复制邮箱。请选中后手动复制。",
+    "newMail": "有新消息，点击查看"
   },
   "profile": {
     "photoTitle": "照片",
@@ -1428,7 +1436,8 @@
       "lead_tour": "已设定看房时间",
       "lead_homes": "已向客户发送房源",
       "lead_view": "已查看客户资料",
-      "staff_away": "休假已更改"
+      "staff_away": "休假已更改",
+      "lead_reply": "已向客户发送邮件"
     }
   },
   "assign": {
@@ -1500,10 +1509,16 @@
   },
   "sent": {
     "title": "你的留言",
-    "intro": "你就房屋向经纪人提出的问题。他们会通过邮件或电话回复。",
+    "intro": "你与经纪人的对话，以及他们为你挑选的房源。每条回复也会发送到你的邮箱。",
     "emptyTitle": "还没有留言",
-    "emptyHint": "打开一套房屋并给经纪人留言。使用此账户的邮箱时，留言会显示在这里。",
-    "tour": "你要求在 {{day}}{{part}}看房"
+    "emptyHint": "登录后打开房屋页面并给经纪人留言，你的消息和回复会显示在这里。",
+    "tour": "你要求在 {{day}}{{part}}看房",
+    "you": "你",
+    "yourMessage": "你的消息",
+    "send": "发送",
+    "failed": "消息没有发出。文字仍在这里，请重试。",
+    "agent": "房源经纪人",
+    "homes_other": "为你挑选的 {{count}} 套房源"
   },
   "brokerage": {
     "title": "经纪公司",
@@ -1536,18 +1551,20 @@
     "write": "写回复",
     "writeTo": "写回复给 {{name}}",
     "title": "回复 {{name}}",
-    "hint": "选一段开头文字，再随意修改。回复会从你自己的邮箱或手机发出。",
+    "hint": "选一段开头文字并随意修改。我们替你发送邮件。客户可以回复邮件，回信会进入你自己的邮箱；也可以在网站上回复，内容会显示在这里。",
     "pick": "开头文字",
     "text": "你的回复",
     "hello": "{{name}}，你好：",
-    "subject": "关于 {{address}}",
-    "email": "用邮件打开",
+    "email": "发送邮件",
     "sms": "用短信打开",
     "copy": "复制文字",
     "copied": "已复制文字。",
     "copyFailed": "无法复制。请选中文字后手动复制。",
     "noTexts": "这位客户没有同意接收短信，请打电话或发邮件。",
     "templates": {
+      "blank": {
+        "label": "自己写"
+      },
       "available": {
         "label": "仍在出售",
         "text": "感谢你的留言。{{address}} 仍在出售。你想了解什么？什么时候方便通话？"
@@ -1564,7 +1581,12 @@
         "label": "已不再出售",
         "text": "感谢你询问 {{address}}。这套房已不再出售，但我可以发给你类似的房子。你最看重什么？"
       }
-    }
+    },
+    "hintNoEmail": "这位客户没有留下邮箱。选一段开头文字，再用你自己的手机发送。",
+    "sent": "邮件已发送至 {{email}}。",
+    "failed": "邮件没有发出。文字仍在这里：请重试，或复制后自行发送。",
+    "cut": "显示最新的 {{shown}} 条回复，共 {{total}} 条",
+    "formerStaff": "前员工"
   },
   "visitTime": {
     "when": "看房时间：{{when}}",
@@ -1591,7 +1613,7 @@
       "declined": "客户要求改时间"
     },
     "mine": {
-      "waiting": "经纪人正在等你答复。请使用他们发给你的链接。",
+      "waiting": "经纪人正在等你答复。",
       "accepted": "你已确认此时间",
       "declined": "你要求改时间"
     }
@@ -1618,7 +1640,8 @@
     "missingTitle": "找不到这位客户",
     "missingHint": "该客户可能已转给其他人。请返回收件箱查看你的客户。",
     "messages": "消息、看房和备注",
-    "messagesHint": "来自同一邮箱或电话号码的所有内容。"
+    "messagesHint": "来自同一邮箱或电话号码的所有内容。",
+    "open": "客户完整资料"
   },
   "myVisit": {
     "title": "你的看房预约",
@@ -1642,22 +1665,18 @@
   "homeSet": {
     "send": "发送房源",
     "sendTo": "向 {{name}} 发送房源",
-    "hint": "挑选几套房源。客户会收到链接，并告诉你喜欢哪些，无需注册账户。",
+    "hint": "挑选几套房源。它们会出现在对话中并通过邮件发送，客户会告诉你喜欢哪些。",
     "picked": "要发送的房源：{{chosen}}/{{max}}",
     "remove": "移除 {{address}}",
     "sentBefore": "曾发送过",
     "noneForSale": "没有符合的在售房源。请检查地址。",
     "chooseOne": "请至少选择一套房源。",
     "message": "给客户的留言（可选）",
-    "submit": "发送并生成链接",
     "failed": "无法发送房源。请重试。",
     "homeGone": "其中一套房源已不再出售。请移除后重试。",
     "linkTitle": "房源已发送",
-    "sent": "你发送的房源",
-    "opened": "客户已打开链接",
-    "notOpened": "客户尚未打开链接",
-    "emptyTitle": "还没有发送过房源",
-    "emptyHint": "发送几套房源后，你可以在这里看到客户喜欢哪些。",
+    "opened": "客户已看过",
+    "notOpened": "客户尚未查看",
     "more": "显示更早的房源",
     "count_other": "{{count}} 套房源",
     "answers": {
@@ -1781,7 +1800,6 @@
   },
   "notifications": {
     "title": "通知",
-    "isNew": "新",
     "emptyTitle": "暂无新消息",
     "emptyHint": "降价、开放参观和客户回复会显示在这里。",
     "priceCut": "{{address}} 降价 {{cut}}，现为 {{price}}",
@@ -1792,20 +1810,25 @@
     "visitDeclined": "客户希望改时间参观 {{address}}",
     "homesAnswered": "客户回复了收到的房屋",
     "sellerRequest": "有业主询问房屋能卖多少钱",
-    "newCount_other": "{{count}} 条新消息"
+    "newCount_other": "{{count}} 条新消息",
+    "all": "全部",
+    "unread": "未读",
+    "readAll": "全部标为已读",
+    "filter": "筛选通知",
+    "allRead": "已全部读完。",
+    "groups": {
+      "homes": "收藏的房屋",
+      "clients": "客户",
+      "messages": "消息"
+    },
+    "agentReply": "经纪人回复了你关于 {{address}} 的消息",
+    "clientReply": "你的客户回复了关于 {{address}} 的消息",
+    "homesSent_other": "你的经纪人为你挑选了 {{count}} 套房源"
   },
   "recent": {
     "title": "你看过的房屋",
     "clear": "清空列表",
     "seen": "已看过"
-  },
-  "hidden": {
-    "hide": "隐藏 {{address}}",
-    "unhide": "取消隐藏 {{address}}",
-    "done": "{{address}} 已从你的搜索中隐藏。",
-    "collapse": "重新隐藏",
-    "show_other": "显示 {{count}} 套隐藏的房屋",
-    "badge": "已隐藏"
   },
   "ask": {
     "title": "快速提问",
@@ -1828,7 +1851,7 @@
   },
   "away": {
     "title": "休假",
-    "hint": "休假期间，新买家可以交给其他人。你已有的客户仍归你负责。",
+    "hint": "休假期间，新买家会交给代班人。代班人也可以协助你已有的客户，这些客户仍归你负责。",
     "set": "设置休假",
     "until": "休假至 {{day}}",
     "between": "休假：{{from}}至{{to}}",
@@ -1839,7 +1862,18 @@
     "cancel": "取消休假",
     "savedBetween": "休假已保存：{{from}}至{{to}}。",
     "saved": "休假已保存，至 {{day}}。",
-    "cleared": "已取消休假。"
+    "cleared": "已取消休假。",
+    "cover": "代班人",
+    "coverHint": "在休假最后一天之前，代班人会收到新客户，也能查看收件箱中已有的客户。",
+    "coveredBy": "这几天由{{name}}代班。",
+    "noCover": "这几天还没有代班人，留言会发给经理。",
+    "coveringFor": "你正在为{{name}}代班。",
+    "coveringUntil": "你正在为{{name}}代班，至 {{day}}。",
+    "nameUntil": "{{name}}（休假至 {{day}}）",
+    "nameBetween": "{{name}}（休假：{{from}}至{{to}}）",
+    "visits_other": "这几天已安排 {{count}} 次看房",
+    "callBacks_other": "这几天需要回 {{count}} 个电话",
+    "formHint": "可以是一天或多天。最后一天过后会自动恢复上班。"
   },
   "results": {
     "title": "买家的结果",
@@ -1857,5 +1891,39 @@
       "no_reply": "没有回复",
       "other": "其他"
     }
+  },
+  "calendar": {
+    "title": "日历",
+    "byDay": "月历",
+    "visits": "所有即将看房",
+    "loading": "正在加载日历",
+    "months": "切换月份",
+    "nextMonth": "下个月",
+    "previousMonth": "上个月",
+    "today": "回到今天",
+    "allDay": "全天",
+    "until": "至 {{time}}",
+    "kinds": {
+      "visit": "看房",
+      "openHouse": "开放看房",
+      "callBack": "回电给买家",
+      "sellerCallBack": "回电给卖家",
+      "timeOff": "休假",
+      "note": "你的备注"
+    },
+    "emptyTitle": "这一天没有安排",
+    "emptyHint": "看房、回电、开放看房和休假会自动显示在这里。你也可以在下面添加备注。",
+    "cut": "这一天的事项太多，无法全部显示。请选择一位经纪人以缩小范围。",
+    "noteLabel": "添加你自己的备注，仅你可见。",
+    "noteTime": "时间（可选）",
+    "addNote": "添加备注",
+    "noteEmpty": "请先写点内容。",
+    "addNoteFailed": "无法保存备注，请重试。",
+    "removeNote": "删除备注：{{text}}",
+    "removeNoteFailed": "无法删除备注，请重试。",
+    "count_other": "{{count}} 项安排",
+    "callBack": "回电",
+    "monthEmpty": "本月没有安排。点按某一天即可添加备注。",
+    "more_other": "还有 {{count}} 项"
   }
 }

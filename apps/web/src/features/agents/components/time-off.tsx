@@ -1,44 +1,63 @@
 'use client';
 
-import { MAX_AWAY_DAYS, type Away } from '@homes/shared';
-import { Palmtree } from 'lucide-react';
+import { MAX_AWAY_DAYS, type AwayPlan } from '@homes/shared';
+import { CalendarClock, Palmtree, UserRoundCheck } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { AppLink } from '@/components/common/app-link';
 import { SettingsSection } from '@/components/common/settings-section';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Select } from '@/components/ui/select';
 import { formatDay } from '@/lib/format-day';
+import { routes } from '@/lib/routes';
+import { usePersonLabel } from '@/lib/use-assignees';
 import { useLocale } from '@/lib/use-locale';
+import { useLocalePath } from '@/lib/use-locale-path';
 import { localDay } from '@/lib/utils';
-import { useAgentProfile, useSetAway } from '../hooks';
+import { useAgentProfile, useCoverChoices, useSetAway } from '../hooks';
 
-interface Props extends Away {
+interface Props {
   /** Trống là chính mình. */
   id?: string;
+  plan: AwayPlan;
 }
 
-interface FormProps extends Away {
+interface FormProps extends Props {
   isSaving: boolean;
-  onSave: (from: string, until: string) => void;
+  onSave: (from: string, until: string, coverId: string | null) => void;
 }
 
-/** Nằm trong bảng chỉ dựng khi mở, nên lần mở nào cũng bắt đầu từ kỳ nghỉ đang lưu. */
-function TimeOffForm({ awayFrom, awayUntil, isSaving, onSave }: FormProps) {
+/** Nằm trong hộp chỉ dựng khi mở, nên lần mở nào cũng bắt đầu từ kỳ nghỉ đang lưu. */
+function TimeOffForm({ id: staffId, plan, isSaving, onSave }: FormProps) {
   const { t } = useTranslation();
   const id = useId();
+  const { people, isSuccess } = useCoverChoices(staffId);
+  const labelOf = usePersonLabel();
   const today = localDay(0);
-  const [from, setFrom] = useState(awayFrom ?? today);
-  const [until, setUntil] = useState(awayUntil ?? '');
+  const [from, setFrom] = useState(plan.awayFrom ?? today);
+  const [until, setUntil] = useState(plan.awayUntil ?? '');
+  const [coverId, setCoverId] = useState(plan.cover?.id ?? '');
+  const isListed = people.some((person) => person.id === coverId);
+  // Người đã chọn có thể vừa bị khoá. Danh sách chưa tải xong thì giữ họ, không lặng lẽ bỏ.
+  const kept = isSuccess || isListed ? null : plan.cover;
+  const chosenId = isListed || kept ? coverId : '';
   const max = localDay(MAX_AWAY_DAYS);
   return (
     <form
-      className="flex flex-col gap-3"
+      className="mt-6 grid gap-4 sm:grid-cols-2"
       onSubmit={(event) => {
         event.preventDefault();
-        onSave(from, until);
+        onSave(from, until, chosenId || null);
       }}
     >
       <Field>
@@ -65,7 +84,22 @@ function TimeOffForm({ awayFrom, awayUntil, isSaving, onSave }: FormProps) {
           onChange={(event) => setUntil(event.target.value)}
         />
       </Field>
-      <Button type="submit" loading={isSaving}>
+      <Field className="sm:col-span-2">
+        <FieldLabel htmlFor={`${id}-cover`}>{t('away.cover')}</FieldLabel>
+        <Select
+          id={`${id}-cover`}
+          searchable
+          value={chosenId}
+          onValueChange={setCoverId}
+          options={[
+            { value: '', label: t('assign.nobody') },
+            ...(kept ? [{ value: kept.id, label: kept.name }] : []),
+            ...people.map((person) => ({ value: person.id, label: labelOf(person) })),
+          ]}
+        />
+        <p className="text-small text-text-muted">{t('away.coverHint')}</p>
+      </Field>
+      <Button type="submit" loading={isSaving} className="sm:col-span-2 sm:justify-self-end">
         {t('away.save')}
       </Button>
     </form>
@@ -73,15 +107,16 @@ function TimeOffForm({ awayFrom, awayUntil, isSaving, onSave }: FormProps) {
 }
 
 /** Đặt hoặc bỏ kỳ nghỉ, một ngày hay nhiều ngày. Hết ngày cuối thì tự đi làm lại nên không cần nhớ tắt. */
-export function TimeOff({ id, awayFrom, awayUntil }: Props) {
+export function TimeOff({ id, plan }: Props) {
+  const { awayFrom, awayUntil } = plan;
   const { t } = useTranslation();
   const locale = useLocale();
   const [isOpen, setIsOpen] = useState(false);
   const setAway = useSetAway(id);
   const day = (value: string) => formatDay(value, locale);
-  const save = (from: string | null, until: string | null) =>
+  const save = (from: string | null, until: string | null, coverId: string | null) =>
     setAway.mutate(
-      { from, until },
+      { from, until, coverId },
       {
         onSuccess: () => {
           setIsOpen(false);
@@ -100,25 +135,31 @@ export function TimeOff({ id, awayFrom, awayUntil }: Props) {
   };
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Popover open={isOpen} onOpenChange={setIsOpen}>
-        <PopoverTrigger asChild>
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <DialogTrigger asChild>
           <Button variant="secondary" className="h-auto text-start whitespace-normal">
             <Palmtree aria-hidden className="size-5 shrink-0" />
             {label()}
           </Button>
-        </PopoverTrigger>
-        <PopoverContent aria-label={t('away.title')}>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogTitle className="font-display text-h1 font-light">{t('away.title')}</DialogTitle>
+          <DialogDescription className="mt-2 text-text-muted">
+            {t('away.formHint')}
+          </DialogDescription>
           <TimeOffForm
-            awayFrom={awayFrom}
-            awayUntil={awayUntil}
+            id={id}
+            plan={plan}
             isSaving={setAway.isPending}
             // Từ hôm nay thì nghỉ ngay, không chờ máy chủ sang ngày mới theo giờ Mỹ.
-            onSave={(from, until) => save(from > localDay(0) ? from : null, until)}
+            onSave={(from, until, coverId) =>
+              save(from > localDay(0) ? from : null, until, coverId)
+            }
           />
-        </PopoverContent>
-      </Popover>
+        </DialogContent>
+      </Dialog>
       {awayUntil ? (
-        <Button variant="ghost" loading={setAway.isPending} onClick={() => save(null, null)}>
+        <Button variant="ghost" loading={setAway.isPending} onClick={() => save(null, null, null)}>
           {t(awayFrom ? 'away.cancel' : 'away.back')}
         </Button>
       ) : null}
@@ -126,15 +167,52 @@ export function TimeOff({ id, awayFrom, awayUntil }: Props) {
   );
 }
 
+/** Ai trực thay và việc nào đã hẹn trúng kỳ nghỉ. Không có kỳ nghỉ thì không hiện gì. */
+export function TimeOffPlan({ id, plan: { cover, awayWork } }: Props) {
+  const { t } = useTranslation();
+  const toPath = useLocalePath();
+  if (!awayWork) return null;
+  const { visits, callBacks } = awayWork;
+  return (
+    <ul className="flex flex-col gap-2 text-small">
+      <li className="flex items-start gap-2">
+        <UserRoundCheck aria-hidden className="size-5 shrink-0 text-text-muted" />
+        {cover ? t('away.coveredBy', { name: cover.name }) : t('away.noCover')}
+      </li>
+      {visits + callBacks > 0 ? (
+        <li className="flex items-start gap-2">
+          <CalendarClock aria-hidden className="size-5 shrink-0 text-warning" />
+          <span className="flex flex-col">
+            {visits > 0 ? (
+              <AppLink
+                href={toPath(routes.calendarVisits(id))}
+                className="-my-3 inline-flex min-h-11 items-center underline underline-offset-4"
+              >
+                {t('away.visits', { count: visits })}
+              </AppLink>
+            ) : null}
+            {callBacks > 0 ? <span>{t('away.callBacks', { count: callBacks })}</span> : null}
+          </span>
+        </li>
+      ) : null}
+    </ul>
+  );
+}
+
 /** Phần báo nghỉ của chính mình, trên trang hồ sơ. Tải hay lỗi thì form hồ sơ ngay trên đã báo. */
 export function OwnTimeOff() {
   const { t } = useTranslation();
+  const locale = useLocale();
   const { data: profile } = useAgentProfile();
   if (!profile) return null;
   return (
     <SettingsSection id="time-off" title={t('away.title')}>
       <p className="text-text-muted">{t('away.hint')}</p>
-      <TimeOff awayFrom={profile.awayFrom} awayUntil={profile.awayUntil} />
+      {profile.covering.map(({ id, name, awayUntil }) => (
+        <p key={id}>{t('away.coveringUntil', { name, day: formatDay(awayUntil, locale) })}</p>
+      ))}
+      <TimeOff plan={profile} />
+      <TimeOffPlan plan={profile} />
     </SettingsSection>
   );
 }

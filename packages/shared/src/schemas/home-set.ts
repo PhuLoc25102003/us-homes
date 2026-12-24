@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { envelope } from './api';
-import { leadSchema } from './lead';
 import { listingCardSchema } from './listing';
 import { cursorMetaSchema } from './pagination';
 
@@ -34,10 +33,12 @@ export const homeSetCreatedResponseSchema = envelope(
 /** Bản cho nhân viên: khách đã mở chưa, thích căn nào. */
 export const homeSetSchema = z.object({
   id: z.string(),
+  /** Nằm trong cuộc trò chuyện này. */
+  leadId: z.string(),
   message: z.string(),
   createdAt: z.string(),
   openedAt: z.string().nullable(),
-  homes: z.array(leadSchema.shape.listing.extend({ opinion: homeOpinionSchema })),
+  homes: z.array(listingCardSchema.extend({ opinion: homeOpinionSchema, isRemoved: z.boolean() })),
 });
 export type HomeSet = z.infer<typeof homeSetSchema>;
 export const homeSetPageSchema = z.object({
@@ -60,3 +61,19 @@ export const homeOpinionInputSchema = homeSetTokenSchema.extend({
   opinion: homeOpinionSchema,
 });
 export type HomeOpinionInput = z.infer<typeof homeOpinionInputSchema>;
+
+/** Nhà agent gửi, trong trang tin nhắn của khách đã đăng nhập. */
+export const receivedHomesSchema = z.object({
+  id: z.string(),
+  message: z.string(),
+  createdAt: z.string(),
+  homes: homeOfferSchema.shape.homes,
+});
+export type ReceivedHomes = z.infer<typeof receivedHomesSchema>;
+export const receivedHomesPageSchema = z.object({
+  data: z.array(receivedHomesSchema),
+  meta: cursorMetaSchema,
+});
+
+export const receivedOpinionSchema = homeOpinionInputSchema.omit({ token: true });
+export type ReceivedOpinionInput = z.infer<typeof receivedOpinionSchema>;

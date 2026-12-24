@@ -81,7 +81,7 @@ export function NextTours() {
       title={t('overview.nextTours')}
       hint={t('overview.nextToursHint')}
       emptyHint={t('inbox.toursEmptyHint')}
-      href={`${toPath(routes.inbox)}?tab=tours`}
+      href={toPath(routes.calendarVisits())}
       moreLabel={t('overview.allTours')}
       query={useTours(undefined)}
       asideOf={({ tour, tourDate, tourPart }) =>

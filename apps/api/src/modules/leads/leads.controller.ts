@@ -26,11 +26,14 @@ import {
   homeSetPageSchema,
   inboxCountsResponseSchema,
   inboxSearchSchema,
+  leadConversationResponseSchema,
   leadCreatedResponseSchema,
   leadExportQuerySchema,
   leadListResponseSchema,
   leadQuerySchema,
+  leadReplyResponseSchema,
   overviewResponseSchema,
+  replyLeadSchema,
   setTourSchema,
   tourQuerySchema,
   tourSetResponseSchema,
@@ -45,6 +48,7 @@ import type {
   InboxSearch,
   LeadExportQuery,
   LeadQuery,
+  ReplyLeadInput,
   SetTourInput,
   TourQuery,
   UpdateLeadInput,
@@ -54,13 +58,14 @@ import { EXCEL_TYPE } from '../../common/base/table-file';
 import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
-import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { CurrentUser, OptionalUser } from '../../common/decorators/current-user.decorator';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
-import { Public } from '../../common/decorators/public.decorator';
+import { OptionalAuth } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { AuthThrottlerGuard, RegisterThrottle } from '../auth/auth-throttler.guard';
 import { HomeSetsService } from './home-sets.service';
+import { LeadRepliesService } from './lead-replies.service';
 import { LeadsService } from './leads.service';
 import { ToursService } from './tours.service';
 
@@ -71,10 +76,11 @@ export class LeadsController {
     private readonly leads: LeadsService,
     private readonly tours: ToursService,
     private readonly homeSets: HomeSetsService,
+    private readonly replies: LeadRepliesService,
   ) {}
 
   /** Khách chưa đăng nhập gửi được. Giới hạn theo IP như đăng ký, vì có thể dùng để spam agent. */
-  @Public()
+  @OptionalAuth()
   @Post()
   @HttpCode(HttpStatus.ACCEPTED)
   @UseGuards(AuthThrottlerGuard)
@@ -84,9 +90,10 @@ export class LeadsController {
   @ApiZodResponse(leadCreatedResponseSchema, 202)
   create(
     @Body(new ZodValidationPipe(createLeadSchema)) dto: CreateLeadInput,
+    @OptionalUser() user: CurrentUserData | null,
     @Req() request: FastifyRequest,
   ) {
-    return this.leads.create(dto, request.ip);
+    return this.leads.create(dto, request.ip, user?.id ?? null);
   }
 
   @Get()
@@ -224,6 +231,15 @@ export class LeadsController {
     return this.leads.client(id, user, request.ip);
   }
 
+  @Get(':id/conversation')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Replies, visit and status of a lead that is already open on screen' })
+  @ApiZodResponse(leadConversationResponseSchema)
+  conversation(@Param('id') id: string, @CurrentUser() user: CurrentUserData) {
+    return this.leads.conversation(id, user);
+  }
+
   @Get(':id/home-sets')
   @Roles('AGENT', 'BROKER_ADMIN')
   @ApiCookieAuth()
@@ -251,6 +267,21 @@ export class LeadsController {
     @Req() request: FastifyRequest,
   ) {
     return this.homeSets.create(id, dto, user, request.ip);
+  }
+
+  @Post(':id/replies')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Email the client. Their answer goes to the mailbox of the caller' })
+  @ApiZodBody(replyLeadSchema)
+  @ApiZodResponse(leadReplyResponseSchema, 201)
+  reply(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(replyLeadSchema)) dto: ReplyLeadInput,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.replies.send(id, dto, user, request.ip);
   }
 
   @Patch(':id')

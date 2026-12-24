@@ -576,6 +576,15 @@ export class ListingsRepository extends BaseRepository {
     return row?.brokerageId ?? null;
   }
 
+  /** Người đã lưu nhà này, trong số `among`. */
+  async saversOf(id: string, among: string[]): Promise<string[]> {
+    const rows = await this.prisma.savedHome.findMany({
+      where: { listingId: id, userId: { in: among } },
+      select: { userId: true },
+    });
+    return rows.map(({ userId }) => userId);
+  }
+
   findAddress(id: string) {
     return this.prisma.listing.findFirst({
       where: { id, deletedAt: null },

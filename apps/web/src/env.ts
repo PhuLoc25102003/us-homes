@@ -16,6 +16,8 @@ export const env = createEnv({
   },
   client: {
     NEXT_PUBLIC_API_URL: z.url().default('http://localhost:4000'),
+    /** Origin nhận WebSocket. Trống thì là API; bản demo thì `next.config.ts` tự điền. */
+    NEXT_PUBLIC_LIVE_URL: z.union([z.literal(''), z.url()]).default(''),
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().default(''),
     /** Theo dõi lỗi. Trống thì trình duyệt và server không tải SDK. */
     NEXT_PUBLIC_SENTRY_DSN: z.url().optional(),
@@ -29,6 +31,7 @@ export const env = createEnv({
     STORAGE_PUBLIC_URL: process.env.STORAGE_PUBLIC_URL,
     MLS_PHOTO_HOSTS: process.env.MLS_PHOTO_HOSTS,
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+    NEXT_PUBLIC_LIVE_URL: process.env.NEXT_PUBLIC_LIVE_URL,
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
     NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
     NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE: process.env.NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE,

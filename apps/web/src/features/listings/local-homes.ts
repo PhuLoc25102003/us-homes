@@ -29,12 +29,10 @@ function localList(storageKey: string, limit: number) {
       window.removeEventListener('storage', onChange);
     };
   };
-  const remove = (id: string) => write(parse(read()).filter((other) => other !== id));
 
   return {
     /** Thêm lại thì lên đầu. Quá giới hạn thì bỏ mã cũ nhất. */
     add: (id: string) => write([id, ...parse(read()).filter((other) => other !== id)]),
-    remove,
     clear: () => write([]),
     read: () => parse(read()),
     /** Trang nằm trong cache nên lần vẽ đầu luôn trống. */
@@ -44,5 +42,3 @@ function localList(storageKey: string, limit: number) {
 
 /** Nhà khách đã mở xem. */
 export const seenHomes = localList('homes.seen', 50);
-/** Nhà khách không muốn thấy trong kết quả tìm. */
-export const hiddenHomes = localList('homes.hidden', 500);

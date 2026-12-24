@@ -4,11 +4,11 @@ PostgreSQL 17 + PostGIS (`postgis/postgis:17-3.5`). Prisma 7 với driver adapte
 
 ## Phân loại dữ liệu
 
-| Loại      | Bảng                                                                                                                                                                                                                 | Quy tắc                                                             |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Công khai | `Listing`, `ListingPhoto`, `OpenHouse`, `Brokerage`, `AgentProfile`                                                                                                                                                  | Cache được, trả qua endpoint `@Public()`.                           |
-| Cá nhân   | `User`, `Lead`, `HomeSet`, `HomeSetItem`, `SellerRequest`, `StaffInvite`, `SavedHome`, `SavedSearch`, `PriceAlert`, `SearchGroup`, `SearchGroupMember`, `Account`, `Session`, `Verification`, `TwoFactor`, `Passkey` | Không log, không trả ngoài chủ sở hữu hoặc brokerage.               |
-| Nhạy cảm  | (chưa có)                                                                                                                                                                                                            | Không lưu SSN, số thẻ, số tài khoản. Dùng bên thứ ba có chứng nhận. |
+| Loại      | Bảng                                                                                                                                                                                                                                              | Quy tắc                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Công khai | `Listing`, `ListingPhoto`, `OpenHouse`, `Brokerage`, `AgentProfile`                                                                                                                                                                               | Cache được, trả qua endpoint `@Public()`.                           |
+| Cá nhân   | `User`, `Lead`, `LeadReply`, `CalendarNote`, `HomeSet`, `HomeSetItem`, `SellerRequest`, `StaffInvite`, `SavedHome`, `SavedSearch`, `PriceAlert`, `SearchGroup`, `SearchGroupMember`, `Account`, `Session`, `Verification`, `TwoFactor`, `Passkey` | Không log, không trả ngoài chủ sở hữu hoặc brokerage.               |
+| Nhạy cảm  | (chưa có)                                                                                                                                                                                                                                         | Không lưu SSN, số thẻ, số tài khoản. Dùng bên thứ ba có chứng nhận. |
 
 `AuditLog` chỉ thêm, không sửa, không xoá. Index `[entityId, createdAt]` cho lịch sử của một nhà hoặc một người.
 
@@ -27,6 +27,8 @@ PostgreSQL 17 + PostGIS (`postgis/postgis:17-3.5`). Prisma 7 với driver adapte
 `Passkey` là khoá công khai của từng passkey, xoá theo `User`. Khoá bí mật nằm trong máy của người dùng, không bao giờ tới server.
 
 Không còn dùng, xoá ở lần deploy sau: `RefreshSession`, `OAuthAccount`, `User.passwordHash`, `User.tokenVersion`.
+
+`Lead.senderId` là tài khoản đang đăng nhập lúc gửi form, để họ xem lại tin và lời trả lời dù điền email khác; trống khi khách không đăng nhập.
 
 `Lead.firstRepliedAt` là lúc tin rời trạng thái `new` lần đầu, chỉ ghi một lần. Tin có trước cột này để trống.
 
@@ -64,9 +66,11 @@ Bốn cột `Listing.monthly…Usd` do PostgreSQL tự tính (`GENERATED ALWAYS 
 
 `HomeSet` là vài căn nhà nhân viên chọn cho khách của một `Lead`, ai xem được `Lead` thì xem được. Chỉ giữ SHA-256 của mã trong link; link chạy tới `expiresAt` hoặc khi tin đóng. `HomeSetItem.opinion` (`liked`, `passed`, trống) là câu trả lời của khách. `answeredAt` là lần trả lời đầu tiên, để chỉ báo mail cho agent một lần.
 
-`User.notificationsSeenAt` là mốc đã xem chuông thông báo; `Lead.tourRepliedAt` là lần khách trả lời giờ hẹn gần nhất. Không có bảng thông báo: module `notifications` đọc từ `ListingPriceEvent`, `OpenHouse`, `Lead`, `HomeSet`, `SellerRequest`.
+`User.notificationsSeenAt` là mốc đã xem chuông thông báo; `Lead.tourRepliedAt` là lần khách trả lời giờ hẹn gần nhất. `NotificationRead` là dấu đã đọc từng thông báo của một người, tự dọn sau 30 ngày. Không có bảng thông báo: module `notifications` đọc từ `ListingPriceEvent`, `OpenHouse`, `Lead`, `HomeSet`, `SellerRequest`.
 
-`User.awayUntil` là ngày nghỉ cuối cùng, tính cả ngày đó; đã qua thì coi như không nghỉ. `User.awayFrom` là ngày nghỉ đầu tiên, trống là nghỉ ngay; chưa tới thì vẫn nhận khách. `Brokerage.autoAssign` bật tự chia khách mới. `Lead.outcome` và `closedAt` chỉ có khi `status` là `closed`; mở lại thì xoá cả hai.
+`LeadReply` là lời trao đổi sau tin đầu, xoá theo `Lead`: mail nhân viên gửi cho khách từ web, hoặc lời khách viết lại trên web (`fromClient`). Người gửi rời đi thì `senderId` trống. Khách trả lời bằng mail thì thư về thẳng hộp thư của người gửi, web không giữ. `CalendarNote` là ghi chú riêng trên lịch, chỉ người viết đọc được, xoá theo `User`. Mọi việc khác trên lịch đọc từ `Lead`, `SellerRequest`, `OpenHouse`, `User`, không có bảng sự kiện.
+
+`User.awayUntil` là ngày nghỉ cuối cùng, tính cả ngày đó; đã qua thì coi như không nghỉ. `User.awayFrom` là ngày nghỉ đầu tiên, trống là nghỉ ngay; chưa tới thì vẫn nhận khách. `User.awayCoverId` là đồng nghiệp trực thay, chỉ có tác dụng khi đang nghỉ, cả hai cùng công ty và người trực đang hoạt động; rời công ty thì bị xoá. `Brokerage.autoAssign` bật tự chia khách mới. `Lead.outcome` và `closedAt` chỉ có khi `status` là `closed`; mở lại thì xoá cả hai.
 
 ## PostGIS
 

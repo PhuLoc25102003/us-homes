@@ -22,6 +22,7 @@ export const routes = {
   overview: '/account/overview',
   savedHomes: '/account/saved',
   sentMessages: '/account/messages',
+  sentMessage: (id: string) => `/account/messages?message=${encodeURIComponent(id)}`,
   homeNotes: (id: string) => `/account/saved?notes=${encodeURIComponent(id)}`,
   searchTogether: '/account/saved/together',
   compareHomes: '/account/saved/compare',
@@ -33,6 +34,12 @@ export const routes = {
   openHouseSign: (id: string) => `/account/homes/${encodeURIComponent(id)}/flyer?sheet=sign`,
   inbox: '/account/inbox',
   inboxSellers: '/account/inbox?tab=sellers',
+  /** Lịch của riêng một người khi có `agentId`. */
+  calendar: (agentId?: string) =>
+    `/account/calendar${agentId ? `?agent=${encodeURIComponent(agentId)}` : ''}`,
+  /** Mọi buổi xem nhà sắp tới, gần nhất trước. */
+  calendarVisits: (agentId?: string) =>
+    `/account/calendar?view=visits${agentId ? `&agent=${encodeURIComponent(agentId)}` : ''}`,
   client: (id: string) => `/account/inbox/${encodeURIComponent(id)}`,
   profile: '/account/profile',
   staff: '/account/staff',

@@ -5,6 +5,8 @@ const DEFAULT_API_URL = 'http://localhost:4000';
 interface SecurityHeaderOptions {
   /** Origin của API (không kèm đường dẫn). */
   apiUrl?: string;
+  /** Origin nhận WebSocket khi không phải là API. */
+  liveUrl?: string;
   isDev: boolean;
   /** Có thì cho trình duyệt gửi lỗi tới đúng máy chủ trong DSN. */
   sentryDsn?: string;
@@ -24,6 +26,7 @@ const TURNSTILE = 'https://challenges.cloudflare.com';
  */
 export function buildContentSecurityPolicy({
   apiUrl,
+  liveUrl,
   isDev,
   sentryDsn,
   nonce,
@@ -32,6 +35,7 @@ export function buildContentSecurityPolicy({
   const connect = [
     "'self'",
     apiOrigin,
+    new URL(liveUrl || apiOrigin).origin.replace(/^http/, 'ws'),
     ...MAP_TILE_SOURCES,
     TURNSTILE,
     ...(sentryDsn ? [new URL(sentryDsn).origin] : []),

@@ -237,11 +237,29 @@ export const tourSetResponseSchema = envelope(
   tourTokenSchema.extend({ emailed: z.boolean(), tour: tourSchema }),
 );
 
-export const replyTourSchema = tourTokenSchema.extend({
+export const answerTourSchema = z.object({
   reply: tourReplySchema.exclude(['waiting']),
   note: z.string().trim().max(500).default(''),
 });
+export type AnswerTourInput = z.infer<typeof answerTourSchema>;
+export const replyTourSchema = tourTokenSchema.extend(answerTourSchema.shape);
 export type ReplyTourInput = z.infer<typeof replyTourSchema>;
+
+/** Số lời trả lời mới nhất đi kèm một tin. */
+export const LEAD_REPLIES = 10;
+export const replyLeadSchema = z.object({ message: z.string().trim().min(1).max(3000) });
+export type ReplyLeadInput = z.infer<typeof replyLeadSchema>;
+/** Lời trao đổi sau tin đầu: mail nhân viên gửi từ hộp thư, hoặc lời khách viết lại trên web. */
+export const leadReplySchema = z.object({
+  id: z.string(),
+  fromClient: z.boolean(),
+  /** `null` khi khách viết, hoặc tài khoản nhân viên không còn. */
+  senderName: z.string().nullable(),
+  message: z.string(),
+  createdAt: z.string(),
+});
+export type LeadReply = z.infer<typeof leadReplySchema>;
+export const leadReplyResponseSchema = envelope(leadReplySchema);
 
 export const leadSchema = z.object({
   id: z.string(),
@@ -267,28 +285,53 @@ export const leadSchema = z.object({
   tour: tourSchema.nullable(),
   createdAt: z.string(),
   agent: assignedAgentSchema,
+  /** Mới nhất trước, tối đa `LEAD_REPLIES`. */
+  replies: z.array(leadReplySchema),
+  replyCount: z.number(),
   ...leadFollowUpSchema.shape,
 });
 export type Lead = z.infer<typeof leadSchema>;
 
 /**
- * Tin mình đã gửi. Form không cần đăng nhập, có thể người khác gõ nhầm email, nên không kèm tên và số
+ * Tin mình đã gửi, kèm các mail công ty đã trả lời về đúng địa chỉ này. Form không cần đăng nhập, có thể người khác gõ nhầm email, nên không kèm tên và số
  * điện thoại. Trạng thái và ghi chú là việc nội bộ của công ty.
  */
-export const sentMessageSchema = leadSchema.pick({
-  id: true,
-  listing: true,
-  message: true,
-  tourDate: true,
-  tourPart: true,
-  tour: true,
-  createdAt: true,
-});
+export const sentMessageSchema = leadSchema
+  .pick({
+    id: true,
+    listing: true,
+    message: true,
+    tourDate: true,
+    tourPart: true,
+    tour: true,
+    createdAt: true,
+    replies: true,
+    replyCount: true,
+  })
+  .extend({
+    /** Người đang lo tin này. `null` khi chưa ai liên hệ, và họ không có trang giới thiệu công khai. */
+    agentName: z.string().nullable(),
+    brokerageName: z.string().nullable(),
+    /** Lần gần nhất agent gửi vài căn nhà. Các căn đọc ở `/users/me/messages/:id/homes`. */
+    lastHomes: z.object({ at: z.string(), count: z.number() }).nullable(),
+  });
 export type SentMessage = z.infer<typeof sentMessageSchema>;
 export const sentMessagePageSchema = z.object({
   data: z.array(sentMessageSchema),
   meta: cursorMetaSchema,
 });
+
+/** Phần của một tin mà khách đổi được, để cập nhật tin đang mở. */
+export const leadConversationSchema = leadSchema.pick({
+  status: true,
+  tourDate: true,
+  tourPart: true,
+  tour: true,
+  replies: true,
+  replyCount: true,
+});
+export type LeadConversation = z.infer<typeof leadConversationSchema>;
+export const leadConversationResponseSchema = envelope(leadConversationSchema);
 
 /** Khách ở đầu trang hồ sơ. */
 export const clientSchema = leadSchema.pick({
@@ -301,7 +344,10 @@ export const clientSchema = leadSchema.pick({
 export type Client = z.infer<typeof clientSchema>;
 export const clientResponseSchema = envelope(clientSchema);
 
-export const leadCreatedResponseSchema = envelope(z.object({ id: z.string() }));
+/** `agentName`: ai sẽ trả lời khách. `null` khi chưa rõ, hoặc người đó không đăng hồ sơ công khai. */
+export const leadCreatedResponseSchema = envelope(
+  z.object({ id: z.string(), agentName: z.string().nullable() }),
+);
 export const leadListResponseSchema = z.object({
   data: z.array(leadSchema),
   meta: cursorMetaSchema,

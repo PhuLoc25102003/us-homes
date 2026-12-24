@@ -7,8 +7,10 @@ import {
   CalendarCheck,
   CalendarDays,
   CalendarX,
+  CheckCheck,
   House,
   Mail,
+  MessageSquareReply,
   Tag,
   ThumbsUp,
   type LucideIcon,
@@ -17,6 +19,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccountError } from '@/components/common/account-error';
 import { AppLink } from '@/components/common/app-link';
+import { ChipFilter } from '@/components/common/link-filter';
 import { LocalTime } from '@/components/common/local-time';
 import { LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
@@ -27,19 +30,30 @@ import { routes } from '@/lib/routes';
 import { useLocale } from '@/lib/use-locale';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { cn, formatUsd } from '@/lib/utils';
-import { useMarkSeen, useNotifications } from '../hooks';
+import { useMarkRead, useMarkSeen, useNotifications } from '../hooks';
 
 const MAX_SHOWN = 9;
 
-const ICON: Record<Notification['kind'], LucideIcon> = {
-  price_cut: Tag,
-  home_status: House,
-  open_house: CalendarDays,
-  new_client: Mail,
-  visit_reply: CalendarCheck,
-  homes_answered: ThumbsUp,
-  seller_request: BadgeDollarSign,
+type Group = 'homes' | 'messages' | 'clients';
+
+/** Hình, và việc này thuộc nhóm nào: nhà đã lưu, tin mình đã gửi, hay khách của nhân viên. */
+const KINDS: Record<Notification['kind'], { icon: LucideIcon; group: Group }> = {
+  price_cut: { icon: Tag, group: 'homes' },
+  home_status: { icon: House, group: 'homes' },
+  open_house: { icon: CalendarDays, group: 'homes' },
+  agent_reply: { icon: MessageSquareReply, group: 'messages' },
+  homes_sent: { icon: House, group: 'messages' },
+  new_client: { icon: Mail, group: 'clients' },
+  client_reply: { icon: MessageSquareReply, group: 'clients' },
+  visit_reply: { icon: CalendarCheck, group: 'clients' },
+  homes_answered: { icon: ThumbsUp, group: 'clients' },
+  seller_request: { icon: BadgeDollarSign, group: 'clients' },
 };
+const GROUPS: Group[] = ['homes', 'messages', 'clients'];
+
+type Filter = 'all' | 'unread' | Group;
+const passes = (filter: Filter) => (item: Notification) =>
+  filter === 'all' || (filter === 'unread' ? !item.isRead : KINDS[item.kind].group === filter);
 
 function pathOf(item: Notification): string {
   switch (item.kind) {
@@ -47,6 +61,9 @@ function pathOf(item: Notification): string {
     case 'home_status':
     case 'open_house':
       return routes.listing(item.home);
+    case 'agent_reply':
+    case 'homes_sent':
+      return routes.sentMessage(item.leadId);
     case 'seller_request':
       return routes.inboxSellers;
     default:
@@ -76,8 +93,14 @@ function useSentence() {
           address: item.home.addressLine,
           date: formatVisit(item, locale),
         });
+      case 'agent_reply':
+        return t('notifications.agentReply', { address: item.home.addressLine });
+      case 'homes_sent':
+        return t('notifications.homesSent', { count: item.count });
       case 'new_client':
         return t('notifications.newClient', { address: item.home.addressLine });
+      case 'client_reply':
+        return t('notifications.clientReply', { address: item.home.addressLine });
       case 'visit_reply':
         return t(item.accepted ? 'notifications.visitAccepted' : 'notifications.visitDeclined', {
           address: item.home.addressLine,
@@ -90,42 +113,105 @@ function useSentence() {
   };
 }
 
-function Row({ item, onOpen }: { item: Notification; onOpen: () => void }) {
+function Row({ item, onOpen }: { item: Notification; onOpen: (item: Notification) => void }) {
   const { t } = useTranslation();
   const toPath = useLocalePath();
   const sentence = useSentence();
-  const Icon = item.kind === 'visit_reply' && !item.accepted ? CalendarX : ICON[item.kind];
+  const { icon, group } = KINDS[item.kind];
+  const Icon = item.kind === 'visit_reply' && !item.accepted ? CalendarX : icon;
   return (
     <li className="border-t border-border first:border-t-0">
       <AppLink
         href={toPath(pathOf(item))}
-        onClick={onOpen}
-        className="flex min-h-11 items-start gap-3 px-4 py-3 -outline-offset-3 transition-colors hover:bg-surface-muted"
+        onClick={() => onOpen(item)}
+        className={cn(
+          'flex min-h-11 items-start gap-3 px-4 py-3 -outline-offset-3 transition-colors hover:bg-surface-muted',
+          item.isRead && 'text-text-muted',
+        )}
       >
-        <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" />
+        <span
+          className={cn(
+            'grid size-9 shrink-0 place-items-center rounded-full',
+            item.isRead ? 'bg-surface-muted' : 'bg-primary-soft text-primary',
+          )}
+        >
+          <Icon aria-hidden className="size-5" />
+        </span>
         <span className="min-w-0 flex-1">
-          <span className={cn('block break-words', item.isNew && 'font-semibold')}>
+          <span className="flex flex-wrap justify-between gap-x-3 text-small text-text-muted">
+            {t(`notifications.groups.${group}`)}
+            <LocalTime value={item.at} />
+          </span>
+          <span className={cn('block break-words', !item.isRead && 'font-semibold')}>
             {sentence(item)}
           </span>
-          <LocalTime value={item.at} className="text-small text-text-muted" />
         </span>
-        {item.isNew ? (
+        {item.isRead ? null : (
           <span className="mt-2 size-2 shrink-0 rounded-full bg-primary">
-            <span className="sr-only">{t('notifications.isNew')}</span>
+            <span className="sr-only">{t('notifications.unread')}</span>
           </span>
-        ) : null}
+        )}
       </AppLink>
     </li>
   );
 }
 
-/** Chuông trên header của người đã đăng nhập. Mở ra là coi như đã xem. */
+function NewsList({ news, onOpen }: { news: Notification[]; onOpen: () => void }) {
+  const { t } = useTranslation();
+  const markRead = useMarkRead();
+  const [filter, setFilter] = useState<Filter>('all');
+  const unread = news.filter(({ isRead }) => !isRead);
+  // Người mua chỉ có một nhóm, lọc theo nhóm khi đó không lọc được gì.
+  const groups = GROUPS.filter((group) => news.some(passes(group)));
+  const shown = news.filter(passes(filter));
+  const open = (item: Notification) => {
+    if (!item.isRead) markRead.mutate([item.key]);
+    onOpen();
+  };
+  return (
+    <>
+      <div className="flex flex-col items-start gap-1 border-b border-border px-4 pt-3 pb-1">
+        <ChipFilter<Filter>
+          label={t('notifications.filter')}
+          value={filter}
+          onChange={setFilter}
+          options={[
+            { value: 'all', label: t('notifications.all') },
+            { value: 'unread', label: t('notifications.unread'), count: unread.length },
+            ...(groups.length > 1
+              ? groups.map((group) => ({ value: group, label: t(`notifications.groups.${group}`) }))
+              : []),
+          ]}
+        />
+        <Button
+          variant="ghost"
+          className="-mx-3 px-3 text-small"
+          disabled={unread.length === 0}
+          onClick={() => markRead.mutate(unread.map(({ key }) => key))}
+        >
+          <CheckCheck aria-hidden className="size-4" />
+          {t('notifications.readAll')}
+        </Button>
+      </div>
+      {shown.length === 0 ? (
+        <p className="p-4 text-text-muted">{t('notifications.allRead')}</p>
+      ) : (
+        <ul>
+          {shown.map((item) => (
+            <Row key={item.key} item={item} onOpen={open} />
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+/** Chuông trên header của người đã đăng nhập. Mở ra thì số trên chuông về 0, còn từng việc phải bấm mới là đã đọc. */
 export function NotificationBell() {
   const { t } = useTranslation();
   const news = useNotifications();
   const markSeen = useMarkSeen();
   const [isOpen, setIsOpen] = useState(false);
-  /** Số trên chuông về 0 ngay khi mở, còn chấm "mới" trong danh sách thì giữ để biết dòng nào mới. */
   const [seenUpTo, setSeenUpTo] = useState('');
   const count = (news.data ?? []).filter(({ isNew, at }) => isNew && at > seenUpTo).length;
 
@@ -161,13 +247,7 @@ export function NotificationBell() {
       </div>
     );
   } else {
-    body = (
-      <ul>
-        {news.data.map((item) => (
-          <Row key={`${item.kind}-${item.id}`} item={item} onOpen={() => setIsOpen(false)} />
-        ))}
-      </ul>
-    );
+    body = <NewsList news={news.data} onOpen={() => setIsOpen(false)} />;
   }
 
   return (
@@ -192,7 +272,7 @@ export function NotificationBell() {
       <PopoverContent
         align="end"
         aria-label={t('notifications.title')}
-        className="z-40 max-h-[min(32rem,var(--radix-popover-content-available-height))] w-96 p-0"
+        className="z-40 max-h-[min(32rem,var(--radix-popover-content-available-height))] w-108 p-0"
       >
         <h2 className="sticky top-0 z-10 border-b border-border bg-surface px-4 py-3 font-semibold">
           {t('notifications.title')}

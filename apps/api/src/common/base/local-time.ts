@@ -7,3 +7,9 @@ export function instantOf(date: string, time: string, timeZone: TimeZone): Date 
   const [hours = 0, minutes = 0] = time.split(':').map(Number);
   return new Date(+new TZDate(year, month - 1, day, hours, minutes, timeZone));
 }
+
+/** Ngày và giờ trên đồng hồ ở `timeZone`, dạng `2026-12-25` và `13:30`. Ngược với `instantOf`. */
+export function clockAt(instant: Date, timeZone: string): { day: string; time: string } {
+  const [day = '', rest = ''] = new TZDate(+instant, timeZone).toISOString().split('T');
+  return { day, time: rest.slice(0, 5) };
+}

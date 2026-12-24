@@ -212,3 +212,93 @@ describe('PUT /notifications/seen', () => {
     await seen(buyer.auth, 'yesterday').expect(400);
   });
 });
+
+describe('PUT /notifications/read', () => {
+  it('chỉ đánh dấu đúng việc đã bấm, và chỉ cho người bấm', async () => {
+    const [first, second] = [await createUser(app), await createUser(app)];
+    const listing = await createListing(app);
+    await prisma.savedHome.createMany({
+      data: [first, second].map(({ id }) => ({
+        userId: id,
+        listingId: listing.id,
+        createdAt: hoursAgo(10),
+      })),
+    });
+    const event = { listingId: listing.id, status: 'active' as const, previousPriceUsd: 5 };
+    await prisma.listingPriceEvent.createMany({
+      data: [
+        { ...event, priceUsd: 4, createdAt: hoursAgo(5) },
+        { ...event, priceUsd: 3, createdAt: hoursAgo(3) },
+      ],
+    });
+    const mark = (auth: Auth, keys: string[]) =>
+      http().put('/api/v1/notifications/read').set(auth).send({ keys });
+    const flags = async (auth: Auth) => (await read(auth)).map(({ isRead }) => isRead);
+
+    // Mở chuông không làm việc nào thành đã đọc.
+    await seen(first.auth, new Date().toISOString()).expect(204);
+    expect(await flags(first.auth)).toEqual([false, false]);
+    const [, older] = await read(first.auth);
+    await mark(first.auth, [older!.key]).expect(204);
+    await mark(first.auth, [older!.key]).expect(204);
+    expect(await flags(first.auth)).toEqual([false, true]);
+    expect(await flags(second.auth)).toEqual([false, false]);
+
+    await http()
+      .put('/api/v1/notifications/read')
+      .send({ keys: ['x'] })
+      .expect(401);
+    await mark(first.auth, []).expect(400);
+    await mark(
+      first.auth,
+      Array.from({ length: 21 }, (_, index) => `${index}`),
+    ).expect(400);
+  });
+
+  it('nhà đổi trạng thái qua lại chỉ báo trạng thái mới nhất', async () => {
+    const buyer = await createUser(app);
+    const listing = await createListing(app);
+    await prisma.savedHome.create({
+      data: { userId: buyer.id, listingId: listing.id, createdAt: hoursAgo(10) },
+    });
+    const event = { listingId: listing.id, priceUsd: 5, previousPriceUsd: 5 };
+    await prisma.listingPriceEvent.createMany({
+      data: [
+        { ...event, status: 'sold', createdAt: hoursAgo(5) },
+        { ...event, status: 'active', createdAt: hoursAgo(3) },
+      ],
+    });
+    expect(await read(buyer.auth)).toMatchObject([{ kind: 'home_status', status: 'active' }]);
+  });
+});
+
+describe('công ty trả lời tin mình gửi', () => {
+  it('báo một lần cho mỗi tin, chỉ khi email đã xác minh', async () => {
+    const buyer = await createUser(app, { emailVerified: true });
+    const unverified = await createUser(app);
+    const other = await createUser(app, { emailVerified: true });
+    const listing = await createListing(app);
+    for (const { email } of [buyer, unverified]) {
+      await prisma.lead.create({
+        data: {
+          listingId: listing.id,
+          name: 'Jane',
+          email,
+          replies: {
+            create: [
+              { message: 'First', createdAt: hoursAgo(3) },
+              { message: 'Second', createdAt: hoursAgo(1) },
+            ],
+          },
+        },
+      });
+    }
+    const news = await read(buyer.auth);
+    expect(news).toMatchObject([{ kind: 'agent_reply', home: { id: listing.id } }]);
+    expect(Date.parse(news[0]!.at)).toBeGreaterThan(hoursAgo(2).getTime());
+    // Nội dung nằm ở trang tin nhắn, không nằm trong chuông.
+    expect(JSON.stringify(news)).not.toMatch(/Second|Jane/);
+    expect(await read(unverified.auth)).toEqual([]);
+    expect(await read(other.auth)).toEqual([]);
+  });
+});

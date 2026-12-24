@@ -45,6 +45,8 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
       email: '',
       message: '',
       contactConsent: false,
+      // Phải có sẵn: schema đòi câu này ngay lúc kiểm tra, khi khách để lại số điện thoại.
+      consentText,
     },
   });
   // Khách quét mã ở cửa: agent cần biết người này đã ghé, khách không phải tự gõ.
@@ -70,9 +72,10 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
   });
 
   if (create.isSuccess) {
+    const { agentName: name } = create.data;
     return (
       <p role="status" className="rounded-lg border border-border bg-primary-soft p-4 text-primary">
-        {t('lead.success')}
+        {name ? t('lead.successFrom', { name }) : t('lead.success')}
       </p>
     );
   }

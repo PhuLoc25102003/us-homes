@@ -59,12 +59,13 @@ function useChangeText() {
     if (field === 'autoAssign') return t('brokerage.autoAssign');
     if (field === 'awayFrom') return t('away.firstDay');
     if (field === 'awayUntil') return t('away.lastDay');
+    if (field === 'awayCover') return t('away.cover');
     const known = FIELDS.find((name) => name === field);
     return known ? t(`manage.fields.${known}`) : field;
   };
   const valueOf = (field: string, value: ActivityChange['from']) => {
     if (value === null || value === '') {
-      return t(field === 'agent' ? 'assign.nobody' : 'activity.empty');
+      return t(field === 'agent' || field === 'awayCover' ? 'assign.nobody' : 'activity.empty');
     }
     if (typeof value === 'number') {
       if (MONEY.includes(field)) return formatUsd(value);

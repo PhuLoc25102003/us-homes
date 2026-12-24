@@ -441,6 +441,7 @@
     "consentText": "Pumapayag akong matawagan o ma-text tungkol sa bahay na ito. Maaaring may bayad sa mensahe at data.",
     "submit": "Ipadala ang mensahe",
     "success": "Naipadala ang mensahe. Makikipag-ugnayan sa iyo ang agent sa lalong madaling panahon.",
+    "successFrom": "Naipadala ang mensahe. Makikipag-ugnayan sa iyo si {{name}} sa lalong madaling panahon.",
     "error": "Hindi naipadala ang mensahe mo. Pakisubukan ulit.",
     "tooMany": "Napakaraming request. Maghintay ng isang minuto at subukan ulit.",
     "errors": {
@@ -771,7 +772,14 @@
     "dueCount_one": "{{count}} taong tatawagan",
     "dueCount_other": "{{count}} taong tatawagan",
     "dueEmptyTitle": "Walang tatawagan ngayon",
-    "dueEmptyHint": "Magtakda ng araw ng pagtawag sa kahit anong mensahe at lalabas ito rito sa araw na iyon."
+    "dueEmptyHint": "Magtakda ng araw ng pagtawag sa kahit anong mensahe at lalabas ito rito sa araw na iyon.",
+    "back": "Lahat ng mensahe",
+    "team": "Ang team mo lang ang nakakakita nito",
+    "noMessage": "Walang mensahe, mga detalye lang ng contact.",
+    "copyEmail": "Kopyahin ang email na {{email}}",
+    "emailCopied": "Nakopya ang email address.",
+    "emailCopyFailed": "Hindi namin makopya ang address. Piliin ito at kopyahin nang mano-mano.",
+    "newMail": "May mga bagong mensahe. Ipakita"
   },
   "profile": {
     "photoTitle": "Larawan",
@@ -1464,7 +1472,8 @@
       "lead_tour": "Itinakda ang oras ng pagbisita",
       "lead_homes": "Mga bahay na ipinadala sa kliyente",
       "lead_view": "Binuksan ang detalye ng kliyente",
-      "staff_away": "Binago ang bakasyon"
+      "staff_away": "Binago ang bakasyon",
+      "lead_reply": "Email na ipinadala sa kliyente"
     }
   },
   "assign": {
@@ -1536,10 +1545,17 @@
   },
   "sent": {
     "title": "Mga mensahe mo",
-    "intro": "Ang mga itinanong mo sa mga agent tungkol sa mga bahay. Sumasagot sila sa email o telepono.",
+    "intro": "Ang mga usapan mo sa mga agent at ang mga bahay na pinili nila para sa iyo. Ini-email din namin sa iyo ang bawat sagot.",
     "emptyTitle": "Wala pang mensahe",
-    "emptyHint": "Magbukas ng bahay at sumulat sa agent nito. Lalabas dito ang mensahe kapag ginamit mo ang email ng account na ito.",
-    "tour": "Humiling kang bumisita sa {{day}}, {{part}}"
+    "emptyHint": "Magbukas ng bahay at sumulat sa agent nito habang naka-log in. Dito lalabas ang mensahe mo at ang mga sagot.",
+    "tour": "Humiling kang bumisita sa {{day}}, {{part}}",
+    "you": "Ikaw",
+    "yourMessage": "Ang mensahe mo",
+    "send": "Ipadala",
+    "failed": "Hindi naipadala ang mensahe mo. Narito pa ang teksto, subukan ulit.",
+    "agent": "Agent ng bahay",
+    "homes_one": "{{count}} bahay na pinili para sa iyo",
+    "homes_other": "{{count}} na bahay na pinili para sa iyo"
   },
   "brokerage": {
     "title": "Brokerage",
@@ -1572,18 +1588,20 @@
     "write": "Sumulat ng sagot",
     "writeTo": "Sumulat ng sagot kay {{name}}",
     "title": "Sagutin si {{name}}",
-    "hint": "Pumili ng panimulang teksto at baguhin ayon sa gusto mo. Ipapadala ito mula sa sarili mong email o telepono.",
+    "hint": "Pumili ng panimulang teksto at baguhin ito ayon sa gusto mo. Ipapadala namin ito sa email. Puwedeng sagutin ng kliyente ang email, na darating sa sarili mong mailbox, o sumagot sa site, na lalabas dito.",
     "pick": "Panimulang teksto",
     "text": "Ang sagot mo",
     "hello": "Hi {{name}},",
-    "subject": "Tungkol sa {{address}}",
-    "email": "Buksan sa email",
+    "email": "Ipadala ang email",
     "sms": "Buksan sa text messages",
     "copy": "Kopyahin ang teksto",
     "copied": "Nakopya ang teksto.",
     "copyFailed": "Hindi nakopya ang teksto. Piliin ito at kopyahin nang mano-mano.",
     "noTexts": "Hindi pumayag ang kliyenteng ito sa text, kaya tumawag o mag-email.",
     "templates": {
+      "blank": {
+        "label": "Ako ang magsusulat"
+      },
       "available": {
         "label": "Ibinebenta pa",
         "text": "Salamat sa mensahe mo. Ibinebenta pa ang {{address}}. Ano ang gusto mong malaman, at kailan tayo puwedeng mag-usap?"
@@ -1600,7 +1618,12 @@
         "label": "Hindi na ibinebenta",
         "text": "Salamat sa pagtatanong tungkol sa {{address}}. Hindi na ito ibinebenta, pero mapapadalhan kita ng mga katulad na bahay. Ano ang pinakamahalaga sa iyo?"
       }
-    }
+    },
+    "hintNoEmail": "Walang iniwang email ang kliyenteng ito. Pumili ng panimulang teksto, saka ipadala mula sa sarili mong telepono.",
+    "sent": "Naipadala ang email sa {{email}}.",
+    "failed": "Hindi naipadala ang email. Narito pa ang teksto mo: subukan ulit, o kopyahin at ikaw ang magpadala.",
+    "cut": "Ipinapakita ang pinakabagong {{shown}} sa {{total}} sagot",
+    "formerStaff": "Dating kawani"
   },
   "visitTime": {
     "when": "Pagbisita: {{when}}",
@@ -1627,7 +1650,7 @@
       "declined": "Humiling ang kliyente ng ibang oras"
     },
     "mine": {
-      "waiting": "Hinihintay ng agent ang sagot mo. Gamitin ang link na ipinadala nila.",
+      "waiting": "Hinihintay ng agent ang sagot mo.",
       "accepted": "Kinumpirma mo ang oras na ito",
       "declined": "Humiling ka ng ibang oras"
     }
@@ -1654,7 +1677,8 @@
     "missingTitle": "Hindi namin mahanap ang kliyenteng ito",
     "missingHint": "Maaaring inilipat na siya sa iba. Bumalik sa inbox para makita ang mga kliyente mo.",
     "messages": "Mga mensahe, pagbisita at tala",
-    "messagesHint": "Lahat ng galing sa parehong email o numero ng telepono."
+    "messagesHint": "Lahat ng galing sa parehong email o numero ng telepono.",
+    "open": "Buong profile ng kliyente"
   },
   "myVisit": {
     "title": "Ang pagbisita mo sa bahay",
@@ -1678,22 +1702,18 @@
   "homeSet": {
     "send": "Magpadala ng mga bahay",
     "sendTo": "Magpadala ng mga bahay kay {{name}}",
-    "hint": "Pumili ng ilang bahay. Makakatanggap ng link ang kliyente at sasabihin niya kung alin ang gusto niya. Hindi niya kailangan ng account.",
+    "hint": "Pumili ng ilang bahay. Lalabas ang mga ito sa usapan at ipapadala rin sa email, at sasabihin ng kliyente kung alin ang gusto niya.",
     "picked": "Mga ipapadalang bahay: {{chosen}} sa {{max}}",
     "remove": "Alisin ang {{address}}",
     "sentBefore": "Naipadala na dati",
     "noneForSale": "Walang tugmang bahay na ibinebenta. Suriin ang address.",
     "chooseOne": "Pumili ng kahit isang bahay.",
     "message": "Mensahe sa kliyente (opsyonal)",
-    "submit": "Ipadala at gumawa ng link",
     "failed": "Hindi namin naipadala ang mga bahay. Pakisubukan ulit.",
     "homeGone": "Hindi na ibinebenta ang isa sa mga bahay na ito. Alisin ito at subukan ulit.",
     "linkTitle": "Naipadala ang mga bahay",
-    "sent": "Mga bahay na ipinadala mo",
-    "opened": "Binuksan ng kliyente ang link",
-    "notOpened": "Hindi pa binubuksan ng kliyente ang link",
-    "emptyTitle": "Wala pang naipadalang bahay",
-    "emptyHint": "Magpadala ng ilang bahay at makikita mo rito kung alin ang gusto ng kliyente.",
+    "opened": "Nakita na ito ng kliyente",
+    "notOpened": "Hindi pa ito nakikita ng kliyente",
     "more": "Ipakita ang mas lumang mga bahay",
     "count_one": "{{count}} bahay",
     "count_other": "{{count}} na bahay",
@@ -1830,7 +1850,6 @@
   },
   "notifications": {
     "title": "Mga abiso",
-    "isNew": "Bago",
     "emptyTitle": "Wala pang bago",
     "emptyHint": "Makikita rito ang mga bawas-presyo, open house at sagot ng mga kliyente.",
     "priceCut": "Bumaba ng {{cut}} ang {{address}}, {{price}} na ngayon",
@@ -1842,21 +1861,26 @@
     "homesAnswered": "Sumagot ang kliyente tungkol sa mga bahay na ipinadala sa kanila",
     "sellerRequest": "May may-ari na nagtanong kung magkano maibebenta ang bahay nila",
     "newCount_one": "{{count}} bago",
-    "newCount_other": "{{count}} bago"
+    "newCount_other": "{{count}} bago",
+    "all": "Lahat",
+    "unread": "Hindi pa nabasa",
+    "readAll": "Markahang nabasa lahat",
+    "filter": "Salain ang mga abiso",
+    "allRead": "Nabasa mo na lahat.",
+    "groups": {
+      "homes": "Mga naka-save na bahay",
+      "clients": "Mga kliyente",
+      "messages": "Mga mensahe"
+    },
+    "agentReply": "Sinagot ka ng agent mo tungkol sa {{address}}",
+    "clientReply": "Sumagot ang kliyente mo tungkol sa {{address}}",
+    "homesSent_one": "Pumili ang agent mo ng {{count}} bahay para sa iyo",
+    "homesSent_other": "Pumili ang agent mo ng {{count}} na bahay para sa iyo"
   },
   "recent": {
     "title": "Mga bahay na tiningnan mo",
     "clear": "Burahin ang listahan",
     "seen": "Nakita na"
-  },
-  "hidden": {
-    "hide": "Itago ang {{address}}",
-    "unhide": "Huwag nang itago ang {{address}}",
-    "done": "Nakatago na ang {{address}} sa mga paghahanap mo.",
-    "collapse": "Itago ulit",
-    "show_one": "Ipakita ang {{count}} nakatagong bahay",
-    "show_other": "Ipakita ang {{count}} nakatagong bahay",
-    "badge": "Nakatago"
   },
   "ask": {
     "title": "Mabilis na tanong",
@@ -1879,7 +1903,7 @@
   },
   "away": {
     "title": "Bakasyon",
-    "hint": "Habang wala ka, puwedeng mapunta sa iba ang mga bagong mamimili. Sa iyo pa rin ang mga kliyente mo ngayon.",
+    "hint": "Habang wala ka, mapupunta ang mga bagong mamimili sa hahalili sa iyo. Matutulungan din niya ang mga kliyente mo ngayon, na sa iyo pa rin.",
     "set": "Magtakda ng bakasyon",
     "until": "Wala hanggang {{day}}",
     "between": "Wala mula {{from}} hanggang {{to}}",
@@ -1890,7 +1914,20 @@
     "cancel": "Kanselahin ang bakasyon",
     "savedBetween": "Na-save ang bakasyon mula {{from}} hanggang {{to}}.",
     "saved": "Na-save ang bakasyon hanggang {{day}}.",
-    "cleared": "Inalis ang bakasyon."
+    "cleared": "Inalis ang bakasyon.",
+    "cover": "Sino ang hahalili",
+    "coverHint": "Sa kanya mapupunta ang mga bagong kliyente, at makikita niya ang mga nasa inbox na hanggang sa huling araw ng bakasyon.",
+    "coveredBy": "Si {{name}} ang hahalili sa mga araw na ito.",
+    "noCover": "Wala pang hahalili sa mga araw na ito. Mapupunta sa mga manager ang mga mensahe.",
+    "coveringFor": "Humahalili ka kay {{name}}.",
+    "coveringUntil": "Humahalili ka kay {{name}} hanggang {{day}}.",
+    "nameUntil": "{{name}} (wala hanggang {{day}})",
+    "nameBetween": "{{name}} (wala mula {{from}} hanggang {{to}})",
+    "visits_one": "May {{count}} pagbisita sa mga araw na ito",
+    "visits_other": "May {{count}} na pagbisita sa mga araw na ito",
+    "callBacks_one": "May {{count}} tawag na kailangang gawin sa mga araw na ito",
+    "callBacks_other": "May {{count}} na tawag na kailangang gawin sa mga araw na ito",
+    "formHint": "Isang araw o marami. Kusang babalik sa trabaho pagkatapos ng huling araw."
   },
   "results": {
     "title": "Kinalabasan ng mga mamimili",
@@ -1909,5 +1946,41 @@
       "no_reply": "Hindi sumagot",
       "other": "Iba pa"
     }
+  },
+  "calendar": {
+    "title": "Kalendaryo",
+    "byDay": "Buwan",
+    "visits": "Mga susunod na pagbisita",
+    "loading": "Nilo-load ang kalendaryo mo",
+    "months": "Magpalit ng buwan",
+    "nextMonth": "Susunod na buwan",
+    "previousMonth": "Nakaraang buwan",
+    "today": "Pumunta sa ngayon",
+    "allDay": "Buong araw",
+    "until": "Hanggang {{time}}",
+    "kinds": {
+      "visit": "Pagbisita sa bahay",
+      "openHouse": "Open house",
+      "callBack": "Tawagan ang bumibili",
+      "sellerCallBack": "Tawagan ang nagbebenta",
+      "timeOff": "Bakasyon",
+      "note": "Tala mo"
+    },
+    "emptyTitle": "Walang nakaplano sa araw na ito",
+    "emptyHint": "Kusang lalabas dito ang mga pagbisita, tawag, open house at bakasyon. Puwede ka ring magdagdag ng tala sa ibaba.",
+    "cut": "Mas marami ang laman ng araw na ito kaysa sa maipapakita. Pumili ng agent para mas kaunti.",
+    "noteLabel": "Magdagdag ng sarili mong tala. Ikaw lang ang nakakakita.",
+    "noteTime": "Oras (opsyonal)",
+    "addNote": "Idagdag ang tala",
+    "noteEmpty": "Magsulat muna.",
+    "addNoteFailed": "Hindi namin ma-save ang tala. Pakisubukan ulit.",
+    "removeNote": "Burahin ang tala: {{text}}",
+    "removeNoteFailed": "Hindi namin mabura ang tala. Pakisubukan ulit.",
+    "count_one": "{{count}} gagawin",
+    "count_other": "{{count}} gagawin",
+    "callBack": "Tawagan ulit",
+    "monthEmpty": "Walang nakaplano ngayong buwan. Pumindot ng araw para magdagdag ng tala.",
+    "more_one": "{{count}} pa",
+    "more_other": "{{count}} pa"
   }
 }

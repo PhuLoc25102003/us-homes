@@ -4,6 +4,7 @@ import { MAX_SET_HOMES, type Client, type ManagedListing } from '@homes/shared';
 import { Send, X } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import { DebouncedInput } from '@/components/common/debounced-input';
 import { LinkDialog } from '@/components/common/link-dialog';
 import { Button } from '@/components/ui/button';
@@ -27,17 +28,20 @@ interface Sent {
   emailed: boolean;
 }
 
-/** Chọn vài căn, web gửi mail và đưa link để agent tự nhắn cho khách. */
-export function SendHomes({ client }: { client: Client }) {
+/**
+ * Chọn vài căn gửi cho khách, hiện ngay trong cuộc trò chuyện và gửi kèm mail. Chỉ đưa link khi mail
+ * không đi được, như khách gọi điện không để lại email: lúc đó agent phải tự nhắn.
+ */
+export function SendHomes({ client }: { client: Pick<Client, 'id' | 'name'> }) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
-  const [sent, setSent] = useState<Sent | null>(null);
-  const { name, email } = client;
+  const [link, setLink] = useState<string | null>(null);
+  const { name } = client;
   return (
     <>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogTrigger asChild>
-          <Button>
+          <Button variant="secondary">
             <Send aria-hidden className="size-5 rtl:-scale-x-100" />
             {t('homeSet.send')}
           </Button>
@@ -53,21 +57,18 @@ export function SendHomes({ client }: { client: Client }) {
             clientId={client.id}
             onSent={(next) => {
               setIsOpen(false);
-              setSent(next);
+              if (next.emailed) toast.success(t('homeSet.linkTitle'));
+              else setLink(next.link);
             }}
           />
         </DialogContent>
       </Dialog>
       <LinkDialog
-        isOpen={sent !== null}
-        onOpenChange={() => setSent(null)}
-        link={sent?.link ?? ''}
+        isOpen={link !== null}
+        onOpenChange={() => setLink(null)}
+        link={link ?? ''}
         title={t('homeSet.linkTitle')}
-        hint={
-          sent?.emailed && email
-            ? t('visitTime.emailed', { email })
-            : t('visitTime.notEmailed', { name })
-        }
+        hint={t('visitTime.notEmailed', { name })}
         label={t('visitTime.linkLabel')}
         shareTitle={t('forYou.title')}
       />
@@ -152,7 +153,7 @@ function SendForm({ clientId, onSent }: { clientId: string; onSent: (sent: Sent)
           {send.isError ? t(send.isHomeGone ? 'homeSet.homeGone' : 'homeSet.failed') : null}
         </FieldError>
         <Button type="submit" loading={send.isPending}>
-          {t('homeSet.submit')}
+          {t('homeSet.send')}
         </Button>
       </div>
     </form>

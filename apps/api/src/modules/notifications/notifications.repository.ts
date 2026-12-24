@@ -3,7 +3,7 @@ import { MAX_NOTIFICATIONS } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
-import type { LeadScope } from '../leads/leads.repository';
+import { sentByUser, type LeadScope } from '../leads/leads.repository';
 import { scopeWhere, type RequestScope } from '../seller-requests/seller-requests.repository';
 
 const HOME = {
@@ -49,6 +49,26 @@ export class NotificationsRepository extends BaseRepository {
     });
   }
 
+  async readKeys(userId: string, keys: string[]): Promise<Set<string>> {
+    const rows = await this.prisma.notificationRead.findMany({
+      where: { userId, key: { in: keys } },
+      select: { key: true },
+    });
+    return new Set(rows.map(({ key }) => key));
+  }
+
+  async addReads(userId: string, keys: string[]): Promise<void> {
+    await this.prisma.notificationRead.createMany({
+      data: keys.map((key) => ({ userId, key })),
+      skipDuplicates: true,
+    });
+  }
+
+  /** Việc cũ hơn thì chuông không hiện nữa, nên dấu đã đọc của nó cũng thừa. */
+  async dropReadsBefore(userId: string, before: Date): Promise<void> {
+    await this.prisma.notificationRead.deleteMany({ where: { userId, readAt: { lt: before } } });
+  }
+
   priceEvents(userId: string, since: Date) {
     const { where, select } = savedBy(userId);
     return this.prisma.listingPriceEvent.findMany({
@@ -76,6 +96,34 @@ export class NotificationsRepository extends BaseRepository {
     });
   }
 
+  /** Công ty trả lời tin người này gửi, mỗi tin một lần mới nhất. */
+  async agentReplies(userId: string, since: Date) {
+    const lead = await sentByUser(this.prisma, userId);
+    return this.prisma.leadReply.findMany({
+      where: { createdAt: { gt: since }, fromClient: false, lead },
+      orderBy: { createdAt: 'desc' },
+      distinct: ['leadId'],
+      take: MAX_NOTIFICATIONS,
+      select: {
+        id: true,
+        createdAt: true,
+        leadId: true,
+        lead: { select: { listing: { select: HOME } } },
+      },
+    });
+  }
+
+  /** Nhà công ty chọn gửi cho người này. */
+  async homesSent(userId: string, since: Date) {
+    const lead = await sentByUser(this.prisma, userId);
+    return this.prisma.homeSet.findMany({
+      where: { createdAt: { gt: since }, lead },
+      orderBy: { createdAt: 'desc' },
+      take: MAX_NOTIFICATIONS,
+      select: { id: true, createdAt: true, leadId: true, _count: { select: { homes: true } } },
+    });
+  }
+
   /** Khách nhân viên tự nhập đã nói chuyện rồi, nên không phải tin mới với chính họ. */
   newClients(scope: LeadScope, since: Date) {
     return this.prisma.lead.findMany({
@@ -87,6 +135,22 @@ export class NotificationsRepository extends BaseRepository {
       orderBy: { createdAt: 'desc' },
       take: MAX_NOTIFICATIONS,
       select: { id: true, createdAt: true, listing: { select: HOME } },
+    });
+  }
+
+  /** Khách viết tiếp trong tin cũ, mỗi tin một lần mới nhất. */
+  clientReplies(lead: LeadScope, since: Date) {
+    return this.prisma.leadReply.findMany({
+      where: { createdAt: { gt: since }, fromClient: true, lead },
+      orderBy: { createdAt: 'desc' },
+      distinct: ['leadId'],
+      take: MAX_NOTIFICATIONS,
+      select: {
+        id: true,
+        createdAt: true,
+        leadId: true,
+        lead: { select: { listing: { select: HOME } } },
+      },
     });
   }
 

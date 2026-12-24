@@ -1,6 +1,13 @@
-import type { InboxCounts, LeadQuery, ListingStatus, Overview } from '@homes/shared';
+import type {
+  InboxCounts,
+  LeadConversation,
+  LeadQuery,
+  ListingStatus,
+  Overview,
+  SentMessage,
+} from '@homes/shared';
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
-import { accountKey, inboxCountsKey, overviewKey } from '@/lib/api/account-key';
+import { accountKey, inboxCountsKey, overviewKey, sentMessagesKey } from '@/lib/api/account-key';
 import { toHttpError } from '@/lib/api/http-error';
 import type { Api } from '@/lib/api/types';
 
@@ -11,11 +18,14 @@ export type InboxFilter = Pick<LeadQuery, 'status' | 'agentId' | 'due' | 'sameCl
 
 export const leadKeys = {
   lists: [...accountKey, 'leads'] as const,
-  sent: [...accountKey, 'sent-messages'] as const,
+  sent: sentMessagesKey,
+  /** Nằm dưới `sent`, nên có việc mới thì cũng được tải lại. */
+  received: (id: string) => [...sentMessagesKey, 'homes', id] as const,
   homes: [...accountKey, 'client-homes'] as const,
   /** Ngoài `lists`: không phải danh sách tin nên `patchItem` không đụng tới. */
   client: (id: string) => [...accountKey, 'client', id] as const,
-  homeSets: (id: string) => [...leadKeys.client(id), 'home-sets'] as const,
+  allHomeSets: [...accountKey, 'home-sets'] as const,
+  homeSets: (id: string) => [...leadKeys.allHomeSets, id] as const,
   visit: (token: string) => ['visit', token] as const,
 };
 
@@ -74,6 +84,42 @@ export function overviewOptions(api: Api) {
     queryKey: overviewKey,
     queryFn: async ({ signal }): Promise<Overview> => {
       const { data, error, response } = await api.GET('/api/v1/leads/overview', { signal });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+  });
+}
+
+/** Lúc có lời gần nhất của một trong hai bên. */
+export const lastTurnAt = ({ createdAt, replies, lastHomes }: SentMessage): string =>
+  [createdAt, replies[0]?.createdAt ?? '', lastHomes?.at ?? ''].reduce((a, b) => (a > b ? a : b));
+
+/** Các lần agent gửi nhà trong một tin, mới nhất trước. */
+export function receivedHomesOptions(id: string, api: Api) {
+  return infiniteQueryOptions({
+    queryKey: leadKeys.received(id),
+    initialPageParam: undefined as string | undefined,
+    queryFn: async ({ pageParam, signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/users/me/messages/{id}/homes', {
+        params: { path: { id }, query: { cursor: pageParam, limit: 5 } },
+        signal,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data;
+    },
+    getNextPageParam: (last) => last.meta.nextCursor ?? undefined,
+  });
+}
+
+/** Lời nhắn, giờ hẹn và trạng thái mới nhất của một tin đang mở. */
+export function leadConversationOptions(id: string, api: Api) {
+  return queryOptions({
+    queryKey: [...accountKey, 'lead-conversation', id],
+    staleTime: 0,
+    queryFn: async (): Promise<LeadConversation> => {
+      const { data, error, response } = await api.GET('/api/v1/leads/{id}/conversation', {
+        params: { path: { id } },
+      });
       if (!data) throw toHttpError(response.status, error);
       return data.data;
     },

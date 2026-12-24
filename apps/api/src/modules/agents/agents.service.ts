@@ -5,6 +5,7 @@ import {
   type Agent,
   type AgentProfile,
   type AgentSummary,
+  type AwayPlan,
   type AppLocale,
   type CursorPagination,
   type SetAwayInput,
@@ -15,7 +16,7 @@ import {
 import { AccountMailer } from '../../common/auth/account-mailer';
 import { nameCursor, readNameCursor } from '../../common/base/name-cursor';
 import { cursorPage, ok } from '../../common/base/pagination';
-import { awayPeriod } from '../../common/base/weeks';
+import { awayPeriod, dayOf, usToday } from '../../common/base/weeks';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError, forbiddenError } from '../../common/errors/app-error';
 import type { Env } from '../../config/env';
@@ -23,26 +24,11 @@ import { webPageUrl } from '../../config/web-url';
 import { AuditService } from '../../infrastructure/audit/audit.service';
 import { StorageService } from '../../infrastructure/storage/storage.service';
 import { WebCacheService } from '../../infrastructure/web-cache/web-cache.service';
-import { BrokeragesService } from '../brokerages/brokerages.service';
+import { BrokeragesService, invalidAssignee } from '../brokerages/brokerages.service';
 import { UsersRepository } from '../users/users.repository';
 import { type AgentRow, AgentsRepository } from './agents.repository';
 
 type ProfileRow = NonNullable<Awaited<ReturnType<AgentsRepository['findProfile']>>>;
-
-function toProfile(
-  { displayName, licenseNumber, awayFrom, awayUntil, agentProfile }: ProfileRow,
-  canUploadPhoto: boolean,
-): AgentProfile {
-  return {
-    name: displayName,
-    licenseNumber,
-    photoUrl: agentProfile?.photoUrl ?? null,
-    bio: agentProfile?.bio ?? '',
-    isPublished: agentProfile?.isPublished ?? false,
-    ...awayPeriod({ awayFrom, awayUntil }),
-    canUploadPhoto,
-  };
-}
 
 const toAgent = ({ id, displayName, licenseNumber, agentProfile }: AgentRow): Agent => ({
   id,
@@ -107,6 +93,7 @@ export class AgentsService {
       lockedByManager,
       awayFrom,
       awayUntil,
+      awayCover,
       agentProfile,
       _count,
       ...member
@@ -116,7 +103,7 @@ export class AgentsService {
       name: displayName,
       createdAt: createdAt.toISOString(),
       isLocked: lockedAt !== null,
-      ...awayPeriod({ awayFrom, awayUntil }),
+      ...(await this.awayPlan(id, { awayFrom, awayUntil, awayCover })),
       isLockedBySupport: lockedAt !== null && !lockedByManager,
       isPublished: agentProfile?.isPublished ?? false,
       homeCount: _count.listings,
@@ -161,15 +148,45 @@ export class AgentsService {
     });
   }
 
-  /** Khách đang có vẫn của người nghỉ; chỉ khách mới tới người khác. */
-  async setAway(id: string, { from, until }: SetAwayInput, user: CurrentUserData, ip: string) {
+  colleagues(user: CurrentUserData) {
+    return this.brokerages.colleagues(user);
+  }
+
+  private async awayPlan(
+    id: string,
+    { awayCover, ...days }: Pick<ProfileRow, 'awayFrom' | 'awayUntil' | 'awayCover'>,
+  ): Promise<AwayPlan> {
+    const period = awayPeriod(days);
+    if (!period.awayUntil) return { ...period, cover: null, awayWork: null };
+    const from = period.awayFrom ? new Date(period.awayFrom) : usToday();
+    return {
+      ...period,
+      cover: awayCover && { id: awayCover.id, name: awayCover.displayName },
+      awayWork: await this.agents.workBetween(id, from, new Date(period.awayUntil)),
+    };
+  }
+
+  /** Khách đang có vẫn đứng tên người nghỉ; người trực thay chỉ lo giúp tới hết kỳ nghỉ. */
+  async setAway(
+    id: string,
+    { from, until, coverId }: SetAwayInput,
+    user: CurrentUserData,
+    ip: string,
+  ) {
+    if (coverId === id) throw invalidAssignee();
+    const cover = until && coverId ? await this.brokerages.assignee(coverId, user) : null;
     const away = {
       awayFrom: from && until ? new Date(from) : null,
       awayUntil: until ? new Date(until) : null,
     };
-    const before = awayPeriod(await this.agents.setAway(id, away));
-    const after = awayPeriod(away);
-    const changes = (['awayFrom', 'awayUntil'] as const)
+    const old = await this.agents.setAway(id, { ...away, awayCoverId: cover?.id ?? null });
+    const oldPeriod = awayPeriod(old);
+    const before = {
+      ...oldPeriod,
+      awayCover: oldPeriod.awayUntil ? (old.awayCover?.displayName ?? null) : null,
+    };
+    const after = { ...awayPeriod(away), awayCover: cover?.name ?? null };
+    const changes = (['awayFrom', 'awayUntil', 'awayCover'] as const)
       .filter((field) => before[field] !== after[field])
       .map((field) => ({ field, from: before[field], to: after[field] }));
     if (changes.length === 0) return;
@@ -181,6 +198,13 @@ export class AgentsService {
       entityId: id,
       ip,
       meta: { changes },
+    });
+    if (!cover || !after.awayUntil || cover.id === user.id) return;
+    await this.brokerages.notifyStaff(() => Promise.resolve([cover.email]), {
+      kind: 'cover',
+      name: old.displayName,
+      from: after.awayFrom,
+      until: after.awayUntil,
     });
   }
 
@@ -263,10 +287,33 @@ export class AgentsService {
     return ok({ ...toAgent(row), ...(await this.agents.homeTotals(id)) });
   }
 
-  async profile(userId: string) {
-    const row = await this.agents.findProfile(userId);
+  private async toProfile(
+    { displayName, licenseNumber, agentProfile, ...away }: ProfileRow,
+    { id, brokerageId }: CurrentUserData,
+  ): Promise<AgentProfile> {
+    const [plan, covering] = await Promise.all([
+      this.awayPlan(id, away),
+      brokerageId ? this.agents.covering(id, brokerageId) : [],
+    ]);
+    return {
+      name: displayName,
+      licenseNumber,
+      photoUrl: agentProfile?.photoUrl ?? null,
+      bio: agentProfile?.bio ?? '',
+      isPublished: agentProfile?.isPublished ?? false,
+      ...plan,
+      covering: covering.flatMap(({ id, displayName, awayUntil }) => {
+        const until = dayOf(awayUntil);
+        return until ? [{ id, name: displayName, awayUntil: until }] : [];
+      }),
+      canUploadPhoto: this.storage.isAvailable,
+    };
+  }
+
+  async profile(user: CurrentUserData) {
+    const row = await this.agents.findProfile(user.id);
     if (!row) throw new AppError(ERROR_CODES.NOT_FOUND, 'User not found', HttpStatus.NOT_FOUND);
-    return ok(toProfile(row, this.storage.isAvailable));
+    return ok(await this.toProfile(row, user));
   }
 
   /** Thẻ agent còn hiện ở trang nhà, nên làm mới cả hai nhóm trang. */
@@ -281,7 +328,7 @@ export class AgentsService {
       meta: { isPublished: input.isPublished },
     });
     await this.webCache.refresh(['agents', 'listings']);
-    return ok(toProfile(row, this.storage.isAvailable));
+    return ok(await this.toProfile(row, user));
   }
 
   /** `file` là `null` thì gỡ ảnh. */
@@ -296,6 +343,6 @@ export class AgentsService {
       entityId: user.id,
     });
     await this.webCache.refresh(['agents', 'listings']);
-    return ok(toProfile(row, this.storage.isAvailable));
+    return ok(await this.toProfile(row, user));
   }
 }

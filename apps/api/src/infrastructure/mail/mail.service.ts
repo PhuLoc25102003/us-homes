@@ -13,6 +13,8 @@ export interface Mail {
   subject: string;
   text: string;
   html: string;
+  /** Khách bấm trả lời thì thư về đây thay vì `MAIL_FROM`. */
+  replyTo?: { name: string; address: string };
   /** Link huỷ nhận một chạm, hộp thư gọi bằng POST (RFC 8058). */
   unsubscribeUrl?: string;
 }

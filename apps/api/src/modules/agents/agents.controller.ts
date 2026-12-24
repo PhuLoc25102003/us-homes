@@ -23,6 +23,7 @@ import {
   removeStaffSchema,
   resetStaffMfaSchema,
   setAwaySchema,
+  assigneesResponseSchema,
   staffDetailResponseSchema,
   staffPageSchema,
   updateAgentProfileSchema,
@@ -72,7 +73,7 @@ export class AgentsController {
   @ApiOperation({ summary: 'Public profile of the caller, published or not' })
   @ApiZodResponse(agentProfileResponseSchema)
   profile(@CurrentUser() user: CurrentUserData) {
-    return this.agents.profile(user.id);
+    return this.agents.profile(user);
   }
 
   @Put('me')
@@ -107,11 +108,22 @@ export class AgentsController {
     return this.agents.updatePhoto(null, user);
   }
 
+  @Get('me/colleagues')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'People of the same brokerage who can cover for the caller' })
+  @ApiZodResponse(assigneesResponseSchema)
+  colleagues(@CurrentUser() user: CurrentUserData) {
+    return this.agents.colleagues(user);
+  }
+
   @Put('me/away')
   @Roles('AGENT', 'BROKER_ADMIN')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiCookieAuth()
-  @ApiOperation({ summary: 'Set the last day off of the caller, or null when back at work' })
+  @ApiOperation({
+    summary: 'Plan time off of the caller and who covers, or null when back at work',
+  })
   @ApiZodBody(setAwaySchema)
   setOwnAway(
     @Body(new ZodValidationPipe(setAwaySchema)) away: SetAwayInput,
@@ -181,7 +193,7 @@ export class AgentsController {
   @CheckOwnership('staff')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiCookieAuth()
-  @ApiOperation({ summary: 'Set the last day off of someone on your staff' })
+  @ApiOperation({ summary: 'Plan time off of someone on your staff and who covers' })
   @ApiZodBody(setAwaySchema)
   setAway(
     @Param('id') id: string,

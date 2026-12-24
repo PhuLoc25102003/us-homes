@@ -8,7 +8,7 @@ import {
 } from '@homes/shared';
 import { needsMfa } from '../../common/auth/needs-mfa';
 import { ok, pageOf } from '../../common/base/pagination';
-import { isAway } from '../../common/base/weeks';
+import { isAwayOn, usToday } from '../../common/base/weeks';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError, forbiddenError } from '../../common/errors/app-error';
 import type { Env } from '../../config/env';
@@ -20,6 +20,7 @@ import { WebCacheService } from '../../infrastructure/web-cache/web-cache.servic
 import {
   type AssigneeRow,
   BrokeragesRepository,
+  type Handler,
   type SiteBrokerage,
 } from './brokerages.repository';
 
@@ -33,26 +34,28 @@ export const invalidAssignee = () =>
 interface HomeOwner {
   agentId: string | null;
   brokerageId: string | null;
-  agent: {
-    email: string;
-    deletedAt: Date | null;
-    lockedAt: Date | null;
-    awayFrom: Date | null;
-    awayUntil: Date | null;
-  } | null;
+  agent: Handler | null;
 }
 interface Receiver {
   id: string | null;
+  /** Tên để nói với khách. `null` khi quản lý còn phải chia, hoặc người này không đăng hồ sơ. */
+  publicName: string | null;
   findEmails: () => Promise<string[]>;
 }
 
-const INBOX_PATHS: Record<Exclude<NewMessage['kind'], 'homes'>, string> = {
+const isActive = (person: Pick<Handler, 'deletedAt' | 'lockedAt'> | null) =>
+  person !== null && !person.deletedAt && !person.lockedAt;
+
+const INBOX_PATHS: Record<Exclude<NewMessage['kind'], 'homes' | 'reply'>, string> = {
+  cover: '/account/inbox',
   buyer: '/account/inbox',
-  tour: '/account/inbox?tab=tours',
+  tour: '/account/calendar?view=visits',
   seller: '/account/inbox?tab=sellers',
 };
 const inboxPath = (message: NewMessage) =>
-  message.kind === 'homes' ? `/account/inbox/${message.leadId}` : INBOX_PATHS[message.kind];
+  message.kind === 'homes' || message.kind === 'reply'
+    ? `/account/inbox/${message.leadId}`
+    : INBOX_PATHS[message.kind];
 
 @Injectable()
 export class BrokeragesService {
@@ -77,37 +80,72 @@ export class BrokeragesService {
   }
 
   /**
-   * Khách mới tới tay ai. Agent của nhà nếu đang đi làm; không thì agent ít khách nhất, khi công ty
-   * bật tự giao; không nữa thì vẫn đứng tên agent của nhà và các quản lý nhận mail để chia.
+   * Khách mới tới tay ai. Agent của nhà nếu đi làm hôm nay, và cả ngày khách muốn xem nhà; không thì
+   * người trực thay họ chọn; không có thì agent ít khách nhất, khi công ty bật tự giao; không nữa thì
+   * vẫn đứng tên agent của nhà, họ nhận mail nếu hôm nay đi làm, không thì các quản lý chia.
    */
-  async receiver({ agentId, agent, brokerageId }: HomeOwner): Promise<Receiver> {
-    const isActive = agent !== null && !agent.deletedAt && !agent.lockedAt;
-    if (isActive && !isAway(agent)) {
-      return { id: agentId, findEmails: () => Promise.resolve([agent.email]) };
+  async receiver(
+    { agentId, agent, brokerageId }: HomeOwner,
+    visitDay?: Date | null,
+  ): Promise<Receiver> {
+    const today = usToday();
+    const days = visitDay ? [today, visitDay] : [today];
+    const owner = isActive(agent) ? agent : null;
+    const person =
+      owner && !days.some((day) => isAwayOn(owner, day))
+        ? owner
+        : this.coverOf(owner, brokerageId, days);
+    if (person) {
+      return {
+        id: person.id,
+        publicName: person.agentProfile?.isPublished ? person.displayName : null,
+        findEmails: () => Promise.resolve([person.email]),
+      };
     }
-    const next = brokerageId && (await this.nextAgent(brokerageId));
-    if (next) return { id: next.id, findEmails: () => Promise.resolve([next.email]) };
+    const next = brokerageId && (await this.nextAgent(brokerageId, days));
+    if (next) {
+      return {
+        id: next.id,
+        publicName: next.isPublished ? next.name : null,
+        findEmails: () => Promise.resolve([next.email]),
+      };
+    }
     return {
       id: agentId,
+      publicName: null,
       findEmails: async () => {
+        if (owner && !isAwayOn(owner, today)) return [owner.email];
         const managers = brokerageId ? await this.managerEmails(brokerageId) : [];
-        return managers.length === 0 && isActive ? [agent.email] : managers;
+        return managers.length === 0 && owner ? [owner.email] : managers;
       },
     };
   }
 
-  /** Như `receiver` khi việc chưa gắn với agent nào. `null` khi không tự giao được. */
-  nextAgent(brokerageId: string) {
-    return this.brokerages.nextAgent(brokerageId, needsMfa('AGENT', this.config));
+  /** Người trực thay, nếu còn trong công ty, vào được hộp thư và đi làm trong mọi ngày `days`. */
+  private coverOf(person: Handler | null, brokerageId: string | null, days: Date[]) {
+    const cover = person?.awayCover;
+    if (!cover || !isActive(cover) || cover.role === 'BUYER') return null;
+    if (cover.brokerageId === null || cover.brokerageId !== brokerageId) return null;
+    if (needsMfa(cover.role, this.config) && !cover.mfaEnabled) return null;
+    return days.some((day) => isAwayOn(cover, day)) ? null : cover;
   }
 
-  /** Người phụ trách; không có ai đang hoạt động thì các quản lý của công ty. */
-  async handlerEmails(
-    person: { email: string; deletedAt: Date | null; lockedAt: Date | null } | null,
-    brokerageId: string | null,
-  ): Promise<string[]> {
-    if (person && !person.deletedAt && !person.lockedAt) return [person.email];
-    return brokerageId ? this.managerEmails(brokerageId) : [];
+  /** Như `receiver` khi việc chưa gắn với agent nào. `null` khi không tự giao được. */
+  nextAgent(brokerageId: string, days = [usToday()]) {
+    return this.brokerages.nextAgent(brokerageId, needsMfa('AGENT', this.config), days);
+  }
+
+  /**
+   * Khách đang có nhắn lại thì báo ai. Người phụ trách; họ đang nghỉ thì thêm người trực thay, không
+   * có thì thêm các quản lý; không còn làm thì chỉ các quản lý.
+   */
+  async handlerEmails(person: Handler | null, brokerageId: string | null): Promise<string[]> {
+    const today = usToday();
+    const managers = () => (brokerageId ? this.managerEmails(brokerageId) : Promise.resolve([]));
+    if (!person || !isActive(person)) return managers();
+    if (!isAwayOn(person, today)) return [person.email];
+    const cover = this.coverOf(person, brokerageId, [today]);
+    return [...new Set([person.email, ...(cover ? [cover.email] : await managers())])];
   }
 
   /** Email quản lý của công ty. */
@@ -147,6 +185,12 @@ export class BrokeragesService {
   async assignees(user: CurrentUserData) {
     const rows = await this.findAssignees(user);
     return ok(rows.map(({ email: _email, ...person }) => person));
+  }
+
+  /** Đồng nghiệp chọn làm người trực thay được. */
+  async colleagues(user: CurrentUserData) {
+    const { data } = await this.assignees(user);
+    return ok(data.filter(({ id }) => id !== user.id));
   }
 
   /** Người sắp nhận việc. Báo lỗi nếu người này không nhận được, hoặc không thuộc công ty của `user`. */

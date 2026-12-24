@@ -4,6 +4,7 @@ import {
   appLocaleSchema,
   ERROR_CODES,
   MAX_SET_TOUR_DAYS,
+  type AnswerTourInput,
   type ReplyTourInput,
   type SetTourInput,
   type Tour,
@@ -18,13 +19,15 @@ import { AppError } from '../../common/errors/app-error';
 import type { Env } from '../../config/env';
 import { webPageUrl } from '../../config/web-url';
 import { AuditService } from '../../infrastructure/audit/audit.service';
+import { LiveService } from '../../infrastructure/live/live.service';
 import { MailService } from '../../infrastructure/mail/mail.service';
 import { tourTimeMail } from '../../infrastructure/mail/tour-time-mail';
 import { tryDeliver } from '../../infrastructure/mail/try-deliver';
 import { BrokeragesService } from '../brokerages/brokerages.service';
-import { leadNotFound, linkInvalid, scopeOf } from './lead-access';
+import { leadNotFound, linkInvalid, workScopeOf } from './lead-access';
+import { LeadRepliesRepository } from './lead-replies.repository';
 import { LeadsRepository, toTour } from './leads.repository';
-import { ToursRepository } from './tours.repository';
+import { ToursRepository, type TourKey } from './tours.repository';
 
 /** Giờ đã chốt vẫn nằm trong một buổi, để danh sách hẹn xếp chung với tin chưa chốt giờ. */
 const partOf = (time: string): TourPart =>
@@ -38,6 +41,8 @@ export class ToursService {
   constructor(
     private readonly tours: ToursRepository,
     private readonly leads: LeadsRepository,
+    private readonly replies: LeadRepliesRepository,
+    private readonly live: LiveService,
     private readonly brokerages: BrokeragesService,
     private readonly audit: AuditService,
     private readonly mail: MailService,
@@ -54,7 +59,7 @@ export class ToursService {
         HttpStatus.UNPROCESSABLE_ENTITY,
       );
     }
-    const scope = scopeOf(user);
+    const scope = workScopeOf(user);
     // Hẹn giờ cũng là đã trả lời khách.
     if (!(await this.leads.update(id, scope, { status: 'contacted' }))) throw leadNotFound();
     const { token, tokenHash } = createLinkToken();
@@ -75,6 +80,7 @@ export class ToursService {
       ip,
       meta: { startsAt: startsAt.toISOString() },
     });
+    await this.live.changedFor((onlineIds) => this.replies.findClientUsers(id, onlineIds));
     const { email, listing, assignee, brokerage } = lead;
     const locale = appLocaleSchema.catch('en').parse(lead.locale);
     const emailed =
@@ -108,8 +114,12 @@ export class ToursService {
     });
   }
 
-  async invite(token: string) {
-    const lead = await this.tours.findInvite(hashToken(token));
+  invite(token: string) {
+    return this.find({ tokenHash: hashToken(token) });
+  }
+
+  private async find(key: TourKey) {
+    const lead = await this.tours.findInvite(key);
     const tour = lead && toTour(lead);
     if (!tour) throw linkInvalid();
     return ok({
@@ -120,13 +130,22 @@ export class ToursService {
   }
 
   /** Khách đổi ý được tới giờ hẹn. */
-  async reply({ token, ...input }: ReplyTourInput) {
-    const tokenHash = hashToken(token);
-    const before = await this.tours.findInvite(tokenHash);
-    if (!before || !(await this.tours.reply(tokenHash, input))) throw linkInvalid();
-    const { assignee, brokerageId, listing, tourReply, tourReplyNote } = before;
+  reply({ token, ...input }: ReplyTourInput) {
+    return this.answer({ tokenHash: hashToken(token) }, input);
+  }
+
+  /** Trả lời từ trang tin nhắn của khách, không cần link. */
+  replyAsClient(id: string, input: AnswerTourInput, userId: string) {
+    return this.answer({ leadId: id, userId }, input);
+  }
+
+  private async answer(key: TourKey, input: AnswerTourInput) {
+    const before = await this.tours.findInvite(key);
+    if (!before || !(await this.tours.reply(key, input))) throw linkInvalid();
+    const { id: leadId, assignee, brokerageId, listing, tourReply, tourReplyNote } = before;
     // Bấm hai lần thì agent chỉ nhận một mail.
     if (tourReply !== input.reply || tourReplyNote !== input.note) {
+      this.live.changed({ brokerageId, userIds: assignee ? [assignee.id] : [], leadId });
       await this.brokerages.notifyStaff(
         () => this.brokerages.handlerEmails(assignee, brokerageId),
         {
@@ -136,6 +155,6 @@ export class ToursService {
         },
       );
     }
-    return this.invite(token);
+    return this.find(key);
   }
 }

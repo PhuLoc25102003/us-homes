@@ -258,6 +258,43 @@ describe('tin đã gửi', () => {
     expect(text).not.toMatch(/From Ann|Internal note|closed|Typed name|4085550100/);
   });
 
+  it('kèm lời công ty đã trả lời, chỉ của tin mình', async () => {
+    const user = await createUser(app, { emailVerified: true });
+    const agent = await createUser(app, { role: 'AGENT' });
+    const mine = await createLead(user.email, 'Is it free?');
+    const other = await createLead('ann@example.com', 'From Ann');
+    await prisma.leadReply.createMany({
+      data: [
+        { leadId: mine.id, senderId: agent.id, message: 'Yes, come by.' },
+        { leadId: other.id, senderId: agent.id, message: 'Hi Ann' },
+      ],
+    });
+    const { body, text } = await http().get(URL).set(user.auth).expect(200);
+    expect(body.data[0]).toMatchObject({
+      replyCount: 1,
+      replies: [{ message: 'Yes, come by.', senderName: expect.any(String) }],
+    });
+    expect(text).not.toMatch(/Hi Ann/);
+    expect(text).not.toContain(agent.email);
+  });
+
+  it('gửi lúc đang đăng nhập thì là tin của mình dù điền email khác', async () => {
+    const [user, other] = [await createUser(app), await createUser(app, { emailVerified: true })];
+    const { id: listingId } = await createListing(app);
+    const send = (auth: Record<string, string>, message: string) =>
+      http()
+        .post('/api/v1/leads')
+        .set({ ...auth, ...freshIp() })
+        .send({ listingId, name: 'Ann', email: 'another@example.com', message })
+        .expect(202);
+    await send(user.auth, 'Logged in');
+    await send({}, 'Logged out');
+    const read = async (auth: Record<string, string>) =>
+      (await http().get(URL).set(auth).expect(200)).body.data;
+    expect(await read(user.auth)).toMatchObject([{ message: 'Logged in' }]);
+    expect(await read(other.auth)).toEqual([]);
+  });
+
   it('email chưa xác minh thì trống', async () => {
     const user = await createUser(app);
     await createLead(user.email, 'secret');

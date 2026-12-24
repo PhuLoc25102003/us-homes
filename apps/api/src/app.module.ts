@@ -14,6 +14,7 @@ import { validateEnv, type Env } from './config/env';
 import { buildLoggerOptions } from './config/logger';
 import { AuditModule } from './infrastructure/audit/audit.module';
 import { GeocodingModule } from './infrastructure/geocoding/geocoding.module';
+import { LiveModule } from './infrastructure/live/live.module';
 import { MailModule } from './infrastructure/mail/mail.module';
 import { PrismaModule } from './infrastructure/prisma/prisma.module';
 import { RedisModule } from './infrastructure/redis/redis.module';
@@ -30,6 +31,7 @@ import { SavedHomesModule } from './modules/saved-homes/saved-homes.module';
 import { SearchGroupsModule } from './modules/search-groups/search-groups.module';
 import { SellerRequestsModule } from './modules/seller-requests/seller-requests.module';
 import { AgentsModule } from './modules/agents/agents.module';
+import { CalendarModule } from './modules/calendar/calendar.module';
 import { BrokeragesModule } from './modules/brokerages/brokerages.module';
 import { SavedSearchesModule } from './modules/saved-searches/saved-searches.module';
 import { MlsModule } from './modules/mls/mls.module';
@@ -54,6 +56,7 @@ import { UsersModule } from './modules/users/users.module';
     TurnstileModule,
     GeocodingModule,
     WebCacheModule,
+    LiveModule,
     MailModule,
     StorageModule,
     AuthCoreModule,
@@ -70,6 +73,7 @@ import { UsersModule } from './modules/users/users.module';
     SavedSearchesModule,
     MlsModule,
     NotificationsModule,
+    CalendarModule,
     HealthModule,
     FeatureFlagsModule,
   ],

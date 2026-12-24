@@ -129,7 +129,6 @@ export function useIsSaved(listingId: string) {
   return data;
 }
 
-/** Hàm nạp sẵn dữ liệu trang chi tiết, gọi khi rê chuột hoặc focus vào card. */
 const RECENT_HOMES = 6;
 
 /** Nhà vừa xem, đọc lại từ API để giá luôn đúng. Nhà đã gỡ thì tự biến mất khỏi danh sách. */
@@ -141,6 +140,7 @@ export function useRecentHomes(): ListingCard[] {
   });
 }
 
+/** Hàm nạp sẵn dữ liệu trang chi tiết, gọi khi rê chuột hoặc focus vào card. */
 export function usePrefetchListing() {
   const queryClient = useQueryClient();
   return (id: string) => void queryClient.prefetchQuery(listingDetailOptions(id, browserApi));
@@ -204,8 +204,8 @@ export function useSaveVisit(listingId: string) {
   });
 }
 
-/** Các nhà để so sánh, theo thứ tự `ids`. Nhà đã gỡ thì chỉ đếm, không làm hỏng cả bảng. */
-export function useComparedHomes(ids: string[]) {
+/** Các nhà theo thứ tự `ids`, đọc lại từ API. Nhà đã gỡ thì chỉ đếm, không làm hỏng cả bảng. */
+export function useHomesById(ids: string[]) {
   return useQueries({
     queries: ids.map((id) => listingDetailOptions(id, browserApi)),
     combine: (results) => {
@@ -807,8 +807,9 @@ export function useHomeOpinion(token: string, listingId: string) {
 export function useCreateLead() {
   const mutation = useMutation({
     mutationFn: async (input: CreateLeadInput) => {
-      const { error, response } = await browserApi.POST('/api/v1/leads', { body: input });
-      if (!response.ok) throw toHttpError(response.status, error);
+      const { data, error, response } = await browserApi.POST('/api/v1/leads', { body: input });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
     },
   });
   /** Gửi quá nhiều lần trong thời gian ngắn, cần thông báo khác lỗi thường. */

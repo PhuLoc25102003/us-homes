@@ -11,6 +11,7 @@ import { ok } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
+import { LiveService } from '../../infrastructure/live/live.service';
 import { WebCacheService } from '../../infrastructure/web-cache/web-cache.service';
 import { ListingsRepository } from './listings.repository';
 import { toInstants } from './open-house-times';
@@ -31,6 +32,7 @@ export class OpenHousesService {
     private readonly listings: ListingsRepository,
     private readonly audit: AuditService,
     private readonly webCache: WebCacheService,
+    private readonly live: LiveService,
   ) {}
 
   async list(listingId: string) {
@@ -63,6 +65,7 @@ export class OpenHousesService {
       startsAt: row.startsAt.toISOString(),
     });
     await this.webCache.refresh(['listings']);
+    await this.live.changedFor((onlineIds) => this.listings.saversOf(listingId, onlineIds));
     return ok(toOpenHouse(row));
   }
 

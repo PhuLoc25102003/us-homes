@@ -1,9 +1,9 @@
 import { queryOptions } from '@tanstack/react-query';
-import { accountKey } from '@/lib/api/account-key';
+import { notificationsKey } from '@/lib/api/account-key';
 import { toHttpError } from '@/lib/api/http-error';
 import type { Api } from '@/lib/api/types';
 
-export const notificationKeys = { all: [...accountKey, 'notifications'] as const };
+export const notificationKeys = { all: notificationsKey };
 
 export function notificationsOptions(api: Api) {
   return queryOptions({

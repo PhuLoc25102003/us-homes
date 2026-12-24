@@ -1,6 +1,8 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import { parseAsString, useQueryState } from 'nuqs';
+import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -20,7 +22,7 @@ export function MessageListSkeleton({ label }: { label?: string }) {
   );
 }
 
-interface Props<T> {
+interface StatesProps<T> {
   /** Kết quả của `useInfiniteQuery`. */
   query: {
     data?: { pages: { data: T[] }[] };
@@ -36,18 +38,17 @@ interface Props<T> {
   /** Mặc định nói về tin nhắn. */
   loadingLabel?: string;
   moreLabel?: string;
-  children: (item: T) => ReactNode;
 }
 
-/** Danh sách tin của khách hay nhân viên, đủ 4 trạng thái. Mỗi phần tử do `children` dựng là một `li`. */
-export function MessageList<T>({
+/** Đang tải, lỗi, trống; có dữ liệu thì `children` nhận mọi dòng đã tải và nút tải thêm. */
+function ListStates<T>({
   query,
   emptyTitle,
   emptyHint,
   loadingLabel,
   moreLabel,
   children,
-}: Props<T>) {
+}: StatesProps<T> & { children: (items: T[], more: ReactNode) => ReactNode }) {
   const { t } = useTranslation();
   if (query.isPending) return <MessageListSkeleton label={loadingLabel} />;
   const items = query.data?.pages.flatMap((page) => page.data);
@@ -60,23 +61,184 @@ export function MessageList<T>({
     );
   }
   if (items.length === 0) return <EmptyState title={emptyTitle} description={emptyHint} />;
+  return children(
+    items,
+    query.hasNextPage ? (
+      <Button
+        variant="secondary"
+        loading={query.isFetchingNextPage}
+        onClick={() => void query.fetchNextPage()}
+        className="self-center"
+      >
+        {moreLabel ?? t('inbox.loadMore')}
+      </Button>
+    ) : null,
+  );
+}
+
+/** Danh sách tin, đủ 4 trạng thái. Mỗi phần tử do `children` dựng là một `li`. */
+export function MessageList<T>({
+  children,
+  ...states
+}: StatesProps<T> & { children: (item: T) => ReactNode }) {
   return (
-    <div className="flex flex-col gap-6">
-      <ul className={FRAME}>{items.map(children)}</ul>
-      {query.hasNextPage ? (
-        <Button
-          variant="secondary"
-          loading={query.isFetchingNextPage}
-          onClick={() => void query.fetchNextPage()}
-          className="self-center"
-        >
-          {moreLabel ?? t('inbox.loadMore')}
-        </Button>
-      ) : null}
-    </div>
+    <ListStates {...states}>
+      {(items, more) => (
+        <div className="flex flex-col gap-6">
+          <ul className={FRAME}>{items.map(children)}</ul>
+          {more}
+        </div>
+      )}
+    </ListStates>
   );
 }
 
 export function MessageItem({ className, children }: { className?: string; children: ReactNode }) {
   return <li className={cn(LIST_ROW, 'flex flex-col gap-2 py-5', className)}>{children}</li>;
+}
+
+interface SplitProps<T> extends StatesProps<T> {
+  /** Tên của tin đang mở, cho trình đọc màn hình. */
+  nameOf: (item: T) => string;
+  /** Vài dòng tóm tắt, nằm trong một nút. */
+  row: (item: T) => ReactNode;
+  /** Tên và căn nhà của tin đang mở. Đứng yên khi nội dung cuộn. */
+  head: (item: T) => ReactNode;
+  /** Ô nhập hay hàng nút trả lời. Đứng yên ở đáy khi nội dung cuộn. */
+  foot?: (item: T) => ReactNode;
+  /** Phần đáy cao, màn hẹp không đủ chỗ để giữ nó đứng yên. */
+  isFootTall?: boolean;
+  children: (item: T) => ReactNode;
+}
+
+/** Chừa chỗ cho thanh header khi khung dính lại, bằng `top-28`. */
+const STUCK_TOP_PX = 112;
+
+/** Ghi khoảng cách từ mép trên màn hình, để khung tin vừa đúng phần còn lại và luôn thấy đáy của nó. */
+function trackTop(node: HTMLElement | null) {
+  if (!node) return;
+  const measure = () => {
+    const top = Math.max(STUCK_TOP_PX, node.getBoundingClientRect().top);
+    node.style.setProperty('--split-top', `${Math.round(top)}px`);
+  };
+  measure();
+  window.addEventListener('scroll', measure, { passive: true });
+  window.addEventListener('resize', measure);
+  return () => {
+    window.removeEventListener('scroll', measure);
+    window.removeEventListener('resize', measure);
+  };
+}
+
+/**
+ * Hộp thư hai cột: danh sách gọn, và tin đang mở, trong đó chỉ phần giữa cuộn. Màn hẹp chỉ hiện một trong hai. Tin đang mở nằm
+ * trên URL nên nút Back của trình duyệt quay lại danh sách.
+ */
+export function MessageSplit<T extends { id: string }>({
+  nameOf,
+  row,
+  head,
+  foot,
+  isFootTall = false,
+  children,
+  ...states
+}: SplitProps<T>) {
+  const { t } = useTranslation();
+  const [openId, setOpenId] = useQueryState('message', parseAsString);
+  /**
+   * Chưa chọn tin nào thì màn rộng mở tin đầu, và giữ tin đó: danh sách tự xếp lại khi có lời mới mà
+   * đổi luôn tin đang mở thì mất chữ đang gõ.
+   */
+  const [firstId, setFirstId] = useState<string | null>(null);
+  const loaded = states.query.data?.pages.flatMap((page) => page.data) ?? [];
+  if (loaded[0] && !loaded.some(({ id }) => id === firstId)) setFirstId(loaded[0].id);
+  /** Nơi nhận focus sau khi bấm: tin vừa mở, hoặc dòng vừa quay lại. */
+  const focusOn = useRef<string | null>(null);
+  const takeFocus = (key: string) => (node: HTMLElement | null) => {
+    if (!node || focusOn.current !== key) return;
+    focusOn.current = null;
+    node.focus();
+  };
+  return (
+    <ListStates {...states}>
+      {(items, more) => {
+        const opened = items.find(({ id }) => id === openId);
+        const shown = opened ?? items.find(({ id }) => id === firstId) ?? items[0]!;
+        return (
+          <div
+            ref={trackTop}
+            className="grid gap-6 xl:grid-cols-[20rem_minmax(0,1fr)] xl:items-start"
+          >
+            <div className={cn('flex min-w-0 flex-col gap-4', opened && 'max-xl:hidden')}>
+              <ul className={FRAME}>
+                {items.map((item) => (
+                  <li key={item.id} className="border-b border-border last:border-b-0">
+                    <button
+                      type="button"
+                      ref={takeFocus(`row-${item.id}`)}
+                      aria-current={item.id === shown.id || undefined}
+                      onClick={() => {
+                        focusOn.current = `open-${item.id}`;
+                        void setOpenId(item.id, { history: opened ? 'replace' : 'push' });
+                      }}
+                      className="flex w-full flex-col gap-1 px-4 py-3 text-start -outline-offset-3 transition-colors hover:bg-surface-muted xl:aria-[current]:bg-primary-soft"
+                    >
+                      {row(item)}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {more}
+            </div>
+            <section
+              key={shown.id}
+              ref={takeFocus(`open-${shown.id}`)}
+              tabIndex={-1}
+              aria-label={nameOf(shown)}
+              className={cn(
+                FRAME,
+                'flex min-w-0 scroll-mt-24 flex-col outline-none xl:sticky xl:top-28 xl:max-h-[max(22rem,calc(100dvh-var(--split-top,19rem)-1rem))]',
+                !opened && 'max-xl:hidden',
+              )}
+            >
+              <div className="z-1 border-b border-border bg-surface px-4 pt-3 pb-1 top-17 max-xl:sticky lg:top-19 sm:px-6 sm:pt-4">
+                <Button
+                  variant="ghost"
+                  className="-ms-3 self-start xl:hidden"
+                  onClick={() => {
+                    focusOn.current = `row-${shown.id}`;
+                    void setOpenId(null);
+                  }}
+                >
+                  <ArrowLeft aria-hidden className="size-5 rtl:rotate-180" />
+                  {t('inbox.back')}
+                </Button>
+                {head(shown)}
+              </div>
+              <div
+                // Cuộn được bằng bàn phím cả khi bên trong không có nút nào.
+                role="group"
+                aria-label={nameOf(shown)}
+                tabIndex={0}
+                className="flex min-h-0 flex-1 flex-col gap-5 px-4 py-5 -outline-offset-3 sm:px-6 xl:overflow-y-auto xl:overscroll-contain"
+              >
+                {children(shown)}
+              </div>
+              {foot ? (
+                <div
+                  className={cn(
+                    'z-1 border-t border-border bg-surface px-4 py-3 sm:px-6',
+                    isFootTall ? 'sm:max-xl:sticky' : 'max-xl:sticky',
+                    'max-xl:bottom-(--above-bottom-nav,0px)',
+                  )}
+                >
+                  {foot(shown)}
+                </div>
+              ) : null}
+            </section>
+          </div>
+        );
+      }}
+    </ListStates>
+  );
 }

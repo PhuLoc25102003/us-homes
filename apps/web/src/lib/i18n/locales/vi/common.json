@@ -430,6 +430,7 @@
     "consentText": "Tôi đồng ý được gọi điện hoặc nhắn tin về căn nhà này. Có thể mất phí tin nhắn và dữ liệu.",
     "submit": "Gửi lời nhắn",
     "success": "Đã gửi lời nhắn. Agent sẽ sớm liên hệ với bạn.",
+    "successFrom": "Đã gửi lời nhắn. {{name}} sẽ sớm liên hệ với bạn.",
     "error": "Không gửi được lời nhắn. Vui lòng thử lại.",
     "tooMany": "Quá nhiều yêu cầu. Vui lòng đợi một phút rồi thử lại.",
     "errors": {
@@ -745,7 +746,14 @@
     "due": "Gọi lại hôm nay",
     "dueCount_other": "{{count}} người cần gọi lại",
     "dueEmptyTitle": "Hôm nay không cần gọi lại ai",
-    "dueEmptyHint": "Đặt ngày gọi lại ở bất kỳ tin nào, tới ngày đó tin sẽ hiện ở đây."
+    "dueEmptyHint": "Đặt ngày gọi lại ở bất kỳ tin nào, tới ngày đó tin sẽ hiện ở đây.",
+    "back": "Tất cả tin nhắn",
+    "team": "Chỉ người trong công ty thấy",
+    "noMessage": "Không có lời nhắn, chỉ có cách liên hệ.",
+    "copyEmail": "Chép email {{email}}",
+    "emailCopied": "Đã chép địa chỉ email.",
+    "emailCopyFailed": "Không chép được địa chỉ. Hãy bôi đen rồi tự chép.",
+    "newMail": "Có tin mới. Bấm để xem"
   },
   "profile": {
     "photoTitle": "Ảnh",
@@ -1428,7 +1436,8 @@
       "lead_tour": "Đã chốt giờ xem nhà",
       "lead_homes": "Gửi nhà cho khách",
       "lead_view": "Mở thông tin khách",
-      "staff_away": "Đổi ngày nghỉ"
+      "staff_away": "Đổi ngày nghỉ",
+      "lead_reply": "Gửi email cho khách"
     }
   },
   "assign": {
@@ -1500,10 +1509,16 @@
   },
   "sent": {
     "title": "Lời nhắn của bạn",
-    "intro": "Những gì bạn đã hỏi agent về các căn nhà. Họ trả lời qua email hoặc điện thoại.",
+    "intro": "Các cuộc trò chuyện của bạn với môi giới và những căn họ chọn cho bạn. Mỗi câu trả lời cũng được gửi qua email.",
     "emptyTitle": "Chưa có lời nhắn nào",
-    "emptyHint": "Mở một căn nhà và nhắn cho agent. Lời nhắn hiện ở đây khi bạn dùng email của tài khoản này.",
-    "tour": "Bạn đã xin xem nhà vào {{day}}, {{part}}"
+    "emptyHint": "Mở một căn nhà và nhắn cho môi giới khi đang đăng nhập. Tin của bạn và lời trả lời sẽ hiện ở đây.",
+    "tour": "Bạn đã xin xem nhà vào {{day}}, {{part}}",
+    "you": "Bạn",
+    "yourMessage": "Tin của bạn",
+    "send": "Gửi",
+    "failed": "Tin chưa gửi được. Chữ bạn viết vẫn còn đây, hãy thử lại.",
+    "agent": "Môi giới của căn nhà",
+    "homes_other": "{{count}} căn nhà chọn cho bạn"
   },
   "brokerage": {
     "title": "Công ty",
@@ -1536,18 +1551,20 @@
     "write": "Soạn trả lời",
     "writeTo": "Soạn trả lời cho {{name}}",
     "title": "Trả lời {{name}}",
-    "hint": "Chọn một mẫu rồi sửa theo ý bạn. Tin gửi đi từ email hoặc điện thoại của chính bạn.",
+    "hint": "Chọn một mẫu rồi sửa tuỳ ý. Web gửi email giúp bạn. Khách trả lời email thì thư về hộp mail của bạn, khách viết trên web thì hiện ở đây.",
     "pick": "Mẫu có sẵn",
     "text": "Nội dung trả lời",
     "hello": "Chào {{name}},",
-    "subject": "Về căn nhà {{address}}",
-    "email": "Mở trong email",
+    "email": "Gửi email",
     "sms": "Mở trong tin nhắn",
     "copy": "Chép nội dung",
     "copied": "Đã chép nội dung.",
     "copyFailed": "Không chép được. Hãy bôi đen nội dung rồi tự chép.",
     "noTexts": "Khách này chưa đồng ý nhận tin nhắn, nên hãy gọi điện hoặc gửi email.",
     "templates": {
+      "blank": {
+        "label": "Tự viết"
+      },
       "available": {
         "label": "Nhà còn bán",
         "text": "Cảm ơn bạn đã nhắn tin. Căn {{address}} vẫn đang bán. Bạn muốn biết thêm điều gì, và khi nào tiện nói chuyện?"
@@ -1564,7 +1581,12 @@
         "label": "Nhà không còn bán",
         "text": "Cảm ơn bạn đã hỏi về căn {{address}}. Căn này không còn bán, nhưng tôi có thể gửi bạn những căn tương tự. Điều gì quan trọng nhất với bạn?"
       }
-    }
+    },
+    "hintNoEmail": "Khách này không để lại email. Chọn một mẫu rồi gửi từ điện thoại của bạn.",
+    "sent": "Đã gửi email tới {{email}}.",
+    "failed": "Email chưa gửi được. Chữ bạn viết vẫn còn đây: thử lại, hoặc chép ra rồi tự gửi.",
+    "cut": "Đang hiện {{shown}} lời trả lời mới nhất trong {{total}}",
+    "formerStaff": "Nhân viên cũ"
   },
   "visitTime": {
     "when": "Xem nhà: {{when}}",
@@ -1591,7 +1613,7 @@
       "declined": "Khách xin giờ khác"
     },
     "mine": {
-      "waiting": "Agent đang chờ bạn trả lời. Hãy dùng link họ đã gửi.",
+      "waiting": "Agent đang chờ bạn trả lời.",
       "accepted": "Bạn đã đồng ý giờ này",
       "declined": "Bạn đã xin giờ khác"
     }
@@ -1618,7 +1640,8 @@
     "missingTitle": "Không tìm thấy khách này",
     "missingHint": "Có thể khách đã được chuyển cho người khác. Quay lại hộp thư để xem khách của bạn.",
     "messages": "Tin nhắn, lịch hẹn và ghi chú",
-    "messagesHint": "Mọi thứ gửi từ cùng một email hoặc số điện thoại."
+    "messagesHint": "Mọi thứ gửi từ cùng một email hoặc số điện thoại.",
+    "open": "Hồ sơ đầy đủ"
   },
   "myVisit": {
     "title": "Lịch xem nhà của bạn",
@@ -1642,22 +1665,18 @@
   "homeSet": {
     "send": "Gửi nhà",
     "sendTo": "Gửi nhà cho {{name}}",
-    "hint": "Chọn vài căn nhà. Khách nhận link và cho biết thích căn nào, không cần tài khoản.",
+    "hint": "Chọn vài căn nhà. Nhà hiện ngay trong cuộc trò chuyện và được gửi qua email, khách cho biết thích căn nào.",
     "picked": "Nhà sẽ gửi: {{chosen}} trên {{max}}",
     "remove": "Bỏ {{address}}",
     "sentBefore": "Đã gửi trước đây",
     "noneForSale": "Không có nhà đang bán nào khớp. Kiểm tra lại địa chỉ.",
     "chooseOne": "Chọn ít nhất một căn nhà.",
     "message": "Lời nhắn cho khách (không bắt buộc)",
-    "submit": "Gửi và tạo link",
     "failed": "Chưa gửi được nhà. Vui lòng thử lại.",
     "homeGone": "Có căn không còn bán nữa. Bỏ căn đó ra rồi thử lại.",
     "linkTitle": "Đã gửi nhà",
-    "sent": "Nhà bạn đã gửi",
-    "opened": "Khách đã mở link",
-    "notOpened": "Khách chưa mở link",
-    "emptyTitle": "Chưa gửi căn nhà nào",
-    "emptyHint": "Gửi vài căn nhà, bạn sẽ thấy ở đây khách thích căn nào.",
+    "opened": "Khách đã xem",
+    "notOpened": "Khách chưa xem",
     "more": "Xem các lần gửi trước",
     "count_other": "{{count}} căn nhà",
     "answers": {
@@ -1781,7 +1800,6 @@
   },
   "notifications": {
     "title": "Thông báo",
-    "isNew": "Mới",
     "emptyTitle": "Chưa có gì mới",
     "emptyHint": "Giảm giá, ngày mở cửa xem nhà và trả lời của khách sẽ hiện ở đây.",
     "priceCut": "{{address}} giảm {{cut}}, còn {{price}}",
@@ -1792,20 +1810,25 @@
     "visitDeclined": "Khách xin đổi giờ xem nhà {{address}}",
     "homesAnswered": "Khách đã trả lời về những căn được gửi",
     "sellerRequest": "Một chủ nhà hỏi nhà của họ bán được bao nhiêu",
-    "newCount_other": "{{count}} mới"
+    "newCount_other": "{{count}} mới",
+    "all": "Tất cả",
+    "unread": "Chưa đọc",
+    "readAll": "Đánh dấu tất cả đã đọc",
+    "filter": "Lọc thông báo",
+    "allRead": "Bạn đã đọc hết.",
+    "groups": {
+      "homes": "Nhà đã lưu",
+      "clients": "Khách hàng",
+      "messages": "Tin nhắn"
+    },
+    "agentReply": "Môi giới đã trả lời bạn về {{address}}",
+    "clientReply": "Khách đã viết lại cho bạn về {{address}}",
+    "homesSent_other": "Môi giới đã chọn {{count}} căn nhà cho bạn"
   },
   "recent": {
     "title": "Nhà bạn vừa xem",
     "clear": "Xóa danh sách",
     "seen": "Đã xem"
-  },
-  "hidden": {
-    "hide": "Ẩn {{address}}",
-    "unhide": "Bỏ ẩn {{address}}",
-    "done": "Đã ẩn {{address}} khỏi kết quả tìm.",
-    "collapse": "Ẩn lại",
-    "show_other": "Hiện {{count}} căn đã ẩn",
-    "badge": "Đã ẩn"
   },
   "ask": {
     "title": "Câu hỏi nhanh",
@@ -1828,7 +1851,7 @@
   },
   "away": {
     "title": "Ngày nghỉ",
-    "hint": "Trong lúc bạn nghỉ, khách mua mới có thể được giao cho người khác. Khách đang có vẫn là của bạn.",
+    "hint": "Trong lúc bạn nghỉ, khách mua mới được giao cho người trực thay. Người đó cũng giúp được khách đang có, và khách vẫn là của bạn.",
     "set": "Báo nghỉ",
     "until": "Nghỉ đến hết {{day}}",
     "between": "Nghỉ từ {{from}} đến hết {{to}}",
@@ -1839,7 +1862,18 @@
     "cancel": "Huỷ kỳ nghỉ",
     "savedBetween": "Đã lưu kỳ nghỉ từ {{from}} đến hết {{to}}.",
     "saved": "Đã lưu ngày nghỉ đến hết {{day}}.",
-    "cleared": "Đã bỏ ngày nghỉ."
+    "cleared": "Đã bỏ ngày nghỉ.",
+    "cover": "Người trực thay",
+    "coverHint": "Người này nhận khách mới và xem được khách đang có trong hộp thư, đến hết ngày nghỉ cuối cùng.",
+    "coveredBy": "{{name}} trực thay trong những ngày này.",
+    "noCover": "Chưa có ai trực thay những ngày này. Lời nhắn sẽ gửi tới quản lý.",
+    "coveringFor": "Bạn đang trực thay {{name}}.",
+    "coveringUntil": "Bạn đang trực thay {{name}} đến hết {{day}}.",
+    "nameUntil": "{{name}} (nghỉ đến hết {{day}})",
+    "nameBetween": "{{name}} (nghỉ từ {{from}} đến hết {{to}})",
+    "visits_other": "{{count}} lịch xem nhà rơi vào những ngày này",
+    "callBacks_other": "{{count}} cuộc gọi lại rơi vào những ngày này",
+    "formHint": "Một ngày hay nhiều ngày. Hết ngày cuối thì tự đi làm lại."
   },
   "results": {
     "title": "Kết quả của khách mua",
@@ -1857,5 +1891,39 @@
       "no_reply": "Không trả lời",
       "other": "Lý do khác"
     }
+  },
+  "calendar": {
+    "title": "Lịch",
+    "byDay": "Theo tháng",
+    "visits": "Các buổi xem sắp tới",
+    "loading": "Đang tải lịch",
+    "months": "Đổi tháng",
+    "nextMonth": "Tháng sau",
+    "previousMonth": "Tháng trước",
+    "today": "Về hôm nay",
+    "allDay": "Cả ngày",
+    "until": "Tới {{time}}",
+    "kinds": {
+      "visit": "Xem nhà",
+      "openHouse": "Mở cửa xem nhà",
+      "callBack": "Gọi lại người mua",
+      "sellerCallBack": "Gọi lại chủ nhà",
+      "timeOff": "Ngày nghỉ",
+      "note": "Ghi chú của bạn"
+    },
+    "emptyTitle": "Ngày này chưa có việc gì",
+    "emptyHint": "Buổi xem nhà, cuộc gọi lại, buổi mở cửa và ngày nghỉ tự hiện ở đây. Bạn cũng thêm được ghi chú ở dưới.",
+    "cut": "Ngày này nhiều việc quá nên chưa hiện hết. Chọn một người để xem ít hơn.",
+    "noteLabel": "Thêm ghi chú riêng. Chỉ bạn thấy.",
+    "noteTime": "Giờ (nếu có)",
+    "addNote": "Thêm ghi chú",
+    "noteEmpty": "Hãy viết gì đó trước.",
+    "addNoteFailed": "Không lưu được ghi chú. Vui lòng thử lại.",
+    "removeNote": "Xoá ghi chú: {{text}}",
+    "removeNoteFailed": "Không xoá được ghi chú. Vui lòng thử lại.",
+    "count_other": "{{count}} việc",
+    "callBack": "Gọi lại",
+    "monthEmpty": "Tháng này chưa có việc gì. Chạm vào một ngày để thêm ghi chú.",
+    "more_other": "Còn {{count}} việc"
   }
 }

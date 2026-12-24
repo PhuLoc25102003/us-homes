@@ -441,6 +441,7 @@
     "consentText": "Acepto que me contacten por llamada o mensaje de texto sobre esta casa. Pueden aplicar tarifas de mensajes y datos.",
     "submit": "Enviar mensaje",
     "success": "Mensaje enviado. El agente te contactará pronto.",
+    "successFrom": "Mensaje enviado. {{name}} te contactará pronto.",
     "error": "No pudimos enviar tu mensaje. Inténtalo de nuevo.",
     "tooMany": "Demasiadas solicitudes. Espera un minuto e inténtalo de nuevo.",
     "errors": {
@@ -771,7 +772,14 @@
     "dueCount_one": "{{count}} persona por llamar",
     "dueCount_other": "{{count}} personas por llamar",
     "dueEmptyTitle": "Nadie a quien llamar hoy",
-    "dueEmptyHint": "Pon un día para llamar en cualquier mensaje y aparecerá aquí ese día."
+    "dueEmptyHint": "Pon un día para llamar en cualquier mensaje y aparecerá aquí ese día.",
+    "back": "Todos los mensajes",
+    "team": "Solo tu equipo ve esto",
+    "noMessage": "Sin mensaje, solo sus datos de contacto.",
+    "copyEmail": "Copiar el correo {{email}}",
+    "emailCopied": "Correo copiado.",
+    "emailCopyFailed": "No pudimos copiar el correo. Selecciónalo y cópialo a mano.",
+    "newMail": "Hay mensajes nuevos. Verlos"
   },
   "profile": {
     "photoTitle": "Foto",
@@ -1464,7 +1472,8 @@
       "lead_tour": "Hora de visita fijada",
       "lead_homes": "Casas enviadas a un cliente",
       "lead_view": "Datos de un cliente abiertos",
-      "staff_away": "Días libres cambiados"
+      "staff_away": "Días libres cambiados",
+      "lead_reply": "Correo enviado a un cliente"
     }
   },
   "assign": {
@@ -1536,10 +1545,17 @@
   },
   "sent": {
     "title": "Tus mensajes",
-    "intro": "Lo que preguntaste a los agentes sobre las casas. Ellos responden por correo o teléfono.",
+    "intro": "Tus conversaciones con agentes y las casas que eligieron para ti. También te enviamos cada respuesta por correo.",
     "emptyTitle": "Todavía no hay mensajes",
-    "emptyHint": "Abre una casa y escribe a su agente. El mensaje aparece aquí si usas el correo de esta cuenta.",
-    "tour": "Pediste visitarla el {{day}}, {{part}}"
+    "emptyHint": "Abre una casa y escribe a su agente con la sesión iniciada. Tu mensaje y las respuestas aparecerán aquí.",
+    "tour": "Pediste visitarla el {{day}}, {{part}}",
+    "you": "Tú",
+    "yourMessage": "Tu mensaje",
+    "send": "Enviar",
+    "failed": "Tu mensaje no se envió. El texto sigue aquí, inténtalo de nuevo.",
+    "agent": "Agente de la casa",
+    "homes_one": "{{count}} casa elegida para ti",
+    "homes_other": "{{count}} casas elegidas para ti"
   },
   "brokerage": {
     "title": "Agencia",
@@ -1572,18 +1588,20 @@
     "write": "Escribir respuesta",
     "writeTo": "Escribir respuesta a {{name}}",
     "title": "Responder a {{name}}",
-    "hint": "Elige un texto inicial y cámbialo como quieras. Se envía desde tu propio correo o teléfono.",
+    "hint": "Elige un texto inicial y cámbialo como quieras. Lo enviamos por correo. El cliente puede responder a ese correo, que llega a tu propio buzón, o escribir en el sitio, y lo verás aquí.",
     "pick": "Texto inicial",
     "text": "Tu respuesta",
     "hello": "Hola, {{name}}:",
-    "subject": "Sobre {{address}}",
-    "email": "Abrir en el correo",
+    "email": "Enviar correo",
     "sms": "Abrir en mensajes de texto",
     "copy": "Copiar texto",
     "copied": "Texto copiado.",
     "copyFailed": "No pudimos copiar el texto. Selecciónalo y cópialo a mano.",
     "noTexts": "Este cliente no aceptó recibir mensajes de texto. Llámalo o escríbele un correo.",
     "templates": {
+      "blank": {
+        "label": "Escribir el mío"
+      },
       "available": {
         "label": "Sigue en venta",
         "text": "Gracias por tu mensaje. {{address}} sigue en venta. ¿Qué te gustaría saber y cuándo podemos hablar?"
@@ -1600,7 +1618,12 @@
         "label": "Ya no está en venta",
         "text": "Gracias por preguntar por {{address}}. Ya no está en venta, pero puedo enviarte casas parecidas. ¿Qué es lo más importante para ti?"
       }
-    }
+    },
+    "hintNoEmail": "Este cliente no dejó correo. Elige un texto inicial y envíalo desde tu teléfono.",
+    "sent": "Correo enviado a {{email}}.",
+    "failed": "El correo no se envió. Tu texto sigue aquí: inténtalo de nuevo, o cópialo y envíalo tú.",
+    "cut": "Se muestran las {{shown}} respuestas más recientes de {{total}}",
+    "formerStaff": "Antiguo miembro del personal"
   },
   "visitTime": {
     "when": "Visita: {{when}}",
@@ -1627,7 +1650,7 @@
       "declined": "El cliente pidió otra hora"
     },
     "mine": {
-      "waiting": "Tu agente espera tu respuesta. Usa el enlace que te envió.",
+      "waiting": "Tu agente espera tu respuesta.",
       "accepted": "Confirmaste esta hora",
       "declined": "Pediste otra hora"
     }
@@ -1654,7 +1677,8 @@
     "missingTitle": "No encontramos a este cliente",
     "missingHint": "Es posible que ahora lo atienda otra persona. Vuelve a tu bandeja para ver tus clientes.",
     "messages": "Mensajes, visitas y notas",
-    "messagesHint": "Todo lo que llegó con el mismo correo o número de teléfono."
+    "messagesHint": "Todo lo que llegó con el mismo correo o número de teléfono.",
+    "open": "Perfil completo del cliente"
   },
   "myVisit": {
     "title": "Tu visita a la casa",
@@ -1678,22 +1702,18 @@
   "homeSet": {
     "send": "Enviar casas",
     "sendTo": "Enviar casas a {{name}}",
-    "hint": "Elige algunas casas. El cliente recibe un enlace y dice cuáles le gustan. No necesita una cuenta.",
+    "hint": "Elige algunas casas. Aparecen en la conversación y se envían por correo, y el cliente dice cuáles le gustan.",
     "picked": "Casas para enviar: {{chosen}} de {{max}}",
     "remove": "Quitar {{address}}",
     "sentBefore": "Ya enviada",
     "noneForSale": "No hay casas en venta que coincidan. Revisa la dirección.",
     "chooseOne": "Elige al menos una casa.",
     "message": "Mensaje para el cliente (opcional)",
-    "submit": "Enviar y crear un enlace",
     "failed": "No pudimos enviar las casas. Inténtalo de nuevo.",
     "homeGone": "Una de estas casas ya no está en venta. Quítala e inténtalo de nuevo.",
     "linkTitle": "Casas enviadas",
-    "sent": "Casas que enviaste",
-    "opened": "El cliente abrió el enlace",
-    "notOpened": "El cliente aún no ha abierto el enlace",
-    "emptyTitle": "Aún no has enviado casas",
-    "emptyHint": "Envía algunas casas y aquí verás cuáles le gustan al cliente.",
+    "opened": "El cliente ya las vio",
+    "notOpened": "El cliente aún no las ha visto",
     "more": "Ver casas anteriores",
     "count_one": "{{count}} casa",
     "count_other": "{{count}} casas",
@@ -1830,7 +1850,6 @@
   },
   "notifications": {
     "title": "Avisos",
-    "isNew": "Nuevo",
     "emptyTitle": "Aún no hay novedades",
     "emptyHint": "Aquí verás bajadas de precio, casas abiertas y respuestas de clientes.",
     "priceCut": "{{address}} bajó {{cut}}, ahora {{price}}",
@@ -1842,21 +1861,26 @@
     "homesAnswered": "Un cliente respondió sobre las casas que recibió",
     "sellerRequest": "Un propietario preguntó en cuánto se vendería su casa",
     "newCount_one": "{{count}} nuevo",
-    "newCount_other": "{{count}} nuevos"
+    "newCount_other": "{{count}} nuevos",
+    "all": "Todos",
+    "unread": "Sin leer",
+    "readAll": "Marcar todo como leído",
+    "filter": "Filtrar avisos",
+    "allRead": "Ya leíste todo.",
+    "groups": {
+      "homes": "Casas guardadas",
+      "clients": "Clientes",
+      "messages": "Mensajes"
+    },
+    "agentReply": "Tu agente te respondió sobre {{address}}",
+    "clientReply": "Tu cliente te respondió sobre {{address}}",
+    "homesSent_one": "Tu agente eligió {{count}} casa para ti",
+    "homesSent_other": "Tu agente eligió {{count}} casas para ti"
   },
   "recent": {
     "title": "Casas que viste",
     "clear": "Borrar lista",
     "seen": "Vista"
-  },
-  "hidden": {
-    "hide": "Ocultar {{address}}",
-    "unhide": "Dejar de ocultar {{address}}",
-    "done": "{{address}} ya no aparece en tus búsquedas.",
-    "collapse": "Volver a ocultarlas",
-    "show_one": "Mostrar {{count}} casa oculta",
-    "show_other": "Mostrar {{count}} casas ocultas",
-    "badge": "Oculta"
   },
   "ask": {
     "title": "Preguntas rápidas",
@@ -1879,7 +1903,7 @@
   },
   "away": {
     "title": "Días libres",
-    "hint": "Mientras no estés, los compradores nuevos pueden ir a otra persona. Conservas los clientes que ya tienes.",
+    "hint": "Mientras no estés, los compradores nuevos van a quien te cubre. Esa persona también puede ayudar a tus clientes actuales, que siguen siendo tuyos.",
     "set": "Marcar días libres",
     "until": "Libre hasta el {{day}}",
     "between": "Libre del {{from}} al {{to}}",
@@ -1890,7 +1914,20 @@
     "cancel": "Cancelar días libres",
     "savedBetween": "Días libres guardados, del {{from}} al {{to}}.",
     "saved": "Días libres guardados hasta el {{day}}.",
-    "cleared": "Días libres eliminados."
+    "cleared": "Días libres eliminados.",
+    "cover": "Quién cubre",
+    "coverHint": "Recibe los clientes nuevos y puede ver los que ya están en la bandeja hasta el último día libre.",
+    "coveredBy": "{{name}} cubre estos días.",
+    "noCover": "Nadie cubre estos días todavía. Los mensajes llegan a los gerentes.",
+    "coveringFor": "Estás cubriendo a {{name}}.",
+    "coveringUntil": "Estás cubriendo a {{name}} hasta el {{day}}.",
+    "nameUntil": "{{name}} (libre hasta el {{day}})",
+    "nameBetween": "{{name}} (libre del {{from}} al {{to}})",
+    "visits_one": "Hay {{count}} visita prevista en estos días",
+    "visits_other": "Hay {{count}} visitas previstas en estos días",
+    "callBacks_one": "Hay {{count}} llamada pendiente en estos días",
+    "callBacks_other": "Hay {{count}} llamadas pendientes en estos días",
+    "formHint": "Un día o varios. Después del último día, todo vuelve solo a la normalidad."
   },
   "results": {
     "title": "Cómo terminaron los compradores",
@@ -1909,5 +1946,41 @@
       "no_reply": "No respondió",
       "other": "Otro"
     }
+  },
+  "calendar": {
+    "title": "Calendario",
+    "byDay": "Mes",
+    "visits": "Próximas visitas",
+    "loading": "Cargando tu calendario",
+    "months": "Cambiar de mes",
+    "nextMonth": "Mes siguiente",
+    "previousMonth": "Mes anterior",
+    "today": "Ir a hoy",
+    "allDay": "Todo el día",
+    "until": "Hasta las {{time}}",
+    "kinds": {
+      "visit": "Visita a una casa",
+      "openHouse": "Casa abierta",
+      "callBack": "Volver a llamar a un comprador",
+      "sellerCallBack": "Volver a llamar a un vendedor",
+      "timeOff": "Días libres",
+      "note": "Tu nota"
+    },
+    "emptyTitle": "No hay nada planeado para este día",
+    "emptyHint": "Las visitas, llamadas, casas abiertas y días libres aparecen aquí solos. También puedes agregar una nota abajo.",
+    "cut": "Este día tiene más de lo que podemos mostrar. Elige un agente para ver menos.",
+    "noteLabel": "Agrega tu propia nota. Solo tú la ves.",
+    "noteTime": "Hora (opcional)",
+    "addNote": "Agregar nota",
+    "noteEmpty": "Escribe algo primero.",
+    "addNoteFailed": "No pudimos guardar la nota. Inténtalo de nuevo.",
+    "removeNote": "Eliminar nota: {{text}}",
+    "removeNoteFailed": "No pudimos eliminar la nota. Inténtalo de nuevo.",
+    "count_one": "{{count}} pendiente",
+    "count_other": "{{count}} pendientes",
+    "callBack": "Volver a llamar",
+    "monthEmpty": "No hay nada planeado este mes. Toca un día para agregar una nota.",
+    "more_one": "{{count}} más",
+    "more_other": "{{count}} más"
   }
 }
