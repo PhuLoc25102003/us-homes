@@ -1933,6 +1933,7 @@ test('a home owner follows the sale: asks for a price, chats with the agent, see
   await request.getByRole('button', { name: 'Send', exact: true }).click();
   await expect(request.getByRole('listitem').filter({ hasText: answer })).toBeVisible();
   await pick(manager, `Handled by: ${address}`, 'Demo Manager');
+  await expect(manager.getByText(`Demo Manager now handles ${address}`)).toBeVisible();
   await expectAccessible(manager);
 
   // Chủ nhà đang mở trang thì thấy ngay, viết lại, bên kia cũng thấy ngay.

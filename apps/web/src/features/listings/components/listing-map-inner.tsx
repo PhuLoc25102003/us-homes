@@ -321,7 +321,8 @@ export default function ListingMapInner({
           >
             <button
               type="button"
-              aria-label={`${formatUsd(home.priceUsd)}, ${home.addressLine}`}
+              // Bắt đầu bằng đúng chữ đang thấy, để người điều khiển bằng giọng nói gọi được.
+              aria-label={`${formatUsdShort(home.priceUsd)}, ${home.addressLine}`}
               className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center"
             >
               {price}

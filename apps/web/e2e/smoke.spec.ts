@@ -221,7 +221,7 @@ test('the map can be hidden on a computer, and takes the whole screen on a phone
 }) => {
   await stubTiles(page);
   await page.goto('/homes');
-  const map = page.getByRole('region', { name: 'Map of homes' });
+  const map = page.getByRole('region', { name: 'Map of homes' }).first();
   await expect(map).toBeVisible();
   await page.getByRole('button', { name: 'Hide map' }).click();
   await expect(map).toBeHidden();
@@ -870,6 +870,8 @@ test('select lists open in place, work by keyboard and pass axe', async ({ page 
   const sort = page.getByRole('combobox', { name: 'Sort' });
   // Mở danh sách thì phần còn lại ẩn với trình đọc màn hình, nên tìm tiêu đề bằng CSS.
   const title = page.locator('h1');
+  // Khung chờ cũng có tiêu đề; đợi trang thật thay nó.
+  await expect(title).toHaveCount(1);
   const before = await title.boundingBox();
   await sort.click();
   await expect(page.getByRole('option', { selected: true })).toBeVisible();
@@ -1289,7 +1291,8 @@ test('all photos open full screen, move with the keyboard and return focus', asy
 test('a buyer searches by monthly cost and the home page agrees', async ({ page }) => {
   await page.goto('/homes');
   await settle(page);
-  await page.getByRole('button', { name: 'Monthly cost' }).click();
+  // Màn 1280 px: điều kiện này nằm trong hộp "Filters".
+  await page.getByRole('button', { name: /^Filters/ }).click();
   await page.getByLabel(/^Most you want to pay per month/).fill('6000');
   await page.getByLabel(/^Down payment/).fill('90000');
   await expect(page).toHaveURL(/maxMonthly=6000&downUsd=90000/);
@@ -1320,7 +1323,7 @@ test('the home page of a listing shows facts, a map on scroll and directions', a
   await expect(page.getByText('Price per sqft')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Map of homes' })).toHaveCount(0);
   await page.getByRole('heading', { name: 'Location' }).scrollIntoViewIfNeeded();
-  await expect(page.getByRole('region', { name: 'Map of homes' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Map of homes' }).first()).toBeVisible();
   await expect(page.getByRole('link', { name: /^Get directions/ })).toHaveAttribute(
     'href',
     /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=/,
