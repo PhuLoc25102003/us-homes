@@ -13,11 +13,10 @@ import { cn } from '@/lib/utils';
 import { compareParser, MAX_COMPARED, MIN_COMPARED, serializeCompared } from '../compare';
 import { useSavedHomes } from '../hooks';
 import { CompareBar, CompareToggle } from './compare-picker';
-import { HomeNote } from './home-note';
+import { HomeNotes } from './home-notes';
 import { ListingCard } from './listing-card';
 import { INNER_CARD, ListingGrid, ListingGridSkeleton, ListingWithActions } from './listing-grid';
 import { PriceEmailToggle } from './price-email-toggle';
-import { VisitLink } from './visit-link';
 
 /** `canCompare` theo cờ `compareHomes`. */
 export function SavedHomes({ canCompare }: { canCompare: boolean }) {
@@ -92,10 +91,7 @@ export function SavedHomes({ canCompare }: { canCompare: boolean }) {
               />
             }
           >
-            <div className="flex flex-col">
-              <VisitLink home={home} />
-              <HomeNote home={home} />
-            </div>
+            <HomeNotes home={home} />
           </ListingWithActions>
         ))}
       </ListingGrid>
