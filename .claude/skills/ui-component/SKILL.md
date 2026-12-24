@@ -27,6 +27,8 @@ Tên file kebab-case, tên component PascalCase. Chỉ thêm `'use client'` khi 
 | Danh sách chọn dài theo dữ liệu   | `Select` với `searchable`: hơn 20 mục thì tự có ô gõ để tìm                                                                                                   |
 | Ô lọc gắn với URL                 | `DebouncedInput` trong `components/common/debounced-input.tsx`                                                                                                |
 | Đầu và chân danh sách quản lý     | `ListToolbar`, `ChipFilter`, `Pagination` trong `components/common`                                                                                           |
+| Hai tới bốn nút ngang vai         | `ActionRow` trong `components/common/action-row.tsx`: một hàng đều nhau, không rớt dòng                                                                       |
+| Hỏi trước khi rời form dở         | `LeaveGuard` trong `components/common/leave-guard.tsx`                                                                                                        |
 | Tóm tắt vài dòng của danh sách    | `ListPanel`, `PanelRow` trong `components/common/list-panel.tsx`                                                                                              |
 | Hộp thư: danh sách và tin đang mở | `MessageSplit` với `MessageRow`, `TeamSection` trong `components/common`                                                                                      |
 | Bảng chọn mở từ nút               | `Popover`, `PopoverTrigger`, `PopoverContent`                                                                                                                 |
