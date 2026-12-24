@@ -2,7 +2,7 @@
 
 import { estimateHomeCost, LISTING_SORTS } from '@homes/shared';
 import { useQueryState, useQueryStates } from 'nuqs';
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ import { hiddenHomes, seenHomes } from '../local-homes';
 import { MAP_LIMIT } from '../queries';
 import { SEARCH_VIEWS, searchParsers, toFilters } from '../search-params';
 import { EmptySearch } from './empty-search';
+import { HiddenHomes } from './hidden-homes';
 import { HideButton } from './hide-button';
 import { ListingCard } from './listing-card';
 import { ListingGrid, ListingGridSkeleton } from './listing-grid';
@@ -48,11 +49,8 @@ export function SearchResults() {
   const search = useHomeSearch(filters, bbox);
   const hiddenIds = hiddenHomes.useIds();
   const seenIds = seenHomes.useIds();
-  const [isShowingHidden, setIsShowingHidden] = useState(false);
   const found = search.homes;
-  const isHidden = (id: string) => hiddenIds.includes(id);
-  const hiddenCount = found?.filter(({ id }) => isHidden(id)).length ?? 0;
-  const homes = isShowingHidden ? found : found?.filter(({ id }) => !isHidden(id));
+  const homes = found?.filter(({ id }) => !hiddenIds.includes(id));
 
   let body;
   if (search.isError) {
@@ -80,15 +78,7 @@ export function SearchResults() {
                   ? t('map.limit', { count: homes.length })
                   : t(bbox ? 'map.count' : 'search.count', { count: homes.length })}
             </p>
-            {hiddenCount > 0 ? (
-              <Button
-                variant="ghost"
-                className="-mx-3 px-3"
-                onClick={() => setIsShowingHidden(!isShowingHidden)}
-              >
-                {t(isShowingHidden ? 'hidden.collapse' : 'hidden.show', { count: hiddenCount })}
-              </Button>
-            ) : null}
+            <HiddenHomes />
             {bbox ? (
               <Button variant="secondary" onClick={() => void setState({ bbox: null })}>
                 {t('map.showAll')}
@@ -131,12 +121,12 @@ export function SearchResults() {
                     priority={index < 3}
                     onPhoto={
                       <>
-                        {isHidden(home.id) || seenIds.includes(home.id) ? (
+                        {seenIds.includes(home.id) ? (
                           <span className="rounded-full bg-surface px-2.5 py-1 text-tiny font-medium text-text">
-                            {t(isHidden(home.id) ? 'hidden.badge' : 'recent.seen')}
+                            {t('recent.seen')}
                           </span>
                         ) : null}
-                        <HideButton listing={home} isHidden={isHidden(home.id)} />
+                        <HideButton listing={home} />
                       </>
                     }
                     monthlyUsd={

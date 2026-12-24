@@ -752,7 +752,8 @@
     "noMessage": "메시지 없이 연락처만 남겼습니다.",
     "copyEmail": "이메일 {{email}} 복사",
     "emailCopied": "이메일 주소를 복사했습니다.",
-    "emailCopyFailed": "주소를 복사하지 못했습니다. 직접 선택해 복사하세요."
+    "emailCopyFailed": "주소를 복사하지 못했습니다. 직접 선택해 복사하세요.",
+    "newMail": "새 메시지가 있습니다. 보기"
   },
   "profile": {
     "photoTitle": "사진",
@@ -1508,10 +1509,11 @@
   },
   "sent": {
     "title": "보낸 메시지",
-    "intro": "집에 대해 에이전트에게 문의한 내용입니다. 이메일이나 전화로 답변합니다.",
+    "intro": "중개인에게 문의한 내용과 답변입니다. 모든 답변은 이메일로도 보내 드립니다.",
     "emptyTitle": "아직 메시지가 없습니다",
-    "emptyHint": "집을 열고 에이전트에게 메시지를 보내세요. 이 계정의 이메일을 사용하면 메시지가 여기에 표시됩니다.",
-    "tour": "{{day}} {{part}} 방문을 요청했습니다"
+    "emptyHint": "로그인한 상태로 집을 열고 중개인에게 메시지를 보내세요. 메시지와 답변이 여기에 표시됩니다.",
+    "tour": "{{day}} {{part}} 방문을 요청했습니다",
+    "you": "나"
   },
   "brokerage": {
     "title": "중개회사",
@@ -1794,7 +1796,6 @@
   },
   "notifications": {
     "title": "알림",
-    "isNew": "새 알림",
     "emptyTitle": "아직 새 소식이 없습니다",
     "emptyHint": "가격 인하, 오픈하우스, 고객 답변이 여기에 표시됩니다.",
     "priceCut": "{{address}} 가격이 {{cut}} 내려 {{price}}입니다",
@@ -1805,7 +1806,18 @@
     "visitDeclined": "고객이 {{address}} 방문 시간 변경을 요청했습니다",
     "homesAnswered": "고객이 받은 집에 대해 답변했습니다",
     "sellerRequest": "집주인이 예상 판매 가격을 문의했습니다",
-    "newCount_other": "새 알림 {{count}}개"
+    "newCount_other": "새 알림 {{count}}개",
+    "all": "전체",
+    "unread": "읽지 않음",
+    "readAll": "모두 읽음으로 표시",
+    "filter": "알림 필터",
+    "allRead": "모두 읽었습니다.",
+    "groups": {
+      "homes": "저장한 집",
+      "clients": "고객",
+      "messages": "메시지"
+    },
+    "agentReply": "담당 중개인이 {{address}}에 대해 답변했습니다"
   },
   "recent": {
     "title": "최근 본 집",
@@ -1814,11 +1826,16 @@
   },
   "hidden": {
     "hide": "{{address}} 숨기기",
-    "unhide": "{{address}} 숨기기 해제",
     "done": "{{address}}이(가) 검색에서 숨겨졌습니다.",
-    "collapse": "다시 숨기기",
     "show_other": "숨긴 집 {{count}}개 보기",
-    "badge": "숨김"
+    "tip": "관심 없으신가요? 이 집을 검색에서 숨깁니다. 언제든 다시 표시할 수 있습니다.",
+    "where": "결과 위의 숨긴 집 버튼에서 다시 표시할 수 있습니다.",
+    "title": "숨긴 집",
+    "hint": "이 집들은 이 기기의 검색 결과에 나타나지 않습니다.",
+    "restore": "다시 표시",
+    "restoreAll": "모두 다시 표시",
+    "moreHomes": "숨긴 집 더 보기",
+    "gone_other": "숨긴 집 {{count}}개는 더 이상 등록되어 있지 않습니다."
   },
   "ask": {
     "title": "빠른 질문",
@@ -1884,7 +1901,7 @@
   },
   "calendar": {
     "title": "캘린더",
-    "byDay": "날짜별",
+    "byDay": "월별",
     "visits": "예정된 모든 방문",
     "loading": "캘린더를 불러오는 중",
     "months": "월 바꾸기",
@@ -1911,6 +1928,9 @@
     "addNoteFailed": "메모를 저장하지 못했습니다. 다시 시도하세요.",
     "removeNote": "메모 삭제: {{text}}",
     "removeNoteFailed": "메모를 삭제하지 못했습니다. 다시 시도하세요.",
-    "count_other": "할 일 {{count}}개"
+    "count_other": "할 일 {{count}}개",
+    "callBack": "다시 전화",
+    "monthEmpty": "이번 달은 일정이 없습니다. 날짜를 눌러 메모를 추가하세요.",
+    "more_other": "{{count}}개 더"
   }
 }

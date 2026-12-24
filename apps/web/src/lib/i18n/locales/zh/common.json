@@ -752,7 +752,8 @@
     "noMessage": "没有留言，只有联系方式。",
     "copyEmail": "复制邮箱 {{email}}",
     "emailCopied": "邮箱已复制。",
-    "emailCopyFailed": "无法复制邮箱。请选中后手动复制。"
+    "emailCopyFailed": "无法复制邮箱。请选中后手动复制。",
+    "newMail": "有新消息，点击查看"
   },
   "profile": {
     "photoTitle": "照片",
@@ -1508,10 +1509,11 @@
   },
   "sent": {
     "title": "你的留言",
-    "intro": "你就房屋向经纪人提出的问题。他们会通过邮件或电话回复。",
+    "intro": "你向经纪人提出的问题和他们的回复。每条回复也会发送到你的邮箱。",
     "emptyTitle": "还没有留言",
-    "emptyHint": "打开一套房屋并给经纪人留言。使用此账户的邮箱时，留言会显示在这里。",
-    "tour": "你要求在 {{day}}{{part}}看房"
+    "emptyHint": "登录后打开房屋页面并给经纪人留言，你的消息和回复会显示在这里。",
+    "tour": "你要求在 {{day}}{{part}}看房",
+    "you": "你"
   },
   "brokerage": {
     "title": "经纪公司",
@@ -1794,7 +1796,6 @@
   },
   "notifications": {
     "title": "通知",
-    "isNew": "新",
     "emptyTitle": "暂无新消息",
     "emptyHint": "降价、开放参观和客户回复会显示在这里。",
     "priceCut": "{{address}} 降价 {{cut}}，现为 {{price}}",
@@ -1805,7 +1806,18 @@
     "visitDeclined": "客户希望改时间参观 {{address}}",
     "homesAnswered": "客户回复了收到的房屋",
     "sellerRequest": "有业主询问房屋能卖多少钱",
-    "newCount_other": "{{count}} 条新消息"
+    "newCount_other": "{{count}} 条新消息",
+    "all": "全部",
+    "unread": "未读",
+    "readAll": "全部标为已读",
+    "filter": "筛选通知",
+    "allRead": "已全部读完。",
+    "groups": {
+      "homes": "收藏的房屋",
+      "clients": "客户",
+      "messages": "消息"
+    },
+    "agentReply": "经纪人回复了你关于 {{address}} 的消息"
   },
   "recent": {
     "title": "你看过的房屋",
@@ -1814,11 +1826,16 @@
   },
   "hidden": {
     "hide": "隐藏 {{address}}",
-    "unhide": "取消隐藏 {{address}}",
     "done": "{{address}} 已从你的搜索中隐藏。",
-    "collapse": "重新隐藏",
     "show_other": "显示 {{count}} 套隐藏的房屋",
-    "badge": "已隐藏"
+    "tip": "不感兴趣？可将此房从搜索结果中隐藏，随时可以恢复。",
+    "where": "点击结果上方的隐藏房屋按钮即可恢复。",
+    "title": "已隐藏的房屋",
+    "hint": "这些房屋不会出现在此设备的搜索结果中。",
+    "restore": "重新显示",
+    "restoreAll": "全部重新显示",
+    "moreHomes": "显示更多隐藏的房屋",
+    "gone_other": "{{count}} 套隐藏的房屋已下架。"
   },
   "ask": {
     "title": "快速提问",
@@ -1884,7 +1901,7 @@
   },
   "calendar": {
     "title": "日历",
-    "byDay": "按天",
+    "byDay": "月历",
     "visits": "所有即将看房",
     "loading": "正在加载日历",
     "months": "切换月份",
@@ -1911,6 +1928,9 @@
     "addNoteFailed": "无法保存备注，请重试。",
     "removeNote": "删除备注：{{text}}",
     "removeNoteFailed": "无法删除备注，请重试。",
-    "count_other": "{{count}} 项安排"
+    "count_other": "{{count}} 项安排",
+    "callBack": "回电",
+    "monthEmpty": "本月没有安排。点按某一天即可添加备注。",
+    "more_other": "还有 {{count}} 项"
   }
 }

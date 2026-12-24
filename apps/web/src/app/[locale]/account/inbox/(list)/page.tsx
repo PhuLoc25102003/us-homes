@@ -9,9 +9,10 @@ import { meOptions } from '@/features/auth/queries';
 import { InboxAgentFilter } from '@/features/leads/components/inbox-agent-filter';
 import { LeadList } from '@/features/leads/components/lead-list';
 import { NewCount } from '@/features/leads/components/new-count';
-import { inboxCountsOptions, leadsOptions } from '@/features/leads/queries';
+import { NewMail } from '@/features/leads/components/new-mail';
+import { inboxCountsOptions, leadKeys, leadsOptions } from '@/features/leads/queries';
 import { SellerRequestList } from '@/features/seller-requests/components/seller-request-list';
-import { sellerRequestsOptions } from '@/features/seller-requests/queries';
+import { sellerRequestKeys, sellerRequestsOptions } from '@/features/seller-requests/queries';
 import { assigneesOptions } from '@/lib/api/assignees';
 import { sessionApi } from '@/lib/api/server';
 import { requireLocale } from '@/lib/i18n/params';
@@ -67,25 +68,32 @@ export default async function InboxPage({
     return localePath(locale, routes.inbox) + (search && `?${search}`);
   };
   const filters = (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-      <LinkFilter
-        label={t('inbox.filter')}
-        options={[
-          ...[undefined, ...LEAD_STATUSES].map((value) => ({
-            href: hrefOf(current, value),
-            label: value ? t(`inbox.status.${value}`) : t('inbox.all'),
-            isCurrent: !due && value === status,
-          })),
-          {
-            href: hrefOf(current, 'due'),
-            label: t('inbox.due'),
-            isCurrent: due !== undefined,
-            badge: <NewCount of={current === 'sellers' ? 'dueSellerRequests' : 'dueLeads'} />,
-          },
-        ]}
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <LinkFilter
+          label={t('inbox.filter')}
+          options={[
+            ...[undefined, ...LEAD_STATUSES].map((value) => ({
+              href: hrefOf(current, value),
+              label: value ? t(`inbox.status.${value}`) : t('inbox.all'),
+              isCurrent: !due && value === status,
+            })),
+            {
+              href: hrefOf(current, 'due'),
+              label: t('inbox.due'),
+              isCurrent: due !== undefined,
+              badge: <NewCount of={current === 'sellers' ? 'dueSellerRequests' : 'dueLeads'} />,
+            },
+          ]}
+        />
+        {canAssign ? <InboxAgentFilter /> : null}
+      </div>
+      <NewMail
+        key={current}
+        of={COUNT_OF[current]}
+        listsKey={current === 'buyers' ? leadKeys.lists : sellerRequestKeys.lists}
       />
-      {canAssign ? <InboxAgentFilter /> : null}
-    </div>
+    </>
   );
   return (
     <>

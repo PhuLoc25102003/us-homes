@@ -1,15 +1,7 @@
 'use client';
 
 import type { CalendarItem } from '@homes/shared';
-import {
-  CalendarOff,
-  DoorOpen,
-  KeyRound,
-  PhoneCall,
-  StickyNote,
-  Trash2,
-  type LucideIcon,
-} from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AccountError } from '@/components/common/account-error';
@@ -24,15 +16,7 @@ import { useLocale } from '@/lib/use-locale';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { cn } from '@/lib/utils';
 import { useCalendar, useRemoveNote } from '../hooks';
-
-const ICONS: Record<CalendarItem['kind'], LucideIcon> = {
-  visit: KeyRound,
-  openHouse: DoorOpen,
-  callBack: PhoneCall,
-  sellerCallBack: PhoneCall,
-  timeOff: CalendarOff,
-  note: StickyNote,
-};
+import { KINDS } from './kinds';
 
 /** Trang để làm tiếp việc này, nếu có. */
 function pathOf({ kind, leadId, listingId }: CalendarItem): string | null {
@@ -65,7 +49,7 @@ function AgendaItem({ item, showAgent }: { item: CalendarItem; showAgent: boolea
   const locale = useLocale();
   const toPath = useLocalePath();
   const { kind, title, address, time, part, startsAt, endsAt, timeZone, reply, agentName } = item;
-  const Icon = ICONS[kind];
+  const Icon = KINDS[kind].icon;
   const path = pathOf(item);
   const clock = (instant: string | null) =>
     instant && timeZone ? formatClock(instant, timeZone, locale) : null;

@@ -752,7 +752,8 @@
     "noMessage": "Không có lời nhắn, chỉ có cách liên hệ.",
     "copyEmail": "Chép email {{email}}",
     "emailCopied": "Đã chép địa chỉ email.",
-    "emailCopyFailed": "Không chép được địa chỉ. Hãy bôi đen rồi tự chép."
+    "emailCopyFailed": "Không chép được địa chỉ. Hãy bôi đen rồi tự chép.",
+    "newMail": "Có tin mới. Bấm để xem"
   },
   "profile": {
     "photoTitle": "Ảnh",
@@ -1508,10 +1509,11 @@
   },
   "sent": {
     "title": "Lời nhắn của bạn",
-    "intro": "Những gì bạn đã hỏi agent về các căn nhà. Họ trả lời qua email hoặc điện thoại.",
+    "intro": "Những gì bạn đã hỏi môi giới và lời họ trả lời. Mỗi lời trả lời cũng được gửi vào email của bạn.",
     "emptyTitle": "Chưa có lời nhắn nào",
-    "emptyHint": "Mở một căn nhà và nhắn cho agent. Lời nhắn hiện ở đây khi bạn dùng email của tài khoản này.",
-    "tour": "Bạn đã xin xem nhà vào {{day}}, {{part}}"
+    "emptyHint": "Mở một căn nhà và nhắn cho môi giới khi đang đăng nhập. Tin của bạn và lời trả lời sẽ hiện ở đây.",
+    "tour": "Bạn đã xin xem nhà vào {{day}}, {{part}}",
+    "you": "Bạn"
   },
   "brokerage": {
     "title": "Công ty",
@@ -1794,7 +1796,6 @@
   },
   "notifications": {
     "title": "Thông báo",
-    "isNew": "Mới",
     "emptyTitle": "Chưa có gì mới",
     "emptyHint": "Giảm giá, ngày mở cửa xem nhà và trả lời của khách sẽ hiện ở đây.",
     "priceCut": "{{address}} giảm {{cut}}, còn {{price}}",
@@ -1805,7 +1806,18 @@
     "visitDeclined": "Khách xin đổi giờ xem nhà {{address}}",
     "homesAnswered": "Khách đã trả lời về những căn được gửi",
     "sellerRequest": "Một chủ nhà hỏi nhà của họ bán được bao nhiêu",
-    "newCount_other": "{{count}} mới"
+    "newCount_other": "{{count}} mới",
+    "all": "Tất cả",
+    "unread": "Chưa đọc",
+    "readAll": "Đánh dấu tất cả đã đọc",
+    "filter": "Lọc thông báo",
+    "allRead": "Bạn đã đọc hết.",
+    "groups": {
+      "homes": "Nhà đã lưu",
+      "clients": "Khách hàng",
+      "messages": "Tin nhắn"
+    },
+    "agentReply": "Môi giới đã trả lời bạn về {{address}}"
   },
   "recent": {
     "title": "Nhà bạn vừa xem",
@@ -1814,11 +1826,16 @@
   },
   "hidden": {
     "hide": "Ẩn {{address}}",
-    "unhide": "Bỏ ẩn {{address}}",
     "done": "Đã ẩn {{address}} khỏi kết quả tìm.",
-    "collapse": "Ẩn lại",
     "show_other": "Hiện {{count}} căn đã ẩn",
-    "badge": "Đã ẩn"
+    "tip": "Không hợp? Ẩn nhà này khỏi kết quả tìm. Bạn có thể cho hiện lại bất cứ lúc nào.",
+    "where": "Xem lại bằng nút nhà đã ẩn ở phía trên kết quả.",
+    "title": "Nhà đã ẩn",
+    "hint": "Các căn này không hiện trong kết quả tìm trên máy này.",
+    "restore": "Hiện lại",
+    "restoreAll": "Hiện lại tất cả",
+    "moreHomes": "Xem thêm nhà đã ẩn",
+    "gone_other": "{{count}} căn đã ẩn không còn đăng bán."
   },
   "ask": {
     "title": "Câu hỏi nhanh",
@@ -1884,7 +1901,7 @@
   },
   "calendar": {
     "title": "Lịch",
-    "byDay": "Theo ngày",
+    "byDay": "Theo tháng",
     "visits": "Các buổi xem sắp tới",
     "loading": "Đang tải lịch",
     "months": "Đổi tháng",
@@ -1911,6 +1928,9 @@
     "addNoteFailed": "Không lưu được ghi chú. Vui lòng thử lại.",
     "removeNote": "Xoá ghi chú: {{text}}",
     "removeNoteFailed": "Không xoá được ghi chú. Vui lòng thử lại.",
-    "count_other": "{{count}} việc"
+    "count_other": "{{count}} việc",
+    "callBack": "Gọi lại",
+    "monthEmpty": "Tháng này chưa có việc gì. Chạm vào một ngày để thêm ghi chú.",
+    "more_other": "Còn {{count}} việc"
   }
 }

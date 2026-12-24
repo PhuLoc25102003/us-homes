@@ -1,11 +1,11 @@
 'use client';
 
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { browserApi } from '@/lib/api/client';
 import { toHttpError } from '@/lib/api/http-error';
-import { notificationsOptions } from './queries';
+import { notificationKeys, notificationsOptions } from './queries';
 
-const REFRESH_MS = 2 * 60_000;
+const REFRESH_MS = 60_000;
 
 /** Tự hỏi lại khi tab đang mở. Tab nằm ở nền thì thôi, quay lại mới hỏi. */
 export function useNotifications() {
@@ -25,5 +25,26 @@ export function useMarkSeen() {
       });
       if (!response.ok) throw toHttpError(response.status, error);
     },
+  });
+}
+
+/** Đánh dấu đã đọc ngay trên màn hình. Lỗi thì đọc lại từ server, dòng đó về chưa đọc. */
+export function useMarkRead() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (keys: string[]) => {
+      const { error, response } = await browserApi.PUT('/api/v1/notifications/read', {
+        body: { keys },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onMutate: async (keys) => {
+      const { queryKey } = notificationsOptions(browserApi);
+      await queryClient.cancelQueries({ queryKey });
+      queryClient.setQueryData(queryKey, (items) =>
+        items?.map((item) => (keys.includes(item.key) ? { ...item, isRead: true } : item)),
+      );
+    },
+    onError: () => queryClient.invalidateQueries({ queryKey: notificationKeys.all }),
   });
 }

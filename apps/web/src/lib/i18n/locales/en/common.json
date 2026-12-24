@@ -778,7 +778,8 @@
     "noMessage": "No message, just their contact details.",
     "copyEmail": "Copy email {{email}}",
     "emailCopied": "Email address copied.",
-    "emailCopyFailed": "We could not copy the address. Select it and copy it by hand."
+    "emailCopyFailed": "We could not copy the address. Select it and copy it by hand.",
+    "newMail": "New messages. Show them"
   },
   "profile": {
     "photoTitle": "Photo",
@@ -1544,10 +1545,11 @@
   },
   "sent": {
     "title": "Your messages",
-    "intro": "What you asked agents about homes. They answer by email or phone.",
+    "intro": "What you asked agents about homes, and what they answered. We email you every answer too.",
     "emptyTitle": "No messages yet",
-    "emptyHint": "Open a home and write to its agent. The message appears here when you use the email of this account.",
-    "tour": "You asked to visit on {{day}}, {{part}}"
+    "emptyHint": "Open a home and write to its agent while logged in. Your message and the answers appear here.",
+    "tour": "You asked to visit on {{day}}, {{part}}",
+    "you": "You"
   },
   "brokerage": {
     "title": "Brokerage",
@@ -1843,7 +1845,6 @@
   },
   "notifications": {
     "title": "Notifications",
-    "isNew": "New",
     "emptyTitle": "Nothing new yet",
     "emptyHint": "Price drops, open houses and replies from clients show up here.",
     "priceCut": "{{address}} dropped {{cut}} to {{price}}",
@@ -1855,7 +1856,18 @@
     "homesAnswered": "A client answered about the homes sent to them",
     "sellerRequest": "A home owner asked what their home could sell for",
     "newCount_one": "{{count}} new",
-    "newCount_other": "{{count}} new"
+    "newCount_other": "{{count}} new",
+    "all": "All",
+    "unread": "Unread",
+    "readAll": "Mark all as read",
+    "filter": "Filter notifications",
+    "allRead": "You have read everything.",
+    "groups": {
+      "homes": "Saved homes",
+      "clients": "Clients",
+      "messages": "Messages"
+    },
+    "agentReply": "Your agent answered you about {{address}}"
   },
   "recent": {
     "title": "Homes you looked at",
@@ -1864,12 +1876,18 @@
   },
   "hidden": {
     "hide": "Hide {{address}}",
-    "unhide": "Stop hiding {{address}}",
     "done": "{{address}} is hidden from your searches.",
-    "collapse": "Hide them again",
     "show_one": "Show {{count}} hidden home",
     "show_other": "Show {{count}} hidden homes",
-    "badge": "Hidden"
+    "tip": "Not for you? Hide this home from your searches. You can bring it back any time.",
+    "where": "Bring it back from the hidden homes button above the results.",
+    "title": "Hidden homes",
+    "hint": "These homes stay out of your search results on this device.",
+    "restore": "Show again",
+    "restoreAll": "Show all of them again",
+    "moreHomes": "Show more hidden homes",
+    "gone_one": "{{count}} hidden home is no longer listed.",
+    "gone_other": "{{count}} hidden homes are no longer listed."
   },
   "ask": {
     "title": "Quick questions",
@@ -1938,7 +1956,7 @@
   },
   "calendar": {
     "title": "Calendar",
-    "byDay": "By day",
+    "byDay": "Month",
     "visits": "All upcoming visits",
     "loading": "Loading your calendar",
     "months": "Change month",
@@ -1966,6 +1984,10 @@
     "removeNote": "Delete note: {{text}}",
     "removeNoteFailed": "We could not delete the note. Please try again.",
     "count_one": "{{count}} thing to do",
-    "count_other": "{{count}} things to do"
+    "count_other": "{{count}} things to do",
+    "callBack": "Call back",
+    "monthEmpty": "Nothing planned this month. Tap a day to add a note.",
+    "more_one": "{{count}} more",
+    "more_other": "{{count}} more"
   }
 }

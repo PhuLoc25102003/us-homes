@@ -1,32 +1,39 @@
 'use client';
 
 import type { ListingCard } from '@homes/shared';
-import { Eye, EyeOff } from 'lucide-react';
+import { EyeOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { Tooltip } from '@/components/ui/tooltip';
 import { hiddenHomes } from '../local-homes';
 
-/** Bỏ một nhà khỏi kết quả tìm, hoặc cho nó hiện lại. */
-export function HideButton({ listing, isHidden }: { listing: ListingCard; isHidden: boolean }) {
+/** Đủ lâu để đọc và kịp bấm hoàn tác. */
+const TOAST_MS = 8000;
+
+/** Bỏ một nhà khỏi kết quả tìm. Không hỏi lại vì hoàn tác được ngay, và xem lại được ở `HiddenHomes`. */
+export function HideButton({ listing }: { listing: ListingCard }) {
   const { t } = useTranslation();
   const { id, addressLine: address } = listing;
   const hide = () => {
     hiddenHomes.add(id);
     toast(t('hidden.done', { address }), {
+      description: t('hidden.where'),
+      duration: TOAST_MS,
       action: { label: t('saved.undo'), onClick: () => hiddenHomes.remove(id) },
     });
   };
-  const Icon = isHidden ? Eye : EyeOff;
   return (
-    <Button
-      variant="secondary"
-      size="icon"
-      className="ms-auto"
-      aria-label={t(isHidden ? 'hidden.unhide' : 'hidden.hide', { address })}
-      onClick={isHidden ? () => hiddenHomes.remove(id) : hide}
-    >
-      <Icon aria-hidden className="size-5" />
-    </Button>
+    <Tooltip label={t('hidden.tip')}>
+      <Button
+        variant="secondary"
+        size="icon"
+        className="ms-auto"
+        aria-label={t('hidden.hide', { address })}
+        onClick={hide}
+      >
+        <EyeOff aria-hidden className="size-5" />
+      </Button>
+    </Tooltip>
   );
 }
