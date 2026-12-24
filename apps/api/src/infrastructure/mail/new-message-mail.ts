@@ -9,6 +9,8 @@ export type NewMessage =
   | { kind: 'reply'; leadId: string; address: string }
   | { kind: 'homes'; leadId: string }
   | { kind: 'seller' }
+  /** Chủ nhà viết tiếp trong yêu cầu bán. */
+  | { kind: 'seller-reply'; requestId: string }
   /** Được đồng nghiệp chọn trực thay. Ngày dạng `2026-12-25`. */
   | { kind: 'cover'; name: string; from: string | null; until: string };
 
@@ -21,6 +23,12 @@ function describe(message: NewMessage): { subject: string; body: string } {
     return {
       subject: 'A homeowner asked for a price',
       body: 'A homeowner wants to know what their home could sell for.',
+    };
+  }
+  if (message.kind === 'seller-reply') {
+    return {
+      subject: 'A homeowner wrote back',
+      body: 'A homeowner who wants to sell sent you another message.',
     };
   }
   if (message.kind === 'cover') {

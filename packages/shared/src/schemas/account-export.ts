@@ -72,6 +72,15 @@ export const accountExportSchema = z.object({
       ),
     }),
   ),
+  /** Yêu cầu bán nhà gửi lúc đăng nhập, và lời mình đã viết. */
+  sellerRequests: z.array(
+    z.object({
+      address: z.string(),
+      phone: z.string(),
+      sentAt: z.string(),
+      messages: z.array(z.object({ message: z.string(), sentAt: z.string() })),
+    }),
+  ),
   /** Ngôn ngữ của email báo giảm giá, `null` khi không nhận. */
   priceEmailLocale: z.string().nullable(),
   /** Lúc vào nhóm tìm nhà chung, `null` khi không ở nhóm nào. Tên người khác không nằm trong này. */

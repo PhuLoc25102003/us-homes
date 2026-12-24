@@ -49,6 +49,8 @@ export const notificationSchema = z.discriminatedUnion('kind', [
   base.extend({ kind: z.literal('agent_reply'), home: homeSchema, leadId: z.string() }),
   /** Agent chọn vài căn nhà cho mình. */
   base.extend({ kind: z.literal('homes_sent'), leadId: z.string(), count: z.number() }),
+  /** Công ty trả lời về căn nhà mình muốn bán. */
+  base.extend({ kind: z.literal('seller_reply'), requestId: z.string(), address: z.string() }),
   // Khách của nhân viên.
   base.extend({ kind: z.literal('new_client'), home: homeSchema, leadId: z.string() }),
   /** Khách viết tiếp trong tin cũ. */
@@ -60,7 +62,9 @@ export const notificationSchema = z.discriminatedUnion('kind', [
     accepted: z.boolean(),
   }),
   base.extend({ kind: z.literal('homes_answered'), leadId: z.string() }),
-  base.extend({ kind: z.literal('seller_request') }),
+  base.extend({ kind: z.literal('seller_request'), requestId: z.string() }),
+  /** Chủ nhà viết tiếp trong yêu cầu bán. */
+  base.extend({ kind: z.literal('seller_message'), requestId: z.string() }),
 ]);
 export type Notification = z.infer<typeof notificationSchema>;
 

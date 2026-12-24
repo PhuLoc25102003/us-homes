@@ -19,6 +19,7 @@ interface LiveNews {
   brokerageId?: string | null;
   userIds?: string[];
   leadId?: string;
+  requestId?: string;
 }
 
 /**
@@ -70,8 +71,8 @@ export class LiveService {
   }
 
   /** Nhân viên của công ty, cùng những người được nêu tên. */
-  changed({ brokerageId, userIds = [], leadId }: LiveNews) {
-    const signal = JSON.stringify({ type: 'changed', leadId } satisfies LiveSignal);
+  changed({ brokerageId, userIds = [], leadId, requestId }: LiveNews) {
+    const signal = JSON.stringify({ type: 'changed', leadId, requestId } satisfies LiveSignal);
     for (const [socket, member] of this.members) {
       const isColleague = Boolean(brokerageId) && member.brokerageId === brokerageId;
       if (isColleague || userIds.includes(member.userId)) socket.send(signal);

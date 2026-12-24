@@ -39,6 +39,8 @@ export const ACTIVITY_ACTIONS = {
     'lead.export',
     'seller-request.update',
     'seller-request.assign',
+    'seller-request.reply',
+    'seller-request.listing',
   ],
   accounts: [
     'agent.profile.update',

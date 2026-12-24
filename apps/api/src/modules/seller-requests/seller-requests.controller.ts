@@ -19,6 +19,11 @@ import {
   followUpResponseSchema,
   inboxQuerySchema,
   inboxSearchSchema,
+  leadReplyResponseSchema,
+  replyLeadSchema,
+  saleHomeResponseSchema,
+  sellerConversationResponseSchema,
+  setSaleHomeSchema,
   sellerRequestCreatedResponseSchema,
   sellerRequestListResponseSchema,
   updateFollowUpSchema,
@@ -28,27 +33,36 @@ import type {
   CreateSellerRequestInput,
   InboxQuery,
   InboxSearch,
+  ReplyLeadInput,
+  SetSaleHomeInput,
   UpdateFollowUpInput,
 } from '@homes/shared';
 import type { FastifyRequest } from 'fastify';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
 import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
-import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { CurrentUser, OptionalUser } from '../../common/decorators/current-user.decorator';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
-import { Public } from '../../common/decorators/public.decorator';
+import { OptionalAuth } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { AuthThrottlerGuard, RegisterThrottle } from '../auth/auth-throttler.guard';
+import { SalesService } from './sales.service';
 import { SellerRequestsService } from './seller-requests.service';
 
 @ApiTags('seller-requests')
 @Controller('seller-requests')
 export class SellerRequestsController {
-  constructor(private readonly requests: SellerRequestsService) {}
+  constructor(
+    private readonly requests: SellerRequestsService,
+    private readonly sales: SalesService,
+  ) {}
 
-  /** Khách chưa đăng nhập gửi được. Giới hạn theo IP như gửi lead, để tránh spam. */
-  @Public()
+  /**
+   * Khách chưa đăng nhập gửi được, còn đã đăng nhập thì theo dõi tiếp trên web. Giới hạn theo IP như
+   * gửi lead, để tránh spam.
+   */
+  @OptionalAuth()
   @Post()
   @HttpCode(HttpStatus.ACCEPTED)
   @UseGuards(AuthThrottlerGuard)
@@ -58,9 +72,10 @@ export class SellerRequestsController {
   @ApiZodResponse(sellerRequestCreatedResponseSchema, 202)
   create(
     @Body(new ZodValidationPipe(createSellerRequestSchema)) dto: CreateSellerRequestInput,
+    @OptionalUser() user: CurrentUserData | null,
     @Req() request: FastifyRequest,
   ) {
-    return this.requests.create(dto, request.ip);
+    return this.requests.create(dto, request.ip, user?.id ?? null);
   }
 
   @Get()
@@ -106,6 +121,47 @@ export class SellerRequestsController {
     @Req() request: FastifyRequest,
   ) {
     return this.requests.assign(id, agentId, user, request.ip);
+  }
+
+  @Get(':id/conversation')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Replies and status of a seller request already open on screen' })
+  @ApiZodResponse(sellerConversationResponseSchema)
+  conversation(@Param('id') id: string, @CurrentUser() user: CurrentUserData) {
+    return this.sales.conversation(id, user);
+  }
+
+  /** Khách gửi lúc không đăng nhập thì trả 422: không có nơi nào để họ đọc. */
+  @Post(':id/replies')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Write to a homeowner who sent the request while logged in' })
+  @ApiZodBody(replyLeadSchema)
+  @ApiZodResponse(leadReplyResponseSchema, 201)
+  reply(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(replyLeadSchema)) dto: ReplyLeadInput,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.sales.reply(id, dto, user, request.ip);
+  }
+
+  @Put(':id/home')
+  @HttpCode(HttpStatus.OK)
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Link the home listed from a seller request, or unlink it' })
+  @ApiZodBody(setSaleHomeSchema)
+  @ApiZodResponse(saleHomeResponseSchema)
+  setHome(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(setSaleHomeSchema)) { listingId }: SetSaleHomeInput,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.sales.setHome(id, listingId, user, request.ip);
   }
 
   @Patch(':id')

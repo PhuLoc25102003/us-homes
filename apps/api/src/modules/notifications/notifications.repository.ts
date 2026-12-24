@@ -172,6 +172,33 @@ export class NotificationsRepository extends BaseRepository {
     });
   }
 
+  /** Công ty trả lời về nhà người này muốn bán, mỗi yêu cầu một lần mới nhất. */
+  sellerAnswers(userId: string, since: Date) {
+    return this.prisma.sellerReply.findMany({
+      where: { createdAt: { gt: since }, fromClient: false, request: { senderId: userId } },
+      orderBy: { createdAt: 'desc' },
+      distinct: ['requestId'],
+      take: MAX_NOTIFICATIONS,
+      select: {
+        id: true,
+        createdAt: true,
+        requestId: true,
+        request: { select: { address: true } },
+      },
+    });
+  }
+
+  /** Chủ nhà viết tiếp, mỗi yêu cầu một lần mới nhất. */
+  sellerMessages(scope: RequestScope, since: Date) {
+    return this.prisma.sellerReply.findMany({
+      where: { createdAt: { gt: since }, fromClient: true, request: scopeWhere(scope) },
+      orderBy: { createdAt: 'desc' },
+      distinct: ['requestId'],
+      take: MAX_NOTIFICATIONS,
+      select: { id: true, createdAt: true, requestId: true },
+    });
+  }
+
   sellerRequests(scope: RequestScope, since: Date) {
     return this.prisma.sellerRequest.findMany({
       where: { ...scopeWhere(scope), createdAt: { gt: since } },

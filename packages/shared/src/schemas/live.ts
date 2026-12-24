@@ -11,10 +11,11 @@ export const liveTicketResponseSchema = envelope(liveTicketSchema);
 /**
  * `ready`: đã nhận vé. `changed`: có việc mới, web tự tải lại qua API. Không bao giờ kèm nội dung hay
  * thông tin khách, vì xem thông tin khách phải qua API có kiểm quyền. `leadId`: cuộc trò chuyện vừa
- * đổi, để trang đang mở nó chỉ tải lại đúng phần đó.
+ * đổi, để trang đang mở nó chỉ tải lại đúng phần đó. `requestId`: như `leadId`, cho yêu cầu bán nhà.
  */
 export const liveSignalSchema = z.object({
   type: z.enum(['ready', 'changed']),
   leadId: z.string().optional(),
+  requestId: z.string().optional(),
 });
 export type LiveSignal = z.infer<typeof liveSignalSchema>;

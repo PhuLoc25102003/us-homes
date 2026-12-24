@@ -4,11 +4,11 @@ PostgreSQL 17 + PostGIS (`postgis/postgis:17-3.5`). Prisma 7 với driver adapte
 
 ## Phân loại dữ liệu
 
-| Loại      | Bảng                                                                                                                                                                                                                                              | Quy tắc                                                             |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Công khai | `Listing`, `ListingPhoto`, `OpenHouse`, `Brokerage`, `AgentProfile`                                                                                                                                                                               | Cache được, trả qua endpoint `@Public()`.                           |
-| Cá nhân   | `User`, `Lead`, `LeadReply`, `CalendarNote`, `HomeSet`, `HomeSetItem`, `SellerRequest`, `StaffInvite`, `SavedHome`, `SavedSearch`, `PriceAlert`, `SearchGroup`, `SearchGroupMember`, `Account`, `Session`, `Verification`, `TwoFactor`, `Passkey` | Không log, không trả ngoài chủ sở hữu hoặc brokerage.               |
-| Nhạy cảm  | (chưa có)                                                                                                                                                                                                                                         | Không lưu SSN, số thẻ, số tài khoản. Dùng bên thứ ba có chứng nhận. |
+| Loại      | Bảng                                                                                                                                                                                                                                                             | Quy tắc                                                             |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Công khai | `Listing`, `ListingPhoto`, `OpenHouse`, `Brokerage`, `AgentProfile`, `ListingViewDay`                                                                                                                                                                            | Cache được, trả qua endpoint `@Public()`.                           |
+| Cá nhân   | `User`, `Lead`, `LeadReply`, `CalendarNote`, `HomeSet`, `HomeSetItem`, `SellerRequest`, `SellerReply`, `StaffInvite`, `SavedHome`, `SavedSearch`, `PriceAlert`, `SearchGroup`, `SearchGroupMember`, `Account`, `Session`, `Verification`, `TwoFactor`, `Passkey` | Không log, không trả ngoài chủ sở hữu hoặc brokerage.               |
+| Nhạy cảm  | (chưa có)                                                                                                                                                                                                                                                        | Không lưu SSN, số thẻ, số tài khoản. Dùng bên thứ ba có chứng nhận. |
 
 `AuditLog` chỉ thêm, không sửa, không xoá. Index `[entityId, createdAt]` cho lịch sử của một nhà hoặc một người.
 
@@ -53,6 +53,10 @@ Không còn dùng, xoá ở lần deploy sau: `RefreshSession`, `OAuthAccount`, 
 `StaffInvite` là lời mời làm nhân viên, mỗi email một lời mời trong một công ty. Chỉ lưu SHA-256 của mã trong link (`tokenHash`). Nhận lời hoặc huỷ thì xoá dòng, lịch sử nằm ở `AuditLog`.
 
 `Lead` và `SellerRequest` có `status` (`new`, `contacted`, `closed`) và `note`. `note` là ghi chú nội bộ về khách, nên cũng là dữ liệu cá nhân: không log, không trả cho khách. `Lead.tourDate` và `tourPart` là ngày, buổi khách muốn xem nhà, theo giờ nơi có nhà; có cả hai hoặc không có gì.
+
+`SellerRequest.senderId` là tài khoản đã gửi yêu cầu, trống khi gửi lúc chưa đăng nhập; `listingId` là căn nhà công ty đã đăng từ yêu cầu đó, chủ nhà chỉ xem số liệu qua cột này. `SellerReply` là lời qua lại giữa chủ nhà và công ty, cùng dạng với `LeadReply`, xoá theo `SellerRequest`.
+
+`ListingViewDay` là số lần mở trang của một nhà trong một ngày, mỗi nhà mỗi ngày một dòng. Chỉ có con số: không lưu ai xem, IP hay cookie, và không tính nhân viên đang đăng nhập.
 
 `Listing.source` là `manual` (tự nhập), `demo` (dữ liệu mẫu) hoặc tên MLS; cùng `externalId` là khoá để nhập lại không tạo trùng. `sourceUpdatedAt` là lần sửa cuối ở MLS, trống với nhà tự nhập.
 
