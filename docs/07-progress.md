@@ -150,15 +150,15 @@ Theo `docs/09-tech-stack.md`.
 - [x] Đổi ngôn ngữ giữ nguyên giao diện sáng hoặc tối và bộ lọc đang chọn (#103).
 - [x] Rà soát mọi trang với 30.000 căn: bản đồ không sót nhà khớp bộ lọc, trang agent tải từng phần, trang 404 đúng ngôn ngữ, form thêm nhà vừa khung (#106).
 - [x] Thêm tiếng Trung, Tagalog, Việt, Ả Rập (đọc từ phải sang trái), Hàn cho web, email và file CSV; nền sáng hiện trước (mục P) (#110).
-- [x] Bảng tính nhà và khách tải về dạng Excel, file mẫu không còn dồn vào một cột (#124).
-- [x] Cờ cạnh tên ngôn ngữ ở nút trên header và menu điện thoại (#124).
-- [x] Mọi phần của trang chi tiết, nhà đã lưu, so sánh nhà, ghi chú đi xem có khung cùng kiểu (#124).
-- [x] Trang chủ và `/sell` theo hình ô cửa: nhà mới nhất là dãy cửa vòm mở ra khi rê chuột, khu vực trong mặt trời (cả ở `/areas` và trang thành phố), bán nhà cạnh ô cửa vòm (#124).
-- [x] Hẹn trước kỳ nghỉ từ ngày đến ngày; tên của agent chỉ sửa ở hồ sơ công khai (#124).
-- [x] Nhà đã lưu: ghi chú, điểm và danh sách kiểm tra gộp vào một hộp mở tại chỗ (#124).
-- [x] So sánh nhà: điều không đủ số liệu thì tắt nút và nói vì sao (#124).
-- [x] Agent vào quản lý nhà là thấy nhà của mình, không thấy số khách của đồng nghiệp; menu tài khoản không lặp cột bên trái (#124).
-- [x] Đã đăng nhập thì `/login`, `/signup` chuyển thẳng về trang của người đó (#124).
+- [x] Bảng tính nhà và khách tải về dạng Excel, file mẫu không còn dồn vào một cột (#125).
+- [x] Cờ cạnh tên ngôn ngữ ở nút trên header và menu điện thoại (#125).
+- [x] Mọi phần của trang chi tiết, nhà đã lưu, so sánh nhà, ghi chú đi xem có khung cùng kiểu (#125).
+- [x] Trang chủ và `/sell` theo hình ô cửa: nhà mới nhất là dãy cửa vòm mở ra khi rê chuột, khu vực trong mặt trời (cả ở `/areas` và trang thành phố), bán nhà cạnh ô cửa vòm (#125).
+- [x] Hẹn trước kỳ nghỉ từ ngày đến ngày; tên của agent chỉ sửa ở hồ sơ công khai (#125).
+- [x] Nhà đã lưu: ghi chú, điểm và danh sách kiểm tra gộp vào một hộp mở tại chỗ (#125).
+- [x] So sánh nhà: điều không đủ số liệu thì tắt nút và nói vì sao (#125).
+- [x] Agent vào quản lý nhà là thấy nhà của mình, không thấy số khách của đồng nghiệp; menu tài khoản không lặp cột bên trái (#125).
+- [x] Đã đăng nhập thì `/login`, `/signup` chuyển thẳng về trang của người đó (#125).
 - [x] Theo dõi khách: chốt giờ xem nhà bằng link, nhắc gọi lại, mẫu tin trả lời, thêm khách bằng tay (mục Q) (#112).
 - [x] Hồ sơ khách gom mọi tin của một người; gửi khách một bộ nhà bằng link để khách nói thích căn nào (mục R) (#114).
 - [x] Đăng nhà nhanh: giữ nháp, chép nhà, đổi giá trong danh sách, sửa nhiều nhà, CSV, lọc nhà cần xem lại (mục S) (#116).

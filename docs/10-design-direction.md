@@ -126,7 +126,7 @@ Người mua không có menu riêng: Saved homes là một trang như trang tìm
 Nhân viên có khu làm việc. Từ 1024 px: cột menu 13rem bên trái, dính khi cuộn, có tên và vai trò, chia hai nhóm "Work" và "Personal". Hẹp hơn: thanh dưới đáy, tối đa 5 ô; nhiều hơn thì 4 ô và "More". Không dùng hàng tab cuộn ngang để đi giữa các trang: mục cuối bị khuất, không biết mình đang ở đâu.
 
 - Form dùng hết bề ngang của khu làm việc. Trang sửa nhà từ 1280 px chia hai cột: form và lịch mở cửa bên trái, ảnh bên phải; hẹp hơn thì xếp một cột và có link nhảy tới từng phần. Trang thêm nhà chia giống vậy, màn hẹp thì ảnh đứng trước form.
-- Hộp thoại rộng theo nội dung: đăng nhập, đăng ký, đăng xuất `max-w-md`; hỏi xác nhận `max-w-lg`; form vài ô `max-w-xl` (mặc định), ô liên quan nằm cạnh nhau; vừa chọn vừa điền thì `max-w-3xl` hai cột. Dưới 640 px luôn một cột.
+- Hộp thoại rộng theo nội dung: đăng nhập, đăng ký, đăng xuất `max-w-md`; hỏi xác nhận `max-w-lg`; form vài ô `max-w-xl` (mặc định), ô liên quan nằm cạnh nhau; vừa chọn vừa điền thì `max-w-3xl` hai cột; danh sách dài như sổ đi xem thì `max-w-6xl` ba cột, đầu và chân hộp đứng yên. Dưới 640 px luôn một cột.
 - Ảnh nhà là lưới ảnh nhỏ. Tiêu đề và nút thêm ảnh dính trên đầu khi cuộn, chọn hoặc thả nhiều ảnh một lần, ảnh đang tải hiện ngay trong lưới. Bấm một ảnh thì mở hộp thoại để ghi mô tả, đổi vị trí, xoá.
 - "Manage homes" nằm trong bảng mở ra từ nút tên, không nằm riêng trên header.
 - Mỗi trang một nút chính. Việc phá huỷ (gỡ nhà) là nút biểu tượng xám, đỏ khi rê chuột, luôn hỏi lại.

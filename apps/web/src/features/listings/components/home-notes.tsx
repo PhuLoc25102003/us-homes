@@ -97,7 +97,8 @@ export function HomeNotes({ home }: { home: SavedHome }) {
         </Button>
       </DialogTrigger>
       <DialogContent
-        className="max-w-2xl p-0 sm:p-0"
+        // Đầu và chân đứng yên, chỉ phần giữa cuộn.
+        className="flex max-w-2xl flex-col overflow-hidden p-0 sm:p-0 lg:max-w-6xl"
         onOpenAutoFocus={(event) => {
           // Có bàn phím thật thì gõ được ngay. Điện thoại thì để yên, không bật bàn phím che mất hộp.
           if (!window.matchMedia('(pointer: fine)').matches) return;
@@ -150,7 +151,7 @@ function NotesForm({
 
   return (
     <>
-      <div className="flex items-start justify-between gap-4 px-5 pt-5 sm:px-8 sm:pt-7">
+      <div className="flex shrink-0 items-start justify-between gap-4 px-5 pt-5 sm:px-8 sm:pt-7">
         <div className="min-w-0">
           <DialogTitle className="font-display text-h1 font-light">{t('note.title')}</DialogTitle>
           <DialogDescription asChild>
@@ -170,74 +171,89 @@ function NotesForm({
           </Button>
         </DialogClose>
       </div>
-      <div className="flex flex-col gap-6 px-5 pt-2 pb-6 sm:px-8">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-note`} className="text-h3 font-semibold">
-            {t('note.label')}
-          </label>
-          <Textarea
-            ref={noteBox}
-            id={`${id}-note`}
-            rows={3}
-            maxLength={SAVED_HOME_NOTE_MAX}
-            className="field-sizing-content resize-none wrap-anywhere"
-            value={text}
-            onFocus={({ target }) =>
-              target.setSelectionRange(target.value.length, target.value.length)
-            }
-            onChange={(event) => {
-              setText(event.target.value);
-              autosave(event.target.value.trim());
-            }}
+      <div className="flex min-h-0 flex-col gap-6 overflow-y-auto overscroll-contain px-5 pt-2 pb-6 sm:px-8">
+        <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[1fr_auto]">
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <label htmlFor={`${id}-note`} className="text-h3 font-semibold">
+              {t('note.label')}
+            </label>
+            <Textarea
+              ref={noteBox}
+              id={`${id}-note`}
+              rows={3}
+              maxLength={SAVED_HOME_NOTE_MAX}
+              className="field-sizing-content resize-none wrap-anywhere"
+              value={text}
+              onFocus={({ target }) =>
+                target.setSelectionRange(target.value.length, target.value.length)
+              }
+              onChange={(event) => {
+                setText(event.target.value);
+                autosave(event.target.value.trim());
+              }}
+            />
+            {text.length >= COUNT_FROM ? (
+              <p className="text-small text-text-muted">
+                {t('note.left', { count: SAVED_HOME_NOTE_MAX - text.length })}
+              </p>
+            ) : null}
+          </div>
+          <ChoicePills
+            name="rating"
+            legend={t('visit.rating')}
+            options={[
+              ...RATINGS.map((value) => ({ value, label: value })),
+              { value: null, label: t('visit.notRated') },
+            ]}
+            value={rating}
+            onChange={(next) => change({ rating: next })}
           />
-          {text.length >= COUNT_FROM ? (
-            <p className="text-small text-text-muted">
-              {t('note.left', { count: SAVED_HOME_NOTE_MAX - text.length })}
-            </p>
-          ) : null}
         </div>
-        <ChoicePills
-          name="rating"
-          legend={t('visit.rating')}
-          options={[
-            ...RATINGS.map((value) => ({ value, label: value })),
-            { value: null, label: t('visit.notRated') },
-          ]}
-          value={rating}
-          onChange={(next) => change({ rating: next })}
-        />
         <div>
           <h3 className="text-h3 font-semibold">{t('visit.title')}</h3>
-          <p className="mt-1 text-text-muted">
-            {t('visit.progress', {
-              count: VISIT_ITEMS.filter((item) => checks[item]).length,
-              total: VISIT_ITEMS.length,
-            })}
-          </p>
-          {GROUPS.map((group) => (
-            <section key={group} aria-labelledby={`${id}-${group}`} className="mt-5">
-              <h4
-                id={`${id}-${group}`}
-                className="border-b border-border-strong pb-2 font-semibold"
-              >
-                {t(`visit.groups.${group}`)}
-              </h4>
-              <ul>
-                {VISIT_GROUPS[group].map((item) => (
-                  <CheckRow
-                    key={item}
-                    item={item}
-                    value={checks[item]}
-                    onChange={(mark) => change({ checks: { ...checks, [item]: mark } })}
-                  />
-                ))}
-              </ul>
-            </section>
-          ))}
+          <div className="mt-1 flex flex-wrap justify-between gap-x-6 text-text-muted">
+            <p>
+              {t('visit.progress', {
+                count: VISIT_ITEMS.filter((item) => checks[item]).length,
+                total: VISIT_ITEMS.length,
+              })}
+            </p>
+            {/* Chia ba cột thì nút chỉ còn hình, nên nói nghĩa của hình một lần ở đây. */}
+            <p aria-hidden className="flex gap-5 max-lg:hidden">
+              {MARKS.map(({ mark, Icon }) => (
+                <span key={mark} className="inline-flex items-center gap-2">
+                  <Icon className="size-4" />
+                  {t(`visit.marks.${mark}`)}
+                </span>
+              ))}
+            </p>
+          </div>
+          <div className="grid gap-x-10 lg:grid-cols-3">
+            {GROUPS.map((group) => (
+              <section key={group} aria-labelledby={`${id}-${group}`} className="mt-5">
+                <h4
+                  id={`${id}-${group}`}
+                  className="border-b border-border-strong pb-2 font-semibold"
+                >
+                  {t(`visit.groups.${group}`)}
+                </h4>
+                <ul>
+                  {VISIT_GROUPS[group].map((item) => (
+                    <CheckRow
+                      key={item}
+                      item={item}
+                      value={checks[item]}
+                      onChange={(mark) => change({ checks: { ...checks, [item]: mark } })}
+                    />
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
           <p className="mt-4 text-small text-text-muted">{t('visit.disclaimer')}</p>
         </div>
       </div>
-      <div className="sticky bottom-0 flex min-h-16 items-center justify-between gap-4 border-t border-border bg-surface px-5 py-2.5 sm:px-8">
+      <div className="flex min-h-16 shrink-0 items-center justify-between gap-4 border-t border-border bg-surface px-5 py-2.5 sm:px-8">
         <p role="status" className="min-w-0 text-small text-text-muted">
           {hasFailed ? <span className="text-danger">{t('visit.failed')}</span> : status}
         </p>
@@ -280,11 +296,12 @@ function CheckRow({
             key={mark}
             variant="secondary"
             aria-pressed={value === mark}
-            className={cn('px-3 max-sm:flex-1', pressed)}
+            title={t(`visit.marks.${mark}`)}
+            className={cn('px-3 max-sm:flex-1 lg:size-11 lg:p-0', pressed)}
             onClick={() => onChange(value === mark ? undefined : mark)}
           >
             <Icon aria-hidden className="size-4" />
-            {t(`visit.marks.${mark}`)}
+            <span className="lg:sr-only">{t(`visit.marks.${mark}`)}</span>
           </Button>
         ))}
       </div>
