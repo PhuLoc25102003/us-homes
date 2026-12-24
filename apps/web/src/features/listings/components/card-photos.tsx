@@ -1,6 +1,5 @@
 'use client';
 
-import type { ListingCard } from '@homes/shared';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Image from 'next/image';
 import { useRef, useState, type TouchEvent } from 'react';
@@ -10,14 +9,19 @@ import { cn } from '@/lib/utils';
 /** Vuốt ngắn hơn mức này thì coi như chạm. */
 const SWIPE_PX = 40;
 
+interface HomePhotos {
+  photoUrls?: string[];
+  coverPhotoUrl: string | null;
+}
+
 /** Dữ liệu trong cache có thể có từ trước khi có `photoUrls`. */
-function photosOf(home: { photoUrls?: string[]; coverPhotoUrl: string | null }): string[] {
+function photosOf(home: HomePhotos): string[] {
   if (home.photoUrls?.length) return home.photoUrls;
   return home.coverPhotoUrl ? [home.coverPhotoUrl] : [];
 }
 
-/** Ảnh đang xem của một thẻ. Đặt `wake` lên thẻ: chỉ tải ảnh kế tiếp khi khách để ý tới thẻ đó. */
-export function useCardPhotos(home: ListingCard) {
+/** Ảnh đang xem của một thẻ, hay của ảnh lớn ở trang nhà. Đặt `wake` lên khung ngoài: chỉ tải ảnh kế tiếp khi khách để ý tới nhà đó. */
+export function useCardPhotos(home: HomePhotos) {
   const photos = photosOf(home);
   const [index, setIndex] = useState(0);
   const [isAwake, setIsAwake] = useState(false);
@@ -55,12 +59,15 @@ type Photos = ReturnType<typeof useCardPhotos>;
 export function CardPhotos({
   photos: { photos, index, loaded, swipe },
   address,
+  alt,
   sizes,
   priority = false,
   className,
 }: {
   photos: Photos;
   address: string;
+  /** Mô tả của ảnh đang xem. Trống thì nói theo địa chỉ. */
+  alt?: string;
   sizes: string;
   priority?: boolean;
   className?: string;
@@ -81,7 +88,7 @@ export function CardPhotos({
           <Image
             key={url}
             src={url}
-            alt={position === index ? t('listing.photoAlt', { address }) : ''}
+            alt={position === index ? alt || t('listing.photoAlt', { address }) : ''}
             fill
             sizes={sizes}
             priority={priority && position === 0}

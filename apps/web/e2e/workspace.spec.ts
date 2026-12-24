@@ -315,6 +315,12 @@ test('a buyer reads the messages they sent and the answers', async ({ page, requ
   await chat.evaluate((node) => node.scrollTo(0, 0));
   await expect(box).toBeInViewport({ ratio: 1 });
   await expect(open.getByRole('heading', { level: 2 })).toBeInViewport();
+  // Cuộn trang thì khung vẫn giữ chiều cao, và trang dừng ngay sau footer.
+  const height = (await open.boundingBox())!.height;
+  await page.evaluate(() => window.scrollTo({ top: 5000, behavior: 'instant' }));
+  await expect(page.getByRole('contentinfo')).toBeInViewport();
+  expect((await open.boundingBox())!.height).toBe(height);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expectAccessible(page);
   await page.setViewportSize({ width: 360, height: 740 });
 

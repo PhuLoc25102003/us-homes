@@ -1283,6 +1283,11 @@ test('all photos open full screen, move with the keyboard and return focus', asy
   await page.goto('/homes');
   await page.getByRole('main').getByRole('listitem').getByRole('link').first().click();
   const open = page.getByRole('button', { name: /^See all \d+ photos$/ });
+  await settle(page);
+  // Mũi tên trên ảnh lớn đổi ảnh ngay trong trang.
+  await page.getByRole('main').getByRole('button', { name: 'Next photo' }).first().click();
+  await expect(page.getByText(/^2 of \d+$/).first()).toBeAttached();
+  await page.getByRole('main').getByRole('button', { name: 'Previous photo' }).first().click();
   await open.click();
   const viewer = page.getByRole('dialog');
   await expect(viewer.getByText(/^1 of \d+$/)).toBeVisible();

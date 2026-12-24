@@ -106,7 +106,7 @@ Bước email không hỏi máy chủ, và không nơi nào nói email có tài 
 
 ## Trang nhà
 
-Ảnh, giá vắt trên mép ảnh như thẻ nhà, tên đường chữ `font-display` lớn, rồi bảng thông tin, mô tả, chi phí, vị trí. Mỗi phần là một ô `SHEET` (bo 28px, không viền, không bóng), tiêu đề `font-display text-h1`, ô nhập bo tròn, cùng kiểu với `/sell`. Trên điện thoại nút xem mọi ảnh ở góc trên để không đè lên giá. Mục không có dữ liệu thì không hiện. Bấm ảnh nào mở đúng ảnh đó trên cả màn hình. Bản đồ chỉ tải khi cuộn tới. Form liên hệ có ô "I want to see this home"; bật lên thì chọn sẵn sáng mai. Trên điện thoại, nút liên hệ dính ở đáy cho tới form.
+Ảnh, giá vắt trên mép ảnh như thẻ nhà, tên đường chữ `font-display` lớn, rồi bảng thông tin, mô tả, chi phí, vị trí. Mỗi phần là một ô `SHEET` (bo 28px, không viền, không bóng), tiêu đề `font-display text-h1`, ô nhập bo tròn, cùng kiểu với `/sell`. Ảnh lớn có mũi tên hai bên (`PhotoArrow`) và vuốt được, hai ảnh nhỏ là hai ảnh kế tiếp; hộp xem cả màn hình dùng cùng mũi tên đó. Trên điện thoại nút xem mọi ảnh ở góc trên để không đè lên giá. Mục không có dữ liệu thì không hiện. Bấm ảnh nào mở đúng ảnh đó trên cả màn hình. Bản đồ chỉ tải khi cuộn tới. Form liên hệ có ô "I want to see this home"; bật lên thì chọn sẵn sáng mai. Trên điện thoại, nút liên hệ dính ở đáy cho tới form.
 
 ## Chỗ nào có khung
 
@@ -159,6 +159,8 @@ Không để nút rớt xuống dòng dưới rồi nằm lẻ một mình: ngư
 - Hai tới bốn nút ngang vai: `ActionRow` chia đều một hàng, màn hẹp thì chữ nằm dưới icon.
 - Nút chính đi một mình thì rộng hết hàng; đi cùng nút phụ thì chia đôi hàng.
 - Bộ lọc của hộp thư xếp lưới hai cột, thẳng mép với danh sách bên dưới.
+- Hộp thư từ 1280 px cao cố định vừa cửa sổ, không đổi theo số tin hay lúc cuộn trang; danh sách và cuộc trò chuyện cuộn riêng.
+- Ở trang dùng hết bề ngang, footer là một hàng mỏng nền `surface`, thẳng mép với nội dung.
 - Nhiều hơn bốn việc, hoặc việc lặp ở từng dòng của danh sách, thì gom vào nút "…" (`StaffMenu`).
 - Nút ở cuối hộp hỏi lại: đủ chỗ thì cùng hàng, không đủ thì mỗi nút rộng hết hàng.
 

@@ -18,17 +18,20 @@ const LINKS = [
   [routes.privacyChoices, 'legal.choices'],
 ] as const;
 
+/** Ở trang dùng hết bề ngang (khu làm việc, tìm nhà) thì thành một hàng mỏng, thẳng mép với nội dung. */
 export function SiteFooter({ brokerage, locale, t }: Props) {
   const license = brokerage?.licenseNumber
     ? t('footer.license', { state: brokerage.licenseState ?? '', number: brokerage.licenseNumber })
     : null;
   return (
-    <footer className="gutter print:hidden mt-12 text-small group-has-[[data-full-bleed]]/body:mt-0 max-lg:group-has-[[data-bottom-nav]]/body:pb-20">
-      <div className="flex flex-col gap-x-16 gap-y-6 border-t border-border py-10 lg:flex-row lg:justify-between">
-        <div className="flex flex-col gap-3">
-          <p className="text-h2 font-bold tracking-tight">{t('site.name')}</p>
+    <footer className="gutter print:hidden group-has-[[data-full-bleed=wide]]/body:border-t group-has-[[data-full-bleed=wide]]/body:border-border group-has-[[data-full-bleed=wide]]/body:bg-surface group-has-[[data-full-bleed=wide]]/body:px-4 group-has-[[data-full-bleed=wide]]/body:lg:px-6 mt-12 text-small group-has-[[data-full-bleed]]/body:mt-0 max-lg:group-has-[[data-bottom-nav]]/body:pb-20">
+      <div className="flex flex-col gap-x-16 gap-y-6 border-t border-border py-10 lg:flex-row lg:justify-between group-has-[[data-full-bleed=wide]]/body:items-center group-has-[[data-full-bleed=wide]]/body:gap-y-1 group-has-[[data-full-bleed=wide]]/body:border-t-0 group-has-[[data-full-bleed=wide]]/body:py-3 group-has-[[data-full-bleed=wide]]/body:max-lg:items-start">
+        <div className="flex flex-col gap-3 group-has-[[data-full-bleed=wide]]/body:flex-row group-has-[[data-full-bleed=wide]]/body:flex-wrap group-has-[[data-full-bleed=wide]]/body:gap-x-6 group-has-[[data-full-bleed=wide]]/body:gap-y-1">
+          <p className="text-h2 font-bold tracking-tight group-has-[[data-full-bleed=wide]]/body:hidden">
+            {t('site.name')}
+          </p>
           {brokerage ? (
-            <p className="text-body [unicode-bidi:isolate]">
+            <p className="text-body group-has-[[data-full-bleed=wide]]/body:text-small [unicode-bidi:isolate]">
               {[brokerage.name, license].filter(Boolean).join(', ')}
             </p>
           ) : null}
