@@ -860,6 +860,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/listings/{id}/view": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Count one view of a home page. Views by staff are not counted */
+        post: operations["ListingsController_countView"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/listings/managed": {
         parameters: {
             query?: never;
@@ -1741,6 +1758,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/seller-requests/{id}/conversation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Replies and status of a seller request already open on screen */
+        get: operations["SellerRequestsController_conversation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/seller-requests/{id}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write to a homeowner who sent the request while logged in */
+        post: operations["SellerRequestsController_reply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/seller-requests/{id}/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Link the home listed from a seller request, or unlink it */
+        put: operations["SellerRequestsController_setHome"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/seller-requests/{id}": {
         parameters: {
             query?: never;
@@ -1756,6 +1824,57 @@ export interface paths {
         head?: never;
         /** Change the status, the internal note or the call-back day of a seller request */
         patch: operations["SellerRequestsController_update"];
+        trace?: never;
+    };
+    "/api/v1/users/me/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Homes the caller asked to sell while logged in, newest first */
+        get: operations["MySalesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/sales/{id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How much interest the caller home is getting, once it is listed */
+        get: operations["MySalesController_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/sales/{id}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write to the agent about a home the caller wants to sell */
+        post: operations["MySalesController_reply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/agents/staff/invites": {
@@ -3333,6 +3452,15 @@ export interface operations {
                                     opinion: ("liked" | "passed") | null;
                                 }[];
                             }[];
+                            sellerRequests: {
+                                address: string;
+                                phone: string;
+                                sentAt: string;
+                                messages: {
+                                    message: string;
+                                    sentAt: string;
+                                }[];
+                            }[];
                             priceEmailLocale: string | null;
                             searchGroupJoinedAt: string | null;
                             savedSearches: {
@@ -3767,7 +3895,7 @@ export interface operations {
                         data: {
                             id: string;
                             /** @enum {string} */
-                            action: "listing.create" | "listing.update" | "listing.assign" | "listing.delete" | "listing.restore" | "listing.photo.add" | "listing.photo.update" | "listing.photo.delete" | "listing.open-house.add" | "listing.open-house.remove" | "listing.report.share" | "listing.report.stop" | "staff.invite" | "staff.invite.cancel" | "staff.join" | "staff.role" | "staff.remove" | "staff.away" | "mfa.reset" | "user.update" | "user.lock" | "user.unlock" | "lead.create" | "lead.update" | "lead.tour" | "lead.homes" | "lead.reply" | "lead.assign" | "lead.export" | "seller-request.update" | "seller-request.assign" | "agent.profile.update" | "agent.photo.update" | "agent.photo.delete" | "mfa.enable" | "mfa.disable" | "mfa.backup-codes.renew" | "passkey.add" | "passkey.remove" | "user.rename" | "brokerage.update" | "password.change" | "session.end" | "lead.list" | "lead.view" | "seller-request.list" | "user.list" | "user.view" | "user.export";
+                            action: "listing.create" | "listing.update" | "listing.assign" | "listing.delete" | "listing.restore" | "listing.photo.add" | "listing.photo.update" | "listing.photo.delete" | "listing.open-house.add" | "listing.open-house.remove" | "listing.report.share" | "listing.report.stop" | "staff.invite" | "staff.invite.cancel" | "staff.join" | "staff.role" | "staff.remove" | "staff.away" | "mfa.reset" | "user.update" | "user.lock" | "user.unlock" | "lead.create" | "lead.update" | "lead.tour" | "lead.homes" | "lead.reply" | "lead.assign" | "lead.export" | "seller-request.update" | "seller-request.assign" | "seller-request.reply" | "seller-request.listing" | "agent.profile.update" | "agent.photo.update" | "agent.photo.delete" | "mfa.enable" | "mfa.disable" | "mfa.backup-codes.renew" | "passkey.add" | "passkey.remove" | "user.rename" | "brokerage.update" | "password.change" | "session.end" | "lead.list" | "lead.view" | "seller-request.list" | "user.list" | "user.view" | "user.export";
                             at: string;
                             actorName: string | null;
                             subject: {
@@ -3815,7 +3943,7 @@ export interface operations {
                         data: {
                             id: string;
                             /** @enum {string} */
-                            action: "listing.create" | "listing.update" | "listing.assign" | "listing.delete" | "listing.restore" | "listing.photo.add" | "listing.photo.update" | "listing.photo.delete" | "listing.open-house.add" | "listing.open-house.remove" | "listing.report.share" | "listing.report.stop" | "staff.invite" | "staff.invite.cancel" | "staff.join" | "staff.role" | "staff.remove" | "staff.away" | "mfa.reset" | "user.update" | "user.lock" | "user.unlock" | "lead.create" | "lead.update" | "lead.tour" | "lead.homes" | "lead.reply" | "lead.assign" | "lead.export" | "seller-request.update" | "seller-request.assign" | "agent.profile.update" | "agent.photo.update" | "agent.photo.delete" | "mfa.enable" | "mfa.disable" | "mfa.backup-codes.renew" | "passkey.add" | "passkey.remove" | "user.rename" | "brokerage.update" | "password.change" | "session.end" | "lead.list" | "lead.view" | "seller-request.list" | "user.list" | "user.view" | "user.export";
+                            action: "listing.create" | "listing.update" | "listing.assign" | "listing.delete" | "listing.restore" | "listing.photo.add" | "listing.photo.update" | "listing.photo.delete" | "listing.open-house.add" | "listing.open-house.remove" | "listing.report.share" | "listing.report.stop" | "staff.invite" | "staff.invite.cancel" | "staff.join" | "staff.role" | "staff.remove" | "staff.away" | "mfa.reset" | "user.update" | "user.lock" | "user.unlock" | "lead.create" | "lead.update" | "lead.tour" | "lead.homes" | "lead.reply" | "lead.assign" | "lead.export" | "seller-request.update" | "seller-request.assign" | "seller-request.reply" | "seller-request.listing" | "agent.profile.update" | "agent.photo.update" | "agent.photo.delete" | "mfa.enable" | "mfa.disable" | "mfa.backup-codes.renew" | "passkey.add" | "passkey.remove" | "user.rename" | "brokerage.update" | "password.change" | "session.end" | "lead.list" | "lead.view" | "seller-request.list" | "user.list" | "user.view" | "user.export";
                             at: string;
                             actorName: string | null;
                             subject: {
@@ -4285,6 +4413,25 @@ export interface operations {
                         }[];
                     };
                 };
+            };
+        };
+    };
+    ListingsController_countView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -5205,6 +5352,7 @@ export interface operations {
                                     licenseNumber: string | null;
                                 } | null;
                             };
+                            viewCount: number;
                             savedCount: number;
                             messageCount: number;
                             tourCount: number;
@@ -5212,6 +5360,7 @@ export interface operations {
                                 start: string;
                                 saved: number;
                                 messages: number;
+                                views: number;
                             }[];
                             tours: {
                                 count: number;
@@ -6811,6 +6960,25 @@ export interface operations {
                                 id: string;
                                 name: string;
                             } | null;
+                            hasAccount: boolean;
+                            home: {
+                                id: string;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                priceUsd: number;
+                                /** @enum {string} */
+                                status: "active" | "pending" | "sold" | "off_market";
+                            } | null;
+                            replies: {
+                                id: string;
+                                fromClient: boolean;
+                                senderName: string | null;
+                                message: string;
+                                createdAt: string;
+                            }[];
+                            replyCount: number;
                             /** @enum {string} */
                             status: "new" | "contacted" | "closed";
                             note: string;
@@ -6839,6 +7007,11 @@ export interface operations {
                     phone: string;
                     contactConsent: boolean;
                     consentText: string;
+                    /**
+                     * @default en
+                     * @enum {string}
+                     */
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
                     turnstileToken?: string;
                 };
             };
@@ -6852,6 +7025,7 @@ export interface operations {
                     "application/json": {
                         data: {
                             id: string;
+                            isTracked: boolean;
                         };
                     };
                 };
@@ -6896,6 +7070,25 @@ export interface operations {
                                 id: string;
                                 name: string;
                             } | null;
+                            hasAccount: boolean;
+                            home: {
+                                id: string;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                priceUsd: number;
+                                /** @enum {string} */
+                                status: "active" | "pending" | "sold" | "off_market";
+                            } | null;
+                            replies: {
+                                id: string;
+                                fromClient: boolean;
+                                senderName: string | null;
+                                message: string;
+                                createdAt: string;
+                            }[];
+                            replyCount: number;
                             /** @enum {string} */
                             status: "new" | "contacted" | "closed";
                             note: string;
@@ -6935,6 +7128,123 @@ export interface operations {
             };
         };
     };
+    SellerRequestsController_conversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            status: "new" | "contacted" | "closed";
+                            home: {
+                                id: string;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                priceUsd: number;
+                                /** @enum {string} */
+                                status: "active" | "pending" | "sold" | "off_market";
+                            } | null;
+                            replies: {
+                                id: string;
+                                fromClient: boolean;
+                                senderName: string | null;
+                                message: string;
+                                createdAt: string;
+                            }[];
+                            replyCount: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    SellerRequestsController_reply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    message: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            fromClient: boolean;
+                            senderName: string | null;
+                            message: string;
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    SellerRequestsController_setHome: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    listingId: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            addressLine: string;
+                            city: string;
+                            state: string;
+                            postalCode: string;
+                            priceUsd: number;
+                            /** @enum {string} */
+                            status: "active" | "pending" | "sold" | "off_market";
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
     SellerRequestsController_update: {
         parameters: {
             query?: never;
@@ -6966,6 +7276,204 @@ export interface operations {
                             status: "new" | "contacted" | "closed";
                             note: string;
                             remindOn: string | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    MySalesController_list: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            address: string;
+                            createdAt: string;
+                            home: {
+                                id: string;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                priceUsd: number;
+                                /** @enum {string} */
+                                status: "active" | "pending" | "sold" | "off_market";
+                            } | null;
+                            replies: {
+                                id: string;
+                                fromClient: boolean;
+                                senderName: string | null;
+                                message: string;
+                                createdAt: string;
+                            }[];
+                            replyCount: number;
+                            agentName: string | null;
+                            brokerageName: string;
+                        }[];
+                        meta: {
+                            nextCursor: string | null;
+                            limit: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    MySalesController_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            home: {
+                                id: string;
+                                /** @enum {string} */
+                                status: "active" | "pending" | "sold" | "off_market";
+                                /** @enum {string} */
+                                type: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                                priceUsd: number;
+                                beds: number;
+                                baths: number;
+                                sqft: number | null;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                latitude: number;
+                                longitude: number;
+                                /** @default null */
+                                hoaMonthlyUsd: number | null;
+                                /** @default null */
+                                propertyTaxYearlyUsd: number | null;
+                                coverPhotoUrl: string | null;
+                                listedAt: string;
+                                /** @default null */
+                                priceCutUsd: number | null;
+                                /** @default null */
+                                nextOpenHouse: {
+                                    id: string;
+                                    startsAt: string;
+                                    endsAt: string;
+                                    /** @enum {string} */
+                                    timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                                } | null;
+                                description: string;
+                                lotSqft: number | null;
+                                yearBuilt: number | null;
+                                photos: {
+                                    url: string;
+                                    alt: string;
+                                    width: number | null;
+                                    height: number | null;
+                                }[];
+                                /** @default [] */
+                                priceHistory: {
+                                    at: string;
+                                    priceUsd: number;
+                                    changeUsd: number | null;
+                                    status: ("active" | "pending" | "sold" | "off_market") | null;
+                                }[];
+                                attribution: {
+                                    source: string;
+                                    listingBrokerage: string | null;
+                                    updatedAt: string;
+                                };
+                                /** @default [] */
+                                openHouses: {
+                                    id: string;
+                                    startsAt: string;
+                                    endsAt: string;
+                                    /** @enum {string} */
+                                    timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                                }[];
+                                agent: {
+                                    id: string;
+                                    displayName: string;
+                                    /** @default null */
+                                    photoUrl: string | null;
+                                    /** @default null */
+                                    licenseNumber: string | null;
+                                } | null;
+                            };
+                            viewCount: number;
+                            savedCount: number;
+                            messageCount: number;
+                            tourCount: number;
+                            weeks: {
+                                start: string;
+                                saved: number;
+                                messages: number;
+                                views: number;
+                            }[];
+                            tours: {
+                                count: number;
+                                next: {
+                                    date: string;
+                                    part: ("morning" | "afternoon" | "evening") | null;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    MySalesController_reply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    message: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            fromClient: boolean;
+                            senderName: string | null;
+                            message: string;
+                            createdAt: string;
                         };
                     };
                 };
@@ -7978,6 +8486,16 @@ export interface operations {
                             isNew: boolean;
                             isRead: boolean;
                             /** @constant */
+                            kind: "seller_reply";
+                            requestId: string;
+                            address: string;
+                        } | {
+                            id: string;
+                            key: string;
+                            at: string;
+                            isNew: boolean;
+                            isRead: boolean;
+                            /** @constant */
                             kind: "new_client";
                             home: {
                                 id: string;
@@ -8037,6 +8555,16 @@ export interface operations {
                             isRead: boolean;
                             /** @constant */
                             kind: "seller_request";
+                            requestId: string;
+                        } | {
+                            id: string;
+                            key: string;
+                            at: string;
+                            isNew: boolean;
+                            isRead: boolean;
+                            /** @constant */
+                            kind: "seller_message";
+                            requestId: string;
                         })[];
                     };
                 };

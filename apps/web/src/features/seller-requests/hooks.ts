@@ -1,13 +1,59 @@
 'use client';
 
-import { useInfiniteQuery, useMutation } from '@tanstack/react-query';
-import type { AssignedAgent, CreateSellerRequestInput } from '@homes/shared';
-import { useFollowUp } from '@/lib/use-follow-up';
+import { useEffect } from 'react';
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+  type InfiniteData,
+} from '@tanstack/react-query';
+import {
+  LEAD_REPLIES,
+  type AssignedAgent,
+  type CreateSellerRequestInput,
+  type LeadReply,
+  type MySale,
+  type SellerRequest,
+} from '@homes/shared';
+import { onThreadChanged, useRefreshMs } from '@/lib/api/live';
+import { useLocale } from '@/lib/use-locale';
+import { patchItem, useFollowUp } from '@/lib/use-follow-up';
+import { inboxCountsKey } from '@/lib/api/account-key';
 import { SEND_ON_LEAVE, browserApi } from '@/lib/api/client';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
-import { sellerRequestKeys, sellerRequestsOptions, type InboxFilter } from './queries';
+import {
+  mySalesOptions,
+  sellerConversationOptions,
+  sellerRequestKeys,
+  sellerRequestsOptions,
+  type InboxFilter,
+} from './queries';
+
+/** Chủ nhà vừa viết thì chỉ tải đúng tin đang mở, không tải lại cả danh sách và ghi thêm nhật ký. */
+function useLiveRequests() {
+  const queryClient = useQueryClient();
+  useEffect(
+    () =>
+      onThreadChanged('requestId', (id) => {
+        const lists = queryClient.getQueriesData<InfiniteData<{ data: SellerRequest[] }>>({
+          queryKey: sellerRequestKeys.lists,
+          type: 'active',
+        });
+        const isOpen = lists.some(([, list]) =>
+          list?.pages.some(({ data }) => data.some((request) => request.id === id)),
+        );
+        if (!isOpen) return;
+        void queryClient
+          .fetchQuery(sellerConversationOptions(id, browserApi))
+          .then((change) => patchItem(queryClient, sellerRequestKeys.lists, id, change))
+          .catch(() => undefined);
+      }),
+    [queryClient],
+  );
+}
 
 export function useSellerRequests(filter: InboxFilter) {
+  useLiveRequests();
   return useInfiniteQuery(sellerRequestsOptions(filter, browserApi));
 }
 
@@ -23,10 +69,14 @@ export function useSellerRequestFollowUp(id: string) {
 }
 
 export function useCreateSellerRequest() {
+  const locale = useLocale();
   const mutation = useMutation({
-    mutationFn: async (input: CreateSellerRequestInput) => {
-      const { error, response } = await browserApi.POST('/api/v1/seller-requests', { body: input });
+    mutationFn: async (input: Omit<CreateSellerRequestInput, 'locale'>) => {
+      const { data, error, response } = await browserApi.POST('/api/v1/seller-requests', {
+        body: { ...input, locale },
+      });
       if (!response.ok) throw toHttpError(response.status, error);
+      return data?.data ?? null;
     },
   });
   /** Gửi quá nhiều lần trong thời gian ngắn, cần thông báo khác lỗi thường. */
@@ -45,5 +95,75 @@ export function useAssignSellerRequest(id: string) {
       body: { agentId: agent?.id ?? null },
     });
     if (!response.ok) throw toHttpError(response.status, error);
+  });
+}
+
+export function useMySales() {
+  return useInfiniteQuery({
+    ...mySalesOptions(browserApi),
+    refetchInterval: useRefreshMs(),
+    refetchOnWindowFocus: true,
+  });
+}
+
+type Thread = Pick<MySale, 'id' | 'replies' | 'replyCount'>;
+/** Tin sau khi thêm lời vừa gửi. */
+const withReply = ({ replies, replyCount }: Thread, reply: LeadReply) => ({
+  replies: [reply, ...replies].slice(0, LEAD_REPLIES),
+  replyCount: replyCount + 1,
+});
+
+/** Chủ nhà viết cho agent. */
+export function useWriteAsOwner(sale: MySale) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (message: string) => {
+      const { data, error, response } = await browserApi.POST(
+        '/api/v1/users/me/sales/{id}/replies',
+        { params: { path: { id: sale.id } }, body: { message } },
+      );
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+    onSuccess: (reply) =>
+      patchItem(queryClient, sellerRequestKeys.mine, sale.id, withReply(sale, reply)),
+  });
+}
+
+/** Nhân viên viết cho chủ nhà. Việc đang chờ thành đã liên hệ. */
+export function useWriteToOwner(request: SellerRequest) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (message: string) => {
+      const { data, error, response } = await browserApi.POST(
+        '/api/v1/seller-requests/{id}/replies',
+        { params: { path: { id: request.id } }, body: { message } },
+      );
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+    onSuccess: (reply) => {
+      patchItem(queryClient, sellerRequestKeys.lists, request.id, {
+        ...withReply(request, reply),
+        ...(request.status === 'new' && { status: 'contacted' }),
+      });
+      return queryClient.invalidateQueries({ queryKey: inboxCountsKey });
+    },
+  });
+}
+
+/** Gắn căn nhà đã đăng vào yêu cầu, `null` là bỏ gắn. */
+export function useSetSaleHome(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (listingId: string | null) => {
+      const { data, error, response } = await browserApi.PUT('/api/v1/seller-requests/{id}/home', {
+        params: { path: { id } },
+        body: { listingId },
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+    onSuccess: (home) => patchItem(queryClient, sellerRequestKeys.lists, id, { home }),
   });
 }

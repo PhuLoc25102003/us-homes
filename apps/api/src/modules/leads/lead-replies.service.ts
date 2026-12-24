@@ -1,12 +1,7 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
-import {
-  appLocaleSchema,
-  ERROR_CODES,
-  type LeadReply,
-  type ReplyLeadInput,
-  type SentReply,
-} from '@homes/shared';
+import { appLocaleSchema, ERROR_CODES, type ReplyLeadInput, type SentReply } from '@homes/shared';
 import { ok } from '../../common/base/pagination';
+import { toReply } from '../../common/base/replies';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
@@ -16,14 +11,7 @@ import { MailService } from '../../infrastructure/mail/mail.service';
 import { tryDeliver } from '../../infrastructure/mail/try-deliver';
 import { BrokeragesService } from '../brokerages/brokerages.service';
 import { leadNotFound, workScopeOf } from './lead-access';
-import { LeadRepliesRepository, type ReplyRow } from './lead-replies.repository';
-
-export const toReply = ({ sender, createdAt, ...reply }: ReplyRow): LeadReply => ({
-  ...reply,
-  // Khách đã biết tên mình, còn hộp thư của công ty đã có tên khách trên tin.
-  senderName: reply.fromClient ? null : (sender?.displayName ?? null),
-  createdAt: createdAt.toISOString(),
-});
+import { LeadRepliesRepository } from './lead-replies.repository';
 
 /**
  * Nhân viên trả lời khách bằng mail của web; khách bấm trả lời mail thì thư về hộp mail của nhân viên.

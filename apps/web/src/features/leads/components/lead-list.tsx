@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AppLink } from '@/components/common/app-link';
 import { AssignAgent } from '@/components/common/assign-agent';
+import { Conversation } from '@/components/common/conversation';
 import { CoveringNote } from '@/components/common/covering-note';
 import { FollowUp } from '@/components/common/follow-up';
 import { ListToolbar } from '@/components/common/list-toolbar';
@@ -29,7 +30,6 @@ import {
 } from '../hooks';
 import type { InboxFilter } from '../queries';
 import { AddClient } from './add-client';
-import { Conversation } from './conversation';
 import { ContactButtons, MessageHome, MessageTour, TourLine } from './message-parts';
 import { SentHomes } from './offered-homes';
 import { ReplyDraft } from './reply-draft';

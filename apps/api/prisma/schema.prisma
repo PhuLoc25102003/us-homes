@@ -133,6 +133,8 @@ model User {
   twoFactor              TwoFactor?
   passkeys               Passkey[]
   leadReplies            LeadReply[]
+  sentSellerRequests     SellerRequest[]    @relation("SellerRequestSender")
+  sellerReplies          SellerReply[]
   calendarNotes          CalendarNote[]
 
   @@index([brokerageId])
@@ -282,15 +284,18 @@ model Listing {
   updatedAt             DateTime      @updatedAt
   deletedAt             DateTime?
 
-  agent       User?               @relation("ListingAgent", fields: [agentId], references: [id], onDelete: SetNull)
-  brokerage   Brokerage?          @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
-  photos      ListingPhoto[]
-  leads       Lead[]
-  saved       SavedHome[]
-  priceEvents ListingPriceEvent[]
-  openHouses  OpenHouse[]
-  reportLink  ListingReportLink?
-  homeSets    HomeSetItem[]
+  agent          User?               @relation("ListingAgent", fields: [agentId], references: [id], onDelete: SetNull)
+  brokerage      Brokerage?          @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
+  photos         ListingPhoto[]
+  leads          Lead[]
+  saved          SavedHome[]
+  priceEvents    ListingPriceEvent[]
+  openHouses     OpenHouse[]
+  reportLink     ListingReportLink?
+  /// Yêu cầu bán đã thành căn nhà này.
+  sellerRequests SellerRequest[]
+  viewDays       ListingViewDay[]
+  homeSets       HomeSetItem[]
 
   @@unique([source, externalId])
   @@index([state, city, status, priceUsd])
@@ -639,12 +644,52 @@ model SellerRequest {
   createdAt       DateTime   @default(now())
   /// Trống là chưa ai nhận, mọi agent của công ty đều thấy. Có rồi thì chỉ người đó và quản lý thấy.
   assignedAgentId String?
+  /// Tài khoản đang đăng nhập lúc gửi: họ theo dõi được trên web. Trống khi khách gửi không đăng nhập.
+  senderId        String?
+  /// Ngôn ngữ lúc gửi, để viết mail đúng tiếng.
+  locale          String?
+  /// Căn nhà đã đăng từ yêu cầu này, do nhân viên gắn. Người gửi xem được số liệu của nó.
+  listingId       String?
 
-  brokerage Brokerage @relation(fields: [brokerageId], references: [id], onDelete: Restrict)
-  assignee  User?     @relation("SellerRequestAssignee", fields: [assignedAgentId], references: [id], onDelete: SetNull)
+  brokerage Brokerage     @relation(fields: [brokerageId], references: [id], onDelete: Restrict)
+  assignee  User?         @relation("SellerRequestAssignee", fields: [assignedAgentId], references: [id], onDelete: SetNull)
+  sender    User?         @relation("SellerRequestSender", fields: [senderId], references: [id], onDelete: SetNull)
+  listing   Listing?      @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  replies   SellerReply[]
 
   @@index([brokerageId, createdAt])
   @@index([assignedAgentId, createdAt])
+  @@index([senderId, createdAt])
+  @@index([listingId])
+}
+
+/// Lời trao đổi trên web giữa chủ nhà và công ty, sau khi gửi yêu cầu bán.
+model SellerReply {
+  id         String   @id @default(cuid())
+  requestId  String
+  /// Trống khi tài khoản người gửi không còn.
+  senderId   String?
+  /// Chủ nhà viết. `false` là nhân viên.
+  fromClient Boolean  @default(false)
+  message    String
+  createdAt  DateTime @default(now())
+
+  request SellerRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  sender  User?         @relation(fields: [senderId], references: [id], onDelete: SetNull)
+
+  @@index([requestId, createdAt])
+  @@index([senderId])
+}
+
+/// Số lượt mở trang nhà theo ngày. Chỉ đếm, không giữ ai đã xem.
+model ListingViewDay {
+  listingId String
+  day       DateTime @db.Date
+  count     Int      @default(1)
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@id([listingId, day])
 }
 
 /// Chỉ thêm, không sửa, không xoá: đổi quyền, xem hay xuất lead, xoá listing...

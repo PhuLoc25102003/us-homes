@@ -18,12 +18,16 @@ export const reportLinkCreatedResponseSchema = envelope(reportTokenSchema);
 /** Ai có link cũng xem được, nên chỉ có con số: không tên, không nội dung tin của người mua. */
 export const homeReportSchema = z.object({
   home: listingDetailSchema,
+  /** Lượt mở trang nhà. Mỗi người mỗi lần mở trình duyệt tính một lượt, không tính nhân viên. */
+  viewCount: z.number(),
   savedCount: z.number(),
   messageCount: z.number(),
   /** Số tin có xin đến xem, đã nằm trong `messageCount`. */
   tourCount: z.number(),
   /** Cũ trước, `start` là thứ Hai. */
-  weeks: z.array(z.object({ start: z.string(), saved: z.number(), messages: z.number() })),
+  weeks: z.array(
+    z.object({ start: z.string(), saved: z.number(), messages: z.number(), views: z.number() }),
+  ),
   tours: z.object({
     count: z.number(),
     /** Gần nhất trước, tối đa `REPORT_TOURS`. */

@@ -7,6 +7,7 @@ import { HomeSearch } from '@/features/listings/components/home-search';
 import { RecentHomes } from '@/features/listings/components/recent-homes';
 import { NewestHomes } from '@/features/listings/components/newest-homes';
 import { fetchHomePage } from '@/features/listings/queries';
+import { SellLoginHint } from '@/features/auth/components/sell-login-hint';
 import { SellPanel } from '@/features/seller-requests/components/sell-panel';
 import { publicApi } from '@/lib/api/server';
 import { requireLocale } from '@/lib/i18n/params';
@@ -38,7 +39,9 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
       {/* Một thành phố thì không cần danh sách. */}
       {areas.length > 1 ? <AreaBrowser areas={areas} totalAreas={totalAreas} /> : null}
       <section aria-labelledby="sell-title" className="gutter py-16 lg:py-24">
-        <SellPanel titleAs="h2" t={t} />
+        <SellPanel titleAs="h2" t={t}>
+          <SellLoginHint />
+        </SellPanel>
       </section>
       <HomeAgents agents={agents} locale={locale} t={t} />
     </>

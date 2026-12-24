@@ -19,9 +19,10 @@ import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { routes } from '@/lib/routes';
+import { useClientHomes } from '@/lib/use-client-homes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { formatUsd, tokenUrl } from '@/lib/utils';
-import { useClientHomes, useHomeSets, useSendHomes } from '../hooks';
+import { useHomeSets, useSendHomes } from '../hooks';
 
 interface Sent {
   link: string;

@@ -301,7 +301,9 @@
     "visitsEmpty": "Chưa ai xin ngày xem nhà. Yêu cầu sẽ hiện ở đây.",
     "visitsMore_other": "Và {{count}} yêu cầu nữa.",
     "openHousesHint": "Người mua có thể ghé xem trong những giờ này. Giờ tính theo nơi có nhà.",
-    "questions": "Có thắc mắc? Agent của bạn là"
+    "questions": "Có thắc mắc? Agent của bạn là",
+    "views": "Lượt xem",
+    "viewsHeadline_other": "{{count}} lượt xem nhà bạn"
   },
   "searches": {
     "title": "Tìm kiếm đã lưu",
@@ -1437,8 +1439,11 @@
       "lead_homes": "Gửi nhà cho khách",
       "lead_view": "Mở thông tin khách",
       "staff_away": "Đổi ngày nghỉ",
-      "lead_reply": "Gửi email cho khách"
-    }
+      "lead_reply": "Gửi email cho khách",
+      "seller_request_reply": "Gửi lời nhắn cho người bán",
+      "seller_request_listing": "Gắn nhà đã đăng cho người bán"
+    },
+    "linkedHome": "Nhà đã gắn"
   },
   "assign": {
     "label": "Người phụ trách",
@@ -1824,7 +1829,9 @@
     },
     "agentReply": "Môi giới đã trả lời bạn về {{address}}",
     "clientReply": "Khách đã viết lại cho bạn về {{address}}",
-    "homesSent_other": "Môi giới đã chọn {{count}} căn nhà cho bạn"
+    "homesSent_other": "Môi giới đã chọn {{count}} căn nhà cho bạn",
+    "sellerReply": "Môi giới đã trả lời bạn về việc bán {{address}}",
+    "sellerMessage": "Một chủ nhà đã viết lại"
   },
   "recent": {
     "title": "Nhà bạn vừa xem",
@@ -1926,5 +1933,41 @@
     "callBack": "Gọi lại",
     "monthEmpty": "Tháng này chưa có việc gì. Chạm vào một ngày để thêm ghi chú.",
     "more_other": "Còn {{count}} việc"
+  },
+  "mySale": {
+    "title": "Nhà bạn đang bán",
+    "menu": "Bán nhà của bạn",
+    "intro": "Xem mỗi căn đang tới bước nào và nhắn cho môi giới của bạn.",
+    "emptyTitle": "Bạn chưa bán căn nhà nào",
+    "emptyHint": "Đăng nhập rồi hỏi nhà của bạn bán được bao nhiêu. Yêu cầu và lời trả lời của môi giới sẽ hiện ở đây.",
+    "loginHint": "Muốn theo dõi yêu cầu và nhắn cho môi giới ngay trên trang này? Hãy đăng nhập trước khi gửi.",
+    "loginReason": "Đăng nhập để theo dõi việc bán nhà của bạn.",
+    "follow": "Theo dõi yêu cầu",
+    "loading": "Đang tải nhà của bạn",
+    "more": "Xem thêm nhà",
+    "numbers": "Xem nhà đang được quan tâm ra sao",
+    "noNumbersTitle": "Chưa có số liệu",
+    "noNumbersHint": "Số liệu sẽ hiện khi môi giới đăng nhà của bạn lên trang.",
+    "asked": "Bạn đã hỏi căn nhà này bán được bao nhiêu.",
+    "ownerAsked": "Đã hỏi căn nhà này bán được bao nhiêu.",
+    "owner": "Chủ nhà",
+    "writeOwner": "Lời nhắn cho chủ nhà",
+    "noAccount": "Chủ nhà này gửi form khi chưa đăng nhập, nên hãy gọi điện cho họ.",
+    "pickHome": "Nhà đã đăng cho chủ nhà này",
+    "link": "Gắn căn nhà đã đăng",
+    "linkHint": "Chủ nhà sẽ xem được lượt xem, lượt lưu và số người xin đến xem. Tên người mua vẫn được giấu.",
+    "linked": "Đã gắn nhà. Chủ nhà xem được ngay bây giờ.",
+    "unlink": "Bỏ gắn",
+    "unlinked": "Đã bỏ gắn nhà.",
+    "linkFailed": "Chưa lưu được. Vui lòng thử lại.",
+    "steps": {
+      "label": "Việc bán nhà đang tới đâu",
+      "received": "Đã nhận yêu cầu",
+      "agent": "{{name}} phụ trách",
+      "agentNext": "Môi giới nhận việc",
+      "listed": "Đang rao bán",
+      "homeNext": "Nhà của bạn lên trang",
+      "done": "đã xong"
+    }
   }
 }

@@ -4,9 +4,11 @@ import {
   type CreateSellerRequestInput,
   type InboxQuery,
   type InboxSearch,
+  type MySale,
   type UpdateFollowUpInput,
 } from '@homes/shared';
 import { newestPage, ok } from '../../common/base/pagination';
+import { toReply } from '../../common/base/replies';
 import { dayOf } from '../../common/base/weeks';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError, forbiddenError } from '../../common/errors/app-error';
@@ -14,13 +16,31 @@ import { AuditService } from '../../infrastructure/audit/audit.service';
 import { LiveService } from '../../infrastructure/live/live.service';
 import { TurnstileService } from '../../infrastructure/turnstile/turnstile.service';
 import { BrokeragesService } from '../brokerages/brokerages.service';
-import { type RequestScope, SellerRequestsRepository } from './seller-requests.repository';
+import {
+  type RequestScope,
+  type SaleRow,
+  SellerRequestsRepository,
+} from './seller-requests.repository';
 
-const requestNotFound = () =>
+export const requestNotFound = () =>
   new AppError(ERROR_CODES.NOT_FOUND, 'Request not found', HttpStatus.NOT_FOUND);
 
 export const scopeOf = ({ id, role, brokerageId }: CurrentUserData): RequestScope | null =>
   brokerageId ? { brokerageId, agentId: role === 'BROKER_ADMIN' ? null : id } : null;
+
+type SaleHomeRow = SaleRow['listing'];
+/** Nhà đã gỡ thì coi như chưa đăng. */
+export function toSaleHome(row: SaleHomeRow): MySale['home'] {
+  if (!row || row.deletedAt) return null;
+  const { deletedAt: _deletedAt, ...home } = row;
+  return home;
+}
+
+export const toSale = ({ listing, replies, _count }: SaleRow) => ({
+  home: toSaleHome(listing),
+  replies: replies.map(toReply),
+  replyCount: _count.replies,
+});
 
 @Injectable()
 export class SellerRequestsService {
@@ -34,7 +54,7 @@ export class SellerRequestsService {
     private readonly live: LiveService,
   ) {}
 
-  async create(input: CreateSellerRequestInput, ip: string) {
+  async create(input: CreateSellerRequestInput, ip: string, senderId: string | null) {
     await this.turnstile.assertHuman(input.turnstileToken, ip);
     const brokerage = await this.brokerages.findSite();
     if (!brokerage) {
@@ -46,7 +66,7 @@ export class SellerRequestsService {
         HttpStatus.SERVICE_UNAVAILABLE,
       );
     }
-    const { address, phone, consentText } = input;
+    const { address, phone, consentText, locale } = input;
     const next = await this.brokerages.nextAgent(brokerage.id);
     const created = await this.requests.create({
       brokerageId: brokerage.id,
@@ -56,10 +76,12 @@ export class SellerRequestsService {
       consentText,
       consentAt: new Date(),
       consentIp: ip,
+      senderId,
+      locale,
     });
-    this.live.changed({ brokerageId: brokerage.id });
+    this.live.changed({ brokerageId: brokerage.id, userIds: senderId ? [senderId] : [] });
     await this.notify(brokerage.id, next?.email);
-    return ok(created);
+    return ok({ ...created, isTracked: senderId !== null });
   }
 
   async list(query: InboxQuery | InboxSearch, user: CurrentUserData, ip: string) {
@@ -76,8 +98,10 @@ export class SellerRequestsService {
     });
     return {
       ...page,
-      data: page.data.map(({ assignee, ...row }) => ({
+      data: page.data.map(({ assignee, senderId, listing, replies, _count, ...row }) => ({
         ...row,
+        ...toSale({ listing, replies, _count }),
+        hasAccount: senderId !== null,
         remindOn: dayOf(row.remindOn),
         createdAt: row.createdAt.toISOString(),
         agent: assignee && { id: assignee.id, name: assignee.displayName },
@@ -126,7 +150,8 @@ export class SellerRequestsService {
     if ((before.assignee?.id ?? null) === agentId) return;
     this.live.changed({
       brokerageId: person?.brokerageId ?? user.brokerageId,
-      userIds: agentId ? [agentId] : [],
+      // Chủ nhà đang mở trang thì thấy ngay ai phụ trách.
+      userIds: [agentId, before.senderId].filter((userId) => userId !== null),
     });
     await this.audit.record({
       actorId: user.id,

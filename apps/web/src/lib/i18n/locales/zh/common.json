@@ -301,7 +301,9 @@
     "visitsEmpty": "还没有人要求看房日期。请求会显示在这里。",
     "visitsMore_other": "还有 {{count}} 个请求。",
     "openHousesHint": "买家可以在这些时间前来看房。时间以房屋所在地为准。",
-    "questions": "有疑问？你的经纪人是"
+    "questions": "有疑问？你的经纪人是",
+    "views": "浏览",
+    "viewsHeadline_other": "你的房屋有 {{count}} 次浏览"
   },
   "searches": {
     "title": "已保存的搜索",
@@ -1437,8 +1439,11 @@
       "lead_homes": "已向客户发送房源",
       "lead_view": "已查看客户资料",
       "staff_away": "休假已更改",
-      "lead_reply": "已向客户发送邮件"
-    }
+      "lead_reply": "已向客户发送邮件",
+      "seller_request_reply": "已向卖家发送消息",
+      "seller_request_listing": "已将发布的房屋关联到卖家"
+    },
+    "linkedHome": "关联的房屋"
   },
   "assign": {
     "label": "负责人",
@@ -1824,7 +1829,9 @@
     },
     "agentReply": "经纪人回复了你关于 {{address}} 的消息",
     "clientReply": "你的客户回复了关于 {{address}} 的消息",
-    "homesSent_other": "你的经纪人为你挑选了 {{count}} 套房源"
+    "homesSent_other": "你的经纪人为你挑选了 {{count}} 套房源",
+    "sellerReply": "你的经纪人回复了关于出售 {{address}} 的消息",
+    "sellerMessage": "有业主回复了你"
   },
   "recent": {
     "title": "你看过的房屋",
@@ -1926,5 +1933,41 @@
     "callBack": "回电",
     "monthEmpty": "本月没有安排。点按某一天即可添加备注。",
     "more_other": "还有 {{count}} 项"
+  },
+  "mySale": {
+    "title": "你正在出售的房屋",
+    "menu": "出售你的房屋",
+    "intro": "查看每笔出售的进度，并与经纪人沟通。",
+    "emptyTitle": "你还没有出售房屋",
+    "emptyHint": "登录后询问你的房屋能卖多少钱，你的请求和经纪人的回复会显示在这里。",
+    "loginHint": "想在本站跟进请求并给经纪人留言？请先登录再发送。",
+    "loginReason": "登录后即可跟进你的房屋出售进度。",
+    "follow": "跟进你的请求",
+    "loading": "正在加载你的房屋",
+    "more": "显示更多房屋",
+    "numbers": "查看房屋表现",
+    "noNumbersTitle": "暂时没有数据",
+    "noNumbersHint": "经纪人将你的房屋发布到网站后，数据会显示在这里。",
+    "asked": "你询问了这套房屋能卖多少钱。",
+    "ownerAsked": "询问这套房屋能卖多少钱。",
+    "owner": "业主",
+    "writeOwner": "给业主的消息",
+    "noAccount": "这位业主未登录就提交了表单，请直接致电。",
+    "pickHome": "为这位业主发布的房屋",
+    "link": "关联已发布的房屋",
+    "linkHint": "业主随后可以看到浏览、收藏和看房请求的数量。买家姓名不会显示。",
+    "linked": "房屋已关联，业主现在可以看到。",
+    "unlink": "取消关联",
+    "unlinked": "已取消关联。",
+    "linkFailed": "无法保存，请重试。",
+    "steps": {
+      "label": "出售进度",
+      "received": "已收到请求",
+      "agent": "{{name}} 是你的经纪人",
+      "agentNext": "经纪人接手",
+      "listed": "已上市",
+      "homeNext": "你的房屋在网站上发布",
+      "done": "已完成"
+    }
   }
 }

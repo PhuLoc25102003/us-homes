@@ -10,7 +10,8 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { seenHomes } from './local-homes';
+import { useEffect } from 'react';
+import { countedHomes, seenHomes } from './local-homes';
 import type { ManagedFilter } from './search-params';
 import { ERROR_CODES, hasVisit } from '@homes/shared';
 import type {
@@ -53,6 +54,7 @@ import {
   relaxOptions,
   homeOfferOptions,
   homeReportOptions,
+  saleReportOptions,
   reportLinkOptions,
   searchGroupHomesOptions,
   searchGroupOfferOptions,
@@ -764,11 +766,28 @@ export function useStopReport(id: string) {
   });
 }
 
+const statusOf = (error: Error | null) => (error instanceof HttpError ? error.status : null);
+
 export function useHomeReport(token: string) {
   const report = useQuery(homeReportOptions(token, browserApi));
-  const status = report.error instanceof HttpError ? report.error.status : null;
   // Thiếu mã hay mã hỏng thì API cũng trả 400.
-  return { ...report, isLinkInvalid: status === 400 } as const;
+  return { ...report, isMissing: statusOf(report.error) === 400 } as const;
+}
+
+/** Số liệu nhà của chính người xem. `isMissing` khi agent chưa đăng hoặc đã gỡ nhà. */
+export function useSaleReport(saleId: string) {
+  const report = useQuery(saleReportOptions(saleId, browserApi));
+  return { ...report, isMissing: statusOf(report.error) === 404 } as const;
+}
+
+/** Báo có người mở trang nhà, một lần mỗi phiên của trình duyệt. Hỏng thì thôi. */
+export function useCountView(id: string) {
+  useEffect(() => {
+    if (!countedHomes.add(id)) return;
+    void browserApi
+      .POST('/api/v1/listings/{id}/view', { ...SEND_ON_LEAVE, params: { path: { id } } })
+      .catch(() => undefined);
+  }, [id]);
 }
 
 export function useHomeOffer(token: string) {

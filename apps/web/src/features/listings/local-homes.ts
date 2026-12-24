@@ -42,3 +42,19 @@ function localList(storageKey: string, limit: number) {
 
 /** Nhà khách đã mở xem. */
 export const seenHomes = localList('homes.seen', 50);
+
+const COUNTED_KEY = 'homes.counted';
+/** Nhà đã tính lượt xem trong phiên này của trình duyệt. */
+export const countedHomes = {
+  /** `false` khi đã có rồi, hoặc trình duyệt chặn lưu trữ: thà thiếu còn hơn đếm lặp. */
+  add(id: string): boolean {
+    try {
+      const ids = sessionStorage.getItem(COUNTED_KEY)?.split(',') ?? [];
+      if (ids.includes(id)) return false;
+      sessionStorage.setItem(COUNTED_KEY, [...ids, id].join(','));
+      return true;
+    } catch {
+      return false;
+    }
+  },
+};
