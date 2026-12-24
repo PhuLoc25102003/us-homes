@@ -142,10 +142,10 @@ export class ToursService {
   private async answer(key: TourKey, input: AnswerTourInput) {
     const before = await this.tours.findInvite(key);
     if (!before || !(await this.tours.reply(key, input))) throw linkInvalid();
-    const { assignee, brokerageId, listing, tourReply, tourReplyNote } = before;
+    const { id: leadId, assignee, brokerageId, listing, tourReply, tourReplyNote } = before;
     // Bấm hai lần thì agent chỉ nhận một mail.
     if (tourReply !== input.reply || tourReplyNote !== input.note) {
-      this.live.changed({ brokerageId, userIds: assignee ? [assignee.id] : [] });
+      this.live.changed({ brokerageId, userIds: assignee ? [assignee.id] : [], leadId });
       await this.brokerages.notifyStaff(
         () => this.brokerages.handlerEmails(assignee, brokerageId),
         {

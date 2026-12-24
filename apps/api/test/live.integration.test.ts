@@ -150,6 +150,31 @@ describe('báo việc mới', () => {
     expect([o!.signals, s!.signals]).toEqual([[READY], [READY]]);
   });
 
+  it('khách trả lời giờ hẹn thì công ty biết đúng cuộc trò chuyện, bấm lại không báo thêm', async () => {
+    const { agent, other, buyer, id } = await setup();
+    await prisma.lead.update({
+      where: { id },
+      data: { tourStartsAt: new Date(Date.now() + 86_400_000), tourTimeZone: 'America/New_York' },
+    });
+    const [a, o] = await Promise.all([agent, other].map(listen));
+    const answer = () =>
+      http()
+        .put(`/api/v1/users/me/messages/${id}/visit`)
+        .set(buyer.auth)
+        .send({ reply: 'accepted', note: '' })
+        .expect(200);
+    await answer();
+    await answer();
+    await settle();
+    expect(a!.signals).toEqual([READY, { type: 'changed', leadId: id }]);
+    expect(o!.signals).toEqual([READY]);
+    const { body } = await http()
+      .get(`/api/v1/leads/${id}/conversation`)
+      .set(agent.auth)
+      .expect(200);
+    expect(body.data.tour).toMatchObject({ reply: 'accepted' });
+  });
+
   it('nhà đổi giá thì chỉ người đã lưu nhà biết', async () => {
     const { agent, buyer, stranger, listing } = await setup();
     await prisma.savedHome.create({ data: { userId: buyer.id, listingId: listing.id } });
