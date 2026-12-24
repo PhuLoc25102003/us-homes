@@ -6,7 +6,7 @@ import type { UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useDebouncedCallback } from 'use-debounce';
 import { Button } from '@/components/ui/button';
-import { clearHomeDraft, readHomeDraft, writeHomeDraft } from '../home-draft';
+import { clearHomeDraft, hasTyped, readHomeDraft, writeHomeDraft } from '../home-draft';
 
 const SAVE_AFTER_MS = 400;
 
@@ -24,7 +24,11 @@ export function HomeDraft({ form, userId, isSaved, onStartOver }: Props) {
   const { t } = useTranslation();
   const [isRestored, setIsRestored] = useState(false);
   const save = useDebouncedCallback(
-    (values: Partial<CreateListingFields>) => writeHomeDraft(userId, values),
+    (values: Partial<CreateListingFields>, defaults: Partial<CreateListingFields>) => {
+      // Form trống vẫn có lúc bị báo là đã sửa; giữ lại thì lần sau hiện "bản nháp" rỗng.
+      if (hasTyped(values, defaults)) writeHomeDraft(userId, values);
+      else clearHomeDraft(userId);
+    },
     SAVE_AFTER_MS,
     { flushOnExit: true },
   );
@@ -34,9 +38,9 @@ export function HomeDraft({ form, userId, isSaved, onStartOver }: Props) {
     let isRestoring = draft !== null;
     const unsubscribe = form.subscribe({
       formState: { values: true, isDirty: true },
-      callback: ({ values, isDirty }) => {
+      callback: ({ values, isDirty, defaultValues }) => {
         if (isRestoring) setIsRestored(true);
-        else if (isDirty) save(values);
+        else if (isDirty) save(values, defaultValues ?? {});
       },
     });
     if (draft) form.reset({ ...form.getValues(), ...draft }, { keepDefaultValues: true });

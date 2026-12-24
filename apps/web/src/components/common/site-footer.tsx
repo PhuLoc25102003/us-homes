@@ -23,8 +23,8 @@ export function SiteFooter({ brokerage, locale, t }: Props) {
     ? t('footer.license', { state: brokerage.licenseState ?? '', number: brokerage.licenseNumber })
     : null;
   return (
-    <footer className="on-brand print:hidden mt-12 text-small group-has-[[data-full-bleed]]/body:mt-0 max-lg:group-has-[[data-bottom-nav]]/body:pb-20">
-      <div className="gutter group-has-[[data-full-bleed=wide]]/body:px-4 lg:group-has-[[data-full-bleed=wide]]/body:px-6 flex flex-col gap-x-16 gap-y-6 py-12 lg:flex-row lg:justify-between">
+    <footer className="gutter print:hidden mt-12 text-small group-has-[[data-full-bleed]]/body:mt-0 max-lg:group-has-[[data-bottom-nav]]/body:pb-20">
+      <div className="flex flex-col gap-x-16 gap-y-6 border-t border-border py-10 lg:flex-row lg:justify-between">
         <div className="flex flex-col gap-3">
           <p className="text-h2 font-bold tracking-tight">{t('site.name')}</p>
           {brokerage ? (
@@ -32,7 +32,7 @@ export function SiteFooter({ brokerage, locale, t }: Props) {
               {[brokerage.name, license].filter(Boolean).join(', ')}
             </p>
           ) : null}
-          <p className="text-brand-muted [unicode-bidi:isolate]">
+          <p className="text-text-muted [unicode-bidi:isolate]">
             <bdi>
               © {new Date().getFullYear()} {t('site.name')}.
             </bdi>{' '}

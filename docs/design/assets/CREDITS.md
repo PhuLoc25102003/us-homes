@@ -9,3 +9,5 @@ Chỉ dùng cho bản mẫu. Thay bằng ảnh thật của khách trước khi 
 | area-austin.jpg                 | Rish0203         | CC0              | https://commons.wikimedia.org/wiki/File:Lady_Bird_Lake_in_Austin,_Texas.jpg (đã cắt)                  |
 | area-miami.jpg                  | M McBey          | CC BY 2.0        | https://commons.wikimedia.org/wiki/File:South_Beach,_Miami22.jpg (đã cắt)                             |
 | area-san-jose.jpg               | Allie Caulfield  | CC BY 2.0        | https://commons.wikimedia.org/wiki/File:Valencia_Hotel,_Santana_Row,_SJ_03.jpg (đã cắt)               |
+
+Ảnh tải thẳng từ Unsplash (Unsplash License): đầu trang chủ `photo-1618221195710-dd6b41faaea6` (`home-hero.tsx`), phần bán nhà `photo-1600210492486-724fe5c67fb0` (`sell-panel.tsx`).

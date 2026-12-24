@@ -25,9 +25,7 @@ interface PlaceFieldProps {
   name?: string;
   label: ReactNode;
   placeholder: string;
-  clearVariant: 'ghost' | 'onBrand';
   className?: string;
-  labelClassName?: string;
   inputClassName: string;
 }
 
@@ -42,9 +40,7 @@ function PlaceField({
   name,
   label,
   placeholder,
-  clearVariant,
   className,
-  labelClassName,
   inputClassName,
 }: PlaceFieldProps) {
   const { t } = useTranslation();
@@ -119,7 +115,7 @@ function PlaceField({
       <Popover open={isListed} onOpenChange={setOpen}>
         <PopoverAnchor asChild>
           <div ref={field} className="relative">
-            <label className={labelClassName}>
+            <label>
               {label}
               <CommandPrimitive.Input
                 ref={input}
@@ -150,7 +146,7 @@ function PlaceField({
             </label>
             {text ? (
               <Button
-                variant={clearVariant}
+                variant="ghost"
                 size="icon"
                 aria-label={t('filters.clearPlace')}
                 className={cn('absolute end-0', name ? 'bottom-1.5' : 'bottom-0')}
@@ -227,7 +223,6 @@ export function PlaceSearch({
         </>
       }
       placeholder={t('filters.placeHint')}
-      clearVariant="ghost"
       className="min-w-0 flex-1 lg:max-w-96"
       inputClassName="min-h-11 rounded-full border border-border-strong bg-surface ps-11 font-medium placeholder:text-text-muted"
     />
@@ -252,10 +247,8 @@ export function HomePlaceField({
         value={value}
         onPick={(place) => setValue(formatPlace(place))}
         onSearch={() => field.current?.closest('form')?.requestSubmit()}
-        label={t('filters.place')}
+        label={<span className={labelClassName}>{t('filters.place')}</span>}
         placeholder={t('home.placeholder')}
-        clearVariant="onBrand"
-        labelClassName={labelClassName}
         inputClassName={inputClassName}
       />
     </div>

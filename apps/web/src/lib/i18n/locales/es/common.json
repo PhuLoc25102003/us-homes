@@ -27,11 +27,7 @@
     "subtitle": "Busca casas en venta en todo Estados Unidos.",
     "placeholder": "Prueba San Jose o 95112",
     "submit": "Buscar casas",
-    "night": "Mírala de noche",
-    "day": "y de día",
-    "dragSun": "Arrastra el sol sobre la casa",
-    "sun": "Posición del sol",
-    "viewHome": "Ver esta casa",
+    "submitShort": "Buscar",
     "newest": "Casas recientes",
     "seeAll": "Ver todas las casas",
     "seeAllCount_one": "Ver {{count}} casa",
@@ -44,7 +40,8 @@
     "areaHomes_other": "{{count}} casas desde {{price}}",
     "photoCredits": "Fotos:",
     "allAreas_one": "Ver {{count}} zona",
-    "allAreas_other": "Ver las {{count}} zonas"
+    "allAreas_other": "Ver las {{count}} zonas",
+    "agents": "Habla con un agente de tu zona"
   },
   "search": {
     "title": "Casas en venta",
@@ -1148,12 +1145,6 @@
     "altHint": "Cocina con isla de piedra",
     "position": "Posición",
     "first": "1, portada",
-    "light": "Tomada",
-    "lights": {
-      "none": "Sin indicar",
-      "day": "De día",
-      "night": "De noche"
-    },
     "saved": "Fotos guardadas.",
     "saveError": "No pudimos guardar las fotos. Inténtalo de nuevo.",
     "remove": "Eliminar",

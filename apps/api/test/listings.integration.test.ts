@@ -169,35 +169,7 @@ describe('tìm kiếm công khai', () => {
 });
 
 describe('dữ liệu trang chủ', () => {
-  const photo = (url: string, light?: 'day' | 'night', position = 0) => ({ url, light, position });
-
-  it('nhà đầu trang là nhà mới nhất có đủ ảnh ngày và đêm', async () => {
-    await createListing(app, { photos: { create: [photo('/new.jpg')] } });
-    await createListing(app, {
-      listedAt: new Date('2026-01-02'),
-      photos: { create: [photo('/only-night.jpg', 'night')] },
-    });
-    const pair = await createListing(app, {
-      listedAt: new Date('2026-01-01'),
-      photos: { create: [photo('/night.jpg', 'night'), photo('/day.jpg', 'day', 1)] },
-    });
-    const { body } = await http().get('/api/v1/listings/featured').expect(200);
-    expect(body.data).toMatchObject({
-      home: { id: pair.id, coverPhotoUrl: '/night.jpg' },
-      photos: { day: '/day.jpg', night: '/night.jpg' },
-    });
-  });
-
-  it('chưa có cặp ảnh thì lấy nhà mới nhất có ảnh, không có nhà bán thì trả null', async () => {
-    const empty = await http().get('/api/v1/listings/featured').expect(200);
-    expect(empty.body.data).toBeNull();
-
-    await createListing(app, { status: 'sold', photos: { create: [photo('/sold.jpg')] } });
-    await createListing(app);
-    const home = await createListing(app, { photos: { create: [photo('/home.jpg')] } });
-    const { body } = await http().get('/api/v1/listings/featured').expect(200);
-    expect(body.data).toMatchObject({ home: { id: home.id }, photos: null });
-  });
+  const photo = (url: string, position = 0) => ({ url, position });
 
   it('khu vực chỉ tính nhà đang bán, nhiều nhà xếp trước, kèm giá thấp nhất và ảnh mới nhất', async () => {
     const austin = { city: 'Austin', state: 'TX' };
@@ -211,7 +183,7 @@ describe('dữ liệu trang chủ', () => {
       ...austin,
       priceUsd: 600_000,
       listedAt: new Date('2026-01-02'),
-      photos: { create: [photo('/second.jpg', undefined, 1), photo('/cover.jpg')] },
+      photos: { create: [photo('/second.jpg', 1), photo('/cover.jpg')] },
     });
     await createListing(app, { ...austin, priceUsd: 1, status: 'sold' });
     await createListing(app, { ...austin, priceUsd: 1, deletedAt: new Date() });

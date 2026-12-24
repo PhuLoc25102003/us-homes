@@ -27,11 +27,7 @@
     "subtitle": "搜索全美在售房屋。",
     "placeholder": "试试 San Jose 或 95112",
     "submit": "搜索房屋",
-    "night": "看看它的夜晚",
-    "day": "和白天",
-    "dragSun": "拖动太阳划过房屋",
-    "sun": "太阳位置",
-    "viewHome": "查看这套房屋",
+    "submitShort": "搜索",
     "newest": "最新房屋",
     "seeAll": "查看全部房屋",
     "seeAllCount_other": "查看全部 {{count}} 套房屋",
@@ -41,7 +37,8 @@
     "areas": "按地区浏览",
     "areaHomes_other": "{{count}} 套，{{price}} 起",
     "photoCredits": "照片：",
-    "allAreas_other": "查看全部 {{count}} 个地区"
+    "allAreas_other": "查看全部 {{count}} 个地区",
+    "agents": "联系本地经纪人"
   },
   "search": {
     "title": "在售房屋",
@@ -1116,12 +1113,6 @@
     "altHint": "带石材中岛的厨房",
     "position": "位置",
     "first": "1，封面",
-    "light": "拍摄时间",
-    "lights": {
-      "none": "未设置",
-      "day": "白天",
-      "night": "夜晚"
-    },
     "saved": "照片已保存。",
     "saveError": "无法保存照片。请重试。",
     "remove": "删除",

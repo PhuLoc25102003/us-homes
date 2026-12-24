@@ -32,7 +32,7 @@ interface Props {
   /** Việc cần làm ngay, nói thành câu. */
   headline: string;
   hint?: string;
-  /** Không còn việc gì chờ: mặt trời của trang chủ hiện lên, không cần nút. */
+  /** Không còn việc gì chờ: một mặt trời hiện lên, không cần nút. */
   isClear: boolean;
   action: { href: string; label: string };
   facts: Fact[];

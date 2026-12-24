@@ -792,23 +792,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/listings/featured": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Home shown at the top of the home page */
-        get: operations["ListingsController_featured"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/listings/areas": {
         parameters: {
             query?: never;
@@ -4307,65 +4290,6 @@ export interface operations {
                             filter: "place" | "price" | "monthly" | "beds" | "baths" | "type" | "sqft" | "year" | "hoa" | "keyword" | "openHouse";
                             count: number;
                         }[];
-                    };
-                };
-            };
-        };
-    };
-    ListingsController_featured: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: {
-                            home: {
-                                id: string;
-                                /** @enum {string} */
-                                status: "active" | "pending" | "sold" | "off_market";
-                                /** @enum {string} */
-                                type: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
-                                priceUsd: number;
-                                beds: number;
-                                baths: number;
-                                sqft: number | null;
-                                addressLine: string;
-                                city: string;
-                                state: string;
-                                postalCode: string;
-                                latitude: number;
-                                longitude: number;
-                                /** @default null */
-                                hoaMonthlyUsd: number | null;
-                                /** @default null */
-                                propertyTaxYearlyUsd: number | null;
-                                coverPhotoUrl: string | null;
-                                listedAt: string;
-                                /** @default null */
-                                priceCutUsd: number | null;
-                                /** @default null */
-                                nextOpenHouse: {
-                                    id: string;
-                                    startsAt: string;
-                                    endsAt: string;
-                                    /** @enum {string} */
-                                    timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
-                                } | null;
-                            };
-                            photos: {
-                                day: string;
-                                night: string;
-                            } | null;
-                        } | null;
                     };
                 };
             };

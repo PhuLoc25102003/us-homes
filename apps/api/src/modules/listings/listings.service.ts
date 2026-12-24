@@ -242,16 +242,6 @@ export class ListingsService {
     );
   }
 
-  async featured() {
-    const row = await this.listings.findFeatured();
-    if (!row) return ok(null);
-    const urlOf = (light: 'day' | 'night') =>
-      row.photos.find((photo) => photo.light === light)?.url;
-    const day = urlOf('day');
-    const night = urlOf('night');
-    return ok({ home: toCard(row), photos: day && night ? { day, night } : null });
-  }
-
   async areas() {
     const cities = await this.listings.activeCities();
     const totalHomes = cities.reduce((total, { count }) => total + count, 0);

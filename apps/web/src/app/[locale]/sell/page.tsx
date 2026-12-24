@@ -6,13 +6,8 @@ import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
 import { routes } from '@/lib/routes';
 import { alternatesFor } from '@/lib/seo';
-import { cn } from '@/lib/utils';
 
-const STEPS = [
-  { step: 'send', tone: 'bg-surface' },
-  { step: 'compare', tone: 'bg-primary-soft' },
-  { step: 'call', tone: 'bg-primary text-primary-fg' },
-] as const;
+const STEPS = ['send', 'compare', 'call'] as const;
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/sell'>): Promise<Metadata> {
   const locale = await requireLocale(params);
@@ -37,16 +32,18 @@ export default async function SellPage({ params }: PageProps<'/[locale]/sell'>) 
         <h2 id="steps-title" className="mb-8 font-display text-city font-light text-balance">
           {t('sell.steps.title')}
         </h2>
-        {/* Ba ô liền nhau như phần nhà mới nhất ở trang chủ. */}
-        <ol className="grid gap-1.5 overflow-clip rounded-2xl md:grid-cols-3 lg:gap-2">
-          {STEPS.map(({ step, tone }, index) => (
-            <li key={step} className={cn('flex gap-5 p-6 md:flex-col md:gap-12 lg:p-8', tone)}>
-              <span aria-hidden className="font-display text-section font-light">
+        <ol className="grid gap-5 md:grid-cols-3">
+          {STEPS.map((step, index) => (
+            <li
+              key={step}
+              className="flex gap-5 rounded-2xl bg-surface p-6 md:flex-col md:gap-8 lg:p-8"
+            >
+              <span aria-hidden className="font-display text-city font-light text-primary">
                 {index + 1}
               </span>
               <div>
                 <h3 className="text-h3 font-semibold">{t(`sell.steps.${step}.title`)}</h3>
-                <p className="mt-2">{t(`sell.steps.${step}.text`)}</p>
+                <p className="mt-2 text-text-muted">{t(`sell.steps.${step}.text`)}</p>
               </div>
             </li>
           ))}

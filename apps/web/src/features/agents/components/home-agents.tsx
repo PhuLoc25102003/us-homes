@@ -4,7 +4,7 @@ import type { Locale } from '@/lib/i18n/config';
 import type { Translate } from '@/lib/i18n/server';
 import { localePath } from '@/lib/locale-path';
 import { routes } from '@/lib/routes';
-import { AgentRows } from './agent-rows';
+import { AgentPortrait } from './agent-portrait';
 
 const SHOWN = 3;
 
@@ -20,21 +20,49 @@ export function HomeAgents({
 }) {
   if (!agents?.length) return null;
   return (
-    <section aria-labelledby="agents-title" className="gutter pb-16 lg:pb-32">
-      <div className="mb-8 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 lg:mb-12">
-        <h2 id="agents-title" className="font-display text-section font-light text-balance">
-          {t('agents.title')}
+    <section aria-labelledby="agents-title" className="gutter">
+      <div className="mb-8 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+        <h2 id="agents-title" className="font-display text-city font-light text-balance">
+          {t('home.agents')}
         </h2>
         {agents.length > SHOWN ? (
           <AppLink
             href={localePath(locale, routes.agents)}
-            className="inline-flex min-h-11 items-center font-semibold underline underline-offset-6"
+            className="inline-flex min-h-11 items-center font-medium underline underline-offset-6"
           >
             {t('agents.seeAll', { count: agents.length })}
           </AppLink>
         ) : null}
       </div>
-      <AgentRows agents={agents.slice(0, SHOWN)} nameAs="h3" locale={locale} t={t} />
+      <ul className="grid gap-8 md:grid-cols-3">
+        {agents.slice(0, SHOWN).map((agent) => (
+          <li key={agent.id} className="group/agent relative flex items-center gap-5">
+            <AgentPortrait
+              name={agent.name}
+              photoUrl={agent.photoUrl}
+              alt={t('agents.photoAlt', { name: agent.name })}
+              sizes="96px"
+              className="h-29 w-24 shrink-0 rounded-xl font-display text-h1 font-light"
+            />
+            <div className="min-w-0">
+              <h3 className="font-display text-h2 font-light break-words">
+                {/* Vùng bấm phủ cả ô, nhưng tên đọc được chỉ là tên người. */}
+                <AppLink
+                  href={localePath(locale, routes.agent(agent))}
+                  className="decoration-1 underline-offset-4 group-hover/agent:underline after:absolute after:inset-0"
+                >
+                  {agent.name}
+                </AppLink>
+              </h3>
+              {agent.areas.length > 0 ? (
+                <p className="line-clamp-2 text-text-muted">
+                  {agent.areas.map(({ city }) => city).join(', ')}
+                </p>
+              ) : null}
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

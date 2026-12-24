@@ -27,11 +27,7 @@
     "subtitle": "Maghanap ng mga ibinebentang bahay sa buong United States.",
     "placeholder": "Subukan ang San Jose o 95112",
     "submit": "Maghanap ng bahay",
-    "night": "Tingnan ito sa gabi",
-    "day": "at sa araw",
-    "dragSun": "I-drag ang araw sa tapat ng bahay",
-    "sun": "Posisyon ng araw",
-    "viewHome": "Tingnan ang bahay na ito",
+    "submitShort": "Hanapin",
     "newest": "Mga pinakabagong bahay",
     "seeAll": "Tingnan ang lahat ng bahay",
     "seeAllCount_one": "Tingnan ang {{count}} bahay",
@@ -44,7 +40,8 @@
     "areaHomes_other": "{{count}} bahay mula {{price}}",
     "photoCredits": "Mga larawan:",
     "allAreas_one": "Tingnan ang {{count}} lugar",
-    "allAreas_other": "Tingnan ang lahat ng {{count}} lugar"
+    "allAreas_other": "Tingnan ang lahat ng {{count}} lugar",
+    "agents": "Makipag-usap sa lokal na agent"
   },
   "search": {
     "title": "Mga ibinebentang bahay",
@@ -1148,12 +1145,6 @@
     "altHint": "Kusinang may batong isla",
     "position": "Posisyon",
     "first": "1, cover",
-    "light": "Kinunan",
-    "lights": {
-      "none": "Hindi nakatakda",
-      "day": "Sa araw",
-      "night": "Sa gabi"
-    },
     "saved": "Na-save ang mga larawan.",
     "saveError": "Hindi ma-save ang mga larawan. Pakisubukan ulit.",
     "remove": "Burahin",

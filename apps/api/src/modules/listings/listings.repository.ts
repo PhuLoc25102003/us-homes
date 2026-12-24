@@ -145,14 +145,6 @@ export type EditableRow = Prisma.ListingGetPayload<{ select: typeof EDITABLE_SEL
 
 export type DetailRow = Prisma.ListingGetPayload<{ select: ReturnType<typeof detailSelect> }>;
 
-const featuredSelect = () =>
-  ({
-    ...cardSelect(),
-    photos: { select: { url: true, light: true }, orderBy: { position: 'asc' } },
-  }) satisfies Prisma.ListingSelect;
-
-type FeaturedRow = Prisma.ListingGetPayload<{ select: ReturnType<typeof featuredSelect> }>;
-
 /** Nhà khách xem được và đang bán. */
 export const ACTIVE = { status: 'active', deletedAt: null } satisfies Prisma.ListingWhereInput;
 /** Nhà được nêu trong email. Nhiều MLS không cho gửi nhà của họ qua email. */
@@ -393,21 +385,6 @@ export class ListingsRepository extends BaseRepository {
         });
         return { filter, count };
       }),
-    );
-  }
-
-  /** Nhà mới nhất có đủ ảnh ngày và đêm; chưa nhà nào có thì lấy nhà mới nhất có ảnh. */
-  async findFeatured(): Promise<FeaturedRow | null> {
-    const newest = (where: Prisma.ListingWhereInput) =>
-      this.prisma.listing.findFirst({
-        where: { ...ACTIVE, ...where },
-        orderBy: ORDER_BY.newest,
-        select: featuredSelect(),
-      });
-    return (
-      (await newest({
-        AND: [{ photos: { some: { light: 'day' } } }, { photos: { some: { light: 'night' } } }],
-      })) ?? newest({ photos: { some: {} } })
     );
   }
 

@@ -218,13 +218,6 @@ export const listingDetailSchema = listingCardSchema.extend({
 });
 export type ListingDetail = z.infer<typeof listingDetailSchema>;
 
-/** Nhà ở đầu trang chủ. `photos` chỉ có khi nhà đủ cặp ảnh ngày và đêm chụp cùng một góc. */
-export const featuredHomeSchema = z.object({
-  home: listingCardSchema,
-  photos: z.object({ day: z.string(), night: z.string() }).nullable(),
-});
-export type FeaturedHome = z.infer<typeof featuredHomeSchema>;
-
 /** Một thành phố đang có nhà bán. */
 /** Một thành phố đang có nhà bán. `photoUrl` là ảnh của nhà mới nhất ở đó. */
 export const listingAreaSchema = z.object({
@@ -393,7 +386,7 @@ export const MAX_LISTING_PHOTOS = 40;
 export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 
 /** Trang chủ đổi giữa ảnh `day` và ảnh `night` của cùng một căn nhà. */
-export const PHOTO_LIGHTS = ['day', 'night'] as const;
+const PHOTO_LIGHTS = ['day', 'night'] as const;
 const photoLightSchema = z.enum(PHOTO_LIGHTS).nullable();
 export type PhotoLight = z.infer<typeof photoLightSchema>;
 
@@ -444,7 +437,6 @@ export const listingRelaxResponseSchema = envelope(
 export type RelaxedFilter = z.infer<typeof listingRelaxResponseSchema>['data'][number];
 export const listingDetailResponseSchema = envelope(listingDetailSchema);
 /** `data` là `null` khi chưa có nhà nào đang bán. */
-export const featuredHomeResponseSchema = envelope(featuredHomeSchema.nullable());
 /** `meta` đếm mọi nhà và mọi thành phố đang bán, kể cả thành phố không có trong `data`. */
 export const listingAreasResponseSchema = z.object({
   data: z.array(listingAreaSchema),

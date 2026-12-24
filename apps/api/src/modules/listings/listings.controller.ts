@@ -20,7 +20,6 @@ import {
   usStateSchema,
   bulkListingsSchema,
   createListingSchema,
-  featuredHomeResponseSchema,
   importListingsSchema,
   importResultResponseSchema,
   listingAreasResponseSchema,
@@ -136,15 +135,6 @@ export class ListingsController {
   @ApiZodResponse(listingRelaxResponseSchema)
   relax(@Query(new ZodValidationPipe(listingRelaxQuerySchema)) query: ListingRelaxQuery) {
     return this.listings.relax(query);
-  }
-
-  @Public()
-  @PublicCache()
-  @Get('featured')
-  @ApiOperation({ summary: 'Home shown at the top of the home page' })
-  @ApiZodResponse(featuredHomeResponseSchema)
-  featured() {
-    return this.listings.featured();
   }
 
   @Public()

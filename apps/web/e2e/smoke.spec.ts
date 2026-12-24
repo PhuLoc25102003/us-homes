@@ -207,7 +207,7 @@ test('map groups nearby homes and searches the area in view', async ({ page }) =
   await expect(page.getByText('3 homes', { exact: true })).toBeVisible();
 
   // Phóng bản đồ thì vẫn chỉ tìm trong thành phố, tới khi khách chọn tìm rộng hơn.
-  await map.getByRole('button', { name: 'Zoom in' }).click();
+  await map.getByRole('button', { name: 'Zoom in', exact: true }).click();
   await expect(page).toHaveURL(/city=Austin.*bbox=/);
   await map.getByRole('button', { name: /^Search outside Austin/ }).click();
   await expect(page).not.toHaveURL(/city=/);
@@ -703,41 +703,21 @@ test('a buyer writes a note and compares saved homes', async ({ page }) => {
 test.describe('home page', () => {
   test('shows homes from the API and is cached (ISR)', async ({ page, request }) => {
     await page.goto('/');
-    await expect(page.getByRole('link', { name: 'View this home' })).toHaveAttribute(
-      'href',
-      /^\/homes\/ca\/san-jose\/123-willow-glen-way/,
-    );
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Find a home you will love' }),
+    ).toBeVisible();
     await expect(page.getByRole('link', { name: 'See all 12 homes' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Newest homes' }).locator('article')).toHaveCount(
-      3,
+      5,
     );
     await expect(page.getByRole('link', { name: /Austin.*3 homes from \$540,000/ })).toBeVisible();
     // Bản cache quá 60 giây thì lần đầu trả `STALE` và dựng lại ở nền, xong mới là `HIT`.
     await expect.poll(async () => (await request.get('/')).headers()['x-nextjs-cache']).toBe('HIT');
   });
 
-  test('the sun moves by drag and by keyboard', async ({ page }) => {
-    await page.goto('/');
-    await settle(page);
-    const slider = page.getByRole('slider', { name: 'Sun position' });
-    const sun = page.getByTestId('sun');
-    const box = (await sun.boundingBox())!;
-    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-    await page.mouse.move(x + 300, y, { steps: 5 });
-    await page.mouse.up();
-    const moved = (await sun.boundingBox())!;
-    expect(moved.x - box.x).toBeCloseTo(300, -1);
-
-    const before = Number(await slider.inputValue());
-    await slider.press('ArrowLeft');
-    expect(Number(await slider.inputValue())).toBeLessThan(before);
-  });
-
   test('shows the agents and the licensed brokerage', async ({ page }) => {
     await page.goto('/');
-    const agents = page.getByRole('region', { name: 'Our agents' });
+    const agents = page.getByRole('region', { name: 'Talk to a local agent' });
     await expect(agents.getByRole('heading', { level: 3 })).toHaveCount(3);
     await expect(page.getByRole('contentinfo')).toContainText('Demo Realty, CA license DEMO-0001');
   });
@@ -1433,33 +1413,17 @@ test('someone already logged in never sees the log in and sign up forms', async 
   await expect(page).toHaveURL(/\/sell$/);
 });
 
-test('the landing page opens one home at a time and shows the city being pointed at', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
+test('a home can be saved and a city opened from the landing page', async ({ page }) => {
   await page.goto('/');
-  const homes = page.getByRole('region', { name: 'Newest homes' }).getByRole('listitem');
-  await expect(homes).toHaveCount(3);
-  // Ô đang mở là ô rộng hơn hẳn các ô còn lại.
-  const open = () =>
-    homes.evaluateAll((items) => {
-      const widths = items.map((item) => item.getBoundingClientRect().width);
-      const narrowest = Math.min(...widths);
-      return widths.flatMap((width, index) => (width > narrowest * 2 ? [index] : []));
-    });
-  await expect.poll(open).toEqual([0]);
-  await homes.nth(2).hover();
-  await expect.poll(open).toEqual([2]);
-  await page.mouse.move(0, 0);
-  await expect.poll(open).toEqual([0]);
-  await homes.nth(0).getByRole('link').focus();
-  await page.keyboard.press('Tab');
-  await expect.poll(open).toEqual([1]);
+  const homes = page.getByRole('region', { name: 'Newest homes' });
+  await expect(async () => {
+    await homes.getByRole('button', { name: 'Save home' }).first().click();
+    await expect(page.getByRole('dialog')).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
 
   const areas = page.getByRole('region', { name: 'Browse by area' });
-  await areas.getByRole('link', { name: /^Seattle/ }).hover();
-  await expect(areas.getByRole('img')).toHaveCount(1);
-  await expect(areas.getByRole('img', { name: /Seattle/ })).toBeVisible();
-  await areas.getByRole('link', { name: /^Miami/ }).focus();
-  await expect(areas.getByRole('img', { name: /Miami/ })).toBeVisible();
+  await areas.getByRole('link', { name: /^Seattle/ }).click();
+  await expect(page).toHaveURL(/\/wa\/seattle$/);
 });

@@ -196,7 +196,7 @@ function ReportView({ report, back, missing }: ReportViewProps) {
           <OpenHouses openHouses={home.openHouses} hint={t('report.openHousesHint')} />
         </div>
       </div>
-      {isOnMarket ? <SaleEstimate priceUsd={home.priceUsd} /> : null}
+      {isOnMarket ? <SaleEstimate priceUsd={home.priceUsd} isFramed /> : null}
       {home.agent ? (
         <p>
           {t('report.questions')}{' '}

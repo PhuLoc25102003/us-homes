@@ -27,11 +27,7 @@
     "subtitle": "Tìm nhà đang bán trên khắp nước Mỹ.",
     "placeholder": "Thử San Jose hoặc 95112",
     "submit": "Tìm nhà",
-    "night": "Xem nhà ban đêm",
-    "day": "và ban ngày",
-    "dragSun": "Kéo mặt trời ngang qua căn nhà",
-    "sun": "Vị trí mặt trời",
-    "viewHome": "Xem căn nhà này",
+    "submitShort": "Tìm",
     "newest": "Nhà mới nhất",
     "seeAll": "Xem tất cả nhà",
     "seeAllCount_other": "Xem tất cả {{count}} căn nhà",
@@ -41,7 +37,8 @@
     "areas": "Tìm theo khu vực",
     "areaHomes_other": "{{count}} căn, giá từ {{price}}",
     "photoCredits": "Ảnh:",
-    "allAreas_other": "Xem tất cả {{count}} khu vực"
+    "allAreas_other": "Xem tất cả {{count}} khu vực",
+    "agents": "Trò chuyện với agent địa phương"
   },
   "search": {
     "title": "Nhà đang bán",
@@ -1116,12 +1113,6 @@
     "altHint": "Bếp có đảo bằng đá",
     "position": "Vị trí",
     "first": "1, ảnh bìa",
-    "light": "Chụp lúc",
-    "lights": {
-      "none": "Chưa chọn",
-      "day": "Ban ngày",
-      "night": "Ban đêm"
-    },
     "saved": "Đã lưu ảnh.",
     "saveError": "Không lưu được ảnh. Vui lòng thử lại.",
     "remove": "Xóa",

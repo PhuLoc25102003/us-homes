@@ -116,7 +116,7 @@
   --shadow-md: 0 6px 16px -4px rgb(0 0 0 / 0.14);
 
   --text-*: initial;
-  --text-hero: clamp(2.75rem, 8.47vw, 7.625rem);
+  --text-hero: clamp(2.75rem, 6.6vw, 6rem);
   --text-hero--line-height: 1;
   --text-hero--letter-spacing: -0.035em;
   --text-section: clamp(2.5rem, 6.1vw, 5.5rem);
@@ -237,6 +237,11 @@ body {
   line-height: 1.55;
 }
 
+/* Trang mở đầu bằng ảnh bo góc: nền trắng hẳn. Giao diện tối giữ nền chung để thanh tìm nhà vẫn nổi. */
+:root:not([data-theme='dark']) body:has([data-full-bleed='inset']) {
+  background: var(--surface);
+}
+
 /* Lề trang tràn viền: 64px ở 1440px, co theo màn hình, nội dung không rộng quá 1312px. */
 @utility gutter {
   padding-inline: max(clamp(1rem, 4.45vw, 4rem), calc(50% - 41rem));
@@ -312,18 +317,6 @@ div.maplibregl-map {
  * Chuyển động. Chỉ đổi vị trí, tỉ lệ và vùng cắt, không ẩn nội dung: trình duyệt cũ hoặc người dùng
  * chọn giảm chuyển động vẫn thấy đủ trang ngay.
  */
-@property --sun-r {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 0px;
-}
-
-@property --sun-x {
-  syntax: '<percentage>';
-  inherits: true;
-  initial-value: 0%;
-}
-
 @keyframes rise-in {
   from {
     clip-path: inset(-20% 0 100%);
@@ -332,32 +325,6 @@ div.maplibregl-map {
   to {
     clip-path: inset(-20% 0);
     transform: none;
-  }
-}
-
-@keyframes sunrise {
-  from {
-    --sun-r: 0px;
-    --sun-x: 12%;
-  }
-}
-
-/* Mặt trời mới đi ngang qua, che dần mặt trời cũ. */
-@keyframes eclipse {
-  from {
-    clip-path: circle(50% at 150% 50%);
-  }
-  to {
-    clip-path: circle(50% at 50% 50%);
-  }
-}
-
-@keyframes unveil {
-  from {
-    clip-path: inset(0 0 45%);
-  }
-  to {
-    clip-path: inset(0);
   }
 }
 
@@ -458,19 +425,6 @@ div.maplibregl-map {
   }
 }
 
-@utility animate-eclipse {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: eclipse 1100ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  }
-}
-
-/* Mặt trời trang chủ mở ra và trôi tới chỗ nghỉ, một lần khi mở trang. */
-@utility sunrise {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: sunrise 1600ms cubic-bezier(0.16, 1, 0.3, 1) 200ms backwards;
-  }
-}
-
 /*
  * Header nằm trên ảnh: trong suốt ở đầu trang, đặc dần khi cuộn. Trình duyệt chưa hỗ trợ thì header
  * đặc ngay từ đầu.
@@ -486,44 +440,6 @@ div.maplibregl-map {
     animation: header-solid linear both;
     animation-timeline: scroll();
     animation-range: 0 8rem;
-  }
-}
-
-/* Ảnh lớn mở dần theo tay cuộn. Chỉ dùng cho ảnh ở giữa trang, không dùng cho chữ. */
-@utility unveil {
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      animation: unveil linear both;
-      animation-timeline: view();
-      animation-range: entry 10% cover 35%;
-    }
-  }
-}
-
-/*
- * Dãy ô cửa của phần nhà mới nhất, trên màn rộng. Ô đầu mở sẵn; rê chuột hoặc đi phím tới ô nào thì ô đó
- * mở ra và sáng như ban ngày, các ô khác khép lại và tối đi (`data-night` là lớp tối trên ảnh).
- */
-@utility window-row {
-  @media (width >= 64rem) {
-    & > li {
-      flex: 1 1 0;
-      transition: flex-grow 900ms cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    & [data-night] {
-      opacity: 1;
-      transition: opacity 900ms cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    &:not(:has(> li:hover, > li :focus-visible)) > li:first-child,
-    & > li:is(:hover, :has(:focus-visible)) {
-      flex-grow: 2.4;
-
-      & [data-night] {
-        opacity: 0;
-      }
-    }
   }
 }
 
@@ -554,7 +470,7 @@ div.maplibregl-map {
   animation: page-in 420ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
 }
 
-/* Đổi sáng tối: màu mới mở ra từ nút vừa bấm, như mặt trời ở trang chủ. */
+/* Đổi sáng tối: màu mới mở ra từ nút vừa bấm, từ nhỏ tới phủ kín. */
 @keyframes theme-open {
   from {
     clip-path: circle(0 at var(--theme-x) var(--theme-y));

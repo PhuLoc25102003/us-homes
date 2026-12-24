@@ -27,11 +27,7 @@
     "subtitle": "미국 전역에서 판매 중인 집을 검색하세요.",
     "placeholder": "San Jose 또는 95112로 검색해 보세요",
     "submit": "집 검색",
-    "night": "밤의 모습도 보고",
-    "day": "낮의 모습도 보세요",
-    "dragSun": "해를 끌어 집 위로 움직여 보세요",
-    "sun": "해의 위치",
-    "viewHome": "이 집 보기",
+    "submitShort": "검색",
     "newest": "새로 나온 집",
     "seeAll": "모든 집 보기",
     "seeAllCount_other": "집 {{count}}채 모두 보기",
@@ -41,7 +37,8 @@
     "areas": "지역별로 보기",
     "areaHomes_other": "{{count}}채, {{price}}부터",
     "photoCredits": "사진:",
-    "allAreas_other": "지역 {{count}}곳 모두 보기"
+    "allAreas_other": "지역 {{count}}곳 모두 보기",
+    "agents": "지역 에이전트와 상담하세요"
   },
   "search": {
     "title": "판매 중인 집",
@@ -1116,12 +1113,6 @@
     "altHint": "석재 아일랜드가 있는 주방",
     "position": "순서",
     "first": "1, 대표 사진",
-    "light": "촬영 시간",
-    "lights": {
-      "none": "설정 안 함",
-      "day": "낮",
-      "night": "밤"
-    },
     "saved": "사진을 저장했습니다.",
     "saveError": "사진을 저장하지 못했습니다. 다시 시도해 주세요.",
     "remove": "삭제",

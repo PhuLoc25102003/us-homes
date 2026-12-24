@@ -16,9 +16,8 @@ import { useCreateSellerRequest } from '../hooks';
 
 type FieldName = 'address' | 'phone' | 'contactConsent';
 
-/** Chỉ có đường gạch dưới, như ô tìm nhà ở đầu trang chủ. */
-const UNDERLINED =
-  'min-h-12 rounded-none border-0 border-b border-text bg-transparent px-0 text-h3 outline-none! focus-visible:border-b-2 focus-visible:border-primary';
+/** Dáng viên thuốc, cùng kiểu với thanh tìm nhà và nút gửi. */
+const PILL = 'min-h-14 rounded-full px-6';
 
 /** Chủ nhà hỏi giá bán. TCPA: câu đồng ý gửi đi luôn là câu đang hiển thị, lưu làm bằng chứng. */
 export function SellerRequestForm({
@@ -68,7 +67,7 @@ export function SellerRequestForm({
   const describedBy = (name: FieldName) => (errors[name] ? `${id}-${name}-error` : undefined);
   const field = (name: 'address' | 'phone') => ({
     id: `${id}-${name}`,
-    className: UNDERLINED,
+    className: PILL,
     invalid: Boolean(errors[name]),
     'aria-describedby': describedBy(name),
     ...form.register(name),
@@ -105,7 +104,11 @@ export function SellerRequestForm({
       {children}
       <div className="flex flex-col">
         {botCheck}
-        <Button type="submit" loading={isSubmitting} className="px-8 sm:self-start">
+        <Button
+          type="submit"
+          loading={isSubmitting}
+          className="min-h-14 px-8 font-semibold sm:self-start"
+        >
           {t('sell.submit')}
         </Button>
       </div>

@@ -480,26 +480,20 @@ export async function fetchArea(state: string, citySlug: string, zip: string | n
 export type Area = Awaited<ReturnType<typeof fetchArea>>;
 
 /** Số nhà ở phần "Nhà mới nhất" của trang chủ. */
-const NEWEST_COUNT = 3;
+const NEWEST_COUNT = 5;
 
 /** Dữ liệu trang chủ, gọi ở server. Phần nào không tải được thì là `null`. */
 export async function fetchHomePage(api: Api) {
-  const [featured, newest, areas] = await Promise.all([
-    orNull(api.GET('/api/v1/listings/featured')),
-    // Lấy dư một nhà để bỏ căn đã nằm ở đầu trang.
+  const [newest, areas] = await Promise.all([
     orNull(
       api.GET('/api/v1/listings', {
-        params: { query: { status: 'active', sort: 'newest', limit: NEWEST_COUNT + 1 } },
+        params: { query: { status: 'active', sort: 'newest', limit: NEWEST_COUNT } },
       }),
     ),
     orNull(api.GET('/api/v1/listings/areas')),
   ]);
-  const top = featured?.data ?? null;
   return {
-    featured: top,
-    newest: newest
-      ? newest.data.filter((home) => home.id !== top?.home.id).slice(0, NEWEST_COUNT)
-      : null,
+    newest: newest?.data ?? null,
     areas: areas?.data ?? [],
     totalHomes: areas?.meta.totalHomes ?? null,
     totalAreas: areas?.meta.totalAreas ?? 0,

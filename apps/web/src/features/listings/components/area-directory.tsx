@@ -13,7 +13,7 @@ import { useLocalePath } from '@/lib/use-locale-path';
 import { cn, formatUsd } from '@/lib/utils';
 import { areaPhoto } from '../area-photos';
 import { busiest, groupByState } from '../place';
-import { AreaSun } from './area-sun';
+import { AreaStage } from './area-stage';
 import { PhotoCredits } from './photo-credits';
 
 /** Ít hơn mức này thì nhìn là thấy hết: không cần ô lọc, không thu gọn. */
@@ -24,9 +24,8 @@ const PER_STATE = 5;
 const JUMP_FROM = 4;
 
 /**
- * Mọi thành phố có nhà bán, xếp theo bang: vài thành phố hay vài trăm đều một kiểu. Cùng cách trình bày
- * với phần khu vực ở trang chủ nhưng nền theo giao diện sáng hoặc tối: mặt trời đứng yên một bên, rê vào
- * tên nào thì hiện nơi đó. Màn hẹp không rê được nên mỗi hàng có ảnh nhỏ. Chữ lọc không lên URL, để HTML
+ * Mọi thành phố có nhà bán, xếp theo bang: vài thành phố hay vài trăm đều một kiểu. Ảnh lớn đứng yên một
+ * bên, rê vào tên nào thì hiện nơi đó. Màn hẹp không rê được nên mỗi hàng có ảnh nhỏ. Chữ lọc không lên URL, để HTML
  * tĩnh có đủ link cho máy tìm kiếm.
  */
 export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
@@ -54,17 +53,17 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
   return (
     <div className="gutter grid gap-x-20 bg-bg lg:grid-cols-2 xl:gap-x-28 dark:bg-surface-muted">
       <div className="max-lg:hidden">
-        {/* Đứng yên khi cuộn danh sách dài; màn thấp thì thu nhỏ để luôn thấy trọn. */}
-        <AreaSun
+        {/* Đứng yên khi cuộn danh sách dài. Cao vừa đủ để ít nơi thì cả trang gọn trong một màn hình. */}
+        <AreaStage
           areas={items}
           active={active}
           // Màn hẹp ẩn khung này nên chỉ cần bản nhỏ nhất.
           sizes="(min-width: 1024px) 40rem, 1px"
-          className="sticky top-28 my-16 w-[min(100%,calc(100dvh-10rem))] bg-surface-muted text-text-muted dark:bg-surface"
+          className="sticky top-28 my-10 h-[clamp(20rem,calc(100dvh-22rem),40rem)] bg-surface-muted text-text-muted dark:bg-surface"
         />
       </div>
-      <div className="flex min-w-0 flex-col gap-8 py-10 lg:gap-10 lg:py-16">
-        <h1 className="font-display text-section font-light text-balance">{t('area.allTitle')}</h1>
+      <div className="flex min-w-0 flex-col gap-6 py-10">
+        <h1 className="font-display text-city font-light text-balance">{t('area.allTitle')}</h1>
         {isLong ? (
           <div className="relative max-w-md">
             <label htmlFor={id} className="sr-only">
@@ -114,10 +113,14 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
           </div>
         ) : (
           groups.map((group) => (
-            <section key={group.state} aria-labelledby={`state-${group.state}`}>
+            <section
+              key={group.state}
+              aria-labelledby={`state-${group.state}`}
+              className="-mt-6 grid border-t border-border-strong/50 first-of-type:mt-0 sm:grid-cols-[8.5rem_minmax(0,1fr)]"
+            >
               <h2
                 id={`state-${group.state}`}
-                className="mb-3 scroll-mt-28 font-medium text-text-muted"
+                className="scroll-mt-28 pt-4 text-text-muted sm:max-lg:pt-8 lg:pt-5"
               >
                 {group.name}
               </h2>
@@ -127,15 +130,15 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
                   <li
                     key={path}
                     hidden={group.isFolded && !group.top.some((area) => area.path === path)}
-                    className="border-t border-border-strong/50"
+                    className="not-first:border-t not-first:border-border"
                   >
                     <AppLink
                       href={toPath(path)}
                       onMouseEnter={() => setPicked(path)}
                       onFocus={() => setPicked(path)}
-                      className="flex items-center gap-4 py-3 lg:py-4"
+                      className="flex items-center gap-4 py-3"
                     >
-                      <span className="relative size-16 shrink-0 overflow-hidden rounded-full bg-surface lg:hidden">
+                      <span className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-surface lg:hidden">
                         {photo ? (
                           <Image
                             src={photo.src}
@@ -174,7 +177,7 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
               {group.canFold ? (
                 <Button
                   variant="ghost"
-                  className="mt-1 -ms-4 underline underline-offset-4"
+                  className="-ms-4 mb-2 justify-self-start underline underline-offset-4 sm:col-start-2"
                   aria-expanded={!group.isFolded}
                   onClick={() =>
                     setExpanded(

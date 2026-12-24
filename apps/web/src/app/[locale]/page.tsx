@@ -26,24 +26,29 @@ export async function generateMetadata({ params }: PageProps<'/[locale]'>): Prom
 export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
-  const [{ featured, newest, areas, totalAreas, totalHomes }, agents] = await Promise.all([
+  const [{ newest, areas, totalAreas, totalHomes }, agents] = await Promise.all([
     fetchHomePage(publicApi({ revalidate, tags: ['listings'] })),
     fetchAgents(publicApi({ revalidate, tags: ['agents', 'listings'] })),
   ]);
   return (
     <>
-      <HomeHero featured={featured} locale={locale} t={t} />
-      <HomeSearch locale={locale} t={t} />
-      <RecentHomes />
-      <NewestHomes homes={newest} totalHomes={totalHomes} locale={locale} t={t} />
-      {/* Một thành phố thì không cần danh sách. */}
-      {areas.length > 1 ? <AreaBrowser areas={areas} totalAreas={totalAreas} /> : null}
-      <section aria-labelledby="sell-title" className="gutter py-16 lg:py-24">
-        <SellPanel titleAs="h2" t={t}>
-          <SellLoginHint />
-        </SellPanel>
-      </section>
-      <HomeAgents agents={agents} locale={locale} t={t} />
+      <HomeHero t={t}>
+        <HomeSearch locale={locale} t={t} />
+      </HomeHero>
+      <div className="flex flex-col gap-22 pt-28 pb-22 lg:gap-34 lg:pt-40 lg:pb-34">
+        <RecentHomes />
+        <NewestHomes homes={newest} totalHomes={totalHomes} locale={locale} t={t} />
+        {/* Một thành phố thì không cần danh sách. */}
+        {areas.length > 1 ? (
+          <AreaBrowser areas={areas} totalAreas={totalAreas} locale={locale} t={t} />
+        ) : null}
+        <section aria-labelledby="sell-title" className="gutter">
+          <SellPanel titleAs="h2" t={t}>
+            <SellLoginHint />
+          </SellPanel>
+        </section>
+        <HomeAgents agents={agents} locale={locale} t={t} />
+      </div>
     </>
   );
 }

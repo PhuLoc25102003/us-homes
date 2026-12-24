@@ -27,11 +27,7 @@
     "subtitle": "Search homes for sale across the United States.",
     "placeholder": "Try San Jose or 95112",
     "submit": "Search homes",
-    "night": "See it by night",
-    "day": "and by day",
-    "dragSun": "Drag the sun across the house",
-    "sun": "Sun position",
-    "viewHome": "View this home",
+    "submitShort": "Search",
     "newest": "Newest homes",
     "seeAll": "See all homes",
     "seeAllCount_one": "See {{count}} home",
@@ -44,7 +40,8 @@
     "areaHomes_other": "{{count}} homes from {{price}}",
     "photoCredits": "Photos:",
     "allAreas_one": "See {{count}} area",
-    "allAreas_other": "See all {{count}} areas"
+    "allAreas_other": "See all {{count}} areas",
+    "agents": "Talk to a local agent"
   },
   "search": {
     "title": "Homes for sale",
@@ -1148,12 +1145,6 @@
     "altHint": "Kitchen with a stone island",
     "position": "Position",
     "first": "1, cover",
-    "light": "Taken",
-    "lights": {
-      "none": "Not set",
-      "day": "By day",
-      "night": "At night"
-    },
     "saved": "Photos saved.",
     "saveError": "We could not save the photos. Please try again.",
     "remove": "Delete",

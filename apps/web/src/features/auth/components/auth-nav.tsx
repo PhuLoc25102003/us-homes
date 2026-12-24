@@ -65,7 +65,7 @@ export function AuthNav({ inMenu = false }: Props) {
           {t('nav.login')}
         </AppLink>
       </Button>
-      <Button asChild variant="highlight" className={inMenu ? undefined : 'me-4 ms-2'}>
+      <Button asChild variant="light" className={inMenu ? undefined : 'me-4 ms-2'}>
         <AppLink href={toPath(routes.signup)} aria-haspopup="dialog" onClick={openDialog('signup')}>
           {t('nav.signup')}
         </AppLink>
