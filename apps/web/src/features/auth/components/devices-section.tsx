@@ -1,6 +1,7 @@
 'use client';
 
 import type { Device } from '@homes/shared';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AccountError } from '@/components/common/account-error';
@@ -10,6 +11,9 @@ import { LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDevices, useEndDevices } from '../hooks';
+
+/** Đăng nhập lâu ngày thì có vài chục máy: chỉ hiện vài máy, còn lại mở khi cần. */
+const FEW = 3;
 
 function useDeviceName() {
   const { t } = useTranslation();
@@ -24,7 +28,7 @@ function DeviceRow({ device }: { device: Device }) {
   const name = useDeviceName()(device);
   const end = useEndDevices(device.id);
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-3">
+    <li className="flex items-center justify-between gap-3 border-b border-border py-3">
       <div className="min-w-0">
         <p className="font-medium break-words">{name}</p>
         <p className="text-small text-text-muted">
@@ -59,6 +63,7 @@ function DeviceRow({ device }: { device: Device }) {
 /** Nơi đang đăng nhập, và đăng xuất từ xa. */
 export function DevicesSection() {
   const { t } = useTranslation();
+  const [showsAll, setShowsAll] = useState(false);
   const devices = useDevices();
   const endOthers = useEndDevices();
 
@@ -73,28 +78,42 @@ export function DevicesSection() {
     if (!devices.data) {
       return <AccountError error={devices.error} onRetry={() => void devices.refetch()} />;
     }
+    // Máy đang dùng đứng đầu, rồi tới máy mới dùng gần nhất.
+    const sorted = devices.data.toSorted((a, b) => Number(b.isCurrent) - Number(a.isCurrent));
+    const hiddenCount = sorted.length - FEW;
     return (
       <>
-        <ul className="flex flex-col border-t border-border">
-          {devices.data.map((device) => (
+        {/* Mở hết thì danh sách tự cuộn, không đẩy các mục bên dưới đi xa. */}
+        <ul className="flex max-h-96 flex-col overflow-y-auto border-t border-border">
+          {(showsAll ? sorted : sorted.slice(0, FEW)).map((device) => (
             <DeviceRow key={device.id} device={device} />
           ))}
         </ul>
-        {devices.data.length > 2 ? (
-          <Button
-            variant="secondary"
-            className="self-start"
-            loading={endOthers.isPending}
-            onClick={() =>
-              endOthers.mutate(undefined, {
-                onSuccess: () => toast.success(t('devices.othersEnded')),
-                onError: () => toast.error(t('devices.endFailed')),
-              })
-            }
-          >
-            {t('devices.endOthers')}
-          </Button>
-        ) : null}
+        <div className="flex gap-2 empty:hidden max-sm:flex-col">
+          {hiddenCount > 0 ? (
+            <Button
+              variant="secondary"
+              aria-expanded={showsAll}
+              onClick={() => setShowsAll(!showsAll)}
+            >
+              {showsAll ? t('devices.showFewer') : t('devices.showAll', { total: sorted.length })}
+            </Button>
+          ) : null}
+          {sorted.length > 2 ? (
+            <Button
+              variant="secondary"
+              loading={endOthers.isPending}
+              onClick={() =>
+                endOthers.mutate(undefined, {
+                  onSuccess: () => toast.success(t('devices.othersEnded')),
+                  onError: () => toast.error(t('devices.endFailed')),
+                })
+              }
+            >
+              {t('devices.endOthers')}
+            </Button>
+          ) : null}
+        </div>
       </>
     );
   };

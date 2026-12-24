@@ -7,27 +7,14 @@ import { orNull } from '@/lib/api/or-null';
 import type { Api } from '@/lib/api/types';
 import { routes } from '@/lib/routes';
 
+export { meOptions } from '@/lib/api/me';
+
 export const authKeys = {
   me: ['auth', 'me'] as const,
   mfa: [...accountKey, 'mfa'] as const,
   passkeys: [...accountKey, 'passkeys'] as const,
   devices: [...accountKey, 'devices'] as const,
 };
-
-/** Người dùng hiện tại, `null` khi chưa đăng nhập (401 không phải lỗi). */
-export function meOptions(api: Api) {
-  return queryOptions({
-    queryKey: authKeys.me,
-    queryFn: async (): Promise<AuthUser | null> => {
-      const { data, error, response } = await api.GET('/api/v1/users/me');
-      if (response.status === 401) return null;
-      if (!data) throw toHttpError(response.status, error);
-      return data.data.user;
-    },
-    retry: false,
-    staleTime: 5 * 60_000,
-  });
-}
 
 export function mfaOptions(api: Api) {
   return queryOptions({

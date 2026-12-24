@@ -40,7 +40,7 @@ export function RemovePasskey({ id, name }: { id: string; name: string }) {
         <AlertDialogTitle>{t('passkeys.removeTitle', { name })}</AlertDialogTitle>
         <AlertDialogDescription>{t('passkeys.removeHint')}</AlertDialogDescription>
         <FieldError>{remove.isError ? t('passkeys.removeFailed') : null}</FieldError>
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2 max-sm:*:flex-auto">
           <AlertDialogCancel asChild>
             <Button variant="secondary">{t('passkeys.keep')}</Button>
           </AlertDialogCancel>

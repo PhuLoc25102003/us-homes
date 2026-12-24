@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { dateOfDay, dayOfDate, FORMAT_LOCALE, formatDay } from '@/lib/format-day';
 import { useLocale } from '@/lib/use-locale';
 import { cn, localDay } from '@/lib/utils';
-import { useCalendarDays } from '../hooks';
+import { useCalendarDays, useLiveCalendar } from '../hooks';
 import { AddNote } from './add-note';
 import { DayAgenda } from './day-agenda';
 import { KINDS } from './kinds';
@@ -68,6 +68,7 @@ function MonthAndDay({ agentId, isManager, today }: Props & { today: string }) {
   const [picked, setPicked] = useQueryState('day', parseAsString);
   const day = isDay(picked) ? picked : null;
   const [month, setMonth] = useState(() => dateOfDay(day ?? today));
+  useLiveCalendar();
   const calendar = useCalendarDays({ ...gridOf(month), today, agentId });
   const days = calendar.data ?? NO_DAYS;
   const monthKey = dayOfDate(month).slice(0, 7);
@@ -75,11 +76,11 @@ function MonthAndDay({ agentId, isManager, today }: Props & { today: string }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-small text-text-muted">
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-small text-text-muted max-sm:grid max-sm:w-full max-sm:grid-cols-5 max-sm:gap-x-1 max-sm:text-center max-sm:text-tiny">
           {LEGEND.map(({ kind, label }) => {
             const { icon: Icon, chip } = KINDS[kind];
             return (
-              <li key={kind} className="flex items-center gap-2">
+              <li key={kind} className="flex items-center gap-2 max-sm:flex-col max-sm:gap-1">
                 <span className={cn('grid size-6 place-items-center rounded-sm', chip)}>
                   <Icon aria-hidden className="size-3.5" />
                 </span>
@@ -89,7 +90,11 @@ function MonthAndDay({ agentId, isManager, today }: Props & { today: string }) {
           })}
         </ul>
         {monthKey === today.slice(0, 7) ? null : (
-          <Button variant="secondary" onClick={() => setMonth(dateOfDay(today))}>
+          <Button
+            variant="secondary"
+            className="max-sm:w-full"
+            onClick={() => setMonth(dateOfDay(today))}
+          >
             {t('calendar.today')}
           </Button>
         )}

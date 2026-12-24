@@ -15,9 +15,7 @@ import { useLocale } from '@/lib/use-locale';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { cn } from '@/lib/utils';
 import { useStaff } from '../hooks';
-import { ChangeStaffRole } from './change-staff-role';
-import { RemoveStaff } from './remove-staff';
-import { ResetStaffMfa } from './reset-staff-mfa';
+import { StaffMenu } from './staff-menu';
 
 const STAFF_ROLES = ['AGENT', 'BROKER_ADMIN', 'ADMIN'] as const;
 
@@ -42,7 +40,7 @@ export function StaffList({ canManage }: { canManage: boolean }) {
         const Shield = mfaEnabled ? ShieldCheck : ShieldAlert;
         return (
           <MessageItem key={id}>
-            <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 xl:grid-cols-[auto_minmax(0,1fr)_8rem_17rem]">
+            <div className="grid grid-cols-[auto_minmax(0,1fr)_2.75rem] items-center gap-x-4 gap-y-3 xl:grid-cols-[auto_minmax(0,1fr)_8rem_17rem_2.75rem]">
               <Initials name={name} />
               <div className="min-w-0">
                 <h2 className="text-h3 font-semibold break-words">
@@ -88,18 +86,12 @@ export function StaffList({ canManage }: { canManage: boolean }) {
                   </p>
                 ) : null}
               </div>
+              {isSelf || !(canManage || mfaEnabled) ? null : (
+                <div className="col-start-3 row-start-1 xl:col-start-5">
+                  <StaffMenu member={{ id, name, role, mfaEnabled }} canManage={canManage} />
+                </div>
+              )}
             </div>
-            {isSelf || !(canManage || mfaEnabled) ? null : (
-              <div className="mt-2 flex flex-wrap gap-2 sm:ps-14">
-                {canManage ? (
-                  <>
-                    <ChangeStaffRole id={id} name={name} role={role} />
-                    <RemoveStaff id={id} name={name} />
-                  </>
-                ) : null}
-                {mfaEnabled ? <ResetStaffMfa id={id} name={name} /> : null}
-              </div>
-            )}
           </MessageItem>
         );
       }}

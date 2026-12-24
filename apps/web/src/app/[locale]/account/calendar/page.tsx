@@ -4,7 +4,7 @@ import { PageHeading } from '@/components/common/page-heading';
 import { TabNav } from '@/components/common/tab-nav';
 import { meOptions } from '@/features/auth/queries';
 import { Calendar } from '@/features/calendar/components/calendar';
-import { InboxAgentFilter } from '@/features/leads/components/inbox-agent-filter';
+import { InboxAgentFilter } from '@/features/leads/components/inbox-filters';
 import { TourList } from '@/features/leads/components/lead-list';
 import { toursOptions } from '@/features/leads/queries';
 import { assigneesOptions } from '@/lib/api/assignees';
@@ -38,9 +38,8 @@ export default async function CalendarPage({ params, searchParams }: Props) {
   ]);
   return (
     <>
-      <PageHeading title={t('calendar.title')} />
       <HydrationBoundary state={dehydrate(queryClient)}>
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <PageHeading title={t('calendar.title')}>
           <TabNav
             label={t('calendar.title')}
             tabs={[
@@ -56,8 +55,8 @@ export default async function CalendarPage({ params, searchParams }: Props) {
               },
             ]}
           />
-          {canAssign ? <InboxAgentFilter /> : null}
-        </div>
+          {canAssign ? <InboxAgentFilter className="max-sm:w-full sm:w-52" /> : null}
+        </PageHeading>
         {isVisits ? (
           <TourList
             agentId={agentId}
