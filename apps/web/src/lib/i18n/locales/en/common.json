@@ -472,7 +472,6 @@
     "scrollZoom": "Use Ctrl + scroll to zoom the map",
     "scrollZoomMac": "Use ⌘ + scroll to zoom the map",
     "touchMove": "Use two fingers to move the map",
-    "cluster": "{{count}} homes here. Zoom in",
     "count_one": "{{count}} home in this map area",
     "count_other": "{{count}} homes in this map area",
     "empty": "No homes in this map area. Move the map or zoom out.",

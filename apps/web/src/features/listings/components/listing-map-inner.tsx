@@ -2,7 +2,7 @@
 
 import type { Bbox, ListingCard, MultiPolygonCoordinates } from '@homes/shared';
 import { Layers } from 'lucide-react';
-import { setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
+import { setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +17,7 @@ import MapView, {
 } from 'react-map-gl/maplibre';
 import { Button } from '@/components/ui/button';
 import { cn, formatUsd, formatUsdShort } from '@/lib/utils';
+import { crowdedIds } from '../map-dots';
 import { MapHomeCard } from './map-home-card';
 
 // MapLibre 6 không tự tìm được file worker khi đã qua bundler; thiếu thì bản đồ trống.
@@ -68,42 +69,6 @@ function clearMarkerRole(marker: MarkerInstance | null) {
   element?.setAttribute('aria-label', '');
 }
 
-const SOURCE = 'homes';
-
-type Mark =
-  | { kind: 'home'; id: string }
-  | { kind: 'cluster'; id: number; count: number; longitude: number; latitude: number };
-
-function toGeoJson(listings: ListingCard[]) {
-  return {
-    type: 'FeatureCollection' as const,
-    features: listings.map(({ id, longitude, latitude }) => ({
-      type: 'Feature' as const,
-      properties: { id },
-      geometry: { type: 'Point' as const, coordinates: [longitude, latitude] },
-    })),
-  };
-}
-
-/** Cụm và nhà lẻ mà MapLibre đang hiện. Một điểm có thể nằm ở nhiều tile nên phải bỏ trùng. */
-function readMarks(map: MapRef): Mark[] {
-  if (!map.getSource(SOURCE)) return [];
-  const marks = new Map<string, Mark>();
-  for (const { geometry, properties } of map.querySourceFeatures(SOURCE)) {
-    if (geometry.type !== 'Point') continue;
-    if (properties.cluster) {
-      const [longitude = 0, latitude = 0] = geometry.coordinates;
-      const id = Number(properties.cluster_id);
-      const count = Number(properties.point_count);
-      marks.set(`cluster-${id}`, { kind: 'cluster', id, count, longitude, latitude });
-    } else {
-      const id = String(properties.id);
-      marks.set(id, { kind: 'home', id });
-    }
-  }
-  return [...marks.values()];
-}
-
 /** Khung đang xem, cắt về giới hạn kinh độ vì bản đồ thu nhỏ có thể lặp lại thế giới. */
 function visibleBbox(map: MapRef): Bbox {
   const [[west, south], [east, north]] = map.getBounds().toArray();
@@ -143,14 +108,15 @@ export default function ListingMapInner({
 }: ListingMapProps) {
   const { t } = useTranslation();
   const map = useRef<MapRef>(null);
-  const [marks, setMarks] = useState<Mark[]>([]);
+  /** Chưa biết mức phóng thì nhà nào cũng là chấm. */
+  const [zoom, setZoom] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isSatellite, setIsSatellite] = useState(false);
   /** Lớp chữ đầu tiên của kiểu bản đồ: ảnh vệ tinh và ranh giới nằm dưới, để tên đường vẫn đọc được. */
   const [labelLayer, setLabelLayer] = useState<string>();
   const [colors] = useState(brandColors);
-  const homes = new Map(listings.map((home) => [home.id, home]));
-  const selected = selectedId ? homes.get(selectedId) : undefined;
+  const selected = listings.find(({ id }) => id === selectedId);
+  const crowded = crowdedIds(listings, zoom);
 
   const [initialViewState] = useState(() => {
     if (bbox) return { bounds: bbox };
@@ -170,25 +136,6 @@ export default function ListingMapInner({
     isAutoMoving.current = false;
   }, [listings, bbox, boundary]);
 
-  const refreshMarks = () => {
-    if (!map.current) return;
-    const next = readMarks(map.current);
-    // Bản đồ báo rất nhiều lần khi tải; giống hệt lần trước thì không render lại.
-    setMarks((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next));
-  };
-
-  const openCluster = async (
-    { id, longitude, latitude }: Extract<Mark, { kind: 'cluster' }>,
-    originalEvent: MouseEvent,
-  ) => {
-    const source = map.current?.getSource<GeoJSONSource>(SOURCE);
-    if (!source) return;
-    const zoom = await source.getClusterExpansionZoom(id);
-    // Cụm biến mất sau khi mở, nên trả focus về bản đồ cho người dùng bàn phím.
-    map.current?.getCanvas().focus();
-    map.current?.easeTo({ center: [longitude, latitude], zoom }, { originalEvent });
-  };
-
   return (
     <MapView
       ref={map}
@@ -196,19 +143,16 @@ export default function ListingMapInner({
       mapStyle={STYLE_URL}
       // Bản đồ nhỏ giữa một trang dài thì không được giữ mất thao tác cuộn trang.
       cooperativeGestures={!onMove}
-      onLoad={({ target }) =>
-        setLabelLayer(target.getStyle().layers.find(({ type }) => type === 'symbol')?.id)
-      }
-      onIdle={refreshMarks}
+      onLoad={({ target }) => {
+        setZoom(target.getZoom());
+        setLabelLayer(target.getStyle().layers.find(({ type }) => type === 'symbol')?.id);
+      }}
       onMoveEnd={(event) => {
-        refreshMarks();
+        setZoom(event.viewState.zoom);
         if (isAutoMoving.current) return;
         if ('originalEvent' in event && event.originalEvent && map.current) {
           onMove?.(visibleBbox(map.current));
         }
-      }}
-      onSourceData={(event) => {
-        if (event.sourceId === SOURCE && event.isSourceLoaded) refreshMarks();
       }}
       locale={{
         'Map.Title': t('map.label'),
@@ -248,85 +192,60 @@ export default function ListingMapInner({
           />
         </Source>
       ) : null}
-      <Source
-        id={SOURCE}
-        type="geojson"
-        data={toGeoJson(listings)}
-        cluster
-        clusterRadius={44}
-        clusterMaxZoom={16}
-      >
-        {/* Lớp ẩn: MapLibre chỉ tính cụm cho nguồn đang có lớp dùng. Marker thật là nút HTML. */}
-        <Layer id="homes-points" type="circle" paint={{ 'circle-opacity': 0 }} />
-      </Source>
-      {marks.map((mark) => {
-        if (mark.kind === 'cluster') {
-          return (
-            <Marker
-              key={`cluster-${mark.id}`}
-              ref={clearMarkerRole}
-              longitude={mark.longitude}
-              latitude={mark.latitude}
-              onClick={({ originalEvent }) => void openCluster(mark, originalEvent)}
-            >
-              <button
-                type="button"
-                aria-label={t('map.cluster', { count: mark.count })}
-                className="grid size-11 cursor-pointer place-items-center rounded-full border-2 border-primary-fg bg-primary font-semibold text-primary-fg shadow-md"
-              >
-                {mark.count}
-              </button>
-            </Marker>
-          );
-        }
-        const home = homes.get(mark.id);
-        if (!home) return null;
-        const price = (
+      {listings.map((home) => {
+        const isPointed = home.id === pointedId || home.id === selectedId;
+        // Căn đang chỉ tới thì luôn hiện giá, nằm trên các chấm khác.
+        const isDot = crowded.has(home.id) && !isPointed;
+        const tone = isPointed
+          ? 'bg-highlight text-highlight-fg outline-2 outline-primary'
+          : seenIds.includes(home.id)
+            ? 'border-primary bg-surface text-text'
+            : 'border-primary-fg bg-primary text-primary-fg';
+        const mark = isDot ? (
+          <span className={cn('size-3.5 rounded-full border-2 shadow-md', tone)} />
+        ) : (
           <span
             className={cn(
-              'rounded-full px-2.5 py-1 text-tiny font-semibold shadow-md',
-              home.id === pointedId || home.id === selectedId
-                ? 'bg-highlight text-highlight-fg outline-2 outline-primary'
-                : seenIds.includes(home.id)
-                  ? 'border border-primary bg-surface text-text'
-                  : 'bg-primary text-primary-fg',
+              'rounded-full border px-2.5 py-1 text-tiny font-semibold shadow-md',
+              tone,
             )}
           >
             {onMove ? formatUsdShort(home.priceUsd) : formatUsd(home.priceUsd)}
           </span>
         );
-        if (!onMove) {
-          return (
-            <Marker
-              key={home.id}
-              ref={clearMarkerRole}
-              longitude={home.longitude}
-              latitude={home.latitude}
-            >
-              {price}
-            </Marker>
-          );
-        }
         return (
           <Marker
             key={home.id}
             ref={clearMarkerRole}
             longitude={home.longitude}
             latitude={home.latitude}
-            onClick={(event) => {
-              // Không để bản đồ nhận cùng lần bấm, vì nó sẽ đóng popup vừa mở.
-              event.originalEvent.stopPropagation();
-              setSelectedId(home.id);
-            }}
+            style={{ zIndex: isPointed ? 1 : undefined }}
+            onClick={
+              onMove
+                ? (event) => {
+                    // Không để bản đồ nhận cùng lần bấm, vì nó sẽ đóng popup vừa mở.
+                    event.originalEvent.stopPropagation();
+                    setSelectedId(home.id);
+                  }
+                : undefined
+            }
           >
-            <button
-              type="button"
-              // Bắt đầu bằng đúng chữ đang thấy, để người điều khiển bằng giọng nói gọi được.
-              aria-label={`${formatUsdShort(home.priceUsd)}, ${home.addressLine}`}
-              className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center"
-            >
-              {price}
-            </button>
+            {onMove ? (
+              <button
+                type="button"
+                // Bắt đầu bằng đúng chữ đang thấy, để người điều khiển bằng giọng nói gọi được.
+                aria-label={`${formatUsdShort(home.priceUsd)}, ${home.addressLine}`}
+                className={cn(
+                  'flex cursor-pointer items-center justify-center rounded-full',
+                  // Các chấm đứng sát nhau: vùng bấm 44 px sẽ che mất chấm bên cạnh.
+                  isDot ? 'size-6 transition-transform hover:scale-125' : 'min-h-11 min-w-11',
+                )}
+              >
+                {mark}
+              </button>
+            ) : (
+              mark
+            )}
           </Marker>
         );
       })}

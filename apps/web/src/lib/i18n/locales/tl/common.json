@@ -472,7 +472,6 @@
     "scrollZoom": "Gamitin ang Ctrl + scroll para i-zoom ang mapa",
     "scrollZoomMac": "Gamitin ang ⌘ + scroll para i-zoom ang mapa",
     "touchMove": "Gumamit ng dalawang daliri para igalaw ang mapa",
-    "cluster": "{{count}} bahay dito. Mag-zoom in",
     "count_one": "{{count}} bahay sa bahaging ito ng mapa",
     "count_other": "{{count}} bahay sa bahaging ito ng mapa",
     "empty": "Walang bahay sa bahaging ito ng mapa. Igalaw ang mapa o mag-zoom out.",

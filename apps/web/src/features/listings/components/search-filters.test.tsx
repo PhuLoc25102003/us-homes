@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listingKeys } from '../queries';
 import { AppliedFilters, ClearFilters, SearchFilters } from './search-filters';
 
+const original = window.matchMedia('');
 const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
 const open = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 const minPrice = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Min price' });
@@ -36,6 +37,7 @@ function renderFilters(searchParams = '', areas = AREAS) {
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
   vi.useRealTimers();
+  vi.mocked(window.matchMedia).mockReset().mockReturnValue(original);
   onUrlUpdate.mockReset();
 });
 
@@ -171,5 +173,18 @@ describe('SearchFilters', () => {
     const dialog = screen.getByRole('dialog', { name: 'Filters' });
     expect(within(dialog).getByRole('textbox', { name: 'Min price' })).toHaveValue('100000');
     expect(within(dialog).getByRole('button', { name: 'Clear filters' })).toBeInTheDocument();
+  });
+
+  it('màn rộng thì hộp Filters không lặp lại điều kiện đã có nút riêng trên thanh', () => {
+    vi.mocked(window.matchMedia).mockImplementation(
+      (query) => ({ ...original, matches: !query.includes('96rem') }) as MediaQueryList,
+    );
+    renderFilters('?beds=3&minPrice=100000&minYear=1990&maxMonthly=4000');
+    open('Filters 2');
+    const dialog = within(screen.getByRole('dialog', { name: 'Filters' }));
+    expect(dialog.queryByRole('textbox', { name: 'Min price' })).not.toBeInTheDocument();
+    expect(dialog.queryByRole('radio', { name: '3+' })).not.toBeInTheDocument();
+    expect(dialog.getByRole('textbox', { name: /^Most you want to pay/ })).toHaveValue('4000');
+    expect(dialog.getByRole('textbox', { name: 'Built in or after' })).toHaveValue('1990');
   });
 });

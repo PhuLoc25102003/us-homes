@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { useIsWide } from '@/lib/use-is-wide';
 import { cn } from '@/lib/utils';
 import { describeEach, describeMonthly, describePrice, describeRooms } from '../describe-filters';
 import { useHomeCount } from '../hooks';
@@ -150,6 +151,9 @@ function FilterMenu({
 export function SearchFilters() {
   const { t } = useTranslation();
   const id = useId();
+  const isLg = useIsWide('lg');
+  const isXl = useIsWide('xl');
+  const is2xl = useIsWide('2xl');
   const [state, setState] = useQueryStates(searchParsers);
   const { beds, baths, type, bbox, minSqft, minYear, maxHoa, keyword, openHouse } = state;
   const moreCount = [minSqft, minYear, maxHoa, keyword, openHouse].filter(
@@ -166,15 +170,13 @@ export function SearchFilters() {
     { value: null, label: t('filters.any') },
     ...ROOMS.map((count) => ({ value: count, label: `${count}+` })),
   ];
-  const onCount =
-    moreCount + [price, monthly, rooms, type].filter((value) => Boolean(value)).length;
-  const isFiltered = Boolean(place.city || place.state || place.zip || onCount || bbox);
 
   const sections = [
     {
       name: t('filters.price'),
       value: price,
       className: 'lg:inline-flex',
+      isOnBar: isLg,
       hasHeading: true,
       fields: (
         <>
@@ -210,6 +212,7 @@ export function SearchFilters() {
       name: t('filters.rooms'),
       value: rooms,
       className: 'lg:inline-flex',
+      isOnBar: isLg,
       fields: (
         <>
           <ChoicePills
@@ -235,6 +238,7 @@ export function SearchFilters() {
       name: t('filters.type'),
       value: type ? t(`filters.types.${type}`) : null,
       className: 'xl:inline-flex',
+      isOnBar: isXl,
       fields: (
         <>
           <ChoicePills
@@ -254,12 +258,24 @@ export function SearchFilters() {
       name: t('filters.monthly'),
       value: monthly,
       className: '2xl:inline-flex',
+      isOnBar: is2xl,
       hasHeading: true,
       fields: (
         <MonthlyFilter value={{ maxMonthly, downUsd }} onChange={(next) => void setState(next)} />
       ),
     },
   ];
+  // Điều kiện nào có nút riêng trên thanh thì không lặp lại trong hộp "Filters".
+  const inDialog = sections.filter(({ isOnBar }) => !isOnBar);
+  const onCount = moreCount + inDialog.filter(({ value }) => Boolean(value)).length;
+  const isFiltered = Boolean(
+    place.city ||
+    place.state ||
+    place.zip ||
+    bbox ||
+    moreCount ||
+    sections.some(({ value }) => Boolean(value)),
+  );
 
   return (
     <div role="search" aria-label={t('filters.label')} className="flex items-center gap-2">
@@ -269,7 +285,6 @@ export function SearchFilters() {
           {fields}
         </FilterMenu>
       ))}
-      {/* Đủ mọi điều kiện ở mọi cỡ màn hình; các nút bên trái chỉ là lối tắt. */}
       <Dialog>
         <DialogTrigger asChild>
           <Button variant="secondary" className={cn('px-3 lg:px-4', onCount > 0 && ON)}>
@@ -282,7 +297,7 @@ export function SearchFilters() {
           className="flex max-w-2xl flex-col gap-6 pb-0 sm:pb-0"
         >
           <DialogTitle className="font-display text-h1 font-light">{t('list.filters')}</DialogTitle>
-          {sections.map(({ name, hasHeading, fields }) => (
+          {inDialog.map(({ name, hasHeading, fields }) => (
             <section
               key={name}
               aria-label={name}

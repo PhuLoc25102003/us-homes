@@ -39,7 +39,6 @@ Trạng thái: **Đang dùng**; **Đã cài** (có trong `package.json`, code ch
 | Chống bot ở form           | @marsidev/react-turnstile                     | Đang dùng qua `components/common/bot-check.tsx`                                                              |
 | Bản đồ                     | react-map-gl (`/maplibre`), MapLibre          | Đang dùng                                                                                                    |
 | Biểu đồ                    | Recharts                                      | Đang dùng, tải bằng `next/dynamic`: `weekly-bars.tsx`, `price-line.tsx`. Màu lấy từ `--chart-1`, `--chart-2` |
-| Gom cụm marker             | `cluster` của GeoJSON source MapLibre         | Đang dùng                                                                                                    |
 | Danh sách rất dài          | TanStack Virtual                              | Đã chọn, chỉ dùng khi đo thấy chậm                                                                           |
 | State client dùng chung    | Không có                                      | Dùng URL hoặc TanStack Query; cần store thì hỏi                                                              |
 

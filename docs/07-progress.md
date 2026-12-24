@@ -88,7 +88,7 @@ Theo `docs/09-tech-stack.md`.
 - [x] Field, select, textarea theo shadcn/ui; thông báo dùng sonner. Dialog thêm khi có màn hình cần (#11).
 - [x] Trì hoãn ô nhập chữ trong `search-filters.tsx`; nút lưu nhà lấy dữ liệu bằng `select` (#11).
 - [x] Chốt Better Auth hay mở rộng auth hiện có: dùng Better Auth (ADR 0008) (#11).
-- [x] Gom cụm marker khi nhiều nhà nằm sát nhau (clustering của MapLibre) (#20).
+- [x] Nhiều nhà nằm sát nhau thì mỗi căn là một chấm nhỏ, phóng gần mới hiện giá (thay cho gom cụm ở #20).
 - [x] Routing: ISR cho trang nhà và khu vực, đường dẫn tập trung (ADR 0007) (#11).
 - [x] Loading đồng bộ toàn web: khung chờ chung, thanh tiến trình khi chuyển trang (#11).
 

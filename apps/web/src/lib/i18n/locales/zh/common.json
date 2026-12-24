@@ -459,7 +459,6 @@
     "scrollZoom": "按住 Ctrl 并滚动可缩放地图",
     "scrollZoomMac": "按住 ⌘ 并滚动可缩放地图",
     "touchMove": "用两根手指移动地图",
-    "cluster": "此处有 {{count}} 套房屋。放大",
     "count_other": "此地图范围内有 {{count}} 套房屋",
     "empty": "此地图范围内没有房屋。请移动或缩小地图。",
     "recenter": "重新居中",

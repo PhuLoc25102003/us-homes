@@ -459,7 +459,6 @@
     "scrollZoom": "Giữ Ctrl và cuộn để phóng to, thu nhỏ bản đồ",
     "scrollZoomMac": "Giữ ⌘ và cuộn để phóng to, thu nhỏ bản đồ",
     "touchMove": "Dùng hai ngón tay để di chuyển bản đồ",
-    "cluster": "{{count}} căn nhà ở đây. Phóng to",
     "count_other": "{{count}} căn nhà trong vùng bản đồ này",
     "empty": "Không có nhà trong vùng này. Hãy di chuyển hoặc thu nhỏ bản đồ.",
     "recenter": "Căn lại bản đồ",

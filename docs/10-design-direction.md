@@ -198,10 +198,10 @@ Bấm vào là thấy nơi đang có nhà bán kèm số nhà, gõ thì lọc. E
 
 Người dùng chọn ngày 24/12/2026, theo thói quen của Zillow: dùng hết màn hình, không lề hai bên (`data-full-bleed="wide"`).
 
-- **Thanh lọc** dính dưới header: ô nơi chốn, giá, phòng, loại nhà (từ 1280 px), tiền mỗi tháng (từ 1536 px), rồi nút "Filters" mở hộp có đủ mọi điều kiện. Dưới 1024 px chỉ còn ô nơi chốn và "Filters". Nút đang lọc hiện luôn điều kiện. Mỗi bảng có nút nói trước số nhà sẽ thấy ("Show 12 homes").
+- **Thanh lọc** dính dưới header: ô nơi chốn, giá, phòng, loại nhà (từ 1280 px), tiền mỗi tháng (từ 1536 px), rồi nút "Filters" mở hộp chỉ gồm những điều kiện chưa có nút riêng trên thanh; số trên nút cũng chỉ đếm trong hộp. Dưới 1024 px chỉ còn ô nơi chốn và "Filters", hộp có đủ mọi điều kiện. Nút đang lọc hiện luôn điều kiện. Mỗi bảng có nút nói trước số nhà sẽ thấy ("Show 12 homes").
 - **Từ 1024 px:** bản đồ bên trái, dính lại; danh sách bên phải, cuộn cùng trang nên vẫn tới được footer. "Hide map" thì danh sách dùng hết bề ngang. Rê vào thẻ nào thì giá của căn đó sáng lên trên bản đồ.
 - **Màn hẹp:** danh sách trước; nút nổi "Map" / "List" đổi qua lại. Bản đồ chỉ tải khi được mở.
-- **Trên bản đồ:** ranh giới của nơi đang tìm, giá viết gọn ("$710K"), nhà đã xem có nền nhạt, bấm vào giá mở thẻ có ảnh và nút lưu, đổi sang ảnh vệ tinh (USGS, miễn phí). Kéo bản đồ thì vẫn chỉ tìm trong nơi đã chọn, tới khi bấm "Search outside …"; "Re-center map" đưa về như cũ. Bản đồ chấm tối đa 200 căn; nhiều hơn thì ghi rõ đang hiện bao nhiêu trên tổng số.
+- **Trên bản đồ:** ranh giới của nơi đang tìm, giá viết gọn ("$710K"), các căn đứng sát nhau thì mỗi căn là một chấm nhỏ và hiện giá khi phóng gần, không gộp thành cụm có số (người dùng chọn ngày 24/12/2026); chấm có vùng bấm 24 px để không che chấm bên cạnh; nhà đã xem có nền nhạt, bấm vào giá hoặc chấm mở thẻ có ảnh và nút lưu, đổi sang ảnh vệ tinh (USGS, miễn phí). Kéo bản đồ thì vẫn chỉ tìm trong nơi đã chọn, tới khi bấm "Search outside …"; "Re-center map" đưa về như cũ. Bản đồ chấm tối đa 200 căn; nhiều hơn thì ghi rõ đang hiện bao nhiêu trên tổng số.
 - Điều kiện không thấy được trên thanh lọc thì hiện thành nhãn trên đầu danh sách, bấm vào là bỏ.
 - Không có lớp trường học hay tội phạm: rủi ro Fair Housing, xem `docs/11-product-features.md`.
 

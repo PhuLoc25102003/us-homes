@@ -178,15 +178,16 @@ test('map view shows homes, opens a popup and passes axe', async ({ page }) => {
   expect(serious, serious.map((v) => v.id).join(', ')).toEqual([]);
 });
 
-test('map groups nearby homes and searches the area in view', async ({ page }) => {
+test('map shows a dot for every nearby home and searches the area in view', async ({ page }) => {
   await stubTiles(page);
   await page.goto('/homes?view=map');
   const map = page.getByRole('region', { name: 'Map of homes' });
-  const clusters = map.getByRole('button', { name: /homes here/ });
-  const prices = map.getByRole('button', { name: /^\$/ });
-  await clusters.first().click();
+  // Cả nước: nhà cùng thành phố đứng sát nhau, vẫn đủ 12 căn chứ không gộp lại.
+  const homes = map.getByRole('button', { name: /^\$/ });
+  await expect(homes).toHaveCount(12);
+  await expect(homes.filter({ hasText: '$' })).toHaveCount(0);
+  await map.getByRole('button', { name: 'Zoom in', exact: true }).click();
   await expect(page).toHaveURL(/bbox=/);
-  await expect(prices).not.toHaveCount(0);
   await expect(page.getByText(/\d homes? in this map area/)).toBeVisible();
 
   // Kéo sang nơi không có nhà: bản đồ còn đó để kéo về.
