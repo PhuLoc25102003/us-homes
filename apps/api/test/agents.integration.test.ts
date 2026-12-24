@@ -128,6 +128,11 @@ describe('GET /agents', () => {
     const { body: detail } = await http().get(`/api/v1/agents/${shown}`).expect(200);
     const totals = { homeCount: 2, minPriceUsd: 500_000, maxPriceUsd: 900_000 };
     expect(detail.data).toMatchObject(totals);
+    // Danh sách agent và trang của từng người nói cùng số nhà, cùng các thành phố.
+    const list = (await http().get('/api/v1/agents').expect(200)).body.data as { id: string }[];
+    const summary = list.find(({ id }) => id === shown);
+    expect(summary).toMatchObject({ homeCount: 2, areas: detail.data.areas });
+    expect(detail.data.areas).not.toHaveLength(0);
     const homes = await http()
       .get('/api/v1/listings')
       .query({ agentId: shown, status: 'active' })

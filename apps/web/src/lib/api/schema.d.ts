@@ -8241,6 +8241,11 @@ export interface operations {
                             minPriceUsd: number | null;
                             /** @default null */
                             maxPriceUsd: number | null;
+                            /** @default [] */
+                            areas: {
+                                city: string;
+                                state: string;
+                            }[];
                         };
                     };
                 };

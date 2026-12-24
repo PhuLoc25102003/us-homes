@@ -10,7 +10,7 @@ import { AgentPortrait } from '@/features/agents/components/agent-portrait';
 import { HomesByCity } from '@/features/listings/components/homes-by-city';
 import { MessageAgent } from '@/features/listings/components/message-agent';
 import { MoreAgentHomes } from '@/features/listings/components/more-agent-homes';
-import { groupByCity } from '@/features/listings/group-by-city';
+import { cityId } from '@/features/listings/group-by-city';
 import { fetchAgentHomes } from '@/features/listings/queries';
 import { toHttpError } from '@/lib/api/http-error';
 import { publicApi } from '@/lib/api/server';
@@ -19,11 +19,13 @@ import { getT } from '@/lib/i18n/server';
 import { localePath } from '@/lib/locale-path';
 import { routes } from '@/lib/routes';
 import { absoluteUrl, alternatesFor, SHARE_IMAGE } from '@/lib/seo';
-import { formatNumber, formatUsd } from '@/lib/utils';
+import { cn, formatNumber, formatUsd } from '@/lib/utils';
 
 type Props = PageProps<'/[locale]/agents/[agent]'>;
 
 const NOT_FOUND = 404;
+/** Cùng nhịp với trang danh sách agent, để số nhà ở hai nơi không lệch nhau. */
+const REVALIDATE = 60;
 /** Tên thành phố ở đầu trang; đủ hết ở phần nhà bên dưới. */
 const HEADER_CITIES = 12;
 
@@ -36,7 +38,7 @@ export function generateStaticParams() {
 const getAgent = cache(async (slug: string) => {
   const id = slug.slice(slug.lastIndexOf('-') + 1);
   const { data, error, response } = await publicApi({
-    revalidate: 300,
+    revalidate: REVALIDATE,
     tags: ['agents', 'listings'],
   }).GET('/api/v1/agents/{id}', { params: { path: { id } } });
   if (response.status === NOT_FOUND) return null;
@@ -77,13 +79,15 @@ export default async function AgentPage({ params }: Props) {
 
   const [{ t }, { data: homes, meta }] = await Promise.all([
     getT(locale),
-    fetchAgentHomes(agent.id, undefined, publicApi({ revalidate: 300, tags: ['listings'] })),
+    fetchAgentHomes(agent.id, undefined, publicApi({ revalidate: REVALIDATE, tags: ['listings'] })),
   ]);
   const prices = homes.map(({ priceUsd }) => priceUsd);
   const [from, to] = [
     agent.minPriceUsd ?? Math.min(...prices),
     agent.maxPriceUsd ?? Math.max(...prices),
   ].map(formatUsd);
+  // Nhà của nơi nào nằm ở lô sau thì chưa có phần để nhảy tới.
+  const onPage = new Set(homes.map(cityId));
   return (
     <div data-full-bleed="below-header" className="flex flex-col gap-10 pb-12 lg:gap-14 lg:pb-20">
       <JsonLd
@@ -129,19 +133,27 @@ export default async function AgentPage({ params }: Props) {
                 <Fact label={t('agents.prices')}>
                   {from === to ? from : t('agents.range', { from, to })}
                 </Fact>
-                <Fact label={t('agents.areas')}>
-                  {groupByCity(homes)
-                    .slice(0, HEADER_CITIES)
-                    .map(({ id, city }) => (
-                      <a
-                        key={id}
-                        href={`#${id}`}
-                        className="-my-2 me-4 inline-flex min-h-11 items-center underline underline-offset-4 last:me-0"
-                      >
-                        {city}
-                      </a>
-                    ))}
-                </Fact>
+                {agent.areas.length > 0 ? (
+                  <Fact label={t('agents.areas')}>
+                    {agent.areas.slice(0, HEADER_CITIES).map((area) => {
+                      const id = cityId(area);
+                      const look = '-my-2 me-4 inline-flex min-h-11 items-center last:me-0';
+                      return onPage.has(id) ? (
+                        <a
+                          key={id}
+                          href={`#${id}`}
+                          className={cn(look, 'underline underline-offset-4')}
+                        >
+                          {area.city}
+                        </a>
+                      ) : (
+                        <span key={id} className={look}>
+                          {area.city}
+                        </span>
+                      );
+                    })}
+                  </Fact>
+                ) : null}
               </dl>
             ) : null}
             {homes.length > 0 ? <MessageAgent name={agent.name} homes={homes} /> : null}
@@ -154,7 +166,7 @@ export default async function AgentPage({ params }: Props) {
         </h2>
         {homes.length > 0 ? (
           <>
-            <HomesByCity homes={homes} locale={locale} t={t} />
+            <HomesByCity homes={homes} areas={agent.areas} locale={locale} t={t} />
             {meta.nextCursor ? <MoreAgentHomes agentId={agent.id} after={meta.nextCursor} /> : null}
           </>
         ) : (

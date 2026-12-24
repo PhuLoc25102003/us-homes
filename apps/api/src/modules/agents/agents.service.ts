@@ -284,7 +284,15 @@ export class AgentsService {
     const brokerage = await this.brokerages.findSite();
     const row = brokerage && (await this.agents.findPublished(id, brokerage.id));
     if (!row) throw new AppError(ERROR_CODES.NOT_FOUND, 'Agent not found', HttpStatus.NOT_FOUND);
-    return ok({ ...toAgent(row), ...(await this.agents.homeTotals(id)) });
+    const [totals, cities] = await Promise.all([
+      this.agents.homeTotals(id),
+      this.agents.countHomesByCity([id]),
+    ]);
+    return ok({
+      ...toAgent(row),
+      ...totals,
+      areas: cities.map(({ city, state }) => ({ city, state })),
+    });
   }
 
   private async toProfile(
