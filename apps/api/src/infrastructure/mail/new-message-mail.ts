@@ -5,6 +5,8 @@ export type NewMessage =
   /** `address` là địa chỉ nhà đang đăng, vốn công khai. */
   | { kind: 'buyer'; address: string; wantsTour: boolean }
   | { kind: 'tour'; address: string; accepted: boolean }
+  /** Khách viết tiếp trong tin cũ. */
+  | { kind: 'reply'; leadId: string; address: string }
   | { kind: 'homes'; leadId: string }
   | { kind: 'seller' }
   /** Được đồng nghiệp chọn trực thay. Ngày dạng `2026-12-25`. */
@@ -35,6 +37,12 @@ function describe(message: NewMessage): { subject: string; body: string } {
     };
   }
   const { address } = message;
+  if (message.kind === 'reply') {
+    return {
+      subject: `Your client wrote back about ${address}`,
+      body: `Your client sent you another message about ${address}.`,
+    };
+  }
   if (message.kind === 'tour') {
     return message.accepted
       ? {

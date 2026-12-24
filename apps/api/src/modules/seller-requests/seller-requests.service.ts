@@ -11,6 +11,7 @@ import { dayOf } from '../../common/base/weeks';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError, forbiddenError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
+import { LiveService } from '../../infrastructure/live/live.service';
 import { TurnstileService } from '../../infrastructure/turnstile/turnstile.service';
 import { BrokeragesService } from '../brokerages/brokerages.service';
 import { type RequestScope, SellerRequestsRepository } from './seller-requests.repository';
@@ -30,6 +31,7 @@ export class SellerRequestsService {
     private readonly brokerages: BrokeragesService,
     private readonly audit: AuditService,
     private readonly turnstile: TurnstileService,
+    private readonly live: LiveService,
   ) {}
 
   async create(input: CreateSellerRequestInput, ip: string) {
@@ -55,6 +57,7 @@ export class SellerRequestsService {
       consentAt: new Date(),
       consentIp: ip,
     });
+    this.live.changed({ brokerageId: brokerage.id });
     await this.notify(brokerage.id, next?.email);
     return ok(created);
   }
@@ -121,6 +124,10 @@ export class SellerRequestsService {
     const before = scope && (await this.requests.assign(id, scope, agentId));
     if (!before) throw requestNotFound();
     if ((before.assignee?.id ?? null) === agentId) return;
+    this.live.changed({
+      brokerageId: person?.brokerageId ?? user.brokerageId,
+      userIds: agentId ? [agentId] : [],
+    });
     await this.audit.record({
       actorId: user.id,
       brokerageId: user.brokerageId,

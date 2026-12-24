@@ -29,6 +29,7 @@ import {
   GeocodingService,
   type PostalAddress,
 } from '../../infrastructure/geocoding/geocoding.service';
+import { LiveService } from '../../infrastructure/live/live.service';
 import { WebCacheService } from '../../infrastructure/web-cache/web-cache.service';
 import type { AssigneeRow } from '../brokerages/brokerages.repository';
 import { BrokeragesService, invalidAssignee } from '../brokerages/brokerages.service';
@@ -197,6 +198,7 @@ export class ListingsService {
     private readonly geocoding: GeocodingService,
     private readonly webCache: WebCacheService,
     private readonly brokerages: BrokeragesService,
+    private readonly live: LiveService,
   ) {}
 
   async search(query: ListingSearch) {
@@ -434,6 +436,9 @@ export class ListingsService {
         ip,
         meta: { changes },
       });
+    }
+    if (changes.some(({ field }) => field === 'priceUsd' || field === 'status')) {
+      await this.live.changedFor((onlineIds) => this.listings.saversOf(id, onlineIds));
     }
     return { id: updated.id };
   }

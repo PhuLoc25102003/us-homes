@@ -4,6 +4,7 @@ import { ok } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { workScopeOf } from '../leads/lead-access';
 import { scopeOf as requestScopeOf } from '../seller-requests/seller-requests.service';
+import { LiveService } from '../../infrastructure/live/live.service';
 import { NotificationsRepository } from './notifications.repository';
 
 const DAY_MS = 86_400_000;
@@ -33,24 +34,41 @@ const homeOf = <T extends { saved: unknown }>({ saved: _saved, ...home }: T) => 
 
 @Injectable()
 export class NotificationsService {
-  constructor(private readonly notifications: NotificationsRepository) {}
+  constructor(
+    private readonly notifications: NotificationsRepository,
+    private readonly live: LiveService,
+  ) {}
+
+  /** Vé để trình duyệt mở đường WebSocket, thay cho cookie phiên. */
+  async liveTicket({ id, brokerageId }: CurrentUserData) {
+    return ok({ ticket: await this.live.ticket({ userId: id, brokerageId }) });
+  }
 
   async list(user: CurrentUserData) {
     const since = new Date(Date.now() - NOTIFICATION_DAYS * DAY_MS);
     const isAgent = user.role === 'AGENT' || user.role === 'BROKER_ADMIN';
-    const [seenAt, saved, answers, work] = await Promise.all([
+    const [seenAt, saved, answers, homes, work] = await Promise.all([
       this.notifications.seenAt(user.id),
       this.aboutSavedHomes(user.id, since),
       this.notifications.agentReplies(user.id, since),
+      this.notifications.homesSent(user.id, since),
       isAgent ? this.aboutClients(user, since) : [],
     ]);
     const news = latestStatusOnly([
       ...saved,
-      ...answers.map(({ id, createdAt, lead }): News => ({
+      ...answers.map(({ id, createdAt, leadId, lead }): News => ({
         kind: 'agent_reply',
         id,
         at: createdAt,
         home: lead.listing,
+        leadId,
+      })),
+      ...homes.map(({ id, createdAt, leadId, _count }): News => ({
+        kind: 'homes_sent',
+        id,
+        at: createdAt,
+        leadId,
+        count: _count.homes,
       })),
       ...work,
     ])
@@ -112,8 +130,9 @@ export class NotificationsService {
   private async aboutClients(user: CurrentUserData, since: Date): Promise<News[]> {
     const scope = workScopeOf(user);
     const requestScope = requestScopeOf(user);
-    const [clients, replies, answers, requests] = await Promise.all([
+    const [clients, messages, replies, answers, requests] = await Promise.all([
       this.notifications.newClients(scope, since),
+      this.notifications.clientReplies(scope, since),
       this.notifications.visitReplies(scope, since),
       this.notifications.homesAnswered(scope, since),
       requestScope ? this.notifications.sellerRequests(requestScope, since) : [],
@@ -125,6 +144,13 @@ export class NotificationsService {
         at: createdAt,
         home: listing,
         leadId: id,
+      })),
+      ...messages.map(({ id, createdAt, leadId, lead }): News => ({
+        kind: 'client_reply',
+        id,
+        at: createdAt,
+        home: lead.listing,
+        leadId,
       })),
       ...replies.flatMap(({ id, tourRepliedAt, tourReply, listing }): News[] =>
         tourRepliedAt

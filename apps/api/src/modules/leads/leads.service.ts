@@ -10,6 +10,7 @@ import {
   type AddClientInput,
   type LeadExportQuery,
   type CreateLeadInput,
+  type LeadConversation,
   type LeadQuery,
   type InboxSearch,
   type Overview,
@@ -21,6 +22,7 @@ import { DAY_MS, dayOf, lastWeeks, usToday } from '../../common/base/weeks';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
+import { LiveService } from '../../infrastructure/live/live.service';
 import { TurnstileService } from '../../infrastructure/turnstile/turnstile.service';
 import { BrokeragesService } from '../brokerages/brokerages.service';
 import { SellerRequestsService } from '../seller-requests/seller-requests.service';
@@ -64,6 +66,7 @@ export class LeadsService {
     private readonly turnstile: TurnstileService,
     private readonly brokerages: BrokeragesService,
     private readonly sellerRequests: SellerRequestsService,
+    private readonly live: LiveService,
   ) {}
 
   async create(input: CreateLeadInput, ip: string, senderId: string | null) {
@@ -88,6 +91,7 @@ export class LeadsService {
         ? { consentText: consentText ?? null, consentAt: new Date(), consentIp: ip }
         : {}),
     });
+    this.announce(owner.brokerageId, receiver.id);
     await this.notify(receiver.findEmails, owner, tourDate !== null);
     return ok({ ...lead, agentName: receiver.publicName });
   }
@@ -118,6 +122,7 @@ export class LeadsService {
       entityId: lead.id,
       ip,
     });
+    this.announce(listing.brokerageId, receiver ? receiver.id : user.id);
     if (receiver) await this.notify(receiver.findEmails, listing, false);
     return ok({ ...lead, agentName: receiver?.publicName ?? null });
   }
@@ -136,6 +141,17 @@ export class LeadsService {
     });
     const { deletedAt, ...listing } = client.listing;
     return ok({ ...client, listing: { ...listing, isRemoved: deletedAt !== null } });
+  }
+
+  /**
+   * Cập nhật tin mà người xem đang mở sẵn, khi có tín hiệu trực tiếp. Lần mở đã được ghi nhật ký, nên
+   * ở đây không ghi thêm.
+   */
+  async conversation(id: string, user: CurrentUserData) {
+    const lead = await this.leads.find(id, workScopeOf(user));
+    if (!lead) throw leadNotFound();
+    const { status, tourDate, tourPart, tour, replies, replyCount } = toLead(lead);
+    return ok<LeadConversation>({ status, tourDate, tourPart, tour, replies, replyCount });
   }
 
   async list(
@@ -277,6 +293,7 @@ export class LeadsService {
     if (!lead) throw leadNotFound();
     const { assignee, listing, tourDate } = lead;
     if (assignee?.id === person.id) return;
+    this.announce(person.brokerageId, person.id);
     await this.audit.record({
       actorId: user.id,
       brokerageId: person.brokerageId,
@@ -292,6 +309,11 @@ export class LeadsService {
       address: `${listing.addressLine}, ${listing.city}, ${listing.state}`,
       wantsTour: tourDate !== null,
     });
+  }
+
+  /** Hộp thư và chuông đang mở của công ty tự tải lại. */
+  private announce(brokerageId: string | null, agentId: string | null): void {
+    this.live.changed({ brokerageId, userIds: agentId ? [agentId] : [] });
   }
 
   private notify(

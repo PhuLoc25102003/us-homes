@@ -538,14 +538,16 @@ model Lead {
   @@index([phone])
 }
 
-/// Mail nhân viên đã gửi cho khách từ hộp thư. Ai xem được `Lead` thì xem được.
+/// Lời trao đổi sau tin đầu: mail nhân viên gửi từ hộp thư, và lời khách viết lại trên web. Ai xem được `Lead` thì xem được.
 model LeadReply {
-  id        String   @id @default(cuid())
-  leadId    String
+  id         String   @id @default(cuid())
+  leadId     String
   /// Trống khi tài khoản người gửi không còn.
-  senderId  String?
-  message   String
-  createdAt DateTime @default(now())
+  senderId   String?
+  /// Khách viết từ trang tin nhắn của họ. `false` là nhân viên gửi.
+  fromClient Boolean  @default(false)
+  message    String
+  createdAt  DateTime @default(now())
 
   lead   Lead  @relation(fields: [leadId], references: [id], onDelete: Cascade)
   sender User? @relation(fields: [senderId], references: [id], onDelete: SetNull)

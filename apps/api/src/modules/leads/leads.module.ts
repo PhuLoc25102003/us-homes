@@ -10,13 +10,20 @@ import { LeadRepliesService } from './lead-replies.service';
 import { LeadsController } from './leads.controller';
 import { LeadsRepository } from './leads.repository';
 import { LeadsService } from './leads.service';
+import { ReceivedHomesController, SentMessagesController } from './sent-messages.controller';
 import { TourRepliesController } from './tour-replies.controller';
 import { ToursRepository } from './tours.repository';
 import { ToursService } from './tours.service';
 
 @Module({
   imports: [AuthModule, BrokeragesModule, SellerRequestsModule],
-  controllers: [LeadsController, TourRepliesController, HomeOffersController],
+  controllers: [
+    LeadsController,
+    SentMessagesController,
+    ReceivedHomesController,
+    TourRepliesController,
+    HomeOffersController,
+  ],
   providers: [
     LeadsService,
     LeadsRepository,

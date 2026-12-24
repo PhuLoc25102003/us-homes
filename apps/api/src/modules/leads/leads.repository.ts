@@ -47,6 +47,7 @@ export function toTour({
 
 export const REPLY_SELECT = {
   id: true,
+  fromClient: true,
   message: true,
   createdAt: true,
   sender: { select: { displayName: true } },
@@ -56,9 +57,21 @@ export const REPLY_SELECT = {
  * Tin của người này: gửi lúc đang đăng nhập, hoặc gửi bằng email của họ. `verifiedEmail` phải là email
  * đã xác minh, vì form không cần đăng nhập nên ai cũng gõ được địa chỉ của người khác.
  */
-export const sentBy = (userId: string, verifiedEmail: string | null): Prisma.LeadWhereInput => ({
+const sentBy = (userId: string, verifiedEmail: string | null): Prisma.LeadWhereInput => ({
   OR: [{ senderId: userId }, ...(verifiedEmail ? [{ email: verifiedEmail }] : [])],
 });
+
+/** Như `sentBy`, tự tìm email đã xác minh của người này. */
+export async function sentByUser(
+  prisma: PrismaService,
+  userId: string,
+): Promise<Prisma.LeadWhereInput> {
+  const user = await prisma.user.findFirst({
+    where: { id: userId, deletedAt: null, emailVerified: true },
+    select: { email: true },
+  });
+  return sentBy(userId, user?.email ?? null);
+}
 
 /** Các lời trả lời mới nhất của một tin, và tổng số lời. */
 export const THREAD_SELECT = {
@@ -231,6 +244,14 @@ export class LeadsRepository extends BaseRepository {
       },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: limit + 1,
+      select: INBOX_SELECT,
+    });
+  }
+
+  /** `null` khi ngoài phạm vi được xem. */
+  find(id: string, scope: LeadScope) {
+    return this.prisma.lead.findFirst({
+      where: { AND: [{ id }, scope] },
       select: INBOX_SELECT,
     });
   }

@@ -1,6 +1,7 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Put } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Put } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
+  liveTicketResponseSchema,
   notificationListResponseSchema,
   readNotificationsSchema,
   seenNotificationsSchema,
@@ -26,6 +27,13 @@ export class NotificationsController {
   @ApiZodResponse(notificationListResponseSchema)
   list(@CurrentUser() user: CurrentUserData) {
     return this.notifications.list(user);
+  }
+
+  @Post('live-ticket')
+  @ApiOperation({ summary: 'Get a short-lived ticket to open the live WebSocket' })
+  @ApiZodResponse(liveTicketResponseSchema, HttpStatus.CREATED)
+  liveTicket(@CurrentUser() user: CurrentUserData) {
+    return this.notifications.liveTicket(user);
   }
 
   @Put('read')
