@@ -115,7 +115,8 @@
     "downUsd": "Tiền trả trước ($)",
     "downUsdHint": "Để trống nghĩa là 20% giá nhà. Vay {{years}} năm, lãi suất {{rate}}%.",
     "monthlyUpTo": "Tối đa {{price}}/tháng",
-    "monthlyWithDown": "Tối đa {{price}}/tháng, trả trước {{down}}"
+    "monthlyWithDown": "Tối đa {{price}}/tháng, trả trước {{down}}",
+    "show": "Xem nhà"
   },
   "listing": {
     "beds_other": "{{count}} PN",
@@ -441,8 +442,14 @@
       "phone": "Nhập số điện thoại Mỹ gồm 10 chữ số.",
       "message": "Dùng tối đa 2.000 ký tự.",
       "tourDate": "Chọn một ngày từ ngày mai đến 30 ngày tới.",
-      "contactConsent": "Đánh dấu ô này để agent có thể gọi hoặc nhắn tin cho bạn."
-    }
+      "contactConsent": "Đánh dấu ô này để agent có thể gọi hoặc nhắn tin cho bạn.",
+      "home": "Hãy chọn căn nhà bạn muốn hỏi."
+    },
+    "home": "Bạn hỏi về căn nào?",
+    "chooseHome": "Chọn một căn",
+    "openChat": "Mở cuộc trò chuyện",
+    "join": "Tạo tài khoản",
+    "joinHint": "Tạo tài khoản bằng cùng email này để đọc câu trả lời ngay trên web."
   },
   "map": {
     "label": "Bản đồ nhà",
@@ -484,7 +491,8 @@
     "noMatchHint": "Kiểm tra chính tả hoặc chọn khu vực khác.",
     "showAll": "Xem tất cả agent",
     "showMore": "Xem thêm agent",
-    "found_other": "{{count}} agent"
+    "found_other": "{{count}} agent",
+    "message": "Nhắn cho {{name}}"
   },
   "sell": {
     "title": "Nhà bạn bán được bao nhiêu?",
@@ -538,7 +546,9 @@
       "homes": "Nhà",
       "profile": "Hồ sơ",
       "saved": "Đã lưu",
-      "settings": "Tài khoản"
+      "settings": "Tài khoản",
+      "messages": "Tin nhắn",
+      "selling": "Bán nhà"
     },
     "users": "Người dùng",
     "activity": "Hoạt động"
@@ -564,7 +574,6 @@
     "contacted_other": "{{count}} đã liên hệ",
     "popular": "Nhà được hỏi nhiều",
     "popularHint": "Đang bán, nhiều lời nhắn nhất xếp trước.",
-    "popularEmpty": "Chưa có lời nhắn hay lượt lưu nào cho nhà đang bán.",
     "allHomes": "Xem tất cả nhà đang bán",
     "youWaiting_zero": "Không ai đang chờ trả lời",
     "youWaiting_other": "{{count}} người đang chờ bạn trả lời",
@@ -573,7 +582,6 @@
     "openInbox": "Trả lời họ",
     "clients": "Người mua cần trả lời",
     "clientsHint": "Mới nhất trước.",
-    "clientsEmpty": "Bạn đã trả lời mọi người mua.",
     "allClients": "Xem trong hộp thư",
     "nextTours": "Lịch dẫn khách sắp tới",
     "nextToursHint": "Gần nhất trước.",
@@ -700,7 +708,11 @@
     "removedTab": "Đã gỡ",
     "removedOn": "Gỡ ngày",
     "noneRemovedTitle": "Chưa có nhà nào bị gỡ",
-    "noneRemovedHint": "Nhà bạn gỡ sẽ nằm ở đây để có thể khôi phục."
+    "noneRemovedHint": "Nhà bạn gỡ sẽ nằm ở đây để có thể khôi phục.",
+    "viewLive": "Xem trên web",
+    "yours": "Bạn đang phụ trách căn này",
+    "yoursHint": "Người mua thấy form liên hệ ở chỗ này.",
+    "editThis": "Sửa nhà này"
   },
   "inbox": {
     "title": "Hộp thư",
@@ -714,7 +726,6 @@
     "sellersEmptyHint": "Khi chủ nhà xin báo giá, yêu cầu sẽ hiện ở đây.",
     "removedHome": "{{address}} (đã gỡ)",
     "filter": "Lọc theo trạng thái",
-    "all": "Tất cả",
     "status": {
       "new": "Mới",
       "contacted": "Đã liên hệ",
@@ -755,7 +766,9 @@
     "copyEmail": "Chép email {{email}}",
     "emailCopied": "Đã chép địa chỉ email.",
     "emailCopyFailed": "Không chép được địa chỉ. Hãy bôi đen rồi tự chép.",
-    "newMail": "Có tin mới. Bấm để xem"
+    "newMail": "Có tin mới. Bấm để xem",
+    "otherMessages": "Các tin của {{name}}",
+    "moreFromClient_other": "thêm {{count}} tin"
   },
   "profile": {
     "photoTitle": "Ảnh",
@@ -847,7 +860,7 @@
     "email": "Email",
     "dataTitle": "Dữ liệu của bạn",
     "dataHint": "Tải về một bản gồm thông tin tài khoản, nhà đã lưu, tìm kiếm đã lưu, các lần đăng nhập và lời nhắn bạn đã gửi agent.",
-    "dataExcluded": "Yêu cầu bạn gửi từ trang Bán nhà không có trong file này, vì biểu mẫu đó không hỏi email. Tên và số điện thoại gõ trong các biểu mẫu cũng không được đưa vào.",
+    "dataExcluded": "Yêu cầu bán nhà bạn gửi lúc chưa đăng nhập không có trong file này. Tên và số điện thoại gõ trong các biểu mẫu cũng không được đưa vào.",
     "download": "Tải dữ liệu của tôi",
     "downloaded": "Đã tải dữ liệu của bạn.",
     "downloadFailed": "Không chuẩn bị được dữ liệu. Vui lòng thử lại.",
@@ -967,7 +980,8 @@
     "detail": "Nhân viên",
     "search": "Tên",
     "noMatchHint": "Thử một phần của tên hoặc chọn Tất cả.",
-    "lockedBySupport": "Bộ phận hỗ trợ web đã khóa tài khoản này, nên chỉ họ mở được."
+    "lockedBySupport": "Bộ phận hỗ trợ web đã khóa tài khoản này, nên chỉ họ mở được.",
+    "actions": "Việc làm với {{name}}"
   },
   "join": {
     "pageTitle": "Tham gia công ty",
@@ -1443,7 +1457,9 @@
       "seller_request_reply": "Gửi lời nhắn cho người bán",
       "seller_request_listing": "Gắn nhà đã đăng cho người bán"
     },
-    "linkedHome": "Nhà đã gắn"
+    "linkedHome": "Nhà đã gắn",
+    "openClient": "Mở hồ sơ khách",
+    "times_other": "{{count}} lần"
   },
   "assign": {
     "label": "Người phụ trách",
@@ -1510,7 +1526,9 @@
     "ended": "Đã đăng xuất {{name}}.",
     "endOthers": "Đăng xuất mọi thiết bị khác",
     "othersEnded": "Đã đăng xuất mọi thiết bị khác.",
-    "endFailed": "Thiết bị đó vẫn đang đăng nhập. Vui lòng thử lại."
+    "endFailed": "Thiết bị đó vẫn đang đăng nhập. Vui lòng thử lại.",
+    "showAll": "Xem tất cả {{total}} thiết bị",
+    "showFewer": "Thu gọn"
   },
   "sent": {
     "title": "Lời nhắn của bạn",
@@ -1553,23 +1571,16 @@
     "clear": "Bỏ nhắc"
   },
   "reply": {
-    "write": "Soạn trả lời",
     "writeTo": "Soạn trả lời cho {{name}}",
-    "title": "Trả lời {{name}}",
     "hint": "Chọn một mẫu rồi sửa tuỳ ý. Web gửi email giúp bạn. Khách trả lời email thì thư về hộp mail của bạn, khách viết trên web thì hiện ở đây.",
     "pick": "Mẫu có sẵn",
-    "text": "Nội dung trả lời",
     "hello": "Chào {{name}},",
-    "email": "Gửi email",
     "sms": "Mở trong tin nhắn",
     "copy": "Chép nội dung",
     "copied": "Đã chép nội dung.",
     "copyFailed": "Không chép được. Hãy bôi đen nội dung rồi tự chép.",
     "noTexts": "Khách này chưa đồng ý nhận tin nhắn, nên hãy gọi điện hoặc gửi email.",
     "templates": {
-      "blank": {
-        "label": "Tự viết"
-      },
       "available": {
         "label": "Nhà còn bán",
         "text": "Cảm ơn bạn đã nhắn tin. Căn {{address}} vẫn đang bán. Bạn muốn biết thêm điều gì, và khi nào tiện nói chuyện?"
@@ -1588,11 +1599,11 @@
       }
     },
     "hintNoEmail": "Khách này không để lại email. Chọn một mẫu rồi gửi từ điện thoại của bạn.",
-    "sent": "Đã gửi email tới {{email}}.",
     "sentOnSite": "{{name}} đọc được lời này trong mục tin nhắn trên web. Email chưa gửi được.",
-    "failed": "Email chưa gửi được. Chữ bạn viết vẫn còn đây: thử lại, hoặc chép ra rồi tự gửi.",
     "cut": "Đang hiện {{shown}} lời trả lời mới nhất trong {{total}}",
-    "formerStaff": "Nhân viên cũ"
+    "formerStaff": "Nhân viên cũ",
+    "more": "Thêm",
+    "moreOf": "Cách khác để trả lời {{name}}"
   },
   "visitTime": {
     "when": "Xem nhà: {{when}}",
@@ -1622,7 +1633,8 @@
       "waiting": "Agent đang chờ bạn trả lời.",
       "accepted": "Bạn đã đồng ý giờ này",
       "declined": "Bạn đã xin giờ khác"
-    }
+    },
+    "unusual": "Giờ này trước 8 giờ sáng hoặc sau 8 giờ tối. Hãy xem lại trước khi lưu."
   },
   "client": {
     "add": "Thêm khách",
@@ -1885,7 +1897,6 @@
   },
   "results": {
     "title": "Kết quả của khách mua",
-    "empty": "Đóng một khách trong hộp thư rồi chọn chuyện gì đã xảy ra. Các lý do được cộng lại ở đây.",
     "none": "Chưa chọn",
     "ask": "Kết quả ra sao?",
     "askOf": "Kết quả của {{about}} ra sao?",
@@ -1969,5 +1980,11 @@
       "homeNext": "Nhà của bạn lên trang",
       "done": "đã xong"
     }
+  },
+  "leave": {
+    "title": "Rời đi mà chưa lưu?",
+    "hint": "Những gì bạn vừa sửa ở trang này sẽ mất.",
+    "go": "Rời đi, không lưu",
+    "stay": "Sửa tiếp"
   }
 }

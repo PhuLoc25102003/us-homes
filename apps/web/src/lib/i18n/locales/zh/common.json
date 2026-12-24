@@ -115,7 +115,8 @@
     "downUsd": "首付（$）",
     "downUsdHint": "留空表示房价的 20%。贷款 {{years}} 年，利率 {{rate}}%。",
     "monthlyUpTo": "每月最高 {{price}}",
-    "monthlyWithDown": "每月最高 {{price}}，首付 {{down}}"
+    "monthlyWithDown": "每月最高 {{price}}，首付 {{down}}",
+    "show": "查看房源"
   },
   "listing": {
     "beds_other": "{{count}} 卧",
@@ -441,8 +442,14 @@
       "phone": "请输入 10 位美国电话号码。",
       "message": "最多 2,000 个字符。",
       "tourDate": "请选择明天起 30 天内的日期。",
-      "contactConsent": "请勾选此框，经纪人才能给你打电话或发短信。"
-    }
+      "contactConsent": "请勾选此框，经纪人才能给你打电话或发短信。",
+      "home": "请选择你要咨询的房源。"
+    },
+    "home": "想咨询哪套房？",
+    "chooseHome": "选择房源",
+    "openChat": "打开对话",
+    "join": "创建账号",
+    "joinHint": "用同一邮箱创建账号，即可在这里查看回复。"
   },
   "map": {
     "label": "房屋地图",
@@ -484,7 +491,8 @@
     "noMatchHint": "请检查拼写，或选择其他地区。",
     "showAll": "显示全部经纪人",
     "showMore": "显示更多经纪人",
-    "found_other": "{{count}} 位经纪人"
+    "found_other": "{{count}} 位经纪人",
+    "message": "联系 {{name}}"
   },
   "sell": {
     "title": "你的房屋能卖多少钱？",
@@ -538,7 +546,9 @@
       "homes": "房屋",
       "profile": "资料",
       "saved": "收藏",
-      "settings": "账户"
+      "settings": "账户",
+      "messages": "消息",
+      "selling": "卖房"
     },
     "users": "用户",
     "activity": "活动记录"
@@ -564,7 +574,6 @@
     "contacted_other": "{{count}} 位已联系",
     "popular": "咨询最多的房屋",
     "popularHint": "目前在售，留言最多的排在前面。",
-    "popularEmpty": "在售房屋还没有留言或收藏。",
     "allHomes": "查看全部在售房屋",
     "youWaiting_zero": "没有人在等待回复",
     "youWaiting_other": "{{count}} 人在等你回复",
@@ -573,7 +582,6 @@
     "openInbox": "回复他们",
     "clients": "待回复的买家",
     "clientsHint": "最新的在前。",
-    "clientsEmpty": "你已回复所有买家。",
     "allClients": "在收件箱中查看",
     "nextTours": "你接下来的看房安排",
     "nextToursHint": "最近的在前。",
@@ -700,7 +708,11 @@
     "removedTab": "已移除",
     "removedOn": "移除日期",
     "noneRemovedTitle": "没有已移除的房屋",
-    "noneRemovedHint": "你移除的房屋会保存在这里，方便恢复。"
+    "noneRemovedHint": "你移除的房屋会保存在这里，方便恢复。",
+    "viewLive": "在网站上查看",
+    "yours": "这套房由你负责",
+    "yoursHint": "买家在此处会看到联系表单。",
+    "editThis": "编辑此房源"
   },
   "inbox": {
     "title": "收件箱",
@@ -714,7 +726,6 @@
     "sellersEmptyHint": "业主索取估价时，请求会显示在这里。",
     "removedHome": "{{address}}（已移除）",
     "filter": "按状态筛选",
-    "all": "全部",
     "status": {
       "new": "新",
       "contacted": "已联系",
@@ -755,7 +766,9 @@
     "copyEmail": "复制邮箱 {{email}}",
     "emailCopied": "邮箱已复制。",
     "emailCopyFailed": "无法复制邮箱。请选中后手动复制。",
-    "newMail": "有新消息，点击查看"
+    "newMail": "有新消息，点击查看",
+    "otherMessages": "{{name}} 的消息",
+    "moreFromClient_other": "另有 {{count}} 条消息"
   },
   "profile": {
     "photoTitle": "照片",
@@ -847,7 +860,7 @@
     "email": "电子邮箱",
     "dataTitle": "你的数据",
     "dataHint": "下载一份副本，包括账户信息、收藏的房屋、保存的搜索、登录记录以及你发给经纪人的留言。",
-    "dataExcluded": "你在卖房页面发送的请求不在此文件中，因为该表单不要求填写电子邮箱。表单中填写的姓名和电话号码也不包括在内。",
+    "dataExcluded": "你在未登录时发送的卖房请求不在此文件中。表单中填写的姓名和电话号码也不包括在内。",
     "download": "下载我的数据",
     "downloaded": "你的数据已下载。",
     "downloadFailed": "无法准备你的数据。请重试。",
@@ -967,7 +980,8 @@
     "detail": "员工",
     "search": "姓名",
     "noMatchHint": "试试输入姓名的一部分，或选择“所有人”。",
-    "lockedBySupport": "网站支持锁定了此账户，只有他们可以解锁。"
+    "lockedBySupport": "网站支持锁定了此账户，只有他们可以解锁。",
+    "actions": "对 {{name}} 的操作"
   },
   "join": {
     "pageTitle": "加入经纪公司",
@@ -1443,7 +1457,9 @@
       "seller_request_reply": "已向卖家发送消息",
       "seller_request_listing": "已将发布的房屋关联到卖家"
     },
-    "linkedHome": "关联的房屋"
+    "linkedHome": "关联的房屋",
+    "openClient": "打开客户资料",
+    "times_other": "{{count}} 次"
   },
   "assign": {
     "label": "负责人",
@@ -1510,7 +1526,9 @@
     "ended": "{{name}} 已退出登录。",
     "endOthers": "退出其他所有设备",
     "othersEnded": "其他所有设备已退出登录。",
-    "endFailed": "该设备仍处于登录状态。请重试。"
+    "endFailed": "该设备仍处于登录状态。请重试。",
+    "showAll": "查看全部 {{total}} 台设备",
+    "showFewer": "收起"
   },
   "sent": {
     "title": "你的留言",
@@ -1553,23 +1571,16 @@
     "clear": "取消提醒"
   },
   "reply": {
-    "write": "写回复",
     "writeTo": "写回复给 {{name}}",
-    "title": "回复 {{name}}",
     "hint": "选一段开头文字并随意修改。我们替你发送邮件。客户可以回复邮件，回信会进入你自己的邮箱；也可以在网站上回复，内容会显示在这里。",
     "pick": "开头文字",
-    "text": "你的回复",
     "hello": "{{name}}，你好：",
-    "email": "发送邮件",
     "sms": "用短信打开",
     "copy": "复制文字",
     "copied": "已复制文字。",
     "copyFailed": "无法复制。请选中文字后手动复制。",
     "noTexts": "这位客户没有同意接收短信，请打电话或发邮件。",
     "templates": {
-      "blank": {
-        "label": "自己写"
-      },
       "available": {
         "label": "仍在出售",
         "text": "感谢你的留言。{{address}} 仍在出售。你想了解什么？什么时候方便通话？"
@@ -1588,11 +1599,11 @@
       }
     },
     "hintNoEmail": "这位客户没有留下邮箱。选一段开头文字，再用你自己的手机发送。",
-    "sent": "邮件已发送至 {{email}}。",
     "sentOnSite": "{{name}} 可以在网站的消息中看到。邮件没有发出。",
-    "failed": "邮件没有发出。文字仍在这里：请重试，或复制后自行发送。",
     "cut": "显示最新的 {{shown}} 条回复，共 {{total}} 条",
-    "formerStaff": "前员工"
+    "formerStaff": "前员工",
+    "more": "更多",
+    "moreOf": "回复 {{name}} 的其他方式"
   },
   "visitTime": {
     "when": "看房时间：{{when}}",
@@ -1622,7 +1633,8 @@
       "waiting": "经纪人正在等你答复。",
       "accepted": "你已确认此时间",
       "declined": "你要求改时间"
-    }
+    },
+    "unusual": "这个时间早于上午 8 点或晚于晚上 8 点。保存前请核对时间。"
   },
   "client": {
     "add": "添加客户",
@@ -1885,7 +1897,6 @@
   },
   "results": {
     "title": "买家的结果",
-    "empty": "在收件箱关闭买家并选择结果，原因会汇总在这里。",
     "none": "未填写",
     "ask": "结果如何？",
     "askOf": "{{about}} 的结果如何？",
@@ -1969,5 +1980,11 @@
       "homeNext": "你的房屋在网站上发布",
       "done": "已完成"
     }
+  },
+  "leave": {
+    "title": "不保存就离开？",
+    "hint": "你在此页所做的更改将会丢失。",
+    "go": "不保存并离开",
+    "stay": "继续编辑"
   }
 }

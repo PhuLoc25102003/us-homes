@@ -119,7 +119,8 @@
     "downUsd": "Down payment ($)",
     "downUsdHint": "Empty means 20% of the price. Loan of {{years}} years at {{rate}}%.",
     "monthlyUpTo": "Up to {{price}}/mo",
-    "monthlyWithDown": "Up to {{price}}/mo, {{down}} down"
+    "monthlyWithDown": "Up to {{price}}/mo, {{down}} down",
+    "show": "Show homes"
   },
   "listing": {
     "beds_one": "{{count}} bd",
@@ -453,8 +454,14 @@
       "phone": "Enter a 10-digit US phone number.",
       "message": "Use at most 2,000 characters.",
       "tourDate": "Choose a day from tomorrow to 30 days from now.",
-      "contactConsent": "Check this box so the agent can call or text you."
-    }
+      "contactConsent": "Check this box so the agent can call or text you.",
+      "home": "Choose the home you are asking about."
+    },
+    "home": "Which home is it about?",
+    "chooseHome": "Choose a home",
+    "openChat": "Open the conversation",
+    "join": "Create an account",
+    "joinHint": "Create an account with the same email to read the answer here."
   },
   "map": {
     "label": "Map of homes",
@@ -500,7 +507,8 @@
     "showAll": "Show all agents",
     "showMore": "Show more agents",
     "found_one": "{{count}} agent",
-    "found_other": "{{count}} agents"
+    "found_other": "{{count}} agents",
+    "message": "Message {{name}}"
   },
   "sell": {
     "title": "What could your home sell for?",
@@ -554,7 +562,9 @@
       "homes": "Homes",
       "profile": "Profile",
       "saved": "Saved",
-      "settings": "Account"
+      "settings": "Account",
+      "messages": "Messages",
+      "selling": "Selling"
     },
     "users": "Users",
     "activity": "Activity"
@@ -582,7 +592,6 @@
     "contacted_other": "{{count}} contacted",
     "popular": "Homes people ask about",
     "popularHint": "For sale now, most messages first.",
-    "popularEmpty": "No messages or saves yet on homes for sale.",
     "allHomes": "See all homes for sale",
     "youWaiting_zero": "Nobody is waiting for a reply",
     "youWaiting_one": "{{count}} person is waiting for your reply",
@@ -593,7 +602,6 @@
     "openInbox": "Answer them",
     "clients": "Buyers to answer",
     "clientsHint": "Newest first.",
-    "clientsEmpty": "You have answered every buyer.",
     "allClients": "See them in your inbox",
     "nextTours": "Your next tours",
     "nextToursHint": "Soonest first.",
@@ -725,7 +733,11 @@
     "removedTab": "Removed",
     "removedOn": "Removed on",
     "noneRemovedTitle": "No removed homes",
-    "noneRemovedHint": "Homes you remove wait here, so you can restore them."
+    "noneRemovedHint": "Homes you remove wait here, so you can restore them.",
+    "viewLive": "View on the site",
+    "yours": "You look after this home",
+    "yoursHint": "Buyers see the contact form here.",
+    "editThis": "Edit this home"
   },
   "inbox": {
     "title": "Inbox",
@@ -739,7 +751,6 @@
     "sellersEmptyHint": "When a homeowner asks for a price, the request appears here.",
     "removedHome": "{{address}} (removed)",
     "filter": "Filter by status",
-    "all": "All",
     "status": {
       "new": "New",
       "contacted": "Contacted",
@@ -782,7 +793,10 @@
     "copyEmail": "Copy email {{email}}",
     "emailCopied": "Email address copied.",
     "emailCopyFailed": "We could not copy the address. Select it and copy it by hand.",
-    "newMail": "New messages. Show them"
+    "newMail": "New messages. Show them",
+    "otherMessages": "Messages from {{name}}",
+    "moreFromClient_one": "{{count}} more message",
+    "moreFromClient_other": "{{count}} more messages"
   },
   "profile": {
     "photoTitle": "Photo",
@@ -874,7 +888,7 @@
     "email": "Email",
     "dataTitle": "Your data",
     "dataHint": "Download a copy of your account details, saved homes, saved searches, login sessions and the messages you sent to agents.",
-    "dataExcluded": "Requests you sent from the Sell page are not in this file, because that form does not ask for an email. Names and phone numbers typed into the forms are left out.",
+    "dataExcluded": "Requests to sell a home that you sent while logged out are not in this file. Names and phone numbers typed into the forms are left out.",
     "download": "Download my data",
     "downloaded": "Your data was downloaded.",
     "downloadFailed": "We could not prepare your data. Please try again.",
@@ -994,7 +1008,8 @@
     "detail": "Staff member",
     "search": "Name",
     "noMatchHint": "Try part of the name, or choose Everyone.",
-    "lockedBySupport": "Site support locked this account, so only they can unlock it."
+    "lockedBySupport": "Site support locked this account, so only they can unlock it.",
+    "actions": "Actions for {{name}}"
   },
   "join": {
     "pageTitle": "Join a brokerage",
@@ -1480,7 +1495,10 @@
       "seller_request_reply": "Message sent to a seller",
       "seller_request_listing": "Listed home linked to a seller"
     },
-    "linkedHome": "Linked home"
+    "linkedHome": "Linked home",
+    "openClient": "Open client",
+    "times_one": "{{count}} times",
+    "times_other": "{{count}} times"
   },
   "assign": {
     "label": "Handled by",
@@ -1547,7 +1565,9 @@
     "ended": "{{name}} was logged out.",
     "endOthers": "Log out of every other device",
     "othersEnded": "Every other device was logged out.",
-    "endFailed": "That device is still logged in. Please try again."
+    "endFailed": "That device is still logged in. Please try again.",
+    "showAll": "See all {{total}} devices",
+    "showFewer": "Show fewer"
   },
   "sent": {
     "title": "Your messages",
@@ -1591,23 +1611,16 @@
     "clear": "Remove reminder"
   },
   "reply": {
-    "write": "Write a reply",
     "writeTo": "Write a reply to {{name}}",
-    "title": "Reply to {{name}}",
     "hint": "Pick a starting text and change it as you like. We email it for you. Clients can answer that email, which comes to your own mailbox, or write back on the site, which shows up here.",
     "pick": "Starting text",
-    "text": "Your reply",
     "hello": "Hi {{name}},",
-    "email": "Send email",
     "sms": "Open in text messages",
     "copy": "Copy text",
     "copied": "Text copied.",
     "copyFailed": "We could not copy the text. Select it and copy it by hand.",
     "noTexts": "This client has not agreed to text messages, so please call or email.",
     "templates": {
-      "blank": {
-        "label": "Write my own"
-      },
       "available": {
         "label": "Still for sale",
         "text": "Thank you for your message. {{address}} is still for sale. What would you like to know, and when is a good time to talk?"
@@ -1626,11 +1639,11 @@
       }
     },
     "hintNoEmail": "This client left no email. Pick a starting text, then send it from your own phone.",
-    "sent": "Email sent to {{email}}.",
     "sentOnSite": "{{name}} can read this in their messages on the site. The email did not go out.",
-    "failed": "The email did not go out. Your text is still here: try again, or copy it and send it yourself.",
     "cut": "Showing the newest {{shown}} of {{total}} replies",
-    "formerStaff": "Former staff member"
+    "formerStaff": "Former staff member",
+    "more": "More",
+    "moreOf": "More ways to answer {{name}}"
   },
   "visitTime": {
     "when": "Visit: {{when}}",
@@ -1660,7 +1673,8 @@
       "waiting": "Your agent is waiting for your answer.",
       "accepted": "You confirmed this time",
       "declined": "You asked for another time"
-    }
+    },
+    "unusual": "This is before 8 AM or after 8 PM. Check the time before you save."
   },
   "client": {
     "add": "Add client",
@@ -1940,7 +1954,6 @@
   },
   "results": {
     "title": "How buyers ended up",
-    "empty": "Close a buyer in the inbox and choose what happened. The reasons add up here.",
     "none": "Not filled in",
     "ask": "What happened?",
     "askOf": "What happened with {{about}}?",
@@ -2027,5 +2040,11 @@
       "homeNext": "Your home goes on the site",
       "done": "done"
     }
+  },
+  "leave": {
+    "title": "Leave without saving?",
+    "hint": "The changes you made on this page will be lost.",
+    "go": "Leave without saving",
+    "stay": "Keep editing"
   }
 }

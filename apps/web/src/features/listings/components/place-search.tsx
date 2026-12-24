@@ -228,7 +228,7 @@ export function PlaceSearch({
       }
       placeholder={t('filters.placeHint')}
       clearVariant="ghost"
-      className="w-full sm:w-72"
+      className="min-w-0 flex-1 lg:w-60 lg:flex-none"
       inputClassName="min-h-11 rounded-full border border-border-strong bg-surface ps-11 font-medium placeholder:text-text-muted"
     />
   );

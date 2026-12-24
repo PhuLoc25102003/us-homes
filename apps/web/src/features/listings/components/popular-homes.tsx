@@ -34,6 +34,7 @@ export function PopularHomes({ agentId }: { agentId?: string }) {
       saves: savedCount ?? 0,
     }))
     .filter(({ leads, saves }) => leads + saves > 0);
+  if (homes.length === 0) return null;
   const all = serializeManaged(toPath(routes.manageHomes), {
     status: 'active',
     sort: 'messages',
@@ -42,7 +43,7 @@ export function PopularHomes({ agentId }: { agentId?: string }) {
   return (
     <ListPanel
       title={t('overview.popular')}
-      hint={homes.length > 0 ? t('overview.popularHint') : t('overview.popularEmpty')}
+      hint={t('overview.popularHint')}
       more={{ href: all, label: t('overview.allHomes') }}
     >
       {homes.map((home) => (

@@ -26,7 +26,7 @@ export function ClientProfile({ id, viewer }: { id: string; viewer: LeadViewer }
   }
   return (
     <>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 max-sm:*:w-full">
         <ContactButtons {...client.data} />
       </div>
       <section aria-labelledby="client-messages" className="flex flex-col gap-4">

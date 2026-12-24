@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { NuqsTestingAdapter, type OnUrlUpdateFunction } from 'nuqs/adapters/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listingKeys } from '../queries';
@@ -154,5 +154,13 @@ describe('SearchFilters', () => {
     await wait(100);
     expect(queries().at(-1)).toBe('?view=map');
     expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
+  });
+
+  it('màn hẹp: một nút mở mọi điều kiện, kèm số đang bật', () => {
+    renderFilters('?beds=3&minPrice=100000&minYear=1990');
+    open('Filters 3');
+    const dialog = screen.getByRole('dialog', { name: 'Filters' });
+    expect(within(dialog).getByRole('textbox', { name: 'Min price' })).toHaveValue('100000');
+    expect(within(dialog).getByRole('button', { name: 'Clear filters' })).toBeInTheDocument();
   });
 });

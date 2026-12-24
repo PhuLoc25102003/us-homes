@@ -5,7 +5,7 @@ import { sessionApi } from '@/lib/api/server';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
 import { getQueryClient } from '@/lib/query-client';
-import { ResetStaffMfa } from '@/features/agents/components/reset-staff-mfa';
+import { ResetMfaButton } from '@/features/agents/components/reset-staff-mfa';
 import { UserFacts } from '@/features/users/components/user-facts';
 import { userOptions } from '@/features/users/queries';
 import { BackLink } from '@/components/common/back-link';
@@ -45,7 +45,7 @@ export default async function UserPage({ params }: PageProps<'/[locale]/account/
         back={<BackLink href={localePath(locale, routes.users)} label={t('users.back')} />}
       />
       <HydrationBoundary state={dehydrate(queryClient)}>
-        <UserFacts id={id} resetMfa={<ResetStaffMfa id={id} name={person?.name ?? ''} />} />
+        <UserFacts id={id} resetMfa={<ResetMfaButton id={id} name={person?.name ?? ''} />} />
         {hasHomes ? (
           <section aria-labelledby="homes-title" className="flex flex-col gap-4">
             <h2 id="homes-title" className="font-display text-h1 font-light text-balance">

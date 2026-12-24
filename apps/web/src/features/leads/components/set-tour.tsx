@@ -10,7 +10,7 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CalendarClock } from 'lucide-react';
 import { useId, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { LinkDialog } from '@/components/common/link-dialog';
 import { Button } from '@/components/ui/button';
@@ -87,6 +87,9 @@ export function SetTour({ lead }: { lead: Lead }) {
   );
 }
 
+/** Ngoài giờ này thì nhắc xem lại, vẫn cho đặt. */
+const USUAL = { from: '08:00', to: '20:00' };
+
 function TourForm({ lead, onSaved }: { lead: Lead; onSaved: (sent: Sent) => void }) {
   const { t } = useTranslation();
   const id = useId();
@@ -102,6 +105,8 @@ function TourForm({ lead, onSaved }: { lead: Lead; onSaved: (sent: Sent) => void
     },
   });
   const { errors } = form.formState;
+  const time = useWatch({ control: form.control, name: 'time' });
+  const isUnusual = Boolean(time) && (time < USUAL.from || time > USUAL.to);
   const onSubmit = form.handleSubmit((values) =>
     setTour.mutate(values, {
       onSuccess: ({ token, emailed }) =>
@@ -149,6 +154,13 @@ function TourForm({ lead, onSaved }: { lead: Lead; onSaved: (sent: Sent) => void
           )}
         />
       </Field>
+      <div role="status" className="col-span-2 empty:hidden">
+        {isUnusual ? (
+          <p className="rounded-md bg-warning-soft px-4 py-3 text-small text-warning">
+            {t('visitTime.unusual')}
+          </p>
+        ) : null}
+      </div>
       <div className="col-span-2 flex flex-col gap-2 sm:items-end">
         <FieldError>
           {setTour.isError

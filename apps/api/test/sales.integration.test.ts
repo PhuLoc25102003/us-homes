@@ -154,6 +154,12 @@ describe('nhắn tin', () => {
     expect(body.data).toMatchObject({ status: 'new', replyCount: 3 });
   });
 
+  it('nhắn liền 20 lời trong một phút vẫn được, lời 21 mới bị chặn', async () => {
+    const { owner, id } = await setUp();
+    for (let n = 1; n <= 20; n += 1) await write(owner, id, `Line ${n}`).expect(201);
+    await write(owner, id).expect(429);
+  });
+
   it('người khác, đồng nghiệp không phụ trách và công ty khác không đọc hay viết được', async () => {
     const { brokerageId, id } = await setUp();
     const stranger = await createUser(app);

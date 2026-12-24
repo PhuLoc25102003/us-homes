@@ -10,18 +10,23 @@ import {
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
 import { useRemoveStaff, useStaff } from '../hooks';
+import type { MenuDialogProps } from './staff-menu';
 
 /** Nhà và khách không được bỏ trống người phụ trách, nên phải chọn người nhận. Mặc định là người đang gỡ. */
-export function RemoveStaff({ id, name }: Pick<StaffMember, 'id' | 'name'>) {
+export function RemoveStaff({
+  id,
+  name,
+  isOpen,
+  onOpenChange,
+  onClosed,
+}: Pick<StaffMember, 'id' | 'name'> & MenuDialogProps) {
   const { t } = useTranslation();
   const fieldId = useId();
-  const [isOpen, setIsOpen] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
   const remove = useRemoveStaff(id);
   const others = (useStaff().data?.pages ?? [])
@@ -33,20 +38,15 @@ export function RemoveStaff({ id, name }: Pick<StaffMember, 'id' | 'name'>) {
     if (!heir) return;
     remove.mutate(heir, {
       onSuccess: () => {
-        setIsOpen(false);
+        onOpenChange(false);
         toast.success(t('staff.removeDone', { name }));
       },
     });
   };
 
   return (
-    <AlertDialog open={isOpen} onOpenChange={setIsOpen}>
-      <AlertDialogTrigger asChild>
-        <Button variant="secondary" aria-label={t('staff.removeFor', { name })}>
-          {t('staff.remove')}
-        </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
+    <AlertDialog open={isOpen} onOpenChange={onOpenChange}>
+      <AlertDialogContent onCloseAutoFocus={onClosed}>
         <AlertDialogTitle>{t('staff.removeTitle', { name })}</AlertDialogTitle>
         <AlertDialogDescription>{t('staff.removeHint')}</AlertDialogDescription>
         <Field>
@@ -63,7 +63,7 @@ export function RemoveStaff({ id, name }: Pick<StaffMember, 'id' | 'name'>) {
           />
         </Field>
         <FieldError>{remove.isError ? t('staff.changeError') : null}</FieldError>
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2 max-sm:*:flex-auto">
           <AlertDialogCancel asChild>
             <Button variant="secondary">{t('staff.cancel')}</Button>
           </AlertDialogCancel>

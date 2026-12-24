@@ -134,7 +134,13 @@ function SaleHead({ sale }: { sale: MySale }) {
 
 function WriteToAgent({ sale }: { sale: MySale }) {
   const { t } = useTranslation();
-  return <MessageComposer label={t('sent.yourMessage')} send={useWriteAsOwner(sale)} />;
+  return (
+    <MessageComposer
+      threadId={sale.id}
+      label={t('sent.yourMessage')}
+      send={useWriteAsOwner(sale)}
+    />
+  );
 }
 
 /** Mỗi căn nhà muốn bán là một cuộc trò chuyện với agent, kèm nhà đang tới bước nào. */

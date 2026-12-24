@@ -55,7 +55,7 @@ export function RemovePhoto({
         <AlertDialogTitle>{t('photoEditor.removeTitle', { number })}</AlertDialogTitle>
         <AlertDialogDescription>{t('photoEditor.removeHint')}</AlertDialogDescription>
         <FieldError>{remove.isError ? t('photoEditor.removeError') : null}</FieldError>
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2 max-sm:*:flex-auto">
           <AlertDialogCancel asChild>
             <Button variant="secondary">{t('photoEditor.keep')}</Button>
           </AlertDialogCancel>

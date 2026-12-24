@@ -68,7 +68,21 @@ test('on a phone every account page is one tap away in the bottom bar', async ({
 
 test('the overview shows a manager the whole team, and an agent only their own numbers', async ({
   page,
+  request,
 }) => {
+  // Chưa ai hỏi nhà nào thì phần "Homes people ask about" ẩn đi, nên phải có một tin trước.
+  const api = 'http://localhost:4100/api/v1';
+  const { data: homes } = (await (await request.get(`${api}/listings?limit=50`)).json()) as {
+    data: { id: string; addressLine: string }[];
+  };
+  const sent = await request.post(`${api}/leads`, {
+    data: {
+      listingId: homes.find(({ addressLine }) => addressLine === '123 Willow Glen Way')?.id,
+      name: 'Curious Buyer',
+      email: 'curious@example.com',
+    },
+  });
+  expect(sent.ok()).toBe(true);
   await logInAsAgent(page);
   await page.goto('/account/overview');
   await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
@@ -132,8 +146,12 @@ test('a visitor is sent to log in, a buyer is told the page is for agents', asyn
   await logIn(page, 'buyer@example.com');
   await expect(page).toHaveURL(/\/account\/saved$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Saved homes' })).toBeVisible();
-  // Menu bên là của nhân viên.
-  await expect(page.getByRole('navigation', { name: 'Account' })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Account' }).getByRole('link')).toHaveText([
+    'Saved homes',
+    'Your messages',
+    'Selling your home',
+    'Your account',
+  ]);
   await page.goto('/account/homes');
   await expect(page.getByText('You cannot open this page')).toBeVisible();
 });
@@ -169,7 +187,7 @@ test('a buyer downloads a copy of their own data', async ({ page }) => {
   await logIn(page, 'buyer@example.com');
   await expect(page).toHaveURL(/\/account\/saved$/);
   await page.getByRole('button', { name: 'Your account menu' }).click();
-  await page.getByRole('link', { name: 'Your account' }).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'Your account' }).click();
   await expect(page.getByRole('main').getByText('buyer@example.com')).toBeVisible();
   await expectAccessible(page);
   const started = page.waitForEvent('download');
@@ -258,7 +276,11 @@ test('a buyer reads the messages they sent and the answers', async ({ page, requ
   await page.getByRole('link', { name: 'Your messages' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Your messages' })).toBeVisible();
   // Mỗi tin là một cuộc trò chuyện riêng, vừa có lời mới thì đứng đầu.
-  const row = page.locator('#content').getByRole('listitem').first();
+  const row = page
+    .locator('#content')
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('button') })
+    .first();
   await expect(row).toContainText(answer);
   await expect(row).toContainText(home.addressLine);
   expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
@@ -464,24 +486,23 @@ test('the inbox shows buyers and sellers, and closes on log out', async ({ page,
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Save note' }).click();
   await expect(page.getByLabel('Note for your team')).toHaveCount(0);
-  const filter = page.getByRole('navigation', { name: 'Filter by status' });
-  await filter.getByRole('link', { name: 'New' }).click();
+  await pick(page, 'Filter by status', 'New');
   await expect(page).toHaveURL(/\?status=new$/);
   await expect(page.getByRole('heading', { name: `Buyer ${stamp}` })).toHaveCount(0);
-  await filter.getByRole('link', { name: 'Contacted' }).click();
+  await pick(page, 'Filter by status', 'Contacted');
   await expect(page.getByRole('heading', { name: `Buyer ${stamp}` })).toBeVisible();
   await expect(page.getByText(`Call ${stamp} on Monday`)).toBeVisible();
   await linkFromMail(page, 'agent@example.com', 'New message about');
 
   const find = page.getByLabel('Name, email, phone or address');
-  await filter.getByRole('link', { name: 'All', exact: true }).click();
+  await pick(page, 'Filter by status', 'All messages');
   await find.fill('nobody like this');
   await expect(page.getByText('No messages match')).toBeVisible();
   await find.fill(`buyer ${stamp}`);
   await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveCount(1);
   // Tên khách là dữ liệu cá nhân, không được lên URL. Đổi bộ lọc thì chữ đang tìm vẫn còn.
   expect(page.url()).not.toContain(String(stamp));
-  await filter.getByRole('link', { name: 'New' }).click();
+  await pick(page, 'Filter by status', 'New');
   await expect(page.getByText('No messages match')).toBeVisible();
   await expect(find).toHaveValue(`buyer ${stamp}`);
   await expect(page.getByRole('button', { name: 'Download Excel file' })).toHaveCount(0);
@@ -605,12 +626,17 @@ test('a manager removes two-step login for an agent who lost their phone', async
   await managerPage.getByRole('link', { name: 'Staff' }).click();
   await expect(managerPage.getByRole('heading', { name: 'Demo Manager (you)' })).toBeVisible();
   await expectAccessible(managerPage);
-  const remove = managerPage.getByRole('button', {
-    name: 'Remove two-step login for Test Agent',
-  });
+  const actions = managerPage.getByRole('button', { name: 'Actions for Test Agent' });
+  const remove = managerPage.getByRole('button', { name: 'Remove two-step login for Test Agent' });
+  await actions.click();
+  await expectAccessible(managerPage);
   await remove.click();
   await managerPage.getByRole('button', { name: 'Remove', exact: true }).click();
   await expect(managerPage.getByText('Two-step login was removed for Test Agent.')).toBeVisible();
+  // Hộp đóng lại thì con trỏ về nút đã mở nó.
+  await expect(actions).toBeFocused();
+  await actions.click();
+  await expect(managerPage.getByRole('button', { name: /^Make manager/ })).toBeVisible();
   await expect(remove).toHaveCount(0);
 
   await agentPage.goto('/account/homes');
@@ -805,11 +831,16 @@ test('a manager invites someone, changes their role and removes them', async ({ 
 
   await manager.reload();
   await expect(manager.getByRole('button', { name: `Cancel invite: ${email}` })).toHaveCount(0);
+  const actions = manager.getByRole('button', { name: `Actions for ${name}` });
+  await actions.click();
   await manager.getByRole('button', { name: `Make manager: ${name}` }).click();
   const dialog = manager.getByRole('alertdialog');
   await dialog.getByRole('button', { name: 'Make manager' }).click();
+  await expect(dialog).toBeHidden();
+  await actions.click();
   await expect(manager.getByRole('button', { name: `Make agent: ${name}` })).toBeVisible();
-  await expect(manager.getByRole('button', { name: /: Demo Manager$/ })).toHaveCount(0);
+  await manager.keyboard.press('Escape');
+  await expect(manager.getByRole('button', { name: 'Actions for Demo Manager' })).toHaveCount(0);
 
   await manager.getByRole('link', { name, exact: true }).click();
   await manager.getByRole('button', { name: 'Lock account' }).click();
@@ -825,6 +856,7 @@ test('a manager invites someone, changes their role and removes them', async ({ 
   await expect(hire).toHaveURL(/\/account\/homes$/);
   await manager.getByRole('link', { name: 'All staff' }).click();
 
+  await actions.click();
   await manager.getByRole('button', { name: `Remove from staff: ${name}` }).click();
   await expect(dialog.getByRole('combobox')).toHaveText(/Demo Manager/);
   await expectAccessible(manager);
@@ -859,9 +891,7 @@ test('site support sees homes and staff of every company, but not the clients', 
   await page.goto('/account/staff');
   await expect(page.getByRole('main').getByText('Demo Manager')).toBeVisible();
   // Chỉ quản lý công ty mới thêm, đổi hay gỡ người ở trang này.
-  await expect(
-    page.getByRole('button', { name: /Invite someone|Make |Remove from staff/ }),
-  ).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Invite someone|Actions for / })).toHaveCount(0);
   await expectAccessible(page);
   await page.goto('/account/inbox');
   await expect(page.getByText('You cannot open this page')).toBeVisible();
@@ -1178,15 +1208,20 @@ test.describe('client follow-up', () => {
     await expect(row.getByRole('radio', { name: 'Contacted' })).toBeChecked();
 
     // Mẫu trả lời: khách chưa đồng ý nhận tin nhắn nên không có nút nhắn tin.
-    await row.getByRole('button', { name: `Write a reply to ${name}` }).click();
-    await pick(page, 'Starting text', 'Offer a visit');
-    await expect(dialog.getByLabel('Your reply')).toHaveValue(/88 Almaden Ct[^]*Which days/);
-    await expect(dialog.getByRole('link', { name: 'Open in text messages' })).toHaveCount(0);
+    const reply = row.getByLabel(`Write a reply to ${name}`);
+    const send = row.getByRole('button', { name: 'Send', exact: true });
+    await row.getByRole('button', { name: 'Starting text' }).click();
+    await page.getByRole('button', { name: 'Offer a visit' }).click();
+    await expect(reply).toHaveValue(/88 Almaden Ct[^]*Which days/);
+    await row.getByRole('button', { name: `More ways to answer ${name}` }).click();
+    await expect(page.getByRole('button', { name: 'Copy text' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Open in text messages' })).toHaveCount(0);
     await expectAccessible(page);
-    await dialog.getByLabel('Your reply').fill(`Saturday works.\nSee you ${stamp}`);
-    await dialog.getByRole('button', { name: 'Send email' }).click();
-    await expect(page.getByText(`Email sent to ${email}.`)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await reply.fill(`Saturday works.\nSee you ${stamp}`);
+    await send.click();
     await expect(row.getByText('Saturday works.')).toBeVisible();
+    await expect(reply).toHaveValue('');
     expect(await textFromMail(page, email, 'About')).toContain(`See you ${stamp}`);
     await page.reload();
     await expect(row.getByText('Saturday works.')).toBeVisible();
@@ -1194,16 +1229,17 @@ test.describe('client follow-up', () => {
     // Mất mạng thì báo rõ và chữ đã viết còn nguyên.
     const replies = '**/api/v1/leads/*/replies';
     await page.route(replies, (route) => route.abort());
-    await expect(async () => {
-      await row.getByRole('button', { name: `Write a reply to ${name}` }).click();
-      await expect(dialog).toBeVisible({ timeout: 2000 });
-    }).toPass();
-    await dialog.getByLabel('Your reply').fill('Do not lose me');
-    await dialog.getByRole('button', { name: 'Send email' }).click();
-    await expect(dialog.getByRole('alert')).toContainText('The email did not go out');
-    await expect(dialog.getByLabel('Your reply')).toHaveValue('Do not lose me');
+    await reply.fill('Do not lose me');
+    await send.click();
+    await expect(row.getByRole('alert')).toContainText('Your message did not go out');
+    await expect(reply).toHaveValue('Do not lose me');
     await page.unroute(replies);
-    await page.keyboard.press('Escape');
+    // Sang chỗ khác rồi quay lại cũng không mất chữ đang viết.
+    await page.getByRole('link', { name: 'Sellers' }).click();
+    await expect(page).toHaveURL(/tab=sellers/);
+    await page.getByRole('link', { name: 'Buyers' }).click();
+    await openMessage(page, name);
+    await expect(reply).toHaveValue('Do not lose me');
 
     // Hẹn gọi lại hôm nay thì khách hiện ngay ở mục "Call back today".
     await row.getByRole('button', { name: `Set a call-back day for ${name}` }).click();
@@ -1215,10 +1251,7 @@ test.describe('client follow-up', () => {
     );
     await page.getByRole('button', { name: 'Set this day' }).click();
     await reminded;
-    await page
-      .getByRole('navigation', { name: 'Filter by status' })
-      .getByRole('link', { name: /^Call back today/ })
-      .click();
+    await page.getByRole('button', { name: /^Call back today/ }).click();
     await expect(page).toHaveURL(/\?due=today$/);
     await openMessage(page, name);
 
@@ -1443,6 +1476,40 @@ test('an agent sends a client a set of homes, and sees which ones the client lik
 
   await page.goto('/account/inbox/nobody');
   await expect(page.getByText('We could not find this client')).toBeVisible();
+});
+
+test('an edited home asks before leaving, and its public page offers the agent an edit button', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await logInAsAgent(page);
+  await page.getByRole('link', { name: 'Edit 123 Willow Glen Way' }).click();
+  const price = page.getByLabel('Price ($)');
+  const saved = await price.inputValue();
+  const bar = page.getByRole('navigation', { name: 'Account' });
+  const ask = page.getByRole('alertdialog', { name: 'Leave without saving?' });
+  await expect(async () => {
+    await price.fill('1');
+    await bar.getByRole('link', { name: 'Calendar' }).click();
+    await expect(ask).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  await expectAccessible(page);
+  await ask.getByRole('button', { name: 'Keep editing' }).click();
+  await expect(price).toHaveValue('1');
+  // Trả lại như cũ thì đi luôn, không hỏi.
+  await price.fill(saved);
+  await expect(page.getByRole('button', { name: 'Save changes' })).toBeInViewport();
+  await page.getByRole('link', { name: 'View on the site' }).click();
+  await expect(page).toHaveURL(/\/123-willow-glen-way-95125\//);
+  await expect(page.getByRole('heading', { name: 'You look after this home' })).toBeVisible();
+  await expect(page.getByLabel('Your name')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Edit this home' }).click();
+  await expect(page).toHaveURL(/\/account\/homes\/[a-z0-9]+$/);
+  // Tiếng Tagalog dài nhất: hàng nút và thanh lưu vẫn vừa màn hình.
+  await page.goto(`/tl${new URL(page.url()).pathname}`);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.locator('form button[type="submit"]').first()).toBeVisible();
+  expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
 });
 
 test('a home form keeps what was typed, and a home can be copied and repriced from the list', async ({
@@ -1762,8 +1829,13 @@ test('a manager records why a buyer left', async ({ page }) => {
   await expect(page).not.toHaveURL(/login/);
   await page.goto('/account/inbox');
   const lead = page.getByRole('main').getByRole('region');
-  await lead.getByText('Closed', { exact: true }).click();
-  await lead.getByRole('combobox', { name: /^What happened with/ }).click();
+  const outcome = lead.getByRole('combobox', { name: /^What happened with/ });
+  // Bấm trước khi trang nạp xong JavaScript thì mất cú bấm nên thử lại.
+  await expect(async () => {
+    await lead.getByText('Closed', { exact: true }).click();
+    await expect(outcome).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  await outcome.click();
   await page.getByRole('option', { name: 'Price too high' }).click();
   await expect(lead.getByRole('combobox', { name: /^What happened with/ })).toContainText(
     'Price too high',

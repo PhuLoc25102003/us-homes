@@ -1,9 +1,10 @@
 'use client';
 
-import { Users } from 'lucide-react';
+import { Columns3, Users } from 'lucide-react';
 import { useQueryState } from 'nuqs';
 import { useTranslation } from 'react-i18next';
 import { AccountError } from '@/components/common/account-error';
+import { ActionRow } from '@/components/common/action-row';
 import { AppLink } from '@/components/common/app-link';
 import { EmptyState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
@@ -63,16 +64,17 @@ export function SavedHomes({ canCompare }: { canCompare: boolean }) {
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <PriceEmailToggle />
-        <div className="flex flex-wrap gap-2">
+        <ActionRow className="max-sm:w-full">
           {together}
           {showCompare && ids.length <= MAX_COMPARED ? (
             <Button asChild variant="secondary">
               <AppLink href={serializeCompared(toPath(routes.compareHomes), { homes: ids })}>
+                <Columns3 aria-hidden className="size-5" />
                 {t('compare.all', { count: ids.length })}
               </AppLink>
             </Button>
           ) : null}
-        </div>
+        </ActionRow>
       </div>
       <ListingGrid>
         {saved.data.map((home) => (

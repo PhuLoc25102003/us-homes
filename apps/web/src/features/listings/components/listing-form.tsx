@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AppLink } from '@/components/common/app-link';
 import { FRAME } from '@/components/common/frame';
+import { LeaveGuard } from '@/components/common/leave-guard';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -115,7 +116,7 @@ export function ListingForm({ home, agentChoice, copyOf, draft, onCreated }: Pro
     values: home ? toFormValues(home) : undefined,
     resetOptions: { keepDirtyValues: true },
   });
-  const { errors } = form.formState;
+  const { errors, isDirty } = form.formState;
   const { isNotLocated } = save;
 
   const people = useAssignees({ enabled: Boolean(agentChoice) }).data ?? [];
@@ -160,6 +161,8 @@ export function ListingForm({ home, agentChoice, copyOf, draft, onCreated }: Pro
 
   return (
     <form onSubmit={onSubmit} noValidate className="@container flex min-w-0 flex-col gap-6">
+      {/* Nhà mới đã có bản nháp giữ chữ. */}
+      {home ? <LeaveGuard isDirty={isDirty && !save.isSuccess} /> : null}
       {draft ? <HomeDraft form={form} isSaved={save.isSuccess} {...draft} /> : null}
       {copyOf ? (
         <p className="rounded-md bg-primary-soft px-4 py-3">
@@ -267,7 +270,8 @@ export function ListingForm({ home, agentChoice, copyOf, draft, onCreated }: Pro
       </fieldset>
 
       <FieldError>{save.isError && !isNotLocated ? t('manage.saveError') : null}</FieldError>
-      <div className="flex flex-wrap gap-2">
+      {/* Form dài hơn màn hình, nên nút lưu dính ở đáy. */}
+      <div className="sticky bottom-(--above-bottom-nav,1rem) z-5 flex gap-2 rounded-lg border border-border-strong bg-surface p-2 shadow-md max-sm:*:min-w-0 max-sm:*:flex-auto max-sm:*:whitespace-normal">
         <Button type="submit" loading={save.isPending || save.isSuccess}>
           {t(home ? 'manage.save' : 'manage.publish')}
         </Button>

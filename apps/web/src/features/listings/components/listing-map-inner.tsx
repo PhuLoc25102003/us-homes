@@ -17,7 +17,7 @@ import MapView, {
 import { AppLink } from '@/components/common/app-link';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
-import { formatUsd } from '@/lib/utils';
+import { cn, formatUsd } from '@/lib/utils';
 
 // MapLibre 6 không tự tìm được file worker khi đã qua bundler; thiếu thì bản đồ trống.
 setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).toString());
@@ -92,10 +92,12 @@ export interface ListingMapProps {
    * một căn nhà: điểm trên bản đồ là chính nhà đó nên không bấm được.
    */
   onMove?: (bbox: Bbox) => void;
+  /** Căn nhà cần làm nổi. */
+  pointedId?: string | null;
 }
 
 /** Bản đồ chỉ tạo một lần. Danh sách nhà đổi thì React thêm bớt marker và dời khung nhìn. */
-export default function ListingMapInner({ listings, bbox, onMove }: ListingMapProps) {
+export default function ListingMapInner({ listings, bbox, onMove, pointedId }: ListingMapProps) {
   const { t } = useTranslation();
   const toPath = useLocalePath();
   const map = useRef<MapRef>(null);
@@ -203,7 +205,14 @@ export default function ListingMapInner({ listings, bbox, onMove }: ListingMapPr
         const home = homes.get(mark.id);
         if (!home) return null;
         const price = (
-          <span className="rounded-full bg-primary px-2.5 py-1 text-tiny font-semibold text-primary-fg shadow-md">
+          <span
+            className={cn(
+              'rounded-full px-2.5 py-1 text-tiny font-semibold shadow-md',
+              home.id === pointedId
+                ? 'bg-highlight text-highlight-fg outline-2 outline-primary'
+                : 'bg-primary text-primary-fg',
+            )}
+          >
             {formatUsd(home.priceUsd)}
           </span>
         );

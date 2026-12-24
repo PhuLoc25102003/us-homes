@@ -22,20 +22,18 @@ import { browserApi } from '@/lib/api/client';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
 import { downloadFile } from '@/lib/download-file';
 import { useLocale } from '@/lib/use-locale';
+import { useMe } from '@/lib/use-me';
 import { listingKeys } from '@/features/listings/queries';
 import { noteMethod } from './remembered-accounts';
 import {
   authKeys,
   devicesOptions,
-  meOptions,
   mfaOptions,
   passkeysOptions,
   staffInviteOfferOptions,
 } from './queries';
 
-export function useMe() {
-  return useQuery(meOptions(browserApi));
-}
+export { useMe };
 
 /** Đổi người dùng thì bỏ mọi dữ liệu riêng của người trước khỏi bộ nhớ. */
 function clearPrivateData(queryClient: QueryClient) {

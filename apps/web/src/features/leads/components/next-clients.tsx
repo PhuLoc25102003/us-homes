@@ -17,14 +17,14 @@ import { useLeads, useTours } from '../hooks';
 interface Props {
   title: string;
   hint: string;
-  emptyHint: string;
   href: string;
   moreLabel: string;
   query: ReturnType<typeof useLeads> | ReturnType<typeof useTours>;
   asideOf: (lead: Lead) => ReactNode;
 }
 
-function ClientPanel({ title, hint, emptyHint, href, moreLabel, query, asideOf }: Props) {
+/** Không có ai thì không hiện: dải đầu trang đã nói rõ còn bao nhiêu người chờ. */
+function ClientPanel({ title, hint, href, moreLabel, query, asideOf }: Props) {
   const { t } = useTranslation();
   if (query.isPending) {
     return (
@@ -37,12 +37,9 @@ function ClientPanel({ title, hint, emptyHint, href, moreLabel, query, asideOf }
     return <AccountError error={query.error} onRetry={() => void query.refetch()} />;
   }
   const clients = query.data.pages[0]?.data ?? [];
+  if (clients.length === 0) return null;
   return (
-    <ListPanel
-      title={title}
-      hint={clients.length > 0 ? hint : emptyHint}
-      more={clients.length > 0 ? { href, label: moreLabel } : null}
-    >
+    <ListPanel title={title} hint={hint} more={{ href, label: moreLabel }}>
       {clients.slice(0, OVERVIEW_ROWS).map((lead) => (
         <PanelRow key={lead.id} href={href} name={lead.name} aside={asideOf(lead)}>
           <p className="mt-1 text-small break-words text-text-muted">
@@ -62,7 +59,6 @@ export function WaitingClients() {
     <ClientPanel
       title={t('overview.clients')}
       hint={t('overview.clientsHint')}
-      emptyHint={t('overview.clientsEmpty')}
       href={`${toPath(routes.inbox)}?status=new`}
       moreLabel={t('overview.allClients')}
       query={useLeads({ status: 'new' })}
@@ -80,7 +76,6 @@ export function NextTours() {
     <ClientPanel
       title={t('overview.nextTours')}
       hint={t('overview.nextToursHint')}
-      emptyHint={t('inbox.toursEmptyHint')}
       href={toPath(routes.calendarVisits())}
       moreLabel={t('overview.allTours')}
       query={useTours(undefined)}
@@ -95,7 +90,7 @@ export function NextTours() {
   );
 }
 
-/** Khách đã tới ngày gọi lại. Không có ai thì phần này không hiện. */
+/** Khách đã tới ngày gọi lại. */
 export function DueClients() {
   const { t } = useTranslation();
   const toPath = useLocalePath();
@@ -104,7 +99,6 @@ export function DueClients() {
     <ClientPanel
       title={t('inbox.due')}
       hint={t('overview.dueHint')}
-      emptyHint={t('inbox.dueEmptyTitle')}
       href={`${toPath(routes.inbox)}?due=today`}
       moreLabel={t('overview.allDue')}
       query={useLeads({ due: 'today' })}

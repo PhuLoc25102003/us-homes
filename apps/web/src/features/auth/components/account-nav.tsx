@@ -5,6 +5,7 @@ import {
   CalendarDays,
   CircleUser,
   Ellipsis,
+  HandCoins,
   Heart,
   History,
   House,
@@ -18,6 +19,7 @@ import { usePathname } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
+import { TabNav } from '@/components/common/tab-nav';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
@@ -132,20 +134,37 @@ function BottomBar({ items }: { items: Item[] }) {
 }
 
 /**
- * Menu của khu làm việc, chỉ dành cho nhân viên: người mua chỉ có vài trang, đã nằm trên header. Mỗi vai trò chỉ thấy trang mình mở được. Màn rộng là cột bên trái, tách
- * việc của công ty khỏi đồ cá nhân; màn hẹp là thanh dưới đáy.
+ * Menu của khu tài khoản. Mỗi vai trò chỉ thấy trang mình mở được. Người mua có bốn trang nên màn rộng là
+ * một hàng tab; nhân viên có cột bên trái, tách việc của công ty khỏi đồ cá nhân. Màn hẹp đều là thanh dưới
+ * đáy.
  */
 export function AccountNav({ inboxBadge }: { inboxBadge: ReactNode }) {
   const { t } = useTranslation();
   const toPath = useLocalePath();
   const pathname = usePathname();
   const { data: user } = useMe();
-  if (!user || !isStaff(user)) return null;
+  if (!user) return null;
 
   const item = (path: string, label: string, short: string, Icon: LucideIcon): Item => {
     const href = toPath(path);
     return { href, label, short, Icon, isCurrent: pathname.startsWith(href) };
   };
+  if (!isStaff(user)) {
+    const pages = [
+      item(routes.savedHomes, t('nav.saved'), t('account.short.saved'), Heart),
+      item(routes.sentMessages, t('sent.title'), t('account.short.messages'), Mail),
+      item(routes.sales, t('mySale.menu'), t('account.short.selling'), HandCoins),
+      item(routes.settings, t('account.settings'), t('account.short.settings'), CircleUser),
+    ];
+    return (
+      <>
+        <div className="mb-8 flex max-lg:hidden print:hidden">
+          <TabNav label={t('account.nav')} tabs={pages} />
+        </div>
+        <BottomBar items={pages} />
+      </>
+    );
+  }
   const work = [
     item(routes.overview, t('overview.title'), t('account.short.overview'), LayoutDashboard),
     item(routes.manageHomes, t('account.homes'), t('account.short.homes'), House),

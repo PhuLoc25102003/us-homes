@@ -42,6 +42,12 @@ interface StatesProps<T> {
   moreLabel?: string;
 }
 
+interface ListStatesProps<T> extends StatesProps<T> {
+  /** Chỗ đứng của phần báo đang tải, lỗi hay trống. */
+  stateClassName?: string;
+  children: (items: T[], more: ReactNode) => ReactNode;
+}
+
 /** Đang tải, lỗi, trống; có dữ liệu thì `children` nhận mọi dòng đã tải và nút tải thêm. */
 function ListStates<T>({
   query,
@@ -50,21 +56,34 @@ function ListStates<T>({
   emptyAction,
   loadingLabel,
   moreLabel,
+  stateClassName,
   children,
-}: StatesProps<T> & { children: (items: T[], more: ReactNode) => ReactNode }) {
+}: ListStatesProps<T>) {
   const { t } = useTranslation();
-  if (query.isPending) return <MessageListSkeleton label={loadingLabel} />;
+  if (query.isPending) {
+    return (
+      <div className={stateClassName}>
+        <MessageListSkeleton label={loadingLabel} />
+      </div>
+    );
+  }
   const items = query.data?.pages.flatMap((page) => page.data);
   if (!items) {
     return (
-      <AccountError
-        error={query.error ?? new Error('No data')}
-        onRetry={() => void query.refetch()}
-      />
+      <div className={stateClassName}>
+        <AccountError
+          error={query.error ?? new Error('No data')}
+          onRetry={() => void query.refetch()}
+        />
+      </div>
     );
   }
   if (items.length === 0) {
-    return <EmptyState title={emptyTitle} description={emptyHint} action={emptyAction} />;
+    return (
+      <div className={stateClassName}>
+        <EmptyState title={emptyTitle} description={emptyHint} action={emptyAction} />
+      </div>
+    );
   }
   return children(
     items,
@@ -84,13 +103,22 @@ function ListStates<T>({
 /** Danh sách tin, đủ 4 trạng thái. Mỗi phần tử do `children` dựng là một `li`. */
 export function MessageList<T>({
   children,
+  groupBy,
   ...states
-}: StatesProps<T> & { children: (item: T) => ReactNode }) {
+}: StatesProps<T> & {
+  /** Gom các dòng giống nhau. Trống thì mỗi phần tử một dòng. */
+  groupBy?: (items: T[]) => T[][];
+  children: (item: T, group: T[]) => ReactNode;
+}) {
   return (
     <ListStates {...states}>
       {(items, more) => (
         <div className="flex flex-col gap-6">
-          <ul className={FRAME}>{items.map(children)}</ul>
+          <ul className={FRAME}>
+            {(groupBy?.(items) ?? items.map((item) => [item])).map(
+              (group) => group[0] && children(group[0], group),
+            )}
+          </ul>
           {more}
         </div>
       )}
@@ -103,16 +131,18 @@ export function MessageItem({ className, children }: { className?: string; child
 }
 
 interface SplitProps<T> extends StatesProps<T> {
+  /** Ô tìm và bộ lọc, đứng đầu cột danh sách để cuộc trò chuyện có trọn chiều cao. */
+  tools?: ReactNode;
+  /** Gom các tin của cùng một người thành một dòng. Trống thì mỗi tin một dòng. */
+  groupBy?: (items: T[]) => T[][];
   /** Tên của tin đang mở, cho trình đọc màn hình. */
   nameOf: (item: T) => string;
-  /** Vài dòng tóm tắt, nằm trong một nút. */
-  row: (item: T) => ReactNode;
-  /** Tên và căn nhà của tin đang mở. Đứng yên khi nội dung cuộn. */
-  head: (item: T) => ReactNode;
+  /** Vài dòng tóm tắt, nằm trong một nút. `group` là mọi tin của dòng đó. */
+  row: (item: T, group: T[]) => ReactNode;
+  /** Tên và căn nhà của tin đang mở. Đứng yên khi nội dung cuộn. `open` chuyển sang tin khác trong nhóm. */
+  head: (item: T, group: T[], open: (id: string) => void) => ReactNode;
   /** Ô nhập hay hàng nút trả lời. Đứng yên ở đáy khi nội dung cuộn. */
   foot?: (item: T) => ReactNode;
-  /** Phần đáy cao, màn hẹp không đủ chỗ để giữ nó đứng yên. */
-  isFootTall?: boolean;
   children: (item: T) => ReactNode;
 }
 
@@ -142,11 +172,12 @@ function trackTop(node: HTMLElement | null) {
  * trên URL nên nút Back của trình duyệt quay lại danh sách.
  */
 export function MessageSplit<T extends { id: string }>({
+  tools,
+  groupBy = (items) => items.map((item) => [item]),
   nameOf,
   row,
   head,
   foot,
-  isFootTall = false,
   children,
   ...states
 }: SplitProps<T>) {
@@ -177,86 +208,112 @@ export function MessageSplit<T extends { id: string }>({
     focusOn.current = null;
     node.focus();
   };
+  const isOpened = loaded.some(({ id }) => id === openId);
+  const open = (id: string) => {
+    focusOn.current = `open-${id}`;
+    void setOpenId(id, { history: isOpened ? 'replace' : 'push' });
+  };
   return (
-    <ListStates {...states}>
-      {(items, more) => {
-        const opened = items.find(({ id }) => id === openId);
-        const shown = opened ?? items.find(({ id }) => id === firstId) ?? items[0]!;
-        return (
-          <div
-            ref={trackTop}
-            className="grid gap-6 xl:grid-cols-[20rem_minmax(0,1fr)] xl:items-start"
-          >
-            <div className={cn('flex min-w-0 flex-col gap-4', opened && 'max-xl:hidden')}>
-              <ul className={FRAME}>
-                {items.map((item) => (
-                  <li key={item.id} className="border-b border-border last:border-b-0">
-                    <button
-                      type="button"
-                      ref={takeFocus(`row-${item.id}`)}
-                      aria-current={item.id === shown.id || undefined}
-                      onClick={() => {
-                        focusOn.current = `open-${item.id}`;
-                        void setOpenId(item.id, { history: opened ? 'replace' : 'push' });
-                      }}
-                      className="flex w-full flex-col gap-1 px-4 py-3 text-start -outline-offset-3 transition-colors hover:bg-surface-muted xl:aria-[current]:bg-primary-soft"
-                    >
-                      {row(item)}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              {more}
-            </div>
-            <section
-              key={shown.id}
-              ref={takeFocus(`open-${shown.id}`)}
-              tabIndex={-1}
-              aria-label={nameOf(shown)}
-              className={cn(
-                FRAME,
-                'flex min-w-0 scroll-mt-24 flex-col outline-none xl:sticky xl:top-28 xl:max-h-[max(22rem,calc(100dvh-var(--split-top,19rem)-1rem))]',
-                !opened && 'max-xl:hidden',
-              )}
-            >
-              <div className="z-1 border-b border-border bg-surface px-4 pt-3 pb-1 top-17 max-xl:sticky lg:top-19 sm:px-6 sm:pt-4">
-                <Button
-                  variant="ghost"
-                  className="-ms-3 self-start xl:hidden"
-                  onClick={() => {
-                    focusOn.current = `row-${shown.id}`;
-                    void setOpenId(null);
-                  }}
-                >
-                  <ArrowLeft aria-hidden className="size-5 rtl:rotate-180" />
-                  {t('inbox.back')}
-                </Button>
-                {head(shown)}
-              </div>
+    <div
+      ref={trackTop}
+      className="grid gap-x-6 gap-y-4 xl:grid-cols-[20rem_minmax(0,1fr)] xl:grid-rows-[auto_1fr] xl:items-start"
+    >
+      {tools ? (
+        <div
+          className={cn(
+            'grid min-w-0 items-start gap-2 sm:max-xl:grid-cols-2',
+            isOpened && 'max-xl:hidden',
+          )}
+        >
+          {tools}
+        </div>
+      ) : null}
+      <ListStates
+        {...states}
+        stateClassName={
+          tools ? 'xl:col-start-2 xl:row-span-2 xl:row-start-1' : 'xl:col-span-2 xl:row-span-2'
+        }
+      >
+        {(items, more) => {
+          const shown =
+            items.find(({ id }) => id === openId) ??
+            items.find(({ id }) => id === firstId) ??
+            items[0]!;
+          const groups = groupBy(items);
+          const group = groups.find((members) => members.includes(shown)) ?? [shown];
+          return (
+            <>
               <div
-                // Cuộn được bằng bàn phím cả khi bên trong không có nút nào.
-                role="group"
-                aria-label={nameOf(shown)}
-                tabIndex={0}
-                className="flex min-h-0 flex-1 flex-col gap-5 px-4 py-5 -outline-offset-3 sm:px-6 xl:overflow-y-auto xl:overscroll-contain"
+                className={cn(
+                  'flex min-w-0 flex-col gap-4',
+                  tools && 'xl:row-start-2',
+                  isOpened && 'max-xl:hidden',
+                )}
               >
-                {children(shown)}
+                <ul className={FRAME}>
+                  {groups.map((members) => {
+                    const first = members[0]!;
+                    return (
+                      <li key={first.id} className="border-b border-border last:border-b-0">
+                        <button
+                          type="button"
+                          ref={takeFocus(`row-${first.id}`)}
+                          aria-current={members === group || undefined}
+                          onClick={() => open(first.id)}
+                          className="flex w-full flex-col gap-1 px-4 py-3 text-start -outline-offset-3 transition-colors hover:bg-surface-muted xl:aria-[current]:bg-primary-soft"
+                        >
+                          {row(first, members)}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {more}
               </div>
-              {foot ? (
-                <div
-                  className={cn(
-                    'z-1 border-t border-border bg-surface px-4 py-3 sm:px-6',
-                    isFootTall ? 'sm:max-xl:sticky' : 'max-xl:sticky',
-                    'max-xl:bottom-(--above-bottom-nav,0px)',
-                  )}
-                >
-                  {foot(shown)}
+              <section
+                key={shown.id}
+                ref={takeFocus(`open-${shown.id}`)}
+                tabIndex={-1}
+                aria-label={nameOf(shown)}
+                className={cn(
+                  FRAME,
+                  'flex min-w-0 scroll-mt-24 flex-col outline-none xl:sticky xl:top-28 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:max-h-[max(22rem,calc(100dvh-var(--split-top,19rem)-1rem))]',
+                  !isOpened && 'max-xl:hidden',
+                )}
+              >
+                <div className="z-1 border-b border-border bg-surface px-4 pt-3 pb-1 top-17 max-xl:sticky lg:top-19 sm:px-6">
+                  <Button
+                    variant="ghost"
+                    className="-ms-3 self-start xl:hidden"
+                    onClick={() => {
+                      focusOn.current = `row-${group[0]!.id}`;
+                      void setOpenId(null);
+                    }}
+                  >
+                    <ArrowLeft aria-hidden className="size-5 rtl:rotate-180" />
+                    {t('inbox.back')}
+                  </Button>
+                  {head(shown, group, open)}
                 </div>
-              ) : null}
-            </section>
-          </div>
-        );
-      }}
-    </ListStates>
+                <div
+                  // Cuộn được bằng bàn phím cả khi bên trong không có nút nào.
+                  role="group"
+                  aria-label={nameOf(shown)}
+                  tabIndex={0}
+                  className="flex min-h-0 flex-1 flex-col gap-5 px-4 py-5 -outline-offset-3 sm:px-6 xl:overflow-y-auto xl:overscroll-contain"
+                >
+                  {children(shown)}
+                </div>
+                {foot ? (
+                  <div className="z-1 border-t border-border bg-surface px-4 py-3 max-xl:sticky max-xl:bottom-(--above-bottom-nav,0px) sm:px-6">
+                    {foot(shown)}
+                  </div>
+                ) : null}
+              </section>
+            </>
+          );
+        }}
+      </ListStates>
+    </div>
   );
 }

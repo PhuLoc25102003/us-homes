@@ -48,7 +48,7 @@ export function RemoveListing({ listing }: { listing: ManagedListing }) {
         <AlertDialogTitle>{t('manage.removeTitle', { address })}</AlertDialogTitle>
         <AlertDialogDescription>{t('manage.removeHint')}</AlertDialogDescription>
         <FieldError>{remove.isError ? t('manage.removeError') : null}</FieldError>
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2 max-sm:*:flex-auto">
           <AlertDialogCancel asChild>
             <Button variant="secondary">{t('manage.keep')}</Button>
           </AlertDialogCancel>

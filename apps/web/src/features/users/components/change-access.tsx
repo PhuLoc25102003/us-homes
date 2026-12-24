@@ -100,7 +100,7 @@ function AccessForm({ user, onDone }: { user: UserDetail; onDone: () => void }) 
             ? t('errors.hint')
             : null}
       </FieldError>
-      <div className="flex flex-wrap justify-end gap-2">
+      <div className="flex flex-wrap justify-end gap-2 max-sm:*:flex-auto">
         <DialogClose asChild>
           <Button variant="secondary">{t('staff.cancel')}</Button>
         </DialogClose>
