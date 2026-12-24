@@ -1509,11 +1509,16 @@
   },
   "sent": {
     "title": "Lời nhắn của bạn",
-    "intro": "Những gì bạn đã hỏi môi giới và lời họ trả lời. Mỗi lời trả lời cũng được gửi vào email của bạn.",
+    "intro": "Các cuộc trò chuyện của bạn với môi giới và những căn họ chọn cho bạn. Mỗi câu trả lời cũng được gửi qua email.",
     "emptyTitle": "Chưa có lời nhắn nào",
     "emptyHint": "Mở một căn nhà và nhắn cho môi giới khi đang đăng nhập. Tin của bạn và lời trả lời sẽ hiện ở đây.",
     "tour": "Bạn đã xin xem nhà vào {{day}}, {{part}}",
-    "you": "Bạn"
+    "you": "Bạn",
+    "yourMessage": "Tin của bạn",
+    "send": "Gửi",
+    "failed": "Tin chưa gửi được. Chữ bạn viết vẫn còn đây, hãy thử lại.",
+    "agent": "Môi giới của căn nhà",
+    "homes_other": "{{count}} căn nhà chọn cho bạn"
   },
   "brokerage": {
     "title": "Công ty",
@@ -1546,7 +1551,7 @@
     "write": "Soạn trả lời",
     "writeTo": "Soạn trả lời cho {{name}}",
     "title": "Trả lời {{name}}",
-    "hint": "Chọn một mẫu rồi sửa tuỳ ý. Web gửi email giúp bạn, khách trả lời thì thư về hộp mail của bạn.",
+    "hint": "Chọn một mẫu rồi sửa tuỳ ý. Web gửi email giúp bạn. Khách trả lời email thì thư về hộp mail của bạn, khách viết trên web thì hiện ở đây.",
     "pick": "Mẫu có sẵn",
     "text": "Nội dung trả lời",
     "hello": "Chào {{name}},",
@@ -1557,6 +1562,9 @@
     "copyFailed": "Không chép được. Hãy bôi đen nội dung rồi tự chép.",
     "noTexts": "Khách này chưa đồng ý nhận tin nhắn, nên hãy gọi điện hoặc gửi email.",
     "templates": {
+      "blank": {
+        "label": "Tự viết"
+      },
       "available": {
         "label": "Nhà còn bán",
         "text": "Cảm ơn bạn đã nhắn tin. Căn {{address}} vẫn đang bán. Bạn muốn biết thêm điều gì, và khi nào tiện nói chuyện?"
@@ -1605,7 +1613,7 @@
       "declined": "Khách xin giờ khác"
     },
     "mine": {
-      "waiting": "Agent đang chờ bạn trả lời. Hãy dùng link họ đã gửi.",
+      "waiting": "Agent đang chờ bạn trả lời.",
       "accepted": "Bạn đã đồng ý giờ này",
       "declined": "Bạn đã xin giờ khác"
     }
@@ -1657,22 +1665,18 @@
   "homeSet": {
     "send": "Gửi nhà",
     "sendTo": "Gửi nhà cho {{name}}",
-    "hint": "Chọn vài căn nhà. Khách nhận link và cho biết thích căn nào, không cần tài khoản.",
+    "hint": "Chọn vài căn nhà. Nhà hiện ngay trong cuộc trò chuyện và được gửi qua email, khách cho biết thích căn nào.",
     "picked": "Nhà sẽ gửi: {{chosen}} trên {{max}}",
     "remove": "Bỏ {{address}}",
     "sentBefore": "Đã gửi trước đây",
     "noneForSale": "Không có nhà đang bán nào khớp. Kiểm tra lại địa chỉ.",
     "chooseOne": "Chọn ít nhất một căn nhà.",
     "message": "Lời nhắn cho khách (không bắt buộc)",
-    "submit": "Gửi và tạo link",
     "failed": "Chưa gửi được nhà. Vui lòng thử lại.",
     "homeGone": "Có căn không còn bán nữa. Bỏ căn đó ra rồi thử lại.",
     "linkTitle": "Đã gửi nhà",
-    "sent": "Nhà bạn đã gửi",
-    "opened": "Khách đã mở link",
-    "notOpened": "Khách chưa mở link",
-    "emptyTitle": "Chưa gửi căn nhà nào",
-    "emptyHint": "Gửi vài căn nhà, bạn sẽ thấy ở đây khách thích căn nào.",
+    "opened": "Khách đã xem",
+    "notOpened": "Khách chưa xem",
     "more": "Xem các lần gửi trước",
     "count_other": "{{count}} căn nhà",
     "answers": {
@@ -1817,7 +1821,9 @@
       "clients": "Khách hàng",
       "messages": "Tin nhắn"
     },
-    "agentReply": "Môi giới đã trả lời bạn về {{address}}"
+    "agentReply": "Môi giới đã trả lời bạn về {{address}}",
+    "clientReply": "Khách đã viết lại cho bạn về {{address}}",
+    "homesSent_other": "Môi giới đã chọn {{count}} căn nhà cho bạn"
   },
   "recent": {
     "title": "Nhà bạn vừa xem",

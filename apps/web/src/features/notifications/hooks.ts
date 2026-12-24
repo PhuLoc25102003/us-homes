@@ -3,15 +3,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { browserApi } from '@/lib/api/client';
 import { toHttpError } from '@/lib/api/http-error';
+import { useLiveNews, useRefreshMs } from '@/lib/api/live';
 import { notificationKeys, notificationsOptions } from './queries';
 
-const REFRESH_MS = 60_000;
-
-/** Tự hỏi lại khi tab đang mở. Tab nằm ở nền thì thôi, quay lại mới hỏi. */
+/** API báo có việc mới thì tải lại ngay. Vẫn tự hỏi lại khi tab đang mở, phòng khi đường báo đứt. */
 export function useNotifications() {
+  useLiveNews();
   return useQuery({
     ...notificationsOptions(browserApi),
-    refetchInterval: REFRESH_MS,
+    refetchInterval: useRefreshMs(),
     refetchOnWindowFocus: true,
   });
 }

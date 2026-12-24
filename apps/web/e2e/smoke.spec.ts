@@ -1346,8 +1346,14 @@ test('a visitor sees homes they looked at, hides one and asks a ready question',
   await expect(recent).toBeHidden();
 
   await page.goto('/homes');
-  await card.getByRole('button', { name: 'Hide 88 Almaden Ct' }).hover();
-  await expect(page.getByRole('tooltip')).toContainText('Hide this home from your searches');
+  // Trang vừa mở chưa nhận chuột tới khi React nối xong, nên rê ra rồi rê lại.
+  await expect(async () => {
+    await page.mouse.move(0, 0);
+    await card.getByRole('button', { name: 'Hide 88 Almaden Ct' }).hover();
+    await expect(page.getByRole('tooltip')).toContainText('Hide this home from your searches', {
+      timeout: 1_000,
+    });
+  }).toPass({ timeout: 10_000 });
   await card.getByRole('button', { name: 'Hide 88 Almaden Ct' }).click();
   await expect(card).toBeHidden();
   await page.getByRole('button', { name: 'Undo' }).click();

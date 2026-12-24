@@ -31,6 +31,7 @@ export function proxy(request: NextRequest) {
     const nonce = btoa(crypto.randomUUID());
     csp = buildContentSecurityPolicy({
       apiUrl: process.env.NEXT_PUBLIC_API_URL,
+      liveUrl: process.env.NEXT_PUBLIC_LIVE_URL,
       isDev: process.env.NODE_ENV === 'development',
       sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
       nonce,

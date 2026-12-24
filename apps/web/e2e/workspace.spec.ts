@@ -256,7 +256,16 @@ test('a buyer reads the messages they sent and the answers', async ({ page, requ
   await page.getByRole('button', { name: 'Open menu' }).click();
   await page.getByRole('link', { name: 'Your messages' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Your messages' })).toBeVisible();
-  await expect(page.getByText('Is the garage included?').first()).toBeVisible();
+  // Mỗi tin là một cuộc trò chuyện riêng, vừa có lời mới thì đứng đầu.
+  const row = page.locator('#content').getByRole('listitem').first();
+  await expect(row).toContainText(answer);
+  await expect(row).toContainText(home.addressLine);
+  expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+  await row.getByRole('button').click();
+  await expect(page).toHaveURL(/message=/);
+  // Cột danh sách đang ẩn cũng có các chữ này, nên chỉ tìm trong tin đang mở.
+  const open = page.getByRole('region').filter({ has: page.getByRole('heading', { level: 2 }) });
+  await expect(open.getByText('Is the garage included?')).toBeVisible();
   await expect(page.getByRole('listitem').filter({ hasText: answer }).first()).toBeVisible();
   expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
   await page.getByRole('button', { name: /^Notifications/ }).click();
@@ -264,6 +273,60 @@ test('a buyer reads the messages they sent and the answers', async ({ page, requ
     page.getByRole('dialog', { name: 'Notifications' }).getByRole('link').first(),
   ).toContainText('Your agent answered you about');
   await expectAccessible(page);
+  await page.keyboard.press('Escape');
+
+  // Khách viết lại, quản lý đang mở sẵn trang của khách thấy ngay.
+  await manager.goto(`/account/inbox/${lead.id}`);
+  await expect(manager.getByText(answer).first()).toBeVisible();
+  const back = `Great, see you ${Date.now()}`;
+  await page.getByLabel('Your message', { exact: true }).fill(back);
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(page.getByRole('listitem').filter({ hasText: back }).first()).toBeVisible();
+
+  // Màn rộng: chỉ lời nhắn cuộn, tên agent và ô nhập luôn nằm trong màn hình.
+  await page.setViewportSize({ width: 1440, height: 800 });
+  const box = page.getByLabel('Your message', { exact: true });
+  await expect(box).toBeInViewport({ ratio: 1 });
+  const chat = open.getByRole('group').first();
+  await chat.evaluate((node) => node.scrollTo(0, 0));
+  await expect(box).toBeInViewport({ ratio: 1 });
+  await expect(open.getByRole('heading', { level: 2 })).toBeInViewport();
+  await expectAccessible(page);
+  await page.setViewportSize({ width: 360, height: 740 });
+
+  // Agent trả lời lúc trang đang mở: lời đó và chuông hiện ngay, không tải lại trang.
+  const live = `See you at the door. ${Date.now()}`;
+  await manager.request.post(`http://localhost:4100/api/v1/leads/${lead.id}/replies`, {
+    headers: { origin: 'http://localhost:3100' },
+    data: { message: live },
+  });
+  await expect(page.getByRole('listitem').filter({ hasText: live }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Notifications, \d+ new/ })).toBeVisible();
+  expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+  await expect(manager.getByText(back).first()).toBeVisible();
+
+  // Nhà agent chọn nằm ngay trong cuộc trò chuyện, khách bấm thích ở đó.
+  await manager.request.post(`http://localhost:4100/api/v1/leads/${lead.id}/home-sets`, {
+    headers: { origin: 'http://localhost:3100' },
+    data: { listingIds: [home.id], message: 'What do you think?' },
+  });
+  await expect(open.getByText('1 home picked for you')).toBeVisible();
+  await expect(open.getByText('What do you think?')).toBeVisible();
+  const like = open.getByRole('button', { name: 'I like it' });
+  await like.click();
+  await expect(like).toHaveAttribute('aria-pressed', 'true');
+  await expect(manager.getByText('Likes it').first()).toBeVisible();
+  await expectAccessible(page);
+  expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+  await page.getByRole('button', { name: /^Notifications/ }).click();
+  await page
+    .getByRole('link', { name: /picked 1 home for you/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(new RegExp(`message=${lead.id}`));
+  await page.reload();
+  await expect(like).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('an agent adds, edits and removes a home and the public site follows', async ({ page }) => {
@@ -1298,13 +1361,12 @@ test('an agent sends a client a set of homes, and sees which ones the client lik
 
   await expect(page).toHaveURL(/\/account\/inbox\/[a-z0-9]+$/);
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
-  await expect(page.getByText('No homes sent yet')).toBeVisible();
   await expect(page.getByRole('button', { name: `Copy email ${email}` })).toBeVisible();
   await expect(page.getByRole('main').getByRole('radio', { name: 'Contacted' })).toBeChecked();
   await expectAccessible(page);
 
   await page.getByRole('button', { name: 'Send homes' }).click();
-  await dialog.getByRole('button', { name: 'Send and make a link' }).click();
+  await dialog.getByRole('button', { name: 'Send homes' }).click();
   await expect(dialog.getByText('Choose at least one home.')).toBeVisible();
   for (const [text, address] of [
     ['willow', '123 Willow Glen Way'],
@@ -1317,12 +1379,15 @@ test('an agent sends a client a set of homes, and sees which ones the client lik
   await expect(dialog.getByText('Homes to send: 2 of 10')).toBeVisible();
   await dialog.getByLabel('Message to the client (optional)').fill('Both have a big yard.');
   await expectAccessible(page);
-  await dialog.getByRole('button', { name: 'Send and make a link' }).click();
-  await expect(page.getByText(`We emailed this link to ${email}.`)).toBeVisible();
-  const link = await page.getByLabel('Link for the client').inputValue();
-  expect(await linkFromMail(page, email, 'picked homes for you')).toBe(link);
-  await page.keyboard.press('Escape');
-  await expect(page.getByText('The client has not opened the link yet')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Send homes' }).click();
+  // Gửi xong là xong: không có bước chép link, nhà nằm ngay trong cuộc trò chuyện.
+  await expect(page.getByText('Homes sent', { exact: true })).toBeVisible();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByLabel('Link for the client')).toHaveCount(0);
+  const link = await linkFromMail(page, email, 'picked homes for you');
+  const turn = page.getByRole('listitem').filter({ hasText: 'Both have a big yard.' }).last();
+  await expect(turn).toContainText('2 homes');
+  await expect(page.getByText('The client has not seen these yet')).toBeVisible();
 
   const client = await (await browser.newContext()).newPage();
   const response = await client.goto(link);
@@ -1360,8 +1425,8 @@ test('an agent sends a client a set of homes, and sees which ones the client lik
 
   const back = await linkFromMail(page, 'agent@example.com', 'looked at the homes you sent');
   await page.goto(back);
-  await expect(page.getByText('The client opened the link')).toBeVisible();
-  const sent = page.getByRole('region', { name: 'Homes you sent' });
+  await expect(page.getByText('The client has seen these')).toBeVisible();
+  const sent = page.getByRole('region', { name: 'Messages, visits and notes' });
   await expect(
     sent.getByRole('listitem').filter({ hasText: '123 Willow Glen Way' }).last(),
   ).toContainText('Likes it');

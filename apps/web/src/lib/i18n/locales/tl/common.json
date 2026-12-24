@@ -1545,11 +1545,17 @@
   },
   "sent": {
     "title": "Mga mensahe mo",
-    "intro": "Ang mga tanong mo sa mga agent at ang mga sagot nila. Ini-email din namin sa iyo ang bawat sagot.",
+    "intro": "Ang mga usapan mo sa mga agent at ang mga bahay na pinili nila para sa iyo. Ini-email din namin sa iyo ang bawat sagot.",
     "emptyTitle": "Wala pang mensahe",
     "emptyHint": "Magbukas ng bahay at sumulat sa agent nito habang naka-log in. Dito lalabas ang mensahe mo at ang mga sagot.",
     "tour": "Humiling kang bumisita sa {{day}}, {{part}}",
-    "you": "Ikaw"
+    "you": "Ikaw",
+    "yourMessage": "Ang mensahe mo",
+    "send": "Ipadala",
+    "failed": "Hindi naipadala ang mensahe mo. Narito pa ang teksto, subukan ulit.",
+    "agent": "Agent ng bahay",
+    "homes_one": "{{count}} bahay na pinili para sa iyo",
+    "homes_other": "{{count}} na bahay na pinili para sa iyo"
   },
   "brokerage": {
     "title": "Brokerage",
@@ -1582,7 +1588,7 @@
     "write": "Sumulat ng sagot",
     "writeTo": "Sumulat ng sagot kay {{name}}",
     "title": "Sagutin si {{name}}",
-    "hint": "Pumili ng panimulang teksto at baguhin ito ayon sa gusto mo. Ipapadala namin ito sa email, at darating ang sagot sa sarili mong mailbox.",
+    "hint": "Pumili ng panimulang teksto at baguhin ito ayon sa gusto mo. Ipapadala namin ito sa email. Puwedeng sagutin ng kliyente ang email, na darating sa sarili mong mailbox, o sumagot sa site, na lalabas dito.",
     "pick": "Panimulang teksto",
     "text": "Ang sagot mo",
     "hello": "Hi {{name}},",
@@ -1593,6 +1599,9 @@
     "copyFailed": "Hindi nakopya ang teksto. Piliin ito at kopyahin nang mano-mano.",
     "noTexts": "Hindi pumayag ang kliyenteng ito sa text, kaya tumawag o mag-email.",
     "templates": {
+      "blank": {
+        "label": "Ako ang magsusulat"
+      },
       "available": {
         "label": "Ibinebenta pa",
         "text": "Salamat sa mensahe mo. Ibinebenta pa ang {{address}}. Ano ang gusto mong malaman, at kailan tayo puwedeng mag-usap?"
@@ -1641,7 +1650,7 @@
       "declined": "Humiling ang kliyente ng ibang oras"
     },
     "mine": {
-      "waiting": "Hinihintay ng agent ang sagot mo. Gamitin ang link na ipinadala nila.",
+      "waiting": "Hinihintay ng agent ang sagot mo.",
       "accepted": "Kinumpirma mo ang oras na ito",
       "declined": "Humiling ka ng ibang oras"
     }
@@ -1693,22 +1702,18 @@
   "homeSet": {
     "send": "Magpadala ng mga bahay",
     "sendTo": "Magpadala ng mga bahay kay {{name}}",
-    "hint": "Pumili ng ilang bahay. Makakatanggap ng link ang kliyente at sasabihin niya kung alin ang gusto niya. Hindi niya kailangan ng account.",
+    "hint": "Pumili ng ilang bahay. Lalabas ang mga ito sa usapan at ipapadala rin sa email, at sasabihin ng kliyente kung alin ang gusto niya.",
     "picked": "Mga ipapadalang bahay: {{chosen}} sa {{max}}",
     "remove": "Alisin ang {{address}}",
     "sentBefore": "Naipadala na dati",
     "noneForSale": "Walang tugmang bahay na ibinebenta. Suriin ang address.",
     "chooseOne": "Pumili ng kahit isang bahay.",
     "message": "Mensahe sa kliyente (opsyonal)",
-    "submit": "Ipadala at gumawa ng link",
     "failed": "Hindi namin naipadala ang mga bahay. Pakisubukan ulit.",
     "homeGone": "Hindi na ibinebenta ang isa sa mga bahay na ito. Alisin ito at subukan ulit.",
     "linkTitle": "Naipadala ang mga bahay",
-    "sent": "Mga bahay na ipinadala mo",
-    "opened": "Binuksan ng kliyente ang link",
-    "notOpened": "Hindi pa binubuksan ng kliyente ang link",
-    "emptyTitle": "Wala pang naipadalang bahay",
-    "emptyHint": "Magpadala ng ilang bahay at makikita mo rito kung alin ang gusto ng kliyente.",
+    "opened": "Nakita na ito ng kliyente",
+    "notOpened": "Hindi pa ito nakikita ng kliyente",
     "more": "Ipakita ang mas lumang mga bahay",
     "count_one": "{{count}} bahay",
     "count_other": "{{count}} na bahay",
@@ -1867,7 +1872,10 @@
       "clients": "Mga kliyente",
       "messages": "Mga mensahe"
     },
-    "agentReply": "Sinagot ka ng agent mo tungkol sa {{address}}"
+    "agentReply": "Sinagot ka ng agent mo tungkol sa {{address}}",
+    "clientReply": "Sumagot ang kliyente mo tungkol sa {{address}}",
+    "homesSent_one": "Pumili ang agent mo ng {{count}} bahay para sa iyo",
+    "homesSent_other": "Pumili ang agent mo ng {{count}} na bahay para sa iyo"
   },
   "recent": {
     "title": "Mga bahay na tiningnan mo",

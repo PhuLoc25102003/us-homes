@@ -42,7 +42,9 @@ const KINDS: Record<Notification['kind'], { icon: LucideIcon; group: Group }> = 
   home_status: { icon: House, group: 'homes' },
   open_house: { icon: CalendarDays, group: 'homes' },
   agent_reply: { icon: MessageSquareReply, group: 'messages' },
+  homes_sent: { icon: House, group: 'messages' },
   new_client: { icon: Mail, group: 'clients' },
+  client_reply: { icon: MessageSquareReply, group: 'clients' },
   visit_reply: { icon: CalendarCheck, group: 'clients' },
   homes_answered: { icon: ThumbsUp, group: 'clients' },
   seller_request: { icon: BadgeDollarSign, group: 'clients' },
@@ -60,7 +62,8 @@ function pathOf(item: Notification): string {
     case 'open_house':
       return routes.listing(item.home);
     case 'agent_reply':
-      return routes.sentMessages;
+    case 'homes_sent':
+      return routes.sentMessage(item.leadId);
     case 'seller_request':
       return routes.inboxSellers;
     default:
@@ -92,8 +95,12 @@ function useSentence() {
         });
       case 'agent_reply':
         return t('notifications.agentReply', { address: item.home.addressLine });
+      case 'homes_sent':
+        return t('notifications.homesSent', { count: item.count });
       case 'new_client':
         return t('notifications.newClient', { address: item.home.addressLine });
+      case 'client_reply':
+        return t('notifications.clientReply', { address: item.home.addressLine });
       case 'visit_reply':
         return t(item.accepted ? 'notifications.visitAccepted' : 'notifications.visitDeclined', {
           address: item.home.addressLine,

@@ -1,59 +1,33 @@
 'use client';
 
-import type { HomeOffer, HomeOpinion } from '@homes/shared';
-import { Heart, X } from 'lucide-react';
+import type { HomeOffer } from '@homes/shared';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AppLink } from '@/components/common/app-link';
+import { HomeOpinionButtons } from '@/components/common/home-opinion';
 import { PageHeading } from '@/components/common/page-heading';
 import { EmptyState, ErrorState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
-import { cn } from '@/lib/utils';
 import { useHomeOffer, useHomeOpinion } from '../hooks';
 import { ListingCard } from './listing-card';
 import { INNER_CARD, ListingGrid, ListingGridSkeleton, ListingWithActions } from './listing-grid';
 
-const CHOICES = [
-  { value: 'liked', icon: Heart, chosen: 'border-primary bg-primary-soft text-primary' },
-  { value: 'passed', icon: X, chosen: 'bg-surface-muted' },
-] as const;
-
-/** Bấm lại lần nữa là rút câu trả lời. */
 function Opinion({ token, home }: { token: string; home: HomeOffer['homes'][number] }) {
   const { t } = useTranslation();
   const opinion = useHomeOpinion(token, home.id);
-  const choose = (next: HomeOpinion) =>
-    opinion.mutate(
-      { next: next === home.opinion ? null : next, previous: home.opinion },
-      { onError: () => toast.error(t('forYou.failed')) },
-    );
   return (
-    <div
-      role="group"
-      aria-label={t('forYou.about', { address: home.addressLine })}
-      className="flex flex-wrap gap-2 *:flex-auto"
-    >
-      {CHOICES.map(({ value, icon: Icon, chosen }) => {
-        const isChosen = home.opinion === value;
-        return (
-          <Button
-            key={value}
-            variant="secondary"
-            aria-pressed={isChosen}
-            className={cn(isChosen && chosen)}
-            onClick={() => choose(value)}
-          >
-            <Icon
-              aria-hidden
-              className={cn('size-5', isChosen && value === 'liked' && 'fill-current')}
-            />
-            {t(`forYou.${value}`)}
-          </Button>
-        );
-      })}
-    </div>
+    <HomeOpinionButtons
+      address={home.addressLine}
+      opinion={home.opinion}
+      onChoose={(next) =>
+        opinion.mutate(
+          { next, previous: home.opinion },
+          { onError: () => toast.error(t('forYou.failed')) },
+        )
+      }
+    />
   );
 }
 

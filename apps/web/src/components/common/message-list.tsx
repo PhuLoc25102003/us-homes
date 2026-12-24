@@ -2,13 +2,13 @@
 
 import { ArrowLeft } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
-import { useRef, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { AccountError } from './account-error';
-import { FRAME, LIST_ROW, PANEL } from './frame';
+import { FRAME, LIST_ROW } from './frame';
 import { EmptyState, LoadingState } from './state-views';
 
 export function MessageListSkeleton({ label }: { label?: string }) {
@@ -102,21 +102,56 @@ interface SplitProps<T> extends StatesProps<T> {
   nameOf: (item: T) => string;
   /** Vài dòng tóm tắt, nằm trong một nút. */
   row: (item: T) => ReactNode;
+  /** Tên và căn nhà của tin đang mở. Đứng yên khi nội dung cuộn. */
+  head: (item: T) => ReactNode;
+  /** Ô nhập hay hàng nút trả lời. Đứng yên ở đáy khi nội dung cuộn. */
+  foot?: (item: T) => ReactNode;
+  /** Phần đáy cao, màn hẹp không đủ chỗ để giữ nó đứng yên. */
+  isFootTall?: boolean;
   children: (item: T) => ReactNode;
 }
 
+/** Chừa chỗ cho thanh header khi khung dính lại, bằng `top-28`. */
+const STUCK_TOP_PX = 112;
+
+/** Ghi khoảng cách từ mép trên màn hình, để khung tin vừa đúng phần còn lại và luôn thấy đáy của nó. */
+function trackTop(node: HTMLElement | null) {
+  if (!node) return;
+  const measure = () => {
+    const top = Math.max(STUCK_TOP_PX, node.getBoundingClientRect().top);
+    node.style.setProperty('--split-top', `${Math.round(top)}px`);
+  };
+  measure();
+  window.addEventListener('scroll', measure, { passive: true });
+  window.addEventListener('resize', measure);
+  return () => {
+    window.removeEventListener('scroll', measure);
+    window.removeEventListener('resize', measure);
+  };
+}
+
 /**
- * Hộp thư hai cột: danh sách gọn, và tin đang mở. Màn hẹp chỉ hiện một trong hai. Tin đang mở nằm
+ * Hộp thư hai cột: danh sách gọn, và tin đang mở, trong đó chỉ phần giữa cuộn. Màn hẹp chỉ hiện một trong hai. Tin đang mở nằm
  * trên URL nên nút Back của trình duyệt quay lại danh sách.
  */
 export function MessageSplit<T extends { id: string }>({
   nameOf,
   row,
+  head,
+  foot,
+  isFootTall = false,
   children,
   ...states
 }: SplitProps<T>) {
   const { t } = useTranslation();
   const [openId, setOpenId] = useQueryState('message', parseAsString);
+  /**
+   * Chưa chọn tin nào thì màn rộng mở tin đầu, và giữ tin đó: danh sách tự xếp lại khi có lời mới mà
+   * đổi luôn tin đang mở thì mất chữ đang gõ.
+   */
+  const [firstId, setFirstId] = useState<string | null>(null);
+  const loaded = states.query.data?.pages.flatMap((page) => page.data) ?? [];
+  if (loaded[0] && !loaded.some(({ id }) => id === firstId)) setFirstId(loaded[0].id);
   /** Nơi nhận focus sau khi bấm: tin vừa mở, hoặc dòng vừa quay lại. */
   const focusOn = useRef<string | null>(null);
   const takeFocus = (key: string) => (node: HTMLElement | null) => {
@@ -128,9 +163,12 @@ export function MessageSplit<T extends { id: string }>({
     <ListStates {...states}>
       {(items, more) => {
         const opened = items.find(({ id }) => id === openId);
-        const shown = opened ?? items[0]!;
+        const shown = opened ?? items.find(({ id }) => id === firstId) ?? items[0]!;
         return (
-          <div className="grid gap-6 xl:grid-cols-[20rem_minmax(0,1fr)] xl:items-start">
+          <div
+            ref={trackTop}
+            className="grid gap-6 xl:grid-cols-[20rem_minmax(0,1fr)] xl:items-start"
+          >
             <div className={cn('flex min-w-0 flex-col gap-4', opened && 'max-xl:hidden')}>
               <ul className={FRAME}>
                 {items.map((item) => (
@@ -158,23 +196,45 @@ export function MessageSplit<T extends { id: string }>({
               tabIndex={-1}
               aria-label={nameOf(shown)}
               className={cn(
-                PANEL,
-                'flex min-w-0 scroll-mt-24 flex-col gap-5 outline-none xl:sticky xl:top-28 xl:max-h-[calc(100dvh-8rem)] xl:overflow-y-auto',
+                FRAME,
+                'flex min-w-0 scroll-mt-24 flex-col outline-none xl:sticky xl:top-28 xl:max-h-[max(22rem,calc(100dvh-var(--split-top,19rem)-1rem))]',
                 !opened && 'max-xl:hidden',
               )}
             >
-              <Button
-                variant="ghost"
-                className="-ms-3 self-start xl:hidden"
-                onClick={() => {
-                  focusOn.current = `row-${shown.id}`;
-                  void setOpenId(null);
-                }}
+              <div className="z-1 border-b border-border bg-surface px-4 pt-3 pb-1 top-17 max-xl:sticky lg:top-19 sm:px-6 sm:pt-4">
+                <Button
+                  variant="ghost"
+                  className="-ms-3 self-start xl:hidden"
+                  onClick={() => {
+                    focusOn.current = `row-${shown.id}`;
+                    void setOpenId(null);
+                  }}
+                >
+                  <ArrowLeft aria-hidden className="size-5 rtl:rotate-180" />
+                  {t('inbox.back')}
+                </Button>
+                {head(shown)}
+              </div>
+              <div
+                // Cuộn được bằng bàn phím cả khi bên trong không có nút nào.
+                role="group"
+                aria-label={nameOf(shown)}
+                tabIndex={0}
+                className="flex min-h-0 flex-1 flex-col gap-5 px-4 py-5 -outline-offset-3 sm:px-6 xl:overflow-y-auto xl:overscroll-contain"
               >
-                <ArrowLeft aria-hidden className="size-5 rtl:rotate-180" />
-                {t('inbox.back')}
-              </Button>
-              {children(shown)}
+                {children(shown)}
+              </div>
+              {foot ? (
+                <div
+                  className={cn(
+                    'z-1 border-t border-border bg-surface px-4 py-3 sm:px-6',
+                    isFootTall ? 'sm:max-xl:sticky' : 'max-xl:sticky',
+                    'max-xl:bottom-(--above-bottom-nav,0px)',
+                  )}
+                >
+                  {foot(shown)}
+                </div>
+              ) : null}
             </section>
           </div>
         );

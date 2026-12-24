@@ -16,7 +16,20 @@ const mlsPhotoHosts = (process.env.MLS_PHOTO_HOSTS ?? '')
   .map((host) => host.trim())
   .filter(Boolean);
 
+const apiRewrites = buildApiRewrites({
+  siteUrl: process.env.SITE_URL,
+  apiUrl: process.env.NEXT_PUBLIC_API_URL,
+  internalApiUrl: process.env.API_INTERNAL_URL,
+});
+
+/** Rewrite không chở được WebSocket, nên khi API đi qua web thì trình duyệt mở thẳng tới API thật. */
+const liveUrl =
+  process.env.NEXT_PUBLIC_LIVE_URL ||
+  (apiRewrites.length > 0 ? process.env.API_INTERNAL_URL : undefined) ||
+  '';
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_LIVE_URL: liveUrl },
   // Bật ngay từ đầu khi codebase còn nhỏ: không cần viết useMemo, useCallback.
   reactCompiler: true,
   poweredByHeader: false,
@@ -40,11 +53,7 @@ const nextConfig: NextConfig = {
     agentUpgrade: false,
   },
   async rewrites() {
-    return buildApiRewrites({
-      siteUrl: process.env.SITE_URL,
-      apiUrl: process.env.NEXT_PUBLIC_API_URL,
-      internalApiUrl: process.env.API_INTERNAL_URL,
-    });
+    return apiRewrites;
   },
   async headers() {
     return [
@@ -52,6 +61,7 @@ const nextConfig: NextConfig = {
         source: '/:path*',
         headers: buildSecurityHeaders({
           apiUrl: process.env.NEXT_PUBLIC_API_URL,
+          liveUrl,
           isDev: process.env.NODE_ENV === 'development',
           sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
         }),
