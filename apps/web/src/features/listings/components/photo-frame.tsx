@@ -4,7 +4,7 @@ import { ImagePlus } from 'lucide-react';
 import Image from 'next/image';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FRAME } from '@/components/common/message-list';
+import { FRAME } from '@/components/common/frame';
 import { PhotoPicker } from '@/components/common/photo-picker';
 import { previewUrl } from '@/lib/photo-file';
 import { cn } from '@/lib/utils';

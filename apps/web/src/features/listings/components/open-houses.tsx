@@ -3,6 +3,7 @@
 import type { OpenHouse } from '@homes/shared';
 import { CalendarDays } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { PANEL } from '@/components/common/frame';
 import { OpenHouseTime, useIsOver } from './open-house-time';
 
 /** Dòng nhỏ trên thẻ nhà. Dữ liệu trong cache có thể có từ trước khi có trường này. */
@@ -26,7 +27,7 @@ function Next({ openHouse }: { openHouse: OpenHouse }) {
 function Row({ openHouse }: { openHouse: OpenHouse }) {
   if (useIsOver(openHouse)) return null;
   return (
-    <li className="flex items-start gap-3 border-t border-border py-3 font-medium">
+    <li className="flex items-start gap-3 border-t border-border py-3 font-medium last:pb-0">
       <CalendarDays aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" />
       <OpenHouseTime openHouse={openHouse} />
     </li>
@@ -51,7 +52,7 @@ function Section({
   const { t } = useTranslation();
   if (useIsOver(last)) return null;
   return (
-    <section aria-labelledby="open-houses-title">
+    <section aria-labelledby="open-houses-title" className={PANEL}>
       <h2 id="open-houses-title" className="text-h3 font-semibold">
         {t('openHouse.title')}
       </h2>

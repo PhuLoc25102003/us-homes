@@ -1,5 +1,7 @@
 'use client';
 
+import { cn } from '@/lib/utils';
+import { FRAME } from '@/components/common/frame';
 import { createLeadSchema, MAX_TOUR_DAYS, TOUR_PARTS, type CreateLeadInput } from '@homes/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useId } from 'react';
@@ -114,7 +116,7 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
       id={OPEN_HOUSE_ANCHOR}
       onSubmit={onSubmit}
       noValidate
-      className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4"
+      className={cn(FRAME, 'flex flex-col gap-3 p-4')}
     >
       <h2 className="text-h3 font-semibold">{t(isGuest ? 'flyer.guestTitle' : 'lead.title')}</h2>
       <Field>

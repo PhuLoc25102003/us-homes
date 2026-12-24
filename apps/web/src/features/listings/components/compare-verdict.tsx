@@ -1,9 +1,10 @@
 'use client';
 
+import { PANEL } from '@/components/common/frame';
 import type { ListingDetail } from '@homes/shared';
 import { Check, CircleHelp, Minus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { formatNumber, formatUsd } from '@/lib/utils';
+import { cn, formatNumber, formatUsd } from '@/lib/utils';
 import {
   monthlyPayment,
   PRIORITIES,
@@ -32,7 +33,7 @@ export function CompareVerdict({
   const { t } = useTranslation();
   const canRank = verdict.kind !== 'onlyOne' && verdict.kind !== 'noneForSale';
   return (
-    <div className="grid gap-x-16 gap-y-6 border-y border-border py-6 lg:grid-cols-2 lg:py-8">
+    <div className={cn(PANEL, 'grid gap-x-16 gap-y-6 lg:grid-cols-2')}>
       {canRank ? (
         <fieldset>
           <legend className="mb-3 text-h3 font-semibold">{t('compare.question')}</legend>

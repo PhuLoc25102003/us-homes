@@ -3,7 +3,7 @@
 import type { StaffInvite } from '@homes/shared';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { FRAME, LIST_ROW } from '@/components/common/message-list';
+import { FRAME, LIST_ROW } from '@/components/common/frame';
 import { LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { FieldError } from '@/components/ui/field';

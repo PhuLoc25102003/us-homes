@@ -9,7 +9,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { FRAME } from '@/components/common/message-list';
+import { FRAME } from '@/components/common/frame';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { AccountError } from '@/components/common/account-error';

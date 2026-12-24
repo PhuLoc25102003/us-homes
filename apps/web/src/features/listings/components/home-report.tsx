@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
 import { FocusBand, OverviewSkeleton } from '@/components/common/focus-band';
-import { FRAME } from '@/components/common/message-list';
+import { PANEL } from '@/components/common/frame';
 import { PageHeading } from '@/components/common/page-heading';
 import { EmptyState, ErrorState } from '@/components/common/state-views';
 import { SaleEstimate } from '@/components/common/sale-estimate';
@@ -16,13 +16,11 @@ import { formatDay } from '@/lib/format-day';
 import { routes } from '@/lib/routes';
 import { useLocale } from '@/lib/use-locale';
 import { useLocalePath } from '@/lib/use-locale-path';
-import { cn, formatUsd } from '@/lib/utils';
+import { formatUsd } from '@/lib/utils';
 import { useHomeReport } from '../hooks';
 import { ListingStatus } from './listing-status';
 import { OpenHouses } from './open-houses';
 import { PriceHistory } from './price-history';
-
-const PANEL = cn(FRAME, 'p-4 sm:p-5');
 
 function Visits({ tours }: Pick<Report, 'tours'>) {
   const { t } = useTranslation();
@@ -150,19 +148,15 @@ export function HomeReport({ token }: { token: string }) {
               values: [messages, saved],
             }))}
           />
-          <div className={cn(PANEL, 'empty:hidden')}>
-            <PriceHistory
-              events={home.priceHistory}
-              now={isOnMarket ? now : null}
-              t={(key, options) => t(key, options ?? {})}
-            />
-          </div>
+          <PriceHistory
+            events={home.priceHistory}
+            now={isOnMarket ? now : null}
+            t={(key, options) => t(key, options ?? {})}
+          />
         </div>
         <div className="flex min-w-0 flex-col gap-6">
           {isOnMarket ? <Visits tours={tours} /> : null}
-          <div className={cn(PANEL, 'empty:hidden')}>
-            <OpenHouses openHouses={home.openHouses} hint={t('report.openHousesHint')} />
-          </div>
+          <OpenHouses openHouses={home.openHouses} hint={t('report.openHousesHint')} />
         </div>
       </div>
       {isOnMarket ? <SaleEstimate priceUsd={home.priceUsd} /> : null}

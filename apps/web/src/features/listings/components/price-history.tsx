@@ -1,4 +1,5 @@
 import type { PriceEvent } from '@homes/shared';
+import { PANEL } from '@/components/common/frame';
 import { LocalTime } from '@/components/common/local-time';
 import type { Translate } from '@/lib/i18n/server';
 import { formatUsd } from '@/lib/utils';
@@ -33,7 +34,7 @@ export function PriceHistory({ events, now, t }: Props) {
   if (!events.some(({ changeUsd }) => changeUsd !== null)) return null;
   const points = priceSeries(events, now);
   return (
-    <section aria-labelledby="price-history-title">
+    <section aria-labelledby="price-history-title" className={PANEL}>
       <h2 id="price-history-title" className="text-h3 font-semibold">
         {t('priceHistory.title')}
       </h2>
@@ -42,7 +43,7 @@ export function PriceHistory({ events, now, t }: Props) {
         {events.map((event) => (
           <li
             key={event.at}
-            className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-t border-border py-3 sm:grid-cols-[9rem_minmax(0,1fr)_auto]"
+            className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-t border-border py-3 last:pb-0 sm:grid-cols-[9rem_minmax(0,1fr)_auto]"
           >
             <LocalTime
               value={event.at}

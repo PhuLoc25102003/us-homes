@@ -4,7 +4,7 @@ import { DEFAULT_SALE, estimateSale, type SaleChoice } from '@homes/shared';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AmountField, AmountRows, parseAmount } from '@/components/common/amounts';
-import { FRAME } from '@/components/common/message-list';
+import { FRAME } from '@/components/common/frame';
 import { cn, formatUsd } from '@/lib/utils';
 
 const FIELDS = ['priceUsd', 'owedUsd', 'agentFeesPct', 'closingPct', 'repairsUsd'] as const;
@@ -40,7 +40,7 @@ export function SaleEstimate({ priceUsd = SAMPLE_PRICE_USD }: { priceUsd?: numbe
       className={cn(FRAME, 'flex flex-col gap-6 p-4 sm:p-6')}
     >
       <div>
-        <h2 id={`${id}-title`} className="text-h2 font-semibold">
+        <h2 id={`${id}-title`} className="font-display text-h1 font-light text-balance">
           {t('sale.title')}
         </h2>
         <p className="mt-1 text-text-muted">{t('sale.intro')}</p>

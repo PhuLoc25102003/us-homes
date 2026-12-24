@@ -6,11 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { AccountError } from './account-error';
+import { FRAME, LIST_ROW } from './frame';
 import { EmptyState, LoadingState } from './state-views';
-
-/** Khung của danh sách, bảng thông tin và phần của form trong khu tài khoản, tách hẳn khỏi nền trang. */
-export const FRAME = 'overflow-clip rounded-xl border border-border bg-surface shadow-sm';
-export const LIST_ROW = 'border-b border-border px-4 last:border-b-0 sm:px-5';
 
 export function MessageListSkeleton({ label }: { label?: string }) {
   const { t } = useTranslation();

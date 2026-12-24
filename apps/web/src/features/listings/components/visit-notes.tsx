@@ -14,7 +14,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccountError } from '@/components/common/account-error';
 import { AppLink } from '@/components/common/app-link';
-import { FRAME, LIST_ROW } from '@/components/common/message-list';
+import { FRAME, LIST_ROW, PANEL } from '@/components/common/frame';
 import { EmptyState, LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -93,28 +93,30 @@ function VisitForm({ home }: { home: SavedHome }) {
   else if (save.isPending) status = t('note.saving');
   return (
     <>
-      <div>
-        <AppLink
-          href={toPath(routes.listing(home))}
-          className="inline-flex min-h-11 items-center text-h3 font-semibold underline-offset-4 hover:underline"
-        >
-          {home.addressLine}
-        </AppLink>
-        <p className="text-text-muted">
-          {formatUsd(home.priceUsd)}, {home.city}, {home.state}
-        </p>
+      <div className={cn(PANEL, 'flex flex-col gap-4')}>
+        <div>
+          <AppLink
+            href={toPath(routes.listing(home))}
+            className="inline-flex min-h-11 items-center text-h3 font-semibold underline-offset-4 hover:underline"
+          >
+            {home.addressLine}
+          </AppLink>
+          <p className="text-text-muted">
+            {formatUsd(home.priceUsd)}, {home.city}, {home.state}
+          </p>
+        </div>
+        <ChoicePills
+          name="rating"
+          legend={t('visit.rating')}
+          options={[
+            ...RATINGS.map((value) => ({ value, label: value })),
+            { value: null, label: t('visit.notRated') },
+          ]}
+          value={rating}
+          onChange={(next) => change({ rating: next })}
+        />
+        <HomeNote home={home} />
       </div>
-      <ChoicePills
-        name="rating"
-        legend={t('visit.rating')}
-        options={[
-          ...RATINGS.map((value) => ({ value, label: value })),
-          { value: null, label: t('visit.notRated') },
-        ]}
-        value={rating}
-        onChange={(next) => change({ rating: next })}
-      />
-      <HomeNote home={home} />
       <div className="grid items-start gap-6 xl:grid-cols-2">
         {GROUPS.map((group) => (
           <section

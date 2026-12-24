@@ -17,7 +17,7 @@ import { AppLink } from '@/components/common/app-link';
 import { ChipFilter } from '@/components/common/link-filter';
 import { ListToolbar } from '@/components/common/list-toolbar';
 import { LocalTime } from '@/components/common/local-time';
-import { FRAME, LIST_ROW } from '@/components/common/message-list';
+import { FRAME, LIST_ROW } from '@/components/common/frame';
 import { Pagination } from '@/components/common/pagination';
 import { EmptyState, LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';

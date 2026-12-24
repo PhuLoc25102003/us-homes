@@ -4,7 +4,7 @@ import type { ManagedListingDetail } from '@homes/shared';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { FRAME } from '@/components/common/message-list';
+import { FRAME } from '@/components/common/frame';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useAssignees } from '@/lib/use-assignees';

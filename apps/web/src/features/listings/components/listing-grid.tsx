@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LoadingState } from '@/components/common/state-views';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
 /** Lưới card nhà, dùng chung cho mọi danh sách. Mỗi phần tử con là một `li`. */
 export function ListingGrid({ children }: { children: ReactNode }) {
@@ -12,6 +13,36 @@ export function ListingGrid({ children }: { children: ReactNode }) {
     <div className="@container">
       <ul className="grid gap-4 @xl:grid-cols-2 @4xl:grid-cols-3">{children}</ul>
     </div>
+  );
+}
+
+/** Đặt vào `className` của `ListingCard` nằm trong `ListingWithActions`: khung ngoài đã lo viền và bóng. */
+export const INNER_CARD =
+  'rounded-b-none border-0 shadow-none hover:translate-y-0 hover:shadow-none';
+
+/**
+ * Thẻ nhà và các nút của riêng nhà đó, chung một khung. Hai hàng con chung với cả lưới: phần dưới dài
+ * ngắn khác nhau thì thẻ ở trên vẫn thẳng hàng.
+ */
+export function ListingWithActions({
+  card,
+  children,
+  className,
+}: {
+  card: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <li
+      className={cn(
+        'row-span-2 grid grid-rows-subgrid gap-y-0 rounded-lg border border-border bg-surface shadow-sm',
+        className,
+      )}
+    >
+      {card}
+      <div className="min-w-0 border-t border-border p-2">{children}</div>
+    </li>
   );
 }
 

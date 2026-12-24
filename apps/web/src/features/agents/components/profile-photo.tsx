@@ -5,7 +5,7 @@ import { UserRound } from 'lucide-react';
 import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { FRAME } from '@/components/common/message-list';
+import { FRAME } from '@/components/common/frame';
 import { cn } from '@/lib/utils';
 import { PhotoPicker } from '@/components/common/photo-picker';
 import { Button } from '@/components/ui/button';
