@@ -57,7 +57,9 @@
     "view": "Kiểu xem",
     "relaxHint": "Bỏ một điều kiện lọc để thấy nhà:",
     "mapArea": "Vùng trên bản đồ",
-    "relax": "Bỏ điều kiện:"
+    "relax": "Bỏ điều kiện:",
+    "hideMap": "Ẩn bản đồ",
+    "showMap": "Hiện bản đồ"
   },
   "filters": {
     "label": "Bộ lọc",
@@ -116,7 +118,8 @@
     "downUsdHint": "Để trống nghĩa là 20% giá nhà. Vay {{years}} năm, lãi suất {{rate}}%.",
     "monthlyUpTo": "Tối đa {{price}}/tháng",
     "monthlyWithDown": "Tối đa {{price}}/tháng, trả trước {{down}}",
-    "show": "Xem nhà"
+    "show": "Xem nhà",
+    "showCount_other": "Xem {{count}} căn nhà"
   },
   "listing": {
     "beds_other": "{{count}} PN",
@@ -461,9 +464,11 @@
     "touchMove": "Dùng hai ngón tay để di chuyển bản đồ",
     "cluster": "{{count}} căn nhà ở đây. Phóng to",
     "count_other": "{{count}} căn nhà trong vùng bản đồ này",
-    "limit": "Đang hiện {{count}} căn. Phóng to để xem phần còn lại.",
     "empty": "Không có nhà trong vùng này. Hãy di chuyển hoặc thu nhỏ bản đồ.",
-    "showAll": "Xem nhà ở mọi khu vực"
+    "recenter": "Căn lại bản đồ",
+    "satellite": "Vệ tinh",
+    "outside": "Tìm cả ngoài {{place}}",
+    "shown": "{{shown}} trên {{total}} căn nhà trên bản đồ"
   },
   "agents": {
     "title": "Đội ngũ agent",

@@ -1,5 +1,5 @@
 import { infiniteQueryOptions, queryOptions, skipToken } from '@tanstack/react-query';
-import type { Bbox, ListingFilters } from '@homes/shared';
+import type { Bbox, ListingBoundaryQuery, ListingFilters } from '@homes/shared';
 import type { ManagedFilter } from './search-params';
 import { accountKey } from '@/lib/api/account-key';
 import { toHttpError } from '@/lib/api/http-error';
@@ -12,6 +12,9 @@ export const listingKeys = {
   search: (filters: ListingFilters) => [...listingKeys.all, 'search', filters] as const,
   map: (filters: Omit<ListingFilters, 'sort'>, bbox: Bbox | null) =>
     [...listingKeys.all, 'map', filters, bbox] as const,
+  count: (filters: Omit<ListingFilters, 'sort'>, bbox: Bbox | null) =>
+    [...listingKeys.all, 'count', filters, bbox] as const,
+  boundary: (place: ListingBoundaryQuery) => ['boundary', place] as const,
   relax: (filters: Omit<ListingFilters, 'sort'>, bbox: Bbox | null) =>
     [...listingKeys.all, 'relax', filters, bbox] as const,
   agent: (agentId: string, after: string) => [...listingKeys.all, 'agent', agentId, after] as const,
@@ -79,6 +82,41 @@ export function listingsInMapOptions(
           return data.data;
         }
       : skipToken,
+  });
+}
+
+/** Tổng số nhà khớp, vì danh sách và bản đồ chỉ tải một phần. */
+export function countOptions(
+  { sort: _sort, ...filters }: ListingFilters,
+  bbox: Bbox | null,
+  api: Api,
+) {
+  return queryOptions({
+    queryKey: listingKeys.count(filters, bbox),
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/listings/count', {
+        params: { query: { ...filters, bbox: bbox?.join(',') } },
+        signal,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data.count;
+    },
+  });
+}
+
+/** Ranh giới của bang, thành phố hoặc ZIP đang tìm. */
+export function boundaryOptions(place: ListingBoundaryQuery, api: Api) {
+  return queryOptions({
+    queryKey: listingKeys.boundary(place),
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/listings/boundary', {
+        params: { query: place },
+        signal,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data?.areas ?? null;
+    },
+    staleTime: Infinity,
   });
 }
 

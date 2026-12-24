@@ -286,11 +286,18 @@ body {
   inset: -10px;
 }
 
+/* MapLibre đặt Helvetica cho mọi chữ trên bản đồ. */
+div.maplibregl-map {
+  font-family: inherit;
+}
+
 /* Popup của MapLibre có nền trắng cố định: đưa về token để đọc được ở chế độ tối. */
 .maplibregl-popup .maplibregl-popup-content {
   background: var(--surface);
   color: var(--text);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  padding: 0;
 }
 
 .maplibregl-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip {

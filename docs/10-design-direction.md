@@ -123,7 +123,7 @@ Trong một cột, mọi phần cùng cấp phải cùng một kiểu. Không l�
 
 Người mua không có cột menu: bốn trang của họ (nhà đã lưu, tin nhắn, bán nhà, tài khoản) nối nhau bằng hàng tab đầu trang (`TabNav`), màn hẹp là thanh dưới đáy (`BottomBar`). Saved homes là một trang như trang tìm nhà, dùng hết bề ngang. Header có hình trái tim mở "Saved homes" (rê chuột hiện tên, đang ở trang đó thì tô đầy) và nút chữ cái đầu của tên, mở ra tên, email, "Your messages", "Your account", "Log out"; trên điện thoại các mục này nằm trong menu của trang. Đăng xuất luôn hỏi lại (`LogoutDialog`).
 
-Nhân viên có khu làm việc. Từ 1024 px: cột menu 13rem bên trái, dính khi cuộn, có tên và vai trò, chia hai nhóm "Work" và "Personal". Hẹp hơn: thanh dưới đáy, tối đa 5 ô; nhiều hơn thì 4 ô và "More". Không dùng hàng tab cuộn ngang để đi giữa các trang: mục cuối bị khuất, không biết mình đang ở đâu.
+Nhân viên có khu làm việc dùng hết bề ngang màn hình (người dùng chọn ngày 24/12/2026): bảng, hộp thư, lịch và Overview giãn theo màn hình; ô nhập ở trang cài đặt, hồ sơ, công ty giữ bề ngang dễ đọc. Từ 1024 px: cột menu 15rem sát mép trái, nền `surface`, dính khi cuộn, có tên và vai trò, chia hai nhóm "Work" và "Personal". Hẹp hơn: thanh dưới đáy, tối đa 5 ô; nhiều hơn thì 4 ô và "More". Không dùng hàng tab cuộn ngang để đi giữa các trang: mục cuối bị khuất, không biết mình đang ở đâu.
 
 - Form dùng hết bề ngang của khu làm việc. Trang sửa nhà từ 1280 px chia hai cột: form và lịch mở cửa bên trái, ảnh bên phải; hẹp hơn thì xếp một cột và có link nhảy tới từng phần. Trang thêm nhà chia giống vậy, màn hẹp thì ảnh đứng trước form.
 - Hộp thoại rộng theo nội dung: đăng nhập, đăng ký, đăng xuất `max-w-md`; hỏi xác nhận `max-w-lg`; form vài ô `max-w-xl` (mặc định), ô liên quan nằm cạnh nhau; vừa chọn vừa điền thì `max-w-3xl` hai cột; danh sách dài như sổ đi xem thì `max-w-6xl` ba cột, đầu và chân hộp đứng yên. Dưới 640 px luôn một cột.
@@ -191,7 +191,16 @@ Bấm vào là thấy nơi đang có nhà bán kèm số nhà, gõ thì lọc. E
 
 ## Trang tìm nhà
 
-Một ô nơi chốn hiểu thành phố, bang và ZIP: gõ thẳng vào ô, bên dưới là gợi ý kèm số nhà, giống ô ở trang chủ. Từ 1024 px, giá, phòng, loại nhà là nút mở bảng chọn; hẹp hơn thì gom vào một nút "Filters" kèm số điều kiện đang bật, mở một hộp có đủ mọi điều kiện. Xem bản đồ từ 1024 px thì danh sách nằm bên trái, bản đồ bên phải; rê vào thẻ nào thì giá của căn đó sáng lên trên bản đồ. Giá là thanh kéo hai đầu, thả tay mới tìm, có ô để gõ số chính xác; đang lọc thì nút hiện luôn điều kiện. Sắp xếp nằm cạnh kết quả, ẩn khi xem bản đồ. Nút lưu tìm kiếm và nút xoá chỉ hiện khi đang lọc.
+Người dùng chọn ngày 24/12/2026, theo thói quen của Zillow: dùng hết màn hình, không lề hai bên (`data-full-bleed="wide"`).
+
+- **Thanh lọc** dính dưới header: ô nơi chốn, giá, phòng, loại nhà (từ 1280 px), tiền mỗi tháng (từ 1536 px), rồi nút "Filters" mở hộp có đủ mọi điều kiện. Dưới 1024 px chỉ còn ô nơi chốn và "Filters". Nút đang lọc hiện luôn điều kiện. Mỗi bảng có nút nói trước số nhà sẽ thấy ("Show 12 homes").
+- **Từ 1024 px:** bản đồ bên trái, dính lại; danh sách bên phải, cuộn cùng trang nên vẫn tới được footer. "Hide map" thì danh sách dùng hết bề ngang. Rê vào thẻ nào thì giá của căn đó sáng lên trên bản đồ.
+- **Màn hẹp:** danh sách trước; nút nổi "Map" / "List" đổi qua lại. Bản đồ chỉ tải khi được mở.
+- **Trên bản đồ:** ranh giới của nơi đang tìm, giá viết gọn ("$710K"), nhà đã xem có nền nhạt, bấm vào giá mở thẻ có ảnh và nút lưu, đổi sang ảnh vệ tinh (USGS, miễn phí). Kéo bản đồ thì vẫn chỉ tìm trong nơi đã chọn, tới khi bấm "Search outside …"; "Re-center map" đưa về như cũ. Bản đồ chấm tối đa 200 căn; nhiều hơn thì ghi rõ đang hiện bao nhiêu trên tổng số.
+- Điều kiện không thấy được trên thanh lọc thì hiện thành nhãn trên đầu danh sách, bấm vào là bỏ.
+- Không có lớp trường học hay tội phạm: rủi ro Fair Housing, xem `docs/11-product-features.md`.
+
+**Thẻ nhà:** giá to và đậm nhất, rồi một hàng chữ đậm gồm phòng ngủ, phòng tắm, diện tích (`HomeSpecs`), địa chỉ nhỏ và xám. Người dùng từng chê thông tin quan trọng trên thẻ không nổi.
 
 ## Quy tắc
 

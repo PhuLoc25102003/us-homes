@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { NuqsTestingAdapter, type OnUrlUpdateFunction } from 'nuqs/adapters/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listingKeys } from '../queries';
-import { SearchFilters } from './search-filters';
+import { AppliedFilters, ClearFilters, SearchFilters } from './search-filters';
 
 const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
 const open = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
@@ -25,6 +25,8 @@ function renderFilters(searchParams = '', areas = AREAS) {
     <QueryClientProvider client={client}>
       <NuqsTestingAdapter hasMemory searchParams={searchParams} onUrlUpdate={onUrlUpdate}>
         <SearchFilters />
+        <AppliedFilters />
+        <ClearFilters />
       </NuqsTestingAdapter>
     </QueryClientProvider>,
   );
@@ -66,7 +68,7 @@ describe('SearchFilters', () => {
 
   it('kéo thanh giá theo nấc, nút hiện điều kiện đang lọc', async () => {
     renderFilters('?minPrice=100000');
-    open(/From \$100K/);
+    open(/^Price: ?From \$100K/);
     const [low, high] = screen.getAllByRole('slider');
     expect(low).toHaveAttribute('aria-valuetext', '$100K');
     expect(high).toHaveAttribute('aria-valuetext', 'No max');
@@ -131,14 +133,14 @@ describe('SearchFilters', () => {
     expect(queries().at(-1)).toBe('?zip=95125');
   });
 
-  it('bảng More: năm gõ dở không lọc và không mất chữ, nút đếm điều kiện', async () => {
+  it('năm gõ dở không lọc và không mất chữ, nút Filters đếm điều kiện', async () => {
     renderFilters('?maxHoa=0');
-    open('More 1');
+    open('Filters 1');
     const year = screen.getByRole('textbox', { name: 'Built in or after' });
     type(year, '1990');
     await wait(500);
     expect(queries().at(-1)).toBe('?maxHoa=0&minYear=1990');
-    expect(screen.getByRole('button', { name: 'More 2' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Filters 2', hidden: true })).toBeInTheDocument();
     type(year, '199');
     await wait(500);
     expect(queries().at(-1)).toBe('?maxHoa=0');
@@ -156,7 +158,14 @@ describe('SearchFilters', () => {
     expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
   });
 
-  it('màn hẹp: một nút mở mọi điều kiện, kèm số đang bật', () => {
+  it('bấm nhãn của một điều kiện thì chỉ bỏ điều kiện đó', async () => {
+    renderFilters('?beds=3&minYear=1990');
+    open(/^Remove filter: ?Built 1990 or later/);
+    await wait(100);
+    expect(queries().at(-1)).toBe('?beds=3');
+  });
+
+  it('một nút mở mọi điều kiện, kèm số đang bật', () => {
     renderFilters('?beds=3&minPrice=100000&minYear=1990');
     open('Filters 3');
     const dialog = screen.getByRole('dialog', { name: 'Filters' });

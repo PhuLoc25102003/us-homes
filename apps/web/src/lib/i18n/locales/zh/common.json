@@ -57,7 +57,9 @@
     "view": "显示方式",
     "relaxHint": "去掉一个筛选条件就能看到房屋：",
     "mapArea": "地图范围",
-    "relax": "去掉筛选条件："
+    "relax": "去掉筛选条件：",
+    "hideMap": "隐藏地图",
+    "showMap": "显示地图"
   },
   "filters": {
     "label": "筛选",
@@ -116,7 +118,8 @@
     "downUsdHint": "留空表示房价的 20%。贷款 {{years}} 年，利率 {{rate}}%。",
     "monthlyUpTo": "每月最高 {{price}}",
     "monthlyWithDown": "每月最高 {{price}}，首付 {{down}}",
-    "show": "查看房源"
+    "show": "查看房源",
+    "showCount_other": "查看 {{count}} 套房屋"
   },
   "listing": {
     "beds_other": "{{count}} 卧",
@@ -461,9 +464,11 @@
     "touchMove": "用两根手指移动地图",
     "cluster": "此处有 {{count}} 套房屋。放大",
     "count_other": "此地图范围内有 {{count}} 套房屋",
-    "limit": "正在显示 {{count}} 套房屋。放大可查看其余房屋。",
     "empty": "此地图范围内没有房屋。请移动或缩小地图。",
-    "showAll": "显示所有地区的房屋"
+    "recenter": "重新居中",
+    "satellite": "卫星图",
+    "outside": "搜索{{place}}以外的地区",
+    "shown": "地图上显示 {{shown}} / {{total}} 套房屋"
   },
   "agents": {
     "title": "我们的经纪人",

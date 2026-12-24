@@ -205,8 +205,9 @@ export function AccountNav({ inboxBadge }: { inboxBadge: ReactNode }) {
 
   return (
     <>
-      <div data-side-nav className="hidden lg:block print:hidden">
-        <div className="sticky top-28 flex flex-col gap-6">
+      <div data-side-nav className="hidden border-e border-border bg-surface lg:block print:hidden">
+        {/* Header cao 76 px. Màn thấp thì menu tự cuộn, không bị cắt mục cuối. */}
+        <div className="sticky top-19 flex max-h-[calc(100dvh-4.75rem)] flex-col gap-6 overflow-y-auto px-3 py-8">
           <div className="px-3">
             <p className="font-display text-h2 font-light break-words">{user.displayName}</p>
             <p className="text-small text-text-muted">{t(`staff.roles.${user.role}`)}</p>

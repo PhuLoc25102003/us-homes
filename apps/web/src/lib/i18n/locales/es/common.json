@@ -61,7 +61,9 @@
     "view": "Vista",
     "relaxHint": "Quita un filtro para ver casas:",
     "mapArea": "Zona del mapa",
-    "relax": "Quitar filtro:"
+    "relax": "Quitar filtro:",
+    "hideMap": "Ocultar mapa",
+    "showMap": "Mostrar mapa"
   },
   "filters": {
     "label": "Filtros",
@@ -120,7 +122,9 @@
     "downUsdHint": "Vacío significa 20% del precio. Préstamo a {{years}} años al {{rate}}%.",
     "monthlyUpTo": "Hasta {{price}}/mes",
     "monthlyWithDown": "Hasta {{price}}/mes, enganche de {{down}}",
-    "show": "Ver casas"
+    "show": "Ver casas",
+    "showCount_one": "Ver {{count}} casa",
+    "showCount_other": "Ver {{count}} casas"
   },
   "listing": {
     "beds_one": "{{count}} rec.",
@@ -474,9 +478,11 @@
     "cluster": "{{count}} casas aquí. Acercar",
     "count_one": "{{count}} casa en esta zona del mapa",
     "count_other": "{{count}} casas en esta zona del mapa",
-    "limit": "Se muestran {{count}} casas. Acerca el mapa para ver el resto.",
     "empty": "No hay casas en esta zona del mapa. Mueve el mapa o aléjalo.",
-    "showAll": "Ver casas en todas las zonas"
+    "recenter": "Volver a centrar",
+    "satellite": "Satélite",
+    "outside": "Buscar fuera de {{place}}",
+    "shown": "{{shown}} de {{total}} casas en el mapa"
   },
   "agents": {
     "title": "Nuestros agentes",

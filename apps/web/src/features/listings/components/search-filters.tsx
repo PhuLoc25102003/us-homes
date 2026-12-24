@@ -1,7 +1,7 @@
 'use client';
 
-import { PROPERTY_TYPES } from '@homes/shared';
-import { ChevronDown, SlidersHorizontal } from 'lucide-react';
+import { PROPERTY_TYPES, type FilterName } from '@homes/shared';
+import { ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import { useQueryStates } from 'nuqs';
 import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,10 +14,18 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Field, FieldLabel } from '@/components/ui/field';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-import { describeMonthly, describePrice, describeRooms } from '../describe-filters';
-import { NO_FILTERS, searchParsers, toFilters, toPlace, toPriceRange } from '../search-params';
+import { describeEach, describeMonthly, describePrice, describeRooms } from '../describe-filters';
+import { useHomeCount } from '../hooks';
+import {
+  NO_FILTERS,
+  searchParsers,
+  toFilters,
+  toPlace,
+  toPriceRange,
+  withoutFilter,
+} from '../search-params';
 import { ChoicePills } from './choice-pills';
 import { DebouncedInput } from '@/components/common/debounced-input';
 import { MonthlyFilter } from './monthly-filter';
@@ -41,36 +49,99 @@ function Count({ value }: { value: number }) {
   ) : null;
 }
 
+/** Chữ trên nút đóng bảng lọc, nói luôn sẽ thấy bao nhiêu nhà. */
+function ShowLabel() {
+  const { t } = useTranslation();
+  const [state] = useQueryStates(searchParsers);
+  const count = useHomeCount(toFilters(state), state.bbox);
+  return count === undefined ? t('filters.show') : t('filters.showCount', { count });
+}
+
+/** Điều kiện nào đã hiện ngay trên nút của thanh lọc thì chỉ cần nhãn riêng khi nút đó bị ẩn. */
+const CHIP_CLASS: Partial<Record<FilterName, string>> = {
+  price: 'lg:hidden',
+  beds: 'lg:hidden',
+  baths: 'lg:hidden',
+  type: 'xl:hidden',
+  monthly: '2xl:hidden',
+};
+
+/** Nút xoá hết, chỉ có khi đang lọc. */
+export function ClearFilters() {
+  const { t } = useTranslation();
+  const [state, setState] = useQueryStates(searchParsers);
+  const isFiltered = state.bbox || Object.values(describeEach(t, toFilters(state))).some(Boolean);
+  if (!isFiltered) return null;
+  return (
+    <Button
+      variant="ghost"
+      className="px-3 text-small underline underline-offset-4"
+      onClick={() => void setState(NO_FILTERS)}
+    >
+      {t('filters.reset')}
+    </Button>
+  );
+}
+
+/** Điều kiện đang bật, mỗi điều kiện một nhãn, bấm vào là bỏ. */
+export function AppliedFilters() {
+  const { t } = useTranslation();
+  const [state, setState] = useQueryStates(searchParsers);
+  const { place: _place, ...labels } = describeEach(t, toFilters(state));
+  const applied = Object.entries(labels).filter(([, label]) => label) as [FilterName, string][];
+  if (applied.length === 0) return null;
+  return (
+    // Trên màn rộng có thể mọi nhãn đều ẩn: khi đó cả hàng không chiếm chỗ.
+    <div className="flex flex-wrap items-center gap-2 lg:not-has-[>:not([class*='lg:hidden'])]:hidden">
+      {applied.map(([filter, label]) => (
+        <Button
+          key={filter}
+          variant="secondary"
+          className={cn('gap-1.5 bg-primary-soft text-small', CHIP_CLASS[filter])}
+          onClick={() => void setState(withoutFilter(filter))}
+        >
+          <span>
+            <span className="sr-only">{t('search.relax')} </span>
+            {label}
+          </span>
+          <X aria-hidden className="size-4" />
+        </Button>
+      ))}
+    </div>
+  );
+}
+
 /** Nút mở bảng chọn. Đang lọc thì nút hiện luôn điều kiện, khỏi phải mở ra xem lại. */
 function FilterMenu({
   name,
   value,
-  count = 0,
+  className,
   children,
 }: {
   name: string;
   value?: string | null;
-  /** Số điều kiện đang bật, cho bảng gom nhiều loại điều kiện. */
-  count?: number;
+  className?: string;
   children: ReactNode;
 }) {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button
-          variant="secondary"
-          className={cn('group/menu max-sm:px-3', (value || count > 0) && ON)}
-        >
+        <Button variant="secondary" className={cn('group/menu hidden', className, value && ON)}>
           {value ? <span className="sr-only">{name}: </span> : null}
-          {value ?? name} <Count value={count} />
+          {value ?? name}
           <ChevronDown
             aria-hidden
             className="size-4 transition-transform group-data-[state=open]/menu:rotate-180"
           />
         </Button>
       </PopoverTrigger>
-      <PopoverContent aria-label={name} className="flex flex-col gap-5">
+      <PopoverContent aria-label={name} className="flex w-96 flex-col gap-6 p-5">
         {children}
+        <PopoverClose asChild>
+          <Button>
+            <ShowLabel />
+          </Button>
+        </PopoverClose>
       </PopoverContent>
     </Popover>
   );
@@ -95,22 +166,16 @@ export function SearchFilters() {
     { value: null, label: t('filters.any') },
     ...ROOMS.map((count) => ({ value: count, label: `${count}+` })),
   ];
-  const isFiltered = Boolean(
-    place.city ||
-    place.state ||
-    place.zip ||
-    price ||
-    monthly ||
-    rooms ||
-    type ||
-    moreCount ||
-    bbox,
-  );
+  const onCount =
+    moreCount + [price, monthly, rooms, type].filter((value) => Boolean(value)).length;
+  const isFiltered = Boolean(place.city || place.state || place.zip || onCount || bbox);
 
   const sections = [
     {
       name: t('filters.price'),
       value: price,
+      className: 'lg:inline-flex',
+      hasHeading: true,
       fields: (
         <>
           <PriceRange
@@ -142,17 +207,9 @@ export function SearchFilters() {
       ),
     },
     {
-      name: t('filters.monthly'),
-      value: monthly,
-      fields: (
-        <>
-          <MonthlyFilter value={{ maxMonthly, downUsd }} onChange={(next) => void setState(next)} />
-        </>
-      ),
-    },
-    {
       name: t('filters.rooms'),
       value: rooms,
+      className: 'lg:inline-flex',
       fields: (
         <>
           <ChoicePills
@@ -160,6 +217,7 @@ export function SearchFilters() {
             legend={t('filters.beds')}
             value={beds}
             options={roomOptions}
+            isJoined
             onChange={(value) => void setState({ beds: value })}
           />
           <ChoicePills
@@ -167,6 +225,7 @@ export function SearchFilters() {
             legend={t('filters.baths')}
             value={baths}
             options={roomOptions}
+            isJoined
             onChange={(value) => void setState({ baths: value })}
           />
         </>
@@ -175,6 +234,7 @@ export function SearchFilters() {
     {
       name: t('filters.type'),
       value: type ? t(`filters.types.${type}`) : null,
+      className: 'xl:inline-flex',
       fields: (
         <>
           <ChoicePills
@@ -191,73 +251,73 @@ export function SearchFilters() {
       ),
     },
     {
-      name: t('filters.more'),
-      count: moreCount,
+      name: t('filters.monthly'),
+      value: monthly,
+      className: '2xl:inline-flex',
+      hasHeading: true,
       fields: (
-        <>
-          <MoreFilters
-            value={{ minSqft, minYear, maxHoa, keyword, openHouse }}
-            onChange={(next) => void setState(next)}
-          />
-        </>
+        <MonthlyFilter value={{ maxMonthly, downUsd }} onChange={(next) => void setState(next)} />
       ),
     },
   ];
-  const onCount =
-    moreCount + [price, monthly, rooms, type].filter((value) => Boolean(value)).length;
-  // Vùng bản đồ không lưu được: nó đổi theo từng lần kéo.
-  const actions = (
-    <>
-      {isFiltered && !bbox ? <SaveSearchButton filters={toFilters(state)} /> : null}
-      {isFiltered ? (
-        <Button variant="ghost" onClick={() => void setState(NO_FILTERS)}>
-          {t('filters.reset')}
-        </Button>
-      ) : null}
-    </>
-  );
 
   return (
-    <div role="search" aria-label={t('filters.label')} className="flex gap-2 lg:flex-wrap">
+    <div role="search" aria-label={t('filters.label')} className="flex items-center gap-2">
       <PlaceSearch place={place} onChange={(next) => void setState({ ...next, bbox: null })} />
-      <div className="hidden lg:contents">
-        {sections.map(({ fields, ...menu }) => (
-          <FilterMenu key={menu.name} {...menu}>
-            {fields}
-          </FilterMenu>
-        ))}
-        <div className="flex gap-2 empty:hidden">{actions}</div>
-      </div>
-      {/* Màn hẹp: mọi điều kiện nằm sau một nút, để căn nhà đầu tiên lên cao. */}
+      {sections.map(({ name, value, className, fields }) => (
+        <FilterMenu key={name} name={name} value={value} className={className}>
+          {fields}
+        </FilterMenu>
+      ))}
+      {/* Đủ mọi điều kiện ở mọi cỡ màn hình; các nút bên trái chỉ là lối tắt. */}
       <Dialog>
         <DialogTrigger asChild>
-          <Button variant="secondary" className={cn('px-3 lg:hidden', onCount > 0 && ON)}>
+          <Button variant="secondary" className={cn('px-3 lg:px-4', onCount > 0 && ON)}>
             <SlidersHorizontal aria-hidden className="size-5" />
             {t('list.filters')} <Count value={onCount} />
           </Button>
         </DialogTrigger>
         <DialogContent
           aria-describedby={undefined}
-          className="flex flex-col gap-6 pb-0 sm:pb-0 lg:hidden"
+          className="flex max-w-2xl flex-col gap-6 pb-0 sm:pb-0"
         >
           <DialogTitle className="font-display text-h1 font-light">{t('list.filters')}</DialogTitle>
-          {sections.map(({ name, fields }) => (
+          {sections.map(({ name, hasHeading, fields }) => (
             <section
               key={name}
               aria-label={name}
               className="flex flex-col gap-5 border-t border-border pt-6"
             >
+              {hasHeading ? <h2 className="text-h3 font-semibold">{name}</h2> : null}
               {fields}
             </section>
           ))}
-          <div className="sticky bottom-0 -mx-6 flex flex-col gap-1 border-t border-border bg-surface px-6 py-3 sm:-mx-10 sm:px-10">
+          <section aria-label={t('filters.more')} className="border-t border-border pt-6">
+            <MoreFilters
+              value={{ minSqft, minYear, maxHoa, keyword, openHouse }}
+              onChange={(next) => void setState(next)}
+            />
+          </section>
+          <div className="sticky bottom-0 z-1 -mx-6 flex gap-2 border-t border-border bg-surface px-6 py-3 *:flex-1 sm:-mx-10 sm:px-10">
+            {isFiltered ? (
+              <Button variant="ghost" onClick={() => void setState(NO_FILTERS)}>
+                {t('filters.reset')}
+              </Button>
+            ) : null}
             <DialogClose asChild>
-              <Button>{t('filters.show')}</Button>
+              <Button>
+                <ShowLabel />
+              </Button>
             </DialogClose>
-            <div className="flex empty:hidden *:flex-1">{actions}</div>
           </div>
         </DialogContent>
       </Dialog>
+      {/* Vùng bản đồ không lưu được: nó đổi theo từng lần kéo. */}
+      {isFiltered && !bbox ? (
+        <div className="ms-auto max-lg:hidden">
+          <SaveSearchButton filters={toFilters(state)} />
+        </div>
+      ) : null}
     </div>
   );
 }

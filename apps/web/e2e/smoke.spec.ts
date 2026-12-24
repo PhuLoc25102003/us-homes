@@ -164,8 +164,6 @@ test('public listing page is cached (ISR)', async ({ request }) => {
 test('map view shows homes, opens a popup and passes axe', async ({ page }) => {
   await stubTiles(page);
   await page.goto('/homes?city=San+Jose');
-  await page.getByRole('button', { name: 'Map', exact: true }).click();
-  await expect(page).toHaveURL(/view=map/);
   const marker = page.getByRole('region', { name: 'Map of homes' }).getByRole('button', {
     name: /^\$/,
   });
@@ -207,6 +205,38 @@ test('map groups nearby homes and searches the area in view', async ({ page }) =
   await expect(page).toHaveURL(/city=Austin/);
   await expect(page).not.toHaveURL(/bbox=/);
   await expect(page.getByText('3 homes', { exact: true })).toBeVisible();
+
+  // Phóng bản đồ thì vẫn chỉ tìm trong thành phố, tới khi khách chọn tìm rộng hơn.
+  await map.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(page).toHaveURL(/city=Austin.*bbox=/);
+  await map.getByRole('button', { name: /^Search outside Austin/ }).click();
+  await expect(page).not.toHaveURL(/city=/);
+  await map.getByRole('button', { name: 'Re-center map' }).click();
+  await expect(page).not.toHaveURL(/bbox=/);
+  await expect(page.getByText('12 homes', { exact: true })).toBeVisible();
+});
+
+test('the map can be hidden on a computer, and takes the whole screen on a phone', async ({
+  page,
+}) => {
+  await stubTiles(page);
+  await page.goto('/homes');
+  const map = page.getByRole('region', { name: 'Map of homes' });
+  await expect(map).toBeVisible();
+  await page.getByRole('button', { name: 'Hide map' }).click();
+  await expect(map).toBeHidden();
+  await page.getByRole('button', { name: 'Show map' }).click();
+  await expect(map).toBeVisible();
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  await expect(map).toBeHidden();
+  await page.getByRole('button', { name: 'Map', exact: true }).click();
+  await expect(map).toBeVisible();
+  await expect(page.locator('article').first()).toBeHidden();
+  await settle(page);
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  await expect(page.locator('article').first()).toBeVisible();
 });
 
 test('listing detail shows similar homes in the same city', async ({ page, request }) => {
@@ -276,7 +306,7 @@ test('on a phone one button opens every filter', async ({ page }) => {
   await dialog.getByRole('textbox', { name: 'Min price' }).fill('700000');
   await expect(page).toHaveURL(/minPrice=700000/);
   await expectAccessible(page);
-  await dialog.getByRole('button', { name: 'Show homes' }).click();
+  await dialog.getByRole('button', { name: /^Show \d+ homes?$/ }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('button', { name: 'Filters 2' })).toBeFocused();
 });
@@ -302,7 +332,7 @@ test('more filters narrow the list, and an empty search says which filter to rem
   page,
 }) => {
   await page.goto('/homes?state=TX');
-  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('button', { name: /^Filters/ }).click();
   await page.getByLabel('Min square feet').fill('9000');
   await expect(page).toHaveURL(/minSqft=9000/);
   await page.getByLabel('Words in the description').fill('KITCHEN');
@@ -312,7 +342,7 @@ test('more filters narrow the list, and an empty search says which filter to rem
   const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
   expect(serious, serious.map((v) => v.id).join(', ')).toEqual([]);
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'More 2' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Filters 2' })).toBeFocused();
   await page.getByRole('button', { name: /^Remove filter: 9,000\+ sqft \(\d+ homes?\)$/ }).click();
   await expect(page).not.toHaveURL(/minSqft/);
   await expect(page.locator('article').first()).toContainText('TX');

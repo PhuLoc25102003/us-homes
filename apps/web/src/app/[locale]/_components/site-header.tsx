@@ -17,7 +17,7 @@ interface Props {
   hasAreas: boolean;
 }
 
-/** Luôn dính ở trên khi cuộn. Nằm đè lên ảnh khi trang mở đầu bằng phần tràn viền (`data-full-bleed`), trừ khi giá trị là `below-header`. */
+/** Luôn dính ở trên khi cuộn. Nằm đè lên ảnh khi trang mở đầu bằng phần tràn viền (`data-full-bleed`), trừ khi giá trị là `below-header`, hoặc `wide` cho trang dùng hết bề ngang màn hình. */
 export function SiteHeader({ locale, t, hasAreas }: Props) {
   const home = localePath(locale, routes.home);
   const links = [
@@ -28,7 +28,7 @@ export function SiteHeader({ locale, t, hasAreas }: Props) {
   ];
   return (
     <header className="on-brand print:hidden sticky top-0 z-30 [view-transition-name:site-header] group-has-[[data-full-bleed=true]]/body:fixed group-has-[[data-full-bleed=true]]/body:inset-x-0 group-has-[[data-full-bleed=true]]/body:header-over-photo">
-      <div className="gutter flex items-center justify-between gap-4 py-3 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:py-4">
+      <div className="gutter group-has-[[data-full-bleed=wide]]/body:px-4 lg:group-has-[[data-full-bleed=wide]]/body:px-6 flex items-center justify-between gap-4 py-3 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:py-4">
         <AppLink
           href={home}
           className="inline-flex min-h-11 items-center justify-self-start text-h2 font-bold tracking-tight"

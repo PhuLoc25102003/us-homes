@@ -61,7 +61,9 @@
     "view": "Paraan ng pagtingin",
     "relaxHint": "Mag-alis ng isang filter para makakita ng mga bahay:",
     "mapArea": "Sakop ng mapa",
-    "relax": "Alisin ang filter:"
+    "relax": "Alisin ang filter:",
+    "hideMap": "Itago ang mapa",
+    "showMap": "Ipakita ang mapa"
   },
   "filters": {
     "label": "Mga filter",
@@ -120,7 +122,9 @@
     "downUsdHint": "Kapag blangko, 20% ng presyo. Loan na {{years}} taon sa {{rate}}%.",
     "monthlyUpTo": "Hanggang {{price}}/buwan",
     "monthlyWithDown": "Hanggang {{price}}/buwan, {{down}} ang down",
-    "show": "Ipakita ang mga bahay"
+    "show": "Ipakita ang mga bahay",
+    "showCount_one": "Ipakita ang {{count}} bahay",
+    "showCount_other": "Ipakita ang {{count}} bahay"
   },
   "listing": {
     "beds_one": "{{count}} kuwarto",
@@ -474,9 +478,11 @@
     "cluster": "{{count}} bahay dito. Mag-zoom in",
     "count_one": "{{count}} bahay sa bahaging ito ng mapa",
     "count_other": "{{count}} bahay sa bahaging ito ng mapa",
-    "limit": "Ipinapakita ang {{count}} bahay. Mag-zoom in para makita ang iba.",
     "empty": "Walang bahay sa bahaging ito ng mapa. Igalaw ang mapa o mag-zoom out.",
-    "showAll": "Ipakita ang mga bahay sa lahat ng lugar"
+    "recenter": "Igitna ulit ang mapa",
+    "satellite": "Satellite",
+    "outside": "Maghanap sa labas ng {{place}}",
+    "shown": "{{shown}} sa {{total}} bahay ang nasa mapa"
   },
   "agents": {
     "title": "Mga agent namin",

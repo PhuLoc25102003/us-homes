@@ -171,6 +171,7 @@ Theo `docs/09-tech-stack.md`.
 - [x] Khách và agent nhắn qua lại trên web, khách trả lời giờ hẹn không cần link; trang tin nhắn của khách có danh sách từng cuộc trò chuyện với từng agent; nhà agent gửi nằm ngay trong cuộc trò chuyện ở cả hai phía, khách bấm thích tại đó; bỏ nút ẩn nhà; khung tin chỉ cuộn phần lời, tên và ô nhập đứng yên; chuông và tin nhắn báo ngay qua WebSocket (mục W) (#132).
 - [x] Khu của người bán trong tài khoản khách: theo dõi yêu cầu, nhắn tin với agent, số liệu căn nhà đang bán, đếm lượt xem trang nhà (mục X) (#138).
 - [x] Rà soát luồng: hộp thư gom tin cùng khách và trả lời ngay dưới cuộc trò chuyện, nhắn agent từ trang của họ, hỏi trước khi rời trang sửa nhà, bản đồ cạnh danh sách, nút và bộ lọc trên điện thoại không rớt dòng (mục Y) (#141).
+- [x] Trang tìm nhà toàn màn hình với bộ lọc và bản đồ mới, thẻ nhà nổi bật thông tin chính, khu làm việc của nhân viên hết bề ngang (mục Z).
 - [ ] Nhờ người bản ngữ đọc lại 5 bản dịch mới, nhất là câu đồng ý gọi điện (TCPA), tiền vay và pháp lý, trước khi ra mắt (cần khách).
 - [ ] Hỗ trợ hệ thống tạo công ty mới và mời quản lý đầu tiên, làm khi có công ty thứ hai dùng web.
 - [x] Trang dưới `/account` không còn chớp khung chờ khi mở; link chia sẻ luôn có ảnh (#40).

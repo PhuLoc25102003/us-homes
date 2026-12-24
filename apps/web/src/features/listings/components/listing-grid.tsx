@@ -11,7 +11,9 @@ export function ListingGrid({ children }: { children: ReactNode }) {
   return (
     // Số cột theo bề rộng thật của chỗ đặt: khu tài khoản có menu bên nên hẹp hơn màn hình.
     <div className="@container">
-      <ul className="grid gap-4 @xl:grid-cols-2 @4xl:grid-cols-3">{children}</ul>
+      <ul className="grid gap-4 @xl:grid-cols-2 @4xl:grid-cols-3 @min-[88rem]:grid-cols-4">
+        {children}
+      </ul>
     </div>
   );
 }

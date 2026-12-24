@@ -1,9 +1,10 @@
 'use client';
 
-import type { Bbox, ListingCard } from '@homes/shared';
+import type { Bbox, ListingCard, MultiPolygonCoordinates } from '@homes/shared';
+import { Layers } from 'lucide-react';
 import { setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import MapView, {
   Layer,
@@ -14,24 +15,50 @@ import MapView, {
   type MapRef,
   type MarkerInstance,
 } from 'react-map-gl/maplibre';
-import { AppLink } from '@/components/common/app-link';
-import { routes } from '@/lib/routes';
-import { useLocalePath } from '@/lib/use-locale-path';
-import { cn, formatUsd } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { cn, formatUsd, formatUsdShort } from '@/lib/utils';
+import { MapHomeCard } from './map-home-card';
 
 // MapLibre 6 không tự tìm được file worker khi đã qua bundler; thiếu thì bản đồ trống.
 setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).toString());
 
 /** Kiểu bản đồ miễn phí, không cần khoá API. Đổi sang nhà cung cấp trả phí khi có lưu lượng. */
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
+/** Ảnh vệ tinh của USGS: miễn phí, chỉ có nước Mỹ, nét tới mức phóng 16. */
+const SATELLITE = {
+  tiles: [
+    'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',
+  ],
+  maxzoom: 16,
+  attribution: 'USGS The National Map',
+};
 const US_VIEW = { longitude: -98.5, latitude: 39.8, zoom: 3 };
 const FIT = { padding: 64, maxZoom: 14 };
 
-function boundsOf(listings: ListingCard[]): Bbox | null {
-  if (listings.length === 0) return null;
-  const lngs = listings.map((home) => home.longitude);
-  const lats = listings.map((home) => home.latitude);
-  return [Math.min(...lngs), Math.min(...lats), Math.max(...lngs), Math.max(...lats)];
+/** Khung ôm cả nơi đang tìm, chưa có ranh giới thì ôm các căn nhà. */
+function boundsOf(listings: ListingCard[], boundary: MultiPolygonCoordinates | null): Bbox | null {
+  const points: number[][] = boundary
+    ? // Vài đảo của Alaska nằm bên kia kinh tuyến 180, tính vào thì khung ôm cả trái đất.
+      boundary.flatMap(([outer = []]) => outer).filter(([lng = 0]) => lng < 0)
+    : listings.map(({ longitude, latitude }) => [longitude, latitude]);
+  if (points.length === 0) return null;
+  const box: Bbox = [180, 90, -180, -90];
+  for (const [lng = 0, lat = 0] of points) {
+    box[0] = Math.min(box[0], lng);
+    box[1] = Math.min(box[1], lat);
+    box[2] = Math.max(box[2], lng);
+    box[3] = Math.max(box[3], lat);
+  }
+  return box;
+}
+
+/** MapLibre không đọc được biến CSS. Hai màu này không đổi theo giao diện sáng hay tối. */
+function brandColors() {
+  const style = getComputedStyle(document.documentElement);
+  return {
+    line: style.getPropertyValue('--brand').trim(),
+    casing: style.getPropertyValue('--brand-fg').trim(),
+  };
 }
 
 /** MapLibre tự gán vai trò nút cho khung marker nếu chưa có, nhưng nút thật nằm bên trong. */
@@ -94,21 +121,40 @@ export interface ListingMapProps {
   onMove?: (bbox: Bbox) => void;
   /** Căn nhà cần làm nổi. */
   pointedId?: string | null;
+  /** Nhà khách đã xem: giá có nền nhạt để khỏi mở lại. */
+  seenIds?: string[];
+  /** Ranh giới của nơi đang tìm. */
+  boundary?: MultiPolygonCoordinates | null;
+  /** Nút và nhãn nằm trên góc trên của bản đồ. */
+  children?: ReactNode;
 }
 
+const NONE: string[] = [];
+
 /** Bản đồ chỉ tạo một lần. Danh sách nhà đổi thì React thêm bớt marker và dời khung nhìn. */
-export default function ListingMapInner({ listings, bbox, onMove, pointedId }: ListingMapProps) {
+export default function ListingMapInner({
+  listings,
+  bbox,
+  onMove,
+  pointedId,
+  seenIds = NONE,
+  boundary = null,
+  children,
+}: ListingMapProps) {
   const { t } = useTranslation();
-  const toPath = useLocalePath();
   const map = useRef<MapRef>(null);
   const [marks, setMarks] = useState<Mark[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [isSatellite, setIsSatellite] = useState(false);
+  /** Lớp chữ đầu tiên của kiểu bản đồ: ảnh vệ tinh và ranh giới nằm dưới, để tên đường vẫn đọc được. */
+  const [labelLayer, setLabelLayer] = useState<string>();
+  const [colors] = useState(brandColors);
   const homes = new Map(listings.map((home) => [home.id, home]));
   const selected = selectedId ? homes.get(selectedId) : undefined;
 
   const [initialViewState] = useState(() => {
     if (bbox) return { bounds: bbox };
-    const bounds = boundsOf(listings);
+    const bounds = boundsOf(listings, boundary);
     return bounds ? { bounds, fitBoundsOptions: FIT } : US_VIEW;
   });
 
@@ -117,12 +163,12 @@ export default function ListingMapInner({ listings, bbox, onMove, pointedId }: L
   const isAutoMoving = useRef(false);
   useEffect(() => {
     if (bbox || !map.current) return;
-    const bounds = boundsOf(listings);
+    const bounds = boundsOf(listings, boundary);
     isAutoMoving.current = true;
     map.current.stop();
     if (bounds) map.current.fitBounds(bounds, { ...FIT, duration: 0 });
     isAutoMoving.current = false;
-  }, [listings, bbox]);
+  }, [listings, bbox, boundary]);
 
   const refreshMarks = () => {
     if (!map.current) return;
@@ -148,7 +194,11 @@ export default function ListingMapInner({ listings, bbox, onMove, pointedId }: L
       ref={map}
       initialViewState={initialViewState}
       mapStyle={STYLE_URL}
-      cooperativeGestures
+      // Bản đồ nhỏ giữa một trang dài thì không được giữ mất thao tác cuộn trang.
+      cooperativeGestures={!onMove}
+      onLoad={({ target }) =>
+        setLabelLayer(target.getStyle().layers.find(({ type }) => type === 'symbol')?.id)
+      }
       onIdle={refreshMarks}
       onMoveEnd={(event) => {
         refreshMarks();
@@ -170,13 +220,40 @@ export default function ListingMapInner({ listings, bbox, onMove, pointedId }: L
         'CooperativeGesturesHandler.MobileHelpText': t('map.touchMove'),
       }}
     >
-      <NavigationControl position="top-right" showCompass={false} />
+      <NavigationControl position="bottom-right" showCompass={false} />
+      {isSatellite ? (
+        <Source id="satellite" type="raster" tileSize={256} {...SATELLITE}>
+          <Layer id="satellite" type="raster" beforeId={labelLayer} />
+        </Source>
+      ) : null}
+      {boundary ? (
+        <Source
+          id="boundary"
+          type="geojson"
+          data={{
+            type: 'Feature',
+            properties: {},
+            geometry: { type: 'MultiPolygon', coordinates: boundary },
+          }}
+        >
+          <Layer
+            id="boundary-casing"
+            type="line"
+            paint={{ 'line-color': colors.casing, 'line-width': 5 }}
+          />
+          <Layer
+            id="boundary-line"
+            type="line"
+            paint={{ 'line-color': colors.line, 'line-width': 2.5 }}
+          />
+        </Source>
+      ) : null}
       <Source
         id={SOURCE}
         type="geojson"
         data={toGeoJson(listings)}
         cluster
-        clusterRadius={60}
+        clusterRadius={44}
         clusterMaxZoom={16}
       >
         {/* Lớp ẩn: MapLibre chỉ tính cụm cho nguồn đang có lớp dùng. Marker thật là nút HTML. */}
@@ -208,12 +285,14 @@ export default function ListingMapInner({ listings, bbox, onMove, pointedId }: L
           <span
             className={cn(
               'rounded-full px-2.5 py-1 text-tiny font-semibold shadow-md',
-              home.id === pointedId
+              home.id === pointedId || home.id === selectedId
                 ? 'bg-highlight text-highlight-fg outline-2 outline-primary'
-                : 'bg-primary text-primary-fg',
+                : seenIds.includes(home.id)
+                  ? 'border border-primary bg-surface text-text'
+                  : 'bg-primary text-primary-fg',
             )}
           >
-            {formatUsd(home.priceUsd)}
+            {onMove ? formatUsdShort(home.priceUsd) : formatUsd(home.priceUsd)}
           </span>
         );
         if (!onMove) {
@@ -257,16 +336,31 @@ export default function ListingMapInner({ listings, bbox, onMove, pointedId }: L
           latitude={selected.latitude}
           offset={18}
           closeButton={false}
+          maxWidth="none"
           onClose={() => setSelectedId(null)}
         >
-          <AppLink
-            href={toPath(routes.listing(selected))}
-            className="flex min-h-11 flex-col justify-center"
-          >
-            <span className="text-body font-semibold">{formatUsd(selected.priceUsd)}</span>
-            <span className="text-small underline">{selected.addressLine}</span>
-          </AppLink>
+          <MapHomeCard home={selected} />
         </Popup>
+      ) : null}
+      {onMove ? (
+        <>
+          <div className="pointer-events-none absolute inset-x-3 top-3 flex text-body flex-wrap items-start gap-2 *:pointer-events-auto">
+            {children}
+          </div>
+          <Button
+            variant="secondary"
+            aria-pressed={isSatellite}
+            onClick={() => setIsSatellite(!isSatellite)}
+            className={cn(
+              // Bên trái ở mọi ngôn ngữ: MapLibre luôn đặt nút phóng ở bên phải.
+              'absolute bottom-16 left-3 text-body shadow-md lg:bottom-3',
+              isSatellite && 'border-primary bg-primary-soft hover:bg-primary-soft',
+            )}
+          >
+            <Layers aria-hidden className="size-5" />
+            {t('map.satellite')}
+          </Button>
+        </>
       ) : null}
     </MapView>
   );

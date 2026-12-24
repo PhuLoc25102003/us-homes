@@ -38,6 +38,8 @@ import { HttpError, toHttpError } from '@/lib/api/http-error';
 import { assertPhotoFile, releasePreview } from '@/lib/photo-file';
 import {
   areasOptions,
+  boundaryOptions,
+  countOptions,
   listingDetailOptions,
   listingKeys,
   listingsInfiniteOptions,
@@ -66,6 +68,9 @@ export function useAreas() {
   return useQuery(areasOptions(browserApi));
 }
 
+/** Khung ôm cả nước Mỹ, gồm Alaska và Hawaii. */
+const COUNTRY: Bbox = [-180, 15, -60, 72];
+
 const SORTERS: Record<ListingFilters['sort'], (a: ListingCard, b: ListingCard) => number> = {
   newest: () => 0,
   price_asc: (a, b) => a.priceUsd - b.priceUsd,
@@ -76,7 +81,7 @@ const SORTERS: Record<ListingFilters['sort'], (a: ListingCard, b: ListingCard) =
  * Kết quả tìm nhà: theo bộ lọc và phân trang, hoặc theo khung bản đồ khi có `bbox`. Đổi điều kiện
  * không làm mất danh sách cũ, chỉ mờ đi trong lúc tải bản mới. `homes` là `undefined` khi chưa có gì.
  */
-export function useHomeSearch(filters: ListingFilters, bbox: Bbox | null) {
+export function useHomeSearch(filters: ListingFilters, bbox: Bbox | null, hasMap: boolean) {
   const list = useInfiniteQuery({
     ...listingsInfiniteOptions(filters, browserApi),
     enabled: bbox === null,
@@ -86,10 +91,17 @@ export function useHomeSearch(filters: ListingFilters, bbox: Bbox | null) {
     ...listingsInMapOptions(filters, bbox, browserApi),
     placeholderData: keepPreviousData,
   });
+  // Chưa kéo bản đồ thì vẫn chấm nhà của cả nước, không chỉ những căn danh sách đã tải.
+  const country = useQuery({
+    ...listingsInMapOptions(filters, bbox ? null : COUNTRY, browserApi),
+    enabled: hasMap && bbox === null,
+    placeholderData: keepPreviousData,
+  });
   const listed = list.data?.pages.flatMap((page) => page.data);
   if (bbox) {
     return {
       homes: area.data ? [...area.data].sort(SORTERS[filters.sort]) : listed,
+      pins: area.data ?? listed ?? [],
       isError: area.isError,
       isStale: area.isPlaceholderData || area.isPending,
       refetch: () => void area.refetch(),
@@ -98,6 +110,7 @@ export function useHomeSearch(filters: ListingFilters, bbox: Bbox | null) {
   }
   return {
     homes: listed,
+    pins: country.data ?? listed ?? [],
     isError: list.isError,
     isStale: list.isPlaceholderData,
     refetch: () => void list.refetch(),
@@ -105,6 +118,25 @@ export function useHomeSearch(filters: ListingFilters, bbox: Bbox | null) {
       ? { isLoading: list.isFetchingNextPage, load: () => void list.fetchNextPage() }
       : null,
   };
+}
+
+/** Số nhà khớp mọi điều kiện. `undefined` khi chưa biết: chỗ hiện số tự có câu thay thế. */
+export function useHomeCount(filters: ListingFilters, bbox: Bbox | null) {
+  const { data } = useQuery({
+    ...countOptions(filters, bbox, browserApi),
+    placeholderData: keepPreviousData,
+  });
+  return data;
+}
+
+/** Ranh giới của nơi đang tìm. Không có hoặc không tải được thì bản đồ chỉ thiếu đường viền. */
+export function useBoundary({ state, city, zip }: ListingFilters, isEnabled: boolean) {
+  const { data = null } = useQuery({
+    ...boundaryOptions({ state, city, zip }, browserApi),
+    enabled: isEnabled && Boolean(zip || state),
+    retry: false,
+  });
+  return data;
 }
 
 /** Nhà tiếp theo của một agent. Chỉ tải khi khách bấm xem thêm. */

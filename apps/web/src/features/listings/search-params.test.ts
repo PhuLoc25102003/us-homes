@@ -18,7 +18,7 @@ const empty: SearchState = {
   keyword: null,
   openHouse: null,
   sort: 'newest',
-  view: 'list',
+  view: 'split',
   bbox: null,
 };
 

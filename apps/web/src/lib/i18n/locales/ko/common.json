@@ -57,7 +57,9 @@
     "view": "보기 방식",
     "relaxHint": "필터를 하나 빼면 집이 표시됩니다:",
     "mapArea": "지도 범위",
-    "relax": "필터 빼기:"
+    "relax": "필터 빼기:",
+    "hideMap": "지도 숨기기",
+    "showMap": "지도 표시"
   },
   "filters": {
     "label": "필터",
@@ -116,7 +118,8 @@
     "downUsdHint": "비워 두면 가격의 20%로 계산합니다. {{years}}년 대출, 금리 {{rate}}%.",
     "monthlyUpTo": "월 최대 {{price}}",
     "monthlyWithDown": "월 최대 {{price}}, 다운페이먼트 {{down}}",
-    "show": "집 보기"
+    "show": "집 보기",
+    "showCount_other": "집 {{count}}채 보기"
   },
   "listing": {
     "beds_other": "침실 {{count}}",
@@ -461,9 +464,11 @@
     "touchMove": "두 손가락으로 지도를 움직이세요",
     "cluster": "이곳에 집 {{count}}채. 확대",
     "count_other": "이 지도 범위에 집 {{count}}채",
-    "limit": "집 {{count}}채를 표시 중입니다. 나머지를 보려면 확대하세요.",
     "empty": "이 지도 범위에는 집이 없습니다. 지도를 옮기거나 축소하세요.",
-    "showAll": "모든 지역의 집 보기"
+    "recenter": "지도 다시 맞추기",
+    "satellite": "위성",
+    "outside": "{{place}} 밖에서도 찾기",
+    "shown": "지도에 집 {{total}}채 중 {{shown}}채 표시"
   },
   "agents": {
     "title": "에이전트 소개",

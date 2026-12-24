@@ -7,9 +7,10 @@ import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
-import { cn, formatNumber, formatUsd } from '@/lib/utils';
+import { cn, formatUsd } from '@/lib/utils';
 import { usePrefetchListing } from '../hooks';
 import { HomePhotoTransition } from './home-photo-transition';
+import { HomeSpecs } from './home-specs';
 import { ListingStatus } from './listing-status';
 import { NextOpenHouse } from './open-houses';
 import { PriceCut } from './price-cut';
@@ -72,9 +73,9 @@ export function ListingCard({
             <ListingStatus status={listing.status} className="absolute top-3 start-3" />
           </div>
         </HomePhotoTransition>
-        <div className="flex flex-col gap-1 p-4">
+        <div className="flex flex-col gap-1.5 p-4">
           <div className="flex flex-wrap items-center gap-x-3">
-            <p className="text-h3 font-semibold">{formatUsd(listing.priceUsd)}</p>
+            <p className="text-h2 font-bold tracking-tight">{formatUsd(listing.priceUsd)}</p>
             <PriceCut amount={listing.priceCutUsd} />
           </div>
           {monthlyUsd === undefined ? null : (
@@ -82,12 +83,8 @@ export function ListingCard({
               {t('listing.monthly', { price: formatUsd(monthlyUsd) })}
             </p>
           )}
-          <p className="text-small text-text-muted">
-            {t('listing.beds', { count: listing.beds })} ·{' '}
-            {t('listing.baths', { count: listing.baths })}
-            {listing.sqft ? ` · ${t('listing.sqft', { value: formatNumber(listing.sqft) })}` : ''}
-          </p>
-          <p className="text-small">{address}</p>
+          <HomeSpecs home={listing} />
+          <p className="text-small text-text-muted">{address}</p>
           <NextOpenHouse openHouse={listing.nextOpenHouse} />
         </div>
       </AppLink>
