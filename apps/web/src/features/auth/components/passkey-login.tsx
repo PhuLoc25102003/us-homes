@@ -18,7 +18,7 @@ export function PasskeyLogin({ onDone }: { onDone?: () => void }) {
 
   const onClick = () =>
     login.mutate(undefined, {
-      onSuccess: (user) => (onDone ? onDone() : router.push(toPath(homeOf(user)))),
+      onSuccess: (user) => (onDone ? onDone() : router.replace(toPath(homeOf(user)))),
     });
 
   return (
