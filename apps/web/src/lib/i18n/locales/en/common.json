@@ -1882,21 +1882,6 @@
     "clear": "Clear list",
     "seen": "Viewed"
   },
-  "hidden": {
-    "hide": "Hide {{address}}",
-    "done": "{{address}} is hidden from your searches.",
-    "show_one": "Show {{count}} hidden home",
-    "show_other": "Show {{count}} hidden homes",
-    "tip": "Not for you? Hide this home from your searches. You can bring it back any time.",
-    "where": "Bring it back from the hidden homes button above the results.",
-    "title": "Hidden homes",
-    "hint": "These homes stay out of your search results on this device.",
-    "restore": "Show again",
-    "restoreAll": "Show all of them again",
-    "moreHomes": "Show more hidden homes",
-    "gone_one": "{{count}} hidden home is no longer listed.",
-    "gone_other": "{{count}} hidden homes are no longer listed."
-  },
   "ask": {
     "title": "Quick questions",
     "available": {

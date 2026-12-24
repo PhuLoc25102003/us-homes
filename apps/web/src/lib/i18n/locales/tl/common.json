@@ -1882,21 +1882,6 @@
     "clear": "Burahin ang listahan",
     "seen": "Nakita na"
   },
-  "hidden": {
-    "hide": "Itago ang {{address}}",
-    "done": "Nakatago na ang {{address}} sa mga paghahanap mo.",
-    "show_one": "Ipakita ang {{count}} nakatagong bahay",
-    "show_other": "Ipakita ang {{count}} nakatagong bahay",
-    "tip": "Hindi mo gusto? Itago ang bahay na ito sa mga paghahanap mo. Maibabalik mo ito kahit kailan.",
-    "where": "Ibalik ito gamit ang button ng mga nakatagong bahay sa itaas ng mga resulta.",
-    "title": "Mga nakatagong bahay",
-    "hint": "Hindi lalabas ang mga bahay na ito sa mga paghahanap mo sa device na ito.",
-    "restore": "Ipakita ulit",
-    "restoreAll": "Ipakita ulit lahat",
-    "moreHomes": "Magpakita pa ng nakatagong bahay",
-    "gone_one": "{{count}} nakatagong bahay ang hindi na naka-lista.",
-    "gone_other": "{{count}} nakatagong bahay ang hindi na naka-lista."
-  },
   "ask": {
     "title": "Mabilis na tanong",
     "available": {

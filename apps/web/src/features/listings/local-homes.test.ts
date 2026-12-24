@@ -1,5 +1,5 @@
 import { beforeEach, expect, it } from 'vitest';
-import { hiddenHomes, seenHomes } from './local-homes';
+import { seenHomes } from './local-homes';
 
 beforeEach(() => localStorage.clear());
 
@@ -14,12 +14,8 @@ it('chỉ giữ 50 nhà mới nhất', () => {
   expect(seenHomes.read()[0]).toBe('h59');
 });
 
-it('hai danh sách không lẫn nhau, bỏ được từng nhà', () => {
+it('xoá được cả danh sách', () => {
   seenHomes.add('a');
-  hiddenHomes.add('b');
-  hiddenHomes.add('c');
-  hiddenHomes.remove('b');
-  expect(hiddenHomes.read()).toEqual(['c']);
   seenHomes.clear();
   expect(seenHomes.read()).toEqual([]);
 });

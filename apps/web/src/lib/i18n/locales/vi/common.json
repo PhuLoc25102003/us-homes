@@ -1830,19 +1830,6 @@
     "clear": "Xóa danh sách",
     "seen": "Đã xem"
   },
-  "hidden": {
-    "hide": "Ẩn {{address}}",
-    "done": "Đã ẩn {{address}} khỏi kết quả tìm.",
-    "show_other": "Hiện {{count}} căn đã ẩn",
-    "tip": "Không hợp? Ẩn nhà này khỏi kết quả tìm. Bạn có thể cho hiện lại bất cứ lúc nào.",
-    "where": "Xem lại bằng nút nhà đã ẩn ở phía trên kết quả.",
-    "title": "Nhà đã ẩn",
-    "hint": "Các căn này không hiện trong kết quả tìm trên máy này.",
-    "restore": "Hiện lại",
-    "restoreAll": "Hiện lại tất cả",
-    "moreHomes": "Xem thêm nhà đã ẩn",
-    "gone_other": "{{count}} căn đã ẩn không còn đăng bán."
-  },
   "ask": {
     "title": "Câu hỏi nhanh",
     "available": {

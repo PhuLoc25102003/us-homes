@@ -9,12 +9,10 @@ import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { useHomeSearch } from '../hooks';
-import { hiddenHomes, seenHomes } from '../local-homes';
+import { seenHomes } from '../local-homes';
 import { MAP_LIMIT } from '../queries';
 import { SEARCH_VIEWS, searchParsers, toFilters } from '../search-params';
 import { EmptySearch } from './empty-search';
-import { HiddenHomes } from './hidden-homes';
-import { HideButton } from './hide-button';
 import { ListingCard } from './listing-card';
 import { ListingGrid, ListingGridSkeleton } from './listing-grid';
 import { ListingMap } from './listing-map';
@@ -47,10 +45,8 @@ export function SearchResults() {
   const { bbox, view } = state;
   const filters = toFilters(state);
   const search = useHomeSearch(filters, bbox);
-  const hiddenIds = hiddenHomes.useIds();
   const seenIds = seenHomes.useIds();
-  const found = search.homes;
-  const homes = found?.filter(({ id }) => !hiddenIds.includes(id));
+  const { homes } = search;
 
   let body;
   if (search.isError) {
@@ -61,9 +57,9 @@ export function SearchResults() {
         onRetry={search.refetch}
       />
     );
-  } else if (!homes || !found) {
+  } else if (!homes) {
     body = <ListingGridSkeleton />;
-  } else if (found.length === 0 && !(bbox && view === 'map')) {
+  } else if (homes.length === 0 && !(bbox && view === 'map')) {
     // Đang xem một vùng bản đồ thì vẫn giữ bản đồ, để dời sang chỗ khác.
     body = <EmptySearch />;
   } else {
@@ -72,13 +68,12 @@ export function SearchResults() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <p className="text-text-muted" aria-live="polite">
-              {bbox && found.length === 0
+              {bbox && homes.length === 0
                 ? t('map.empty')
-                : bbox && found.length >= MAP_LIMIT
+                : bbox && homes.length >= MAP_LIMIT
                   ? t('map.limit', { count: homes.length })
                   : t(bbox ? 'map.count' : 'search.count', { count: homes.length })}
             </p>
-            <HiddenHomes />
             {bbox ? (
               <Button variant="secondary" onClick={() => void setState({ bbox: null })}>
                 {t('map.showAll')}
@@ -120,14 +115,11 @@ export function SearchResults() {
                     listing={home}
                     priority={index < 3}
                     onPhoto={
-                      <>
-                        {seenIds.includes(home.id) ? (
-                          <span className="rounded-full bg-surface px-2.5 py-1 text-tiny font-medium text-text">
-                            {t('recent.seen')}
-                          </span>
-                        ) : null}
-                        <HideButton listing={home} />
-                      </>
+                      seenIds.includes(home.id) ? (
+                        <span className="rounded-full bg-surface px-2.5 py-1 text-tiny font-medium text-text">
+                          {t('recent.seen')}
+                        </span>
+                      ) : null
                     }
                     monthlyUsd={
                       filters.maxMonthly === undefined

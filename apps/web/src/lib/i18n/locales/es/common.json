@@ -1882,21 +1882,6 @@
     "clear": "Borrar lista",
     "seen": "Vista"
   },
-  "hidden": {
-    "hide": "Ocultar {{address}}",
-    "done": "{{address}} ya no aparece en tus búsquedas.",
-    "show_one": "Mostrar {{count}} casa oculta",
-    "show_other": "Mostrar {{count}} casas ocultas",
-    "tip": "¿No te interesa? Oculta esta casa de tus búsquedas. Puedes recuperarla cuando quieras.",
-    "where": "Recupérala con el botón de casas ocultas, encima de los resultados.",
-    "title": "Casas ocultas",
-    "hint": "Estas casas no aparecen en tus búsquedas en este dispositivo.",
-    "restore": "Volver a mostrar",
-    "restoreAll": "Volver a mostrar todas",
-    "moreHomes": "Ver más casas ocultas",
-    "gone_one": "{{count}} casa oculta ya no está publicada.",
-    "gone_other": "{{count}} casas ocultas ya no están publicadas."
-  },
   "ask": {
     "title": "Preguntas rápidas",
     "available": {

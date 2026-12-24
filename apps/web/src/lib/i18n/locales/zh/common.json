@@ -1830,19 +1830,6 @@
     "clear": "清空列表",
     "seen": "已看过"
   },
-  "hidden": {
-    "hide": "隐藏 {{address}}",
-    "done": "{{address}} 已从你的搜索中隐藏。",
-    "show_other": "显示 {{count}} 套隐藏的房屋",
-    "tip": "不感兴趣？可将此房从搜索结果中隐藏，随时可以恢复。",
-    "where": "点击结果上方的隐藏房屋按钮即可恢复。",
-    "title": "已隐藏的房屋",
-    "hint": "这些房屋不会出现在此设备的搜索结果中。",
-    "restore": "重新显示",
-    "restoreAll": "全部重新显示",
-    "moreHomes": "显示更多隐藏的房屋",
-    "gone_other": "{{count}} 套隐藏的房屋已下架。"
-  },
   "ask": {
     "title": "快速提问",
     "available": {

@@ -398,24 +398,22 @@ Câu đầu tiên của người bán là "bán xong tôi cầm về bao nhiêu"
 
 **Không làm:** tính thuế trên tiền lời (tuỳ từng người, cần kế toán), tự thiết kế tờ in, theo dõi từng lượt quét.
 
-## U. Nhà vừa xem, ẩn nhà, câu hỏi soạn sẵn, chuông thông báo
+## U. Nhà vừa xem, câu hỏi soạn sẵn, chuông thông báo
 
 **Tiêu chí**
 
 - [x] Trang chủ hiện 6 nhà vừa xem với giá mới nhất, xoá được. Thẻ nhà đã mở có nhãn "Đã xem" ở trang tìm. Không cần tài khoản.
-- [x] Mỗi thẻ ở trang tìm có nút ẩn, rê chuột có câu giải thích, bấm xong hoàn tác được ngay nên không hỏi lại. Ẩn khỏi cả danh sách và bản đồ; nút phía trên kết quả mở danh sách mọi nhà đã ẩn để cho hiện lại.
 - [x] Form liên hệ có bốn câu hỏi bấm là thêm vào tin nhắn, giữ chữ đang gõ.
 - [x] Chuông trên header cho người đã đăng nhập. Nhà đã lưu: giảm giá, đổi trạng thái, ngày mở cửa mới. Nhân viên: khách mới, người bán mới, khách trả lời giờ hẹn hoặc nhà đã gửi.
 - [x] Chuông lọc được theo chưa đọc, nhà đã lưu, khách hàng; mỗi dòng ghi thuộc nhóm nào. Mở chuông thì số về 0, còn từng việc chỉ thành đã đọc khi bấm vào hoặc đánh dấu tất cả. Nhà đổi trạng thái nhiều lần chỉ báo lần mới nhất. Không ai thấy việc của người khác hay công ty khác.
 
 **Kỹ thuật**
 
-- Nhà vừa xem (50) và nhà đã ẩn (500) chỉ nằm trong `localStorage`, quá giới hạn thì bỏ căn cũ nhất: `features/listings/local-homes.ts`.
+- Nhà vừa xem (tối đa 50) chỉ nằm trong `localStorage`, quá giới hạn thì bỏ căn cũ nhất: `features/listings/local-homes.ts`.
 - Chuông không có bảng riêng, đọc thẳng từ dữ liệu gốc trong 30 ngày, tối đa 20 việc, nên không lệch và không phải dọn. `NotificationRead` chỉ giữ dấu đã đọc. Không xoá được từng thông báo. Web hỏi lại mỗi 2 phút khi tab đang mở.
 - Thông báo không nêu tên hay liên hệ của khách. Muốn xem thì mở hộp thư, nơi có ghi nhật ký.
-- Số nhà ở đầu trang tìm vẫn tính cả nhà đã ẩn, vì server không biết khách ẩn căn nào.
 
-**Không làm:** thông báo đẩy của trình duyệt, tắt từng loại thông báo, đồng bộ nhà đã ẩn giữa các máy.
+**Không làm:** thông báo đẩy của trình duyệt, tắt từng loại thông báo, ẩn nhà khỏi kết quả tìm (đã làm rồi bỏ: ít ai hiểu nút con mắt, nút lưu là đủ).
 
 ## V. Tự chia khách, báo nghỉ, kết quả từng khách
 
