@@ -68,7 +68,21 @@ test('on a phone every account page is one tap away in the bottom bar', async ({
 
 test('the overview shows a manager the whole team, and an agent only their own numbers', async ({
   page,
+  request,
 }) => {
+  // Chưa ai hỏi nhà nào thì phần "Homes people ask about" ẩn đi, nên phải có một tin trước.
+  const api = 'http://localhost:4100/api/v1';
+  const { data: homes } = (await (await request.get(`${api}/listings?limit=50`)).json()) as {
+    data: { id: string; addressLine: string }[];
+  };
+  const sent = await request.post(`${api}/leads`, {
+    data: {
+      listingId: homes.find(({ addressLine }) => addressLine === '123 Willow Glen Way')?.id,
+      name: 'Curious Buyer',
+      email: 'curious@example.com',
+    },
+  });
+  expect(sent.ok()).toBe(true);
   await logInAsAgent(page);
   await page.goto('/account/overview');
   await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
@@ -1815,8 +1829,13 @@ test('a manager records why a buyer left', async ({ page }) => {
   await expect(page).not.toHaveURL(/login/);
   await page.goto('/account/inbox');
   const lead = page.getByRole('main').getByRole('region');
-  await lead.getByText('Closed', { exact: true }).click();
-  await lead.getByRole('combobox', { name: /^What happened with/ }).click();
+  const outcome = lead.getByRole('combobox', { name: /^What happened with/ });
+  // Bấm trước khi trang nạp xong JavaScript thì mất cú bấm nên thử lại.
+  await expect(async () => {
+    await lead.getByText('Closed', { exact: true }).click();
+    await expect(outcome).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  await outcome.click();
   await page.getByRole('option', { name: 'Price too high' }).click();
   await expect(lead.getByRole('combobox', { name: /^What happened with/ })).toContainText(
     'Price too high',
