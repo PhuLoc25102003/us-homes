@@ -49,15 +49,15 @@ export class LeadRepliesRepository extends BaseRepository {
     return reply;
   }
 
-  /** Tài khoản của khách đã gửi tin, trong số `among`. Cùng điều kiện với `sentByUser`. */
-  async findClientUsers(leadId: string, among: string[]): Promise<string[]> {
+  /** Tài khoản của khách đã gửi tin; có `among` thì chỉ tìm trong đó. Cùng điều kiện với `sentByUser`. */
+  async findClientUsers(leadId: string, among?: string[]): Promise<string[]> {
     const { senderId, email } = await this.prisma.lead.findUniqueOrThrow({
       where: { id: leadId },
       select: { senderId: true, email: true },
     });
     const users = await this.prisma.user.findMany({
       where: {
-        id: { in: among },
+        ...(among && { id: { in: among } }),
         deletedAt: null,
         OR: [
           ...(senderId ? [{ id: senderId }] : []),

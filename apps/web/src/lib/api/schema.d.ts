@@ -6417,6 +6417,7 @@ export interface operations {
                             senderName: string | null;
                             message: string;
                             createdAt: string;
+                            emailed: boolean;
                         };
                     };
                 };

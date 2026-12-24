@@ -1584,6 +1584,7 @@
     },
     "hintNoEmail": "Khách này không để lại email. Chọn một mẫu rồi gửi từ điện thoại của bạn.",
     "sent": "Đã gửi email tới {{email}}.",
+    "sentOnSite": "{{name}} đọc được lời này trong mục tin nhắn trên web. Email chưa gửi được.",
     "failed": "Email chưa gửi được. Chữ bạn viết vẫn còn đây: thử lại, hoặc chép ra rồi tự gửi.",
     "cut": "Đang hiện {{shown}} lời trả lời mới nhất trong {{total}}",
     "formerStaff": "Nhân viên cũ"

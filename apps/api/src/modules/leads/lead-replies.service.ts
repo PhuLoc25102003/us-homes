@@ -1,5 +1,11 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
-import { appLocaleSchema, ERROR_CODES, type LeadReply, type ReplyLeadInput } from '@homes/shared';
+import {
+  appLocaleSchema,
+  ERROR_CODES,
+  type LeadReply,
+  type ReplyLeadInput,
+  type SentReply,
+} from '@homes/shared';
 import { ok } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
@@ -35,7 +41,10 @@ export class LeadRepliesService {
     private readonly live: LiveService,
   ) {}
 
-  /** Gửi trước rồi mới lưu: trong hộp thư chỉ có lời khách thật sự nhận được. */
+  /**
+   * Gửi trước rồi mới lưu: trong hộp thư chỉ có lời khách thật sự nhận được. Mail hỏng mà khách có tài
+   * khoản thì vẫn lưu, vì khách đọc được trên web.
+   */
   async send(leadId: string, { message }: ReplyLeadInput, user: CurrentUserData, ip: string) {
     const lead = await this.replies.findRecipient(leadId, workScopeOf(user));
     if (!lead) throw leadNotFound();
@@ -48,7 +57,7 @@ export class LeadRepliesService {
       );
     }
     const sender = await this.replies.findSender(user.id);
-    const sent = await tryDeliver(
+    const emailed = await tryDeliver(
       this.mail,
       this.logger,
       leadReplyMail({
@@ -59,7 +68,7 @@ export class LeadRepliesService {
         message,
       }),
     );
-    if (!sent) {
+    if (!emailed && (await this.replies.findClientUsers(leadId)).length === 0) {
       throw new AppError(
         ERROR_CODES.MAIL_FAILED,
         'The email could not be sent',
@@ -77,7 +86,7 @@ export class LeadRepliesService {
       entityId: leadId,
       ip,
     });
-    return ok(toReply(reply));
+    return ok<SentReply>({ ...toReply(reply), emailed });
   }
 
   /** Khách viết liền nhiều lời thì agent chỉ nhận một mail, tới khi có người trả lời. */

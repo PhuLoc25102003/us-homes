@@ -1621,6 +1621,7 @@
     },
     "hintNoEmail": "Walang iniwang email ang kliyenteng ito. Pumili ng panimulang teksto, saka ipadala mula sa sarili mong telepono.",
     "sent": "Naipadala ang email sa {{email}}.",
+    "sentOnSite": "Mababasa ito ni {{name}} sa mga mensahe niya sa site. Hindi naipadala ang email.",
     "failed": "Hindi naipadala ang email. Narito pa ang teksto mo: subukan ulit, o kopyahin at ikaw ang magpadala.",
     "cut": "Ipinapakita ang pinakabagong {{shown}} sa {{total}} sagot",
     "formerStaff": "Dating kawani"
