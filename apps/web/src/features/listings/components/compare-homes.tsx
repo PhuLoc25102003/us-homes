@@ -25,6 +25,7 @@ import { cn, formatNumber, formatUsd } from '@/lib/utils';
 import {
   bestIndexes,
   compareParser,
+  comparablePriorities,
   isDifferent,
   MIN_COMPARED,
   monthlyPayment,
@@ -176,7 +177,12 @@ export function CompareHomes() {
   return (
     <div className="flex flex-col gap-6">
       {gone ? <p role="status">{gone}</p> : null}
-      <CompareVerdict verdict={verdict} priorities={priorities} onChange={setPriorities} />
+      <CompareVerdict
+        verdict={verdict}
+        comparable={comparablePriorities(compared.homes)}
+        priorities={priorities}
+        onChange={setPriorities}
+      />
       <CompareTable
         homes={compared.homes}
         mine={mine}
@@ -295,7 +301,7 @@ function CompareTable({
                     key={home.id}
                     className={cn(
                       VALUE_CELL,
-                      'max-w-72 break-words whitespace-pre-line',
+                      'max-w-72 wrap-anywhere whitespace-pre-line',
                       tint(home),
                     )}
                   >
