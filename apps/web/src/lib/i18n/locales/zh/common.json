@@ -430,6 +430,7 @@
     "consentText": "我同意就这套房屋接受电话或短信联系。可能会产生短信和流量费用。",
     "submit": "发送留言",
     "success": "留言已发送。经纪人会尽快联系你。",
+    "successFrom": "留言已发送。{{name}}会尽快联系你。",
     "error": "无法发送你的留言。请重试。",
     "tooMany": "请求过多。请等一分钟再试。",
     "errors": {
@@ -1828,7 +1829,7 @@
   },
   "away": {
     "title": "休假",
-    "hint": "休假期间，新买家可以交给其他人。你已有的客户仍归你负责。",
+    "hint": "休假期间，新买家会交给代班人。代班人也可以协助你已有的客户，这些客户仍归你负责。",
     "set": "设置休假",
     "until": "休假至 {{day}}",
     "between": "休假：{{from}}至{{to}}",
@@ -1839,7 +1840,18 @@
     "cancel": "取消休假",
     "savedBetween": "休假已保存：{{from}}至{{to}}。",
     "saved": "休假已保存，至 {{day}}。",
-    "cleared": "已取消休假。"
+    "cleared": "已取消休假。",
+    "cover": "代班人",
+    "coverHint": "在休假最后一天之前，代班人会收到新客户，也能查看收件箱中已有的客户。",
+    "coveredBy": "这几天由{{name}}代班。",
+    "noCover": "这几天还没有代班人，留言会发给经理。",
+    "coveringFor": "你正在为{{name}}代班。",
+    "coveringUntil": "你正在为{{name}}代班，至 {{day}}。",
+    "nameUntil": "{{name}}（休假至 {{day}}）",
+    "nameBetween": "{{name}}（休假：{{from}}至{{to}}）",
+    "visits_other": "这几天已安排 {{count}} 次看房",
+    "callBacks_other": "这几天需要回 {{count}} 个电话",
+    "formHint": "可以是一天或多天。最后一天过后会自动恢复上班。"
   },
   "results": {
     "title": "买家的结果",

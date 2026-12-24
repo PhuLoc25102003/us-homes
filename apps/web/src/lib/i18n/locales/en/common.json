@@ -441,6 +441,7 @@
     "consentText": "I agree to be contacted by call or text about this home. Message and data rates may apply.",
     "submit": "Send message",
     "success": "Message sent. The agent will contact you soon.",
+    "successFrom": "Message sent. {{name}} will contact you soon.",
     "error": "We could not send your message. Please try again.",
     "tooMany": "Too many requests. Please wait a minute and try again.",
     "errors": {
@@ -1879,7 +1880,7 @@
   },
   "away": {
     "title": "Time off",
-    "hint": "While you are off, new buyers can go to someone else. You keep the clients you already have.",
+    "hint": "While you are off, new buyers go to the person who covers for you. That person can also help the clients you already have, who stay yours.",
     "set": "Set time off",
     "until": "Off until {{day}}",
     "between": "Off {{from}} to {{to}}",
@@ -1890,7 +1891,20 @@
     "cancel": "Cancel time off",
     "savedBetween": "Time off saved, {{from}} to {{to}}.",
     "saved": "Time off saved until {{day}}.",
-    "cleared": "Time off removed."
+    "cleared": "Time off removed.",
+    "cover": "Who covers",
+    "coverHint": "They get the new clients and can see the clients already in the inbox until the last day off.",
+    "coveredBy": "{{name}} covers these days.",
+    "noCover": "Nobody covers these days yet. Managers get the messages.",
+    "coveringFor": "You are covering for {{name}}.",
+    "coveringUntil": "You are covering for {{name}} until {{day}}.",
+    "nameUntil": "{{name}} (off until {{day}})",
+    "nameBetween": "{{name}} (off {{from}} to {{to}})",
+    "visits_one": "{{count}} visit is planned on these days",
+    "visits_other": "{{count}} visits are planned on these days",
+    "callBacks_one": "{{count}} call is due on these days",
+    "callBacks_other": "{{count}} calls are due on these days",
+    "formHint": "One day or many. Work starts again by itself after the last day."
   },
   "results": {
     "title": "How buyers ended up",

@@ -1503,15 +1503,24 @@ test('a manager shares new clients and marks time off', async ({ page }) => {
   const [home] = (
     (await homes.json()) as { data: { id: string; addressLine: string }[] }
   ).data.filter(({ addressLine }) => addressLine === '88 Almaden Ct');
-  const name = `Shared ${Date.now()}`;
-  const sent = await page.request.post('http://localhost:4100/api/v1/leads', {
-    headers: { origin: 'http://localhost:3100' },
-    data: { listingId: home?.id, name, email: 'shared@example.com', turnstileToken: 'test' },
-  });
-  expect(sent.ok()).toBe(true);
-  await page.goto('/account/inbox');
-  const shared = page.getByRole('main').getByRole('listitem').filter({ hasText: name });
-  const handler = shared.getByRole('combobox', { name: /^Handled by/ });
+  /** Gửi tin về nhà của agent đang xét, rồi trả ô "Handled by" của tin đó trong hộp thư. */
+  const handlerOf = async (name: string, visit: object = {}) => {
+    const sent = await page.request.post('http://localhost:4100/api/v1/leads', {
+      headers: { origin: 'http://localhost:3100' },
+      data: {
+        listingId: home?.id,
+        name,
+        email: 'shared@example.com',
+        turnstileToken: 'test',
+        ...visit,
+      },
+    });
+    expect(sent.ok()).toBe(true);
+    await page.goto('/account/inbox');
+    const lead = page.getByRole('main').getByRole('listitem').filter({ hasText: name });
+    return lead.getByRole('combobox', { name: /^Handled by/ });
+  };
+  const handler = await handlerOf(`Shared ${Date.now()}`);
   // Ai ít khách nhất thì nhận, tên nào cũng được miễn là đã có người.
   await expect(handler).toHaveText(/\S/);
   await expect(handler).not.toContainText('Nobody yet');
@@ -1520,14 +1529,21 @@ test('a manager shares new clients and marks time off', async ({ page }) => {
   await page.getByRole('button', { name: 'Back at work' }).click();
   await expect(page.getByRole('button', { name: 'Set time off' })).toBeVisible();
 
-  // Hẹn trước một kỳ nghỉ nhiều ngày, rồi huỷ.
+  // Hẹn trước một kỳ nghỉ nhiều ngày có người trực thay, rồi huỷ.
   const later = (days: number) =>
     new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
   await page.getByRole('button', { name: 'Set time off' }).click();
-  await off.getByLabel('First day off').fill(later(20));
-  await off.getByLabel('Last day off').fill(later(27));
+  await off.getByLabel('First day off').fill(later(3));
+  await off.getByLabel('Last day off').fill(later(9));
+  await off.getByRole('combobox', { name: 'Who covers' }).click();
+  await page.getByRole('option', { name: 'Demo Manager' }).click();
   await off.getByRole('button', { name: 'Save time off' }).click();
   await expect(page.getByRole('button', { name: /^Off .+ to .+/ })).toBeVisible();
+  await expect(page.getByText('Demo Manager covers these days.')).toBeVisible();
+  // Hôm nay agent còn làm, nhưng khách muốn xem nhà vào ngày họ nghỉ.
+  const visit = { tourDate: later(5), tourPart: 'morning' };
+  await expect(await handlerOf(`Visit ${Date.now()}`, visit)).toContainText('Demo Manager');
+  await page.goBack();
   await page.getByRole('button', { name: 'Cancel time off' }).click();
   await expect(page.getByRole('button', { name: 'Set time off' })).toBeVisible();
   await saveBrokerage(false);

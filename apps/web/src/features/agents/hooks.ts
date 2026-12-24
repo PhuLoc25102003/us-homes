@@ -19,11 +19,13 @@ import { accountKey } from '@/lib/api/account-key';
 import { browserApi, photoRequest } from '@/lib/api/client';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
 import { assertPhotoFile } from '@/lib/photo-file';
+import { useAssignees } from '@/lib/use-assignees';
 import { useLocale } from '@/lib/use-locale';
 import {
   agentKeys,
   agentProfileOptions,
   brokerageOptions,
+  colleaguesOptions,
   staffInvitesOptions,
   staffMemberOptions,
   staffOptions,
@@ -156,7 +158,15 @@ export function useSetStaffLocked(id: string) {
   });
 }
 
-/** Đặt ngày nghỉ cuối cùng, `null` là đi làm lại. Không có `id` là chính mình. */
+/** Người trực thay được cho `staffId`, hoặc cho chính mình. Quản lý xem hộ thì bỏ người đang xét. */
+export function useCoverChoices(staffId?: string) {
+  const colleagues = useQuery({ ...colleaguesOptions(browserApi), enabled: !staffId });
+  const assignees = useAssignees({ enabled: Boolean(staffId) });
+  const { data = [], isSuccess } = staffId ? assignees : colleagues;
+  return { people: data.filter(({ id }) => id !== staffId), isSuccess };
+}
+
+/** Đặt kỳ nghỉ, `until` là `null` thì đi làm lại. Không có `id` là chính mình. */
 export function useSetAway(id?: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -169,12 +179,8 @@ export function useSetAway(id?: string) {
         : await browserApi.PUT('/api/v1/agents/me/away', { body });
       if (!response.ok) throw toHttpError(response.status, error);
     },
-    onSuccess: () =>
-      Promise.all(
-        [agentKeys.staff, id ? agentKeys.staffMember(id) : agentKeys.profile].map((queryKey) =>
-          queryClient.invalidateQueries({ queryKey }),
-        ),
-      ),
+    // Danh sách chọn người ở chỗ khác cũng ghi ai đang nghỉ.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: accountKey }),
   });
 }
 

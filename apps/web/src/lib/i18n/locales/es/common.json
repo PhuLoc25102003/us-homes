@@ -441,6 +441,7 @@
     "consentText": "Acepto que me contacten por llamada o mensaje de texto sobre esta casa. Pueden aplicar tarifas de mensajes y datos.",
     "submit": "Enviar mensaje",
     "success": "Mensaje enviado. El agente te contactará pronto.",
+    "successFrom": "Mensaje enviado. {{name}} te contactará pronto.",
     "error": "No pudimos enviar tu mensaje. Inténtalo de nuevo.",
     "tooMany": "Demasiadas solicitudes. Espera un minuto e inténtalo de nuevo.",
     "errors": {
@@ -1879,7 +1880,7 @@
   },
   "away": {
     "title": "Días libres",
-    "hint": "Mientras no estés, los compradores nuevos pueden ir a otra persona. Conservas los clientes que ya tienes.",
+    "hint": "Mientras no estés, los compradores nuevos van a quien te cubre. Esa persona también puede ayudar a tus clientes actuales, que siguen siendo tuyos.",
     "set": "Marcar días libres",
     "until": "Libre hasta el {{day}}",
     "between": "Libre del {{from}} al {{to}}",
@@ -1890,7 +1891,20 @@
     "cancel": "Cancelar días libres",
     "savedBetween": "Días libres guardados, del {{from}} al {{to}}.",
     "saved": "Días libres guardados hasta el {{day}}.",
-    "cleared": "Días libres eliminados."
+    "cleared": "Días libres eliminados.",
+    "cover": "Quién cubre",
+    "coverHint": "Recibe los clientes nuevos y puede ver los que ya están en la bandeja hasta el último día libre.",
+    "coveredBy": "{{name}} cubre estos días.",
+    "noCover": "Nadie cubre estos días todavía. Los mensajes llegan a los gerentes.",
+    "coveringFor": "Estás cubriendo a {{name}}.",
+    "coveringUntil": "Estás cubriendo a {{name}} hasta el {{day}}.",
+    "nameUntil": "{{name}} (libre hasta el {{day}})",
+    "nameBetween": "{{name}} (libre del {{from}} al {{to}})",
+    "visits_one": "Hay {{count}} visita prevista en estos días",
+    "visits_other": "Hay {{count}} visitas previstas en estos días",
+    "callBacks_one": "Hay {{count}} llamada pendiente en estos días",
+    "callBacks_other": "Hay {{count}} llamadas pendientes en estos días",
+    "formHint": "Un día o varios. Después del último día, todo vuelve solo a la normalidad."
   },
   "results": {
     "title": "Cómo terminaron los compradores",

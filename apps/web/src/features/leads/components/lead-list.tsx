@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AppLink } from '@/components/common/app-link';
 import { AssignAgent } from '@/components/common/assign-agent';
+import { CoveringNote } from '@/components/common/covering-note';
 import { FollowUp } from '@/components/common/follow-up';
 import { ListToolbar } from '@/components/common/list-toolbar';
 import { LocalTime } from '@/components/common/local-time';
@@ -34,15 +35,20 @@ function LeadAgent({ id, name, agent }: Pick<Lead, 'id' | 'name' | 'agent'>) {
   return <AssignAgent about={name} agent={agent} assign={useAssignLead(id)} />;
 }
 
-interface LeadItemProps {
-  lead: Lead;
+export interface LeadViewer {
+  id: string;
   /** Quản lý thấy khách của cả công ty và chuyển được cho người khác. */
   canAssign: boolean;
+}
+
+interface LeadItemProps {
+  lead: Lead;
+  viewer: LeadViewer;
   /** Trong hồ sơ khách: tên và cách liên hệ đã có ở đầu trang. */
   inProfile?: boolean;
 }
 
-function LeadItem({ lead, canAssign, inProfile = false }: LeadItemProps) {
+function LeadItem({ lead, viewer, inProfile = false }: LeadItemProps) {
   const toPath = useLocalePath();
   const { id, name, email, phone, message, createdAt, listing, agent } = lead;
   const { status, outcome, note, remindOn } = lead;
@@ -77,7 +83,11 @@ function LeadItem({ lead, canAssign, inProfile = false }: LeadItemProps) {
         <ReplyDraft lead={lead} />
         {listing.isRemoved ? null : <SetTour lead={lead} />}
       </div>
-      {canAssign ? <LeadAgent id={id} name={name} agent={agent} /> : null}
+      {viewer.canAssign ? (
+        <LeadAgent id={id} name={name} agent={agent} />
+      ) : agent && agent.id !== viewer.id ? (
+        <CoveringNote name={agent.name} />
+      ) : null}
       <LeadFollowUp {...{ id, name, status, outcome, note, remindOn }} />
     </MessageItem>
   );
@@ -106,12 +116,12 @@ function DownloadLeads() {
 
 interface LeadListProps {
   filter: InboxFilter;
-  canAssign: boolean;
+  viewer: LeadViewer;
   /** Hàng lọc theo trạng thái và người phụ trách, nằm giữa ô tìm và danh sách. */
   children: ReactNode;
 }
 
-export function LeadList({ filter, canAssign, children }: LeadListProps) {
+export function LeadList({ filter, viewer, children }: LeadListProps) {
   const { t } = useTranslation();
   const [text, setText] = useState('');
   const isFiltered = Boolean(text || filter.status || filter.agentId || filter.due);
@@ -122,7 +132,7 @@ export function LeadList({ filter, canAssign, children }: LeadListProps) {
           search={{ label: t('inbox.searchBuyers'), value: text, onCommit: setText }}
           action={
             <div className="flex flex-wrap gap-2 *:flex-auto">
-              {canAssign ? <DownloadLeads /> : null}
+              {viewer.canAssign ? <DownloadLeads /> : null}
               <AddClient />
             </div>
           }
@@ -148,14 +158,14 @@ export function LeadList({ filter, canAssign, children }: LeadListProps) {
                 : 'inbox.buyersEmptyHint',
         )}
       >
-        {(lead) => <LeadItem key={lead.id} lead={lead} canAssign={canAssign} />}
+        {(lead) => <LeadItem key={lead.id} lead={lead} viewer={viewer} />}
       </MessageList>
     </>
   );
 }
 
 /** Các buổi hẹn từ hôm nay, gần nhất trước. */
-export function TourList({ agentId, canAssign }: { agentId?: string; canAssign: boolean }) {
+export function TourList({ agentId, viewer }: { agentId?: string; viewer: LeadViewer }) {
   const { t } = useTranslation();
   return (
     <MessageList
@@ -165,13 +175,13 @@ export function TourList({ agentId, canAssign }: { agentId?: string; canAssign: 
       loadingLabel={t('inbox.toursLoading')}
       moreLabel={t('inbox.toursMore')}
     >
-      {(lead) => <LeadItem key={lead.id} lead={lead} canAssign={canAssign} />}
+      {(lead) => <LeadItem key={lead.id} lead={lead} viewer={viewer} />}
     </MessageList>
   );
 }
 
 /** Mọi tin của cùng một khách, mới nhất trước. */
-export function ClientMessages({ id, canAssign }: { id: string; canAssign: boolean }) {
+export function ClientMessages({ id, viewer }: { id: string; viewer: LeadViewer }) {
   const { t } = useTranslation();
   return (
     <MessageList
@@ -179,7 +189,7 @@ export function ClientMessages({ id, canAssign }: { id: string; canAssign: boole
       emptyTitle={t('inbox.buyersEmptyTitle')}
       emptyHint={t('inbox.buyersEmptyHint')}
     >
-      {(lead) => <LeadItem key={lead.id} lead={lead} canAssign={canAssign} inProfile />}
+      {(lead) => <LeadItem key={lead.id} lead={lead} viewer={viewer} inProfile />}
     </MessageList>
   );
 }
