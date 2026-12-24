@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useId, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
 import { TabNav } from '@/components/common/tab-nav';
@@ -49,6 +50,25 @@ const BAR_SLOTS = 5;
 const ROW = 'flex min-h-11 items-center gap-3 rounded-md px-3 transition-colors';
 const SLOT =
   'flex min-h-14 w-full flex-col items-center justify-center gap-1 px-1 text-tiny transition-colors';
+
+const SLIDE = { duration: 260, easing: 'cubic-bezier(0.2, 0, 0, 1)' };
+
+/**
+ * Trượt phần nội dung từ chỗ cũ sang chỗ mới sau khi cột menu đổi cỡ. Chỉ dùng `transform`: cả trang xếp lại
+ * đúng một lần. Đổi dần bề ngang thì bảng và biểu đồ phải vẽ lại ở từng khung hình, rất giật.
+ */
+function slideWork(resize: () => void) {
+  const work = document.querySelector('[data-work-area]');
+  const edge = () => {
+    if (!work) return 0;
+    const { left, right } = work.getBoundingClientRect();
+    return getComputedStyle(work).direction === 'rtl' ? right : left;
+  };
+  const before = edge();
+  resize();
+  if (!work || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  work.animate({ transform: [`translateX(${before - edge()}px)`, 'none'] }, SLIDE);
+}
 
 /** Chữ trong cột bên mờ đi khi cột thu lại. Bề ngang cố định nên chữ không xuống dòng giữa chừng. */
 const FADE = 'transition-opacity duration-200';
@@ -101,7 +121,7 @@ function SideLink({ href, label, Icon, isCurrent, badge, isMini }: Item & { isMi
       <AppLink
         href={href}
         aria-current={isCurrent ? 'page' : undefined}
-        className={cn(ROW, 'relative overflow-hidden', rowColor(isCurrent))}
+        className={cn(ROW, 'relative overflow-hidden', isMini && 'w-11', rowColor(isCurrent))}
       >
         <Icon aria-hidden className="size-5 shrink-0" />
         <span className={cn('shrink-0', FADE, badge ? 'w-28' : 'w-39', isMini && 'opacity-0')}>
@@ -269,7 +289,7 @@ export function AccountNav({
   ];
 
   const toggle = () => {
-    setIsMini(!isMini);
+    slideWork(() => flushSync(() => setIsMini(!isMini)));
     rememberNavMini(!isMini);
   };
   const toggleLabel = t(isMini ? 'account.openMenu' : 'account.closeMenu');
@@ -277,62 +297,59 @@ export function AccountNav({
 
   return (
     <>
-      <div
-        data-side-nav
-        className={cn(
-          'hidden overflow-x-clip border-e border-border bg-surface transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:block print:hidden',
-          isMini ? 'w-17' : 'w-60',
-        )}
-      >
-        {/* Header cao 76 px. Màn thấp thì menu tự cuộn, không bị cắt mục cuối. */}
-        <div className="sticky top-19 flex max-h-[calc(100dvh-4.75rem)] flex-col gap-6 overflow-x-hidden overflow-y-auto px-3 py-8">
-          {/* Tên vẫn giữ chỗ khi ẩn, để các hình bên dưới không nhảy lên xuống. */}
-          <div className="relative min-h-11 shrink-0">
-            <div
-              className={cn(
-                'w-40 ps-3 transition-[opacity,visibility] duration-200',
-                isMini && 'invisible opacity-0',
-              )}
-            >
-              <p className="font-display text-h2 font-light break-words">{user.displayName}</p>
-              <p className="text-small text-text-muted">{t(`staff.roles.${user.role}`)}</p>
-            </div>
-            <SideTooltip label={toggleLabel}>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={toggleLabel}
-                aria-expanded={!isMini}
-                aria-controls={id}
-                onClick={toggle}
-                className="absolute end-0 top-0 text-text-muted"
+      <div data-side-nav className={cn('hidden lg:block print:hidden', isMini ? 'w-17' : 'w-60')}>
+        {/* Luôn rộng 15rem, nằm dưới phần nội dung. Thu gọn là nội dung trượt đè lên phần tên. */}
+        <div className="h-full w-60 bg-surface">
+          {/* Header cao 76 px. Màn thấp thì menu tự cuộn, không bị cắt mục cuối. */}
+          <div className="sticky top-19 flex max-h-[calc(100dvh-4.75rem)] flex-col gap-6 overflow-x-hidden overflow-y-auto px-3 py-8">
+            {/* Tên vẫn giữ chỗ khi ẩn, để các hình bên dưới không nhảy lên xuống. */}
+            <div className="relative min-h-11 shrink-0">
+              <div
+                className={cn(
+                  'w-40 ps-3 transition-[opacity,visibility] duration-200',
+                  isMini && 'invisible opacity-0',
+                )}
               >
-                <ToggleIcon aria-hidden className="size-5 rtl:-scale-x-100" />
-              </Button>
-            </SideTooltip>
-          </div>
-          <nav id={id} aria-label={t('account.nav')} className="flex flex-col gap-6">
-            {groups.map(({ title, items }) => (
-              <div key={title}>
-                <p
-                  className={cn(
-                    'mb-1 px-3 text-small whitespace-nowrap text-text-muted',
-                    FADE,
-                    isMini && 'opacity-0',
-                  )}
-                >
-                  {title}
-                </p>
-                <ul className="flex flex-col gap-1">
-                  {items.map((link) => (
-                    <li key={link.href}>
-                      <SideLink {...link} isMini={isMini} />
-                    </li>
-                  ))}
-                </ul>
+                <p className="font-display text-h2 font-light break-words">{user.displayName}</p>
+                <p className="text-small text-text-muted">{t(`staff.roles.${user.role}`)}</p>
               </div>
-            ))}
-          </nav>
+              <SideTooltip label={toggleLabel}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={toggleLabel}
+                  aria-expanded={!isMini}
+                  aria-controls={id}
+                  onClick={toggle}
+                  className={cn('absolute top-0 text-text-muted', isMini ? 'start-0' : 'end-0')}
+                >
+                  <ToggleIcon aria-hidden className="size-5 rtl:-scale-x-100" />
+                </Button>
+              </SideTooltip>
+            </div>
+            <nav id={id} aria-label={t('account.nav')} className="flex flex-col gap-6">
+              {groups.map(({ title, items }) => (
+                <div key={title}>
+                  <p
+                    className={cn(
+                      'mb-1 px-3 text-small whitespace-nowrap text-text-muted',
+                      FADE,
+                      isMini && 'opacity-0',
+                    )}
+                  >
+                    {title}
+                  </p>
+                  <ul className="flex flex-col gap-1">
+                    {items.map((link) => (
+                      <li key={link.href}>
+                        <SideLink {...link} isMini={isMini} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </nav>
+          </div>
         </div>
       </div>
       <BottomBar items={[...work, ...personal]} />
