@@ -306,7 +306,7 @@ export function useReplyLead({ id, status, replies, replyCount }: Lead) {
       if (!data) throw toHttpError(response.status, error);
       return data.data;
     },
-    onSuccess: (reply) => {
+    onSuccess: ({ emailed: _emailed, ...reply }) => {
       patchItem(queryClient, leadKeys.lists, id, {
         status: status === 'new' ? 'contacted' : status,
         replies: [reply, ...replies].slice(0, LEAD_REPLIES),

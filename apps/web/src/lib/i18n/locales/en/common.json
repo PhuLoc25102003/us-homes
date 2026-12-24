@@ -1621,6 +1621,7 @@
     },
     "hintNoEmail": "This client left no email. Pick a starting text, then send it from your own phone.",
     "sent": "Email sent to {{email}}.",
+    "sentOnSite": "{{name}} can read this in their messages on the site. The email did not go out.",
     "failed": "The email did not go out. Your text is still here: try again, or copy it and send it yourself.",
     "cut": "Showing the newest {{shown}} of {{total}} replies",
     "formerStaff": "Former staff member"

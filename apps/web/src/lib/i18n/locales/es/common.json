@@ -1621,6 +1621,7 @@
     },
     "hintNoEmail": "Este cliente no dejó correo. Elige un texto inicial y envíalo desde tu teléfono.",
     "sent": "Correo enviado a {{email}}.",
+    "sentOnSite": "{{name}} puede leerlo en sus mensajes del sitio. El correo no se envió.",
     "failed": "El correo no se envió. Tu texto sigue aquí: inténtalo de nuevo, o cópialo y envíalo tú.",
     "cut": "Se muestran las {{shown}} respuestas más recientes de {{total}}",
     "formerStaff": "Antiguo miembro del personal"

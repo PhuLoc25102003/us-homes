@@ -260,6 +260,10 @@ export const leadReplySchema = z.object({
 });
 export type LeadReply = z.infer<typeof leadReplySchema>;
 export const leadReplyResponseSchema = envelope(leadReplySchema);
+/** `emailed` là `false` khi mail không đi được; lời vẫn lưu vì khách có tài khoản, đọc được trên web. */
+export const sentReplySchema = leadReplySchema.extend({ emailed: z.boolean() });
+export type SentReply = z.infer<typeof sentReplySchema>;
+export const sentReplyResponseSchema = envelope(sentReplySchema);
 
 export const leadSchema = z.object({
   id: z.string(),
