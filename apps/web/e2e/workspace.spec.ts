@@ -1519,6 +1519,17 @@ test('a manager shares new clients and marks time off', async ({ page }) => {
   await page.goBack();
   await page.getByRole('button', { name: 'Back at work' }).click();
   await expect(page.getByRole('button', { name: 'Set time off' })).toBeVisible();
+
+  // Hẹn trước một kỳ nghỉ nhiều ngày, rồi huỷ.
+  const later = (days: number) =>
+    new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+  await page.getByRole('button', { name: 'Set time off' }).click();
+  await off.getByLabel('First day off').fill(later(20));
+  await off.getByLabel('Last day off').fill(later(27));
+  await off.getByRole('button', { name: 'Save time off' }).click();
+  await expect(page.getByRole('button', { name: /^Off .+ to .+/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel time off' }).click();
+  await expect(page.getByRole('button', { name: 'Set time off' })).toBeVisible();
   await saveBrokerage(false);
 });
 

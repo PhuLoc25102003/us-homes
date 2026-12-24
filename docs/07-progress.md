@@ -154,6 +154,9 @@ Theo `docs/09-tech-stack.md`.
 - [x] Cờ cạnh tên ngôn ngữ ở nút trên header và menu điện thoại (#124).
 - [x] Mọi phần của trang chi tiết, nhà đã lưu, so sánh nhà, ghi chú đi xem có khung cùng kiểu (#124).
 - [x] Trang chủ và `/sell` theo hình ô cửa: nhà mới nhất là dãy cửa vòm mở ra khi rê chuột, khu vực trong mặt trời (cả ở `/areas` và trang thành phố), bán nhà cạnh ô cửa vòm (#124).
+- [x] Hẹn trước kỳ nghỉ từ ngày đến ngày; tên của agent chỉ sửa ở hồ sơ công khai (#124).
+- [x] Nhà đã lưu: ghi chú, điểm và danh sách kiểm tra gộp vào một hộp mở tại chỗ (#124).
+- [x] So sánh nhà: điều không đủ số liệu thì tắt nút và nói vì sao (#124).
 - [x] Agent vào quản lý nhà là thấy nhà của mình, không thấy số khách của đồng nghiệp; menu tài khoản không lặp cột bên trái (#124).
 - [x] Đã đăng nhập thì `/login`, `/signup` chuyển thẳng về trang của người đó (#124).
 - [x] Theo dõi khách: chốt giờ xem nhà bằng link, nhắc gọi lại, mẫu tin trả lời, thêm khách bằng tay (mục Q) (#112).
