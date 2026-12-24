@@ -309,7 +309,10 @@
     "visitsMore_one": "And {{count}} more request.",
     "visitsMore_other": "And {{count}} more requests.",
     "openHousesHint": "Buyers can drop in during these hours. Times are local to the home.",
-    "questions": "Questions? Your agent is"
+    "questions": "Questions? Your agent is",
+    "views": "Views",
+    "viewsHeadline_one": "{{count}} view of your home",
+    "viewsHeadline_other": "{{count}} views of your home"
   },
   "searches": {
     "title": "Saved searches",
@@ -1473,8 +1476,11 @@
       "lead_homes": "Homes sent to a client",
       "lead_view": "Client details opened",
       "staff_away": "Time off changed",
-      "lead_reply": "Email sent to a client"
-    }
+      "lead_reply": "Email sent to a client",
+      "seller_request_reply": "Message sent to a seller",
+      "seller_request_listing": "Listed home linked to a seller"
+    },
+    "linkedHome": "Linked home"
   },
   "assign": {
     "label": "Handled by",
@@ -1876,7 +1882,9 @@
     "agentReply": "Your agent answered you about {{address}}",
     "clientReply": "Your client wrote back about {{address}}",
     "homesSent_one": "Your agent picked {{count}} home for you",
-    "homesSent_other": "Your agent picked {{count}} homes for you"
+    "homesSent_other": "Your agent picked {{count}} homes for you",
+    "sellerReply": "Your agent answered you about selling {{address}}",
+    "sellerMessage": "A home owner wrote back"
   },
   "recent": {
     "title": "Homes you looked at",
@@ -1983,5 +1991,41 @@
     "monthEmpty": "Nothing planned this month. Tap a day to add a note.",
     "more_one": "{{count}} more",
     "more_other": "{{count}} more"
+  },
+  "mySale": {
+    "title": "Homes you are selling",
+    "menu": "Selling your home",
+    "intro": "See where each sale stands and talk to your agent.",
+    "emptyTitle": "You are not selling a home yet",
+    "emptyHint": "Ask what your home could sell for while logged in. Your request and the agent's answers appear here.",
+    "loginHint": "Want to follow your request and message the agent on this site? Log in before you send it.",
+    "loginReason": "Log in to follow the sale of your home.",
+    "follow": "Follow your request",
+    "loading": "Loading your homes",
+    "more": "Show more homes",
+    "numbers": "See how it is doing",
+    "noNumbersTitle": "No numbers to show yet",
+    "noNumbersHint": "They appear once your agent puts your home on the site.",
+    "asked": "You asked what this home could sell for.",
+    "ownerAsked": "Asked what this home could sell for.",
+    "owner": "Owner",
+    "writeOwner": "Message to the owner",
+    "noAccount": "This owner sent the form without logging in, so call them.",
+    "pickHome": "Home listed for this owner",
+    "link": "Link the listed home",
+    "linkHint": "The owner can then see its views, saves and visit requests. Buyer names stay hidden.",
+    "linked": "Home linked. The owner can see it now.",
+    "unlink": "Unlink",
+    "unlinked": "Home unlinked.",
+    "linkFailed": "We could not save this. Please try again.",
+    "steps": {
+      "label": "Where your sale stands",
+      "received": "Request received",
+      "agent": "{{name}} is your agent",
+      "agentNext": "An agent takes it on",
+      "listed": "On the market",
+      "homeNext": "Your home goes on the site",
+      "done": "done"
+    }
   }
 }

@@ -14,7 +14,7 @@ import type { CurrentUserData } from '../../common/decorators/current-user.decor
 import { AppError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
 import { WebCacheService } from '../../infrastructure/web-cache/web-cache.service';
-import { toReply } from '../leads/lead-replies.service';
+import { toReply } from '../../common/base/replies';
 import { toTour } from '../leads/leads.repository';
 import { toAuthUser, UsersRepository } from './users.repository';
 
@@ -102,9 +102,10 @@ export class UsersService {
 
   /** Có email, IP và thiết bị nên mỗi lần tải ghi nhật ký. */
   async exportMe({ id, brokerageId }: CurrentUserData, ip: string) {
-    const [row, messages] = await Promise.all([
+    const [row, messages, requests] = await Promise.all([
       this.users.findPersonalData(id),
       this.users.findSentMessages(id),
+      this.users.findSellerRequests(id),
     ]);
     if (!row) throw notFound();
     await this.audit.record({
@@ -163,6 +164,15 @@ export class UsersService {
           ),
         }),
       ),
+      sellerRequests: requests.map(({ address, phone, createdAt, replies }) => ({
+        address,
+        phone,
+        sentAt: createdAt.toISOString(),
+        messages: replies.map((reply) => ({
+          message: reply.message,
+          sentAt: reply.createdAt.toISOString(),
+        })),
+      })),
       priceEmailLocale: priceAlert?.locale ?? null,
       searchGroupJoinedAt: searchGroup?.joinedAt.toISOString() ?? null,
       savedSearches: savedSearches.map(({ filters, createdAt, lastViewedAt, emailLocale }) => ({

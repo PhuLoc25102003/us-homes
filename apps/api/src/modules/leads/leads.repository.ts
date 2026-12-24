@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { BaseRepository } from '../../common/base/base.repository';
+import { REPLY_SELECT } from '../../common/base/replies';
 import { decodeCursor, dueBy, handledBy, olderThan } from '../../common/base/pagination';
 import { contains, phoneDigits, wordsOf } from '../../common/base/text-search';
 import { dayOf, usToday } from '../../common/base/weeks';
@@ -44,14 +45,6 @@ export function toTour({
     replyNote: tourReplyNote,
   };
 }
-
-export const REPLY_SELECT = {
-  id: true,
-  fromClient: true,
-  message: true,
-  createdAt: true,
-  sender: { select: { displayName: true } },
-} satisfies Prisma.LeadReplySelect;
 
 /**
  * Tin của người này: gửi lúc đang đăng nhập, hoặc gửi bằng email của họ. `verifiedEmail` phải là email

@@ -301,7 +301,9 @@
     "visitsEmpty": "아직 방문 날짜 요청이 없습니다. 요청이 오면 여기에 표시됩니다.",
     "visitsMore_other": "요청 {{count}}건이 더 있습니다.",
     "openHousesHint": "이 시간에는 구매자가 자유롭게 방문할 수 있습니다. 시간은 집이 있는 지역 기준입니다.",
-    "questions": "궁금한 점이 있나요? 담당 에이전트는"
+    "questions": "궁금한 점이 있나요? 담당 에이전트는",
+    "views": "조회수",
+    "viewsHeadline_other": "내 집 조회수 {{count}}회"
   },
   "searches": {
     "title": "저장한 검색",
@@ -1437,8 +1439,11 @@
       "lead_homes": "고객에게 집을 보냄",
       "lead_view": "고객 정보를 엶",
       "staff_away": "휴가 변경됨",
-      "lead_reply": "고객에게 이메일을 보냄"
-    }
+      "lead_reply": "고객에게 이메일을 보냄",
+      "seller_request_reply": "판매자에게 메시지를 보냄",
+      "seller_request_listing": "등록한 집을 판매자에게 연결함"
+    },
+    "linkedHome": "연결된 집"
   },
   "assign": {
     "label": "담당자",
@@ -1824,7 +1829,9 @@
     },
     "agentReply": "담당 중개인이 {{address}}에 대해 답변했습니다",
     "clientReply": "고객이 {{address}}에 대해 답장했습니다",
-    "homesSent_other": "담당 중개인이 집 {{count}}곳을 골라 드렸습니다"
+    "homesSent_other": "담당 중개인이 집 {{count}}곳을 골라 드렸습니다",
+    "sellerReply": "중개인이 {{address}} 판매에 대해 답장했습니다",
+    "sellerMessage": "집주인이 답장했습니다"
   },
   "recent": {
     "title": "최근 본 집",
@@ -1926,5 +1933,41 @@
     "callBack": "다시 전화",
     "monthEmpty": "이번 달은 일정이 없습니다. 날짜를 눌러 메모를 추가하세요.",
     "more_other": "{{count}}개 더"
+  },
+  "mySale": {
+    "title": "판매 중인 내 집",
+    "menu": "내 집 판매",
+    "intro": "각 집의 판매 진행 상황을 확인하고 중개인과 대화하세요.",
+    "emptyTitle": "아직 판매 중인 집이 없습니다",
+    "emptyHint": "로그인한 상태로 내 집의 예상 판매 가격을 문의하세요. 요청과 중개인의 답변이 여기에 표시됩니다.",
+    "loginHint": "이 사이트에서 요청을 확인하고 중개인에게 메시지를 보내고 싶으신가요? 보내기 전에 로그인하세요.",
+    "loginReason": "로그인하고 내 집의 판매 진행 상황을 확인하세요.",
+    "follow": "요청 확인하기",
+    "loading": "내 집을 불러오는 중",
+    "more": "집 더 보기",
+    "numbers": "관심 현황 보기",
+    "noNumbersTitle": "아직 표시할 수치가 없습니다",
+    "noNumbersHint": "중개인이 집을 사이트에 등록하면 표시됩니다.",
+    "asked": "이 집의 예상 판매 가격을 문의했습니다.",
+    "ownerAsked": "이 집의 예상 판매 가격을 문의했습니다.",
+    "owner": "집주인",
+    "writeOwner": "집주인에게 보낼 메시지",
+    "noAccount": "로그인하지 않고 양식을 보낸 집주인이므로 전화로 연락하세요.",
+    "pickHome": "이 집주인을 위해 등록한 집",
+    "link": "등록한 집 연결",
+    "linkHint": "집주인이 조회수, 저장 수, 방문 요청 수를 볼 수 있습니다. 구매자 이름은 표시되지 않습니다.",
+    "linked": "집을 연결했습니다. 이제 집주인이 볼 수 있습니다.",
+    "unlink": "연결 해제",
+    "unlinked": "집 연결을 해제했습니다.",
+    "linkFailed": "저장하지 못했습니다. 다시 시도해 주세요.",
+    "steps": {
+      "label": "판매 진행 상황",
+      "received": "요청 접수됨",
+      "agent": "담당 중개인: {{name}}",
+      "agentNext": "중개인이 맡습니다",
+      "listed": "판매 중",
+      "homeNext": "집이 사이트에 등록됩니다",
+      "done": "완료"
+    }
   }
 }

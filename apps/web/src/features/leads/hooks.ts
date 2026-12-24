@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react';
 import {
-  keepPreviousData,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -18,7 +17,6 @@ import {
   type CreateHomeSetInput,
   type HomeOpinion,
   type Lead,
-  type ListingStatus,
   type ReceivedHomes,
   type SentMessage,
   type SetTourInput,
@@ -26,12 +24,11 @@ import {
 import { inboxCountsKey } from '@/lib/api/account-key';
 import { SEND_ON_LEAVE, browserApi } from '@/lib/api/client';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
-import { onLeadChanged, useRefreshMs } from '@/lib/api/live';
+import { onThreadChanged, useRefreshMs } from '@/lib/api/live';
 import { downloadFile } from '@/lib/download-file';
 import { useLocale } from '@/lib/use-locale';
 import { patchItem, useFollowUp } from '@/lib/use-follow-up';
 import {
-  clientHomesOptions,
   clientOptions,
   homeSetsOptions,
   inboxCountsOptions,
@@ -55,7 +52,7 @@ function useLiveConversations() {
   const queryClient = useQueryClient();
   useEffect(
     () =>
-      onLeadChanged((id) => {
+      onThreadChanged('leadId', (id) => {
         const lists = queryClient.getQueriesData<InfiniteData<{ data: Lead[] }>>({
           queryKey: leadKeys.lists,
           type: 'active',
@@ -251,13 +248,6 @@ export function useAssignLead(id: string) {
       body: { agentId: agent.id },
     });
     if (!response.ok) throw toHttpError(response.status, error);
-  });
-}
-
-export function useClientHomes(text: string, status?: ListingStatus) {
-  return useQuery({
-    ...clientHomesOptions(text, status, browserApi),
-    placeholderData: keepPreviousData,
   });
 }
 

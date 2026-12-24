@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { BaseRepository } from '../../common/base/base.repository';
 import { dueBy, handledBy, olderThan } from '../../common/base/pagination';
+import { REPLY_SELECT } from '../../common/base/replies';
 import { contains, phoneDigits, wordsOf } from '../../common/base/text-search';
 import { awayOn, dayOf, usToday } from '../../common/base/weeks';
-import type { InboxQuery, UpdateFollowUpInput } from '@homes/shared';
+import { LEAD_REPLIES, type InboxQuery, type UpdateFollowUpInput } from '@homes/shared';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
@@ -43,6 +44,29 @@ function matching(text = ''): Prisma.SellerRequestWhereInput {
   };
 }
 
+/** Lời nhắn mới nhất, tổng số lời và căn nhà đã đăng. */
+export const SALE_SELECT = {
+  replies: {
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    take: LEAD_REPLIES,
+    select: REPLY_SELECT,
+  },
+  _count: { select: { replies: true } },
+  listing: {
+    select: {
+      id: true,
+      addressLine: true,
+      city: true,
+      state: true,
+      postalCode: true,
+      priceUsd: true,
+      status: true,
+      deletedAt: true,
+    },
+  },
+} satisfies Prisma.SellerRequestSelect;
+export type SaleRow = Prisma.SellerRequestGetPayload<{ select: typeof SALE_SELECT }>;
+
 @Injectable()
 export class SellerRequestsRepository extends BaseRepository {
   constructor(prisma: PrismaService) {
@@ -78,6 +102,8 @@ export class SellerRequestsRepository extends BaseRepository {
         note: true,
         remindOn: true,
         createdAt: true,
+        senderId: true,
+        ...SALE_SELECT,
         assignee: { select: { id: true, displayName: true } },
       },
     });
@@ -115,7 +141,7 @@ export class SellerRequestsRepository extends BaseRepository {
   async assign(id: string, scope: RequestScope, agentId: string | null) {
     const before = await this.prisma.sellerRequest.findFirst({
       where: { id, ...ownWhere(scope) },
-      select: { assignee: { select: { id: true, displayName: true } } },
+      select: { senderId: true, assignee: { select: { id: true, displayName: true } } },
     });
     if (!before) return null;
     const { count } = await this.prisma.sellerRequest.updateMany({

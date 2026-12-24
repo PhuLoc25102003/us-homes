@@ -48,6 +48,11 @@ export class HomeReportsService {
         HttpStatus.BAD_REQUEST,
       );
     }
+    return this.report(listingId);
+  }
+
+  /** Người gọi phải tự kiểm tra quyền xem trước. Nhà đã gỡ thì 404. */
+  async report(listingId: string) {
     const starts = lastWeeks(WEEKS);
     const [{ data: home }, interest] = await Promise.all([
       this.listings.detail(listingId),
@@ -55,6 +60,7 @@ export class HomeReportsService {
     ]);
     return ok({
       home,
+      viewCount: interest.views,
       savedCount: interest.saved,
       messageCount: interest.messages,
       tourCount: interest.tours,
@@ -62,6 +68,7 @@ export class HomeReportsService {
         start,
         saved: interest.savedByWeek.get(start) ?? 0,
         messages: interest.messagesByWeek.get(start) ?? 0,
+        views: interest.viewsByWeek.get(start) ?? 0,
       })),
       tours: {
         count: interest.upcomingCount,
@@ -70,6 +77,12 @@ export class HomeReportsService {
         ),
       },
     });
+  }
+
+  /** Nhân viên mở trang nhà là đang làm việc, không phải người mua quan tâm. */
+  async countView(listingId: string, viewer: CurrentUserData | null): Promise<void> {
+    if (viewer && viewer.role !== 'BUYER') return;
+    await this.reports.addView(listingId, usToday());
   }
 
   private async record(

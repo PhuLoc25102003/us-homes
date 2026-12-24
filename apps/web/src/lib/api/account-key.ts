@@ -6,6 +6,8 @@ export const inboxCountsKey = [...accountKey, 'inbox-counts'] as const;
 /** Nằm dưới `inboxCountsKey`, nên đếm lại số tin mới thì trang Overview cũng tải lại. */
 export const overviewKey = [...inboxCountsKey, 'overview'] as const;
 
-/** Hai khoá dưới đây cũng được tải lại khi API báo có việc mới (`lib/api/live.ts`). */
+/** Các khoá dưới đây cũng được tải lại khi API báo có việc mới (`lib/api/live.ts`). */
 export const notificationsKey = [...accountKey, 'notifications'] as const;
 export const sentMessagesKey = [...accountKey, 'sent-messages'] as const;
+/** Nhà mình đang bán, cùng số liệu của từng căn. */
+export const mySalesKey = [...accountKey, 'my-sales'] as const;

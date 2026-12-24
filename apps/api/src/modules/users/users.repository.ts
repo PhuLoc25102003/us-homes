@@ -410,6 +410,24 @@ export class UsersRepository extends BaseRepository {
     });
   }
 
+  /** Yêu cầu bán nhà của người này, kèm lời chính họ viết. */
+  findSellerRequests(id: string) {
+    return this.prisma.sellerRequest.findMany({
+      where: { senderId: id },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        address: true,
+        phone: true,
+        createdAt: true,
+        replies: {
+          where: { fromClient: true },
+          orderBy: { createdAt: 'asc' },
+          select: { message: true, createdAt: true },
+        },
+      },
+    });
+  }
+
   /** Mọi tin người này đã gửi qua form. */
   async findSentMessages(id: string) {
     const mine = await sentByUser(this.prisma, id);

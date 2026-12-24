@@ -27,7 +27,7 @@ import { TurnstileService } from '../../infrastructure/turnstile/turnstile.servi
 import { BrokeragesService } from '../brokerages/brokerages.service';
 import { SellerRequestsService } from '../seller-requests/seller-requests.service';
 import { tableFile } from '../../common/base/table-file';
-import { toReply } from './lead-replies.service';
+import { toReply } from '../../common/base/replies';
 import { leadsTable } from './leads-csv';
 import { leadNotFound, scopeOf, workScopeOf } from './lead-access';
 import { LeadsRepository, toTour } from './leads.repository';

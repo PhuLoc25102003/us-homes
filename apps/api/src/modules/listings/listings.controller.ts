@@ -63,14 +63,15 @@ import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorat
 import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
 import { CheckOwnership } from '../../common/decorators/check-ownership.decorator';
-import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { CurrentUser, OptionalUser } from '../../common/decorators/current-user.decorator';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
-import { Public } from '../../common/decorators/public.decorator';
+import { OptionalAuth, Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { PublicCache } from '../../common/interceptors/public-cache.interceptor';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { ListingBatchesService } from './listing-batches.service';
 import { ListingPhotosService } from './listing-photos.service';
+import { HomeReportsService } from './home-reports.service';
 import { ListingsService } from './listings.service';
 
 @ApiTags('listings')
@@ -80,6 +81,7 @@ export class ListingsController {
     private readonly listings: ListingsService,
     private readonly photos: ListingPhotosService,
     private readonly batches: ListingBatchesService,
+    private readonly reports: HomeReportsService,
   ) {}
 
   @Public()
@@ -168,6 +170,18 @@ export class ListingsController {
   @ApiZodResponse(sitemapAreasResponseSchema)
   sitemapAreas() {
     return this.listings.sitemapAreas();
+  }
+
+  /** Trang nhà render tĩnh nên trình duyệt tự báo. Chỉ cộng một con số, không lưu ai xem. */
+  @OptionalAuth()
+  @Post(':id/view')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Count one view of a home page. Views by staff are not counted' })
+  countView(
+    @Param('id') id: string,
+    @OptionalUser() viewer: CurrentUserData | null,
+  ): Promise<void> {
+    return this.reports.countView(id, viewer);
   }
 
   @Get('managed')

@@ -3,14 +3,15 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { useRecentHomes } from '../hooks';
+import { useCountView, useRecentHomes } from '../hooks';
 import { seenHomes } from '../local-homes';
 import { ListingCard } from './listing-card';
 import { ListingGrid } from './listing-grid';
 
-/** Đặt ở trang nhà để nhớ là khách đã xem căn này. */
+/** Đặt ở trang nhà để nhớ là khách đã xem căn này, và cộng một lượt xem cho chủ nhà. */
 export function RememberHome({ id }: { id: string }) {
   useEffect(() => seenHomes.add(id), [id]);
+  useCountView(id);
   return null;
 }
 

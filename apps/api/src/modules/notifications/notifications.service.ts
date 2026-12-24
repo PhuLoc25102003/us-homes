@@ -47,11 +47,12 @@ export class NotificationsService {
   async list(user: CurrentUserData) {
     const since = new Date(Date.now() - NOTIFICATION_DAYS * DAY_MS);
     const isAgent = user.role === 'AGENT' || user.role === 'BROKER_ADMIN';
-    const [seenAt, saved, answers, homes, work] = await Promise.all([
+    const [seenAt, saved, answers, homes, sales, work] = await Promise.all([
       this.notifications.seenAt(user.id),
       this.aboutSavedHomes(user.id, since),
       this.notifications.agentReplies(user.id, since),
       this.notifications.homesSent(user.id, since),
+      this.notifications.sellerAnswers(user.id, since),
       isAgent ? this.aboutClients(user, since) : [],
     ]);
     const news = latestStatusOnly([
@@ -69,6 +70,13 @@ export class NotificationsService {
         at: createdAt,
         leadId,
         count: _count.homes,
+      })),
+      ...sales.map(({ id, createdAt, requestId, request }): News => ({
+        kind: 'seller_reply',
+        id,
+        at: createdAt,
+        requestId,
+        address: request.address,
       })),
       ...work,
     ])
@@ -130,12 +138,13 @@ export class NotificationsService {
   private async aboutClients(user: CurrentUserData, since: Date): Promise<News[]> {
     const scope = workScopeOf(user);
     const requestScope = requestScopeOf(user);
-    const [clients, messages, replies, answers, requests] = await Promise.all([
+    const [clients, messages, replies, answers, requests, sellerMessages] = await Promise.all([
       this.notifications.newClients(scope, since),
       this.notifications.clientReplies(scope, since),
       this.notifications.visitReplies(scope, since),
       this.notifications.homesAnswered(scope, since),
       requestScope ? this.notifications.sellerRequests(requestScope, since) : [],
+      requestScope ? this.notifications.sellerMessages(requestScope, since) : [],
     ]);
     return [
       ...clients.map(({ id, createdAt, listing }): News => ({
@@ -169,7 +178,18 @@ export class NotificationsService {
       ...answers.flatMap(({ id, leadId, answeredAt }): News[] =>
         answeredAt ? [{ kind: 'homes_answered', id, at: answeredAt, leadId }] : [],
       ),
-      ...requests.map(({ id, createdAt }): News => ({ kind: 'seller_request', id, at: createdAt })),
+      ...requests.map(({ id, createdAt }): News => ({
+        kind: 'seller_request',
+        id,
+        at: createdAt,
+        requestId: id,
+      })),
+      ...sellerMessages.map(({ id, createdAt, requestId }): News => ({
+        kind: 'seller_message',
+        id,
+        at: createdAt,
+        requestId,
+      })),
     ];
   }
 }

@@ -175,6 +175,30 @@ describe('báo việc mới', () => {
     expect(body.data.tour).toMatchObject({ reply: 'accepted' });
   });
 
+  it('đổi người phụ trách yêu cầu bán thì chủ nhà đang mở trang biết ngay, người lạ thì không', async () => {
+    const { agent, buyer, stranger, listing } = await setup();
+    const { id } = await prisma.sellerRequest.create({
+      data: {
+        brokerageId: listing.brokerageId!,
+        senderId: buyer.id,
+        address: '12 Main St, San Jose, CA',
+        phone: '+14085550100',
+        consentText: 'ok',
+        consentAt: new Date(),
+        consentIp: '10.0.0.1',
+      },
+    });
+    const [b, s] = await Promise.all([buyer, stranger].map(listen));
+    await http()
+      .put(`/api/v1/seller-requests/${id}/agent`)
+      .set(agent.auth)
+      .send({ agentId: agent.id })
+      .expect(204);
+    await vi.waitFor(() => expect(b!.signals).toEqual([READY, { type: 'changed' }]));
+    await settle();
+    expect(s!.signals).toEqual([READY]);
+  });
+
   it('nhà đổi giá thì chỉ người đã lưu nhà biết', async () => {
     const { agent, buyer, stranger, listing } = await setup();
     await prisma.savedHome.create({ data: { userId: buyer.id, listingId: listing.id } });

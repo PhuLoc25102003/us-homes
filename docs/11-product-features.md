@@ -298,7 +298,7 @@ Chủ nhà hay gọi agent chỉ để hỏi "có ai xem nhà tôi chưa". Trang
 
 **Kỹ thuật:** `ListingReportLink` giữ SHA-256 của mã, khoá chính là `listingId`. Số liệu đếm lúc đọc từ `Lead` và `SavedHome`.
 
-**Không làm:** đếm lượt xem trang (cần ghi thêm một loại dữ liệu theo dõi khách), tài khoản cho chủ nhà, email định kỳ. Làm khi chủ nhà thật hỏi tới.
+**Không làm:** email định kỳ. Lượt xem trang và khu của chủ nhà trong tài khoản đã làm ở mục X.
 
 # Đợt đánh giá thứ tư (24/12/2026)
 
@@ -467,3 +467,20 @@ Trước đây nút trả lời là link `mailto:`: máy chưa gắn ứng dụn
 - Giờ xem nhà và mở cửa theo nơi có nhà, kèm tên múi giờ.
 
 **Không làm:** kéo thư khách trả lời về web (cần tên miền và dịch vụ nhận mail), đồng bộ hai chiều với Google Calendar, kéo thả lịch theo giờ.
+
+## X. Khu của người bán
+
+Người bán gửi form xong thì chỉ biết chờ điện thoại, và công ty không có cách nhắn cho họ trên web.
+
+**Tiêu chí**
+
+- [x] Không có vai trò riêng: người bán dùng chung tài khoản với khách mua. Không muốn tạo tài khoản thì vẫn gửi form như cũ, và công ty gọi điện.
+- [x] Gửi form lúc đăng nhập thì có trang "Homes you are selling": đã nhận, ai phụ trách, nhà đã lên trang chưa.
+- [x] Chủ nhà và agent nhắn qua lại ngay trên web, hai bên thấy tức thì, có chuông và mail báo.
+- [x] Agent gắn căn nhà đã đăng vào yêu cầu. Chủ nhà mở xem lượt xem, lượt lưu, tin nhắn, buổi hẹn, lịch mở cửa mà không cần link riêng. Tên người mua vẫn được giấu.
+- [x] Lượt xem chỉ là con số theo ngày, mỗi trình duyệt tính một lần mỗi phiên, không tính nhân viên.
+- [x] Dữ liệu nhiều: danh sách tải dần, mỗi cuộc trò chuyện hiện 10 lời mới nhất; mở từ chuông mà yêu cầu nằm sâu thì web tự tải tiếp tới 100 dòng.
+
+**Kỹ thuật:** dùng lại khung trò chuyện, ô nhập và báo cáo chủ nhà đã có. Yêu cầu gửi lúc chưa đăng nhập không tự nối vào tài khoản về sau, vì form không hỏi email nên không chứng minh được là của ai.
+
+**Không làm:** chủ nhà tự đăng hay tự sửa nhà, gửi giấy tờ, ký tên trên web.

@@ -7,7 +7,7 @@ import { useId, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { DebouncedInput } from '@/components/common/debounced-input';
+import { HomeField } from '@/components/common/home-field';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -18,9 +18,8 @@ import {
 } from '@/components/ui/dialog';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
-import { useAddClient, useClientHomes } from '../hooks';
+import { useAddClient } from '../hooks';
 
 /** Ô không bắt buộc mà để trống là không có. */
 const orUndefined = (value?: string) => value || undefined;
@@ -91,6 +90,7 @@ function ClientForm({ onAdded }: { onAdded: () => void }) {
         ))}
       </div>
       <HomeField
+        label={t('client.home')}
         value={listingId}
         onChange={(next) =>
           form.setValue('listingId', next, { shouldValidate: form.formState.isSubmitted })
@@ -108,75 +108,5 @@ function ClientForm({ onAdded }: { onAdded: () => void }) {
         </Button>
       </div>
     </form>
-  );
-}
-
-interface HomeFieldProps {
-  value: string;
-  onChange: (listingId: string) => void;
-  error: string | null;
-}
-
-/** Gõ địa chỉ rồi chọn trong năm nhà khớp nhất: công ty có vài nghìn nhà vẫn nhanh như vài nhà. */
-function HomeField({ value, onChange, error }: HomeFieldProps) {
-  const { t } = useTranslation();
-  const id = useId();
-  const [text, setText] = useState('');
-  const homes = useClientHomes(text);
-  return (
-    <fieldset
-      className="flex min-w-0 flex-col gap-2"
-      aria-describedby={error ? `${id}-error` : undefined}
-    >
-      <legend className="mb-1 text-small font-medium">{t('client.home')}</legend>
-      <label htmlFor={id} className="sr-only">
-        {t('client.homeSearch')}
-      </label>
-      <DebouncedInput
-        id={id}
-        type="search"
-        placeholder={t('client.homeSearch')}
-        value={text}
-        onCommit={(next) => {
-          setText(next);
-          // Nhà đã chọn có thể không còn trong danh sách mới.
-          if (next !== text) onChange('');
-        }}
-      />
-      {homes.isPending ? <Skeleton className="h-28" /> : null}
-      {homes.isError ? (
-        <div role="alert" className="flex flex-wrap items-center gap-2 text-small">
-          {t('client.homesFailed')}
-          <Button variant="secondary" onClick={() => void homes.refetch()}>
-            {t('states.retry')}
-          </Button>
-        </div>
-      ) : null}
-      {homes.data?.length === 0 ? (
-        <p role="status" className="text-small text-text-muted">
-          {t('client.homesEmpty')}
-        </p>
-      ) : null}
-      <div className="flex flex-col empty:hidden" aria-busy={homes.isPlaceholderData || undefined}>
-        {homes.data?.map((home) => (
-          <label
-            key={home.id}
-            className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-3 py-2 hover:bg-surface-muted has-checked:bg-primary-soft has-checked:font-medium"
-          >
-            <input
-              type="radio"
-              name={`${id}-home`}
-              className="size-5 shrink-0"
-              checked={home.id === value}
-              onChange={() => onChange(home.id)}
-            />
-            <span className="min-w-0 break-words">
-              {home.addressLine}, {home.city}, {home.state}
-            </span>
-          </label>
-        ))}
-      </div>
-      <FieldError id={`${id}-error`}>{error}</FieldError>
-    </fieldset>
   );
 }

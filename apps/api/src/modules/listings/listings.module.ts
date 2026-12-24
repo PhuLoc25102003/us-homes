@@ -35,6 +35,6 @@ import { ReportLinksController } from './report-links.controller';
     HomeReportsService,
     HomeReportsRepository,
   ],
-  exports: [ListingsRepository],
+  exports: [ListingsRepository, HomeReportsService],
 })
 export class ListingsModule {}

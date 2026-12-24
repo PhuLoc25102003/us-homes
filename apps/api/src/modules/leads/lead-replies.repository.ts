@@ -1,11 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { BaseRepository } from '../../common/base/base.repository';
-import type { Prisma } from '../../generated/prisma/client';
+import { REPLY_SELECT, type ReplyRow } from '../../common/base/replies';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { HANDLER_SELECT } from '../brokerages/brokerages.repository';
-import { REPLY_SELECT, sentByUser, type LeadScope } from './leads.repository';
-
-export type ReplyRow = Prisma.LeadReplyGetPayload<{ select: typeof REPLY_SELECT }>;
+import { sentByUser, type LeadScope } from './leads.repository';
 
 @Injectable()
 export class LeadRepliesRepository extends BaseRepository {

@@ -52,7 +52,7 @@ describe('gửi yêu cầu bán nhà', () => {
     await createBrokerage(app);
     for (let attempt = 0; attempt < 2; attempt += 1) {
       const { body } = await send(input).expect(202);
-      expect(body).toEqual({ data: { id: expect.any(String) } });
+      expect(body).toEqual({ data: { id: expect.any(String), isTracked: false } });
     }
   });
 
