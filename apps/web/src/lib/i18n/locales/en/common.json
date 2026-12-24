@@ -563,6 +563,8 @@
     "mfaAction": "Set up two-step login",
     "staff": "Staff",
     "work": "Work",
+    "closeMenu": "Collapse menu",
+    "openMenu": "Expand menu",
     "personal": "Personal",
     "more": "More",
     "short": {

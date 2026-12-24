@@ -546,6 +546,8 @@
     "mfaAction": "2단계 로그인 설정",
     "staff": "직원",
     "work": "업무",
+    "closeMenu": "메뉴 접기",
+    "openMenu": "메뉴 펼치기",
     "personal": "개인",
     "more": "더 보기",
     "short": {

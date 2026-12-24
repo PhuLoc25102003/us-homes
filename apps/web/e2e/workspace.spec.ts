@@ -884,6 +884,16 @@ test('site support sees homes and staff of every company, but not the clients', 
   await expect(menu.getByRole('link', { name: /Inbox/ })).toHaveCount(0);
   await menu.getByRole('link', { name: 'Overview' }).click();
   await expect(page.getByRole('heading', { name: 'Brokerages' })).toBeVisible();
+  // Thu gọn cột menu: link vẫn dùng được, tải lại trang vẫn nhớ.
+  const column = page.locator('[data-side-nav]');
+  const full = (await column.boundingBox())!.width;
+  await page.getByRole('button', { name: 'Collapse menu' }).click();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Expand menu' })).toBeVisible();
+  expect((await column.boundingBox())!.width).toBeLessThan(full / 2);
+  await expect(menu.getByRole('link', { name: 'Overview' })).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Expand menu' }).click();
   await expect(page.getByRole('link', { name: 'Demo Realty' })).toBeVisible();
   await expectAccessible(page);
   await menu.getByRole('link', { name: 'Brokerages' }).click();

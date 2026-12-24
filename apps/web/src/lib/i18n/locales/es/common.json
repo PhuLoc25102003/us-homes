@@ -563,6 +563,8 @@
     "mfaAction": "Configurar el acceso en dos pasos",
     "staff": "Equipo",
     "work": "Trabajo",
+    "closeMenu": "Contraer menú",
+    "openMenu": "Ampliar menú",
     "personal": "Personal",
     "more": "Más",
     "short": {

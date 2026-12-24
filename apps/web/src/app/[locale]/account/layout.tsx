@@ -1,7 +1,9 @@
+import { cookies } from 'next/headers';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { AccountNav } from '@/features/auth/components/account-nav';
 import { NewCount } from '@/features/leads/components/new-count';
 import { SeedMe } from '@/features/auth/components/seed-me';
+import { isMiniValue, NAV_COOKIE } from '@/features/auth/nav-size';
 import { isAgent, isStaff, meOptions } from '@/features/auth/queries';
 import { inboxCountsOptions } from '@/features/leads/queries';
 import { sessionApi } from '@/lib/api/server';
@@ -21,6 +23,7 @@ export default async function AccountLayout({ children }: LayoutProps<'/[locale]
   // React dựng lại cả trang, mất luôn theme đang chọn.
   const counts = getQueryClient();
   if (user && isAgent(user)) await counts.prefetchQuery(inboxCountsOptions(api));
+  const isNavMini = isMiniValue((await cookies()).get(NAV_COOKIE)?.value);
   const isWork = user !== null && isStaff(user);
   return (
     <SeedMe user={user}>
@@ -29,12 +32,12 @@ export default async function AccountLayout({ children }: LayoutProps<'/[locale]
         className={cn(
           'grid min-h-[70vh] content-start print:block print:min-h-0 print:p-0',
           isWork
-            ? 'px-4 py-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:content-stretch lg:p-0'
+            ? 'px-4 py-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:content-stretch lg:p-0'
             : 'gutter gap-x-16 py-8 lg:py-12 lg:has-data-side-nav:grid-cols-[13rem_minmax(0,1fr)]',
         )}
       >
         <HydrationBoundary state={dehydrate(counts)}>
-          <AccountNav inboxBadge={<NewCount of="all" />} />
+          <AccountNav inboxBadge={<NewCount of="all" />} isMiniAtFirst={isNavMini} />
         </HydrationBoundary>
         <div
           className={cn(

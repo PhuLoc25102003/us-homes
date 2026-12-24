@@ -546,6 +546,8 @@
     "mfaAction": "设置两步登录",
     "staff": "员工",
     "work": "工作",
+    "closeMenu": "收起菜单",
+    "openMenu": "展开菜单",
     "personal": "个人",
     "more": "更多",
     "short": {

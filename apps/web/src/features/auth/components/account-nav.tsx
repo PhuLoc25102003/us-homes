@@ -12,19 +12,24 @@ import {
   IdCard,
   LayoutDashboard,
   Mail,
+  PanelLeftClose,
+  PanelLeftOpen,
   Users,
   type LucideIcon,
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
 import { TabNav } from '@/components/common/tab-nav';
+import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Tooltip } from '@/components/ui/tooltip';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { cn } from '@/lib/utils';
 import { useMe } from '../hooks';
+import { readNavMini, rememberNavMini } from '../nav-size';
 import { isAgent, isManager, isSiteSupport, isStaff } from '../queries';
 
 interface Item {
@@ -45,23 +50,38 @@ const ROW = 'flex min-h-11 items-center gap-3 rounded-md px-3 transition-colors'
 const SLOT =
   'flex min-h-14 w-full flex-col items-center justify-center gap-1 px-1 text-tiny transition-colors';
 
-function RowLink({ href, label, Icon, isCurrent, badge }: Item) {
+/** Tên của nút trong cột thu gọn, hiện về phía nội dung trang. */
+function SideTooltip({ label, children }: { label: string; children: ReactNode }) {
+  const { i18n } = useTranslation();
   return (
+    <Tooltip label={label} side={i18n.dir() === 'rtl' ? 'left' : 'right'}>
+      {children}
+    </Tooltip>
+  );
+}
+
+/** `isMini`: cột đang thu gọn, chỉ còn hình, tên hiện khi rê chuột hay focus. */
+function RowLink({ href, label, Icon, isCurrent, badge, isMini }: Item & { isMini?: boolean }) {
+  const link = (
     <AppLink
       href={href}
       aria-current={isCurrent ? 'page' : undefined}
       className={cn(
         ROW,
+        isMini && 'relative justify-center',
         isCurrent
           ? 'bg-primary-soft font-medium text-primary'
           : 'text-text-muted hover:bg-surface-muted hover:text-text',
       )}
     >
       <Icon aria-hidden className="size-5 shrink-0" />
-      {label}
-      {badge ? <span className="ms-auto">{badge}</span> : null}
+      <span className={cn(isMini && 'sr-only')}>{label}</span>
+      {badge ? (
+        <span className={isMini ? 'absolute end-0.5 top-0' : 'ms-auto'}>{badge}</span>
+      ) : null}
     </AppLink>
   );
+  return isMini ? <SideTooltip label={label}>{link}</SideTooltip> : link;
 }
 
 function SlotContent({
@@ -136,13 +156,25 @@ function BottomBar({ items }: { items: Item[] }) {
 /**
  * Menu của khu tài khoản. Mỗi vai trò chỉ thấy trang mình mở được. Người mua có bốn trang nên màn rộng là
  * một hàng tab; nhân viên có cột bên trái, tách việc của công ty khỏi đồ cá nhân. Màn hẹp đều là thanh dưới
- * đáy.
+ * đáy. Cột bên trái thu gọn được thành một dải hình, để bảng và hộp thư rộng hơn.
  */
-export function AccountNav({ inboxBadge }: { inboxBadge: ReactNode }) {
+export function AccountNav({
+  inboxBadge,
+  isMiniAtFirst,
+}: {
+  inboxBadge: ReactNode;
+  /** Lựa chọn server đọc từ cookie. */
+  isMiniAtFirst: boolean;
+}) {
   const { t } = useTranslation();
   const toPath = useLocalePath();
   const pathname = usePathname();
   const { data: user } = useMe();
+  const id = useId();
+  // Rời khu này rồi quay lại thì layout có thể lấy từ cache, nên ở trình duyệt đọc thẳng cookie.
+  const [isMini, setIsMini] = useState(() =>
+    typeof document === 'undefined' ? isMiniAtFirst : readNavMini(),
+  );
   if (!user) return null;
 
   const item = (path: string, label: string, short: string, Icon: LucideIcon): Item => {
@@ -203,23 +235,53 @@ export function AccountNav({ inboxBadge }: { inboxBadge: ReactNode }) {
     { title: t('account.personal'), items: personal },
   ];
 
+  const toggle = () => {
+    setIsMini(!isMini);
+    rememberNavMini(!isMini);
+  };
+  const toggleLabel = t(isMini ? 'account.openMenu' : 'account.closeMenu');
+  const ToggleIcon = isMini ? PanelLeftOpen : PanelLeftClose;
+
   return (
     <>
-      <div data-side-nav className="hidden border-e border-border bg-surface lg:block print:hidden">
+      <div
+        data-side-nav
+        className={cn(
+          'hidden border-e border-border bg-surface lg:block print:hidden',
+          isMini ? 'w-17' : 'w-60',
+        )}
+      >
         {/* Header cao 76 px. Màn thấp thì menu tự cuộn, không bị cắt mục cuối. */}
         <div className="sticky top-19 flex max-h-[calc(100dvh-4.75rem)] flex-col gap-6 overflow-y-auto px-3 py-8">
-          <div className="px-3">
-            <p className="font-display text-h2 font-light break-words">{user.displayName}</p>
-            <p className="text-small text-text-muted">{t(`staff.roles.${user.role}`)}</p>
+          <div className="flex items-start justify-between gap-2">
+            <div className={isMini ? 'hidden' : 'min-w-0 ps-3'}>
+              <p className="font-display text-h2 font-light break-words">{user.displayName}</p>
+              <p className="text-small text-text-muted">{t(`staff.roles.${user.role}`)}</p>
+            </div>
+            <SideTooltip label={toggleLabel}>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={toggleLabel}
+                aria-expanded={!isMini}
+                aria-controls={id}
+                onClick={toggle}
+                className="shrink-0 text-text-muted"
+              >
+                <ToggleIcon aria-hidden className="size-5 rtl:-scale-x-100" />
+              </Button>
+            </SideTooltip>
           </div>
-          <nav aria-label={t('account.nav')} className="flex flex-col gap-6">
+          <nav id={id} aria-label={t('account.nav')} className="flex flex-col gap-6">
             {groups.map(({ title, items }) => (
               <div key={title}>
-                <p className="mb-1 px-3 text-small text-text-muted">{title}</p>
+                <p className={cn('mb-1 px-3 text-small text-text-muted', isMini && 'sr-only')}>
+                  {title}
+                </p>
                 <ul className="flex flex-col gap-1">
                   {items.map((link) => (
                     <li key={link.href}>
-                      <RowLink {...link} />
+                      <RowLink {...link} isMini={isMini} />
                     </li>
                   ))}
                 </ul>
