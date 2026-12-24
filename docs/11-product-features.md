@@ -189,7 +189,7 @@ Các mục A đến F đã xong. Đánh giá lại từ code đang chạy: việ
 **Tiêu chí**
 
 - [x] Hộp thư tìm theo tên, email, số điện thoại, địa chỉ nhà. Từ khoá là dữ liệu cá nhân nên gửi bằng POST, không nằm trên URL.
-- [x] Mục "Tours" liệt kê các buổi hẹn từ hôm nay, xếp theo ngày, kèm nhà, khách và cách liên hệ. Tin đã đóng thì không hiện.
+- [x] Mục "All upcoming visits" ở trang Lịch (trước đây là "Tours" trong hộp thư) liệt kê các buổi hẹn từ hôm nay, xếp theo ngày, kèm nhà, khách và cách liên hệ. Tin đã đóng thì không hiện.
 - [x] Quản lý tải danh sách khách thành CSV; mỗi lần tải ghi `AuditLog`. Ô bắt đầu bằng `=`, `+`, `-`, `@` được vô hiệu để Excel không chạy công thức.
 - [x] Phạm vi xem dùng lại đúng phạm vi của `GET /leads`; có test công ty B không tìm ra khách của công ty A.
 
@@ -439,3 +439,25 @@ Câu đầu tiên của người bán là "bán xong tôi cầm về bao nhiêu"
 - Khách đóng trước khi có cột `closedAt` không nằm trong số liệu.
 
 **Không làm:** chia theo khu vực hay tỉ lệ, tự đổi người phụ trách của khách đang có khi agent nghỉ, lịch nghỉ nhiều đợt.
+
+## W. Trả lời khách trong web, hộp thư gọn, lịch công việc
+
+Trước đây nút trả lời là link `mailto:`: máy chưa gắn ứng dụng mail thì bấm vào không có gì xảy ra.
+
+**Tiêu chí**
+
+- [x] Agent, quản lý và người trực thay viết và gửi mail cho khách ngay trong tin. Khách bấm trả lời thì mail về hộp thư của người gửi.
+- [x] Lời đã gửi nằm dưới tin của khách như một cuộc trò chuyện, ghi rõ ai gửi, lúc nào. Người công ty khác không đọc, không gửi được.
+- [x] Gửi hỏng thì báo rõ, chữ đã viết còn nguyên để thử lại hoặc chép ra.
+- [x] Hộp thư: danh sách gọn bên trái, tin đang mở bên phải. Điện thoại hiện một trong hai, nút Back quay lại danh sách. Phần chỉ công ty thấy tách riêng.
+- [x] Trang Lịch: tháng có chấm ở ngày có việc, bấm ngày thì thấy buổi xem nhà, cuộc gọi lại, buổi mở cửa, ngày nghỉ theo giờ. Cuộc gọi lại quá hạn dồn về hôm nay.
+- [x] Mỗi người tự thêm ghi chú vào ngày, chỉ mình thấy. Quản lý xem lịch cả công ty hoặc của một người.
+- [x] Dữ liệu nhiều: tin tải dần, mỗi tin hiện 10 lời trả lời mới nhất, mỗi ngày tối đa 100 việc và báo khi còn nữa.
+
+**Kỹ thuật**
+
+- Gửi mail trước rồi mới lưu, nên lời hiện trong web là lời đã đi.
+- Lịch không có bảng sự kiện: đọc thẳng từ khách, nhà và ngày nghỉ, nên không bao giờ lệch.
+- Giờ xem nhà và mở cửa theo nơi có nhà, kèm tên múi giờ.
+
+**Không làm:** kéo thư khách trả lời về web (cần tên miền và dịch vụ nhận mail), đồng bộ hai chiều với Google Calendar, kéo thả lịch theo giờ.

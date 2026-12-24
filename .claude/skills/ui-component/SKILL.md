@@ -20,30 +20,31 @@ Tên file kebab-case, tên component PascalCase. Chỉ thêm `'use client'` khi 
 
 ## Đang có trong repo
 
-| Cần                             | Dùng                                                                                                                                                          |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Nút, liên kết dạng nút          | `Button`: `variant` (primary, secondary, ghost, danger; trên nền tối: highlight, onBrand), `size="lg"` (trang đăng nhập), `size="icon"`, `loading`, `asChild` |
-| Trường trong form               | `Field`, `FieldLabel`, `FieldError` với `Input`, `Textarea`, `Select`                                                                                         |
-| Danh sách chọn dài theo dữ liệu | `Select` với `searchable`: hơn 20 mục thì tự có ô gõ để tìm                                                                                                   |
-| Ô lọc gắn với URL               | `DebouncedInput` trong `components/common/debounced-input.tsx`                                                                                                |
-| Đầu và chân danh sách quản lý   | `ListToolbar`, `ChipFilter`, `Pagination` trong `components/common`                                                                                           |
-| Tóm tắt vài dòng của danh sách  | `ListPanel`, `PanelRow` trong `components/common/list-panel.tsx`                                                                                              |
-| Bảng chọn mở từ nút             | `Popover`, `PopoverTrigger`, `PopoverContent`                                                                                                                 |
-| Nút chọn ảnh từ máy             | `PhotoPicker`; gửi bằng `photoRequest()`, lỗi bằng `photoErrorKey()`                                                                                          |
-| Mời khách đăng nhập             | `useAuthPrompt().setPrompt({ mode, reason })` trong `components/common/auth-prompt.tsx`                                                                       |
-| Hộp thoại nhỏ giữa màn hình     | `Dialog`, `DialogContent`, xem `auth-dialog.tsx`                                                                                                              |
-| Hộp thoại phủ kín màn hình      | `Dialog`, `FullScreenDialogContent`, xem `photo-viewer.tsx`                                                                                                   |
-| Trạng thái, ghi chú của một tin | `FollowUp` với `useFollowUp`                                                                                                                                  |
-| Thanh kéo một hay hai đầu       | `Slider`                                                                                                                                                      |
-| Ô gõ có gợi ý                   | `Command`, `CommandList`, `CommandItem`; ô nơi chốn: `PlaceSearch`, `HomePlaceField` trong `features/listings/components`                                     |
-| Chống bot ở form công khai      | `useBotCheck` trong `components/common/bot-check.tsx`                                                                                                         |
-| Thông báo thoáng qua            | `toast()` của sonner, `Toaster` đã đặt trong `Providers`                                                                                                      |
-| Giữ chỗ khi tải                 | `LoadingState` bọc `Skeleton`; danh sách nhà dùng `ListingGridSkeleton`                                                                                       |
-| Không có dữ liệu, lỗi           | `EmptyState`, `ErrorState` trong `components/common/state-views.tsx`                                                                                          |
-| Gộp class                       | `cn()` trong `lib/utils.ts`                                                                                                                                   |
-| Tiền, số                        | `formatUsd()`, `formatNumber()` trong `lib/utils.ts`                                                                                                          |
-| Link nội bộ                     | `AppLink` với `toPath(routes.x)`: `useLocalePath()`, đường dẫn khai báo ở `lib/routes.ts`                                                                     |
-| Icon                            | `lucide-react`                                                                                                                                                |
+| Cần                               | Dùng                                                                                                                                                          |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nút, liên kết dạng nút            | `Button`: `variant` (primary, secondary, ghost, danger; trên nền tối: highlight, onBrand), `size="lg"` (trang đăng nhập), `size="icon"`, `loading`, `asChild` |
+| Trường trong form                 | `Field`, `FieldLabel`, `FieldError` với `Input`, `Textarea`, `Select`                                                                                         |
+| Danh sách chọn dài theo dữ liệu   | `Select` với `searchable`: hơn 20 mục thì tự có ô gõ để tìm                                                                                                   |
+| Ô lọc gắn với URL                 | `DebouncedInput` trong `components/common/debounced-input.tsx`                                                                                                |
+| Đầu và chân danh sách quản lý     | `ListToolbar`, `ChipFilter`, `Pagination` trong `components/common`                                                                                           |
+| Tóm tắt vài dòng của danh sách    | `ListPanel`, `PanelRow` trong `components/common/list-panel.tsx`                                                                                              |
+| Hộp thư: danh sách và tin đang mở | `MessageSplit` với `MessageRow`, `TeamSection` trong `components/common`                                                                                      |
+| Bảng chọn mở từ nút               | `Popover`, `PopoverTrigger`, `PopoverContent`                                                                                                                 |
+| Nút chọn ảnh từ máy               | `PhotoPicker`; gửi bằng `photoRequest()`, lỗi bằng `photoErrorKey()`                                                                                          |
+| Mời khách đăng nhập               | `useAuthPrompt().setPrompt({ mode, reason })` trong `components/common/auth-prompt.tsx`                                                                       |
+| Hộp thoại nhỏ giữa màn hình       | `Dialog`, `DialogContent`, xem `auth-dialog.tsx`                                                                                                              |
+| Hộp thoại phủ kín màn hình        | `Dialog`, `FullScreenDialogContent`, xem `photo-viewer.tsx`                                                                                                   |
+| Trạng thái, ghi chú của một tin   | `FollowUp` với `useFollowUp`                                                                                                                                  |
+| Thanh kéo một hay hai đầu         | `Slider`                                                                                                                                                      |
+| Ô gõ có gợi ý                     | `Command`, `CommandList`, `CommandItem`; ô nơi chốn: `PlaceSearch`, `HomePlaceField` trong `features/listings/components`                                     |
+| Chống bot ở form công khai        | `useBotCheck` trong `components/common/bot-check.tsx`                                                                                                         |
+| Thông báo thoáng qua              | `toast()` của sonner, `Toaster` đã đặt trong `Providers`                                                                                                      |
+| Giữ chỗ khi tải                   | `LoadingState` bọc `Skeleton`; danh sách nhà dùng `ListingGridSkeleton`                                                                                       |
+| Không có dữ liệu, lỗi             | `EmptyState`, `ErrorState` trong `components/common/state-views.tsx`                                                                                          |
+| Gộp class                         | `cn()` trong `lib/utils.ts`                                                                                                                                   |
+| Tiền, số                          | `formatUsd()`, `formatNumber()` trong `lib/utils.ts`                                                                                                          |
+| Link nội bộ                       | `AppLink` với `toPath(routes.x)`: `useLocalePath()`, đường dẫn khai báo ở `lib/routes.ts`                                                                     |
+| Icon                              | `lucide-react`                                                                                                                                                |
 
 ## Cần thành phần chưa có
 

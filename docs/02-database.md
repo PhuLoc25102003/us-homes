@@ -4,11 +4,11 @@ PostgreSQL 17 + PostGIS (`postgis/postgis:17-3.5`). Prisma 7 với driver adapte
 
 ## Phân loại dữ liệu
 
-| Loại      | Bảng                                                                                                                                                                                                                 | Quy tắc                                                             |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Công khai | `Listing`, `ListingPhoto`, `OpenHouse`, `Brokerage`, `AgentProfile`                                                                                                                                                  | Cache được, trả qua endpoint `@Public()`.                           |
-| Cá nhân   | `User`, `Lead`, `HomeSet`, `HomeSetItem`, `SellerRequest`, `StaffInvite`, `SavedHome`, `SavedSearch`, `PriceAlert`, `SearchGroup`, `SearchGroupMember`, `Account`, `Session`, `Verification`, `TwoFactor`, `Passkey` | Không log, không trả ngoài chủ sở hữu hoặc brokerage.               |
-| Nhạy cảm  | (chưa có)                                                                                                                                                                                                            | Không lưu SSN, số thẻ, số tài khoản. Dùng bên thứ ba có chứng nhận. |
+| Loại      | Bảng                                                                                                                                                                                                                                              | Quy tắc                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Công khai | `Listing`, `ListingPhoto`, `OpenHouse`, `Brokerage`, `AgentProfile`                                                                                                                                                                               | Cache được, trả qua endpoint `@Public()`.                           |
+| Cá nhân   | `User`, `Lead`, `LeadReply`, `CalendarNote`, `HomeSet`, `HomeSetItem`, `SellerRequest`, `StaffInvite`, `SavedHome`, `SavedSearch`, `PriceAlert`, `SearchGroup`, `SearchGroupMember`, `Account`, `Session`, `Verification`, `TwoFactor`, `Passkey` | Không log, không trả ngoài chủ sở hữu hoặc brokerage.               |
+| Nhạy cảm  | (chưa có)                                                                                                                                                                                                                                         | Không lưu SSN, số thẻ, số tài khoản. Dùng bên thứ ba có chứng nhận. |
 
 `AuditLog` chỉ thêm, không sửa, không xoá. Index `[entityId, createdAt]` cho lịch sử của một nhà hoặc một người.
 
@@ -65,6 +65,8 @@ Bốn cột `Listing.monthly…Usd` do PostgreSQL tự tính (`GENERATED ALWAYS 
 `HomeSet` là vài căn nhà nhân viên chọn cho khách của một `Lead`, ai xem được `Lead` thì xem được. Chỉ giữ SHA-256 của mã trong link; link chạy tới `expiresAt` hoặc khi tin đóng. `HomeSetItem.opinion` (`liked`, `passed`, trống) là câu trả lời của khách. `answeredAt` là lần trả lời đầu tiên, để chỉ báo mail cho agent một lần.
 
 `User.notificationsSeenAt` là mốc đã xem chuông thông báo; `Lead.tourRepliedAt` là lần khách trả lời giờ hẹn gần nhất. Không có bảng thông báo: module `notifications` đọc từ `ListingPriceEvent`, `OpenHouse`, `Lead`, `HomeSet`, `SellerRequest`.
+
+`LeadReply` là mail nhân viên đã gửi cho khách từ web, xoá theo `Lead`; người gửi rời đi thì `senderId` trống. Mail khách trả lời về thẳng hộp thư của người gửi, web không giữ. `CalendarNote` là ghi chú riêng trên lịch, chỉ người viết đọc được, xoá theo `User`. Mọi việc khác trên lịch đọc từ `Lead`, `SellerRequest`, `OpenHouse`, `User`, không có bảng sự kiện.
 
 `User.awayUntil` là ngày nghỉ cuối cùng, tính cả ngày đó; đã qua thì coi như không nghỉ. `User.awayFrom` là ngày nghỉ đầu tiên, trống là nghỉ ngay; chưa tới thì vẫn nhận khách. `User.awayCoverId` là đồng nghiệp trực thay, chỉ có tác dụng khi đang nghỉ, cả hai cùng công ty và người trực đang hoạt động; rời công ty thì bị xoá. `Brokerage.autoAssign` bật tự chia khách mới. `Lead.outcome` và `closedAt` chỉ có khi `status` là `closed`; mở lại thì xoá cả hai.
 
