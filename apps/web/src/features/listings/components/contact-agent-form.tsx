@@ -70,9 +70,10 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
   });
 
   if (create.isSuccess) {
+    const { agentName: name } = create.data;
     return (
       <p role="status" className="rounded-lg border border-border bg-primary-soft p-4 text-primary">
-        {t('lead.success')}
+        {name ? t('lead.successFrom', { name }) : t('lead.success')}
       </p>
     );
   }

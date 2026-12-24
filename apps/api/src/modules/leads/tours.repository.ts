@@ -3,12 +3,13 @@ import type { ReplyTourInput } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { HANDLER_SELECT } from '../brokerages/brokerages.repository';
 import { TOUR_SELECT, type LeadScope } from './leads.repository';
 
 const INVITE_SELECT = {
   ...TOUR_SELECT,
   brokerageId: true,
-  assignee: { select: { displayName: true, email: true, deletedAt: true, lockedAt: true } },
+  assignee: { select: HANDLER_SELECT },
   listing: {
     select: { id: true, addressLine: true, city: true, state: true, postalCode: true },
   },

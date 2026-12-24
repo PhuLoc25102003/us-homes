@@ -182,6 +182,9 @@ describe('/agents/me', () => {
       isPublished: false,
       awayFrom: null,
       awayUntil: null,
+      cover: null,
+      awayWork: null,
+      covering: [],
       canUploadPhoto: false,
     });
     webCache.refresh.mockClear();

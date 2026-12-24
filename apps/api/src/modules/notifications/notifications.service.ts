@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { MAX_NOTIFICATIONS, NOTIFICATION_DAYS, type Notification } from '@homes/shared';
 import { ok } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
-import { scopeOf } from '../leads/lead-access';
+import { workScopeOf } from '../leads/lead-access';
 import { scopeOf as requestScopeOf } from '../seller-requests/seller-requests.service';
 import { NotificationsRepository } from './notifications.repository';
 
@@ -75,7 +75,7 @@ export class NotificationsService {
   }
 
   private async aboutClients(user: CurrentUserData, since: Date): Promise<News[]> {
-    const scope = scopeOf(user);
+    const scope = workScopeOf(user);
     const requestScope = requestScopeOf(user);
     const [clients, replies, answers, requests] = await Promise.all([
       this.notifications.newClients(scope, since),

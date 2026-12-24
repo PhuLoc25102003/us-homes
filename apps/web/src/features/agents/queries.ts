@@ -29,6 +29,7 @@ export const agentKeys = {
   profile: [...accountKey, 'agent-profile'] as const,
   staff: [...accountKey, 'staff'] as const,
   staffMember: (id: string) => [...accountKey, 'staff-member', id] as const,
+  colleagues: [...accountKey, 'colleagues'] as const,
   staffInvites: [...accountKey, 'staff-invites'] as const,
   brokerage: [...accountKey, 'brokerage'] as const,
 };
@@ -39,6 +40,18 @@ export function agentProfileOptions(api: Api) {
     queryKey: agentKeys.profile,
     queryFn: async ({ signal }) => {
       const { data, error, response } = await api.GET('/api/v1/agents/me', { signal });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+  });
+}
+
+/** Đồng nghiệp trực thay cho mình được. */
+export function colleaguesOptions(api: Api) {
+  return queryOptions({
+    queryKey: agentKeys.colleagues,
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/agents/me/colleagues', { signal });
       if (!data) throw toHttpError(response.status, error);
       return data.data;
     },

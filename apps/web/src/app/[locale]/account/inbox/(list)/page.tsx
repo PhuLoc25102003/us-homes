@@ -49,6 +49,7 @@ export default async function InboxPage({
   const api = await sessionApi();
   const user = await queryClient.fetchQuery(meOptions(api)).catch(() => null);
   const canAssign = user?.role === 'BROKER_ADMIN';
+  const viewer = { id: user?.id ?? '', name: user?.displayName ?? '', canAssign };
   await Promise.all([
     ...(canAssign ? [queryClient.prefetchQuery(assigneesOptions(api))] : []),
     queryClient.prefetchQuery(inboxCountsOptions(api)),
@@ -103,21 +104,18 @@ export default async function InboxPage({
           })}
         />
         {current === 'buyers' ? (
-          <LeadList filter={filter} canAssign={canAssign}>
+          <LeadList filter={filter} viewer={viewer}>
             {filters}
           </LeadList>
         ) : null}
         {current === 'tours' ? (
           <>
             {agentFilter}
-            <TourList agentId={agentId} canAssign={canAssign} />
+            <TourList agentId={agentId} viewer={viewer} />
           </>
         ) : null}
         {current === 'sellers' ? (
-          <SellerRequestList
-            filter={filter}
-            viewer={{ id: user?.id ?? '', name: user?.displayName ?? '', canAssign }}
-          >
+          <SellerRequestList filter={filter} viewer={viewer}>
             {filters}
           </SellerRequestList>
         ) : null}

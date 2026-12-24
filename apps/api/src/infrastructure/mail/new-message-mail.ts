@@ -6,13 +6,26 @@ export type NewMessage =
   | { kind: 'buyer'; address: string; wantsTour: boolean }
   | { kind: 'tour'; address: string; accepted: boolean }
   | { kind: 'homes'; leadId: string }
-  | { kind: 'seller' };
+  | { kind: 'seller' }
+  /** Được đồng nghiệp chọn trực thay. Ngày dạng `2026-12-25`. */
+  | { kind: 'cover'; name: string; from: string | null; until: string };
+
+const CLIENT_NOTE = 'Their contact details are in your inbox. Log in to see them and reply.';
+const COVER_NOTE =
+  'New clients for their homes come to you, and you can see the clients they already have until they are back.';
 
 function describe(message: NewMessage): { subject: string; body: string } {
   if (message.kind === 'seller') {
     return {
       subject: 'A homeowner asked for a price',
       body: 'A homeowner wants to know what their home could sell for.',
+    };
+  }
+  if (message.kind === 'cover') {
+    const { name, from, until } = message;
+    return {
+      subject: `You are covering for ${name}`,
+      body: `${name} is off ${from ? `from ${from} ` : ''}until ${until} and you are covering for them.`,
     };
   }
   if (message.kind === 'homes') {
@@ -44,7 +57,7 @@ function describe(message: NewMessage): { subject: string; body: string } {
  */
 export function newMessageMail(to: string, message: NewMessage, url: string): Mail {
   const { subject, body } = describe(message);
-  const note = 'Their contact details are in your inbox. Log in to see them and reply.';
+  const note = message.kind === 'cover' ? COVER_NOTE : CLIENT_NOTE;
   return {
     to,
     subject,

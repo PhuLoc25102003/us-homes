@@ -4,6 +4,7 @@ import { BaseRepository } from '../../common/base/base.repository';
 import { olderThan } from '../../common/base/pagination';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { HANDLER_SELECT } from '../brokerages/brokerages.repository';
 import { ACTIVE, cardSelect } from '../listings/listings.repository';
 import { sameClient, type ClientContact, type LeadScope } from './leads.repository';
 
@@ -15,9 +16,9 @@ const openSet = (tokenHash: string) =>
     lead: { status: { not: 'closed' } },
   }) satisfies Prisma.HomeSetWhereInput;
 
-const HANDLER_SELECT = {
+const LEAD_HANDLER = {
   brokerageId: true,
-  assignee: { select: { displayName: true, email: true, deletedAt: true, lockedAt: true } },
+  assignee: { select: HANDLER_SELECT },
 } satisfies Prisma.LeadSelect;
 
 @Injectable()
@@ -103,7 +104,7 @@ export class HomeSetsRepository extends BaseRepository {
       select: {
         id: true,
         message: true,
-        lead: { select: { id: true, ...HANDLER_SELECT } },
+        lead: { select: { id: true, ...LEAD_HANDLER } },
         homes: {
           where: { listing: { deletedAt: null } },
           orderBy: { position: 'asc' },
@@ -133,7 +134,7 @@ export class HomeSetsRepository extends BaseRepository {
     });
     const set = await this.prisma.homeSet.findUniqueOrThrow({
       where: { tokenHash },
-      select: { lead: { select: { id: true, ...HANDLER_SELECT } } },
+      select: { lead: { select: { id: true, ...LEAD_HANDLER } } },
     });
     return { lead: set.lead, isFirst: first.count > 0 };
   }

@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
-import { useAssignees } from '@/lib/use-assignees';
+import { useAssignees, usePersonLabel } from '@/lib/use-assignees';
 import type { useFollowUp } from '@/lib/use-follow-up';
 
 interface Props {
@@ -23,6 +23,7 @@ export function AssignAgent({ about, agent, assign, canClear = false }: Props) {
   const { t } = useTranslation();
   const id = useId();
   const people = useAssignees().data ?? [];
+  const labelOf = usePersonLabel();
   // Người đang phụ trách có thể vừa bị khoá nên không còn trong danh sách.
   const listed = agent && !people.some((person) => person.id === agent.id) ? [agent] : [];
   const onPick = (agentId: string) => {
@@ -54,7 +55,8 @@ export function AssignAgent({ about, agent, assign, canClear = false }: Props) {
         onValueChange={onPick}
         options={[
           ...(canClear || !agent ? [{ value: '', label: t('assign.nobody') }] : []),
-          ...[...listed, ...people].map(({ id: value, name }) => ({ value, label: name })),
+          ...listed.map(({ id: value, name }) => ({ value, label: name })),
+          ...people.map((person) => ({ value: person.id, label: labelOf(person) })),
         ]}
       />
     </Field>

@@ -1778,6 +1778,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/agents/me/colleagues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People of the same brokerage who can cover for the caller */
+        get: operations["AgentsController_colleagues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/agents/me/away": {
         parameters: {
             query?: never;
@@ -1786,7 +1803,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Set the last day off of the caller, or null when back at work */
+        /** Plan time off of the caller and who covers, or null when back at work */
         put: operations["AgentsController_setOwnAway"];
         post?: never;
         delete?: never;
@@ -1855,7 +1872,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Set the last day off of someone on your staff */
+        /** Plan time off of someone on your staff and who covers */
         put: operations["AgentsController_setAway"];
         post?: never;
         delete?: never;
@@ -3415,6 +3432,8 @@ export interface operations {
                             name: string;
                             brokerageId: string;
                             brokerageName: string;
+                            awayFrom: string | null;
+                            awayUntil: string | null;
                         }[];
                     };
                 };
@@ -5561,6 +5580,7 @@ export interface operations {
                     "application/json": {
                         data: {
                             id: string;
+                            agentName: string | null;
                         };
                     };
                 };
@@ -5595,6 +5615,7 @@ export interface operations {
                     "application/json": {
                         data: {
                             id: string;
+                            agentName: string | null;
                         };
                     };
                 };
@@ -6636,6 +6657,20 @@ export interface operations {
                             isPublished: boolean;
                             awayFrom: string | null;
                             awayUntil: string | null;
+                            cover: {
+                                id: string;
+                                name: string;
+                            } | null;
+                            awayWork: {
+                                visits: number;
+                                callBacks: number;
+                            } | null;
+                            covering: {
+                                id: string;
+                                name: string;
+                                /** Format: date */
+                                awayUntil: string;
+                            }[];
                             canUploadPhoto: boolean;
                         };
                     };
@@ -6675,6 +6710,20 @@ export interface operations {
                             isPublished: boolean;
                             awayFrom: string | null;
                             awayUntil: string | null;
+                            cover: {
+                                id: string;
+                                name: string;
+                            } | null;
+                            awayWork: {
+                                visits: number;
+                                callBacks: number;
+                            } | null;
+                            covering: {
+                                id: string;
+                                name: string;
+                                /** Format: date */
+                                awayUntil: string;
+                            }[];
                             canUploadPhoto: boolean;
                         };
                     };
@@ -6712,6 +6761,20 @@ export interface operations {
                             isPublished: boolean;
                             awayFrom: string | null;
                             awayUntil: string | null;
+                            cover: {
+                                id: string;
+                                name: string;
+                            } | null;
+                            awayWork: {
+                                visits: number;
+                                callBacks: number;
+                            } | null;
+                            covering: {
+                                id: string;
+                                name: string;
+                                /** Format: date */
+                                awayUntil: string;
+                            }[];
                             canUploadPhoto: boolean;
                         };
                     };
@@ -6742,8 +6805,50 @@ export interface operations {
                             isPublished: boolean;
                             awayFrom: string | null;
                             awayUntil: string | null;
+                            cover: {
+                                id: string;
+                                name: string;
+                            } | null;
+                            awayWork: {
+                                visits: number;
+                                callBacks: number;
+                            } | null;
+                            covering: {
+                                id: string;
+                                name: string;
+                                /** Format: date */
+                                awayUntil: string;
+                            }[];
                             canUploadPhoto: boolean;
                         };
+                    };
+                };
+            };
+        };
+    };
+    AgentsController_colleagues: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            brokerageId: string;
+                            brokerageName: string;
+                            awayFrom: string | null;
+                            awayUntil: string | null;
+                        }[];
                     };
                 };
             };
@@ -6762,6 +6867,8 @@ export interface operations {
                     /** @default null */
                     from?: string | null;
                     until: string | null;
+                    /** @default null */
+                    coverId?: string | null;
                 };
             };
         };
@@ -6871,6 +6978,14 @@ export interface operations {
                             isLocked: boolean;
                             awayFrom: string | null;
                             awayUntil: string | null;
+                            cover: {
+                                id: string;
+                                name: string;
+                            } | null;
+                            awayWork: {
+                                visits: number;
+                                callBacks: number;
+                            } | null;
                             createdAt: string;
                             licenseNumber: string | null;
                             isPublished: boolean;
@@ -6925,6 +7040,8 @@ export interface operations {
                     /** @default null */
                     from?: string | null;
                     until: string | null;
+                    /** @default null */
+                    coverId?: string | null;
                 };
             };
         };

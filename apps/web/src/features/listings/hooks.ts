@@ -807,8 +807,9 @@ export function useHomeOpinion(token: string, listingId: string) {
 export function useCreateLead() {
   const mutation = useMutation({
     mutationFn: async (input: CreateLeadInput) => {
-      const { error, response } = await browserApi.POST('/api/v1/leads', { body: input });
-      if (!response.ok) throw toHttpError(response.status, error);
+      const { data, error, response } = await browserApi.POST('/api/v1/leads', { body: input });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
     },
   });
   /** Gửi quá nhiều lần trong thời gian ngắn, cần thông báo khác lỗi thường. */

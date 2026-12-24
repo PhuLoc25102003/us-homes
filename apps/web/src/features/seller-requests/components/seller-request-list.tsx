@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AssignAgent } from '@/components/common/assign-agent';
+import { CoveringNote } from '@/components/common/covering-note';
 import { ListToolbar } from '@/components/common/list-toolbar';
 import { LocalTime } from '@/components/common/local-time';
 import { MessageItem, MessageList } from '@/components/common/message-list';
@@ -31,7 +32,7 @@ function RequestFollowUp({
 
 type RequestAgentProps = Pick<SellerRequest, 'id' | 'address' | 'agent'> & { viewer: Viewer };
 
-/** Quản lý giao cho ai cũng được. Agent nhận về mình hoặc trả lại. */
+/** Quản lý giao cho ai cũng được. Agent nhận về mình hoặc trả lại; việc trực thay thì không đổi người. */
 function RequestAgent({ id, address, agent, viewer }: RequestAgentProps) {
   const { t } = useTranslation();
   const assign = useAssignSellerRequest(id);
@@ -39,6 +40,7 @@ function RequestAgent({ id, address, agent, viewer }: RequestAgentProps) {
     return <AssignAgent about={address} agent={agent} assign={assign} canClear />;
   }
   const isMine = agent?.id === viewer.id;
+  if (agent && !isMine) return <CoveringNote name={agent.name} />;
   const next = isMine ? null : { id: viewer.id, name: viewer.name };
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">

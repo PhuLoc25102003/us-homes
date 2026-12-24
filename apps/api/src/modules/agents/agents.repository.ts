@@ -4,6 +4,7 @@ import { BaseRepository } from '../../common/base/base.repository';
 import { contains } from '../../common/base/text-search';
 import type { Prisma } from '../../generated/prisma/client';
 import { afterName, type NameCursor } from '../../common/base/name-cursor';
+import { awayOn, usToday } from '../../common/base/weeks';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { ACTIVE } from '../listings/listings.repository';
 import { leaveBrokerage } from '../users/users.repository';
@@ -43,11 +44,14 @@ const SUMMARY_SELECT = {
   },
 } satisfies Prisma.UserSelect;
 
+const COVER = { select: { id: true, displayName: true } } as const;
+
 const PROFILE_SELECT = {
   displayName: true,
   licenseNumber: true,
   awayFrom: true,
   awayUntil: true,
+  awayCover: COVER,
   agentProfile: { select: { photoUrl: true, bio: true, isPublished: true } },
 } as const;
 
@@ -155,6 +159,7 @@ export class AgentsRepository extends BaseRepository {
         lockedAt: true,
         awayFrom: true,
         awayUntil: true,
+        awayCover: COVER,
         lockedByManager: true,
         agentProfile: { select: { isPublished: true } },
         _count: { select: { listings: { where: { deletedAt: null } }, assignedLeads: true } },
@@ -163,15 +168,39 @@ export class AgentsRepository extends BaseRepository {
   }
 
   /** Trả kỳ nghỉ trước khi đổi. */
-  setAway(id: string, away: { awayFrom: Date | null; awayUntil: Date | null }) {
+  setAway(
+    id: string,
+    away: { awayFrom: Date | null; awayUntil: Date | null; awayCoverId: string | null },
+  ) {
     return this.prisma.$transaction(async (tx) => {
       const before = await tx.user.findUniqueOrThrow({
         where: { id },
-        select: { awayFrom: true, awayUntil: true },
+        select: { displayName: true, awayFrom: true, awayUntil: true, awayCover: COVER },
       });
       await tx.user.update({ where: { id }, data: away, select: { id: true } });
       return before;
     });
+  }
+
+  /** Đồng nghiệp cùng công ty đang nghỉ và chọn người này trực thay. */
+  covering(userId: string, brokerageId: string) {
+    return this.prisma.user.findMany({
+      where: { awayCoverId: userId, brokerageId, deletedAt: null, ...awayOn(usToday()) },
+      orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
+      select: { id: true, displayName: true, awayUntil: true },
+    });
+  }
+
+  /** Buổi xem nhà và việc gọi lại của người này trong khoảng ngày, tính cả hai đầu. */
+  async workBetween(agentId: string, from: Date, until: Date) {
+    const days = { gte: from, lte: until };
+    const open = { assignedAgentId: agentId, status: { not: 'closed' } } as const;
+    const [visits, buyers, sellers] = await Promise.all([
+      this.prisma.lead.count({ where: { ...open, tourDate: days } }),
+      this.prisma.lead.count({ where: { ...open, remindOn: days } }),
+      this.prisma.sellerRequest.count({ where: { ...open, remindOn: days } }),
+    ]);
+    return { visits, callBacks: buyers + sellers };
   }
 
   countNewLeads(agentId: string): Promise<number> {

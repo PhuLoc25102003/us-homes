@@ -424,6 +424,10 @@ Câu đầu tiên của người bán là "bán xong tôi cầm về bao nhiêu"
 - [x] Quản lý bật "Tự chia khách mới" ở trang Công ty, mặc định tắt. Khách mới tới agent của căn nhà; người đó nghỉ, bị khoá hoặc nhà chưa có agent thì tới agent đang ít khách chưa đóng nhất, bằng nhau thì lần lượt. Yêu cầu bán nhà cũng được chia.
 - [x] Không bật thì như cũ: khách đứng tên agent của nhà. Người đó nghỉ thì các quản lý nhận mail để chia.
 - [x] Agent báo nghỉ ở trang hồ sơ, quản lý báo hộ ở trang nhân viên, chọn ngày đầu và ngày cuối, hẹn trước được. Qua ngày đó tự đi làm lại.
+- [x] Lúc báo nghỉ chọn được người trực thay cùng công ty. Người này nhận khách mới, kể cả khách hẹn xem nhà vào ngày nghỉ; không chọn thì chia như hai dòng trên.
+- [x] Khách đang có vẫn đứng tên người nghỉ. Người trực thay thấy, ghi chú, hẹn giờ được tới hết kỳ nghỉ, và nhận thêm mail khi khách trả lời. Không có người trực thay thì quản lý nhận thêm mail.
+- [x] Trang hồ sơ và trang nhân viên ghi số lịch xem nhà, cuộc gọi lại trúng kỳ nghỉ. Các ô chọn người ghi ai đang nghỉ tới ngày nào.
+- [x] Gửi tin xong, khách thấy tên người sẽ trả lời nếu người đó có hồ sơ công khai.
 - [x] Đóng một khách mua thì chọn được kết quả: mua qua mình, mua căn khác, giá cao, không vay được, ngừng tìm, không trả lời, lý do khác. Mở lại thì kết quả bị xoá.
 - [x] Trang Overview cộng kết quả 90 ngày qua: agent thấy của mình, quản lý thấy cả công ty. File CSV có thêm cột kết quả.
 
@@ -434,4 +438,4 @@ Câu đầu tiên của người bán là "bán xong tôi cầm về bao nhiêu"
 - "Hôm nay" tính theo Hawaii như mọi nơi khác, nên ở bờ đông agent trở lại muộn vài giờ.
 - Khách đóng trước khi có cột `closedAt` không nằm trong số liệu.
 
-**Không làm:** chia theo khu vực hay tỉ lệ, chuyển khách đang có khi agent nghỉ, lịch nghỉ nhiều đợt.
+**Không làm:** chia theo khu vực hay tỉ lệ, tự đổi người phụ trách của khách đang có khi agent nghỉ, lịch nghỉ nhiều đợt.

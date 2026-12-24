@@ -430,6 +430,7 @@
     "consentText": "Tôi đồng ý được gọi điện hoặc nhắn tin về căn nhà này. Có thể mất phí tin nhắn và dữ liệu.",
     "submit": "Gửi lời nhắn",
     "success": "Đã gửi lời nhắn. Agent sẽ sớm liên hệ với bạn.",
+    "successFrom": "Đã gửi lời nhắn. {{name}} sẽ sớm liên hệ với bạn.",
     "error": "Không gửi được lời nhắn. Vui lòng thử lại.",
     "tooMany": "Quá nhiều yêu cầu. Vui lòng đợi một phút rồi thử lại.",
     "errors": {
@@ -1828,7 +1829,7 @@
   },
   "away": {
     "title": "Ngày nghỉ",
-    "hint": "Trong lúc bạn nghỉ, khách mua mới có thể được giao cho người khác. Khách đang có vẫn là của bạn.",
+    "hint": "Trong lúc bạn nghỉ, khách mua mới được giao cho người trực thay. Người đó cũng giúp được khách đang có, và khách vẫn là của bạn.",
     "set": "Báo nghỉ",
     "until": "Nghỉ đến hết {{day}}",
     "between": "Nghỉ từ {{from}} đến hết {{to}}",
@@ -1839,7 +1840,18 @@
     "cancel": "Huỷ kỳ nghỉ",
     "savedBetween": "Đã lưu kỳ nghỉ từ {{from}} đến hết {{to}}.",
     "saved": "Đã lưu ngày nghỉ đến hết {{day}}.",
-    "cleared": "Đã bỏ ngày nghỉ."
+    "cleared": "Đã bỏ ngày nghỉ.",
+    "cover": "Người trực thay",
+    "coverHint": "Người này nhận khách mới và xem được khách đang có trong hộp thư, đến hết ngày nghỉ cuối cùng.",
+    "coveredBy": "{{name}} trực thay trong những ngày này.",
+    "noCover": "Chưa có ai trực thay những ngày này. Lời nhắn sẽ gửi tới quản lý.",
+    "coveringFor": "Bạn đang trực thay {{name}}.",
+    "coveringUntil": "Bạn đang trực thay {{name}} đến hết {{day}}.",
+    "nameUntil": "{{name}} (nghỉ đến hết {{day}})",
+    "nameBetween": "{{name}} (nghỉ từ {{from}} đến hết {{to}})",
+    "visits_other": "{{count}} lịch xem nhà rơi vào những ngày này",
+    "callBacks_other": "{{count}} cuộc gọi lại rơi vào những ngày này",
+    "formHint": "Một ngày hay nhiều ngày. Hết ngày cuối thì tự đi làm lại."
   },
   "results": {
     "title": "Kết quả của khách mua",

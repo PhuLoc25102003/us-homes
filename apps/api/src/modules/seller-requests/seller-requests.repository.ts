@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { BaseRepository } from '../../common/base/base.repository';
 import { dueBy, handledBy, olderThan } from '../../common/base/pagination';
 import { contains, phoneDigits, wordsOf } from '../../common/base/text-search';
-import { dayOf, usToday } from '../../common/base/weeks';
+import { awayOn, dayOf, usToday } from '../../common/base/weeks';
 import type { InboxQuery, UpdateFollowUpInput } from '@homes/shared';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
@@ -13,11 +13,22 @@ export interface RequestScope {
   agentId: string | null;
 }
 
-export const scopeWhere = ({ brokerageId, agentId }: RequestScope) =>
+const ownWhere = ({ brokerageId, agentId }: RequestScope) =>
   ({
     brokerageId,
     ...(agentId && { OR: [{ assignedAgentId: null }, { assignedAgentId: agentId }] }),
   }) satisfies Prisma.SellerRequestWhereInput;
+
+/** Như `ownWhere`, thêm việc của đồng nghiệp đang nghỉ mà agent này trực thay. */
+export const scopeWhere = (scope: RequestScope) => {
+  const { brokerageId, agentId } = scope;
+  if (!agentId) return ownWhere(scope);
+  const assignee = { awayCoverId: agentId, brokerageId, ...awayOn(usToday()) };
+  return {
+    brokerageId,
+    OR: [{ assignedAgentId: null }, { assignedAgentId: agentId }, { assignee }],
+  } satisfies Prisma.SellerRequestWhereInput;
+};
 
 /** Mọi từ phải có trong địa chỉ, hoặc cả dòng là một phần số điện thoại. */
 function matching(text = ''): Prisma.SellerRequestWhereInput {
@@ -99,16 +110,16 @@ export class SellerRequestsRepository extends BaseRepository {
 
   /**
    * Đổi người phụ trách. `null` khi yêu cầu nằm ngoài phạm vi: phạm vi được xét lại ngay lúc ghi, nên
-   * hai agent cùng nhận thì chỉ một người được.
+   * hai agent cùng nhận thì chỉ một người được. Người trực thay không đổi được người phụ trách.
    */
   async assign(id: string, scope: RequestScope, agentId: string | null) {
     const before = await this.prisma.sellerRequest.findFirst({
-      where: { id, ...scopeWhere(scope) },
+      where: { id, ...ownWhere(scope) },
       select: { assignee: { select: { id: true, displayName: true } } },
     });
     if (!before) return null;
     const { count } = await this.prisma.sellerRequest.updateMany({
-      where: { id, ...scopeWhere(scope) },
+      where: { id, ...ownWhere(scope) },
       data: { assignedAgentId: agentId },
     });
     return count > 0 ? before : null;

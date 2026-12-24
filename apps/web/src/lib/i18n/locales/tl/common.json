@@ -441,6 +441,7 @@
     "consentText": "Pumapayag akong matawagan o ma-text tungkol sa bahay na ito. Maaaring may bayad sa mensahe at data.",
     "submit": "Ipadala ang mensahe",
     "success": "Naipadala ang mensahe. Makikipag-ugnayan sa iyo ang agent sa lalong madaling panahon.",
+    "successFrom": "Naipadala ang mensahe. Makikipag-ugnayan sa iyo si {{name}} sa lalong madaling panahon.",
     "error": "Hindi naipadala ang mensahe mo. Pakisubukan ulit.",
     "tooMany": "Napakaraming request. Maghintay ng isang minuto at subukan ulit.",
     "errors": {
@@ -1879,7 +1880,7 @@
   },
   "away": {
     "title": "Bakasyon",
-    "hint": "Habang wala ka, puwedeng mapunta sa iba ang mga bagong mamimili. Sa iyo pa rin ang mga kliyente mo ngayon.",
+    "hint": "Habang wala ka, mapupunta ang mga bagong mamimili sa hahalili sa iyo. Matutulungan din niya ang mga kliyente mo ngayon, na sa iyo pa rin.",
     "set": "Magtakda ng bakasyon",
     "until": "Wala hanggang {{day}}",
     "between": "Wala mula {{from}} hanggang {{to}}",
@@ -1890,7 +1891,20 @@
     "cancel": "Kanselahin ang bakasyon",
     "savedBetween": "Na-save ang bakasyon mula {{from}} hanggang {{to}}.",
     "saved": "Na-save ang bakasyon hanggang {{day}}.",
-    "cleared": "Inalis ang bakasyon."
+    "cleared": "Inalis ang bakasyon.",
+    "cover": "Sino ang hahalili",
+    "coverHint": "Sa kanya mapupunta ang mga bagong kliyente, at makikita niya ang mga nasa inbox na hanggang sa huling araw ng bakasyon.",
+    "coveredBy": "Si {{name}} ang hahalili sa mga araw na ito.",
+    "noCover": "Wala pang hahalili sa mga araw na ito. Mapupunta sa mga manager ang mga mensahe.",
+    "coveringFor": "Humahalili ka kay {{name}}.",
+    "coveringUntil": "Humahalili ka kay {{name}} hanggang {{day}}.",
+    "nameUntil": "{{name}} (wala hanggang {{day}})",
+    "nameBetween": "{{name}} (wala mula {{from}} hanggang {{to}})",
+    "visits_one": "May {{count}} pagbisita sa mga araw na ito",
+    "visits_other": "May {{count}} na pagbisita sa mga araw na ito",
+    "callBacks_one": "May {{count}} tawag na kailangang gawin sa mga araw na ito",
+    "callBacks_other": "May {{count}} na tawag na kailangang gawin sa mga araw na ito",
+    "formHint": "Isang araw o marami. Kusang babalik sa trabaho pagkatapos ng huling araw."
   },
   "results": {
     "title": "Kinalabasan ng mga mamimili",

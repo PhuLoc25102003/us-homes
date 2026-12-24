@@ -110,8 +110,12 @@ model User {
   awayFrom            DateTime? @db.Date
   /// Ngày nghỉ cuối cùng. Qua ngày này là đi làm lại, không cần xoá.
   awayUntil           DateTime? @db.Date
+  /// Đồng nghiệp trực thay trong kỳ nghỉ. Chỉ có tác dụng khi đang nghỉ và còn cùng công ty.
+  awayCoverId         String?
 
   brokerage              Brokerage?         @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
+  awayCover              User?              @relation("AwayCover", fields: [awayCoverId], references: [id], onDelete: SetNull)
+  covering               User[]             @relation("AwayCover")
   refreshSessions        RefreshSession[]
   listings               Listing[]          @relation("ListingAgent")
   savedHomes             SavedHome[]
@@ -128,6 +132,7 @@ model User {
   passkeys               Passkey[]
 
   @@index([brokerageId])
+  @@index([awayCoverId])
 }
 
 /// Phần công khai của một agent. Mặc định chưa đăng, để không lộ ai ngoài ý muốn.
