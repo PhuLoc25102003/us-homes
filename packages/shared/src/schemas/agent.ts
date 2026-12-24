@@ -55,6 +55,15 @@ const awaySchema = z.object({
   awayUntil: z.iso.date().nullable(),
 });
 export type Away = z.infer<typeof awaySchema>;
+const colleagueSchema = z.object({ id: z.string(), name: z.string() });
+/** Kỳ nghỉ kèm người trực thay và việc bị trùng, cho chính người nghỉ và quản lý của họ. */
+const awayPlanSchema = awaySchema.extend({
+  /** Người nhận khách trong kỳ nghỉ. `null` khi chưa chọn hoặc không có kỳ nghỉ. */
+  cover: colleagueSchema.nullable(),
+  /** Việc đã hẹn rơi vào kỳ nghỉ. `null` khi không có kỳ nghỉ. */
+  awayWork: z.object({ visits: z.number(), callBacks: z.number() }).nullable(),
+});
+export type AwayPlan = z.infer<typeof awayPlanSchema>;
 export const MAX_AWAY_DAYS = 365;
 /**
  * `from` là `null` thì nghỉ ngay. `until` là `null` thì đi làm lại. Nới một ngày vì ngày của người dùng
@@ -67,6 +76,8 @@ export const setAwaySchema = z
       .date()
       .refine((day) => day >= isoDay(-1) && day <= isoDay(MAX_AWAY_DAYS + 1), 'Choose another day')
       .nullable(),
+    /** Người trực thay, cùng công ty. */
+    coverId: z.string().min(1).max(100).nullable().default(null),
   })
   .refine(({ from, until }) => !from || !until || from <= until, {
     path: ['until'],
@@ -77,7 +88,9 @@ export type SetAwayInput = z.infer<typeof setAwaySchema>;
 /** Hồ sơ của chính agent, kể cả khi chưa đăng. */
 export const agentProfileSchema = agentSchema.omit({ id: true }).extend({
   isPublished: z.boolean(),
-  ...awaySchema.shape,
+  ...awayPlanSchema.shape,
+  /** Đồng nghiệp đang nghỉ mà người này trực thay. */
+  covering: z.array(colleagueSchema.extend({ awayUntil: z.iso.date() })),
   /** `false` khi máy chủ chưa có kho ảnh. */
   canUploadPhoto: z.boolean(),
 });
@@ -113,6 +126,7 @@ export const staffMemberSchema = z.object({
 export type StaffMember = z.infer<typeof staffMemberSchema>;
 /** Chi tiết một nhân viên, cho quản lý của họ. */
 export const staffDetailSchema = staffMemberSchema.omit({ isSelf: true }).extend({
+  ...awayPlanSchema.shape,
   createdAt: z.string(),
   licenseNumber: z.string().nullable(),
   isPublished: z.boolean(),
@@ -151,6 +165,7 @@ export const assigneeSchema = z.object({
   name: z.string(),
   brokerageId: z.string(),
   brokerageName: z.string(),
+  ...awaySchema.shape,
 });
 export type Assignee = z.infer<typeof assigneeSchema>;
 export const assigneesResponseSchema = envelope(z.array(assigneeSchema));

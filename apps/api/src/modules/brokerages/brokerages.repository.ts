@@ -8,7 +8,8 @@ import {
 } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import { contains, escapeLike } from '../../common/base/text-search';
-import { dayOf, usToday } from '../../common/base/weeks';
+import { awayPeriod, dayOf } from '../../common/base/weeks';
+import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 const OWN_SELECT = {
@@ -17,6 +18,31 @@ const OWN_SELECT = {
   licenseState: true,
   autoAssign: true,
 } as const;
+
+const PERSON = {
+  id: true,
+  email: true,
+  displayName: true,
+  deletedAt: true,
+  lockedAt: true,
+  awayFrom: true,
+  awayUntil: true,
+  agentProfile: { select: { isPublished: true } },
+} satisfies Prisma.UserSelect;
+
+/** Người phụ trách một việc, đủ để biết ai nhận tin. Xem `BrokeragesService.receiver`. */
+export const HANDLER_SELECT = {
+  ...PERSON,
+  awayCover: { select: { ...PERSON, role: true, brokerageId: true, mfaEnabled: true } },
+} satisfies Prisma.UserSelect;
+export type Handler = Prisma.UserGetPayload<{ select: typeof HANDLER_SELECT }>;
+
+export interface NextAgent {
+  id: string;
+  email: string;
+  name: string;
+  isPublished: boolean;
+}
 
 export type SiteBrokerage = Brokerage & { id: string };
 export type AssigneeRow = Assignee & { email: string };
@@ -41,21 +67,22 @@ export class BrokeragesRepository extends BaseRepository {
   }
 
   /**
-   * Agent đang đi làm có ít khách chưa đóng nhất; bằng nhau thì người lâu chưa có khách mới. `mfaOnly`: bỏ
-   * qua người chưa bật xác thực hai lớp, vì họ chưa mở được hộp thư. `null` khi công ty không bật tự giao.
+   * Agent đi làm trong mọi ngày `days` có ít khách chưa đóng nhất; bằng nhau thì người lâu chưa có
+   * khách mới. `mfaOnly`: bỏ qua người chưa bật xác thực hai lớp, vì họ chưa mở được hộp thư. `null`
+   * khi công ty không bật tự giao.
    */
-  async nextAgent(
-    brokerageId: string,
-    mfaOnly: boolean,
-  ): Promise<{ id: string; email: string } | null> {
-    const today = dayOf(usToday());
-    const [agent] = await this.prisma.$queryRaw<{ id: string; email: string }[]>`
-      SELECT u.id, u.email
+  async nextAgent(brokerageId: string, mfaOnly: boolean, days: Date[]): Promise<NextAgent | null> {
+    const [agent] = await this.prisma.$queryRaw<NextAgent[]>`
+      SELECT u.id, u.email, u."displayName" AS name, coalesce(p."isPublished", false) AS "isPublished"
       FROM "User" u
+      LEFT JOIN "AgentProfile" p ON p."userId" = u.id
       JOIN "Brokerage" b ON b.id = u."brokerageId"
       WHERE b.id = ${brokerageId} AND b."autoAssign" AND u.role = 'AGENT' AND (u."mfaEnabled" OR NOT ${mfaOnly})
         AND u."deletedAt" IS NULL AND u."lockedAt" IS NULL
-        AND (u."awayUntil" IS NULL OR u."awayUntil" < ${today}::date OR u."awayFrom" > ${today}::date)
+        AND NOT EXISTS (
+          SELECT 1 FROM unnest(${days.map(dayOf)}::date[]) day
+          WHERE u."awayUntil" >= day AND (u."awayFrom" IS NULL OR u."awayFrom" <= day)
+        )
       ORDER BY
         (SELECT count(*) FROM "Lead" l
           WHERE l."assignedAgentId" = u.id AND l.status <> 'closed')
@@ -142,12 +169,22 @@ export class BrokeragesRepository extends BaseRepository {
         id: true,
         displayName: true,
         email: true,
+        awayFrom: true,
+        awayUntil: true,
         brokerage: { select: { id: true, name: true } },
       },
     });
     return rows.flatMap(({ brokerage, displayName, ...row }) =>
       brokerage
-        ? [{ ...row, name: displayName, brokerageId: brokerage.id, brokerageName: brokerage.name }]
+        ? [
+            {
+              ...row,
+              ...awayPeriod(row),
+              name: displayName,
+              brokerageId: brokerage.id,
+              brokerageName: brokerage.name,
+            },
+          ]
         : [],
     );
   }

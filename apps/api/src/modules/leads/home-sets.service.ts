@@ -23,7 +23,7 @@ import { tryDeliver } from '../../infrastructure/mail/try-deliver';
 import { BrokeragesService } from '../brokerages/brokerages.service';
 import { toCard } from '../listings/listings.service';
 import { HomeSetsRepository } from './home-sets.repository';
-import { leadNotFound, linkInvalid, scopeOf } from './lead-access';
+import { leadNotFound, linkInvalid, workScopeOf } from './lead-access';
 import { LeadsRepository } from './leads.repository';
 
 /** Nhân viên chọn vài căn cho khách, khách bấm thích hoặc không ở link riêng, không cần tài khoản. */
@@ -50,7 +50,7 @@ export class HomeSetsService {
       );
     }
     // Gửi nhà cũng là đã trả lời khách.
-    if (!(await this.leads.update(leadId, scopeOf(user), { status: 'contacted' }))) {
+    if (!(await this.leads.update(leadId, workScopeOf(user), { status: 'contacted' }))) {
       throw leadNotFound();
     }
     const { token, tokenHash } = createLinkToken();
@@ -87,7 +87,7 @@ export class HomeSetsService {
   }
 
   async list(leadId: string, { cursor, limit }: CursorPagination, user: CurrentUserData) {
-    const scope = scopeOf(user);
+    const scope = workScopeOf(user);
     const client = await this.leads.findClient(leadId, scope);
     if (!client) throw leadNotFound();
     const page = newestPage(await this.sets.list(scope, client, cursor, limit + 1), limit);

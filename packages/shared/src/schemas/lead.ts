@@ -301,7 +301,10 @@ export const clientSchema = leadSchema.pick({
 export type Client = z.infer<typeof clientSchema>;
 export const clientResponseSchema = envelope(clientSchema);
 
-export const leadCreatedResponseSchema = envelope(z.object({ id: z.string() }));
+/** `agentName`: ai sẽ trả lời khách. `null` khi chưa rõ, hoặc người đó không đăng hồ sơ công khai. */
+export const leadCreatedResponseSchema = envelope(
+  z.object({ id: z.string(), agentName: z.string().nullable() }),
+);
 export const leadListResponseSchema = z.object({
   data: z.array(leadSchema),
   meta: cursorMetaSchema,

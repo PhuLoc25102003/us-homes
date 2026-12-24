@@ -22,7 +22,7 @@ import { MailService } from '../../infrastructure/mail/mail.service';
 import { tourTimeMail } from '../../infrastructure/mail/tour-time-mail';
 import { tryDeliver } from '../../infrastructure/mail/try-deliver';
 import { BrokeragesService } from '../brokerages/brokerages.service';
-import { leadNotFound, linkInvalid, scopeOf } from './lead-access';
+import { leadNotFound, linkInvalid, workScopeOf } from './lead-access';
 import { LeadsRepository, toTour } from './leads.repository';
 import { ToursRepository } from './tours.repository';
 
@@ -54,7 +54,7 @@ export class ToursService {
         HttpStatus.UNPROCESSABLE_ENTITY,
       );
     }
-    const scope = scopeOf(user);
+    const scope = workScopeOf(user);
     // Hẹn giờ cũng là đã trả lời khách.
     if (!(await this.leads.update(id, scope, { status: 'contacted' }))) throw leadNotFound();
     const { token, tokenHash } = createLinkToken();

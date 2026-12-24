@@ -32,8 +32,12 @@ export function awayPeriod({ awayFrom, awayUntil }: AwayDays) {
   };
 }
 
-/** Hôm nay có nghỉ không. Kỳ nghỉ chưa tới thì vẫn đang đi làm. */
-export function isAway(days: AwayDays): boolean {
-  const { awayFrom, awayUntil } = awayPeriod(days);
-  return awayUntil !== null && awayFrom === null;
-}
+/** Ngày `day` có nghỉ không. */
+export const isAwayOn = ({ awayFrom, awayUntil }: AwayDays, day: Date): boolean =>
+  awayUntil !== null && awayUntil >= day && (awayFrom === null || awayFrom <= day);
+
+/** Điều kiện truy vấn của `isAwayOn`. */
+export const awayOn = (day: Date) => ({
+  awayUntil: { gte: day },
+  OR: [{ awayFrom: null }, { awayFrom: { lte: day } }],
+});

@@ -90,6 +90,11 @@ export async function leaveBrokerage(
     where: { assignedAgentId: id, brokerageId },
     data: { assignedAgentId: transferToId },
   });
+  // Không còn là đồng nghiệp thì không trực thay cho nhau nữa.
+  await tx.user.updateMany({
+    where: { OR: [{ id }, { awayCoverId: id }] },
+    data: { awayCoverId: null },
+  });
   await tx.agentProfile.updateMany({ where: { userId: id }, data: { isPublished: false } });
   await tx.session.deleteMany({ where: { userId: id } });
   return { listings: listings.count, leads: leads.count };

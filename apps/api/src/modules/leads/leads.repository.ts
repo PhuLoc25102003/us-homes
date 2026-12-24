@@ -13,6 +13,7 @@ import {
   type UpdateLeadInput,
 } from '@homes/shared';
 import { Prisma } from '../../generated/prisma/client';
+import { HANDLER_SELECT } from '../brokerages/brokerages.repository';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 /** Buổi khách muốn đến và giờ đã chốt. */
@@ -77,15 +78,15 @@ const OWNER_SELECT = {
   addressLine: true,
   city: true,
   state: true,
-  agent: {
-    select: { email: true, deletedAt: true, lockedAt: true, awayFrom: true, awayUntil: true },
-  },
+  agent: { select: HANDLER_SELECT },
 } satisfies Prisma.ListingSelect;
 
 /** Agent chỉ thấy lead được giao; quản lý công ty thấy lead của cả công ty. */
-export type LeadScope = { assignedAgentId: string } | { brokerageId: string };
+export type OwnLeadScope = { assignedAgentId: string } | { brokerageId: string };
+/** Kèm khách của người mình trực thay, xem `workScopeOf`. */
+export type LeadScope = OwnLeadScope | { AND: Prisma.LeadWhereInput[] };
 
-const scopeSql = (scope: LeadScope) =>
+const scopeSql = (scope: OwnLeadScope) =>
   'brokerageId' in scope
     ? Prisma.sql`"brokerageId" = ${scope.brokerageId}`
     : Prisma.sql`"assignedAgentId" = ${scope.assignedAgentId}`;
@@ -238,7 +239,7 @@ export class LeadsRepository extends BaseRepository {
     });
   }
 
-  forExport(scope: LeadScope, take: number) {
+  forExport(scope: OwnLeadScope, take: number) {
     return this.prisma.lead.findMany({
       where: scope,
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -262,7 +263,7 @@ export class LeadsRepository extends BaseRepository {
   }
 
   /** Số tin theo tuần, khoá là thứ Hai dạng `2026-12-21`. Tuần không có tin thì không có khoá. */
-  async countByWeek(scope: LeadScope, from: Date): Promise<Map<string, number>> {
+  async countByWeek(scope: OwnLeadScope, from: Date): Promise<Map<string, number>> {
     const rows = await this.prisma.$queryRaw<{ week: string; count: number }[]>`
       SELECT to_char(date_trunc('week', "createdAt"), 'YYYY-MM-DD') AS week, count(*)::int AS count
       FROM "Lead" WHERE ${scopeSql(scope)} AND "createdAt" >= ${from}
@@ -272,7 +273,7 @@ export class LeadsRepository extends BaseRepository {
   }
 
   /** Trung vị của các tin nhận từ `from` và đã trả lời. */
-  async medianReplyMinutes(scope: LeadScope, from: Date): Promise<number | null> {
+  async medianReplyMinutes(scope: OwnLeadScope, from: Date): Promise<number | null> {
     const [row] = await this.prisma.$queryRaw<{ minutes: number | null }[]>`
       SELECT (percentile_cont(0.5) WITHIN GROUP (
         ORDER BY extract(epoch FROM "firstRepliedAt" - "createdAt") / 60
@@ -284,7 +285,7 @@ export class LeadsRepository extends BaseRepository {
   }
 
   /** Số khách đóng từ `from` theo kết quả, nhiều trước. */
-  async results(scope: LeadScope, from: Date) {
+  async results(scope: OwnLeadScope, from: Date) {
     const groups = await this.prisma.lead.groupBy({
       by: ['outcome'],
       where: { ...scope, status: 'closed', closedAt: { gte: from } },
