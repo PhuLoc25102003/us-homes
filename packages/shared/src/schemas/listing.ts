@@ -134,6 +134,18 @@ export const listingRelaxQuerySchema = listingFiltersSchema
   .extend({ bbox: bboxSchema.optional() });
 export type ListingRelaxQuery = z.infer<typeof listingRelaxQuerySchema>;
 
+/** Nơi cần vẽ ranh giới. Thành phố phải kèm bang vì nhiều bang có thành phố trùng tên. */
+export const listingBoundaryQuerySchema = listingFiltersSchema.pick({
+  state: true,
+  city: true,
+  zip: true,
+});
+export type ListingBoundaryQuery = z.infer<typeof listingBoundaryQuerySchema>;
+
+/** Toạ độ như `MultiPolygon` của GeoJSON: nhiều mảnh, mỗi mảnh nhiều vòng, mỗi điểm `[kinh độ, vĩ độ]`. */
+export const multiPolygonSchema = z.array(z.array(z.array(z.array(z.number()))));
+export type MultiPolygonCoordinates = z.infer<typeof multiPolygonSchema>;
+
 /** Dữ liệu card: không trả mô tả dài hay toàn bộ ảnh. */
 export const listingCardSchema = z.object({
   id: z.string(),
@@ -421,6 +433,11 @@ export const listingPageSchema = z.object({
 export type ListingPage = z.infer<typeof listingPageSchema>;
 export const listingListResponseSchema = envelope(z.array(listingCardSchema));
 /** Bỏ riêng `filter` thì có `count` nhà. Nhiều nhà trước, không có dòng nào bằng 0. */
+export const listingCountResponseSchema = envelope(z.object({ count: z.number() }));
+/** `null` khi không có ranh giới cho nơi đó. */
+export const listingBoundaryResponseSchema = envelope(
+  z.object({ areas: multiPolygonSchema }).nullable(),
+);
 export const listingRelaxResponseSchema = envelope(
   z.array(z.object({ filter: z.enum(FILTER_NAMES), count: z.number() })),
 );

@@ -372,6 +372,11 @@ export class ListingsRepository extends BaseRepository {
     });
   }
 
+  async countMatching({ bbox, ...filters }: ListingRelaxQuery): Promise<number> {
+    const inBox = bbox ? await this.insideBbox(bbox) : {};
+    return this.prisma.listing.count({ where: { AND: [filtersToWhere(filters), inBox] } });
+  }
+
   /** Số nhà khi bỏ riêng từng điều kiện trong `names`. */
   async countWithout(
     { bbox, ...filters }: ListingRelaxQuery,

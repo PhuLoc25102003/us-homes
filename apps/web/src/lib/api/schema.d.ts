@@ -741,6 +741,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/listings/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many homes match the filters */
+        get: operations["ListingsController_count"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/boundary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Outline of a state, city or ZIP code, null when there is none */
+        get: operations["ListingsController_boundary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/listings/relax": {
         parameters: {
             query?: never;
@@ -4162,6 +4196,74 @@ export interface operations {
                                 timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
                             } | null;
                         }[];
+                    };
+                };
+            };
+        };
+    };
+    ListingsController_count: {
+        parameters: {
+            query?: {
+                state?: string;
+                city?: string;
+                zip?: string;
+                minPrice?: number;
+                maxPrice?: number;
+                maxMonthly?: number;
+                downUsd?: number;
+                beds?: number;
+                baths?: number;
+                type?: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                minSqft?: number;
+                minYear?: number;
+                maxHoa?: number;
+                keyword?: string;
+                openHouse?: "weekend";
+                status?: "active" | "pending" | "sold" | "off_market";
+                bbox?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            count: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ListingsController_boundary: {
+        parameters: {
+            query?: {
+                state?: string;
+                city?: string;
+                zip?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            areas: number[][][][];
+                        } | null;
                     };
                 };
             };

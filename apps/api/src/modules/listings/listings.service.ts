@@ -10,6 +10,7 @@ import {
   type CreateListingInput,
   type ListingCard,
   type ListingDetail,
+  type ListingBoundaryQuery,
   type ListingExportQuery,
   type ListingMapQuery,
   type ListingRelaxQuery,
@@ -24,6 +25,7 @@ import { cursorPage, ok, pageOf } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError, forbiddenError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
+import { BoundaryService } from '../../infrastructure/geocoding/boundary.service';
 import {
   type GeoPoint,
   GeocodingService,
@@ -196,6 +198,7 @@ export class ListingsService {
     private readonly listings: ListingsRepository,
     private readonly audit: AuditService,
     private readonly geocoding: GeocodingService,
+    private readonly boundaries: BoundaryService,
     private readonly webCache: WebCacheService,
     private readonly brokerages: BrokeragesService,
     private readonly live: LiveService,
@@ -212,6 +215,15 @@ export class ListingsService {
 
   async inBbox(query: ListingMapQuery) {
     return ok((await this.listings.inBbox(query)).map(toCard));
+  }
+
+  async count(query: ListingRelaxQuery) {
+    return ok({ count: await this.listings.countMatching(query) });
+  }
+
+  async boundary(place: ListingBoundaryQuery) {
+    const areas = await this.boundaries.find(place);
+    return ok(areas ? { areas } : null);
   }
 
   /** Bỏ riêng một điều kiện nào thì có nhà. Chỉ tính những điều kiện đang dùng. */

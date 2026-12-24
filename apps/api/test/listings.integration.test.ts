@@ -160,6 +160,11 @@ describe('tìm kiếm công khai', () => {
     expect((await map({ limit: 1 }))[0].id).toBe(match.id);
     const relaxed = await http().get('/api/v1/listings/relax').query({ bbox, beds: 10 });
     expect(relaxed.body.data).toContainEqual({ filter: 'beds', count: count + 1 });
+    const total = async (query: object) =>
+      (await http().get('/api/v1/listings/count').query(query).expect(200)).body.data.count;
+    expect(await total({ bbox })).toBe(count + 1);
+    expect(await total({ beds: 9 })).toBe(2);
+    expect(await total({ bbox, beds: 9 })).toBe(1);
   });
 });
 

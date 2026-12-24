@@ -24,7 +24,10 @@ import {
   importListingsSchema,
   importResultResponseSchema,
   listingAreasResponseSchema,
+  listingBoundaryQuerySchema,
+  listingBoundaryResponseSchema,
   listingCitiesResponseSchema,
+  listingCountResponseSchema,
   listingCreatedResponseSchema,
   listingDetailResponseSchema,
   listingExportQuerySchema,
@@ -49,6 +52,7 @@ import type {
   BulkListingsInput,
   CreateListingInput,
   ImportListingsInput,
+  ListingBoundaryQuery,
   ListingExportQuery,
   ListingMapQuery,
   ListingRelaxQuery,
@@ -102,6 +106,26 @@ export class ListingsController {
   @ApiZodResponse(listingListResponseSchema)
   map(@Query(new ZodValidationPipe(listingMapQuerySchema)) query: ListingMapQuery) {
     return this.listings.inBbox(query);
+  }
+
+  @Public()
+  @PublicCache()
+  @Get('count')
+  @ApiOperation({ summary: 'How many homes match the filters' })
+  @ApiZodQuery(listingRelaxQuerySchema)
+  @ApiZodResponse(listingCountResponseSchema)
+  count(@Query(new ZodValidationPipe(listingRelaxQuerySchema)) query: ListingRelaxQuery) {
+    return this.listings.count(query);
+  }
+
+  @Public()
+  @PublicCache()
+  @Get('boundary')
+  @ApiOperation({ summary: 'Outline of a state, city or ZIP code, null when there is none' })
+  @ApiZodQuery(listingBoundaryQuerySchema)
+  @ApiZodResponse(listingBoundaryResponseSchema)
+  boundary(@Query(new ZodValidationPipe(listingBoundaryQuerySchema)) query: ListingBoundaryQuery) {
+    return this.listings.boundary(query);
   }
 
   @Public()
