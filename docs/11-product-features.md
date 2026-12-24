@@ -449,9 +449,13 @@ Trước đây nút trả lời là link `mailto:`: máy chưa gắn ứng dụn
 - [x] Agent, quản lý và người trực thay viết và gửi mail cho khách ngay trong tin. Khách bấm trả lời thì mail về hộp thư của người gửi.
 - [x] Lời đã gửi nằm dưới tin của khách như một cuộc trò chuyện, ghi rõ ai gửi, lúc nào. Người công ty khác không đọc, không gửi được.
 - [x] Khách gửi lúc đang đăng nhập, hoặc bằng đúng email đã xác minh của tài khoản, thấy lời trả lời ngay dưới tin của mình ở trang tin nhắn, và chuông báo. Khách không có tài khoản nhận qua mail.
+- [x] Khách viết lại và trả lời giờ hẹn ngay ở trang tin nhắn. Tin quay về trạng thái chờ, chuông báo, agent nhận một mail cho tới khi trả lời.
+- [x] Lần trả lời thứ hai của agent mở ô trống, không điền lại lời chào mẫu.
 - [x] Gửi hỏng thì báo rõ, chữ đã viết còn nguyên để thử lại hoặc chép ra.
 - [x] Hộp thư: danh sách gọn bên trái, tin đang mở bên phải. Điện thoại hiện một trong hai, nút Back quay lại danh sách. Phần chỉ công ty thấy tách riêng.
-- [x] Hộp thư đang mở tự hỏi tin mới mỗi 20 giây và khi quay lại tab, có thì hiện nút để xem. Không tự chen vào danh sách, để không mất chữ đang gõ.
+- [x] Chuông, hộp thư và trang tin nhắn của khách nhận tin ngay qua WebSocket, không cần tải lại trang. Hộp thư có tin mới thì hiện nút để xem. Không tự chen vào danh sách, để không mất chữ đang gõ.
+- [x] Khách thấy từng cuộc trò chuyện với từng agent, kèm nhà agent gửi, và bấm thích ngay tại đó. Agent gửi xong là xong: chỉ khi mail không đi được (khách không để lại email) mới hiện link để tự nhắn.
+- [x] Trong khung tin chỉ phần lời cuộn. Tên, căn nhà và ô nhập hay nút trả lời đứng yên; mở ra là ở lời mới nhất.
 - [x] Trang Lịch: tháng lớn, giờ và tên khách ghi thẳng trong từng ô, không phải mở từng ngày; điện thoại có chấm và danh sách các ngày có việc bên dưới. Bấm một ngày mở hộp thấy đủ buổi xem nhà, cuộc gọi lại, buổi mở cửa, ngày nghỉ theo giờ. Cuộc gọi lại quá hạn dồn về hôm nay.
 - [x] Mỗi người tự thêm ghi chú vào ngày, chỉ mình thấy. Quản lý xem lịch cả công ty hoặc của một người.
 - [x] Dữ liệu nhiều: tin tải dần, mỗi tin hiện 10 lời trả lời mới nhất, mỗi ô lịch hiện 3 việc và ghi còn bao nhiêu, mỗi ngày tối đa 100 việc và báo khi còn nữa.
@@ -459,7 +463,8 @@ Trước đây nút trả lời là link `mailto:`: máy chưa gắn ứng dụn
 **Kỹ thuật**
 
 - Gửi mail trước rồi mới lưu, nên lời hiện trong web là lời đã đi.
-- Tin mới dùng hỏi lại định kỳ thay cho WebSocket: chỉ đọc vài con số, không cần giữ kết nối hay Redis. Cần tức thì (trò chuyện hai chiều) thì mới đổi.
+- WebSocket chỉ báo "có việc mới", không kèm nội dung; web tải lại qua API như thường. Đường này đứt thì web tự nối lại và hỏi lại mỗi 20 giây, đang nối thì 5 phút hỏi một lần để phòng sót.
+- Tín hiệu đi trong một tiến trình API. Chạy từ hai instance trở lên thì tin ở instance khác tới chậm, tối đa 5 phút; lúc đó cần kênh chung như `LISTEN/NOTIFY` của Postgres. Nhà đổi giá qua đồng bộ MLS cũng đi theo nhịp 5 phút.
 - Lịch không có bảng sự kiện: đọc thẳng từ khách, nhà và ngày nghỉ, nên không bao giờ lệch.
 - Giờ xem nhà và mở cửa theo nơi có nhà, kèm tên múi giờ.
 

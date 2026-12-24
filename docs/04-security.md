@@ -118,6 +118,13 @@ Mã 6 số, dùng một lần, sống 10 phút, sai 3 lần thì huỷ, mã mớ
 - Email đã có tài khoản **đã xác minh** thì nối vào tài khoản đó. Chưa xác minh thì không nối: người khác có thể đã đăng ký trước để chờ chủ thật. Chủ thật dùng quên mật khẩu để lấy lại.
 - Tài khoản tạo theo cách này luôn là `BUYER`.
 
+### WebSocket báo tin mới
+
+- Guard của HTTP không chạy cho WebSocket, nên `live.gateway.ts` tự kiểm: `Origin` phải thuộc `CORS_ORIGINS`, và tin đầu tiên phải là vé hợp lệ trong 10 giây.
+- Vé là JWT ký bằng `AUTH_SECRET`, có `audience` riêng, sống 30 giây, lấy bằng phiên đăng nhập. Gửi trong tin, không đặt trên URL để không lọt vào log.
+- Tín hiệu không kèm nội dung hay thông tin khách, nhiều nhất là mã của cuộc trò chuyện vừa đổi, và chỉ gửi mã này cho công ty. Vì vậy đường còn mở sau khi tài khoản bị khoá cũng không lộ gì: mọi dữ liệu vẫn đi qua API có kiểm quyền.
+- Mỗi người tối đa 10 đường, mỗi tin tối đa 2 KB.
+
 ## CSP
 
 Trang công khai: CSP trong `next.config.ts` (cho `unsafe-inline` để vẫn tĩnh). `/account`, đăng nhập, đăng ký, xác minh email và quên mật khẩu: `src/proxy.ts` đặt CSP nonce + `strict-dynamic`, cho phép thêm đúng một đoạn script chọn sáng tối bằng mã băm (`lib/theme.ts`). Xem ADR 0006.
@@ -140,7 +147,7 @@ Turnstile bật khi có `TURNSTILE_SECRET` (API) và `NEXT_PUBLIC_TURNSTILE_SITE
 
 ## Dữ liệu cá nhân
 
-`GET /users/me/messages` cho người mua xem lại tin đã gửi và lời công ty trả lời (đã mail tới chính địa chỉ đó), chỉ với tin gửi lúc đang đăng nhập (`Lead.senderId`), hoặc gửi bằng email mà tài khoản đã xác minh. Người khác có thể gõ nhầm email đó vào form, nên không trả tên và số điện thoại; trạng thái và ghi chú là việc nội bộ của công ty, cũng không trả.
+`GET /users/me/messages` cho người mua xem lại tin đã gửi và lời công ty trả lời (đã mail tới chính địa chỉ đó), chỉ với tin gửi lúc đang đăng nhập (`Lead.senderId`), hoặc gửi bằng email mà tài khoản đã xác minh. Cùng điều kiện đó mới viết lại hay trả lời giờ hẹn được. Người khác có thể gõ nhầm email đó vào form, nên không trả tên và số điện thoại; trạng thái và ghi chú là việc nội bộ của công ty, cũng không trả.
 
 `GET /users/me/export` trả bản sao dữ liệu của chính người đang đăng nhập và ghi `AuditLog`. Không có trong file:
 

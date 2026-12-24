@@ -168,6 +168,7 @@ Theo `docs/09-tech-stack.md`.
 - [x] Người trực thay khi agent nghỉ: nhận khách mới, thấy và trả lời khách đang có; nhắc lịch trúng ngày nghỉ (mục V) (#128).
 - [x] Trả lời khách bằng mail ngay trong web, hộp thư hai cột, lịch công việc theo ngày (mục W) (#130).
 - [x] Lịch tháng lớn ghi thẳng việc trong ô; chuông lọc được, có đã đọc và chưa đọc; nút ẩn nhà có giải thích và danh sách xem lại; hộp thư tự báo tin mới; khách thấy lời trả lời trên web; sửa form liên hệ không gửi được khi có số điện thoại (mục U, W) (#131).
+- [x] Khách và agent nhắn qua lại trên web, khách trả lời giờ hẹn không cần link; trang tin nhắn của khách có danh sách từng cuộc trò chuyện với từng agent; nhà agent gửi nằm ngay trong cuộc trò chuyện ở cả hai phía, khách bấm thích tại đó; khung tin chỉ cuộn phần lời, tên và ô nhập đứng yên; chuông và tin nhắn báo ngay qua WebSocket (mục W) (#132).
 - [ ] Nhờ người bản ngữ đọc lại 5 bản dịch mới, nhất là câu đồng ý gọi điện (TCPA), tiền vay và pháp lý, trước khi ra mắt (cần khách).
 - [ ] Hỗ trợ hệ thống tạo công ty mới và mời quản lý đầu tiên, làm khi có công ty thứ hai dùng web.
 - [x] Trang dưới `/account` không còn chớp khung chờ khi mở; link chia sẻ luôn có ảnh (#40).
