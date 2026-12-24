@@ -9,11 +9,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { FRAME } from '@/components/common/frame';
-import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { AccountError } from '@/components/common/account-error';
 import { AppLink } from '@/components/common/app-link';
+import { SettingsSection } from '@/components/common/settings-section';
 import { LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
@@ -59,11 +58,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
   );
 
   return (
-    <form
-      onSubmit={onSubmit}
-      noValidate
-      className={cn(FRAME, 'flex max-w-xl flex-col gap-5 p-4 sm:p-6')}
-    >
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
       <Field>
         <FieldLabel htmlFor={`${id}-name`}>{t('profile.name')}</FieldLabel>
         <Input autoComplete="name" {...control('name')} />
@@ -104,7 +99,7 @@ export function AgentProfile() {
   if (profile.isPending) {
     return (
       <LoadingState label={t('states.loading')}>
-        <Skeleton className="h-72 max-w-xl" />
+        <Skeleton className="h-72" />
       </LoadingState>
     );
   }
@@ -115,7 +110,9 @@ export function AgentProfile() {
   return (
     <>
       <ProfilePhoto profile={profile.data} />
-      <ProfileForm profile={profile.data} />
+      <SettingsSection id="profile-details" title={t('profile.detailsTitle')}>
+        <ProfileForm profile={profile.data} />
+      </SettingsSection>
     </>
   );
 }

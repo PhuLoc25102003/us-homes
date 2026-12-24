@@ -32,7 +32,7 @@ export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean 
 
   const staff = isStaff(user);
   // Trong khu làm việc, cột bên trái hoặc thanh dưới đáy đã có đủ các trang: ở đây chỉ còn đăng xuất.
-  const isAtWork = staff && pathname.startsWith(toPath('/account'));
+  const isAtWork = staff && pathname.startsWith(toPath(routes.account));
   const main = staff
     ? { href: toPath(routes.overview), label: t('overview.title') }
     : { href: toPath(routes.savedHomes), label: t('nav.saved') };
