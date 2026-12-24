@@ -33,14 +33,14 @@ export function ClientProfile({ id, canAssign }: { id: string; canAssign: boolea
         <ContactButtons {...client.data} />
       </div>
       <section aria-labelledby="sent-homes" className="flex flex-col gap-4">
-        <h2 id="sent-homes" className="text-h2">
+        <h2 id="sent-homes" className="font-display text-h1 font-light text-balance">
           {t('homeSet.sent')}
         </h2>
         <HomeSets clientId={id} />
       </section>
       <section aria-labelledby="client-messages" className="flex flex-col gap-4">
         <div>
-          <h2 id="client-messages" className="text-h2">
+          <h2 id="client-messages" className="font-display text-h1 font-light text-balance">
             {t('client.messages')}
           </h2>
           <p className="mt-1 max-w-[65ch] text-text-muted">{t('client.messagesHint')}</p>

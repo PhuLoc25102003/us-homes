@@ -16,7 +16,7 @@ export function SimilarHomes({ homes, title, areaHref, areaLabel }: Props) {
   return (
     <section aria-labelledby="similar-title" className="mt-6 border-t border-border pt-8">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-8">
-        <h2 id="similar-title" className="text-h2 font-medium">
+        <h2 id="similar-title" className="font-display text-h1 font-light text-balance">
           {title}
         </h2>
         <AppLink href={areaHref} className="inline-flex min-h-11 items-center underline">

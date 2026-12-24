@@ -1,9 +1,11 @@
 'use client';
 
+import { PANEL } from '@/components/common/frame';
 import type { ListingDetail } from '@homes/shared';
 import { Check, CircleHelp, Minus } from 'lucide-react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatNumber, formatUsd } from '@/lib/utils';
+import { cn, formatNumber, formatUsd } from '@/lib/utils';
 import {
   monthlyPayment,
   PRIORITIES,
@@ -22,17 +24,22 @@ const FACT_ICONS = {
 /** Hỏi khách cần gì nhất, rồi nói căn nào hợp hơn, được gì và mất gì. */
 export function CompareVerdict({
   verdict,
+  comparable,
   priorities,
   onChange,
 }: {
   verdict: Verdict<ListingDetail>;
+  /** Điều có đủ số liệu để so. Điều còn lại thì tắt nút và nói vì sao. */
+  comparable: Priority[];
   priorities: Priority[];
   onChange: (priorities: Priority[]) => void;
 }) {
   const { t } = useTranslation();
+  const id = useId();
+  const off = PRIORITIES.filter((priority) => !comparable.includes(priority));
   const canRank = verdict.kind !== 'onlyOne' && verdict.kind !== 'noneForSale';
   return (
-    <div className="grid gap-x-16 gap-y-6 border-y border-border py-6 lg:grid-cols-2 lg:py-8">
+    <div className={cn(PANEL, 'grid gap-x-16 gap-y-6 lg:grid-cols-2')}>
       {canRank ? (
         <fieldset>
           <legend className="mb-3 text-h3 font-semibold">{t('compare.question')}</legend>
@@ -42,7 +49,9 @@ export function CompareVerdict({
                 <input
                   type="checkbox"
                   className="sr-only"
-                  checked={priorities.includes(priority)}
+                  disabled={off.includes(priority)}
+                  aria-describedby={off.includes(priority) ? `${id}-off` : undefined}
+                  checked={priorities.includes(priority) && !off.includes(priority)}
                   onChange={({ target }) =>
                     onChange(
                       target.checked
@@ -55,6 +64,14 @@ export function CompareVerdict({
               </label>
             ))}
           </div>
+          {off.length > 0 ? (
+            <p id={`${id}-off`} className="mt-3 max-w-[55ch] text-small">
+              {t('compare.notListed', {
+                choices: off.map((priority) => t(`compare.by.${priority}`)),
+                formatParams: { choices: { type: 'conjunction' } },
+              })}
+            </p>
+          ) : null}
           <p className="mt-3 max-w-[55ch] text-small text-text-muted">{t('compare.how')}</p>
         </fieldset>
       ) : null}

@@ -18,7 +18,7 @@ import { Controller, useForm, useWatch, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AppLink } from '@/components/common/app-link';
-import { FRAME } from '@/components/common/message-list';
+import { FRAME } from '@/components/common/frame';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import { FRAME } from './message-list';
+import { FRAME } from './frame';
 
 interface Props {
   id: string;

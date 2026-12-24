@@ -17,7 +17,7 @@ export function HomesByCity({ homes, locale, t }: { homes: Home[]; locale: Local
       {groupByCity(homes).map(({ id, city, state, homes: inCity }) => (
         <section key={id} id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24">
           <div className="gutter mb-2 flex flex-wrap items-center justify-between gap-x-6">
-            <h3 id={`${id}-title`} className="text-h2 font-medium tracking-tight">
+            <h3 id={`${id}-title`} className="font-display text-h1 font-light text-balance">
               {city}, {state}
             </h3>
             <AppLink

@@ -8,7 +8,7 @@ import {
 } from '@homes/shared';
 import { needsMfa } from '../../common/auth/needs-mfa';
 import { ok, pageOf } from '../../common/base/pagination';
-import { awayDay } from '../../common/base/weeks';
+import { isAway } from '../../common/base/weeks';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError, forbiddenError } from '../../common/errors/app-error';
 import type { Env } from '../../config/env';
@@ -37,6 +37,7 @@ interface HomeOwner {
     email: string;
     deletedAt: Date | null;
     lockedAt: Date | null;
+    awayFrom: Date | null;
     awayUntil: Date | null;
   } | null;
 }
@@ -81,7 +82,7 @@ export class BrokeragesService {
    */
   async receiver({ agentId, agent, brokerageId }: HomeOwner): Promise<Receiver> {
     const isActive = agent !== null && !agent.deletedAt && !agent.lockedAt;
-    if (isActive && !awayDay(agent.awayUntil)) {
+    if (isActive && !isAway(agent)) {
       return { id: agentId, findEmails: () => Promise.resolve([agent.email]) };
     }
     const next = brokerageId && (await this.nextAgent(brokerageId));

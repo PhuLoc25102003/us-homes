@@ -57,6 +57,7 @@ function useChangeText() {
     if (field === 'brokerage') return t('users.brokerage');
     if (field === 'agent') return t('assign.label');
     if (field === 'autoAssign') return t('brokerage.autoAssign');
+    if (field === 'awayFrom') return t('away.firstDay');
     if (field === 'awayUntil') return t('away.lastDay');
     const known = FIELDS.find((name) => name === field);
     return known ? t(`manage.fields.${known}`) : field;
@@ -74,7 +75,7 @@ function useChangeText() {
     const type = field === 'type' && PROPERTY_TYPES.find((item) => item === value);
     if (type) return t(`filters.types.${type}`);
     if (field === 'autoAssign') return t(value === 'on' ? 'users.on' : 'users.off');
-    if (field === 'awayUntil') return formatDay(value, locale);
+    if (field === 'awayFrom' || field === 'awayUntil') return formatDay(value, locale);
     const role = field === 'role' && roleSchema.safeParse(value).data;
     return role ? t(`staff.roles.${role}`) : value;
   };

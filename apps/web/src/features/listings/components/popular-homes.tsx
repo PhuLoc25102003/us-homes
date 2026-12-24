@@ -26,7 +26,14 @@ export function PopularHomes({ agentId }: { agentId?: string }) {
   if (query.isError) {
     return <AccountError error={query.error} onRetry={() => void query.refetch()} />;
   }
-  const homes = query.data.data.filter(({ leadCount, savedCount }) => leadCount + savedCount > 0);
+  // Hai số này chỉ `null` với nhà của đồng nghiệp, mà agent ở đây chỉ xem nhà của mình.
+  const homes = query.data.data
+    .map(({ leadCount, savedCount, ...home }) => ({
+      ...home,
+      leads: leadCount ?? 0,
+      saves: savedCount ?? 0,
+    }))
+    .filter(({ leads, saves }) => leads + saves > 0);
   const all = serializeManaged(toPath(routes.manageHomes), {
     status: 'active',
     sort: 'messages',
@@ -41,10 +48,10 @@ export function PopularHomes({ agentId }: { agentId?: string }) {
       {homes.map((home) => (
         <PanelRow key={home.id} href={toPath(routes.listing(home))} name={home.addressLine}>
           <p className="mt-1 text-small text-text-muted">
-            <span className={cn(home.leadCount > 0 && 'font-semibold text-text')}>
-              {t('manage.leads', { count: home.leadCount })}
+            <span className={cn(home.leads > 0 && 'font-semibold text-text')}>
+              {t('manage.leads', { count: home.leads })}
             </span>
-            {` · ${t('manage.saves', { count: home.savedCount })} · ${home.city}, ${home.state}`}
+            {` · ${t('manage.saves', { count: home.saves })} · ${home.city}, ${home.state}`}
           </p>
         </PanelRow>
       ))}

@@ -4,7 +4,9 @@ import type { ListingCard } from '@homes/shared';
 import { MapPin } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PANEL } from '@/components/common/frame';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { ListingMap } from './listing-map';
 
 /** Tải sớm hơn một chút so với lúc cuộn tới. */
@@ -33,7 +35,11 @@ export function HomeLocation({ listing, address }: { listing: ListingCard; addre
 
   const directions = `https://www.google.com/maps/dir/?${new URLSearchParams({ api: '1', destination: address }).toString()}`;
   return (
-    <section ref={watch} aria-labelledby="location-title" className="flex flex-col gap-3">
+    <section
+      ref={watch}
+      aria-labelledby="location-title"
+      className={cn(PANEL, 'flex flex-col gap-3')}
+    >
       <h2 id="location-title" className="text-h3 font-semibold">
         {t('location.title')}
       </h2>

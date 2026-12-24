@@ -106,6 +106,8 @@ model User {
   lockedByManager     Boolean   @default(false)
   /// Đã mở chuông thông báo tới mốc nào. Trống là chưa mở lần nào.
   notificationsSeenAt DateTime?
+  /// Ngày nghỉ đầu tiên. Trống là nghỉ ngay từ lúc báo.
+  awayFrom            DateTime? @db.Date
   /// Ngày nghỉ cuối cùng. Qua ngày này là đi làm lại, không cần xoá.
   awayUntil           DateTime? @db.Date
 

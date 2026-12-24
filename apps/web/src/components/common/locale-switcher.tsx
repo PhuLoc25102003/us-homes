@@ -1,6 +1,7 @@
 'use client';
 
-import { Check, ChevronDown, Globe } from 'lucide-react';
+import { CN, EG, ES, KR, PH, US, VN, type FlagComponent } from 'country-flag-icons/react/3x2';
+import { Check, ChevronDown } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -20,7 +21,27 @@ const NAME: Record<Locale, string> = {
   ar: 'العربية',
   ko: '한국어',
 };
+/** Cờ chỉ giúp nhận ra nhanh. Một ngôn ngữ có thể thuộc nhiều nước, nên luôn đi kèm tên. */
+const FLAG: Record<Locale, FlagComponent> = {
+  en: US,
+  es: ES,
+  zh: CN,
+  tl: PH,
+  vi: VN,
+  ar: EG,
+  ko: KR,
+};
 const PREFIX = new RegExp(`^/(${PREFIXED_LOCALES.join('|')})(?=/|$)`);
+
+/** Viền mảnh để cờ nền trắng không lẫn vào nền. Trình đọc màn hình bỏ qua cờ. */
+function Flag({ locale }: { locale: Locale }) {
+  const Icon = FLAG[locale];
+  return (
+    <span aria-hidden className="shrink-0 overflow-hidden rounded-sm border border-border">
+      <Icon className="block h-4 w-6" />
+    </span>
+  );
+}
 
 /**
  * Mỗi ngôn ngữ một URL riêng (hreflang), nên mỗi dòng là link tới chính trang này ở ngôn ngữ đó.
@@ -48,7 +69,10 @@ function LocaleLinks({ inMenu = false }: { inMenu?: boolean }) {
               inMenu ? 'underline-offset-4 hover:underline' : 'px-3 hover:bg-surface-muted',
             )}
           >
-            {NAME[locale]}
+            <span className="flex items-center gap-3">
+              <Flag locale={locale} />
+              {NAME[locale]}
+            </span>
             {locale === current ? <Check aria-hidden className="size-4 shrink-0" /> : null}
           </a>
         </li>
@@ -60,12 +84,13 @@ function LocaleLinks({ inMenu = false }: { inMenu?: boolean }) {
 /** Nút trên header mở danh sách ngôn ngữ. */
 export function LocaleSwitcher() {
   const { t } = useTranslation();
-  const name = NAME[useLocale()];
+  const locale = useLocale();
+  const name = NAME[locale];
   return (
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="onBrand" aria-label={t('nav.languageNow', { name })}>
-          <Globe aria-hidden className="size-5" />
+          <Flag locale={locale} />
           {name}
         </Button>
       </PopoverTrigger>
@@ -79,14 +104,15 @@ export function LocaleSwitcher() {
 /** Trong menu điện thoại: mở ra tại chỗ, vì menu nằm trên mọi bảng nổi. Chạy được khi chưa có JS. */
 export function LocaleMenu() {
   const { t } = useTranslation();
-  const name = NAME[useLocale()];
+  const locale = useLocale();
+  const name = NAME[locale];
   return (
     <details className="group/locale w-full">
       <summary
         aria-label={t('nav.languageNow', { name })}
         className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md px-4 font-medium [&::-webkit-details-marker]:hidden"
       >
-        <Globe aria-hidden className="size-5" />
+        <Flag locale={locale} />
         {name}
         <ChevronDown
           aria-hidden

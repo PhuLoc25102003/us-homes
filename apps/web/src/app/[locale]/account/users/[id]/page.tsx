@@ -48,7 +48,7 @@ export default async function UserPage({ params }: PageProps<'/[locale]/account/
         <UserFacts id={id} resetMfa={<ResetStaffMfa id={id} name={person?.name ?? ''} />} />
         {hasHomes ? (
           <section aria-labelledby="homes-title" className="flex flex-col gap-4">
-            <h2 id="homes-title" className="text-h2">
+            <h2 id="homes-title" className="font-display text-h1 font-light text-balance">
               {t('users.homes')}
             </h2>
             <AgentHomes agentId={id} />
@@ -56,7 +56,7 @@ export default async function UserPage({ params }: PageProps<'/[locale]/account/
         ) : null}
         {person ? (
           <section aria-labelledby="history-title" className="flex flex-col gap-4">
-            <h2 id="history-title" className="text-h2">
+            <h2 id="history-title" className="font-display text-h1 font-light text-balance">
               {t('activity.ofPerson')}
             </h2>
             <ActivityList personId={id} />

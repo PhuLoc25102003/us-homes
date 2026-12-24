@@ -3,7 +3,7 @@
 import { RESULT_DAYS, type Overview } from '@homes/shared';
 import { useTranslation } from 'react-i18next';
 import { ListPanel } from '@/components/common/list-panel';
-import { LIST_ROW } from '@/components/common/message-list';
+import { LIST_ROW } from '@/components/common/frame';
 import { cn } from '@/lib/utils';
 
 /** Khách đã đóng ra sao, nhiều nhất trước. Có vài lý do cố định nên danh sách không bao giờ dài. */

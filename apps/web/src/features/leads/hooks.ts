@@ -43,18 +43,17 @@ export function useTours(agentId: string | undefined) {
   return useInfiniteQuery(toursOptions(agentId, browserApi));
 }
 
-/** Khách của cả công ty thành một file CSV. Mỗi lần tải đều được ghi lại. */
+/** Khách của cả công ty thành một file Excel. Mỗi lần tải đều được ghi lại. */
 export function useDownloadLeads() {
   const locale = useLocale();
   return useMutation({
     mutationFn: async () => {
       const { data, error, response } = await browserApi.GET('/api/v1/leads/export', {
-        params: { query: { locale } },
-        // Đọc dạng chữ thì mất dấu BOM mà Excel cần.
+        params: { query: { locale, format: 'xlsx' } },
         parseAs: 'blob',
       });
       if (!data) throw toHttpError(response.status, error);
-      downloadFile('clients.csv', data);
+      downloadFile('clients.xlsx', data);
     },
   });
 }

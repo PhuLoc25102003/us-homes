@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   bestIndexes,
+  comparablePriorities,
   compareParser,
   isDifferent,
   monthlyPayment,
@@ -100,6 +101,21 @@ describe('căn hợp nhất', () => {
       home: noYear,
       facts: expect.arrayContaining([{ kind: 'unknown', priority: 'newer' }]),
     });
+  });
+
+  it('chưa đủ hai nhà ghi năm xây thì không so năm xây, không nói là hợp như nhau', () => {
+    const noYear = (home: typeof cheap) => ({ ...home, yearBuilt: null });
+    for (const homes of [
+      [cheap, big, middle].map(noYear),
+      [cheap, noYear(big), noYear(middle)],
+      // Nhà hết bán có ghi cũng không tính.
+      [cheap, noYear(big), { ...middle, status: 'sold' as const }],
+    ]) {
+      expect(comparablePriorities(homes)).toEqual(['cost', 'space', 'rooms']);
+      expect(pickMatch(homes, ['newer'])).toEqual({ kind: 'ask' });
+      expect(pickMatch(homes, ['newer', 'cost'])).toMatchObject({ home: { name: 'cheap' } });
+    }
+    expect(comparablePriorities([cheap, big])).toContain('newer');
   });
 
   it('đánh dấu số tốt nhất, bỏ qua dòng không so được', () => {

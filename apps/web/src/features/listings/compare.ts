@@ -71,9 +71,24 @@ function scores(values: (number | null)[], better: Better): number[] {
   });
 }
 
-/** Căn hợp nhất với điều khách chọn, mỗi điều nặng như nhau. Chỉ xét nhà còn bán. */
-export function pickMatch<T extends RankedFacts>(homes: T[], chosen: Priority[]): Verdict<T> {
-  const forSale = homes.filter(({ status }) => status === 'active');
+const isForSale = ({ status }: RankedFacts) => status === 'active';
+
+/** Những điều so được: ít nhất hai nhà còn bán có ghi số đó. Không đủ số mà vẫn so thì thành "hợp như nhau". */
+export function comparablePriorities(homes: RankedFacts[]): Priority[] {
+  const forSale = homes.filter(isForSale);
+  return PRIORITIES.filter(
+    (priority) => forSale.filter((home) => MEASURES[priority].of(home) !== null).length > 1,
+  );
+}
+
+/**
+ * Căn hợp nhất với điều khách chọn, mỗi điều nặng như nhau. Chỉ xét nhà còn bán; điều không đủ số liệu
+ * thì bỏ qua.
+ */
+export function pickMatch<T extends RankedFacts>(homes: T[], wanted: Priority[]): Verdict<T> {
+  const forSale = homes.filter(isForSale);
+  const comparable = comparablePriorities(homes);
+  const chosen = wanted.filter((priority) => comparable.includes(priority));
   const [first, second] = forSale;
   if (!first) return { kind: 'noneForSale' };
   if (!second) return { kind: 'onlyOne', home: first };

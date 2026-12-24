@@ -47,22 +47,37 @@ export const agentPageSchema = z.object({
   meta: cursorMetaSchema,
 });
 
-const awayUntilSchema = z.iso.date().nullable();
-export const MAX_AWAY_DAYS = 365;
-/** `null` là đi làm lại. Nới một ngày vì ngày của người dùng có thể lệch với UTC. */
-export const setAwaySchema = z.object({
-  until: z.iso
-    .date()
-    .refine((day) => day >= isoDay(-1) && day <= isoDay(MAX_AWAY_DAYS + 1), 'Choose another day')
-    .nullable(),
+/** Kỳ nghỉ đang diễn ra hoặc sắp tới. */
+const awaySchema = z.object({
+  /** Ngày nghỉ đầu tiên khi chưa tới. `null` khi đang nghỉ hoặc không có kỳ nghỉ. */
+  awayFrom: z.iso.date().nullable(),
+  /** Ngày nghỉ cuối cùng, tính cả ngày đó. `null` khi không có kỳ nghỉ. */
+  awayUntil: z.iso.date().nullable(),
 });
+export type Away = z.infer<typeof awaySchema>;
+export const MAX_AWAY_DAYS = 365;
+/**
+ * `from` là `null` thì nghỉ ngay. `until` là `null` thì đi làm lại. Nới một ngày vì ngày của người dùng
+ * có thể lệch với UTC.
+ */
+export const setAwaySchema = z
+  .object({
+    from: z.iso.date().nullable().default(null),
+    until: z.iso
+      .date()
+      .refine((day) => day >= isoDay(-1) && day <= isoDay(MAX_AWAY_DAYS + 1), 'Choose another day')
+      .nullable(),
+  })
+  .refine(({ from, until }) => !from || !until || from <= until, {
+    path: ['until'],
+    message: 'The last day comes before the first day',
+  });
 export type SetAwayInput = z.infer<typeof setAwaySchema>;
 
 /** Hồ sơ của chính agent, kể cả khi chưa đăng. */
 export const agentProfileSchema = agentSchema.omit({ id: true }).extend({
   isPublished: z.boolean(),
-  /** Ngày nghỉ cuối cùng. `null` khi đang đi làm. */
-  awayUntil: awayUntilSchema,
+  ...awaySchema.shape,
   /** `false` khi máy chủ chưa có kho ảnh. */
   canUploadPhoto: z.boolean(),
 });
@@ -91,7 +106,7 @@ export const staffMemberSchema = z.object({
   role: roleSchema,
   mfaEnabled: z.boolean(),
   isLocked: z.boolean(),
-  awayUntil: awayUntilSchema,
+  ...awaySchema.shape,
   /** Chính người đang xem: tự tắt ở trang tài khoản, cần mật khẩu. */
   isSelf: z.boolean(),
 });

@@ -42,7 +42,7 @@ export function SendHomes({ client }: { client: Client }) {
             {t('homeSet.send')}
           </Button>
         </DialogTrigger>
-        <DialogContent>
+        <DialogContent className="max-w-3xl">
           <DialogTitle className="font-display text-h1 font-light break-words">
             {t('homeSet.sendTo', { name })}
           </DialogTitle>
@@ -94,7 +94,7 @@ function SendForm({ clientId, onSent }: { clientId: string; onSent: (sent: Sent)
   return (
     <form
       noValidate
-      className="mt-6 flex flex-col gap-4"
+      className="mt-6 grid gap-x-8 gap-y-4 sm:grid-cols-2"
       onSubmit={(event) => {
         event.preventDefault();
         if (picked.length === 0) {
@@ -111,23 +111,50 @@ function SendForm({ clientId, onSent }: { clientId: string; onSent: (sent: Sent)
       }}
     >
       <HomePicker clientId={clientId} picked={picked} onToggle={toggle} />
-      <FieldError>{isMissingHome ? t('homeSet.chooseOne') : null}</FieldError>
-      <Field>
-        <FieldLabel htmlFor={`${id}-message`}>{t('homeSet.message')}</FieldLabel>
-        <Textarea
-          id={`${id}-message`}
-          rows={3}
-          maxLength={500}
-          value={message}
-          onChange={(event) => setMessage(event.target.value)}
-        />
-      </Field>
-      <FieldError>
-        {send.isError ? t(send.isHomeGone ? 'homeSet.homeGone' : 'homeSet.failed') : null}
-      </FieldError>
-      <Button type="submit" loading={send.isPending}>
-        {t('homeSet.submit')}
-      </Button>
+      <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex flex-col gap-2">
+          <p role="status" className="text-small font-medium">
+            {t('homeSet.picked', { chosen: picked.length, max: MAX_SET_HOMES })}
+          </p>
+          <ul className="flex flex-col gap-1 empty:hidden">
+            {picked.map((home) => (
+              <li
+                key={home.id}
+                className="flex items-center justify-between gap-2 rounded-md bg-primary-soft ps-3 font-medium"
+              >
+                <span className="min-w-0 py-2 break-words">{home.addressLine}</span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t('homeSet.remove', { address: home.addressLine })}
+                  onClick={() => toggle(home)}
+                >
+                  <X aria-hidden className="size-5" />
+                </Button>
+              </li>
+            ))}
+          </ul>
+          <FieldError>{isMissingHome ? t('homeSet.chooseOne') : null}</FieldError>
+        </div>
+        <Field>
+          <FieldLabel htmlFor={`${id}-message`}>{t('homeSet.message')}</FieldLabel>
+          <Textarea
+            id={`${id}-message`}
+            rows={5}
+            maxLength={500}
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+          />
+        </Field>
+      </div>
+      <div className="flex flex-col gap-2 sm:col-span-2 sm:items-end">
+        <FieldError>
+          {send.isError ? t(send.isHomeGone ? 'homeSet.homeGone' : 'homeSet.failed') : null}
+        </FieldError>
+        <Button type="submit" loading={send.isPending}>
+          {t('homeSet.submit')}
+        </Button>
+      </div>
     </form>
   );
 }
@@ -138,7 +165,7 @@ interface HomePickerProps {
   onToggle: (home: ManagedListing) => void;
 }
 
-/** Gõ để tìm, mỗi lần hiện năm nhà khớp nhất. Nhà đã chọn nằm riêng ở trên nên tìm tiếp không mất. */
+/** Gõ để tìm, mỗi lần hiện năm nhà khớp nhất. Nhà đã chọn nằm riêng một cột nên tìm tiếp không mất. */
 function HomePicker({ clientId, picked, onToggle }: HomePickerProps) {
   const { t } = useTranslation();
   const id = useId();
@@ -153,27 +180,7 @@ function HomePicker({ clientId, picked, onToggle }: HomePickerProps) {
   const isFull = picked.length >= MAX_SET_HOMES;
   return (
     <fieldset className="flex min-w-0 flex-col gap-2">
-      <legend className="mb-1 text-small font-medium">
-        {t('homeSet.picked', { chosen: picked.length, max: MAX_SET_HOMES })}
-      </legend>
-      <ul className="flex flex-col gap-1 empty:hidden">
-        {picked.map((home) => (
-          <li
-            key={home.id}
-            className="flex items-center justify-between gap-2 rounded-md bg-primary-soft ps-3 font-medium"
-          >
-            <span className="min-w-0 py-2 break-words">{home.addressLine}</span>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={t('homeSet.remove', { address: home.addressLine })}
-              onClick={() => onToggle(home)}
-            >
-              <X aria-hidden className="size-5" />
-            </Button>
-          </li>
-        ))}
-      </ul>
+      <legend className="mb-1 text-small font-medium">{t('client.homeSearch')}</legend>
       <label htmlFor={id} className="sr-only">
         {t('client.homeSearch')}
       </label>

@@ -17,7 +17,7 @@ import { useIsSaved, useSearchGroup, useSearchGroupHomes } from '../hooks';
 import { GroupInvite } from './group-invite';
 import { GroupLeave } from './group-leave';
 import { ListingCard } from './listing-card';
-import { ListingGrid, ListingGridSkeleton } from './listing-grid';
+import { INNER_CARD, ListingGrid, ListingGridSkeleton, ListingWithActions } from './listing-grid';
 
 /** Trang tìm nhà chung: ai đang tìm cùng, và nhà của cả nhóm, căn cùng thích đứng trước. */
 export function Together() {
@@ -96,10 +96,12 @@ function GroupHomes({ size }: { size: number }) {
     >
       <ListingGrid>
         {data.map((home) => (
-          <li key={home.id} className="row-span-2 grid grid-rows-subgrid gap-y-1">
-            <ListingCard listing={home} />
+          <ListingWithActions
+            key={home.id}
+            card={<ListingCard listing={home} className={INNER_CARD} />}
+          >
             <SavedBy home={home} size={size} />
-          </li>
+          </ListingWithActions>
         ))}
       </ListingGrid>
       <Pagination meta={meta} onPage={(next) => void setPage(next)} />

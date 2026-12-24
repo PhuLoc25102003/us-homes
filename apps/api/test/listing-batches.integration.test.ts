@@ -226,6 +226,21 @@ describe('CSV', () => {
     });
   });
 
+  it('file ngăn cột bằng dấu chấm phẩy: dấu phẩy trong mô tả không làm lệch cột', async () => {
+    const { agent } = await team();
+    await prisma.listing.deleteMany();
+    const csv = [
+      'Address;City;State;ZIP;Price;Type;Bedrooms;Bathrooms;Description;Year built',
+      '1 Oak St;Austin;TX;78701;450000;Condo;3;2;Bright, quiet, near parks;1990',
+    ].join('\r\n');
+    const { body } = await send(agent, { csv, start: 0 }).expect(200);
+    expect(body.data).toMatchObject({ created: 1, skipped: [] });
+    expect(await prisma.listing.findFirst()).toMatchObject({
+      description: 'Bright, quiet, near parks',
+      yearBuilt: 1990,
+    });
+  });
+
   it('nhà trùng của công ty khác không bị lộ', async () => {
     const { agent, outsider } = await team();
     await send(agent, { csv: csvOf(row('1 Oak St')), start: 0 }).expect(200);
@@ -285,6 +300,17 @@ describe('CSV', () => {
     expect(text).not.toContain('Main St');
     const theirs = await http().get(`${URL}/export`).set(outsider.auth).expect(200);
     expect(theirs.text).not.toContain('Pine St');
+
+    const excel = await http()
+      .get(`${URL}/export?status=off_market&format=xlsx`)
+      .set(agent.auth)
+      .responseType('blob')
+      .expect('content-type', /spreadsheetml/)
+      .expect('content-disposition', /homes\.xlsx/)
+      .expect('cache-control', 'no-store')
+      .expect(200);
+    // File .xlsx là file nén, luôn bắt đầu bằng `PK`.
+    expect((excel.body as Buffer).subarray(0, 2).toString()).toBe('PK');
 
     // Excel bỏ số 0 ở đầu ZIP.
     const { body } = await send(outsider, { csv: text.replace('07102', '7102'), start: 0 });

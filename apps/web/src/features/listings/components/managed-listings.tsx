@@ -17,7 +17,7 @@ import { AppLink } from '@/components/common/app-link';
 import { ChipFilter } from '@/components/common/link-filter';
 import { ListToolbar } from '@/components/common/list-toolbar';
 import { LocalTime } from '@/components/common/local-time';
-import { FRAME, LIST_ROW } from '@/components/common/message-list';
+import { FRAME, LIST_ROW } from '@/components/common/frame';
 import { Pagination } from '@/components/common/pagination';
 import { EmptyState, LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
@@ -29,6 +29,7 @@ import { cn, formatUsd } from '@/lib/utils';
 import { useManagedListings } from '../hooks';
 import {
   agentHomesFilter,
+  EVERYONE,
   managedParsers,
   serializeManaged,
   toManagedFilter,
@@ -127,16 +128,15 @@ function ManagedRow({ listing, from, selection }: RowProps) {
         <p className="text-small text-text-muted">{`${city}, ${state} ${postalCode}`}</p>
         <p className="text-small text-text-muted">
           {/* Nhà có khách hỏi thì nổi lên giữa những nhà chưa có. */}
-          <span className={cn(listing.leadCount > 0 && 'font-medium text-primary')}>
-            {t('manage.leads', { count: listing.leadCount })}
-          </span>
-          {[
-            '',
-            t('manage.saves', { count: listing.savedCount }),
-            listing.agentName
-              ? t('manage.agent', { name: listing.agentName })
-              : t('manage.noAgent'),
-          ].join(' · ')}
+          {listing.leadCount === null || listing.savedCount === null ? null : (
+            <>
+              <span className={cn(listing.leadCount > 0 && 'font-medium text-primary')}>
+                {t('manage.leads', { count: listing.leadCount })}
+              </span>
+              {` · ${t('manage.saves', { count: listing.savedCount })} · `}
+            </>
+          )}
+          {listing.agentName ? t('manage.agent', { name: listing.agentName }) : t('manage.noAgent')}
         </p>
       </div>
       <div className="col-start-2 flex flex-wrap items-center gap-x-3 gap-y-1 xl:col-start-3 xl:flex-col xl:items-start">
@@ -233,7 +233,9 @@ export function ManagedListings({ viewer }: { viewer: Viewer }) {
   const { t } = useTranslation();
   const toPath = useLocalePath();
   const [state, setState] = useQueryStates(managedParsers);
-  const listFilter = toManagedFilter(state);
+  // Agent vào là thấy nhà mình bán; nhà của đồng nghiệp chỉ để xem, khi chọn mới hiện.
+  const mineId = viewer.canAssign ? undefined : viewer.id || undefined;
+  const listFilter = toManagedFilter(state, mineId);
   const query = useManagedListings(listFilter);
   // Đổi trang hay bộ lọc thì bỏ chọn: không ai nhớ mình đã chọn gì ở chỗ không còn thấy.
   const listKey = serializeManaged(state);
@@ -266,13 +268,13 @@ export function ManagedListings({ viewer }: { viewer: Viewer }) {
                 ? [
                     {
                       label: t('assign.homeAgent'),
-                      value: agent ?? '',
+                      value: agent === mineId ? '' : (agent ?? ''),
                       onChange: (value: string) => filter({ agent: value || null }),
                       options: viewer.canAssign
                         ? people
                         : [
-                            { value: '', label: t('manage.allHomes') },
-                            { value: viewer.id, label: t('manage.myHomes') },
+                            { value: '', label: t('manage.myHomes') },
+                            { value: EVERYONE, label: t('manage.allHomes') },
                           ],
                     },
                   ]

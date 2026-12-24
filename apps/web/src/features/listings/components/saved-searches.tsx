@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AppLink } from '@/components/common/app-link';
 import { AccountError } from '@/components/common/account-error';
-import { FRAME, LIST_ROW } from '@/components/common/message-list';
+import { FRAME, LIST_ROW } from '@/components/common/frame';
 import { LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -80,7 +80,7 @@ export function SavedSearches() {
     return <AccountError error={searches.error} onRetry={() => void searches.refetch()} />;
   }
   if (searches.data.length === 0) {
-    return <p className="text-text-muted">{t('searches.empty')}</p>;
+    return <p className={cn(FRAME, 'p-4 text-text-muted sm:px-5')}>{t('searches.empty')}</p>;
   }
   return (
     <ul className={FRAME}>

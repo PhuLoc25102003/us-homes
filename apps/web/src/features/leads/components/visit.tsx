@@ -6,7 +6,7 @@ import { CalendarPlus, CircleCheck } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
-import { FRAME } from '@/components/common/message-list';
+import { FRAME } from '@/components/common/frame';
 import { PageHeading } from '@/components/common/page-heading';
 import { EmptyState, ErrorState, LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';

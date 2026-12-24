@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { assignedAgentSchema } from './agent';
-import { envelope } from './api';
+import { envelope, fileFormatSchema } from './api';
 import { appLocaleSchema, emailSchema } from './auth';
 import { turnstileTokenSchema } from './bot-check';
 import { isoDay } from './iso-day';
@@ -92,7 +92,10 @@ export type TourQuery = z.infer<typeof tourQuerySchema>;
 /** Một file CSV chỉ có chừng này tin mới nhất. */
 export const LEAD_EXPORT_LIMIT = 10_000;
 /** Ngôn ngữ của tên cột. */
-export const leadExportQuerySchema = z.object({ locale: appLocaleSchema.default('en') });
+export const leadExportQuerySchema = z.object({
+  locale: appLocaleSchema.default('en'),
+  format: fileFormatSchema,
+});
 export type LeadExportQuery = z.infer<typeof leadExportQuerySchema>;
 
 export const inboxCountsSchema = z.object({

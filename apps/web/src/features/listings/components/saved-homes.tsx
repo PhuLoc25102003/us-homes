@@ -13,11 +13,10 @@ import { cn } from '@/lib/utils';
 import { compareParser, MAX_COMPARED, MIN_COMPARED, serializeCompared } from '../compare';
 import { useSavedHomes } from '../hooks';
 import { CompareBar, CompareToggle } from './compare-picker';
-import { HomeNote } from './home-note';
+import { HomeNotes } from './home-notes';
 import { ListingCard } from './listing-card';
-import { ListingGrid, ListingGridSkeleton } from './listing-grid';
+import { INNER_CARD, ListingGrid, ListingGridSkeleton, ListingWithActions } from './listing-grid';
 import { PriceEmailToggle } from './price-email-toggle';
-import { VisitLink } from './visit-link';
 
 /** `canCompare` theo cờ `compareHomes`. */
 export function SavedHomes({ canCompare }: { canCompare: boolean }) {
@@ -77,22 +76,23 @@ export function SavedHomes({ canCompare }: { canCompare: boolean }) {
       </div>
       <ListingGrid>
         {saved.data.map((home) => (
-          // Hai hàng con chung với cả lưới: mở ghi chú của một nhà không kéo giãn thẻ bên cạnh.
-          <li key={home.id} className="row-span-2 grid grid-rows-subgrid gap-y-1">
-            <ListingCard
-              listing={home}
-              className={cn(picked.includes(home.id) && 'outline-3 outline-primary')}
-              onPhoto={
-                showCompare ? (
-                  <CompareToggle home={home} picked={picked} onChange={setPicked} />
-                ) : null
-              }
-            />
-            <div className="flex flex-col">
-              <VisitLink home={home} />
-              <HomeNote home={home} />
-            </div>
-          </li>
+          <ListingWithActions
+            key={home.id}
+            className={cn(picked.includes(home.id) && 'outline-3 outline-primary')}
+            card={
+              <ListingCard
+                listing={home}
+                className={INNER_CARD}
+                onPhoto={
+                  showCompare ? (
+                    <CompareToggle home={home} picked={picked} onChange={setPicked} />
+                  ) : null
+                }
+              />
+            }
+          >
+            <HomeNotes home={home} />
+          </ListingWithActions>
         ))}
       </ListingGrid>
       {showCompare ? (

@@ -530,6 +530,7 @@ export class ListingsRepository extends BaseRepository {
       take,
       select: {
         ...EDITABLE_SELECT,
+        agentId: true,
         agent: { select: { displayName: true } },
         _count: { select: { saved: true, leads: true } },
       },

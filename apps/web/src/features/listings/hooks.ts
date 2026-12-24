@@ -486,17 +486,16 @@ export function useBulkListings() {
   });
 }
 
-/** File CSV của mọi nhà đang lọc, không chỉ trang đang xem. */
+/** File Excel của mọi nhà đang lọc, không chỉ trang đang xem. */
 export function useDownloadHomes() {
   return useMutation({
     mutationFn: async ({ page: _page, limit: _limit, ...query }: ManagedFilter) => {
       const { data, error, response } = await browserApi.GET('/api/v1/listings/export', {
-        params: { query },
-        // Đọc dạng chữ thì mất dấu BOM mà Excel cần.
+        params: { query: { ...query, format: 'xlsx' } },
         parseAs: 'blob',
       });
       if (!data) throw toHttpError(response.status, error);
-      downloadFile('homes.csv', data);
+      downloadFile('homes.xlsx', data);
     },
   });
 }
@@ -510,7 +509,7 @@ async function sendCsv(body: ImportListingsInput): Promise<ImportResult> {
 const isCsvInvalid = (error: unknown) =>
   error instanceof HttpError && (error.code === ERROR_CODES.CSV_INVALID || error.status === 413);
 
-/** Kiểm tra file CSV, chưa thêm nhà nào. */
+/** Kiểm tra file, chưa thêm nhà nào. */
 export function useCheckCsv() {
   const mutation = useMutation({
     mutationFn: ({ csv, agentId }: Omit<ImportListingsInput, 'start'>) => sendCsv({ csv, agentId }),

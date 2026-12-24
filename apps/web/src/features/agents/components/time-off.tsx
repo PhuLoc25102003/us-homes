@@ -1,6 +1,6 @@
 'use client';
 
-import { MAX_AWAY_DAYS } from '@homes/shared';
+import { MAX_AWAY_DAYS, type Away } from '@homes/shared';
 import { Palmtree } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,75 +15,118 @@ import { useLocale } from '@/lib/use-locale';
 import { localDay } from '@/lib/utils';
 import { useAgentProfile, useSetAway } from '../hooks';
 
-interface Props {
+interface Props extends Away {
   /** Trống là chính mình. */
   id?: string;
-  awayUntil: string | null;
 }
 
-/** Đặt hoặc bỏ ngày nghỉ. Hết ngày thì tự đi làm lại nên không cần nhớ tắt. */
-export function TimeOff({ id, awayUntil }: Props) {
+interface FormProps extends Away {
+  isSaving: boolean;
+  onSave: (from: string, until: string) => void;
+}
+
+/** Nằm trong bảng chỉ dựng khi mở, nên lần mở nào cũng bắt đầu từ kỳ nghỉ đang lưu. */
+function TimeOffForm({ awayFrom, awayUntil, isSaving, onSave }: FormProps) {
+  const { t } = useTranslation();
+  const id = useId();
+  const today = localDay(0);
+  const [from, setFrom] = useState(awayFrom ?? today);
+  const [until, setUntil] = useState(awayUntil ?? '');
+  const max = localDay(MAX_AWAY_DAYS);
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSave(from, until);
+      }}
+    >
+      <Field>
+        <FieldLabel htmlFor={`${id}-from`}>{t('away.firstDay')}</FieldLabel>
+        <Input
+          id={`${id}-from`}
+          type="date"
+          required
+          min={today}
+          max={max}
+          value={from}
+          onChange={(event) => setFrom(event.target.value)}
+        />
+      </Field>
+      <Field>
+        <FieldLabel htmlFor={`${id}-until`}>{t('away.lastDay')}</FieldLabel>
+        <Input
+          id={`${id}-until`}
+          type="date"
+          required
+          min={from > today ? from : today}
+          max={max}
+          value={until}
+          onChange={(event) => setUntil(event.target.value)}
+        />
+      </Field>
+      <Button type="submit" loading={isSaving}>
+        {t('away.save')}
+      </Button>
+    </form>
+  );
+}
+
+/** Đặt hoặc bỏ kỳ nghỉ, một ngày hay nhiều ngày. Hết ngày cuối thì tự đi làm lại nên không cần nhớ tắt. */
+export function TimeOff({ id, awayFrom, awayUntil }: Props) {
   const { t } = useTranslation();
   const locale = useLocale();
-  const inputId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const setAway = useSetAway(id);
-  const save = (until: string | null) =>
-    setAway.mutate(until, {
-      onSuccess: () => {
-        setIsOpen(false);
-        toast.success(
-          until ? t('away.saved', { day: formatDay(until, locale) }) : t('away.cleared'),
-        );
+  const day = (value: string) => formatDay(value, locale);
+  const save = (from: string | null, until: string | null) =>
+    setAway.mutate(
+      { from, until },
+      {
+        onSuccess: () => {
+          setIsOpen(false);
+          if (!until) toast.success(t('away.cleared'));
+          else if (from) toast.success(t('away.savedBetween', { from: day(from), to: day(until) }));
+          else toast.success(t('away.saved', { day: day(until) }));
+        },
+        onError: () => toast.error(t('staff.changeError')),
       },
-      onError: () => toast.error(t('staff.changeError')),
-    });
+    );
+  const label = () => {
+    if (!awayUntil) return t('away.set');
+    return awayFrom
+      ? t('away.between', { from: day(awayFrom), to: day(awayUntil) })
+      : t('away.until', { day: day(awayUntil) });
+  };
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Popover open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
           <Button variant="secondary" className="h-auto text-start whitespace-normal">
             <Palmtree aria-hidden className="size-5 shrink-0" />
-            {awayUntil ? t('away.until', { day: formatDay(awayUntil, locale) }) : t('away.set')}
+            {label()}
           </Button>
         </PopoverTrigger>
         <PopoverContent aria-label={t('away.title')}>
-          <form
-            className="flex flex-col gap-3"
-            onSubmit={(event) => {
-              event.preventDefault();
-              const picked = new FormData(event.currentTarget).get('until');
-              if (typeof picked === 'string' && picked) save(picked);
-            }}
-          >
-            <Field>
-              <FieldLabel htmlFor={inputId}>{t('away.lastDay')}</FieldLabel>
-              <Input
-                id={inputId}
-                type="date"
-                name="until"
-                required
-                min={localDay(0)}
-                max={localDay(MAX_AWAY_DAYS)}
-                defaultValue={awayUntil ?? ''}
-              />
-            </Field>
-            <Button type="submit" loading={setAway.isPending}>
-              {t('away.save')}
-            </Button>
-          </form>
+          <TimeOffForm
+            awayFrom={awayFrom}
+            awayUntil={awayUntil}
+            isSaving={setAway.isPending}
+            // Từ hôm nay thì nghỉ ngay, không chờ máy chủ sang ngày mới theo giờ Mỹ.
+            onSave={(from, until) => save(from > localDay(0) ? from : null, until)}
+          />
         </PopoverContent>
       </Popover>
       {awayUntil ? (
-        <Button variant="ghost" loading={setAway.isPending} onClick={() => save(null)}>
-          {t('away.back')}
+        <Button variant="ghost" loading={setAway.isPending} onClick={() => save(null, null)}>
+          {t(awayFrom ? 'away.cancel' : 'away.back')}
         </Button>
       ) : null}
     </div>
   );
 }
 
-/** Phần báo nghỉ của chính mình, trên trang hồ sơ. Tải hay lỗi thì form hồ sơ ngay dưới đã báo. */
+/** Phần báo nghỉ của chính mình, trên trang hồ sơ. Tải hay lỗi thì form hồ sơ ngay trên đã báo. */
 export function OwnTimeOff() {
   const { t } = useTranslation();
   const { data: profile } = useAgentProfile();
@@ -91,7 +134,7 @@ export function OwnTimeOff() {
   return (
     <SettingsSection id="time-off" title={t('away.title')}>
       <p className="text-text-muted">{t('away.hint')}</p>
-      <TimeOff awayUntil={profile.awayUntil} />
+      <TimeOff awayFrom={profile.awayFrom} awayUntil={profile.awayUntil} />
     </SettingsSection>
   );
 }

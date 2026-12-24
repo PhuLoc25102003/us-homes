@@ -35,7 +35,9 @@ export default async function ManageHomesPage({
   const canAssign = user?.role === 'BROKER_ADMIN' || user?.role === 'ADMIN';
   await Promise.all([
     ...(canAssign ? [queryClient.prefetchQuery(assigneesOptions(api))] : []),
-    queryClient.prefetchQuery(managedListingsOptions(toManagedFilter(state), api)),
+    queryClient.prefetchQuery(
+      managedListingsOptions(toManagedFilter(state, canAssign ? undefined : user?.id), api),
+    ),
   ]);
   return (
     <>

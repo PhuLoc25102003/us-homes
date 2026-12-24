@@ -10,9 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { useRename } from '../hooks';
-import { isAgent } from '../queries';
 
-/** Sửa tên của chính mình. */
+/** Sửa tên của chính mình, cho người không có hồ sơ công khai. */
 export function NameForm({ user }: { user: AuthUser }) {
   const { t } = useTranslation();
   const id = useId();
@@ -27,7 +26,6 @@ export function NameForm({ user }: { user: AuthUser }) {
     : rename.isError
       ? t('settings.nameFailed')
       : null;
-  const isPublic = isAgent(user);
   return (
     <form
       noValidate
@@ -42,14 +40,9 @@ export function NameForm({ user }: { user: AuthUser }) {
           id={id}
           autoComplete="name"
           invalid={Boolean(errors.displayName)}
-          aria-describedby={error ? `${id}-error` : isPublic ? `${id}-hint` : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
           {...form.register('displayName')}
         />
-        {isPublic ? (
-          <p id={`${id}-hint`} className="text-small text-text-muted">
-            {t('settings.nameHint')}
-          </p>
-        ) : null}
         <FieldError id={`${id}-error`}>{error}</FieldError>
       </Field>
       <Button

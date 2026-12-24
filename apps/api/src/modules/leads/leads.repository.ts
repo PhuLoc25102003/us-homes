@@ -77,7 +77,9 @@ const OWNER_SELECT = {
   addressLine: true,
   city: true,
   state: true,
-  agent: { select: { email: true, deletedAt: true, lockedAt: true, awayUntil: true } },
+  agent: {
+    select: { email: true, deletedAt: true, lockedAt: true, awayFrom: true, awayUntil: true },
+  },
 } satisfies Prisma.ListingSelect;
 
 /** Agent chỉ thấy lead được giao; quản lý công ty thấy lead của cả công ty. */

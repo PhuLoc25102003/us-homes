@@ -15,6 +15,7 @@ import { useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccountError } from '@/components/common/account-error';
 import { AppLink } from '@/components/common/app-link';
+import { FRAME } from '@/components/common/frame';
 import { EmptyState, ErrorState, LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -24,6 +25,7 @@ import { cn, formatNumber, formatUsd } from '@/lib/utils';
 import {
   bestIndexes,
   compareParser,
+  comparablePriorities,
   isDifferent,
   MIN_COMPARED,
   monthlyPayment,
@@ -43,7 +45,7 @@ const VALUE_CELL = cn(CELL, 'max-sm:pt-9');
  */
 const NAME_CELL = cn(
   CELL,
-  'sticky start-0 z-1 text-small font-normal text-text-muted max-sm:w-px max-sm:p-0 sm:w-44 sm:min-w-44 sm:bg-bg sm:ps-0',
+  'sticky start-0 z-1 text-small font-normal text-text-muted max-sm:w-px max-sm:p-0 sm:w-44 sm:min-w-44 sm:bg-surface sm:ps-5',
 );
 const NAME = 'max-sm:absolute max-sm:top-2.5 max-sm:start-3 max-sm:whitespace-nowrap';
 
@@ -175,7 +177,12 @@ export function CompareHomes() {
   return (
     <div className="flex flex-col gap-6">
       {gone ? <p role="status">{gone}</p> : null}
-      <CompareVerdict verdict={verdict} priorities={priorities} onChange={setPriorities} />
+      <CompareVerdict
+        verdict={verdict}
+        comparable={comparablePriorities(compared.homes)}
+        priorities={priorities}
+        onChange={setPriorities}
+      />
       <CompareTable
         homes={compared.homes}
         mine={mine}
@@ -230,7 +237,7 @@ function CompareTable({
         role="region"
         aria-labelledby={id}
         tabIndex={0}
-        className="relative overflow-x-auto"
+        className={cn(FRAME, 'relative overflow-x-auto [&_tbody>tr:last-child>*]:border-b-0')}
       >
         <table className="w-full border-separate border-spacing-0">
           <caption id={id} className="sr-only">
@@ -294,7 +301,7 @@ function CompareTable({
                     key={home.id}
                     className={cn(
                       VALUE_CELL,
-                      'max-w-72 break-words whitespace-pre-line',
+                      'max-w-72 wrap-anywhere whitespace-pre-line',
                       tint(home),
                     )}
                   >

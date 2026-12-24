@@ -537,51 +537,48 @@ test('a buyer writes a note and compares saved homes', async ({ page }) => {
     .filter({ has: page.locator('article') });
   await expect(cards).toHaveCount(3);
 
-  await cards.nth(0).getByRole('button', { name: 'Add a note' }).click();
-  await expect(cards.nth(0).getByLabel('Your note')).toBeFocused();
-  await page.keyboard.type('Quiet street, small yard');
-  await expect(cards.nth(0).getByRole('status')).toHaveText(/^Saved/);
-  // Xong thì thu lại thành chữ, vẫn còn sau khi tải lại, bấm vào là sửa tiếp.
-  await cards.nth(0).getByRole('button', { name: 'Done' }).click();
-  const written = cards.nth(0).getByRole('button', { name: /^Quiet street, small yard/ });
-  await expect(written).toBeFocused();
-  await page.reload();
-  await written.click();
-  await expect(cards.nth(0).getByLabel('Your note')).toHaveValue('Quiet street, small yard');
-  await page.keyboard.press('Escape');
-
-  // Sổ đi xem: bấm là lưu, bấm lại là bỏ, còn sau khi tải lại, và hiện ở thẻ nhà.
-  await cards
-    .nth(0)
-    .getByRole('link', { name: /^Visit notes/ })
-    .click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Visit notes' })).toBeVisible();
+  // Ghi chú, điểm và danh sách kiểm tra chung một hộp, mở ngay trên trang. Bấm là lưu, bấm lại là bỏ.
+  const notes = page.getByRole('dialog', { name: 'Notes', exact: true });
+  await cards.nth(0).getByRole('button', { name: 'Add notes' }).click();
+  await expect(page).toHaveURL(/\/account\/saved\?notes=\w+$/);
+  await expect(notes.getByLabel('Your note')).toBeFocused();
+  await page.keyboard.type(`Quiet street, small yard ${'x'.repeat(200)}`);
   const mark = (item: string, name: string) =>
-    page.getByRole('group', { name: item }).getByRole('button', { name });
-  await page.getByRole('radio', { name: '4' }).check({ force: true });
+    notes.getByRole('group', { name: item }).getByRole('button', { name });
+  await notes.getByRole('radio', { name: '4' }).check({ force: true });
   await mark('Roof and gutters', 'Good').click();
   await mark('Water pressure', 'Problem').click();
   await mark('Parking', 'Good').click();
   await mark('Parking', 'Good').click();
-  await expect(page.getByRole('status').filter({ hasText: '2 of 15 checked' })).toBeVisible();
-  await page.reload();
-  await expect(page.getByRole('radio', { name: '4' })).toBeChecked();
-  await expect(mark('Water pressure', 'Problem')).toHaveAttribute('aria-pressed', 'true');
-  await expect(mark('Parking', 'Good')).toHaveAttribute('aria-pressed', 'false');
+  await expect(notes.getByText('2 of 15 checked')).toBeVisible();
+  await expect(notes.getByRole('status')).toHaveText(/^Saved/);
   await settle(page);
   await expectAccessible(page);
-  await page.getByRole('main').getByRole('link', { name: 'Saved homes' }).click();
-  await expect(cards.nth(0).getByRole('link', { name: /^4 of 5, 1 problem/ })).toBeVisible();
 
-  // Mở ra mà không ghi gì thì rời ô là đóng lại, và các thẻ luôn cao bằng nhau.
-  await cards.nth(1).getByRole('button', { name: 'Add a note' }).click();
-  await expect(cards.nth(1).getByLabel('Your note')).toBeFocused();
+  // Tải lại thì hộp vẫn mở với đúng điều đã ghi.
+  await page.reload();
+  await expect(notes.getByLabel('Your note')).toHaveValue(/^Quiet street, small yard/);
+  await expect(notes.getByRole('radio', { name: '4' })).toBeChecked();
+  await expect(mark('Water pressure', 'Problem')).toHaveAttribute('aria-pressed', 'true');
+  await expect(mark('Parking', 'Good')).toHaveAttribute('aria-pressed', 'false');
+  await notes.getByRole('button', { name: 'Done' }).click();
+  await expect(notes).toBeHidden();
+  await expect(page).toHaveURL(/\/account\/saved$/);
+
+  // Thẻ tóm tắt điều đã ghi. Chữ dài không có dấu cách cũng không tràn ra ngoài thẻ.
+  const written = cards.nth(0).getByRole('button', { name: /4 of 5, 1 problem.*Quiet street/ });
+  await expect(written).toBeVisible();
+  const inside = await cards.nth(0).evaluate((card) => {
+    const edge = card.getBoundingClientRect().right;
+    return [...card.querySelectorAll('button span')].every(
+      (part) => part.getBoundingClientRect().right <= edge,
+    );
+  });
+  expect(inside).toBe(true);
   const heights = await cards
     .locator('article')
     .evaluateAll((all) => all.map((card) => Math.round(card.getBoundingClientRect().height)));
   expect(new Set(heights).size).toBe(1);
-  await page.getByRole('heading', { level: 1 }).click();
-  await expect(cards.nth(1).getByRole('button', { name: 'Add a note' })).toBeVisible();
 
   const bar = page.getByRole('region', { name: 'Compare homes' });
   await expect(bar).toBeHidden();
@@ -1284,7 +1281,9 @@ test('switching the language keeps the theme and the filters', async ({ page }) 
   await page.getByRole('button', { name: 'Switch between light and dark' }).click();
   await expect(html).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('button', { name: 'Language: English' }).click();
-  await page.getByRole('link', { name: 'Español' }).click();
+  // Cờ chỉ để nhìn: đủ 7 cờ, còn tên link vẫn chỉ là tên ngôn ngữ.
+  await expect(page.getByRole('dialog', { name: 'Language' }).locator('li svg.w-6')).toHaveCount(7);
+  await page.getByRole('link', { name: 'Español', exact: true }).click();
   await expect(html).toHaveAttribute('lang', 'es');
   await expect(html).toHaveAttribute('data-theme', 'dark');
   await expect(page).toHaveURL(/\/es\/homes\?beds=2$/);
@@ -1359,4 +1358,55 @@ test('a visitor sees homes they looked at, hides one and asks a ready question',
   await expectAccessible(page);
   await card.getByRole('button', { name: 'Stop hiding 88 Almaden Ct' }).click();
   await expect(main.getByRole('button', { name: 'Hide them again' })).toBeHidden();
+});
+
+test('someone already logged in never sees the log in and sign up forms', async ({ page }) => {
+  const email = `signed-in-${Date.now()}@example.com`;
+  await signUp(page, email, 'a-new-test-password');
+  for (const path of ['/login', '/signup', '/login?step=2']) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/localhost:3100\/account\/saved$/);
+  }
+  await page.goto('/vi/signup');
+  await expect(page).toHaveURL(/\/vi\/account\/saved$/);
+
+  // Vừa đăng nhập xong mà bấm Back cũng không gặp lại form.
+  await page.context().clearCookies();
+  await page.goto('/sell');
+  await page.goto('/login');
+  await logIn(page, email, 'a-new-test-password');
+  await expect(page).toHaveURL(/\/account\/saved$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/sell$/);
+});
+
+test('the landing page opens one home at a time and shows the city being pointed at', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/');
+  const homes = page.getByRole('region', { name: 'Newest homes' }).getByRole('listitem');
+  await expect(homes).toHaveCount(3);
+  // Ô đang mở là ô rộng hơn hẳn các ô còn lại.
+  const open = () =>
+    homes.evaluateAll((items) => {
+      const widths = items.map((item) => item.getBoundingClientRect().width);
+      const narrowest = Math.min(...widths);
+      return widths.flatMap((width, index) => (width > narrowest * 2 ? [index] : []));
+    });
+  await expect.poll(open).toEqual([0]);
+  await homes.nth(2).hover();
+  await expect.poll(open).toEqual([2]);
+  await page.mouse.move(0, 0);
+  await expect.poll(open).toEqual([0]);
+  await homes.nth(0).getByRole('link').focus();
+  await page.keyboard.press('Tab');
+  await expect.poll(open).toEqual([1]);
+
+  const areas = page.getByRole('region', { name: 'Browse by area' });
+  await areas.getByRole('link', { name: /^Seattle/ }).hover();
+  await expect(areas.getByRole('img')).toHaveCount(1);
+  await expect(areas.getByRole('img', { name: /Seattle/ })).toBeVisible();
+  await areas.getByRole('link', { name: /^Miami/ }).focus();
+  await expect(areas.getByRole('img', { name: /Miami/ })).toBeVisible();
 });

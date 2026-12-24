@@ -764,7 +764,7 @@
     "toursMore": "Magpakita ng iba pang tour",
     "toursEmptyTitle": "Walang paparating na tour",
     "toursEmptyHint": "Kapag humiling bumisita ang isang buyer, lalabas dito ang araw hanggang isara mo ang mensahe.",
-    "download": "I-download ang CSV",
+    "download": "I-download ang Excel file",
     "downloaded": "Na-download ang file. Hanggang {{max}} pinakabagong mensahe ang laman nito.",
     "downloadFailed": "Hindi magawa ang file. Pakisubukan ulit.",
     "due": "Tatawagan ngayon",
@@ -774,6 +774,8 @@
     "dueEmptyHint": "Magtakda ng araw ng pagtawag sa kahit anong mensahe at lalabas ito rito sa araw na iyon."
   },
   "profile": {
+    "photoTitle": "Larawan",
+    "detailsTitle": "Mga detalye",
     "title": "Ang pampubliko mong profile",
     "intro": "Nakikita ito ng mga buyer at seller sa home page at sa Mga agent.",
     "name": "Pangalan",
@@ -869,7 +871,7 @@
     "saveName": "I-save ang pangalan",
     "nameSaved": "Napalitan ang pangalan mo.",
     "nameFailed": "Hindi mapalitan ang pangalan mo. Pakisubukan ulit.",
-    "nameHint": "Ginagamit din ng pampubliko mong profile ang pangalang ito."
+    "editInProfile": "Palitan ang pangalan sa Pampublikong profile"
   },
   "twoFactor": {
     "title": "Ilagay ang code mo",
@@ -1194,20 +1196,20 @@
     }
   },
   "note": {
-    "add": "Magdagdag ng tala",
+    "title": "Mga tala",
+    "close": "Isara ang mga tala",
+    "add": "Magdagdag ng mga tala",
     "label": "Tala mo",
     "private": "Ikaw lang ang makakakita nito.",
     "saving": "Sine-save",
     "saved": "Na-save. Ikaw lang ang makakakita nito.",
-    "failed": "Hindi ma-save ang tala mo.",
     "left_one": "{{count}} character na lang",
     "left_other": "{{count}} character na lang",
     "done": "Tapos na",
     "edit": "I-edit ang tala"
   },
   "visit": {
-    "title": "Mga tala sa pagbisita",
-    "intro": "Suriin ang mga ito habang nasa bahay ka. Nase-save ang lahat pagka-tap mo, at ikaw lang ang makakakita.",
+    "title": "Kapag bumisita ka",
     "rating": "Rating mo",
     "notRated": "Walang rating",
     "score": "{{rating}} sa {{max}}",
@@ -1218,8 +1220,6 @@
     "progress": "{{count}} sa {{total}} ang nasuri",
     "offline": "Walang koneksyon. Panatilihing bukas ang pahinang ito at magse-save kami kapag online ka na ulit.",
     "failed": "Hindi ma-save ang huli mong pagbabago.",
-    "emptyTitle": "Wala sa mga naka-save mo ang bahay na ito",
-    "emptyHint": "I-save muna ang bahay, tapos isulat ang mga tala sa pagbisita.",
     "disclaimer": "Tinutulungan ka ng listahang ito na maalala ang nakita mo. Hindi nito pinapalitan ang propesyonal na home inspection.",
     "marks": {
       "good": "Maayos",
@@ -1295,6 +1295,7 @@
       "rooms": "Mas maraming kuwarto",
       "newer": "Mas bagong bahay"
     },
+    "notListed": "Hindi magagamit ang {{choices, list}}: kulang ang datos ng mga bahay na ito.",
     "ask": "Pumili ng isa o higit pa, at ituturo namin ang bahay na pinakabagay.",
     "matchTitle": "Pinakabagay ang {{address}}",
     "match": "Pinakabagay",
@@ -1758,18 +1759,18 @@
   "csv": {
     "open": "Spreadsheet",
     "title": "Mga bahay sa spreadsheet",
-    "hint": "Gumamit ng CSV file mula sa Excel o Google Sheets.",
+    "hint": "Gumagana sa Excel at Google Sheets.",
     "download": "I-download ang mga bahay",
     "downloadCount_one": "I-download ang {{count}} bahay",
     "downloadCount_other": "I-download ang {{count}} bahay",
     "downloadFailed": "Hindi namin nagawa ang file. Subukan ulit.",
     "add": "Magdagdag ng maraming bahay",
-    "stepTemplate": "I-download ang blangkong template.",
+    "stepTemplate": "I-download ang template. May halimbawa sa ikalawang sheet.",
     "stepFill": "Isang bahay bawat row, hanggang {{max}} bahay. Huwag baguhin ang pangalan ng mga column. Active ang ibig sabihin ng blangkong status.",
-    "stepCheck": "I-save bilang CSV at piliin dito. Susuriin muna namin bago magdagdag.",
+    "stepCheck": "I-save ang file at piliin dito. Susuriin muna namin bago magdagdag.",
     "template": "Template",
-    "choose": "Pumili ng CSV file",
-    "invalid": "Hindi namin mabasa ang file na ito. Gamitin ang template, i-save bilang CSV, at hanggang {{max}} bahay lang.",
+    "choose": "Pumili ng file",
+    "invalid": "Hindi namin mabasa ang file na ito. Gamitin ang template, i-save bilang .xlsx o .csv, at hanggang {{max}} bahay lang.",
     "checkFailed": "Hindi namin nasuri ang file. Subukan ulit.",
     "ready_one": "{{count}} bahay ang handang idagdag.",
     "ready_other": "{{count}} bahay ang handang idagdag.",
@@ -1881,9 +1882,13 @@
     "hint": "Habang wala ka, puwedeng mapunta sa iba ang mga bagong mamimili. Sa iyo pa rin ang mga kliyente mo ngayon.",
     "set": "Magtakda ng bakasyon",
     "until": "Wala hanggang {{day}}",
+    "between": "Wala mula {{from}} hanggang {{to}}",
+    "firstDay": "Unang araw ng bakasyon",
     "lastDay": "Huling araw ng bakasyon",
     "save": "I-save ang bakasyon",
     "back": "Balik-trabaho na",
+    "cancel": "Kanselahin ang bakasyon",
+    "savedBetween": "Na-save ang bakasyon mula {{from}} hanggang {{to}}.",
     "saved": "Na-save ang bakasyon hanggang {{day}}.",
     "cleared": "Inalis ang bakasyon."
   },

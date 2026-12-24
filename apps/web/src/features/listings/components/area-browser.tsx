@@ -1,7 +1,6 @@
 'use client';
 
 import type { ListingArea } from '@homes/shared';
-import Image from 'next/image';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
@@ -10,9 +9,13 @@ import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { cn, formatUsd } from '@/lib/utils';
 import { areaPhoto } from '../area-photos';
+import { AreaSun } from './area-sun';
 import { PhotoCredits } from './photo-credits';
 
-/** Vài thành phố nhiều nhà nhất, còn lại ở trang `/areas`. Hai hay sáu thành phố đều chia đều chiều cao. Rê chuột hoặc focus vào tên nào thì hiện ảnh nơi đó. */
+/**
+ * Vài thành phố nhiều nhà nhất, còn lại ở trang `/areas`. Nền là ban đêm, thành phố hiện ra ban ngày trong
+ * mặt trời. Rê chuột hoặc focus vào tên nào thì mặt trời của nơi đó lướt ngang, che dần nơi trước.
+ */
 export function AreaBrowser({ areas, totalAreas }: { areas: ListingArea[]; totalAreas: number }) {
   const { t } = useTranslation();
   const toPath = useLocalePath();
@@ -26,46 +29,26 @@ export function AreaBrowser({ areas, totalAreas }: { areas: ListingArea[]; total
   return (
     <section
       aria-labelledby="areas-title"
-      className="on-brand grid lg:min-h-[44rem] lg:grid-cols-[53fr_47fr]"
+      className="on-brand gutter grid items-center gap-x-20 gap-y-12 py-16 lg:grid-cols-2 lg:py-28 xl:gap-x-28"
     >
-      <div className="relative aspect-[4/3] overflow-hidden lg:aspect-auto">
-        {items.map(({ path, city, photo }, index) =>
-          photo ? (
-            <Image
-              key={path}
-              src={photo.src}
-              alt={index === active ? t('listing.photoAlt', { address: city }) : ''}
-              fill
-              sizes="(min-width: 1024px) 53vw, 100vw"
-              className={cn(
-                'object-cover transition-[opacity,scale] duration-700',
-                index !== active && 'scale-105 opacity-0',
-              )}
-            />
-          ) : index === active ? (
-            // Chưa nhà nào ở đó có ảnh: để tên thay cho một mảng trống.
-            <p
-              key={path}
-              aria-hidden
-              className="gutter absolute inset-0 grid place-items-center text-center font-display text-section font-light text-brand-muted"
-            >
-              {city}
-            </p>
-          ) : null,
-        )}
-      </div>
-      <div className="flex flex-col py-12 max-lg:gutter lg:py-20 lg:ps-20 lg:gutter-end">
+      <AreaSun
+        areas={items}
+        active={items[active]?.path ?? null}
+        sizes="(min-width: 1024px) 40rem, 100vw"
+        className="bg-brand-border/40 text-brand-muted"
+      />
+      <div className="flex min-w-0 flex-col">
         <h2 id="areas-title" className="mb-8 font-display text-section font-light lg:mb-12">
           {t('home.areas')}
         </h2>
-        <ul className="flex flex-1 flex-col">
+        <ul className="border-b border-brand-border/50">
           {items.map(({ path, city, count, minPriceUsd }, index) => (
-            <li key={path} className="border-t border-brand-border/50 lg:max-h-32 lg:flex-1">
+            <li key={path} className="border-t border-brand-border/50">
               <AppLink
                 href={toPath(path)}
                 onMouseEnter={() => setActive(index)}
                 onFocus={() => setActive(index)}
-                className="flex flex-wrap items-center justify-between gap-x-6 py-5 lg:h-full"
+                className="flex flex-wrap items-center justify-between gap-x-6 py-5"
               >
                 <span
                   className={cn(

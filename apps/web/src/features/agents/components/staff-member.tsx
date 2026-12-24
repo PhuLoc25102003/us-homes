@@ -35,7 +35,7 @@ export function StaffMemberFacts({ id, canManage }: { id: string; canManage: boo
       ) : null}
       {canManage && !member.isLockedBySupport ? (
         <div className="flex flex-wrap items-center gap-2">
-          <TimeOff id={id} awayUntil={member.awayUntil} />
+          <TimeOff id={id} awayFrom={member.awayFrom} awayUntil={member.awayUntil} />
           <LockAccount name={member.name} isLocked={member.isLocked} setLocked={setLocked} />
         </div>
       ) : null}

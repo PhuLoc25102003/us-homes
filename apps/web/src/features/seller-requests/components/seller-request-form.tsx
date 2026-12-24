@@ -13,6 +13,10 @@ import { useCreateSellerRequest } from '../hooks';
 
 type FieldName = 'address' | 'phone' | 'contactConsent';
 
+/** Chỉ có đường gạch dưới, như ô tìm nhà ở đầu trang chủ. */
+const UNDERLINED =
+  'min-h-12 rounded-none border-0 border-b border-text bg-transparent px-0 text-h3 outline-none! focus-visible:border-b-2 focus-visible:border-primary';
+
 /** Chủ nhà hỏi giá bán. TCPA: câu đồng ý gửi đi luôn là câu đang hiển thị, lưu làm bằng chứng. */
 export function SellerRequestForm() {
   const { t } = useTranslation();
@@ -35,7 +39,7 @@ export function SellerRequestForm() {
 
   if (create.isSuccess) {
     return (
-      <p role="status" className="rounded-lg border border-border bg-primary-soft p-4 text-primary">
+      <p role="status" className="rounded-xl bg-surface p-5 text-primary">
         {t('sell.success')}
       </p>
     );
@@ -50,6 +54,7 @@ export function SellerRequestForm() {
   const describedBy = (name: FieldName) => (errors[name] ? `${id}-${name}-error` : undefined);
   const field = (name: 'address' | 'phone') => ({
     id: `${id}-${name}`,
+    className: UNDERLINED,
     invalid: Boolean(errors[name]),
     'aria-describedby': describedBy(name),
     ...form.register(name),
@@ -58,7 +63,7 @@ export function SellerRequestForm() {
 
   return (
     // `method="post"`: bấm gửi trước khi JS tải xong cũng không đưa số điện thoại lên URL.
-    <form method="post" onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+    <form method="post" onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
       <Field>
         <FieldLabel htmlFor={`${id}-address`}>{t('sell.address')}</FieldLabel>
         <Input autoComplete="address-line1" {...field('address')} />
