@@ -80,8 +80,8 @@ function Draft({ lead, sender, onSent }: { lead: Lead; sender: string; onSent: (
   };
   const send = () =>
     reply.mutate(text.trim(), {
-      onSuccess: () => {
-        toast.success(t('reply.sent', { email }));
+      onSuccess: ({ emailed }) => {
+        toast.success(emailed ? t('reply.sent', { email }) : t('reply.sentOnSite', { name }));
         onSent();
       },
     });

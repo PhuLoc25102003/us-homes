@@ -31,7 +31,7 @@ import {
   leadExportQuerySchema,
   leadListResponseSchema,
   leadQuerySchema,
-  leadReplyResponseSchema,
+  sentReplyResponseSchema,
   overviewResponseSchema,
   replyLeadSchema,
   setTourSchema,
@@ -274,7 +274,7 @@ export class LeadsController {
   @ApiCookieAuth()
   @ApiOperation({ summary: 'Email the client. Their answer goes to the mailbox of the caller' })
   @ApiZodBody(replyLeadSchema)
-  @ApiZodResponse(leadReplyResponseSchema, 201)
+  @ApiZodResponse(sentReplyResponseSchema, 201)
   reply(
     @Param('id') id: string,
     @Body(new ZodValidationPipe(replyLeadSchema)) dto: ReplyLeadInput,

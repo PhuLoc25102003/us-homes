@@ -49,7 +49,8 @@ const inboxOf = async (user: User) =>
 
 it('gửi mail cho khách, trả lời thì về agent, rồi lưu cạnh tin', async () => {
   const { agent, manager, id } = await setup();
-  await reply(agent, id).expect(201);
+  const { body } = await reply(agent, id).expect(201);
+  expect(body.data).toMatchObject({ emailed: true });
   expect(outbox).toHaveLength(1);
   expect(outbox[0]).toMatchObject({
     to: 'jane@example.com',
@@ -73,6 +74,23 @@ it('máy chủ mail hỏng thì báo lỗi, không lưu và tin vẫn chờ tr�
   const { body } = await reply(agent, id).expect(502);
   expect(body).toMatchObject({ error: { code: 'MAIL_FAILED' } });
   expect(await inboxOf(agent)).toMatchObject([{ status: 'new', replies: [] }]);
+});
+
+it('mail hỏng mà khách có tài khoản thì vẫn lưu, khách đọc được trên web', async () => {
+  const { agent, id } = await setup();
+  const down = () =>
+    vi.spyOn(app.get(MailService), 'deliver').mockRejectedValueOnce(new Error('down'));
+  // Email chưa xác minh thì chưa chắc là khách: vẫn báo lỗi.
+  const jane = await createUser(app, { email: 'jane@example.com' });
+  down();
+  await reply(agent, id).expect(502);
+  await prisma.user.update({ where: { id: jane.id }, data: { emailVerified: true } });
+  down();
+  const { body } = await reply(agent, id, 'Yes.').expect(201);
+  expect(body.data).toMatchObject({ message: 'Yes.', emailed: false });
+  expect(await inboxOf(agent)).toMatchObject([{ status: 'contacted', replyCount: 1 }]);
+  const mine = await http().get('/api/v1/users/me/messages').set(jane.auth).expect(200);
+  expect(mine.body.data).toMatchObject([{ replies: [{ message: 'Yes.' }] }]);
 });
 
 it('khách không có email thì 422, tin đã đóng thì vẫn đóng, lời trống thì 400', async () => {
