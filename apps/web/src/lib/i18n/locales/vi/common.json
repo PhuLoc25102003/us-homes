@@ -746,7 +746,13 @@
     "due": "Gọi lại hôm nay",
     "dueCount_other": "{{count}} người cần gọi lại",
     "dueEmptyTitle": "Hôm nay không cần gọi lại ai",
-    "dueEmptyHint": "Đặt ngày gọi lại ở bất kỳ tin nào, tới ngày đó tin sẽ hiện ở đây."
+    "dueEmptyHint": "Đặt ngày gọi lại ở bất kỳ tin nào, tới ngày đó tin sẽ hiện ở đây.",
+    "back": "Tất cả tin nhắn",
+    "team": "Chỉ người trong công ty thấy",
+    "noMessage": "Không có lời nhắn, chỉ có cách liên hệ.",
+    "copyEmail": "Chép email {{email}}",
+    "emailCopied": "Đã chép địa chỉ email.",
+    "emailCopyFailed": "Không chép được địa chỉ. Hãy bôi đen rồi tự chép."
   },
   "profile": {
     "photoTitle": "Ảnh",
@@ -1429,7 +1435,8 @@
       "lead_tour": "Đã chốt giờ xem nhà",
       "lead_homes": "Gửi nhà cho khách",
       "lead_view": "Mở thông tin khách",
-      "staff_away": "Đổi ngày nghỉ"
+      "staff_away": "Đổi ngày nghỉ",
+      "lead_reply": "Gửi email cho khách"
     }
   },
   "assign": {
@@ -1537,12 +1544,11 @@
     "write": "Soạn trả lời",
     "writeTo": "Soạn trả lời cho {{name}}",
     "title": "Trả lời {{name}}",
-    "hint": "Chọn một mẫu rồi sửa theo ý bạn. Tin gửi đi từ email hoặc điện thoại của chính bạn.",
+    "hint": "Chọn một mẫu rồi sửa tuỳ ý. Web gửi email giúp bạn, khách trả lời thì thư về hộp mail của bạn.",
     "pick": "Mẫu có sẵn",
     "text": "Nội dung trả lời",
     "hello": "Chào {{name}},",
-    "subject": "Về căn nhà {{address}}",
-    "email": "Mở trong email",
+    "email": "Gửi email",
     "sms": "Mở trong tin nhắn",
     "copy": "Chép nội dung",
     "copied": "Đã chép nội dung.",
@@ -1565,7 +1571,12 @@
         "label": "Nhà không còn bán",
         "text": "Cảm ơn bạn đã hỏi về căn {{address}}. Căn này không còn bán, nhưng tôi có thể gửi bạn những căn tương tự. Điều gì quan trọng nhất với bạn?"
       }
-    }
+    },
+    "hintNoEmail": "Khách này không để lại email. Chọn một mẫu rồi gửi từ điện thoại của bạn.",
+    "sent": "Đã gửi email tới {{email}}.",
+    "failed": "Email chưa gửi được. Chữ bạn viết vẫn còn đây: thử lại, hoặc chép ra rồi tự gửi.",
+    "cut": "Đang hiện {{shown}} lời trả lời mới nhất trong {{total}}",
+    "formerStaff": "Nhân viên cũ"
   },
   "visitTime": {
     "when": "Xem nhà: {{when}}",
@@ -1619,7 +1630,8 @@
     "missingTitle": "Không tìm thấy khách này",
     "missingHint": "Có thể khách đã được chuyển cho người khác. Quay lại hộp thư để xem khách của bạn.",
     "messages": "Tin nhắn, lịch hẹn và ghi chú",
-    "messagesHint": "Mọi thứ gửi từ cùng một email hoặc số điện thoại."
+    "messagesHint": "Mọi thứ gửi từ cùng một email hoặc số điện thoại.",
+    "open": "Hồ sơ đầy đủ"
   },
   "myVisit": {
     "title": "Lịch xem nhà của bạn",
@@ -1869,5 +1881,36 @@
       "no_reply": "Không trả lời",
       "other": "Lý do khác"
     }
+  },
+  "calendar": {
+    "title": "Lịch",
+    "byDay": "Theo ngày",
+    "visits": "Các buổi xem sắp tới",
+    "loading": "Đang tải lịch",
+    "months": "Đổi tháng",
+    "nextMonth": "Tháng sau",
+    "previousMonth": "Tháng trước",
+    "today": "Về hôm nay",
+    "allDay": "Cả ngày",
+    "until": "Tới {{time}}",
+    "kinds": {
+      "visit": "Xem nhà",
+      "openHouse": "Mở cửa xem nhà",
+      "callBack": "Gọi lại người mua",
+      "sellerCallBack": "Gọi lại chủ nhà",
+      "timeOff": "Ngày nghỉ",
+      "note": "Ghi chú của bạn"
+    },
+    "emptyTitle": "Ngày này chưa có việc gì",
+    "emptyHint": "Buổi xem nhà, cuộc gọi lại, buổi mở cửa và ngày nghỉ tự hiện ở đây. Bạn cũng thêm được ghi chú ở dưới.",
+    "cut": "Ngày này nhiều việc quá nên chưa hiện hết. Chọn một người để xem ít hơn.",
+    "noteLabel": "Thêm ghi chú riêng. Chỉ bạn thấy.",
+    "noteTime": "Giờ (nếu có)",
+    "addNote": "Thêm ghi chú",
+    "noteEmpty": "Hãy viết gì đó trước.",
+    "addNoteFailed": "Không lưu được ghi chú. Vui lòng thử lại.",
+    "removeNote": "Xoá ghi chú: {{text}}",
+    "removeNoteFailed": "Không xoá được ghi chú. Vui lòng thử lại.",
+    "count_other": "{{count}} việc"
   }
 }

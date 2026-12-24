@@ -772,7 +772,13 @@
     "dueCount_one": "{{count}} taong tatawagan",
     "dueCount_other": "{{count}} taong tatawagan",
     "dueEmptyTitle": "Walang tatawagan ngayon",
-    "dueEmptyHint": "Magtakda ng araw ng pagtawag sa kahit anong mensahe at lalabas ito rito sa araw na iyon."
+    "dueEmptyHint": "Magtakda ng araw ng pagtawag sa kahit anong mensahe at lalabas ito rito sa araw na iyon.",
+    "back": "Lahat ng mensahe",
+    "team": "Ang team mo lang ang nakakakita nito",
+    "noMessage": "Walang mensahe, mga detalye lang ng contact.",
+    "copyEmail": "Kopyahin ang email na {{email}}",
+    "emailCopied": "Nakopya ang email address.",
+    "emailCopyFailed": "Hindi namin makopya ang address. Piliin ito at kopyahin nang mano-mano."
   },
   "profile": {
     "photoTitle": "Larawan",
@@ -1465,7 +1471,8 @@
       "lead_tour": "Itinakda ang oras ng pagbisita",
       "lead_homes": "Mga bahay na ipinadala sa kliyente",
       "lead_view": "Binuksan ang detalye ng kliyente",
-      "staff_away": "Binago ang bakasyon"
+      "staff_away": "Binago ang bakasyon",
+      "lead_reply": "Email na ipinadala sa kliyente"
     }
   },
   "assign": {
@@ -1573,12 +1580,11 @@
     "write": "Sumulat ng sagot",
     "writeTo": "Sumulat ng sagot kay {{name}}",
     "title": "Sagutin si {{name}}",
-    "hint": "Pumili ng panimulang teksto at baguhin ayon sa gusto mo. Ipapadala ito mula sa sarili mong email o telepono.",
+    "hint": "Pumili ng panimulang teksto at baguhin ito ayon sa gusto mo. Ipapadala namin ito sa email, at darating ang sagot sa sarili mong mailbox.",
     "pick": "Panimulang teksto",
     "text": "Ang sagot mo",
     "hello": "Hi {{name}},",
-    "subject": "Tungkol sa {{address}}",
-    "email": "Buksan sa email",
+    "email": "Ipadala ang email",
     "sms": "Buksan sa text messages",
     "copy": "Kopyahin ang teksto",
     "copied": "Nakopya ang teksto.",
@@ -1601,7 +1607,12 @@
         "label": "Hindi na ibinebenta",
         "text": "Salamat sa pagtatanong tungkol sa {{address}}. Hindi na ito ibinebenta, pero mapapadalhan kita ng mga katulad na bahay. Ano ang pinakamahalaga sa iyo?"
       }
-    }
+    },
+    "hintNoEmail": "Walang iniwang email ang kliyenteng ito. Pumili ng panimulang teksto, saka ipadala mula sa sarili mong telepono.",
+    "sent": "Naipadala ang email sa {{email}}.",
+    "failed": "Hindi naipadala ang email. Narito pa ang teksto mo: subukan ulit, o kopyahin at ikaw ang magpadala.",
+    "cut": "Ipinapakita ang pinakabagong {{shown}} sa {{total}} sagot",
+    "formerStaff": "Dating kawani"
   },
   "visitTime": {
     "when": "Pagbisita: {{when}}",
@@ -1655,7 +1666,8 @@
     "missingTitle": "Hindi namin mahanap ang kliyenteng ito",
     "missingHint": "Maaaring inilipat na siya sa iba. Bumalik sa inbox para makita ang mga kliyente mo.",
     "messages": "Mga mensahe, pagbisita at tala",
-    "messagesHint": "Lahat ng galing sa parehong email o numero ng telepono."
+    "messagesHint": "Lahat ng galing sa parehong email o numero ng telepono.",
+    "open": "Buong profile ng kliyente"
   },
   "myVisit": {
     "title": "Ang pagbisita mo sa bahay",
@@ -1923,5 +1935,37 @@
       "no_reply": "Hindi sumagot",
       "other": "Iba pa"
     }
+  },
+  "calendar": {
+    "title": "Kalendaryo",
+    "byDay": "Ayon sa araw",
+    "visits": "Mga susunod na pagbisita",
+    "loading": "Nilo-load ang kalendaryo mo",
+    "months": "Magpalit ng buwan",
+    "nextMonth": "Susunod na buwan",
+    "previousMonth": "Nakaraang buwan",
+    "today": "Pumunta sa ngayon",
+    "allDay": "Buong araw",
+    "until": "Hanggang {{time}}",
+    "kinds": {
+      "visit": "Pagbisita sa bahay",
+      "openHouse": "Open house",
+      "callBack": "Tawagan ang bumibili",
+      "sellerCallBack": "Tawagan ang nagbebenta",
+      "timeOff": "Bakasyon",
+      "note": "Tala mo"
+    },
+    "emptyTitle": "Walang nakaplano sa araw na ito",
+    "emptyHint": "Kusang lalabas dito ang mga pagbisita, tawag, open house at bakasyon. Puwede ka ring magdagdag ng tala sa ibaba.",
+    "cut": "Mas marami ang laman ng araw na ito kaysa sa maipapakita. Pumili ng agent para mas kaunti.",
+    "noteLabel": "Magdagdag ng sarili mong tala. Ikaw lang ang nakakakita.",
+    "noteTime": "Oras (opsyonal)",
+    "addNote": "Idagdag ang tala",
+    "noteEmpty": "Magsulat muna.",
+    "addNoteFailed": "Hindi namin ma-save ang tala. Pakisubukan ulit.",
+    "removeNote": "Burahin ang tala: {{text}}",
+    "removeNoteFailed": "Hindi namin mabura ang tala. Pakisubukan ulit.",
+    "count_one": "{{count}} gagawin",
+    "count_other": "{{count}} gagawin"
   }
 }

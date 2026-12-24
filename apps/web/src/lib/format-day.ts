@@ -34,3 +34,36 @@ export const formatDay = (day: string, locale: string) =>
     day: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(day));
+
+/** "Dec 24", cho dòng hẹp. */
+export const formatShortDay = (day: string, locale: Locale) =>
+  new Intl.DateTimeFormat(FORMAT_LOCALE[locale], {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(day));
+
+/** "2:30 PM PST", theo giờ nơi có nhà. */
+export const formatClock = (instant: string, timeZone: string, locale: Locale) =>
+  new Intl.DateTimeFormat(FORMAT_LOCALE[locale], {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone,
+    timeZoneName: 'short',
+  }).format(new Date(instant));
+
+/** Giờ `13:30` viết theo thói quen của từng ngôn ngữ. */
+export const formatTime = (time: string, locale: Locale) =>
+  new Intl.DateTimeFormat(FORMAT_LOCALE[locale], {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: 'UTC',
+  }).format(new Date(`1970-01-01T${time}Z`));
+
+/** `2026-12-25` thành nửa đêm hôm đó theo giờ máy, như thư viện lịch cần. */
+export const dateOfDay = (day: string) => new Date(`${day}T00:00:00`);
+/** Ngược với `dateOfDay`. */
+export const dayOfDate = (date: Date) =>
+  [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part) => String(part).padStart(2, '0'))
+    .join('-');

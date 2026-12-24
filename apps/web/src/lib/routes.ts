@@ -33,9 +33,12 @@ export const routes = {
   openHouseSign: (id: string) => `/account/homes/${encodeURIComponent(id)}/flyer?sheet=sign`,
   inbox: '/account/inbox',
   inboxSellers: '/account/inbox?tab=sellers',
-  /** Lịch xem nhà, của riêng một người khi có `agentId`. */
-  inboxTours: (agentId?: string) =>
-    `/account/inbox?tab=tours${agentId ? `&agent=${encodeURIComponent(agentId)}` : ''}`,
+  /** Lịch của riêng một người khi có `agentId`. */
+  calendar: (agentId?: string) =>
+    `/account/calendar${agentId ? `?agent=${encodeURIComponent(agentId)}` : ''}`,
+  /** Mọi buổi xem nhà sắp tới, gần nhất trước. */
+  calendarVisits: (agentId?: string) =>
+    `/account/calendar?view=visits${agentId ? `&agent=${encodeURIComponent(agentId)}` : ''}`,
   client: (id: string) => `/account/inbox/${encodeURIComponent(id)}`,
   profile: '/account/profile',
   staff: '/account/staff',

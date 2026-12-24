@@ -746,7 +746,13 @@
     "due": "今天要回访",
     "dueCount_other": "{{count}} 位客户要回访",
     "dueEmptyTitle": "今天没有要回访的客户",
-    "dueEmptyHint": "在任意留言上设置回访日期，到当天就会显示在这里。"
+    "dueEmptyHint": "在任意留言上设置回访日期，到当天就会显示在这里。",
+    "back": "所有消息",
+    "team": "仅你的团队可见",
+    "noMessage": "没有留言，只有联系方式。",
+    "copyEmail": "复制邮箱 {{email}}",
+    "emailCopied": "邮箱已复制。",
+    "emailCopyFailed": "无法复制邮箱。请选中后手动复制。"
   },
   "profile": {
     "photoTitle": "照片",
@@ -1429,7 +1435,8 @@
       "lead_tour": "已设定看房时间",
       "lead_homes": "已向客户发送房源",
       "lead_view": "已查看客户资料",
-      "staff_away": "休假已更改"
+      "staff_away": "休假已更改",
+      "lead_reply": "已向客户发送邮件"
     }
   },
   "assign": {
@@ -1537,12 +1544,11 @@
     "write": "写回复",
     "writeTo": "写回复给 {{name}}",
     "title": "回复 {{name}}",
-    "hint": "选一段开头文字，再随意修改。回复会从你自己的邮箱或手机发出。",
+    "hint": "选一段开头文字并随意修改。我们替你发送邮件，对方的回复会进入你自己的邮箱。",
     "pick": "开头文字",
     "text": "你的回复",
     "hello": "{{name}}，你好：",
-    "subject": "关于 {{address}}",
-    "email": "用邮件打开",
+    "email": "发送邮件",
     "sms": "用短信打开",
     "copy": "复制文字",
     "copied": "已复制文字。",
@@ -1565,7 +1571,12 @@
         "label": "已不再出售",
         "text": "感谢你询问 {{address}}。这套房已不再出售，但我可以发给你类似的房子。你最看重什么？"
       }
-    }
+    },
+    "hintNoEmail": "这位客户没有留下邮箱。选一段开头文字，再用你自己的手机发送。",
+    "sent": "邮件已发送至 {{email}}。",
+    "failed": "邮件没有发出。文字仍在这里：请重试，或复制后自行发送。",
+    "cut": "显示最新的 {{shown}} 条回复，共 {{total}} 条",
+    "formerStaff": "前员工"
   },
   "visitTime": {
     "when": "看房时间：{{when}}",
@@ -1619,7 +1630,8 @@
     "missingTitle": "找不到这位客户",
     "missingHint": "该客户可能已转给其他人。请返回收件箱查看你的客户。",
     "messages": "消息、看房和备注",
-    "messagesHint": "来自同一邮箱或电话号码的所有内容。"
+    "messagesHint": "来自同一邮箱或电话号码的所有内容。",
+    "open": "客户完整资料"
   },
   "myVisit": {
     "title": "你的看房预约",
@@ -1869,5 +1881,36 @@
       "no_reply": "没有回复",
       "other": "其他"
     }
+  },
+  "calendar": {
+    "title": "日历",
+    "byDay": "按天",
+    "visits": "所有即将看房",
+    "loading": "正在加载日历",
+    "months": "切换月份",
+    "nextMonth": "下个月",
+    "previousMonth": "上个月",
+    "today": "回到今天",
+    "allDay": "全天",
+    "until": "至 {{time}}",
+    "kinds": {
+      "visit": "看房",
+      "openHouse": "开放看房",
+      "callBack": "回电给买家",
+      "sellerCallBack": "回电给卖家",
+      "timeOff": "休假",
+      "note": "你的备注"
+    },
+    "emptyTitle": "这一天没有安排",
+    "emptyHint": "看房、回电、开放看房和休假会自动显示在这里。你也可以在下面添加备注。",
+    "cut": "这一天的事项太多，无法全部显示。请选择一位经纪人以缩小范围。",
+    "noteLabel": "添加你自己的备注，仅你可见。",
+    "noteTime": "时间（可选）",
+    "addNote": "添加备注",
+    "noteEmpty": "请先写点内容。",
+    "addNoteFailed": "无法保存备注，请重试。",
+    "removeNote": "删除备注：{{text}}",
+    "removeNoteFailed": "无法删除备注，请重试。",
+    "count_other": "{{count}} 项安排"
   }
 }

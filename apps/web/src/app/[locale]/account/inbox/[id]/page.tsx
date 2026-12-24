@@ -47,7 +47,10 @@ export default async function ClientPage({ params }: Props) {
         back={<BackLink href={localePath(locale, routes.inbox)} label={t('inbox.title')} />}
       />
       <HydrationBoundary state={dehydrate(queryClient)}>
-        <ClientProfile id={id} viewer={{ id: user?.id ?? '', canAssign }} />
+        <ClientProfile
+          id={id}
+          viewer={{ id: user?.id ?? '', name: user?.displayName ?? '', canAssign }}
+        />
       </HydrationBoundary>
     </>
   );

@@ -772,7 +772,13 @@
     "dueCount_one": "{{count}} person to call back",
     "dueCount_other": "{{count}} people to call back",
     "dueEmptyTitle": "Nobody to call back today",
-    "dueEmptyHint": "Set a call-back day on any message and it shows up here on that day."
+    "dueEmptyHint": "Set a call-back day on any message and it shows up here on that day.",
+    "back": "All messages",
+    "team": "Only your team sees this",
+    "noMessage": "No message, just their contact details.",
+    "copyEmail": "Copy email {{email}}",
+    "emailCopied": "Email address copied.",
+    "emailCopyFailed": "We could not copy the address. Select it and copy it by hand."
   },
   "profile": {
     "photoTitle": "Photo",
@@ -1465,7 +1471,8 @@
       "lead_tour": "Visit time set",
       "lead_homes": "Homes sent to a client",
       "lead_view": "Client details opened",
-      "staff_away": "Time off changed"
+      "staff_away": "Time off changed",
+      "lead_reply": "Email sent to a client"
     }
   },
   "assign": {
@@ -1573,12 +1580,11 @@
     "write": "Write a reply",
     "writeTo": "Write a reply to {{name}}",
     "title": "Reply to {{name}}",
-    "hint": "Pick a starting text and change it as you like. It goes out from your own email or phone.",
+    "hint": "Pick a starting text and change it as you like. We email it for you, and the answer comes to your own mailbox.",
     "pick": "Starting text",
     "text": "Your reply",
     "hello": "Hi {{name}},",
-    "subject": "About {{address}}",
-    "email": "Open in email",
+    "email": "Send email",
     "sms": "Open in text messages",
     "copy": "Copy text",
     "copied": "Text copied.",
@@ -1601,7 +1607,12 @@
         "label": "No longer for sale",
         "text": "Thank you for asking about {{address}}. It is no longer for sale, but I can send you similar homes. What matters most to you?"
       }
-    }
+    },
+    "hintNoEmail": "This client left no email. Pick a starting text, then send it from your own phone.",
+    "sent": "Email sent to {{email}}.",
+    "failed": "The email did not go out. Your text is still here: try again, or copy it and send it yourself.",
+    "cut": "Showing the newest {{shown}} of {{total}} replies",
+    "formerStaff": "Former staff member"
   },
   "visitTime": {
     "when": "Visit: {{when}}",
@@ -1655,7 +1666,8 @@
     "missingTitle": "We could not find this client",
     "missingHint": "They may have been moved to someone else. Go back to your inbox to see your clients.",
     "messages": "Messages, visits and notes",
-    "messagesHint": "Everything from the same email address or phone number."
+    "messagesHint": "Everything from the same email address or phone number.",
+    "open": "Full client profile"
   },
   "myVisit": {
     "title": "Your home visit",
@@ -1923,5 +1935,37 @@
       "no_reply": "No reply",
       "other": "Other"
     }
+  },
+  "calendar": {
+    "title": "Calendar",
+    "byDay": "By day",
+    "visits": "All upcoming visits",
+    "loading": "Loading your calendar",
+    "months": "Change month",
+    "nextMonth": "Next month",
+    "previousMonth": "Previous month",
+    "today": "Go to today",
+    "allDay": "All day",
+    "until": "Until {{time}}",
+    "kinds": {
+      "visit": "Home visit",
+      "openHouse": "Open house",
+      "callBack": "Call back a buyer",
+      "sellerCallBack": "Call back a seller",
+      "timeOff": "Time off",
+      "note": "Your note"
+    },
+    "emptyTitle": "Nothing planned for this day",
+    "emptyHint": "Visits, call-backs, open houses and time off show up here by themselves. You can also add a note below.",
+    "cut": "This day has more than we can show. Choose an agent to see fewer.",
+    "noteLabel": "Add your own note. Only you see it.",
+    "noteTime": "Time (optional)",
+    "addNote": "Add note",
+    "noteEmpty": "Write something first.",
+    "addNoteFailed": "We could not save the note. Please try again.",
+    "removeNote": "Delete note: {{text}}",
+    "removeNoteFailed": "We could not delete the note. Please try again.",
+    "count_one": "{{count}} thing to do",
+    "count_other": "{{count}} things to do"
   }
 }
