@@ -39,7 +39,7 @@ export function SiteMenu({ links, title, account, settings }: Props) {
         ref={panel}
         id={id}
         popover="auto"
-        className="menu-panel on-brand inset-x-0 top-0 bottom-auto m-0 w-full max-w-none border-0 p-0 shadow-md backdrop:bg-overlay"
+        className="menu-panel on-brand inset-x-0 top-0 bottom-auto m-0 max-h-dvh w-full max-w-none overflow-y-auto border-0 p-0 shadow-md backdrop:bg-overlay"
       >
         <nav aria-label={t('nav.main')} className="gutter flex flex-col pt-3 pb-4">
           {/* Cùng chỗ với logo và nút mở menu của header, nên mở menu không thấy gì nhảy. */}
@@ -75,7 +75,7 @@ export function SiteMenu({ links, title, account, settings }: Props) {
             {account}
           </div>
           <div
-            className="menu-row -mx-4 mt-3 flex items-center justify-between"
+            className="menu-row -mx-4 mt-3 flex flex-col items-start"
             style={rowDelay(links.length + 1)}
           >
             {settings}

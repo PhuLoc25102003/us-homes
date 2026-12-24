@@ -1,10 +1,12 @@
 import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { ThrottlerModule } from '@nestjs/throttler';
+import type { Env } from '../../config/env';
 import { REDIS_CLIENT, type RedisClient } from '../../infrastructure/redis/redis-client';
 import { OidcModule } from '../../infrastructure/oidc/oidc.module';
 import { SharedThrottlerStorage } from '../../infrastructure/redis/shared-throttler.storage';
 import { UsersDataModule } from '../users/users-data.module';
-import { AUTH_THROTTLE_OPTIONS } from './auth-throttler.guard';
+import { authThrottleOptions } from './auth-throttler.guard';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { DevicesController } from './devices.controller';
@@ -20,9 +22,9 @@ import { PasskeysService } from './passkeys.service';
 @Module({
   imports: [
     ThrottlerModule.forRootAsync({
-      inject: [REDIS_CLIENT],
-      useFactory: (redis: RedisClient | null) => ({
-        ...AUTH_THROTTLE_OPTIONS,
+      inject: [REDIS_CLIENT, ConfigService],
+      useFactory: (redis: RedisClient | null, config: ConfigService<Env, true>) => ({
+        ...authThrottleOptions(config.get('RATE_LIMIT_LOGIN_PER_MINUTE', { infer: true })),
         storage: new SharedThrottlerStorage(redis),
       }),
     }),

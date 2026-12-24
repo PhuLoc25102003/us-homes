@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Ip,
@@ -13,16 +14,20 @@ import {
   Query,
   Req,
 } from '@nestjs/common';
-import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiOkResponse, ApiOperation, ApiProduces, ApiTags } from '@nestjs/swagger';
 import {
   areaNameResponseSchema,
   usStateSchema,
+  bulkListingsSchema,
   createListingSchema,
   featuredHomeResponseSchema,
+  importListingsSchema,
+  importResultResponseSchema,
   listingAreasResponseSchema,
   listingCitiesResponseSchema,
   listingCreatedResponseSchema,
   listingDetailResponseSchema,
+  listingExportQuerySchema,
   listingListResponseSchema,
   listingPageSchema,
   listingMapQuerySchema,
@@ -41,7 +46,10 @@ import {
 } from '@homes/shared';
 import type {
   AssignAgentInput,
+  BulkListingsInput,
   CreateListingInput,
+  ImportListingsInput,
+  ListingExportQuery,
   ListingMapQuery,
   ListingRelaxQuery,
   ListingSearch,
@@ -60,6 +68,7 @@ import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { PublicCache } from '../../common/interceptors/public-cache.interceptor';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
+import { ListingBatchesService } from './listing-batches.service';
 import { ListingPhotosService } from './listing-photos.service';
 import { ListingsService } from './listings.service';
 
@@ -69,6 +78,7 @@ export class ListingsController {
   constructor(
     private readonly listings: ListingsService,
     private readonly photos: ListingPhotosService,
+    private readonly batches: ListingBatchesService,
   ) {}
 
   @Public()
@@ -183,6 +193,23 @@ export class ListingsController {
     return this.listings.managedDetail(id);
   }
 
+  @Get('export')
+  @Roles('AGENT', 'BROKER_ADMIN', 'ADMIN')
+  @ApiCookieAuth()
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  @Header('Content-Disposition', 'attachment; filename="homes.csv"')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: 'CSV file with the homes that match the managed list filters' })
+  @ApiZodQuery(listingExportQuerySchema)
+  @ApiProduces('text/csv')
+  @ApiOkResponse({ schema: { type: 'string' } })
+  exportCsv(
+    @Query(new ZodValidationPipe(listingExportQuerySchema)) query: ListingExportQuery,
+    @CurrentUser() user: CurrentUserData,
+  ) {
+    return this.listings.exportCsv(query, user);
+  }
+
   @Public()
   @PublicCache()
   @Get(':id')
@@ -222,6 +249,36 @@ export class ListingsController {
     @Ip() ip: string,
   ) {
     return this.listings.create(dto, user, ip);
+  }
+
+  /** Quyền trên từng nhà kiểm tra trong service, vì guard chỉ đọc được một `id` trên URL. */
+  @Post('bulk')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Roles('AGENT', 'BROKER_ADMIN', 'ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Change status, agent, or remove up to 50 homes; all must be editable' })
+  @ApiZodBody(bulkListingsSchema)
+  bulk(
+    @Body(new ZodValidationPipe(bulkListingsSchema)) dto: BulkListingsInput,
+    @CurrentUser() user: CurrentUserData,
+    @Ip() ip: string,
+  ) {
+    return this.batches.change(dto, user, ip);
+  }
+
+  @Post('import')
+  @HttpCode(HttpStatus.OK)
+  @Roles('AGENT', 'BROKER_ADMIN', 'ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Check a CSV file of homes, or add the next group of homes from it' })
+  @ApiZodBody(importListingsSchema)
+  @ApiZodResponse(importResultResponseSchema)
+  importCsv(
+    @Body(new ZodValidationPipe(importListingsSchema)) dto: ImportListingsInput,
+    @CurrentUser() user: CurrentUserData,
+    @Ip() ip: string,
+  ) {
+    return this.batches.import(dto, user, ip);
   }
 
   @Patch(':id')

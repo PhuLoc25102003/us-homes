@@ -29,6 +29,8 @@ const envSchema = z.object({
   RATE_LIMIT_GUEST_PER_MINUTE: z.coerce.number().int().min(1).default(300),
   /** Số lần đăng ký mỗi phút cho một IP. */
   RATE_LIMIT_REGISTER_PER_MINUTE: z.coerce.number().int().min(1).default(3),
+  /** Số lần thử đăng nhập mỗi phút cho một IP, tính chung mọi email. Mỗi email vẫn tối đa 5 lần. */
+  RATE_LIMIT_LOGIN_PER_MINUTE: z.coerce.number().int().min(1).default(20),
   /** Upstash Redis REST, dùng chung bộ đếm rate limit giữa các instance. Để trống thì đếm trong bộ nhớ. */
   UPSTASH_REDIS_REST_URL: z
     .string()

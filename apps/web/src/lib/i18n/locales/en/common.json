@@ -18,7 +18,9 @@
     "theme": "Switch between light and dark",
     "dark": "Dark mode",
     "light": "Light mode",
-    "accountMenu": "Your account menu"
+    "accountMenu": "Your account menu",
+    "language": "Language",
+    "languageNow": "Language: {{name}}"
   },
   "home": {
     "title": "Find a home you will love",
@@ -592,7 +594,9 @@
     "nextTours": "Your next tours",
     "nextToursHint": "Soonest first.",
     "allTours": "See every tour",
-    "allStaff": "See all staff"
+    "allStaff": "See all staff",
+    "dueHint": "Their call-back day has come.",
+    "allDue": "See everyone to call back"
   },
   "siteOverview": {
     "homes": "Homes for sale",
@@ -762,7 +766,12 @@
     "toursEmptyHint": "When a buyer asks to visit a home, the day appears here until you close the message.",
     "download": "Download CSV",
     "downloaded": "File downloaded. It holds the newest {{max}} messages at most.",
-    "downloadFailed": "We could not make the file. Please try again."
+    "downloadFailed": "We could not make the file. Please try again.",
+    "due": "Call back today",
+    "dueCount_one": "{{count}} person to call back",
+    "dueCount_other": "{{count}} people to call back",
+    "dueEmptyTitle": "Nobody to call back today",
+    "dueEmptyHint": "Set a call-back day on any message and it shows up here on that day."
   },
   "profile": {
     "title": "Your public profile",
@@ -1449,7 +1458,12 @@
       "brokerage_update": "Brokerage details changed",
       "lead_export": "Buyer list downloaded",
       "listing_report_share": "Owner link made",
-      "listing_report_stop": "Owner link stopped"
+      "listing_report_stop": "Owner link stopped",
+      "lead_create": "Client added by hand",
+      "lead_tour": "Visit time set",
+      "lead_homes": "Homes sent to a client",
+      "lead_view": "Client details opened",
+      "staff_away": "Time off changed"
     }
   },
   "assign": {
@@ -1538,6 +1552,357 @@
       "name": "Enter the brokerage name, up to 100 characters.",
       "licenseNumber": "Enter the license number, or leave the state empty too.",
       "licenseState": "Use two letters, like CA, or leave the number empty too."
+    },
+    "autoAssign": "Share new clients automatically",
+    "autoAssignHint": "New buyers go to the listing agent. If that person is off, or the home has no agent, they go to the agent with the fewest open clients. Home owners go there too."
+  },
+  "remind": {
+    "add": "Set a call-back day",
+    "addOf": "Set a call-back day for {{about}}",
+    "set": "Call back {{day}}",
+    "setOf": "Call back {{day}}: {{about}}",
+    "tomorrow": "Tomorrow",
+    "week": "In a week",
+    "day": "Or pick a day",
+    "save": "Set this day",
+    "clear": "Remove reminder"
+  },
+  "reply": {
+    "write": "Write a reply",
+    "writeTo": "Write a reply to {{name}}",
+    "title": "Reply to {{name}}",
+    "hint": "Pick a starting text and change it as you like. It goes out from your own email or phone.",
+    "pick": "Starting text",
+    "text": "Your reply",
+    "hello": "Hi {{name}},",
+    "subject": "About {{address}}",
+    "email": "Open in email",
+    "sms": "Open in text messages",
+    "copy": "Copy text",
+    "copied": "Text copied.",
+    "copyFailed": "We could not copy the text. Select it and copy it by hand.",
+    "noTexts": "This client has not agreed to text messages, so please call or email.",
+    "templates": {
+      "available": {
+        "label": "Still for sale",
+        "text": "Thank you for your message. {{address}} is still for sale. What would you like to know, and when is a good time to talk?"
+      },
+      "askTime": {
+        "label": "Offer a visit",
+        "text": "I would be glad to show you {{address}}. Which days and times work best for you this week?"
+      },
+      "checkIn": {
+        "label": "Check in",
+        "text": "I wanted to check in about {{address}}. Are you still looking? I can answer questions or suggest similar homes."
+      },
+      "gone": {
+        "label": "No longer for sale",
+        "text": "Thank you for asking about {{address}}. It is no longer for sale, but I can send you similar homes. What matters most to you?"
+      }
+    }
+  },
+  "visitTime": {
+    "when": "Visit: {{when}}",
+    "set": "Set visit time",
+    "setWith": "Set visit time with {{name}}",
+    "change": "Change visit time",
+    "changeWith": "Change visit time with {{name}}",
+    "hint": "The client gets a link to confirm or ask for another time. They do not need an account.",
+    "date": "Day",
+    "time": "Time",
+    "save": "Save and make a link",
+    "errors": {
+      "date": "Choose a time that has not passed, in the next 90 days.",
+      "time": "Choose a time.",
+      "save": "We could not save the time. Please try again."
+    },
+    "linkTitle": "Visit time saved",
+    "emailed": "We emailed this link to {{email}}. You can also send it yourself.",
+    "notEmailed": "No email was sent. Send this link to {{name}} yourself.",
+    "linkLabel": "Link for the client",
+    "reply": {
+      "waiting": "Waiting for the client to confirm",
+      "accepted": "Client confirmed",
+      "declined": "Client asked for another time"
+    },
+    "mine": {
+      "waiting": "Your agent is waiting for your answer. Use the link they sent you.",
+      "accepted": "You confirmed this time",
+      "declined": "You asked for another time"
+    }
+  },
+  "client": {
+    "add": "Add client",
+    "hint": "For people who called or walked in. Add a phone number or an email.",
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "home": "Home they asked about",
+    "homeSearch": "Search by address",
+    "homesFailed": "We could not load your homes.",
+    "homesEmpty": "No homes match. Check the address.",
+    "added": "{{name}} is in your inbox.",
+    "failed": "We could not add this client. Please try again.",
+    "errors": {
+      "name": "Enter a name.",
+      "phone": "Enter a US phone number, or an email below.",
+      "email": "Enter a full email address, like name@example.com.",
+      "home": "Choose a home."
+    },
+    "profile": "Client",
+    "missingTitle": "We could not find this client",
+    "missingHint": "They may have been moved to someone else. Go back to your inbox to see your clients.",
+    "messages": "Messages, visits and notes",
+    "messagesHint": "Everything from the same email address or phone number."
+  },
+  "myVisit": {
+    "title": "Your home visit",
+    "with": "With {{name}}",
+    "accept": "This time works",
+    "ask": "Ask for another time",
+    "better": "What times work for you?",
+    "send": "Send to the agent",
+    "back": "Go back",
+    "replied": {
+      "accepted": "You are all set. The agent knows you are coming.",
+      "declined": "We told the agent. They will contact you about a new time."
+    },
+    "failed": "We could not send your answer. Please try again.",
+    "invalidTitle": "This link no longer works",
+    "invalidHint": "The visit may have passed or the time may have changed. Ask your agent for a new link.",
+    "addFile": "Add to calendar",
+    "addGoogle": "Add to Google Calendar",
+    "eventName": "Home visit: {{address}}"
+  },
+  "homeSet": {
+    "send": "Send homes",
+    "sendTo": "Send homes to {{name}}",
+    "hint": "Pick a few homes. The client gets a link and says which ones they like. They do not need an account.",
+    "picked": "Homes to send: {{chosen}} of {{max}}",
+    "remove": "Remove {{address}}",
+    "sentBefore": "Sent before",
+    "noneForSale": "No homes for sale match. Check the address.",
+    "chooseOne": "Choose at least one home.",
+    "message": "Message to the client (optional)",
+    "submit": "Send and make a link",
+    "failed": "We could not send the homes. Please try again.",
+    "homeGone": "One of these homes is no longer for sale. Remove it and try again.",
+    "linkTitle": "Homes sent",
+    "sent": "Homes you sent",
+    "opened": "The client opened the link",
+    "notOpened": "The client has not opened the link yet",
+    "emptyTitle": "No homes sent yet",
+    "emptyHint": "Send a few homes and you will see here which ones the client likes.",
+    "more": "Show older homes",
+    "count_one": "{{count}} home",
+    "count_other": "{{count}} homes",
+    "answers": {
+      "liked": "Likes it",
+      "passed": "Not for them",
+      "none": "No answer yet"
+    }
+  },
+  "forYou": {
+    "title": "Homes picked for you",
+    "titleBy": "Homes {{name}} picked for you",
+    "intro": "Say which ones you like. Your agent sees your answers and can set up visits.",
+    "about": "What you think of {{address}}",
+    "liked": "I like it",
+    "passed": "Not for me",
+    "failed": "We could not save your answer. Please try again.",
+    "done": "Thank you. Your agent can see your answers.",
+    "progress": "{{answered}} of {{total}} answered",
+    "invalidHint": "The link may have expired. Ask your agent for a new one, or search homes yourself."
+  },
+  "quick": {
+    "edit": "Change price and status of {{address}}"
+  },
+  "bulk": {
+    "label": "Selected homes",
+    "selected_one": "{{count}} home selected",
+    "selected_other": "{{count}} homes selected",
+    "select": "Select {{address}}",
+    "selectPage_one": "Select the {{count}} home on this page",
+    "selectPage_other": "Select all {{count}} homes on this page",
+    "clear": "Clear selection",
+    "newStatus": "New status",
+    "chooseStatus": "Choose a status",
+    "apply_one": "Update {{count}} home",
+    "apply_other": "Update {{count}} homes",
+    "statusDone_one": "{{count}} home is now: {{status}}.",
+    "statusDone_other": "{{count}} homes are now: {{status}}.",
+    "agentDone_one": "{{name}} now handles {{count}} home.",
+    "agentDone_other": "{{name}} now handles {{count}} homes.",
+    "removeTitle_one": "Remove {{count}} home?",
+    "removeTitle_other": "Remove {{count}} homes?",
+    "removeDone_one": "{{count}} home removed.",
+    "removeDone_other": "{{count}} homes removed.",
+    "keep": "Keep homes",
+    "failed": "We could not change these homes. Reload the page and try again."
+  },
+  "needs": {
+    "label": "Needs work",
+    "any": "Check: off",
+    "photos": "Missing photos",
+    "details": "Missing details",
+    "quiet": "No messages in 30 days",
+    "noneTitle": "Nothing to fix here",
+    "noneHint": "Every home on the market passes this check."
+  },
+  "draft": {
+    "restored": "We brought back what you typed last time. Add the photos again.",
+    "startOver": "Start over",
+    "copied": "Copied from {{address}}. Enter the new address and add photos.",
+    "copy": "Add a similar home"
+  },
+  "csv": {
+    "open": "Spreadsheet",
+    "title": "Homes in a spreadsheet",
+    "hint": "Use a CSV file from Excel or Google Sheets.",
+    "download": "Download homes",
+    "downloadCount_one": "Download {{count}} home",
+    "downloadCount_other": "Download {{count}} homes",
+    "downloadFailed": "We could not make the file. Please try again.",
+    "add": "Add many homes",
+    "stepTemplate": "Download the empty template.",
+    "stepFill": "Fill in one home per row, up to {{max}} homes. Keep the column names. Empty status means Active.",
+    "stepCheck": "Save it as CSV and choose it here. We check it before adding anything.",
+    "template": "Template",
+    "choose": "Choose CSV file",
+    "invalid": "We could not read this file. Use the template, save it as CSV, and keep it to {{max}} homes or fewer.",
+    "checkFailed": "We could not check the file. Please try again.",
+    "ready_one": "{{count}} home is ready to add.",
+    "ready_other": "{{count}} homes are ready to add.",
+    "addCount_one": "Add {{count}} home",
+    "addCount_other": "Add {{count}} homes",
+    "adding": "Adding homes: {{done}} of {{total}}",
+    "added_one": "{{count}} home added.",
+    "added_other": "{{count}} homes added.",
+    "addPhotos": "Add photos to these homes",
+    "addFailed": "We stopped before the end. Choose the same file again to add the rest. Homes already added are skipped.",
+    "skipped_one": "{{count}} row will not be added",
+    "skipped_other": "{{count}} rows will not be added",
+    "row": "Row {{row}}",
+    "duplicate": "You already have a home at this address.",
+    "location": "We could not find this address on the map. Fix it, or fill in Latitude and Longitude.",
+    "columns": "Check these columns: {{columns}}"
+  },
+  "sale": {
+    "title": "What you could take home",
+    "intro": "Change any number to match your home. Nothing you type is sent to us.",
+    "fields": {
+      "priceUsd": "Sale price ($)",
+      "owedUsd": "What you still owe on it ($)",
+      "agentFeesPct": "Agent fees (%)",
+      "closingPct": "Closing costs (%)",
+      "repairsUsd": "Repairs or credits to the buyer ($)"
+    },
+    "takeHome": "You take home about",
+    "short": "You would need to add about",
+    "parts": "Where the money goes",
+    "rows": {
+      "price": "Sale price",
+      "owed": "Paid to your lender",
+      "agentFees": "Agent fees",
+      "closing": "Closing costs",
+      "repairs": "Repairs and credits"
+    },
+    "agentFeesNote": "Always negotiable. Includes any part you offer the buyer’s agent.",
+    "closingNote": "Transfer tax, title insurance and escrow. Varies by state.",
+    "disclaimer": "Estimate only. It does not include tax on your profit. Ask your agent for the exact costs in writing before you decide."
+  },
+  "flyer": {
+    "title": "Flyer and open house sign",
+    "intro": "Print it or save it as a PDF. To print in another language, change the language of the site first.",
+    "open": "Print a flyer",
+    "print": "Print",
+    "home": "Flyer",
+    "sign": "Open house sign",
+    "scan": "Scan for all photos, costs and visit times",
+    "qrTitle": "QR code to this home’s page",
+    "welcome": "Welcome",
+    "signIn": "Scan to sign in and ask questions",
+    "signInHint": "Point your phone camera at the code. You will see every photo and what this home really costs.",
+    "noAgent": "Publish your public profile to put your name and license on the page.",
+    "visited": "I visited the open house.",
+    "guestTitle": "Welcome to the open house"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "isNew": "New",
+    "emptyTitle": "Nothing new yet",
+    "emptyHint": "Price drops, open houses and replies from clients show up here.",
+    "priceCut": "{{address}} dropped {{cut}} to {{price}}",
+    "homeStatus": "{{address}}: {{status}}",
+    "openHouse": "Open house at {{address}}, {{date}}",
+    "newClient": "New message about {{address}}",
+    "visitAccepted": "A client confirmed the visit to {{address}}",
+    "visitDeclined": "A client asked for another time to see {{address}}",
+    "homesAnswered": "A client answered about the homes sent to them",
+    "sellerRequest": "A home owner asked what their home could sell for",
+    "newCount_one": "{{count}} new",
+    "newCount_other": "{{count}} new"
+  },
+  "recent": {
+    "title": "Homes you looked at",
+    "clear": "Clear list",
+    "seen": "Viewed"
+  },
+  "hidden": {
+    "hide": "Hide {{address}}",
+    "unhide": "Stop hiding {{address}}",
+    "done": "{{address}} is hidden from your searches.",
+    "collapse": "Hide them again",
+    "show_one": "Show {{count}} hidden home",
+    "show_other": "Show {{count}} hidden homes",
+    "badge": "Hidden"
+  },
+  "ask": {
+    "title": "Quick questions",
+    "available": {
+      "label": "Still for sale?",
+      "question": "Is this home still for sale?"
+    },
+    "offers": {
+      "label": "Other offers?",
+      "question": "Are there other offers on this home?"
+    },
+    "repairs": {
+      "label": "Repairs?",
+      "question": "What has been repaired or replaced, and what still needs work?"
+    },
+    "reason": {
+      "label": "Why selling?",
+      "question": "Why is the owner selling?"
+    }
+  },
+  "away": {
+    "title": "Time off",
+    "hint": "While you are off, new buyers can go to someone else. You keep the clients you already have.",
+    "set": "Set time off",
+    "until": "Off until {{day}}",
+    "lastDay": "Last day off",
+    "save": "Save time off",
+    "back": "Back at work",
+    "saved": "Time off saved until {{day}}.",
+    "cleared": "Time off removed."
+  },
+  "results": {
+    "title": "How buyers ended up",
+    "empty": "Close a buyer in the inbox and choose what happened. The reasons add up here.",
+    "none": "Not filled in",
+    "ask": "What happened?",
+    "askOf": "What happened with {{about}}?",
+    "summary_one": "{{bought}} of {{count}} closed buyer bought with you in the last {{days}} days.",
+    "summary_other": "{{bought}} of {{count}} closed buyers bought with you in the last {{days}} days.",
+    "outcome": {
+      "bought": "Bought with us",
+      "bought_elsewhere": "Bought another home",
+      "price": "Price too high",
+      "financing": "No loan",
+      "stopped_looking": "Stopped looking",
+      "no_reply": "No reply",
+      "other": "Other"
     }
   }
 }

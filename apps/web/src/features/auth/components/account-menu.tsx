@@ -15,7 +15,7 @@ import { isStaff } from '../queries';
 import { LogoutDialog } from './logout-dialog';
 
 const ROW =
-  'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-md px-3 text-left transition-colors hover:bg-surface-muted';
+  'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-md px-3 text-start transition-colors hover:bg-surface-muted';
 
 /**
  * Phần của người đã đăng nhập trên header: nút tên mở ra tài khoản và đăng xuất. Người mua có thêm
@@ -89,7 +89,7 @@ export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean 
       {staff ? null : mainLink}
       <Popover open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
-          <Button ref={trigger} variant="onBrand" size="icon" className="mr-4 ml-1">
+          <Button ref={trigger} variant="onBrand" size="icon" className="me-4 ms-1">
             <span
               aria-hidden
               className="grid size-9 place-items-center rounded-full border border-brand-border text-small font-medium"

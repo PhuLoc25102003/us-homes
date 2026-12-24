@@ -17,7 +17,7 @@ export function VisitLink({ home }: { home: SavedHome }) {
     hasVisit(home) ? t('visit.problems', { count: problemsOf(home.checks).length }) : null,
   ].filter(Boolean);
   return (
-    <Button asChild variant="ghost" className="h-auto min-w-0 justify-start px-2 text-left">
+    <Button asChild variant="ghost" className="h-auto min-w-0 justify-start px-2 text-start">
       <AppLink href={toPath(routes.visitNotes(home.id))}>
         <ClipboardCheck aria-hidden className="size-5 shrink-0" />
         <span>

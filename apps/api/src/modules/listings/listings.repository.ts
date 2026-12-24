@@ -5,12 +5,14 @@ import {
   monthlyLimits,
   NOBODY,
   OWN_LISTING_SOURCES,
+  QUIET_DAYS,
   TIME_ZONES,
 } from '@homes/shared';
 import type {
   Bbox,
   CreateListingInput,
   FilterName,
+  HomeNeed,
   ListingArea,
   ListingFilters,
   ListingMapQuery,
@@ -268,19 +270,44 @@ export const REMOVED_ORDER: Prisma.ListingOrderByWithRelationInput[] = [
   { id: 'desc' },
 ];
 
+const DAY_MS = 86_400_000;
+
+/** Chỉ tính nhà đang rao: nhà đã bán hay ngừng bán thì không cần sửa nữa. */
+function needsWhere(needs: HomeNeed): Prisma.ListingWhereInput {
+  const onMarket = { status: { in: ['active', 'pending'] } } satisfies Prisma.ListingWhereInput;
+  if (needs === 'photos') return { ...onMarket, photos: { none: {} } };
+  if (needs === 'details') {
+    return {
+      ...onMarket,
+      OR: [
+        { description: '' },
+        // Đất trống không có diện tích ở hay năm xây.
+        { type: { not: 'land' }, OR: [{ sqft: null }, { yearBuilt: null }] },
+      ],
+    };
+  }
+  const since = new Date(Date.now() - QUIET_DAYS * DAY_MS);
+  return {
+    status: 'active',
+    listedAt: { lt: since },
+    leads: { none: { createdAt: { gte: since } } },
+  };
+}
+
 /**
  * Nhà của công ty và nhà của chính người gọi, đã gỡ hoặc chưa. `scope` là `null` thì lấy mọi nhà (ADMIN). Không gồm
  * nhà từ MLS: có thể là hàng nghìn căn mà không ai sửa được ở đây.
  */
 export function managedWhere(
   scope: { agentId: string; brokerageId: string | null } | null,
-  { text, agentId }: Pick<ManagedListingQuery, 'text' | 'agentId'>,
+  { text, agentId, needs }: Pick<ManagedListingQuery, 'text' | 'agentId' | 'needs'>,
   isRemoved = false,
 ): Prisma.ListingWhereInput {
   return {
     AND: [
       { deletedAt: isRemoved ? { not: null } : null, source: { in: OWN_LISTING_SOURCES } },
       agentId ? { agentId: agentId === NOBODY ? null : agentId } : {},
+      needs ? needsWhere(needs) : {},
       scope
         ? {
             OR: [
@@ -488,6 +515,44 @@ export class ListingsRepository extends BaseRepository {
       skip,
       take,
       select: managedSelect(),
+    });
+  }
+
+  /** Mọi trường của form, để file tải về đưa lên lại được. */
+  forExport(
+    where: Prisma.ListingWhereInput,
+    orderBy: Prisma.ListingOrderByWithRelationInput[],
+    take: number,
+  ) {
+    return this.prisma.listing.findMany({
+      where,
+      orderBy,
+      take,
+      select: {
+        ...EDITABLE_SELECT,
+        agent: { select: { displayName: true } },
+        _count: { select: { saved: true, leads: true } },
+      },
+    });
+  }
+
+  findOwners(ids: string[]) {
+    return this.prisma.listing.findMany({
+      where: { id: { in: ids }, deletedAt: null },
+      select: { id: true, agentId: true, brokerageId: true, source: true },
+    });
+  }
+
+  /** Nhà công ty (hoặc chính người này) đã có ở các ZIP đó. */
+  findAddresses(owner: { agentId: string; brokerageId: string | null }, postalCodes: string[]) {
+    const { agentId, brokerageId } = owner;
+    return this.prisma.listing.findMany({
+      where: {
+        ...(brokerageId ? { brokerageId } : { agentId }),
+        deletedAt: null,
+        postalCode: { in: postalCodes },
+      },
+      select: { addressLine: true, postalCode: true },
     });
   }
 

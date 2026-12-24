@@ -33,7 +33,9 @@ const env = {
   MAIL_POSTAL_ADDRESS: 'Demo Realty, 1 Demo Street, Austin, TX 78701',
   // Cả bộ test chung một IP và vài tài khoản. Giới hạn thật do test của API kiểm tra.
   RATE_LIMIT_REGISTER_PER_MINUTE: '1000',
+  RATE_LIMIT_LOGIN_PER_MINUTE: '1000',
   RATE_LIMIT_USER_PER_MINUTE: '1000',
+  RATE_LIMIT_GUEST_PER_MINUTE: '10000',
   // Đủ để hiện nút Google, Apple; test không bấm sang trang của họ.
   GOOGLE_CLIENT_ID: 'e2e',
   GOOGLE_CLIENT_SECRET: 'e2e',
@@ -55,8 +57,9 @@ const run = (cmd, args) =>
     ),
   );
 
+const { Client } = createRequire(resolve(apiDir, 'package.json'))('pg');
+
 async function ensureDatabase() {
-  const { Client } = createRequire(resolve(apiDir, 'package.json'))('pg');
   const admin = new URL(url);
   admin.pathname = '/postgres';
   const client = new Client({ connectionString: admin.toString() });
@@ -66,7 +69,18 @@ async function ensureDatabase() {
   await client.end();
 }
 
+/** Ca hỏng giữa chừng để lại nhà vừa tạo, làm sai số nhà mà các ca khác đếm. */
+async function removeLeftovers() {
+  const client = new Client({ connectionString: url.toString() });
+  await client.connect();
+  await client.query(
+    `UPDATE "Listing" SET "deletedAt" = now() WHERE source = 'manual' AND "deletedAt" IS NULL`,
+  );
+  await client.end();
+}
+
 await ensureDatabase();
 await run('npx', ['prisma', 'migrate', 'deploy']);
+await removeLeftovers();
 await run('npx', ['prisma', 'db', 'seed']);
 spawn(process.execPath, ['dist/main.js'], { cwd: apiDir, env, stdio: 'inherit' });

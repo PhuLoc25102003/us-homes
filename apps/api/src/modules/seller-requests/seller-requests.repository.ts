@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { BaseRepository } from '../../common/base/base.repository';
-import { handledBy, olderThan } from '../../common/base/pagination';
+import { dueBy, handledBy, olderThan } from '../../common/base/pagination';
 import { contains, phoneDigits, wordsOf } from '../../common/base/text-search';
+import { dayOf, usToday } from '../../common/base/weeks';
 import type { InboxQuery, UpdateFollowUpInput } from '@homes/shared';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
@@ -12,7 +13,7 @@ export interface RequestScope {
   agentId: string | null;
 }
 
-const scopeWhere = ({ brokerageId, agentId }: RequestScope) =>
+export const scopeWhere = ({ brokerageId, agentId }: RequestScope) =>
   ({
     brokerageId,
     ...(agentId && { OR: [{ assignedAgentId: null }, { assignedAgentId: agentId }] }),
@@ -43,11 +44,18 @@ export class SellerRequestsRepository extends BaseRepository {
 
   list(
     scope: RequestScope,
-    { status, agentId, cursor, limit, text }: InboxQuery & { text?: string },
+    { status, agentId, due, cursor, limit, text }: InboxQuery & { text?: string },
   ) {
     return this.prisma.sellerRequest.findMany({
       where: {
-        AND: [scopeWhere(scope), { status }, handledBy(agentId), matching(text), olderThan(cursor)],
+        AND: [
+          scopeWhere(scope),
+          { status },
+          due ? dueBy(usToday()) : {},
+          handledBy(agentId),
+          matching(text),
+          olderThan(cursor),
+        ],
       },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: limit + 1,
@@ -57,6 +65,7 @@ export class SellerRequestsRepository extends BaseRepository {
         phone: true,
         status: true,
         note: true,
+        remindOn: true,
         createdAt: true,
         assignee: { select: { id: true, displayName: true } },
       },
@@ -66,6 +75,12 @@ export class SellerRequestsRepository extends BaseRepository {
   countNew(scope: RequestScope): Promise<number> {
     return this.prisma.sellerRequest.count({
       where: { ...scopeWhere(scope), status: 'new' },
+    });
+  }
+
+  countDue(scope: RequestScope): Promise<number> {
+    return this.prisma.sellerRequest.count({
+      where: { ...scopeWhere(scope), ...dueBy(usToday()) },
     });
   }
 
@@ -100,12 +115,12 @@ export class SellerRequestsRepository extends BaseRepository {
   }
 
   /** `null` khi yêu cầu nằm ngoài phạm vi được xem. */
-  async update(id: string, scope: RequestScope, data: UpdateFollowUpInput) {
+  async update(id: string, scope: RequestScope, { remindOn, ...data }: UpdateFollowUpInput) {
     const [row] = await this.prisma.sellerRequest.updateManyAndReturn({
       where: { id, ...scopeWhere(scope) },
-      data,
-      select: { status: true, note: true },
+      data: { ...data, remindOn: remindOn && new Date(remindOn) },
+      select: { status: true, note: true, remindOn: true },
     });
-    return row ?? null;
+    return row ? { ...row, remindOn: dayOf(row.remindOn) } : null;
   }
 }

@@ -18,7 +18,9 @@
     "theme": "Cambiar entre claro y oscuro",
     "dark": "Modo oscuro",
     "light": "Modo claro",
-    "accountMenu": "Menú de tu cuenta"
+    "accountMenu": "Menú de tu cuenta",
+    "language": "Idioma",
+    "languageNow": "Idioma: {{name}}"
   },
   "home": {
     "title": "Encuentra la casa que te encantará",
@@ -592,7 +594,9 @@
     "nextTours": "Tus próximas visitas",
     "nextToursHint": "Primero las más cercanas.",
     "allTours": "Ver todas las visitas",
-    "allStaff": "Ver todo el personal"
+    "allStaff": "Ver todo el personal",
+    "dueHint": "Ya llegó el día de llamarles.",
+    "allDue": "Ver a todos los que hay que llamar"
   },
   "siteOverview": {
     "homes": "Casas en venta",
@@ -762,7 +766,12 @@
     "toursEmptyHint": "Cuando un comprador pida visitar una casa, el día aparecerá aquí hasta que cierres el mensaje.",
     "download": "Descargar CSV",
     "downloaded": "Archivo descargado. Contiene como máximo los {{max}} mensajes más recientes.",
-    "downloadFailed": "No pudimos crear el archivo. Inténtalo de nuevo."
+    "downloadFailed": "No pudimos crear el archivo. Inténtalo de nuevo.",
+    "due": "Llamar hoy",
+    "dueCount_one": "{{count}} persona por llamar",
+    "dueCount_other": "{{count}} personas por llamar",
+    "dueEmptyTitle": "Nadie a quien llamar hoy",
+    "dueEmptyHint": "Pon un día para llamar en cualquier mensaje y aparecerá aquí ese día."
   },
   "profile": {
     "title": "Tu perfil público",
@@ -1449,7 +1458,12 @@
       "brokerage_update": "Datos de la agencia cambiados",
       "lead_export": "Lista de compradores descargada",
       "listing_report_share": "Enlace del propietario creado",
-      "listing_report_stop": "Enlace del propietario desactivado"
+      "listing_report_stop": "Enlace del propietario desactivado",
+      "lead_create": "Cliente agregado a mano",
+      "lead_tour": "Hora de visita fijada",
+      "lead_homes": "Casas enviadas a un cliente",
+      "lead_view": "Datos de un cliente abiertos",
+      "staff_away": "Días libres cambiados"
     }
   },
   "assign": {
@@ -1538,6 +1552,357 @@
       "name": "Escribe el nombre de la agencia, hasta 100 caracteres.",
       "licenseNumber": "Escribe el número de licencia o deja vacío también el estado.",
       "licenseState": "Usa dos letras, como CA, o deja vacío también el número."
+    },
+    "autoAssign": "Repartir clientes nuevos automáticamente",
+    "autoAssignHint": "Los compradores nuevos van al agente de la casa. Si no está o la casa no tiene agente, van al agente con menos clientes abiertos. Los propietarios también."
+  },
+  "remind": {
+    "add": "Poner día para llamar",
+    "addOf": "Poner día para llamar a {{about}}",
+    "set": "Llamar el {{day}}",
+    "setOf": "Llamar el {{day}}: {{about}}",
+    "tomorrow": "Mañana",
+    "week": "En una semana",
+    "day": "O elige un día",
+    "save": "Poner este día",
+    "clear": "Quitar recordatorio"
+  },
+  "reply": {
+    "write": "Escribir respuesta",
+    "writeTo": "Escribir respuesta a {{name}}",
+    "title": "Responder a {{name}}",
+    "hint": "Elige un texto inicial y cámbialo como quieras. Se envía desde tu propio correo o teléfono.",
+    "pick": "Texto inicial",
+    "text": "Tu respuesta",
+    "hello": "Hola, {{name}}:",
+    "subject": "Sobre {{address}}",
+    "email": "Abrir en el correo",
+    "sms": "Abrir en mensajes de texto",
+    "copy": "Copiar texto",
+    "copied": "Texto copiado.",
+    "copyFailed": "No pudimos copiar el texto. Selecciónalo y cópialo a mano.",
+    "noTexts": "Este cliente no aceptó recibir mensajes de texto. Llámalo o escríbele un correo.",
+    "templates": {
+      "available": {
+        "label": "Sigue en venta",
+        "text": "Gracias por tu mensaje. {{address}} sigue en venta. ¿Qué te gustaría saber y cuándo podemos hablar?"
+      },
+      "askTime": {
+        "label": "Ofrecer visita",
+        "text": "Con gusto te muestro {{address}}. ¿Qué días y horas te quedan mejor esta semana?"
+      },
+      "checkIn": {
+        "label": "Dar seguimiento",
+        "text": "Quería saber cómo vas con {{address}}. ¿Sigues buscando? Puedo responder tus preguntas o sugerirte casas parecidas."
+      },
+      "gone": {
+        "label": "Ya no está en venta",
+        "text": "Gracias por preguntar por {{address}}. Ya no está en venta, pero puedo enviarte casas parecidas. ¿Qué es lo más importante para ti?"
+      }
+    }
+  },
+  "visitTime": {
+    "when": "Visita: {{when}}",
+    "set": "Fijar hora de visita",
+    "setWith": "Fijar hora de visita con {{name}}",
+    "change": "Cambiar hora de visita",
+    "changeWith": "Cambiar hora de visita con {{name}}",
+    "hint": "El cliente recibe un enlace para confirmar o pedir otra hora. No necesita una cuenta.",
+    "date": "Día",
+    "time": "Hora",
+    "save": "Guardar y crear enlace",
+    "errors": {
+      "date": "Elige una hora que no haya pasado, en los próximos 90 días.",
+      "time": "Elige una hora.",
+      "save": "No pudimos guardar la hora. Inténtalo de nuevo."
+    },
+    "linkTitle": "Hora de visita guardada",
+    "emailed": "Enviamos este enlace a {{email}}. También puedes enviarlo tú.",
+    "notEmailed": "No se envió ningún correo. Envía tú este enlace a {{name}}.",
+    "linkLabel": "Enlace para el cliente",
+    "reply": {
+      "waiting": "Falta que el cliente confirme",
+      "accepted": "El cliente confirmó",
+      "declined": "El cliente pidió otra hora"
+    },
+    "mine": {
+      "waiting": "Tu agente espera tu respuesta. Usa el enlace que te envió.",
+      "accepted": "Confirmaste esta hora",
+      "declined": "Pediste otra hora"
+    }
+  },
+  "client": {
+    "add": "Agregar cliente",
+    "hint": "Para personas que llamaron o vinieron. Agrega un teléfono o un correo.",
+    "name": "Nombre",
+    "phone": "Teléfono",
+    "email": "Correo electrónico",
+    "home": "Casa por la que preguntó",
+    "homeSearch": "Buscar por dirección",
+    "homesFailed": "No pudimos cargar tus casas.",
+    "homesEmpty": "Ninguna casa coincide. Revisa la dirección.",
+    "added": "{{name}} ya está en tu bandeja.",
+    "failed": "No pudimos agregar a este cliente. Inténtalo de nuevo.",
+    "errors": {
+      "name": "Escribe un nombre.",
+      "phone": "Escribe un teléfono de EE. UU., o un correo abajo.",
+      "email": "Escribe un correo completo, como nombre@example.com.",
+      "home": "Elige una casa."
+    },
+    "profile": "Cliente",
+    "missingTitle": "No encontramos a este cliente",
+    "missingHint": "Es posible que ahora lo atienda otra persona. Vuelve a tu bandeja para ver tus clientes.",
+    "messages": "Mensajes, visitas y notas",
+    "messagesHint": "Todo lo que llegó con el mismo correo o número de teléfono."
+  },
+  "myVisit": {
+    "title": "Tu visita a la casa",
+    "with": "Con {{name}}",
+    "accept": "Me queda bien",
+    "ask": "Pedir otra hora",
+    "better": "¿Qué horas te quedan bien?",
+    "send": "Enviar al agente",
+    "back": "Volver",
+    "replied": {
+      "accepted": "Todo listo. El agente sabe que vas a ir.",
+      "declined": "Le avisamos al agente. Te contactará para acordar otra hora."
+    },
+    "failed": "No pudimos enviar tu respuesta. Inténtalo de nuevo.",
+    "invalidTitle": "Este enlace ya no funciona",
+    "invalidHint": "Quizás la visita ya pasó o cambió la hora. Pide un enlace nuevo a tu agente.",
+    "addFile": "Agregar al calendario",
+    "addGoogle": "Agregar a Google Calendar",
+    "eventName": "Visita a la casa: {{address}}"
+  },
+  "homeSet": {
+    "send": "Enviar casas",
+    "sendTo": "Enviar casas a {{name}}",
+    "hint": "Elige algunas casas. El cliente recibe un enlace y dice cuáles le gustan. No necesita una cuenta.",
+    "picked": "Casas para enviar: {{chosen}} de {{max}}",
+    "remove": "Quitar {{address}}",
+    "sentBefore": "Ya enviada",
+    "noneForSale": "No hay casas en venta que coincidan. Revisa la dirección.",
+    "chooseOne": "Elige al menos una casa.",
+    "message": "Mensaje para el cliente (opcional)",
+    "submit": "Enviar y crear un enlace",
+    "failed": "No pudimos enviar las casas. Inténtalo de nuevo.",
+    "homeGone": "Una de estas casas ya no está en venta. Quítala e inténtalo de nuevo.",
+    "linkTitle": "Casas enviadas",
+    "sent": "Casas que enviaste",
+    "opened": "El cliente abrió el enlace",
+    "notOpened": "El cliente aún no ha abierto el enlace",
+    "emptyTitle": "Aún no has enviado casas",
+    "emptyHint": "Envía algunas casas y aquí verás cuáles le gustan al cliente.",
+    "more": "Ver casas anteriores",
+    "count_one": "{{count}} casa",
+    "count_other": "{{count}} casas",
+    "answers": {
+      "liked": "Le gusta",
+      "passed": "No le convence",
+      "none": "Sin respuesta"
+    }
+  },
+  "forYou": {
+    "title": "Casas elegidas para ti",
+    "titleBy": "Casas que {{name}} eligió para ti",
+    "intro": "Di cuáles te gustan. Tu agente ve tus respuestas y puede organizar visitas.",
+    "about": "Qué te parece {{address}}",
+    "liked": "Me gusta",
+    "passed": "No es para mí",
+    "failed": "No pudimos guardar tu respuesta. Inténtalo de nuevo.",
+    "done": "Gracias. Tu agente ya puede ver tus respuestas.",
+    "progress": "{{answered}} de {{total}} respondidas",
+    "invalidHint": "Es posible que el enlace haya vencido. Pide uno nuevo a tu agente o busca casas por tu cuenta."
+  },
+  "quick": {
+    "edit": "Cambiar precio y estado de {{address}}"
+  },
+  "bulk": {
+    "label": "Casas seleccionadas",
+    "selected_one": "{{count}} casa seleccionada",
+    "selected_other": "{{count}} casas seleccionadas",
+    "select": "Seleccionar {{address}}",
+    "selectPage_one": "Seleccionar la {{count}} casa de esta página",
+    "selectPage_other": "Seleccionar las {{count}} casas de esta página",
+    "clear": "Quitar la selección",
+    "newStatus": "Nuevo estado",
+    "chooseStatus": "Elige un estado",
+    "apply_one": "Actualizar {{count}} casa",
+    "apply_other": "Actualizar {{count}} casas",
+    "statusDone_one": "{{count}} casa cambió a: {{status}}.",
+    "statusDone_other": "{{count}} casas cambiaron a: {{status}}.",
+    "agentDone_one": "{{name}} ahora se encarga de {{count}} casa.",
+    "agentDone_other": "{{name}} ahora se encarga de {{count}} casas.",
+    "removeTitle_one": "¿Quitar {{count}} casa?",
+    "removeTitle_other": "¿Quitar {{count}} casas?",
+    "removeDone_one": "{{count}} casa quitada.",
+    "removeDone_other": "{{count}} casas quitadas.",
+    "keep": "Conservar las casas",
+    "failed": "No pudimos cambiar estas casas. Vuelve a cargar la página e inténtalo de nuevo."
+  },
+  "needs": {
+    "label": "Por mejorar",
+    "any": "Revisión: ninguna",
+    "photos": "Sin fotos",
+    "details": "Faltan datos",
+    "quiet": "Sin mensajes en 30 días",
+    "noneTitle": "No hay nada que arreglar",
+    "noneHint": "Todas las casas en venta pasan esta revisión."
+  },
+  "draft": {
+    "restored": "Recuperamos lo que escribiste la última vez. Vuelve a agregar las fotos.",
+    "startOver": "Empezar de nuevo",
+    "copied": "Copiado de {{address}}. Escribe la nueva dirección y agrega fotos.",
+    "copy": "Agregar una casa parecida"
+  },
+  "csv": {
+    "open": "Hoja de cálculo",
+    "title": "Casas en una hoja de cálculo",
+    "hint": "Usa un archivo CSV de Excel o Google Sheets.",
+    "download": "Descargar casas",
+    "downloadCount_one": "Descargar {{count}} casa",
+    "downloadCount_other": "Descargar {{count}} casas",
+    "downloadFailed": "No pudimos crear el archivo. Inténtalo de nuevo.",
+    "add": "Agregar muchas casas",
+    "stepTemplate": "Descarga la plantilla vacía.",
+    "stepFill": "Escribe una casa por fila, hasta {{max}} casas. No cambies los nombres de las columnas. Sin estado significa Active.",
+    "stepCheck": "Guárdala como CSV y elígela aquí. La revisamos antes de agregar nada.",
+    "template": "Plantilla",
+    "choose": "Elegir archivo CSV",
+    "invalid": "No pudimos leer este archivo. Usa la plantilla, guárdala como CSV y no pases de {{max}} casas.",
+    "checkFailed": "No pudimos revisar el archivo. Inténtalo de nuevo.",
+    "ready_one": "{{count}} casa lista para agregar.",
+    "ready_other": "{{count}} casas listas para agregar.",
+    "addCount_one": "Agregar {{count}} casa",
+    "addCount_other": "Agregar {{count}} casas",
+    "adding": "Agregando casas: {{done}} de {{total}}",
+    "added_one": "{{count}} casa agregada.",
+    "added_other": "{{count}} casas agregadas.",
+    "addPhotos": "Agregar fotos a estas casas",
+    "addFailed": "Nos detuvimos antes de terminar. Elige el mismo archivo otra vez para agregar el resto. Las casas ya agregadas se saltan.",
+    "skipped_one": "{{count}} fila no se agregará",
+    "skipped_other": "{{count}} filas no se agregarán",
+    "row": "Fila {{row}}",
+    "duplicate": "Ya tienes una casa en esta dirección.",
+    "location": "No encontramos esta dirección en el mapa. Corrígela o llena Latitude y Longitude.",
+    "columns": "Revisa estas columnas: {{columns}}"
+  },
+  "sale": {
+    "title": "Lo que podrías recibir",
+    "intro": "Cambia cualquier número según tu casa. Nada de lo que escribes se nos envía.",
+    "fields": {
+      "priceUsd": "Precio de venta ($)",
+      "owedUsd": "Lo que aún debes por ella ($)",
+      "agentFeesPct": "Honorarios de agentes (%)",
+      "closingPct": "Costos de cierre (%)",
+      "repairsUsd": "Reparaciones o descuentos al comprador ($)"
+    },
+    "takeHome": "Recibes alrededor de",
+    "short": "Tendrías que poner alrededor de",
+    "parts": "A dónde va el dinero",
+    "rows": {
+      "price": "Precio de venta",
+      "owed": "Pago a tu banco",
+      "agentFees": "Honorarios de agentes",
+      "closing": "Costos de cierre",
+      "repairs": "Reparaciones y descuentos"
+    },
+    "agentFeesNote": "Siempre se pueden negociar. Incluyen lo que ofrezcas al agente del comprador.",
+    "closingNote": "Impuesto de transferencia, seguro de título y depósito en garantía. Varían según el estado.",
+    "disclaimer": "Es solo una estimación. No incluye impuestos sobre tu ganancia. Pide a tu agente los costos exactos por escrito antes de decidir."
+  },
+  "flyer": {
+    "title": "Folleto y cartel de casa abierta",
+    "intro": "Imprímelo o guárdalo como PDF. Para imprimir en otro idioma, cambia primero el idioma del sitio.",
+    "open": "Imprimir folleto",
+    "print": "Imprimir",
+    "home": "Folleto",
+    "sign": "Cartel de casa abierta",
+    "scan": "Escanea para ver todas las fotos, los costos y los horarios",
+    "qrTitle": "Código QR de la página de esta casa",
+    "welcome": "Te damos la bienvenida",
+    "signIn": "Escanea para registrarte y hacer preguntas",
+    "signInHint": "Apunta la cámara de tu teléfono al código. Verás todas las fotos y lo que cuesta de verdad esta casa.",
+    "noAgent": "Publica tu perfil para que aparezcan tu nombre y tu licencia.",
+    "visited": "Visité la casa abierta.",
+    "guestTitle": "Te damos la bienvenida a la casa abierta"
+  },
+  "notifications": {
+    "title": "Avisos",
+    "isNew": "Nuevo",
+    "emptyTitle": "Aún no hay novedades",
+    "emptyHint": "Aquí verás bajadas de precio, casas abiertas y respuestas de clientes.",
+    "priceCut": "{{address}} bajó {{cut}}, ahora {{price}}",
+    "homeStatus": "{{address}}: {{status}}",
+    "openHouse": "Casa abierta en {{address}}, {{date}}",
+    "newClient": "Mensaje nuevo sobre {{address}}",
+    "visitAccepted": "Un cliente confirmó la visita a {{address}}",
+    "visitDeclined": "Un cliente pidió otra hora para ver {{address}}",
+    "homesAnswered": "Un cliente respondió sobre las casas que recibió",
+    "sellerRequest": "Un propietario preguntó en cuánto se vendería su casa",
+    "newCount_one": "{{count}} nuevo",
+    "newCount_other": "{{count}} nuevos"
+  },
+  "recent": {
+    "title": "Casas que viste",
+    "clear": "Borrar lista",
+    "seen": "Vista"
+  },
+  "hidden": {
+    "hide": "Ocultar {{address}}",
+    "unhide": "Dejar de ocultar {{address}}",
+    "done": "{{address}} ya no aparece en tus búsquedas.",
+    "collapse": "Volver a ocultarlas",
+    "show_one": "Mostrar {{count}} casa oculta",
+    "show_other": "Mostrar {{count}} casas ocultas",
+    "badge": "Oculta"
+  },
+  "ask": {
+    "title": "Preguntas rápidas",
+    "available": {
+      "label": "¿Sigue en venta?",
+      "question": "¿Esta casa sigue en venta?"
+    },
+    "offers": {
+      "label": "¿Otras ofertas?",
+      "question": "¿Hay otras ofertas por esta casa?"
+    },
+    "repairs": {
+      "label": "¿Reparaciones?",
+      "question": "¿Qué se ha reparado o cambiado, y qué falta por arreglar?"
+    },
+    "reason": {
+      "label": "¿Por qué venden?",
+      "question": "¿Por qué vende el propietario?"
+    }
+  },
+  "away": {
+    "title": "Días libres",
+    "hint": "Mientras no estés, los compradores nuevos pueden ir a otra persona. Conservas los clientes que ya tienes.",
+    "set": "Marcar días libres",
+    "until": "Libre hasta el {{day}}",
+    "lastDay": "Último día libre",
+    "save": "Guardar días libres",
+    "back": "Ya volví",
+    "saved": "Días libres guardados hasta el {{day}}.",
+    "cleared": "Días libres eliminados."
+  },
+  "results": {
+    "title": "Cómo terminaron los compradores",
+    "empty": "Cierra un comprador en la bandeja y elige qué pasó. Los motivos se suman aquí.",
+    "none": "Sin completar",
+    "ask": "¿Qué pasó?",
+    "askOf": "¿Qué pasó con {{about}}?",
+    "summary_one": "{{bought}} de {{count}} comprador cerrado compró con ustedes en los últimos {{days}} días.",
+    "summary_other": "{{bought}} de {{count}} compradores cerrados compraron con ustedes en los últimos {{days}} días.",
+    "outcome": {
+      "bought": "Compró con nosotros",
+      "bought_elsewhere": "Compró otra casa",
+      "price": "Precio muy alto",
+      "financing": "Sin préstamo",
+      "stopped_looking": "Dejó de buscar",
+      "no_reply": "No respondió",
+      "other": "Otro"
     }
   }
 }

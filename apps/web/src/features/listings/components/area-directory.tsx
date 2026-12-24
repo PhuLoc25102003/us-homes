@@ -91,7 +91,7 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
           </div>
         </div>
       </div>
-      <div className="flex min-w-0 flex-col gap-8 py-10 max-lg:gutter lg:gap-10 lg:py-16 lg:pl-20 lg:gutter-end">
+      <div className="flex min-w-0 flex-col gap-8 py-10 max-lg:gutter lg:gap-10 lg:py-16 lg:ps-20 lg:gutter-end">
         <h1 className="font-display text-section font-light text-balance">{t('area.allTitle')}</h1>
         {isLong ? (
           <div className="relative max-w-md">
@@ -100,7 +100,7 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
             </label>
             <Search
               aria-hidden
-              className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-text-muted"
+              className="pointer-events-none absolute top-1/2 start-4 size-5 -translate-y-1/2 text-text-muted"
             />
             <Input
               id={id}
@@ -112,7 +112,7 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
                 setText(event.target.value);
                 setPicked(null);
               }}
-              className="rounded-full pl-12"
+              className="rounded-full ps-12"
             />
           </div>
         ) : null}
@@ -178,7 +178,8 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
                         <span
                           className={cn(
                             'min-w-0 font-display text-h1 font-light break-words transition-[color,translate] duration-300',
-                            path === active && 'lg:translate-x-2 lg:text-primary',
+                            path === active &&
+                              'lg:translate-x-2 lg:text-primary lg:rtl:-translate-x-2',
                           )}
                         >
                           {city}
@@ -194,7 +195,7 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
               {group.canFold ? (
                 <Button
                   variant="ghost"
-                  className="mt-1 -ml-4 underline underline-offset-4"
+                  className="mt-1 -ms-4 underline underline-offset-4"
                   aria-expanded={!group.isFolded}
                   onClick={() =>
                     setExpanded(

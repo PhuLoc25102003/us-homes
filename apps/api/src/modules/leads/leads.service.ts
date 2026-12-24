@@ -5,17 +5,19 @@ import {
   OVERVIEW_ROWS,
   OVERVIEW_WEEKS,
   REPLY_TIME_DAYS,
+  RESULT_DAYS,
   UPCOMING_TOUR_DAYS,
+  type AddClientInput,
   type AppLocale,
   type CreateLeadInput,
-  type InboxQuery,
+  type LeadQuery,
   type InboxSearch,
   type Overview,
   type TourQuery,
-  type UpdateFollowUpInput,
+  type UpdateLeadInput,
 } from '@homes/shared';
 import { cursorPage, newestPage, ok } from '../../common/base/pagination';
-import { DAY_MS, lastWeeks, usToday } from '../../common/base/weeks';
+import { DAY_MS, dayOf, lastWeeks, usToday } from '../../common/base/weeks';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
@@ -23,27 +25,25 @@ import { TurnstileService } from '../../infrastructure/turnstile/turnstile.servi
 import { BrokeragesService } from '../brokerages/brokerages.service';
 import { SellerRequestsService } from '../seller-requests/seller-requests.service';
 import { leadsCsv } from './leads-csv';
-import { LeadsRepository, type LeadScope } from './leads.repository';
+import { leadNotFound, scopeOf } from './lead-access';
+import { LeadsRepository, toTour } from './leads.repository';
 
 type ListingOwner = NonNullable<Awaited<ReturnType<LeadsRepository['findListingOwner']>>>;
 
-const scopeOf = (user: CurrentUserData): LeadScope =>
-  user.role === 'BROKER_ADMIN' && user.brokerageId
-    ? { brokerageId: user.brokerageId }
-    : { assignedAgentId: user.id };
-
 type LeadRow = Awaited<ReturnType<LeadsRepository['list']>>[number];
 
-const toLead = ({ listing: { deletedAt, ...listing }, assignee, ...lead }: LeadRow) => ({
-  ...lead,
-  agent: assignee && { id: assignee.id, name: assignee.displayName },
-  createdAt: lead.createdAt.toISOString(),
-  tourDate: lead.tourDate?.toISOString().slice(0, 10) ?? null,
-  listing: { ...listing, isRemoved: deletedAt !== null },
-});
-
-const leadNotFound = () =>
-  new AppError(ERROR_CODES.LEAD_NOT_FOUND, 'Lead not found', HttpStatus.NOT_FOUND);
+const toLead = ({ listing: { deletedAt, ...listing }, assignee, ...row }: LeadRow) => {
+  const { tourStartsAt, tourTimeZone, tourReply, tourReplyNote, ...lead } = row;
+  return {
+    ...lead,
+    agent: assignee && { id: assignee.id, name: assignee.displayName },
+    createdAt: lead.createdAt.toISOString(),
+    tourDate: dayOf(lead.tourDate),
+    tour: toTour({ tourStartsAt, tourTimeZone, tourReply, tourReplyNote }),
+    remindOn: dayOf(lead.remindOn),
+    listing: { ...listing, isRemoved: deletedAt !== null },
+  };
+};
 
 @Injectable()
 export class LeadsService {
@@ -61,25 +61,79 @@ export class LeadsService {
     if (!owner) {
       throw new AppError(ERROR_CODES.LISTING_NOT_FOUND, 'Listing not found', HttpStatus.NOT_FOUND);
     }
+    const receiver = await this.brokerages.receiver(owner);
     const { turnstileToken: _token, contactConsent, consentText, tourDate, ...fields } = input;
     const lead = await this.leads.create({
       ...fields,
       phone: fields.phone ?? null,
       tourDate: tourDate ? new Date(tourDate) : null,
       brokerageId: owner.brokerageId,
-      assignedAgentId: owner.agentId,
+      assignedAgentId: receiver.id,
       contactConsent,
       // Bằng chứng TCPA: nguyên văn câu đồng ý, thời điểm và IP do server ghi.
       ...(contactConsent
         ? { consentText: consentText ?? null, consentAt: new Date(), consentIp: ip }
         : {}),
     });
-    await this.notify(owner, tourDate !== undefined);
+    await this.notify(receiver.findEmails, owner, tourDate !== undefined);
     return ok(lead);
   }
 
-  async list(query: InboxQuery | InboxSearch, user: CurrentUserData, ip: string) {
-    const rows = await this.leads.list(scopeOf(user), query);
+  /**
+   * Khách gọi điện hay tới văn phòng. Agent nhập thì khách là của agent đó, và đã nói chuyện rồi nên
+   * không tính là tin chờ trả lời. Quản lý nhập thì giao như một tin mới.
+   */
+  async addClient({ listingId, ...fields }: AddClientInput, user: CurrentUserData, ip: string) {
+    const listing = await this.leads.findStaffListing(listingId, user);
+    if (!listing) {
+      throw new AppError(ERROR_CODES.LISTING_NOT_FOUND, 'Listing not found', HttpStatus.NOT_FOUND);
+    }
+    const isMine = user.role === 'AGENT' || listing.agentId === user.id;
+    const receiver = isMine ? null : await this.brokerages.receiver(listing);
+    const lead = await this.leads.create({
+      ...fields,
+      listingId,
+      status: isMine ? 'contacted' : 'new',
+      brokerageId: listing.brokerageId,
+      assignedAgentId: receiver ? receiver.id : user.id,
+    });
+    await this.audit.record({
+      actorId: user.id,
+      brokerageId: user.brokerageId,
+      action: 'lead.create',
+      entity: 'lead',
+      entityId: lead.id,
+      ip,
+    });
+    if (receiver) await this.notify(receiver.findEmails, listing, false);
+    return ok(lead);
+  }
+
+  /** Đầu trang hồ sơ khách. */
+  async client(id: string, user: CurrentUserData, ip: string) {
+    const client = await this.leads.findClient(id, scopeOf(user));
+    if (!client) throw leadNotFound();
+    await this.audit.record({
+      actorId: user.id,
+      brokerageId: user.brokerageId,
+      action: 'lead.view',
+      entity: 'lead',
+      entityId: id,
+      ip,
+    });
+    const { deletedAt, ...listing } = client.listing;
+    return ok({ ...client, listing: { ...listing, isRemoved: deletedAt !== null } });
+  }
+
+  async list(
+    { sameClientAs, ...query }: LeadQuery & Partial<InboxSearch>,
+    user: CurrentUserData,
+    ip: string,
+  ) {
+    const scope = scopeOf(user);
+    const client = sameClientAs ? await this.leads.findClient(sameClientAs, scope) : undefined;
+    if (client === null) throw leadNotFound();
+    const rows = await this.leads.list(scope, query, client);
     const page = newestPage(rows, query.limit);
     await this.recordView(page.data.length, user, ip);
     return { ...page, data: page.data.map(toLead) };
@@ -87,9 +141,10 @@ export class LeadsService {
 
   async tours(query: TourQuery, user: CurrentUserData, ip: string) {
     const rows = await this.leads.tours(scopeOf(user), usToday(), query);
-    const page = cursorPage(rows, query.limit, ({ id, tourDate, tourPart }) => ({
+    const page = cursorPage(rows, query.limit, ({ id, tourDate, tourPart, tourStartsAt }) => ({
       d: tourDate?.toISOString() ?? '',
       p: tourPart ?? '',
+      s: tourStartsAt?.toISOString() ?? '',
       id,
     }));
     await this.recordView(page.data.length, user, ip);
@@ -122,11 +177,14 @@ export class LeadsService {
   }
 
   async counts(user: CurrentUserData) {
-    const [leads, sellerRequests] = await Promise.all([
-      this.leads.countNew(scopeOf(user)),
+    const scope = scopeOf(user);
+    const [leads, sellerRequests, dueLeads, dueSellerRequests] = await Promise.all([
+      this.leads.countNew(scope),
       this.sellerRequests.countNew(user),
+      this.leads.countDue(scope),
+      this.sellerRequests.countDue(user),
     ]);
-    return ok({ leads, sellerRequests });
+    return ok({ leads, sellerRequests, dueLeads, dueSellerRequests });
   }
 
   async overview(user: CurrentUserData) {
@@ -134,16 +192,24 @@ export class LeadsService {
     const starts = lastWeeks(OVERVIEW_WEEKS);
     const from = new Date(starts[0]!);
     const today = usToday();
-    const [upcomingTours, medianReplyMinutes, buyers, sellers, agents] = await Promise.all([
-      this.leads.countTours(scope, today, new Date(today.getTime() + UPCOMING_TOUR_DAYS * DAY_MS)),
-      this.leads.medianReplyMinutes(scope, new Date(Date.now() - REPLY_TIME_DAYS * DAY_MS)),
-      this.leads.countByWeek(scope, from),
-      this.sellerRequests.countByWeek(user, from),
-      this.workload(user),
-    ]);
+    const [upcomingTours, medianReplyMinutes, results, buyers, sellers, agents] = await Promise.all(
+      [
+        this.leads.countTours(
+          scope,
+          today,
+          new Date(today.getTime() + UPCOMING_TOUR_DAYS * DAY_MS),
+        ),
+        this.leads.medianReplyMinutes(scope, new Date(Date.now() - REPLY_TIME_DAYS * DAY_MS)),
+        this.leads.results(scope, new Date(Date.now() - RESULT_DAYS * DAY_MS)),
+        this.leads.countByWeek(scope, from),
+        this.sellerRequests.countByWeek(user, from),
+        this.workload(user),
+      ],
+    );
     return ok({
       upcomingTours,
       medianReplyMinutes,
+      results,
       weeks: starts.map((start) => ({
         start,
         buyers: buyers.get(start) ?? 0,
@@ -176,7 +242,7 @@ export class LeadsService {
     return { count: everyone.length, top: everyone.slice(0, OVERVIEW_ROWS) };
   }
 
-  async update(id: string, input: UpdateFollowUpInput, user: CurrentUserData, ip: string) {
+  async update(id: string, input: UpdateLeadInput, user: CurrentUserData, ip: string) {
     const updated = await this.leads.update(id, scopeOf(user), input);
     if (!updated) throw leadNotFound();
     await this.audit.record({
@@ -215,15 +281,15 @@ export class LeadsService {
     });
   }
 
-  /** Agent phụ trách; nhà không có agent đang hoạt động thì các quản lý của công ty. */
-  private notify(owner: ListingOwner, wantsTour: boolean): Promise<void> {
-    const { agent, brokerageId, addressLine, city, state } = owner;
-    return this.brokerages.notifyStaff(
-      async () => {
-        if (agent && !agent.deletedAt && !agent.lockedAt) return [agent.email];
-        return brokerageId ? this.brokerages.managerEmails(brokerageId) : [];
-      },
-      { kind: 'buyer', address: `${addressLine}, ${city}, ${state}`, wantsTour },
-    );
+  private notify(
+    findEmails: () => Promise<string[]>,
+    { addressLine, city, state }: ListingOwner,
+    wantsTour: boolean,
+  ): Promise<void> {
+    return this.brokerages.notifyStaff(findEmails, {
+      kind: 'buyer',
+      address: `${addressLine}, ${city}, ${state}`,
+      wantsTour,
+    });
   }
 }

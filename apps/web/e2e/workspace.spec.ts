@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Cookie, type Page } from '@playwright/test';
 import { expectAccessible } from './a11y';
 import { linkFromMail, logIn as fillLogIn, logOut, signUp } from './mail';
 import { totp } from './totp';
@@ -10,9 +10,23 @@ async function logIn(page: Page, email: string) {
   await fillLogIn(page, email, 'Password-12345!');
 }
 
+let agentCookies: Cookie[] = [];
+
+/**
+ * Nhiều ca dùng chung agent này, mà mỗi email chỉ được đăng nhập 5 lần mỗi phút. Phiên còn dùng được
+ * thì dùng lại; ca trước đã đăng xuất thì đăng nhập mới.
+ */
 async function logInAsAgent(page: Page) {
-  await logIn(page, 'agent@example.com');
+  await page.context().addCookies(agentCookies);
+  const me = await page.request.get('http://localhost:4100/api/v1/agents/me');
+  if (me.ok()) {
+    await page.goto('/account/homes');
+  } else {
+    await page.context().clearCookies();
+    await logIn(page, 'agent@example.com');
+  }
   await expect(page).toHaveURL(/\/account\/homes$/);
+  agentCookies = await page.context().cookies();
 }
 
 const pick = async (page: Page, label: string, option: string) => {
@@ -57,8 +71,7 @@ test('the overview shows a manager the whole team, and an agent only their own n
 });
 
 test('work pages keep the chosen theme and render the same on both sides', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await page.addInitScript(() => localStorage.setItem('theme', 'light'));
+  await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   // Không dùng tài khoản agent: nhiều ca khác đăng nhập nó trong cùng một phút.
@@ -69,7 +82,7 @@ test('work pages keep the chosen theme and render the same on both sides', async
     // Menu mở được là React đã chạy xong, nên lỗi dựng lại trang, nếu có, đã nổ ra.
     await page.getByRole('button', { name: 'Your account menu' }).click();
     await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   }
   expect(errors).toEqual([]);
   await page.goto('/es/account');
@@ -357,7 +370,7 @@ test('the inbox shows buyers and sellers, and closes on log out', async ({ page,
   await linkFromMail(page, 'agent@example.com', 'New message about');
 
   const find = page.getByLabel('Name, email, phone or address');
-  await filter.getByRole('link', { name: 'All' }).click();
+  await filter.getByRole('link', { name: 'All', exact: true }).click();
   await find.fill('nobody like this');
   await expect(page.getByText('No messages match')).toBeVisible();
   await find.fill(`buyer ${stamp}`);
@@ -429,9 +442,19 @@ test('revalidate endpoint refuses callers without the secret', async ({ request 
   expect((await send({ authorization: 'Bearer wrong' })).status()).toBe(401);
 });
 
-test('workspace pages do not scroll sideways, even in Spanish', async ({ page }) => {
+test('workspace pages do not scroll sideways, even in long or right-to-left languages', async ({
+  page,
+}) => {
+  test.slow();
   await logInAsAgent(page);
-  for (const width of [360, 768, 1024]) {
+  for (const [width, locale] of [
+    [360, 'es'],
+    [768, 'es'],
+    [1024, 'es'],
+    [360, 'tl'],
+    [360, 'ar'],
+    [1024, 'ar'],
+  ] as const) {
     await page.setViewportSize({ width, height: 740 });
     for (const path of [
       'overview',
@@ -443,12 +466,12 @@ test('workspace pages do not scroll sideways, even in Spanish', async ({ page })
       'profile',
       'settings',
     ]) {
-      await page.goto(`/es/account/${path}`);
+      await page.goto(`/${locale}/account/${path}`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       const extra = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,
       );
-      expect(extra, `${path} at ${width}px`).toBe(0);
+      expect(extra, `${locale} ${path} at ${width}px`).toBe(0);
     }
   }
 });
@@ -1011,4 +1034,496 @@ test('an agent sends the owner a private report, then stops sharing it', async (
   await owner.reload();
   await expect(owner.getByRole('heading', { name: 'This link no longer works' })).toBeVisible();
   await expectAccessible(owner);
+});
+
+test.describe('client follow-up', () => {
+  // API tính "hôm nay" theo nơi sang ngày muộn nhất nước Mỹ, nên trình duyệt cũng ở đó.
+  test.use({ timezoneId: 'Pacific/Honolulu' });
+
+  test('an agent adds a caller, sets a visit time, and the client confirms without an account', async ({
+    page,
+    browser,
+  }) => {
+    test.slow();
+    const stamp = Date.now();
+    const name = `Caller ${stamp}`;
+    const email = `caller-${stamp}@example.com`;
+    await logInAsAgent(page);
+    await page.goto('/account/inbox');
+    await page.getByRole('button', { name: 'Add client' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Add client' }).click();
+    await expect(dialog.getByText('Choose a home.')).toBeVisible();
+    await expectAccessible(page);
+    await dialog.getByLabel('Name').fill(name);
+    await dialog.getByLabel('Phone').fill('(408) 555-0177');
+    await dialog.getByLabel('Email').fill(email);
+    await dialog.getByLabel('Search by address').fill('almaden');
+    await expect(dialog.getByRole('radio')).toHaveCount(1);
+    await dialog.getByText('88 Almaden Ct').click();
+    await dialog.getByRole('button', { name: 'Add client' }).click();
+    const row = page.getByRole('main').getByRole('listitem').filter({ hasText: name });
+    await expect(row.getByRole('radio', { name: 'Contacted' })).toBeChecked();
+
+    // Mẫu trả lời: khách chưa đồng ý nhận tin nhắn nên không có nút nhắn tin.
+    await row.getByRole('button', { name: `Write a reply to ${name}` }).click();
+    await pick(page, 'Starting text', 'Offer a visit');
+    await expect(dialog.getByLabel('Your reply')).toHaveValue(/88 Almaden Ct[^]*Which days/);
+    await expect(dialog.getByRole('link', { name: 'Open in text messages' })).toHaveCount(0);
+    await expect(dialog.getByRole('link', { name: 'Open in email' })).toHaveAttribute(
+      'href',
+      new RegExp(`^mailto:${email}\\?subject=About%20`),
+    );
+    await expectAccessible(page);
+    await page.keyboard.press('Escape');
+
+    // Hẹn gọi lại hôm nay thì khách hiện ngay ở mục "Call back today".
+    await row.getByRole('button', { name: `Set a call-back day for ${name}` }).click();
+    await expectAccessible(page);
+    const today = await page.getByLabel('Or pick a day').getAttribute('min');
+    await page.getByLabel('Or pick a day').fill(today!);
+    const reminded = page.waitForResponse(
+      (response) => response.request().method() === 'PATCH' && response.ok(),
+    );
+    await page.getByRole('button', { name: 'Set this day' }).click();
+    await reminded;
+    await page
+      .getByRole('navigation', { name: 'Filter by status' })
+      .getByRole('link', { name: /^Call back today/ })
+      .click();
+    await expect(page).toHaveURL(/\?due=today$/);
+    await expect(row).toBeVisible();
+
+    await row.getByRole('button', { name: `Set visit time with ${name}` }).click();
+    await expectAccessible(page);
+    await dialog.getByLabel('Time', { exact: true }).fill('14:30');
+    await dialog.getByRole('button', { name: 'Save and make a link' }).click();
+    await expect(page.getByText(`We emailed this link to ${email}.`)).toBeVisible();
+    const link = await page.getByLabel('Link for the client').inputValue();
+    expect(await linkFromMail(page, email, 'Your visit to')).toBe(link);
+    await page.keyboard.press('Escape');
+    await expect(row).toContainText('2:30 PM');
+    await expect(row).toContainText('Waiting for the client to confirm');
+    await expectAccessible(page);
+
+    const client = await (await browser.newContext()).newPage();
+    const response = await client.goto(link);
+    expect(response?.headers()['content-security-policy']).toContain("'nonce-");
+    expect(response?.headers()['cache-control']).toContain('no-store');
+    await expect(client.getByRole('heading', { level: 2 })).toContainText('2:30 PM');
+    await expect(client.getByRole('main')).not.toContainText(name);
+    await expectAccessible(client);
+    await client.getByRole('button', { name: 'Ask for another time' }).click();
+    await client.getByLabel('What times work for you?').fill('After 5 pm');
+    await client.getByRole('button', { name: 'Send to the agent' }).click();
+    await expect(client.getByText('We told the agent.')).toBeVisible();
+    await client.getByRole('button', { name: 'This time works' }).click();
+    await expect(client.getByText('You are all set.')).toBeVisible();
+    const started = client.waitForEvent('download');
+    await client.getByRole('link', { name: 'Add to calendar', exact: true }).click();
+    const calendar = await readFile(await (await started).path(), 'utf8');
+    expect(calendar).toContain('BEGIN:VCALENDAR');
+    expect(calendar).toContain('88 Almaden Ct');
+    await client.setViewportSize({ width: 360, height: 740 });
+    await expectAccessible(client);
+    for (const locale of ['', '/tl', '/ar']) {
+      await client.goto(link.replace(':3100/', `:3100${locale}/`));
+      await expect(client.getByRole('heading', { level: 2 })).toBeVisible();
+      expect(
+        await client.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      ).toBeLessThanOrEqual(0);
+    }
+    await linkFromMail(page, 'agent@example.com', 'Visit confirmed');
+    await page.reload();
+    await expect(row).toContainText('Client confirmed');
+    await page.setViewportSize({ width: 360, height: 740 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(0);
+    await page.goto('/account/overview');
+    await expect(page.getByRole('heading', { name: 'Call back today' })).toBeVisible();
+  });
+});
+
+test('an agent sends a client a set of homes, and sees which ones the client likes', async ({
+  page,
+  browser,
+}) => {
+  test.slow();
+  const stamp = Date.now();
+  const name = `Picky ${stamp}`;
+  const email = `picky-${stamp}@example.com`;
+  const overflow = (target: Page) =>
+    target.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+  await logInAsAgent(page);
+  await page.goto('/account/inbox');
+  await page.getByRole('button', { name: 'Add client' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Name').fill(name);
+  await dialog.getByLabel('Email').fill(email);
+  await dialog.getByLabel('Search by address').fill('almaden');
+  await expect(dialog.getByRole('radio')).toHaveCount(1);
+  await dialog.getByText('88 Almaden Ct').click();
+  await dialog.getByRole('button', { name: 'Add client' }).click();
+  await page.getByRole('main').getByRole('link', { name, exact: true }).click();
+
+  await expect(page).toHaveURL(/\/account\/inbox\/[a-z0-9]+$/);
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+  await expect(page.getByText('No homes sent yet')).toBeVisible();
+  await expect(page.getByRole('link', { name: email })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('radio', { name: 'Contacted' })).toBeChecked();
+  await expectAccessible(page);
+
+  await page.getByRole('button', { name: 'Send homes' }).click();
+  await dialog.getByRole('button', { name: 'Send and make a link' }).click();
+  await expect(dialog.getByText('Choose at least one home.')).toBeVisible();
+  for (const [text, address] of [
+    ['willow', '123 Willow Glen Way'],
+    ['almaden', '88 Almaden Ct'],
+  ] as const) {
+    await dialog.getByLabel('Search by address').fill(text);
+    await expect(dialog.getByRole('checkbox')).toHaveCount(1);
+    await dialog.getByRole('checkbox', { name: new RegExp(address) }).check();
+  }
+  await expect(dialog.getByText('Homes to send: 2 of 10')).toBeVisible();
+  await dialog.getByLabel('Message to the client (optional)').fill('Both have a big yard.');
+  await expectAccessible(page);
+  await dialog.getByRole('button', { name: 'Send and make a link' }).click();
+  await expect(page.getByText(`We emailed this link to ${email}.`)).toBeVisible();
+  const link = await page.getByLabel('Link for the client').inputValue();
+  expect(await linkFromMail(page, email, 'picked homes for you')).toBe(link);
+  await page.keyboard.press('Escape');
+  await expect(page.getByText('The client has not opened the link yet')).toBeVisible();
+
+  const client = await (await browser.newContext()).newPage();
+  const response = await client.goto(link);
+  expect(response?.headers()['content-security-policy']).toContain("'nonce-");
+  expect(response?.headers()['cache-control']).toContain('no-store');
+  await expect(client.getByText('Both have a big yard.')).toBeVisible();
+  await expect(client.getByRole('main')).not.toContainText(name);
+  await expectAccessible(client);
+  const willow = client.getByRole('group', { name: /123 Willow Glen Way/ });
+  const almaden = client.getByRole('group', { name: /88 Almaden Ct/ });
+  const saved = () =>
+    client.waitForResponse((answer) => answer.url().endsWith('/homes-for-you/opinion'));
+  for (const button of [
+    willow.getByRole('button', { name: 'I like it' }),
+    almaden.getByRole('button', { name: 'Not for me' }),
+  ]) {
+    const done = saved();
+    await button.click();
+    expect((await done).status()).toBe(204);
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+  }
+  await expect(client.getByText('Your agent can see your answers.')).toBeVisible();
+  await expectAccessible(client);
+  await client.reload();
+  await expect(willow.getByRole('button', { name: 'I like it' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await client.setViewportSize({ width: 360, height: 740 });
+  for (const locale of ['', '/tl', '/ar']) {
+    await client.goto(link.replace(':3100/', `:3100${locale}/`));
+    await expect(client.getByRole('group')).toHaveCount(2);
+    expect(await overflow(client)).toBeLessThanOrEqual(0);
+  }
+
+  const back = await linkFromMail(page, 'agent@example.com', 'looked at the homes you sent');
+  await page.goto(back);
+  await expect(page.getByText('The client opened the link')).toBeVisible();
+  const sent = page.getByRole('region', { name: 'Homes you sent' });
+  await expect(
+    sent.getByRole('listitem').filter({ hasText: '123 Willow Glen Way' }).last(),
+  ).toContainText('Likes it');
+  await expect(
+    sent.getByRole('listitem').filter({ hasText: '88 Almaden Ct' }).last(),
+  ).toContainText('Not for them');
+  await page.setViewportSize({ width: 360, height: 740 });
+  await expectAccessible(page);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+
+  await page.goto('/account/inbox/nobody');
+  await expect(page.getByText('We could not find this client')).toBeVisible();
+});
+
+test('a home form keeps what was typed, and a home can be copied and repriced from the list', async ({
+  page,
+}) => {
+  const street = `${Date.now()} Draft Way`;
+  await logInAsAgent(page);
+  await page.getByRole('link', { name: 'Add a home' }).click();
+  await page.getByLabel('Price ($)').fill('510000');
+  await page.getByLabel('Street address and unit').fill(street);
+  await pick(page, 'Home type', 'Condo');
+  // Rời trang ngay, chưa kịp tự lưu theo nhịp.
+  await page.getByRole('link', { name: 'All homes' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Manage homes' })).toBeVisible();
+  await page.goto('/account/homes/new');
+  await expect(page.getByText('We brought back what you typed last time.')).toBeVisible();
+  await expect(page.getByLabel('Price ($)')).toHaveValue('510000');
+  await expect(page.getByLabel('Street address and unit')).toHaveValue(street);
+  await expect(page.getByRole('combobox', { name: 'Home type' })).toContainText('Condo');
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await expect(page.getByLabel('Price ($)')).toHaveValue('');
+  await page.reload();
+  await expect(page.getByLabel('Price ($)')).toHaveValue('');
+  await expect(page.getByText('We brought back')).toHaveCount(0);
+
+  await page.goto('/account/homes');
+  await page.getByRole('link', { name: 'Edit 123 Willow Glen Way' }).click();
+  await page.getByRole('link', { name: 'Add a similar home' }).click();
+  await expect(page.getByText('Copied from 123 Willow Glen Way.')).toBeVisible();
+  await expect(page.getByLabel('City')).toHaveValue('San Jose');
+  await expect(page.getByLabel('Street address and unit')).toHaveValue('');
+  await page.getByLabel('Street address and unit').fill(street);
+  await page.getByRole('button', { name: 'Add home' }).click();
+  await page.getByLabel('Latitude').fill('37.3');
+  await page.getByLabel('Longitude').fill('-121.9');
+  await page.getByRole('button', { name: 'Add home' }).click();
+  await expect(page).toHaveURL(/#photos$/);
+
+  await page.goto('/account/homes');
+  const row = page.locator('#content').getByRole('listitem').filter({ hasText: street });
+  await row.getByRole('button', { name: `Change price and status of ${street}` }).click();
+  const editor = page.getByRole('dialog');
+  await editor.getByLabel('Price ($)').fill('free');
+  await editor.getByRole('button', { name: 'Save changes' }).click();
+  await expect(editor.getByText('Enter a price in whole dollars.')).toBeVisible();
+  await editor.getByLabel('Price ($)').fill('$499,000');
+  await pick(page, 'Status', 'Pending');
+  await expectAccessible(page);
+  await editor.getByRole('button', { name: 'Save changes' }).click();
+  await expect(editor).toBeHidden();
+  await expect(row).toContainText('$499,000');
+  await expect(row).toContainText('Pending');
+  await row.getByRole('button', { name: `Remove ${street}` }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Remove' }).click();
+  await expect(row).toHaveCount(0);
+});
+
+test('a manager adds homes from a spreadsheet, then changes several at once', async ({ page }) => {
+  const stamp = Date.now();
+  await logIn(page, 'manager@example.com');
+  await expect(page).toHaveURL(/\/account\/homes$/);
+  const main = page.getByRole('main');
+  await main.getByRole('button', { name: 'Spreadsheet' }).click();
+  const dialog = page.getByRole('dialog');
+
+  const saving = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: /^Download \d+ homes$/ }).click();
+  const homes = await readFile(await (await saving).path(), 'utf8');
+  expect(homes).toContain('Address,City,State,ZIP,Price,Type,Status');
+  expect(homes).toContain('123 Willow Glen Way');
+
+  const templating = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Template' }).click();
+  const template = (await readFile(await (await templating).path(), 'utf8')).trim();
+  const home = (index: number) =>
+    `${stamp} Sheet St ${index},Marfa,TX,79843,"$300,00${index}",Condo,,2,1,900,,1990,,,Bright,30.31,-104.02`;
+  const choose = async (csv: string) => {
+    const chooser = page.waitForEvent('filechooser');
+    await dialog.getByRole('button', { name: 'Choose CSV file' }).click();
+    await (
+      await chooser
+    ).setFiles({ name: 'homes.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  };
+  await choose('not,the,template');
+  await expect(dialog.getByText('We could not read this file.')).toBeVisible();
+  const csv = [template, home(1), home(2), 'No Price St,Marfa,TX,79843,,Condo,,2,1'].join('\r\n');
+  await choose(csv);
+  await expect(dialog.getByText('2 homes are ready to add.')).toBeVisible();
+  await expect(dialog.getByText('Check these columns: Price')).toBeVisible();
+  await expectAccessible(page);
+  await dialog.getByRole('button', { name: 'Add 2 homes' }).click();
+  await expect(dialog.getByText('2 homes added.')).toBeVisible();
+  await choose(csv);
+  await expect(dialog.getByText('You already have a home at this address.')).toHaveCount(2);
+  await page.keyboard.press('Escape');
+
+  await pick(page, 'Needs work', 'Missing photos');
+  await expect(page).toHaveURL(/needs=photos/);
+  await main.getByRole('searchbox').fill(`${stamp} Sheet`);
+  await expect(page).toHaveURL(new RegExp(`text=${stamp}`));
+  await expect(main.getByText('1–2 of 2')).toBeVisible();
+  const rows = main.getByRole('list').last().getByRole('listitem');
+  await expect(rows).toHaveCount(2);
+  await main.getByRole('checkbox', { name: `Select ${stamp} Sheet St 1` }).check();
+  const bar = page.getByRole('region', { name: 'Selected homes' });
+  await expect(bar).toContainText('1 home selected');
+  await main.getByRole('checkbox', { name: 'Select all 2 homes on this page' }).check();
+  await expect(bar).toContainText('2 homes selected');
+  await expectAccessible(page);
+
+  await bar.getByRole('button', { name: 'Status' }).click();
+  await pick(page, 'New status', 'Pending');
+  await page.getByRole('button', { name: 'Update 2 homes' }).click();
+  await expect(page.getByText('2 homes are now: Pending.')).toBeVisible();
+  await expect(bar).toHaveCount(0);
+  await expect(rows.filter({ hasText: 'Pending' })).toHaveCount(2);
+
+  await main.getByRole('checkbox', { name: 'Select all 2 homes on this page' }).check();
+  await bar.getByRole('button', { name: 'Agent' }).click();
+  await page.getByRole('dialog').getByRole('combobox', { name: 'Agent' }).click();
+  await page.getByRole('option', { name: 'Demo Agent', exact: true }).click();
+  await page.getByRole('button', { name: 'Update 2 homes' }).click();
+  await expect(rows.filter({ hasText: 'Agent: Demo Agent' })).toHaveCount(2);
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  await main.getByRole('checkbox', { name: 'Select all 2 homes on this page' }).check();
+  await expectAccessible(page);
+  await bar.getByRole('button', { name: 'Remove' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Remove' }).click();
+  await expect(page.getByText('2 homes removed.')).toBeVisible();
+  await expect(rows.filter({ hasText: 'Sheet St' })).toHaveCount(0);
+});
+
+test('an agent prints a flyer, and an open house guest signs in by scanning', async ({ page }) => {
+  const stamp = Date.now();
+  await logInAsAgent(page);
+  await page.goto('/account/homes?text=almaden');
+  await page.getByRole('main').getByRole('link', { name: 'Edit 88 Almaden Ct' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Print a flyer' }).click();
+  const sheet = page.getByRole('article');
+  await expect(sheet.getByRole('heading', { name: '88 Almaden Ct' })).toBeVisible();
+  await expect(sheet).toContainText('Equal Housing Opportunity');
+  await expect(sheet.getByRole('img', { name: 'QR code' })).toBeVisible();
+  await expectAccessible(page);
+
+  // In ra chỉ còn tờ giấy, vừa đúng một trang.
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByRole('banner')).toBeHidden();
+  await expect(page.getByRole('navigation')).toHaveCount(0);
+  const pdf = (await page.pdf({ format: 'Letter' })).toString('latin1');
+  expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+  await page.emulateMedia({ media: null });
+
+  await page.getByRole('link', { name: 'Open house sign' }).click();
+  await expect(sheet.getByText('Scan to sign in and ask questions')).toBeVisible();
+  const homePath = '/homes/ca/san-jose/88-almaden-ct/';
+  const listingId = new URL(page.url()).pathname.split('/').at(-2);
+  await page.goto(`${homePath}${listingId}#open-house`);
+  await expect(page.getByRole('heading', { name: 'Welcome to the open house' })).toBeInViewport();
+  await expect(page.getByRole('textbox', { name: 'Message' })).toHaveValue(
+    'I visited the open house.',
+  );
+  await page.getByLabel('Your name').fill(`Guest ${stamp}`);
+  await page.getByLabel('Email').fill(`guest-${stamp}@example.com`);
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByRole('status')).toBeVisible();
+
+  await page.goto(`/account/inbox?text=${stamp}`);
+  await expect(page.getByRole('main')).toContainText('I visited the open house.');
+});
+
+test('the bell tells a buyer about a price drop, once', async ({ page, browser }) => {
+  const API = 'http://localhost:4100/api/v1';
+  const headers = { origin: 'http://localhost:3100' };
+  const agent = await (await browser.newContext()).newPage();
+  await logInAsAgent(agent);
+  const found = await agent.request.get(`${API}/listings/managed?text=almaden`);
+  const [home] = ((await found.json()) as { data: { id: string }[] }).data;
+  if (!home) throw new Error('88 Almaden Ct is missing');
+  /** Giá trong dữ liệu mẫu. Đặt lại trước khi thử, phòng khi lần chạy trước dừng giữa chừng. */
+  const SEED_PRICE = 1_120_000;
+  const setPrice = (priceUsd: number) =>
+    agent.request.patch(`${API}/listings/${home.id}`, { headers, data: { priceUsd } });
+
+  await logIn(page, 'buyer@example.com');
+  await expect(page).not.toHaveURL(/login/);
+  await page.request.put(`${API}/saved-homes/${home.id}`, { headers });
+  await setPrice(SEED_PRICE);
+  expect((await setPrice(SEED_PRICE - 5000)).ok()).toBe(true);
+
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Notifications, \d+ new$/ }).click();
+  const panel = page.getByRole('dialog', { name: 'Notifications' });
+  await expect(panel.getByRole('link').first()).toContainText('88 Almaden Ct dropped $5,000');
+  await expectAccessible(page);
+  await panel.getByRole('link').first().click();
+  await expect(page).toHaveURL(/88-almaden-ct/);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Notifications', exact: true })).toBeVisible();
+
+  await setPrice(SEED_PRICE);
+  await page.request.delete(`${API}/saved-homes/${home.id}`, { headers });
+});
+
+test('a manager shares new clients, marks time off and records why a buyer left', async ({
+  page,
+}) => {
+  await logIn(page, 'manager@example.com');
+  await expect(page).not.toHaveURL(/login/);
+  const share = page.getByRole('checkbox', { name: 'Share new clients automatically' });
+  const saveBrokerage = async (isOn: boolean) => {
+    await page.goto('/account/brokerage');
+    await share.setChecked(isOn);
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('Brokerage details saved.').first()).toBeVisible();
+  };
+  await saveBrokerage(true);
+  await expectAccessible(page);
+  await page.reload();
+  await expect(share).toBeChecked();
+
+  await page.goto('/account/staff');
+  await page.getByRole('link', { name: 'Demo Agent', exact: true }).click();
+  await page.getByRole('button', { name: 'Set time off' }).click();
+  const off = page.getByRole('dialog', { name: 'Time off' });
+  const lastDay = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
+  await off.getByLabel('Last day off').fill(lastDay);
+  await expectAccessible(page);
+  await off.getByRole('button', { name: 'Save time off' }).click();
+  await expect(page.getByRole('button', { name: /^Off until / })).toBeVisible();
+  // Agent của nhà nghỉ thì khách mới tới người khác.
+  const homes = await page.request.get('http://localhost:4100/api/v1/listings?limit=50');
+  const [home] = (
+    (await homes.json()) as { data: { id: string; addressLine: string }[] }
+  ).data.filter(({ addressLine }) => addressLine === '88 Almaden Ct');
+  const name = `Shared ${Date.now()}`;
+  const sent = await page.request.post('http://localhost:4100/api/v1/leads', {
+    headers: { origin: 'http://localhost:3100' },
+    data: { listingId: home?.id, name, email: 'shared@example.com', turnstileToken: 'test' },
+  });
+  expect(sent.ok()).toBe(true);
+  await page.goto('/account/inbox');
+  const shared = page.getByRole('main').getByRole('listitem').filter({ hasText: name });
+  const handler = shared.getByRole('combobox', { name: /^Handled by/ });
+  await expect(handler).toContainText(/Agent/);
+  await expect(handler).not.toContainText('Demo Agent');
+  await page.goBack();
+  await page.getByRole('button', { name: 'Back at work' }).click();
+  await expect(page.getByRole('button', { name: 'Set time off' })).toBeVisible();
+
+  await page.goto('/account/inbox');
+  const lead = page.getByRole('main').getByRole('listitem').filter({ hasText: 'Status' }).first();
+  await lead.getByText('Closed', { exact: true }).click();
+  await lead.getByRole('combobox', { name: /^What happened with/ }).click();
+  await page.getByRole('option', { name: 'Price too high' }).click();
+  await expect(lead.getByRole('combobox', { name: /^What happened with/ })).toContainText(
+    'Price too high',
+  );
+  await expectAccessible(page);
+  await page.reload();
+  await expect(lead.getByRole('combobox', { name: /^What happened with/ })).toContainText(
+    'Price too high',
+  );
+
+  await page.goto('/account/overview');
+  const results = page.locator('section').filter({ hasText: 'How buyers ended up' }).last();
+  await expect(results.getByRole('listitem').filter({ hasText: 'Price too high' })).toBeVisible();
+  await expectAccessible(page);
+
+  // Mở lại thì kết quả mất.
+  await page.goto('/account/inbox');
+  await lead.getByText('Contacted', { exact: true }).click();
+  await expect(lead.getByRole('combobox', { name: /^What happened with/ })).toBeHidden();
+  await saveBrokerage(false);
 });

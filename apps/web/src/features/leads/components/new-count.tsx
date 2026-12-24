@@ -1,5 +1,6 @@
 'use client';
 
+import type { InboxCounts } from '@homes/shared';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { useInboxCounts } from '../hooks';
@@ -7,7 +8,7 @@ import { useInboxCounts } from '../hooks';
 const MAX_SHOWN = 99;
 
 interface Props {
-  of: 'all' | 'leads' | 'sellerRequests';
+  of: 'all' | keyof InboxCounts;
   className?: string;
 }
 
@@ -26,7 +27,9 @@ export function NewCount({ of, className }: Props) {
       )}
     >
       <span aria-hidden>{count > MAX_SHOWN ? `${MAX_SHOWN}+` : count}</span>
-      <span className="sr-only">{t('inbox.newCount', { count })}</span>
+      <span className="sr-only">
+        {t(of.startsWith('due') ? 'inbox.dueCount' : 'inbox.newCount', { count })}
+      </span>
     </span>
   );
 }

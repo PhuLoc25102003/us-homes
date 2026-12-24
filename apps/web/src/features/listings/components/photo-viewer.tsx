@@ -20,21 +20,26 @@ interface Props {
 
 /** Xem mọi ảnh trên cả màn hình. Vuốt nhờ `scroll-snap` của trình duyệt, không cần thư viện. */
 export default function PhotoViewer({ photos, address, start, onClose, onReturnFocus }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // Ngôn ngữ viết từ phải sang trái: ảnh sau nằm bên trái, vị trí cuộn là số âm.
+  const side = i18n.dir() === 'rtl' ? -1 : 1;
   const strip = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(start);
 
   const goTo = (index: number) => {
     const element = strip.current;
     if (!element || index < 0 || index >= photos.length) return;
-    element.scrollTo({ left: index * element.clientWidth });
+    element.scrollTo({ left: side * index * element.clientWidth });
   };
 
   return (
     <Dialog open onOpenChange={(isOpen) => (isOpen ? undefined : onClose())}>
       <FullScreenDialogContent
         onOpenAutoFocus={() =>
-          strip.current?.scrollTo({ left: start * strip.current.clientWidth, behavior: 'instant' })
+          strip.current?.scrollTo({
+            left: side * start * strip.current.clientWidth,
+            behavior: 'instant',
+          })
         }
         onCloseAutoFocus={(event) => {
           event.preventDefault();
@@ -44,7 +49,7 @@ export default function PhotoViewer({ photos, address, start, onClose, onReturnF
           const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
           if (!step) return;
           event.preventDefault();
-          goTo(current + step);
+          goTo(current + side * step);
         }}
       >
         <div className="flex items-center justify-between gap-4 px-4 py-2">
@@ -62,7 +67,7 @@ export default function PhotoViewer({ photos, address, start, onClose, onReturnF
           role="group"
           aria-label={t('photos.all')}
           onScroll={({ currentTarget }) =>
-            setCurrent(Math.round(currentTarget.scrollLeft / currentTarget.clientWidth))
+            setCurrent(Math.round(Math.abs(currentTarget.scrollLeft) / currentTarget.clientWidth))
           }
           className="flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden [scrollbar-width:none] motion-safe:scroll-smooth"
         >

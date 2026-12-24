@@ -1,9 +1,11 @@
 import { AppLink } from '@/components/common/app-link';
-import { LocaleSwitcher } from '@/components/common/locale-switcher';
+import { LocaleMenu, LocaleSwitcher } from '@/components/common/locale-switcher';
 import { SiteMenu } from '@/components/common/site-menu';
 import { ThemeToggle } from '@/components/common/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { AuthNav } from '@/features/auth/components/auth-nav';
+import { SignedIn } from '@/features/auth/components/signed-in';
+import { NotificationBell } from '@/features/notifications/components/notification-bell';
 import type { Locale } from '@/lib/i18n/config';
 import { localePath } from '@/lib/locale-path';
 import { routes } from '@/lib/routes';
@@ -25,7 +27,7 @@ export function SiteHeader({ locale, t, hasAreas }: Props) {
     { href: localePath(locale, routes.agents), label: t('nav.agents') },
   ];
   return (
-    <header className="on-brand sticky top-0 z-30 [view-transition-name:site-header] group-has-[[data-full-bleed=true]]/body:fixed group-has-[[data-full-bleed=true]]/body:inset-x-0 group-has-[[data-full-bleed=true]]/body:header-over-photo">
+    <header className="on-brand print:hidden sticky top-0 z-30 [view-transition-name:site-header] group-has-[[data-full-bleed=true]]/body:fixed group-has-[[data-full-bleed=true]]/body:inset-x-0 group-has-[[data-full-bleed=true]]/body:header-over-photo">
       <div className="gutter flex items-center justify-between gap-4 py-3 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:py-4">
         <AppLink
           href={home}
@@ -40,22 +42,29 @@ export function SiteHeader({ locale, t, hasAreas }: Props) {
             </Button>
           ))}
         </nav>
-        <div className="-mr-4 hidden items-center gap-1 justify-self-end lg:flex">
-          <ThemeToggle />
-          <LocaleSwitcher />
-          <AuthNav />
+        <div className="flex items-center gap-1 justify-self-end lg:-me-4">
+          <div className="hidden items-center gap-1 lg:flex">
+            <ThemeToggle />
+            <LocaleSwitcher />
+          </div>
+          <SignedIn>
+            <NotificationBell />
+          </SignedIn>
+          <div className="hidden items-center gap-1 lg:flex">
+            <AuthNav />
+          </div>
+          <SiteMenu
+            links={links}
+            title={t('site.name')}
+            account={<AuthNav inMenu />}
+            settings={
+              <>
+                <ThemeToggle withLabel />
+                <LocaleMenu />
+              </>
+            }
+          />
         </div>
-        <SiteMenu
-          links={links}
-          title={t('site.name')}
-          account={<AuthNav inMenu />}
-          settings={
-            <>
-              <ThemeToggle withLabel />
-              <LocaleSwitcher />
-            </>
-          }
-        />
       </div>
     </header>
   );

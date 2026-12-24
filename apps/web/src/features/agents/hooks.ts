@@ -153,6 +153,28 @@ export function useSetStaffLocked(id: string) {
   });
 }
 
+/** Đặt ngày nghỉ cuối cùng, `null` là đi làm lại. Không có `id` là chính mình. */
+export function useSetAway(id?: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (until: string | null) => {
+      const { error, response } = id
+        ? await browserApi.PUT('/api/v1/agents/staff/{id}/away', {
+            params: { path: { id } },
+            body: { until },
+          })
+        : await browserApi.PUT('/api/v1/agents/me/away', { body: { until } });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () =>
+      Promise.all(
+        [agentKeys.staff, id ? agentKeys.staffMember(id) : agentKeys.profile].map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      ),
+  });
+}
+
 export const useBrokerage = () => useQuery(brokerageOptions(browserApi));
 
 export function useSaveBrokerage() {

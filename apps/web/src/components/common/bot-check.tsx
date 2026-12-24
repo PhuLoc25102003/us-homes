@@ -43,6 +43,7 @@ export function useBotCheck(isDirty: boolean) {
         options={{
           appearance: 'interaction-only',
           size: 'flexible',
+          // Cloudflare chưa có tiếng này thì tự dùng ngôn ngữ của trình duyệt.
           language: i18n.language,
           theme: currentTheme(),
           responseField: false,

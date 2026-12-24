@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { envelope } from './api';
 import { oauthProviderSchema, roleSchema } from './auth';
+import { homeOpinionSchema } from './home-set';
 import { tourPartSchema } from './lead';
 import { passkeySchema } from './passkey';
 import { visitChecksSchema, visitSchema } from './saved-home';
@@ -59,6 +60,16 @@ export const accountExportSchema = z.object({
       tourDate: z.string().nullable(),
       tourPart: tourPartSchema.nullable(),
       sentAt: z.string(),
+      /** Nhà agent chọn gửi cho, và câu trả lời. */
+      pickedHomes: z.array(
+        z.object({
+          addressLine: z.string(),
+          city: z.string(),
+          state: z.string(),
+          postalCode: z.string(),
+          opinion: homeOpinionSchema,
+        }),
+      ),
     }),
   ),
   /** Ngôn ngữ của email báo giảm giá, `null` khi không nhận. */

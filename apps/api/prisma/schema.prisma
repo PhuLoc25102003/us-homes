@@ -53,6 +53,8 @@ model Brokerage {
   licenseNumber String?
   /// Bang cấp giấy phép, mã hai chữ như `CA`. Hiện ở footer cùng số giấy phép.
   licenseState  String?
+  /// Tự giao khách mới khi agent của nhà vắng hay chưa có.
+  autoAssign    Boolean  @default(false)
   createdAt     DateTime @default(now())
 
   users          User[]
@@ -79,29 +81,33 @@ model StaffInvite {
 }
 
 model User {
-  id              String    @id @default(cuid())
-  email           String    @unique
+  id                  String    @id @default(cuid())
+  email               String    @unique
   /// Chỉ `true` khi chủ hộp thư đã bấm link, hoặc Google, Apple xác nhận.
-  emailVerified   Boolean   @default(false)
+  emailVerified       Boolean   @default(false)
   /// Better Auth đòi có cột này. Ảnh công khai của agent ở `AgentProfile.photoUrl`.
-  image           String?
+  image               String?
   /// Không còn dùng, thay bằng `Account.password`. Xoá ở lần deploy sau.
-  passwordHash    String?
-  displayName     String
-  role            Role      @default(BUYER)
-  brokerageId     String?
+  passwordHash        String?
+  displayName         String
+  role                Role      @default(BUYER)
+  brokerageId         String?
   /// Số giấy phép hành nghề của bang, dùng xác minh agent.
-  licenseNumber   String?
+  licenseNumber       String?
   /// Không còn dùng, thay bằng `Session`. Xoá ở lần deploy sau.
-  tokenVersion    Int       @default(0)
+  tokenVersion        Int       @default(0)
   /// Đã bật xác thực hai lớp. Bắt buộc với AGENT, BROKER_ADMIN, ADMIN để vào khu làm việc.
-  mfaEnabled      Boolean   @default(false)
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  deletedAt       DateTime?
-  lockedAt        DateTime?
+  mfaEnabled          Boolean   @default(false)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  deletedAt           DateTime?
+  lockedAt            DateTime?
   /// Quản lý công ty khoá, nên họ mở lại được. `false` là hỗ trợ của trang khoá.
-  lockedByManager Boolean   @default(false)
+  lockedByManager     Boolean   @default(false)
+  /// Đã mở chuông thông báo tới mốc nào. Trống là chưa mở lần nào.
+  notificationsSeenAt DateTime?
+  /// Ngày nghỉ cuối cùng. Qua ngày này là đi làm lại, không cần xoá.
+  awayUntil           DateTime? @db.Date
 
   brokerage              Brokerage?         @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
   refreshSessions        RefreshSession[]
@@ -273,6 +279,7 @@ model Listing {
   priceEvents ListingPriceEvent[]
   openHouses  OpenHouse[]
   reportLink  ListingReportLink?
+  homeSets    HomeSetItem[]
 
   @@unique([source, externalId])
   @@index([state, city, status, priceUsd])
@@ -431,10 +438,28 @@ model SavedSearch {
 
 /// Người mua liên hệ agent. TCPA: lưu bằng chứng đồng ý (nội dung, thời điểm, IP do server ghi).
 /// Khách đã được chăm sóc tới đâu.
+/// Vì sao đóng một khách mua.
+enum LeadOutcome {
+  bought
+  bought_elsewhere
+  price
+  financing
+  stopped_looking
+  no_reply
+  other
+}
+
 enum LeadStatus {
   new
   contacted
   closed
+}
+
+/// `declined` là khách xin giờ khác.
+enum TourReply {
+  waiting
+  accepted
+  declined
 }
 
 enum TourPart {
@@ -444,34 +469,96 @@ enum TourPart {
 }
 
 model Lead {
-  id              String     @id @default(cuid())
+  id              String       @id @default(cuid())
   listingId       String
   brokerageId     String?
   assignedAgentId String?
   name            String
-  email           String
+  /// Trống khi nhân viên tự nhập khách chỉ có số điện thoại.
+  email           String?
   phone           String?
-  message         String     @default("")
-  contactConsent  Boolean    @default(false)
+  message         String       @default("")
+  contactConsent  Boolean      @default(false)
   consentText     String?
   consentAt       DateTime?
   consentIp       String?
   /// Ngày và buổi khách muốn tới xem, theo giờ nơi có nhà. Có cả hai hoặc không có gì.
-  tourDate        DateTime?  @db.Date
+  tourDate        DateTime?    @db.Date
   tourPart        TourPart?
-  status          LeadStatus @default(new)
+  /// Giờ hẹn agent chốt. Có cả hai hoặc không có gì; khi có thì `tourDate`, `tourPart` đi theo.
+  tourStartsAt    DateTime?
+  tourTimeZone    String?
+  tourReply       TourReply    @default(waiting)
+  /// Lời khách nhắn khi trả lời giờ hẹn.
+  tourReplyNote   String       @default("")
+  /// Lần trả lời gần nhất.
+  tourRepliedAt   DateTime?
+  /// SHA-256 của mã trong link trả lời. Đổi giờ là mã cũ hết dùng được.
+  tourTokenHash   String?      @unique
+  /// Ngôn ngữ của khách, để gửi mail.
+  locale          String?
+  status          LeadStatus   @default(new)
+  /// Chỉ có khi `closed`. Trống là chưa chọn.
+  outcome         LeadOutcome?
+  /// Lúc đóng. Mở lại thì xoá. Trống với tin đóng từ trước khi có cột này.
+  closedAt        DateTime?
   /// Lúc tin rời trạng thái `new` lần đầu. Trống với tin chưa trả lời và tin có trước cột này.
   firstRepliedAt  DateTime?
   /// Ghi chú nội bộ của công ty, khách không thấy.
-  note            String     @default("")
-  createdAt       DateTime   @default(now())
+  note            String       @default("")
+  /// Ngày cần gọi lại.
+  remindOn        DateTime?    @db.Date
+  createdAt       DateTime     @default(now())
 
   listing   Listing    @relation(fields: [listingId], references: [id], onDelete: Cascade)
   brokerage Brokerage? @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
   assignee  User?      @relation("LeadAssignee", fields: [assignedAgentId], references: [id], onDelete: SetNull)
+  homeSets  HomeSet[]
 
   @@index([assignedAgentId, createdAt])
   @@index([brokerageId, createdAt])
+  @@index([listingId])
+  @@index([email])
+  @@index([phone])
+}
+
+/// Vài căn nhà nhân viên chọn cho một khách, khách mở bằng link riêng. Ai xem được `Lead` thì xem được.
+model HomeSet {
+  id         String    @id @default(cuid())
+  leadId     String
+  /// Lời nhắn cho khách.
+  message    String    @default("")
+  /// SHA-256 của mã trong link.
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  /// Lần đầu khách mở link.
+  openedAt   DateTime?
+  /// Lần đầu khách trả lời, để chỉ báo mail cho agent một lần.
+  answeredAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  lead  Lead          @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  homes HomeSetItem[]
+
+  @@index([leadId, createdAt])
+}
+
+enum HomeOpinion {
+  liked
+  passed
+}
+
+model HomeSetItem {
+  setId     String
+  listingId String
+  position  Int
+  /// Trống khi khách chưa trả lời.
+  opinion   HomeOpinion?
+
+  set     HomeSet @relation(fields: [setId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@id([setId, listingId])
   @@index([listingId])
 }
 
@@ -487,6 +574,8 @@ model SellerRequest {
   consentIp       String
   status          LeadStatus @default(new)
   note            String     @default("")
+  /// Ngày cần gọi lại.
+  remindOn        DateTime?  @db.Date
   createdAt       DateTime   @default(now())
   /// Trống là chưa ai nhận, mọi agent của công ty đều thấy. Có rồi thì chỉ người đó và quản lý thấy.
   assignedAgentId String?

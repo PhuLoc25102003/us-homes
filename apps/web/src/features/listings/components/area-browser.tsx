@@ -54,7 +54,7 @@ export function AreaBrowser({ areas, totalAreas }: { areas: ListingArea[]; total
           ) : null,
         )}
       </div>
-      <div className="flex flex-col py-12 max-lg:gutter lg:py-20 lg:pl-20 lg:gutter-end">
+      <div className="flex flex-col py-12 max-lg:gutter lg:py-20 lg:ps-20 lg:gutter-end">
         <h2 id="areas-title" className="mb-8 font-display text-section font-light lg:mb-12">
           {t('home.areas')}
         </h2>
@@ -70,7 +70,7 @@ export function AreaBrowser({ areas, totalAreas }: { areas: ListingArea[]; total
                 <span
                   className={cn(
                     'font-display text-city font-light transition-[color,translate] duration-300',
-                    index === active && 'translate-x-2 text-highlight',
+                    index === active && 'translate-x-2 text-highlight rtl:-translate-x-2',
                   )}
                 >
                   {city}

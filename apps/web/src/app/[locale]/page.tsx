@@ -4,6 +4,7 @@ import { fetchAgents } from '@/features/agents/queries';
 import { AreaBrowser } from '@/features/listings/components/area-browser';
 import { HomeHero } from '@/features/listings/components/home-hero';
 import { HomeSearch } from '@/features/listings/components/home-search';
+import { RecentHomes } from '@/features/listings/components/recent-homes';
 import { NewestHomes } from '@/features/listings/components/newest-homes';
 import { fetchHomePage } from '@/features/listings/queries';
 import { SellPanel } from '@/features/seller-requests/components/sell-panel';
@@ -32,6 +33,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
     <>
       <HomeHero featured={featured} locale={locale} t={t} />
       <HomeSearch locale={locale} t={t} />
+      <RecentHomes />
       <NewestHomes homes={newest} totalHomes={totalHomes} locale={locale} t={t} />
       {/* Một thành phố thì không cần danh sách. */}
       {areas.length > 1 ? <AreaBrowser areas={areas} totalAreas={totalAreas} /> : null}

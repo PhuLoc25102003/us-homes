@@ -1,5 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { env } from '@/env';
+import { LOCALES } from '@/lib/i18n/config';
+import { localePath } from '@/lib/locale-path';
 
 const PRIVATE_PATHS = [
   '/account',
@@ -12,6 +14,8 @@ const PRIVATE_PATHS = [
   '/unsubscribe',
   '/join',
   '/home-report',
+  '/visit',
+  '/homes-for-you',
 ];
 
 export default function robots(): MetadataRoute.Robots {
@@ -20,7 +24,9 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: PRIVATE_PATHS.flatMap((path) => [path, `/es${path}`]),
+        disallow: PRIVATE_PATHS.flatMap((path) =>
+          LOCALES.map((locale) => localePath(locale, path)),
+        ),
       },
     ],
     sitemap: `${env.SITE_URL}/sitemap.xml`,

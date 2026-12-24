@@ -33,6 +33,10 @@ export function olderThan(cursor?: string) {
 export const handledBy = (agentId?: string) =>
   agentId ? { assignedAgentId: agentId === NOBODY ? null : agentId } : {};
 
+/** Khách chưa đóng đã tới ngày gọi lại. */
+export const dueBy = (today: Date) =>
+  ({ remindOn: { lte: today }, status: { not: 'closed' } }) as const;
+
 /** `cursorPage` cho danh sách xếp theo `createdAt`, rồi `id`, giảm dần. */
 export function newestPage<T extends { id: string; createdAt: Date }>(rows: T[], limit: number) {
   return cursorPage(rows, limit, ({ id, createdAt }) => ({ t: createdAt.toISOString(), id }));

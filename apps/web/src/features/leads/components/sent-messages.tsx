@@ -15,13 +15,13 @@ export function SentMessages() {
       emptyTitle={t('sent.emptyTitle')}
       emptyHint={t('sent.emptyHint')}
     >
-      {({ id, listing, message, tourDate, tourPart, createdAt }) => (
+      {({ id, listing, message, createdAt, ...tour }) => (
         <MessageItem key={id}>
           <div className="flex flex-wrap items-center justify-between gap-x-4">
             <MessageHome listing={listing} />
             <LocalTime value={createdAt} className="text-small text-text-muted" />
           </div>
-          <MessageTour tourDate={tourDate} tourPart={tourPart} isMine />
+          <MessageTour {...tour} isMine />
           {message ? (
             <p className="max-w-[65ch] break-words whitespace-pre-line">{message}</p>
           ) : null}

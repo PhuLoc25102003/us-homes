@@ -2,11 +2,8 @@
 
 import type { OpenHouse } from '@homes/shared';
 import { useSyncExternalStore } from 'react';
-import type { Locale } from '@/lib/i18n/config';
+import { FORMAT_LOCALE } from '@/lib/format-day';
 import { useLocale } from '@/lib/use-locale';
-
-/** Bản tiếng Tây Ban Nha của nước Mỹ mới có tên múi giờ như CST thay vì GMT-6. */
-const FORMAT_LOCALE: Record<Locale, string> = { en: 'en-US', es: 'es-US' };
 
 const MINUTE_MS = 60_000;
 const everyMinute = (onChange: () => void) => {

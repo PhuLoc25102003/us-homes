@@ -7,6 +7,7 @@ import {
   type UpdateFollowUpInput,
 } from '@homes/shared';
 import { newestPage, ok } from '../../common/base/pagination';
+import { dayOf } from '../../common/base/weeks';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError, forbiddenError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
@@ -17,7 +18,7 @@ import { type RequestScope, SellerRequestsRepository } from './seller-requests.r
 const requestNotFound = () =>
   new AppError(ERROR_CODES.NOT_FOUND, 'Request not found', HttpStatus.NOT_FOUND);
 
-const scopeOf = ({ id, role, brokerageId }: CurrentUserData): RequestScope | null =>
+export const scopeOf = ({ id, role, brokerageId }: CurrentUserData): RequestScope | null =>
   brokerageId ? { brokerageId, agentId: role === 'BROKER_ADMIN' ? null : id } : null;
 
 @Injectable()
@@ -44,15 +45,17 @@ export class SellerRequestsService {
       );
     }
     const { address, phone, consentText } = input;
+    const next = await this.brokerages.nextAgent(brokerage.id);
     const created = await this.requests.create({
       brokerageId: brokerage.id,
+      assignedAgentId: next?.id,
       address,
       phone,
       consentText,
       consentAt: new Date(),
       consentIp: ip,
     });
-    await this.notify(brokerage.id);
+    await this.notify(brokerage.id, next?.email);
     return ok(created);
   }
 
@@ -72,6 +75,7 @@ export class SellerRequestsService {
       ...page,
       data: page.data.map(({ assignee, ...row }) => ({
         ...row,
+        remindOn: dayOf(row.remindOn),
         createdAt: row.createdAt.toISOString(),
         agent: assignee && { id: assignee.id, name: assignee.displayName },
       })),
@@ -81,6 +85,11 @@ export class SellerRequestsService {
   async countNew(user: CurrentUserData): Promise<number> {
     const scope = scopeOf(user);
     return scope ? this.requests.countNew(scope) : 0;
+  }
+
+  async countDue(user: CurrentUserData): Promise<number> {
+    const scope = scopeOf(user);
+    return scope ? this.requests.countDue(scope) : 0;
   }
 
   async countByWeek(user: CurrentUserData, from: Date): Promise<Map<string, number>> {
@@ -133,10 +142,11 @@ export class SellerRequestsService {
     await this.brokerages.notifyStaff(() => Promise.resolve([person.email]), { kind: 'seller' });
   }
 
-  /** Các quản lý chia việc; công ty không có quản lý thì báo mọi agent. */
-  private notify(brokerageId: string): Promise<void> {
+  /** Người được tự giao; không có thì các quản lý chia việc; công ty không có quản lý thì báo mọi agent. */
+  private notify(brokerageId: string, assigned?: string): Promise<void> {
     return this.brokerages.notifyStaff(
       async () => {
+        if (assigned) return [assigned];
         const managers = await this.brokerages.managerEmails(brokerageId);
         return managers.length > 0 ? managers : this.brokerages.agentEmails(brokerageId);
       },

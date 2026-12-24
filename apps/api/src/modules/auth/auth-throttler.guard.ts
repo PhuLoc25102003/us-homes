@@ -29,7 +29,6 @@ export const ONE_MINUTE_MS = 60_000;
 export const REGISTER_LIMIT_PER_IP = 3;
 const REGISTER_KEY = 'registerThrottle';
 const ACCOUNT_CHANGE_LIMIT_PER_USER = 5;
-const LOGIN_LIMIT_PER_IP = 20;
 const LOGIN_LIMIT_PER_ACCOUNT = 5;
 /** Số mail mà người lạ có thể làm gửi tới một địa chỉ, tính chung mọi IP. */
 const MAILS_PER_ADDRESS = { limit: 3, ttl: 15 * ONE_MINUTE_MS };
@@ -61,11 +60,12 @@ export const AccountThrottle = () =>
 
 /**
  * `account` chặn dò mật khẩu của một email. `ip` giới hạn tổng số lần thử,
- * vì mỗi lần đăng nhập đều tốn một lượt argon2 dù email có tồn tại hay không.
+ * vì mỗi lần đăng nhập đều tốn một lượt argon2 dù email có tồn tại hay không. Mức của `ip` lấy từ
+ * `RATE_LIMIT_LOGIN_PER_MINUTE`.
  */
-export const AUTH_THROTTLE_OPTIONS: ThrottlerModuleOptions = {
+export const authThrottleOptions = (loginLimitPerIp: number) => ({
   throttlers: [
-    { name: 'ip', ttl: ONE_MINUTE_MS, limit: LOGIN_LIMIT_PER_IP },
+    { name: 'ip', ttl: ONE_MINUTE_MS, limit: loginLimitPerIp },
     {
       name: 'account',
       ttl: ONE_MINUTE_MS,
@@ -73,7 +73,7 @@ export const AUTH_THROTTLE_OPTIONS: ThrottlerModuleOptions = {
       getTracker: ipAndEmail,
     },
   ],
-};
+});
 
 /** Route làm gửi mail tới địa chỉ trong body. `ip` giữ mức mặc định của đăng nhập. */
 export const MailThrottle = () =>

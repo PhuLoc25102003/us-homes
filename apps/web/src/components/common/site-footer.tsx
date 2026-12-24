@@ -23,15 +23,20 @@ export function SiteFooter({ brokerage, locale, t }: Props) {
     ? t('footer.license', { state: brokerage.licenseState ?? '', number: brokerage.licenseNumber })
     : null;
   return (
-    <footer className="on-brand mt-12 text-small group-has-[[data-full-bleed]]/body:mt-0 max-lg:group-has-[[data-bottom-nav]]/body:pb-20">
+    <footer className="on-brand print:hidden mt-12 text-small group-has-[[data-full-bleed]]/body:mt-0 max-lg:group-has-[[data-bottom-nav]]/body:pb-20">
       <div className="gutter flex flex-col gap-x-16 gap-y-6 py-12 lg:flex-row lg:justify-between">
         <div className="flex flex-col gap-3">
           <p className="text-h2 font-bold tracking-tight">{t('site.name')}</p>
           {brokerage ? (
-            <p className="text-body">{[brokerage.name, license].filter(Boolean).join(', ')}</p>
+            <p className="text-body [unicode-bidi:isolate]">
+              {[brokerage.name, license].filter(Boolean).join(', ')}
+            </p>
           ) : null}
-          <p className="text-brand-muted">
-            © {new Date().getFullYear()} {t('site.name')}. {t('footer.rights')} {t('footer.equal')}.
+          <p className="text-brand-muted [unicode-bidi:isolate]">
+            <bdi>
+              © {new Date().getFullYear()} {t('site.name')}.
+            </bdi>{' '}
+            {t('footer.rights')} {t('footer.equal')}.
           </p>
         </div>
         <ul className="flex flex-col gap-x-8 sm:flex-row sm:flex-wrap">

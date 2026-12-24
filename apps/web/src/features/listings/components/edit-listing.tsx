@@ -1,8 +1,13 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
+import { Copy, Printer } from 'lucide-react';
 import { AccountError } from '@/components/common/account-error';
 import { LoadingState } from '@/components/common/state-views';
+import { AppLink } from '@/components/common/app-link';
+import { Button } from '@/components/ui/button';
+import { routes } from '@/lib/routes';
+import { useLocalePath } from '@/lib/use-locale-path';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useManagedListing } from '../hooks';
 import { ListingAgent } from './listing-agent';
@@ -15,6 +20,7 @@ const JUMP_LINK = 'inline-flex min-h-11 items-center font-medium underline under
 
 export function EditListing({ id, canAssign }: { id: string; canAssign: boolean }) {
   const { t } = useTranslation();
+  const toPath = useLocalePath();
   const home = useManagedListing(id);
   if (home.isPending) {
     return (
@@ -38,6 +44,20 @@ export function EditListing({ id, canAssign }: { id: string; canAssign: boolean 
         </a>
       </div>
       <div className="flex min-w-0 flex-col gap-6">
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="secondary">
+            <AppLink href={toPath(routes.copyHome(id))}>
+              <Copy aria-hidden className="size-5" />
+              {t('draft.copy')}
+            </AppLink>
+          </Button>
+          <Button asChild variant="secondary">
+            <AppLink href={toPath(routes.flyer(id))}>
+              <Printer aria-hidden className="size-5" />
+              {t('flyer.open')}
+            </AppLink>
+          </Button>
+        </div>
         {canAssign ? <ListingAgent {...home.data} /> : null}
         <ListingForm home={home.data} />
         <OpenHouseEditor listingId={id} state={home.data.state} />

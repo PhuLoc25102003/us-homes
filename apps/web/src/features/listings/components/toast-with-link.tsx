@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 export function toastWithLink(message: string, link: { href: string; label: string }) {
   toast(message, {
     action: (
-      <Button asChild variant="secondary" className="ml-auto">
+      <Button asChild variant="secondary" className="ms-auto">
         <AppLink href={link.href}>{link.label}</AppLink>
       </Button>
     ),

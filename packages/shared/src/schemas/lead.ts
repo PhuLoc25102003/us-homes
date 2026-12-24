@@ -3,6 +3,8 @@ import { assignedAgentSchema } from './agent';
 import { envelope } from './api';
 import { appLocaleSchema, emailSchema } from './auth';
 import { turnstileTokenSchema } from './bot-check';
+import { isoDay } from './iso-day';
+import { clockSchema, timeZoneSchema } from './open-house';
 import { cursorMetaSchema, cursorPaginationSchema } from './pagination';
 
 /** Chuẩn hoá số điện thoại Mỹ về dạng +1XXXXXXXXXX, chỉ nhận 10 chữ số (hoặc 1 + 10). */
@@ -22,21 +24,60 @@ export const followUpSchema = z.object({
   status: leadStatusSchema,
   /** Ghi chú nội bộ, khách không thấy. */
   note: z.string().trim().max(1000),
+  /** Ngày cần gọi lại, dạng `2026-12-25`. */
+  remindOn: z.iso.date().nullable(),
 });
 export type FollowUp = z.infer<typeof followUpSchema>;
 
 export const updateFollowUpSchema = followUpSchema
   .partial()
-  .refine((value) => value.status !== undefined || value.note !== undefined, 'Nothing to change');
+  .refine(
+    (value) => Object.values(value).some((field) => field !== undefined),
+    'Nothing to change',
+  );
 export type UpdateFollowUpInput = z.infer<typeof updateFollowUpSchema>;
 export const followUpResponseSchema = envelope(followUpSchema);
+
+/** Khách mua đã xong ra sao. `bought` là mua căn của mình. */
+export const LEAD_OUTCOMES = [
+  'bought',
+  'bought_elsewhere',
+  'price',
+  'financing',
+  'stopped_looking',
+  'no_reply',
+  'other',
+] as const;
+export const leadOutcomeSchema = z.enum(LEAD_OUTCOMES);
+export type LeadOutcome = z.infer<typeof leadOutcomeSchema>;
+
+/** `null` khi tin chưa đóng hoặc chưa chọn. */
+export const leadFollowUpSchema = followUpSchema.extend({ outcome: leadOutcomeSchema.nullable() });
+export type LeadFollowUp = z.infer<typeof leadFollowUpSchema>;
+export const updateLeadSchema = leadFollowUpSchema
+  .partial()
+  .refine((value) => Object.values(value).some((field) => field !== undefined), 'Nothing to change')
+  .refine(({ status, outcome }) => !outcome || !status || status === 'closed', {
+    path: ['outcome'],
+    message: 'Only a closed client has a result',
+  });
+export type UpdateLeadInput = z.infer<typeof updateLeadSchema>;
+export const leadFollowUpResponseSchema = envelope(leadFollowUpSchema);
 
 export const inboxQuerySchema = cursorPaginationSchema.extend({
   status: leadStatusSchema.optional(),
   /** Chỉ tin do người này phụ trách, hoặc `NOBODY`. */
   agentId: z.string().min(1).max(100).optional(),
+  /** Chỉ khách chưa đóng đã tới ngày gọi lại, kể cả ngày đã qua. */
+  due: z.literal('today').optional(),
 });
 export type InboxQuery = z.infer<typeof inboxQuerySchema>;
+
+export const leadQuerySchema = inboxQuerySchema.extend({
+  /** Mọi tin của cùng một khách với tin này: trùng email hoặc số điện thoại. */
+  sameClientAs: z.string().min(1).max(100).optional(),
+});
+export type LeadQuery = z.infer<typeof leadQuerySchema>;
 
 /** Gửi bằng POST: từ khoá là tên, email hay số điện thoại của khách, không để trên URL và trong log. */
 export const inboxSearchSchema = inboxQuerySchema.extend({
@@ -45,7 +86,7 @@ export const inboxSearchSchema = inboxQuerySchema.extend({
 export type InboxSearch = z.infer<typeof inboxSearchSchema>;
 
 /** Các buổi hẹn sắp tới. Tin đã đóng không có ở đây nên không lọc theo trạng thái. */
-export const tourQuerySchema = inboxQuerySchema.omit({ status: true });
+export const tourQuerySchema = inboxQuerySchema.omit({ status: true, due: true });
 export type TourQuery = z.infer<typeof tourQuerySchema>;
 
 /** Một file CSV chỉ có chừng này tin mới nhất. */
@@ -54,8 +95,14 @@ export const LEAD_EXPORT_LIMIT = 10_000;
 export const leadExportQuerySchema = z.object({ locale: appLocaleSchema.default('en') });
 export type LeadExportQuery = z.infer<typeof leadExportQuerySchema>;
 
-/** Số tin chưa ai trả lời. */
-export const inboxCountsSchema = z.object({ leads: z.number(), sellerRequests: z.number() });
+export const inboxCountsSchema = z.object({
+  /** Tin chưa ai trả lời. */
+  leads: z.number(),
+  sellerRequests: z.number(),
+  /** Đã tới ngày gọi lại. */
+  dueLeads: z.number(),
+  dueSellerRequests: z.number(),
+});
 export type InboxCounts = z.infer<typeof inboxCountsSchema>;
 export const inboxCountsResponseSchema = envelope(inboxCountsSchema);
 
@@ -65,12 +112,16 @@ export const REPLY_TIME_DAYS = 30;
 export const UPCOMING_TOUR_DAYS = 7;
 /** Mỗi danh sách ở trang Overview chỉ nêu chừng này dòng, còn lại ở trang đầy đủ. */
 export const OVERVIEW_ROWS = 5;
+/** Kết quả của khách đóng trong chừng này ngày. */
+export const RESULT_DAYS = 90;
 
 /** Chỉ có số đếm và tên nhân viên, không có dữ liệu của khách. */
 export const overviewSchema = z.object({
   upcomingTours: z.number(),
   /** `null` khi chưa trả lời tin nào trong khoảng này. */
   medianReplyMinutes: z.number().nullable(),
+  /** Nhiều khách trước. `null` là đóng mà chưa chọn kết quả. */
+  results: z.array(z.object({ outcome: leadOutcomeSchema.nullable(), count: z.number() })),
   /** Đủ `OVERVIEW_WEEKS` tuần, cũ trước. `start` là thứ Hai, theo UTC. */
   weeks: z.array(z.object({ start: z.string(), buyers: z.number(), sellers: z.number() })),
   /**
@@ -99,11 +150,6 @@ export const tourPartSchema = z.enum(TOUR_PARTS);
 export type TourPart = z.infer<typeof tourPartSchema>;
 export const MAX_TOUR_DAYS = 30;
 
-const DAY_MS = 86_400_000;
-/** Ngày dạng `2026-12-25`, cách ngày của `from` một số ngày, tính theo UTC. */
-export const isoDay = (offset: number, from = new Date()) =>
-  new Date(from.getTime() + offset * DAY_MS).toISOString().slice(0, 10);
-
 /**
  * Lead gửi cho agent. TCPA: gọi hoặc nhắn SMS cần đồng ý rõ ràng, nên lưu nguyên văn checkbox
  * (`consentText`) và thời điểm, IP do API ghi (không tin client).
@@ -128,6 +174,8 @@ export const createLeadSchema = z
       .refine((day) => day >= isoDay(-1) && day <= isoDay(MAX_TOUR_DAYS + 1), 'Choose another day')
       .optional(),
     tourPart: tourPartSchema.optional(),
+    /** Ngôn ngữ khách đang xem, để mail chốt giờ viết đúng thứ tiếng đó. */
+    locale: appLocaleSchema.default('en'),
     turnstileToken: turnstileTokenSchema,
   })
   .refine((value) => (value.tourDate === undefined) === (value.tourPart === undefined), {
@@ -139,6 +187,58 @@ export const createLeadSchema = z
     message: 'Consent is required to be contacted by phone or text',
   });
 export type CreateLeadInput = z.infer<typeof createLeadSchema>;
+
+/** Khách gọi điện hay tới văn phòng, nhân viên tự nhập. Không có bằng chứng đồng ý nên không nhắn SMS. */
+export const addClientSchema = z
+  .object({
+    listingId: z.string().min(1).max(100),
+    name: z.string().trim().min(1).max(100),
+    email: emailSchema.optional(),
+    phone: usPhoneSchema.optional(),
+    note: followUpSchema.shape.note.default(''),
+  })
+  .refine((value) => value.email || value.phone, {
+    path: ['phone'],
+    message: 'Enter a phone number or an email',
+  });
+export type AddClientInput = z.infer<typeof addClientSchema>;
+
+export const TOUR_REPLIES = ['waiting', 'accepted', 'declined'] as const;
+export const tourReplySchema = z.enum(TOUR_REPLIES);
+export type TourReply = z.infer<typeof tourReplySchema>;
+
+/** Giờ xem nhà do agent chốt. Giờ hiện theo `timeZone` của nơi có nhà. */
+export const tourSchema = z.object({
+  startsAt: z.string(),
+  timeZone: timeZoneSchema,
+  /** `declined` là khách xin giờ khác, lý do nằm ở `replyNote`. */
+  reply: tourReplySchema,
+  replyNote: z.string(),
+});
+export type Tour = z.infer<typeof tourSchema>;
+
+/** Agent chốt giờ trước tối đa chừng này ngày. */
+export const MAX_SET_TOUR_DAYS = 90;
+/** Ngày và giờ trên đồng hồ ở nơi có nhà. */
+export const setTourSchema = z.object({
+  date: z.iso.date(),
+  time: clockSchema,
+  timeZone: timeZoneSchema,
+});
+export type SetTourInput = z.infer<typeof setTourSchema>;
+
+export const tourTokenSchema = z.object({ token: z.string().min(1).max(100) });
+export type TourTokenInput = z.infer<typeof tourTokenSchema>;
+/** Mã chỉ hiện một lần này. `emailed`: web đã gửi mail kèm link cho khách. */
+export const tourSetResponseSchema = envelope(
+  tourTokenSchema.extend({ emailed: z.boolean(), tour: tourSchema }),
+);
+
+export const replyTourSchema = tourTokenSchema.extend({
+  reply: tourReplySchema.exclude(['waiting']),
+  note: z.string().trim().max(500).default(''),
+});
+export type ReplyTourInput = z.infer<typeof replyTourSchema>;
 
 export const leadSchema = z.object({
   id: z.string(),
@@ -152,14 +252,19 @@ export const leadSchema = z.object({
     isRemoved: z.boolean(),
   }),
   name: z.string(),
-  email: z.string(),
+  /** Khách do nhân viên nhập có thể chỉ có số điện thoại. */
+  email: z.string().nullable(),
   phone: z.string().nullable(),
+  /** Đã đồng ý nhận cuộc gọi và tin nhắn (TCPA). */
+  contactConsent: z.boolean(),
   message: z.string(),
   tourDate: z.string().nullable(),
   tourPart: tourPartSchema.nullable(),
+  /** `null` khi chưa chốt giờ. */
+  tour: tourSchema.nullable(),
   createdAt: z.string(),
   agent: assignedAgentSchema,
-  ...followUpSchema.shape,
+  ...leadFollowUpSchema.shape,
 });
 export type Lead = z.infer<typeof leadSchema>;
 
@@ -173,6 +278,7 @@ export const sentMessageSchema = leadSchema.pick({
   message: true,
   tourDate: true,
   tourPart: true,
+  tour: true,
   createdAt: true,
 });
 export type SentMessage = z.infer<typeof sentMessageSchema>;
@@ -181,8 +287,28 @@ export const sentMessagePageSchema = z.object({
   meta: cursorMetaSchema,
 });
 
+/** Khách ở đầu trang hồ sơ. */
+export const clientSchema = leadSchema.pick({
+  id: true,
+  name: true,
+  email: true,
+  phone: true,
+  listing: true,
+});
+export type Client = z.infer<typeof clientSchema>;
+export const clientResponseSchema = envelope(clientSchema);
+
 export const leadCreatedResponseSchema = envelope(z.object({ id: z.string() }));
 export const leadListResponseSchema = z.object({
   data: z.array(leadSchema),
   meta: cursorMetaSchema,
 });
+
+/** Ai có link cũng xem được, nên không có tên hay cách liên hệ của khách. */
+export const tourInviteSchema = tourSchema.extend({
+  listing: leadSchema.shape.listing,
+  /** Người dẫn đi xem. `null` khi chưa có ai phụ trách. */
+  agentName: z.string().nullable(),
+});
+export type TourInvite = z.infer<typeof tourInviteSchema>;
+export const tourInviteResponseSchema = envelope(tourInviteSchema);

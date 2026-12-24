@@ -1,10 +1,16 @@
 import type { AppLocale } from '@homes/shared';
 import { escapeHtml } from './account-mails';
+import { mailHtml } from './mail-html';
 import type { Mail } from './mail.service';
 
 const UNSUBSCRIBE: Record<AppLocale, string> = {
   en: 'Stop these emails',
   es: 'Dejar de recibir estos correos',
+  zh: '停止接收这些邮件',
+  tl: 'Itigil ang mga email na ito',
+  vi: 'Ngừng nhận các email này',
+  ar: 'إيقاف هذه الرسائل',
+  ko: '이 이메일 받지 않기',
 };
 
 export interface DigestFooter {
@@ -47,7 +53,10 @@ export function digestMail({
       `${unsubscribe}: ${unsubscribePageUrl}`,
       `${postalAddress}\n`,
     ].join('\n\n'),
-    html: `<!doctype html><html lang="${locale}"><body style="font-family:sans-serif;line-height:1.5"><p>${intro}</p><ul>${items.join('')}</ul><p>${reason} <a href="${escapeHtml(unsubscribePageUrl)}">${unsubscribe}</a></p><p>${escapeHtml(postalAddress)}</p></body></html>`,
+    html: mailHtml(
+      locale,
+      `<p>${intro}</p><ul>${items.join('')}</ul><p>${reason} <a href="${escapeHtml(unsubscribePageUrl)}">${unsubscribe}</a></p><p>${escapeHtml(postalAddress)}</p>`,
+    ),
     unsubscribeUrl,
   };
 }

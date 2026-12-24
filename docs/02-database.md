@@ -4,11 +4,11 @@ PostgreSQL 17 + PostGIS (`postgis/postgis:17-3.5`). Prisma 7 với driver adapte
 
 ## Phân loại dữ liệu
 
-| Loại      | Bảng                                                                                                                                                                                       | Quy tắc                                                             |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| Công khai | `Listing`, `ListingPhoto`, `OpenHouse`, `Brokerage`, `AgentProfile`                                                                                                                        | Cache được, trả qua endpoint `@Public()`.                           |
-| Cá nhân   | `User`, `Lead`, `SellerRequest`, `StaffInvite`, `SavedHome`, `SavedSearch`, `PriceAlert`, `SearchGroup`, `SearchGroupMember`, `Account`, `Session`, `Verification`, `TwoFactor`, `Passkey` | Không log, không trả ngoài chủ sở hữu hoặc brokerage.               |
-| Nhạy cảm  | (chưa có)                                                                                                                                                                                  | Không lưu SSN, số thẻ, số tài khoản. Dùng bên thứ ba có chứng nhận. |
+| Loại      | Bảng                                                                                                                                                                                                                 | Quy tắc                                                             |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Công khai | `Listing`, `ListingPhoto`, `OpenHouse`, `Brokerage`, `AgentProfile`                                                                                                                                                  | Cache được, trả qua endpoint `@Public()`.                           |
+| Cá nhân   | `User`, `Lead`, `HomeSet`, `HomeSetItem`, `SellerRequest`, `StaffInvite`, `SavedHome`, `SavedSearch`, `PriceAlert`, `SearchGroup`, `SearchGroupMember`, `Account`, `Session`, `Verification`, `TwoFactor`, `Passkey` | Không log, không trả ngoài chủ sở hữu hoặc brokerage.               |
+| Nhạy cảm  | (chưa có)                                                                                                                                                                                                            | Không lưu SSN, số thẻ, số tài khoản. Dùng bên thứ ba có chứng nhận. |
 
 `AuditLog` chỉ thêm, không sửa, không xoá. Index `[entityId, createdAt]` cho lịch sử của một nhà hoặc một người.
 
@@ -57,6 +57,16 @@ Không còn dùng, xoá ở lần deploy sau: `RefreshSession`, `OAuthAccount`, 
 Bốn cột `Listing.monthly…Usd` do PostgreSQL tự tính (`GENERATED ALWAYS AS … STORED`), để lọc nhà theo tiền trả mỗi tháng; Prisma chỉ đọc, không ghi. Công thức giống `packages/shared/src/lib/mortgage.ts`. Đổi `DEFAULT_LOAN` hoặc `COST_RATES` thì thêm migration xoá và tạo lại các cột; test ở `listings.integration.test.ts` so hai bên và báo nếu quên.
 
 `ListingSync` là tiến độ lấy nhà của một nguồn MLS, mỗi nguồn một dòng. `modifiedSince` là mốc đã nhập tới, lưu sau mỗi trang dữ liệu. `lockedBy`, `lockedUntil` là khoá để chỉ một máy chủ chạy, tự hết hạn sau 10 phút nếu máy đó chết. Muốn đọc lại toàn bộ nguồn thì đặt `modifiedSince` về trống.
+
+`Lead.tourStartsAt` và `tourTimeZone` là giờ xem nhà agent đã chốt; có giờ thì `tourDate`, `tourPart` luôn khớp với nó. `tourReply` (`waiting`, `accepted`, `declined`) và `tourReplyNote` là câu trả lời của khách. `tourTokenHash` là SHA-256 của mã trong link gửi khách, đổi giờ thì mã cũ hết dùng.
+
+`remindOn` của `Lead` và `SellerRequest` là ngày cần gọi lại. `Lead.email` trống được, vì khách nhập tay có thể chỉ có số điện thoại; `contactConsent` khi đó là `false` nên web không mời nhắn tin. `Lead.locale` là ngôn ngữ khách dùng lúc gửi tin, để viết mail đúng tiếng.
+
+`HomeSet` là vài căn nhà nhân viên chọn cho khách của một `Lead`, ai xem được `Lead` thì xem được. Chỉ giữ SHA-256 của mã trong link; link chạy tới `expiresAt` hoặc khi tin đóng. `HomeSetItem.opinion` (`liked`, `passed`, trống) là câu trả lời của khách. `answeredAt` là lần trả lời đầu tiên, để chỉ báo mail cho agent một lần.
+
+`User.notificationsSeenAt` là mốc đã xem chuông thông báo; `Lead.tourRepliedAt` là lần khách trả lời giờ hẹn gần nhất. Không có bảng thông báo: module `notifications` đọc từ `ListingPriceEvent`, `OpenHouse`, `Lead`, `HomeSet`, `SellerRequest`.
+
+`User.awayUntil` là ngày nghỉ cuối cùng, tính cả ngày đó; đã qua thì coi như không nghỉ. `Brokerage.autoAssign` bật tự chia khách mới. `Lead.outcome` và `closedAt` chỉ có khi `status` là `closed`; mở lại thì xoá cả hai.
 
 ## PostGIS
 

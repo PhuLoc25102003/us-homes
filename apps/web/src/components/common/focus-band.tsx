@@ -72,7 +72,7 @@ export function FocusBand({ headline, hint, isClear, action, facts }: Props) {
         {facts.map((fact) => (
           <li
             key={fact.label}
-            className="border-brand-border/40 even:border-l max-lg:[&:nth-child(n+3)]:border-t lg:[&:nth-child(3)]:border-l"
+            className="border-brand-border/40 even:border-s max-lg:[&:nth-child(n+3)]:border-t lg:[&:nth-child(3)]:border-s"
           >
             {fact.href ? (
               <AppLink

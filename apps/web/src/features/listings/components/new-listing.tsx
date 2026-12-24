@@ -1,6 +1,6 @@
 'use client';
 
-import { MAX_LISTING_PHOTOS } from '@homes/shared';
+import { MAX_LISTING_PHOTOS, type ManagedListingDetail } from '@homes/shared';
 import { X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,9 +12,18 @@ import { type AgentChoice, ListingForm } from './listing-form';
 import { CoverBadge, LocalPhoto, PHOTO_TILE, PhotoFrame } from './photo-frame';
 
 /** Thêm nhà. Ảnh chọn trước nằm trong máy, lưu nhà xong mới tải lên vì lúc đó nhà mới có `id`. */
-export function NewListing({ agentChoice }: { agentChoice: AgentChoice | null }) {
+export function NewListing({
+  agentChoice,
+  copyOf,
+  viewerId,
+}: {
+  agentChoice: AgentChoice | null;
+  copyOf: ManagedListingDetail | null;
+  viewerId: string;
+}) {
   const { t } = useTranslation();
   const [files, setFiles] = useState<File[]>([]);
+  const [formKey, setFormKey] = useState(0);
   const canUpload = useCanUploadPhotos().data ?? false;
   const upload = useUploadPhotos();
   const room = MAX_LISTING_PHOTOS - files.length;
@@ -60,7 +69,7 @@ export function NewListing({ agentChoice }: { agentChoice: AgentChoice | null })
                     if (!rest.includes(file)) releasePreview(file);
                     setFiles(rest);
                   }}
-                  className="absolute top-0 right-0 hover:bg-transparent"
+                  className="absolute top-0 end-0 hover:bg-transparent"
                 >
                   <span className="rounded-full bg-scrim p-1 text-on-scrim">
                     <X aria-hidden className="size-4" />
@@ -72,7 +81,16 @@ export function NewListing({ agentChoice }: { agentChoice: AgentChoice | null })
         </div>
       ) : null}
       <div className="min-w-0 xl:col-start-1 xl:row-start-1">
-        <ListingForm agentChoice={agentChoice} onCreated={(id) => upload(id, files)} />
+        <ListingForm
+          key={formKey}
+          agentChoice={agentChoice}
+          copyOf={copyOf}
+          // Chép từ nhà khác thì không đụng tới bản nháp đang có.
+          draft={
+            copyOf ? undefined : { userId: viewerId, onStartOver: () => setFormKey(formKey + 1) }
+          }
+          onCreated={(id) => upload(id, files)}
+        />
       </div>
     </div>
   );

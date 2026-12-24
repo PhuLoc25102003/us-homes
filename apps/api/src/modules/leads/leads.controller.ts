@@ -15,27 +15,39 @@ import {
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiOkResponse, ApiOperation, ApiProduces, ApiTags } from '@nestjs/swagger';
 import {
+  addClientSchema,
   assignAgentSchema,
+  clientResponseSchema,
+  createHomeSetSchema,
   createLeadSchema,
-  followUpResponseSchema,
-  inboxQuerySchema,
+  cursorPaginationSchema,
+  leadFollowUpResponseSchema,
+  homeSetCreatedResponseSchema,
+  homeSetPageSchema,
   inboxCountsResponseSchema,
   inboxSearchSchema,
   leadCreatedResponseSchema,
   leadExportQuerySchema,
   leadListResponseSchema,
+  leadQuerySchema,
   overviewResponseSchema,
+  setTourSchema,
   tourQuerySchema,
-  updateFollowUpSchema,
+  tourSetResponseSchema,
+  updateLeadSchema,
 } from '@homes/shared';
 import type {
+  AddClientInput,
   AssignAgentInput,
+  CreateHomeSetInput,
   CreateLeadInput,
-  InboxQuery,
+  CursorPagination,
   InboxSearch,
   LeadExportQuery,
+  LeadQuery,
+  SetTourInput,
   TourQuery,
-  UpdateFollowUpInput,
+  UpdateLeadInput,
 } from '@homes/shared';
 import type { FastifyRequest } from 'fastify';
 import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
@@ -47,12 +59,18 @@ import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { AuthThrottlerGuard, RegisterThrottle } from '../auth/auth-throttler.guard';
+import { HomeSetsService } from './home-sets.service';
 import { LeadsService } from './leads.service';
+import { ToursService } from './tours.service';
 
 @ApiTags('leads')
 @Controller('leads')
 export class LeadsController {
-  constructor(private readonly leads: LeadsService) {}
+  constructor(
+    private readonly leads: LeadsService,
+    private readonly tours: ToursService,
+    private readonly homeSets: HomeSetsService,
+  ) {}
 
   /** Khách chưa đăng nhập gửi được. Giới hạn theo IP như đăng ký, vì có thể dùng để spam agent. */
   @Public()
@@ -74,14 +92,28 @@ export class LeadsController {
   @Roles('AGENT', 'BROKER_ADMIN')
   @ApiCookieAuth()
   @ApiOperation({ summary: 'Leads assigned to the agent, or the whole brokerage for its admin' })
-  @ApiZodQuery(inboxQuerySchema)
+  @ApiZodQuery(leadQuerySchema)
   @ApiZodResponse(leadListResponseSchema)
   list(
-    @Query(new ZodValidationPipe(inboxQuerySchema)) query: InboxQuery,
+    @Query(new ZodValidationPipe(leadQuerySchema)) query: LeadQuery,
     @CurrentUser() user: CurrentUserData,
     @Req() request: FastifyRequest,
   ) {
     return this.leads.list(query, user, request.ip);
+  }
+
+  @Post('clients')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Add a client who called or came in, about a home of the brokerage' })
+  @ApiZodBody(addClientSchema)
+  @ApiZodResponse(leadCreatedResponseSchema, 201)
+  addClient(
+    @Body(new ZodValidationPipe(addClientSchema)) dto: AddClientInput,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.leads.addClient(dto, user, request.ip);
   }
 
   @Post('search')
@@ -105,7 +137,7 @@ export class LeadsController {
   @ApiOperation({ summary: 'Open leads with a visit from today on, soonest first' })
   @ApiZodQuery(tourQuerySchema)
   @ApiZodResponse(leadListResponseSchema)
-  tours(
+  listTours(
     @Query(new ZodValidationPipe(tourQuerySchema)) query: TourQuery,
     @CurrentUser() user: CurrentUserData,
     @Req() request: FastifyRequest,
@@ -165,15 +197,74 @@ export class LeadsController {
     return this.leads.assign(id, agentId, user, request.ip);
   }
 
+  @Put(':id/tour')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Set the time of a visit and send the client a link to reply' })
+  @ApiZodBody(setTourSchema)
+  @ApiZodResponse(tourSetResponseSchema)
+  setTour(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(setTourSchema)) dto: SetTourInput,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.tours.set(id, dto, user, request.ip);
+  }
+
+  @Get(':id')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Name and contact details of the client who sent a lead' })
+  @ApiZodResponse(clientResponseSchema)
+  client(
+    @Param('id') id: string,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.leads.client(id, user, request.ip);
+  }
+
+  @Get(':id/home-sets')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Homes sent to the client of a lead and what they liked, newest first' })
+  @ApiZodQuery(cursorPaginationSchema)
+  @ApiZodResponse(homeSetPageSchema)
+  listHomeSets(
+    @Param('id') id: string,
+    @Query(new ZodValidationPipe(cursorPaginationSchema)) query: CursorPagination,
+    @CurrentUser() user: CurrentUserData,
+  ) {
+    return this.homeSets.list(id, query, user);
+  }
+
+  @Post(':id/home-sets')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Send the client a link to homes picked for them' })
+  @ApiZodBody(createHomeSetSchema)
+  @ApiZodResponse(homeSetCreatedResponseSchema, 201)
+  sendHomes(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(createHomeSetSchema)) dto: CreateHomeSetInput,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.homeSets.create(id, dto, user, request.ip);
+  }
+
   @Patch(':id')
   @Roles('AGENT', 'BROKER_ADMIN')
   @ApiCookieAuth()
-  @ApiOperation({ summary: 'Change the status or the internal note of a lead' })
-  @ApiZodBody(updateFollowUpSchema)
-  @ApiZodResponse(followUpResponseSchema)
+  @ApiOperation({
+    summary: 'Change the status, the result, the internal note or the call-back day of a lead',
+  })
+  @ApiZodBody(updateLeadSchema)
+  @ApiZodResponse(leadFollowUpResponseSchema)
   update(
     @Param('id') id: string,
-    @Body(new ZodValidationPipe(updateFollowUpSchema)) dto: UpdateFollowUpInput,
+    @Body(new ZodValidationPipe(updateLeadSchema)) dto: UpdateLeadInput,
     @CurrentUser() user: CurrentUserData,
     @Req() request: FastifyRequest,
   ) {

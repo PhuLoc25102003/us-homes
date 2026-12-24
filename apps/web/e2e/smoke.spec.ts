@@ -38,6 +38,12 @@ const PAGES = [
   '/',
   '/homes',
   '/es',
+  '/zh',
+  '/tl',
+  '/vi',
+  '/ar',
+  '/ar/homes',
+  '/ko',
   '/sell',
   '/agents',
   '/areas',
@@ -715,8 +721,9 @@ test.describe('home page', () => {
   });
 
   test('dark mode passes axe', async ({ page }) => {
-    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
     await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     const { violations } = await new AxeBuilder({ page }).analyze();
     const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
     expect(serious, serious.map((v) => v.id).join(', ')).toEqual([]);
@@ -814,9 +821,11 @@ test('select lists open in place, work by keyboard and pass axe', async ({ page 
 });
 
 test('buttons stay readable while the pointer is over them', async ({ page }) => {
-  for (const colorScheme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const theme of ['light', 'dark']) {
     await page.goto('/login');
+    await page.evaluate((value) => localStorage.setItem('theme', value), theme);
+    await page.reload();
     for (const name of [
       'Continue with Google',
       'Continue with Apple',
@@ -828,7 +837,7 @@ test('buttons stay readable while the pointer is over them', async ({ page }) =>
       const button = main.getByRole('button', { name, exact: true });
       await ((await button.count()) ? button : main.getByRole('link', { name })).hover();
       const { violations } = await new AxeBuilder({ page }).withRules('color-contrast').analyze();
-      expect(violations, `${name}, ${colorScheme}`).toEqual([]);
+      expect(violations, `${name}, ${theme}`).toEqual([]);
     }
   }
 });
@@ -919,6 +928,19 @@ test.describe('phone', () => {
     '/es/forgot-password',
     '/es/reset-password',
     '/es/homes?beds=3&maxPrice=1500000',
+    '/tl',
+    '/tl/sell',
+    '/tl/signup',
+    '/tl/homes?beds=3&maxPrice=1500000',
+    '/vi',
+    '/vi/homes',
+    '/ar',
+    '/ar/sell',
+    '/ar/areas',
+    '/ar/signup',
+    '/ar/homes?beds=3&maxPrice=1500000',
+    '/zh',
+    '/ko/homes',
   ]) {
     test(`${path} does not scroll sideways`, async ({ page }) => {
       await page.goto(path);
@@ -1254,17 +1276,87 @@ test('the home page of a listing shows facts, a map on scroll and directions', a
 });
 
 test('switching the language keeps the theme and the filters', async ({ page }) => {
-  // Máy để tối, khách chọn sáng: lỡ mất lựa chọn thì trang thành tối ngay.
+  // Máy để tối vẫn thấy sáng trước; khách chọn tối thì giữ tối khi đổi ngôn ngữ.
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/homes?beds=2');
-  await page.getByRole('button', { name: 'Switch between light and dark' }).click();
   const html = page.locator('html');
-  await expect(html).toHaveAttribute('data-theme', 'light');
-  await page.getByRole('link', { name: 'Español' }).first().click();
+  await expect(html).toHaveCSS('color-scheme', 'light');
+  await page.getByRole('button', { name: 'Switch between light and dark' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'Language: English' }).click();
+  await page.getByRole('link', { name: 'Español' }).click();
   await expect(html).toHaveAttribute('lang', 'es');
-  await expect(html).toHaveAttribute('data-theme', 'light');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
   await expect(page).toHaveURL(/\/es\/homes\?beds=2$/);
-  await page.getByRole('link', { name: 'English' }).first().click();
+  await page.getByRole('button', { name: 'Idioma: Español' }).click();
+  await expectAccessible(page);
+  await page.getByRole('link', { name: 'English' }).click();
   await expect(html).toHaveAttribute('lang', 'en');
-  await expect(html).toHaveAttribute('data-theme', 'light');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+});
+
+test('Arabic reads from right to left and the language can be changed on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/ar/homes?beds=2');
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('dir', 'rtl');
+  await page.getByRole('button', { name: 'فتح القائمة' }).click();
+  await page.locator('summary').filter({ hasText: 'العربية' }).click();
+  await expectAccessible(page);
+  await page.getByRole('link', { name: '中文' }).click();
+  await expect(page).toHaveURL(/\/zh\/homes\?beds=2$/);
+  await expect(html).toHaveAttribute('lang', 'zh');
+  await expect(html).toHaveAttribute('dir', 'ltr');
+});
+
+test('a seller sees what they could take home, even when it is not enough', async ({ page }) => {
+  await page.goto('/sell');
+  const sale = page.getByRole('region', { name: 'What you could take home' });
+  await sale.getByLabel('Sale price ($)').fill('$500,000');
+  await sale.getByLabel('What you still owe on it ($)').fill('200000');
+  await expect(sale).toContainText('$265,000');
+  await expectAccessible(page);
+  await sale.getByLabel('What you still owe on it ($)').fill('490000');
+  await expect(sale).toContainText('You would need to add about$25,000');
+});
+
+test('a visitor sees homes they looked at, hides one and asks a ready question', async ({
+  page,
+}) => {
+  await page.goto('/homes');
+  const main = page.getByRole('main');
+  const card = main.getByRole('article').filter({ hasText: '88 Almaden Ct' });
+  await card.getByRole('link').click();
+  await expect(page.getByRole('heading', { level: 1, name: /88 Almaden Ct/ })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Message' }).fill('Hello.');
+  const questions = page.getByRole('group', { name: 'Quick questions' });
+  await questions.getByRole('button', { name: 'Still for sale?' }).click();
+  await questions.getByRole('button', { name: 'Still for sale?' }).click();
+  await expect(page.getByRole('textbox', { name: 'Message' })).toHaveValue(
+    'Hello.\nIs this home still for sale?',
+  );
+
+  await page.goto('/');
+  const recent = page.getByRole('region', { name: 'Homes you looked at' });
+  await expect(recent.getByRole('article')).toContainText('88 Almaden Ct');
+  await recent.getByRole('article').hover();
+  await expectAccessible(page);
+  await recent.getByRole('button', { name: 'Clear list' }).click();
+  await expect(recent).toBeHidden();
+
+  await page.goto('/homes');
+  await card.getByRole('button', { name: 'Hide 88 Almaden Ct' }).click();
+  await expect(card).toBeHidden();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(card).toBeVisible();
+  await card.getByRole('button', { name: 'Hide 88 Almaden Ct' }).click();
+  await page.reload();
+  await expect(main.getByRole('button', { name: 'Show 1 hidden home' })).toBeVisible();
+  await expect(card).toBeHidden();
+  await main.getByRole('button', { name: 'Show 1 hidden home' }).click();
+  await expectAccessible(page);
+  await card.getByRole('button', { name: 'Stop hiding 88 Almaden Ct' }).click();
+  await expect(main.getByRole('button', { name: 'Hide them again' })).toBeHidden();
 });

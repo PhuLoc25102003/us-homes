@@ -39,7 +39,7 @@ Chấm điểm: **Lợi ích** là giúp chốt được nhiều giao dịch hơ
 
 ---
 
-Từ đây là spec. Mỗi mục là một đợt, một issue, một PR. Mục nào cũng theo quy tắc trong `CLAUDE.md`: en và es, 4 trạng thái, 360 px, sáng và tối, axe sạch, test quyền "B không đọc được của A".
+Từ đây là spec. Mỗi mục là một đợt, một issue, một PR. Mục nào cũng theo quy tắc trong `CLAUDE.md`: đủ 7 ngôn ngữ, 4 trạng thái, 360 px, sáng và tối, axe sạch, test quyền "B không đọc được của A".
 
 ## A. Khách không bị bỏ quên
 
@@ -299,3 +299,138 @@ Chủ nhà hay gọi agent chỉ để hỏi "có ai xem nhà tôi chưa". Trang
 **Kỹ thuật:** `ListingReportLink` giữ SHA-256 của mã, khoá chính là `listingId`. Số liệu đếm lúc đọc từ `Lead` và `SavedHome`.
 
 **Không làm:** đếm lượt xem trang (cần ghi thêm một loại dữ liệu theo dõi khách), tài khoản cho chủ nhà, email định kỳ. Làm khi chủ nhà thật hỏi tới.
+
+# Đợt đánh giá thứ tư (24/12/2026)
+
+Khách là một công ty nhỏ hoặc một agent tự làm. Ưu tiên việc đỡ công mỗi ngày, hạn chế thêm mục menu.
+
+| Ai               | Vướng ở đâu                                                                          | Lợi ích | Công | Mục |
+| ---------------- | ------------------------------------------------------------------------------------ | ------- | ---- | --- |
+| Người mua        | Không đọc tốt tiếng Anh hay tiếng Tây Ban Nha                                        | Cao     | Vừa  | P   |
+| Agent            | Hẹn xem nhà phải nhắn qua lại, quên gọi lại khách                                    | Cao     | Vừa  | Q   |
+| Agent            | Mỗi khách nhiều tin rời rạc, gửi nhà phải dán từng link                              | Cao     | Vừa  | R   |
+| Agent            | Đăng và sửa nhiều nhà mất công, gõ dở là mất                                         | Cao     | Vừa  | S   |
+| Người bán, agent | Không biết bán xong cầm về bao nhiêu; buổi mở cửa phải chép tên bằng tay             | Cao     | Vừa  | T   |
+| Mọi người        | Quên căn đã xem, thấy lại căn không thích, không biết nhà đã lưu hay khách có gì mới | Cao     | Vừa  | U   |
+| Quản lý          | Agent nghỉ thì khách mới nằm chờ; không biết vì sao khách không mua                  | Cao     | Vừa  | V   |
+
+## P. Bảy ngôn ngữ, nền sáng hiện trước
+
+Ngoài tiếng Anh, sáu thứ tiếng được nói ở nhà nhiều nhất tại Mỹ là Tây Ban Nha, Trung, Tagalog, Việt, Ả Rập, Hàn.
+
+- Tiếng Anh là mặc định, không tự đổi theo máy. Mỗi ngôn ngữ một URL (`/vi/homes`), có hreflang và sitemap.
+- Nút trên header mở danh sách ngôn ngữ, tên viết bằng chính thứ tiếng đó. Đổi ngôn ngữ giữ trang, bộ lọc và nền sáng hoặc tối.
+- Tiếng Ả Rập đọc từ phải sang trái. Địa chỉ, số điện thoại, bản đồ, biểu đồ vẫn từ trái sang phải.
+- Email và tên cột của file CSV theo ngôn ngữ đang dùng. Email báo khách mới cho agent vẫn là tiếng Anh.
+- Chữ do người dùng nhập (mô tả nhà, lời nhắn) giữ nguyên, không tự dịch.
+- Web luôn mở nền sáng, kể cả khi máy đặt nền tối. Khách bấm nút để sang tối, lần sau vẫn nhớ.
+- `locales.test.ts` chặn thiếu khoá, thiếu dạng số nhiều và sai biến.
+
+## Q. Theo dõi khách
+
+Mất khách thường vì quên gọi lại hoặc nhắn qua nhắn lại để chốt một giờ. Mọi việc làm ngay ở tin của khách, không thêm trang mới.
+
+**Tiêu chí**
+
+- [x] Agent chốt ngày giờ xem nhà. Khách nhận mail theo ngôn ngữ của mình, mở link để đồng ý hoặc xin giờ khác, không cần tài khoản. Agent nhận mail khi khách trả lời.
+- [x] Khách đồng ý xong thêm được buổi hẹn vào lịch của điện thoại hoặc Google Calendar.
+- [x] Đổi giờ thì link cũ hết chạy. Buổi hẹn đã qua, tin đã đóng hay nhà đã gỡ thì link cũng hết chạy.
+- [x] Mail không gửi được, hoặc khách không có email, thì web nói rõ và đưa link để agent tự gửi.
+- [x] Đặt ngày gọi lại ở tin của người mua và của chủ nhà. Tới ngày thì có trong bộ lọc "Call back today" và trang Overview, kể cả khi đã quá ngày; đóng tin thì hết nhắc.
+- [x] Bốn mẫu trả lời có sẵn tên khách và địa chỉ, sửa được, mở trong email hoặc tin nhắn của chính agent. Khách chưa đồng ý nhận tin nhắn thì không có nút nhắn tin.
+- [x] Nhập tay khách gọi điện hoặc tới văn phòng. Agent nhập thì là khách của agent đó, quản lý nhập thì giao cho người đứng tên nhà như tin mới, có mail báo.
+- [x] Dữ liệu nhiều: chọn nhà bằng ô tìm, chỉ hiện 5 căn khớp nhất; khách cần gọi lại dùng chung danh sách có cursor.
+
+**Kỹ thuật:** giờ hẹn lưu theo UTC kèm múi giờ của căn nhà, tính theo thư viện nên đúng cả giờ mùa hè. "Hôm nay" tính theo Hawaii như lịch hẹn, nên ở bờ Đông khách tới hạn hiện từ 5 giờ sáng.
+
+**Không làm:** web tự nhắn SMS (cần dịch vụ trả phí và đăng ký nhà mạng), đồng bộ hai chiều với lịch của agent, nhắc bằng email hằng ngày.
+
+## R. Hồ sơ khách và gửi nhà
+
+Một khách thường hỏi vài căn, mỗi lần một tin. Agent cần thấy hết ở một chỗ, và cần cách gọn để hỏi "bạn thích căn nào" thay vì dán từng link.
+
+**Tiêu chí**
+
+- [x] Bấm tên khách trong hộp thư để mở hồ sơ: cách liên hệ, nhà đã gửi, mọi tin, buổi hẹn và ghi chú.
+- [x] Tin có cùng email hoặc số điện thoại là cùng một khách. Agent chỉ thấy tin giao cho mình, quản lý thấy của cả công ty.
+- [x] Chọn 1 đến 10 căn đang bán của công ty, kèm lời nhắn. Khách nhận mail theo ngôn ngữ của mình; không có email thì agent tự gửi link.
+- [x] Khách bấm "I like it" hoặc "Not for me" từng căn, đổi ý được, không cần tài khoản. Agent thấy ngay ở hồ sơ, và nhận một mail khi khách bắt đầu trả lời.
+- [x] Hộp chọn nhà báo căn nào đã gửi trước đây. Căn đã gỡ tự biến khỏi trang của khách, căn đã bán vẫn hiện kèm nhãn.
+- [x] Link chạy 60 ngày, hoặc tới khi đóng tin. Trang của khách không có tên hay cách liên hệ của khách.
+- [x] Dữ liệu nhiều: tìm nhà bằng ô gõ, hiện 5 căn khớp nhất; tin và các lần gửi đều có cursor.
+
+**Kỹ thuật:** không có bảng khách riêng, hồ sơ mở từ một tin bất kỳ và gom theo email, số điện thoại. Hai người dùng chung số điện thoại sẽ nằm chung hồ sơ.
+
+**Không làm:** gộp yêu cầu bán nhà vào hồ sơ (form đó không hỏi email), nêu địa chỉ nhà trong mail (nhiều MLS không cho).
+
+## S. Đăng nhà nhanh, sửa nhiều nhà
+
+Agent đăng nhà thường gõ lại những thứ giống nhau, và mỗi lần đổi giá phải mở cả trang sửa. Công ty mới dùng web thì đã có sẵn danh sách nhà trong bảng tính.
+
+**Tiêu chí**
+
+- [x] Form thêm nhà tự giữ chữ đang gõ trong trình duyệt, riêng từng tài khoản. Mở lại thì hiện lại kèm nút làm lại từ đầu. Lưu xong thì xoá nháp. Ảnh không giữ được.
+- [x] "Add a similar home" ở trang sửa nhà mở form điền sẵn mọi thứ trừ địa chỉ và ảnh.
+- [x] Bấm giá trong danh sách để đổi giá và trạng thái ngay tại chỗ.
+- [x] Chọn nhiều nhà (tối đa một trang) để đổi trạng thái, đổi người phụ trách (quản lý) hoặc gỡ. Có một nhà không được phép thì không nhà nào đổi.
+- [x] Lọc nhà đang rao cần xem lại: thiếu ảnh, thiếu thông tin, 30 ngày không có tin nhắn.
+- [x] Tải CSV đúng những nhà đang lọc. Thêm tối đa 500 nhà bằng CSV: kiểm tra trước, báo rõ dòng nào sai cột nào, dòng đúng vẫn thêm được, đưa lại cùng file không sinh nhà trùng.
+- [x] Dữ liệu nhiều: CSV được thêm theo nhóm 10 nhà, có số đang chạy; danh sách dòng lỗi cuộn trong khung riêng.
+
+**Kỹ thuật:** không đổi database. Tên cột và giá trị trong CSV luôn là tiếng Anh, để file tải về ở ngôn ngữ nào cũng đưa lên lại được. Cột Latitude, Longitude trống thì tìm theo địa chỉ.
+
+**Không làm:** ảnh trong CSV, sửa nhà có sẵn bằng CSV (dễ ghi đè nhầm), đổi giá hàng loạt (mỗi nhà một giá).
+
+## T. Tiền chủ nhà nhận về, tờ in và mã QR
+
+Câu đầu tiên của người bán là "bán xong tôi cầm về bao nhiêu". Ở buổi mở cửa, agent vẫn đưa giấy và để khách viết tên bằng tay rồi gõ lại.
+
+**Tiêu chí**
+
+- [x] Trang bán nhà và trang theo dõi của chủ nhà có phần ước tính: giá bán, tiền còn nợ, phí agent, phí thủ tục, sửa chữa. Thiếu tiền thì nói cần bù bao nhiêu.
+- [x] Số nhập vào chỉ nằm trong trình duyệt, không gửi đi. Ghi rõ phí agent thương lượng được và chưa tính thuế trên tiền lời.
+- [x] Từ trang sửa nhà, agent in tờ giới thiệu hoặc bảng đặt ở cửa. Mỗi tờ vừa một trang, luôn nền trắng, có công ty, giấy phép và "Equal Housing Opportunity".
+- [x] Tờ in theo ngôn ngữ đang chọn; mã QR mở trang nhà cùng ngôn ngữ đó.
+- [x] Quét mã ở bảng mở cửa thì tới thẳng form, tin nhắn điền sẵn là đã ghé. Khách vào hộp thư của agent như mọi tin khác.
+
+**Kỹ thuật:** không đổi API hay database. Công thức ở `packages/shared/src/lib/sale.ts`, mức điền sẵn ở `DEFAULT_SALE`. Phần khung trang ẩn khi in bằng `print:hidden`.
+
+**Không làm:** tính thuế trên tiền lời (tuỳ từng người, cần kế toán), tự thiết kế tờ in, theo dõi từng lượt quét.
+
+## U. Nhà vừa xem, ẩn nhà, câu hỏi soạn sẵn, chuông thông báo
+
+**Tiêu chí**
+
+- [x] Trang chủ hiện 6 nhà vừa xem với giá mới nhất, xoá được. Thẻ nhà đã mở có nhãn "Đã xem" ở trang tìm. Không cần tài khoản.
+- [x] Mỗi thẻ ở trang tìm có nút ẩn, hoàn tác được. Ẩn khỏi cả danh sách và bản đồ; luôn thấy đang ẩn bao nhiêu căn và mở lại được.
+- [x] Form liên hệ có bốn câu hỏi bấm là thêm vào tin nhắn, giữ chữ đang gõ.
+- [x] Chuông trên header cho người đã đăng nhập. Nhà đã lưu: giảm giá, đổi trạng thái, ngày mở cửa mới. Nhân viên: khách mới, người bán mới, khách trả lời giờ hẹn hoặc nhà đã gửi.
+- [x] Mở chuông là coi như đã xem. Không ai thấy việc của người khác hay công ty khác.
+
+**Kỹ thuật**
+
+- Nhà vừa xem (50) và nhà đã ẩn (500) chỉ nằm trong `localStorage`, quá giới hạn thì bỏ căn cũ nhất: `features/listings/local-homes.ts`.
+- Chuông không có bảng riêng, đọc thẳng từ dữ liệu gốc trong 30 ngày, tối đa 20 việc, nên không lệch và không phải dọn. Đổi lại, không xoá được từng thông báo. Web hỏi lại mỗi 2 phút khi tab đang mở.
+- Thông báo không nêu tên hay liên hệ của khách. Muốn xem thì mở hộp thư, nơi có ghi nhật ký.
+- Số nhà ở đầu trang tìm vẫn tính cả nhà đã ẩn, vì server không biết khách ẩn căn nào.
+
+**Không làm:** thông báo đẩy của trình duyệt, tắt từng loại thông báo, đồng bộ nhà đã ẩn giữa các máy.
+
+## V. Tự chia khách, báo nghỉ, kết quả từng khách
+
+**Tiêu chí**
+
+- [x] Quản lý bật "Tự chia khách mới" ở trang Công ty, mặc định tắt. Khách mới tới agent của căn nhà; người đó nghỉ, bị khoá hoặc nhà chưa có agent thì tới agent đang ít khách chưa đóng nhất, bằng nhau thì lần lượt. Yêu cầu bán nhà cũng được chia.
+- [x] Không bật thì như cũ: khách đứng tên agent của nhà. Người đó nghỉ thì các quản lý nhận mail để chia.
+- [x] Agent báo nghỉ ở trang hồ sơ, quản lý báo hộ ở trang nhân viên, chỉ cần ngày nghỉ cuối cùng. Qua ngày đó tự đi làm lại.
+- [x] Đóng một khách mua thì chọn được kết quả: mua qua mình, mua căn khác, giá cao, không vay được, ngừng tìm, không trả lời, lý do khác. Mở lại thì kết quả bị xoá.
+- [x] Trang Overview cộng kết quả 90 ngày qua: agent thấy của mình, quản lý thấy cả công ty. File CSV có thêm cột kết quả.
+
+**Kỹ thuật**
+
+- `BrokeragesService.receiver` là nơi duy nhất quyết định khách mua mới tới tay ai. Hai khách tới cùng một lúc có thể vào cùng một người.
+- Chỉ chia cho vai trò Agent. Khi `STAFF_MFA_REQUIRED` bật thì bỏ qua người chưa bật xác thực hai lớp, vì họ chưa mở được hộp thư.
+- "Hôm nay" tính theo Hawaii như mọi nơi khác, nên ở bờ đông agent trở lại muộn vài giờ.
+- Khách đóng trước khi có cột `closedAt` không nằm trong số liệu.
+
+**Không làm:** chia theo khu vực hay tỉ lệ, chuyển khách đang có khi agent nghỉ, lịch nghỉ nhiều đợt.

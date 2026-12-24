@@ -46,7 +46,7 @@ function SavedSearchRow({ search }: { search: SavedSearch }) {
           </span>
         ) : null}
       </AppLink>
-      <div className="flex items-center gap-1 max-sm:ml-10">
+      <div className="flex items-center gap-1 max-sm:ms-10">
         <SearchEmailToggle search={search} name={name} />
         <Button
           variant="ghost"

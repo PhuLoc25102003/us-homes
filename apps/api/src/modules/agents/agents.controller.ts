@@ -22,6 +22,7 @@ import {
   staffQuerySchema,
   removeStaffSchema,
   resetStaffMfaSchema,
+  setAwaySchema,
   staffDetailResponseSchema,
   staffPageSchema,
   updateAgentProfileSchema,
@@ -32,6 +33,7 @@ import type {
   StaffQuery,
   RemoveStaffInput,
   ResetStaffMfaInput,
+  SetAwayInput,
   UpdateAgentProfileInput,
 } from '@homes/shared';
 import { ApiPhotoBody } from '../../common/decorators/api-photo-body.decorator';
@@ -105,6 +107,20 @@ export class AgentsController {
     return this.agents.updatePhoto(null, user);
   }
 
+  @Put('me/away')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Set the last day off of the caller, or null when back at work' })
+  @ApiZodBody(setAwaySchema)
+  setOwnAway(
+    @Body(new ZodValidationPipe(setAwaySchema)) { until }: SetAwayInput,
+    @CurrentUser() user: CurrentUserData,
+    @Ip() ip: string,
+  ) {
+    return this.agents.setAway(user.id, until, user, ip);
+  }
+
   @Get('staff')
   @Roles('BROKER_ADMIN', 'ADMIN')
   @ApiCookieAuth()
@@ -158,6 +174,22 @@ export class AgentsController {
     @Ip() ip: string,
   ) {
     return this.agents.changeRole(id, role, user, ip);
+  }
+
+  @Put('staff/:id/away')
+  @Roles('BROKER_ADMIN')
+  @CheckOwnership('staff')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Set the last day off of someone on your staff' })
+  @ApiZodBody(setAwaySchema)
+  setAway(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(setAwaySchema)) { until }: SetAwayInput,
+    @CurrentUser() user: CurrentUserData,
+    @Ip() ip: string,
+  ) {
+    return this.agents.setAway(id, until, user, ip);
   }
 
   @Post('staff/:id/lock')

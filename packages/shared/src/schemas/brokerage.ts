@@ -11,7 +11,13 @@ export const brokerageSchema = z.object({
 });
 export type Brokerage = z.infer<typeof brokerageSchema>;
 
-export const brokerageResponseSchema = envelope(brokerageSchema);
+/** Công ty của chính người quản lý, kèm cài đặt nội bộ. */
+export const ownBrokerageSchema = brokerageSchema.extend({
+  /** Tự giao khách mới khi agent của nhà vắng hay chưa có. */
+  autoAssign: z.boolean(),
+});
+export type OwnBrokerage = z.infer<typeof ownBrokerageSchema>;
+export const ownBrokerageResponseSchema = envelope(ownBrokerageSchema);
 
 /** Số giấy phép và bang cấp đi cùng nhau, vì footer ghi cả hai. Để trống cả hai là chưa có. */
 export const updateBrokerageSchema = z
@@ -19,6 +25,8 @@ export const updateBrokerageSchema = z
     name: z.string().trim().min(1).max(100),
     licenseNumber: z.string().trim().max(50),
     licenseState: z.union([z.literal(''), usStateSchema]),
+    /** Không gửi thì giữ nguyên. */
+    autoAssign: z.boolean().optional(),
   })
   .refine(({ licenseNumber, licenseState }) => !licenseState || licenseNumber !== '', {
     path: ['licenseNumber'],

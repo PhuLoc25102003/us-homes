@@ -49,7 +49,7 @@ export function AgentDirectory({ agents, locale }: { agents: AgentSummary[]; loc
             </label>
             <Search
               aria-hidden
-              className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-text-muted"
+              className="pointer-events-none absolute top-1/2 start-4 size-5 -translate-y-1/2 text-text-muted"
             />
             <Input
               id={`${id}-name`}
@@ -58,7 +58,7 @@ export function AgentDirectory({ agents, locale }: { agents: AgentSummary[]; loc
               maxLength={100}
               placeholder={t('agents.find')}
               onChange={(event) => filter({ text: event.target.value })}
-              className="rounded-full pl-12"
+              className="rounded-full ps-12"
             />
           </div>
           <label htmlFor={`${id}-area`} className="sr-only">
@@ -75,7 +75,7 @@ export function AgentDirectory({ agents, locale }: { agents: AgentSummary[]; loc
               ...agentAreas(agents).map((value) => ({ value, label: value })),
             ]}
           />
-          <p role="status" className="ml-auto text-text-muted">
+          <p role="status" className="ms-auto text-text-muted">
             {t('agents.found', { count: found.length })}
           </p>
         </div>

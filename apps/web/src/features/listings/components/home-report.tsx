@@ -9,6 +9,7 @@ import { FocusBand, OverviewSkeleton } from '@/components/common/focus-band';
 import { FRAME } from '@/components/common/message-list';
 import { PageHeading } from '@/components/common/page-heading';
 import { EmptyState, ErrorState } from '@/components/common/state-views';
+import { SaleEstimate } from '@/components/common/sale-estimate';
 import { WeeklyChart } from '@/components/common/weekly-chart';
 import { Button } from '@/components/ui/button';
 import { formatDay } from '@/lib/format-day';
@@ -164,6 +165,7 @@ export function HomeReport({ token }: { token: string }) {
           </div>
         </div>
       </div>
+      {isOnMarket ? <SaleEstimate priceUsd={home.priceUsd} /> : null}
       {home.agent ? (
         <p>
           {t('report.questions')}{' '}

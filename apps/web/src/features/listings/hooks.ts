@@ -10,13 +10,18 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
+import { seenHomes } from './local-homes';
 import type { ManagedFilter } from './search-params';
 import { ERROR_CODES, hasVisit } from '@homes/shared';
 import type {
   Bbox,
+  BulkListingsInput,
   CreateLeadInput,
   CreateListingInput,
   CreateOpenHouseInput,
+  HomeOpinion,
+  ImportListingsInput,
+  ImportResult,
   ListingCard,
   ListingFilters,
   ManagedPhoto,
@@ -25,6 +30,7 @@ import type {
   UpdateListingInput,
   Visit,
 } from '@homes/shared';
+import { downloadFile } from '@/lib/download-file';
 import { SEND_ON_LEAVE, browserApi, photoRequest } from '@/lib/api/client';
 import { useLocale } from '@/lib/use-locale';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
@@ -45,6 +51,7 @@ import {
   photosOptions,
   priceEmailOptions,
   relaxOptions,
+  homeOfferOptions,
   homeReportOptions,
   reportLinkOptions,
   searchGroupHomesOptions,
@@ -123,6 +130,17 @@ export function useIsSaved(listingId: string) {
 }
 
 /** Hàm nạp sẵn dữ liệu trang chi tiết, gọi khi rê chuột hoặc focus vào card. */
+const RECENT_HOMES = 6;
+
+/** Nhà vừa xem, đọc lại từ API để giá luôn đúng. Nhà đã gỡ thì tự biến mất khỏi danh sách. */
+export function useRecentHomes(): ListingCard[] {
+  const ids = seenHomes.useIds().slice(0, RECENT_HOMES);
+  return useQueries({
+    queries: ids.map((id) => listingDetailOptions(id, browserApi)),
+    combine: (results) => results.flatMap(({ data }) => (data ? [data] : [])),
+  });
+}
+
 export function usePrefetchListing() {
   const queryClient = useQueryClient();
   return (id: string) => void queryClient.prefetchQuery(listingDetailOptions(id, browserApi));
@@ -456,6 +474,71 @@ export function useAssignListing(id: string) {
   });
 }
 
+/** Đổi trạng thái, đổi người phụ trách hoặc gỡ nhiều nhà một lần. */
+export function useBulkListings() {
+  const refresh = useRefreshListings();
+  return useMutation({
+    mutationFn: async (input: BulkListingsInput) => {
+      const { error, response } = await browserApi.POST('/api/v1/listings/bulk', { body: input });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: refresh,
+  });
+}
+
+/** File CSV của mọi nhà đang lọc, không chỉ trang đang xem. */
+export function useDownloadHomes() {
+  return useMutation({
+    mutationFn: async ({ page: _page, limit: _limit, ...query }: ManagedFilter) => {
+      const { data, error, response } = await browserApi.GET('/api/v1/listings/export', {
+        params: { query },
+        // Đọc dạng chữ thì mất dấu BOM mà Excel cần.
+        parseAs: 'blob',
+      });
+      if (!data) throw toHttpError(response.status, error);
+      downloadFile('homes.csv', data);
+    },
+  });
+}
+
+async function sendCsv(body: ImportListingsInput): Promise<ImportResult> {
+  const { data, error, response } = await browserApi.POST('/api/v1/listings/import', { body });
+  if (!data) throw toHttpError(response.status, error);
+  return data.data;
+}
+
+const isCsvInvalid = (error: unknown) =>
+  error instanceof HttpError && (error.code === ERROR_CODES.CSV_INVALID || error.status === 413);
+
+/** Kiểm tra file CSV, chưa thêm nhà nào. */
+export function useCheckCsv() {
+  const mutation = useMutation({
+    mutationFn: ({ csv, agentId }: Omit<ImportListingsInput, 'start'>) => sendCsv({ csv, agentId }),
+  });
+  return { ...mutation, isInvalid: isCsvInvalid(mutation.error) };
+}
+
+/** Thêm nhà theo từng nhóm. `onStep` nhận kết quả cộng dồn sau mỗi nhóm. */
+export function useImportCsv(onStep: (sum: ImportResult) => void) {
+  const refresh = useRefreshListings();
+  return useMutation({
+    mutationFn: async (input: Omit<ImportListingsInput, 'start'>) => {
+      let created = 0;
+      const skipped: ImportResult['skipped'] = [];
+      let start: number | null = 0;
+      while (start !== null) {
+        const step: ImportResult = await sendCsv({ ...input, start });
+        created += step.created;
+        skipped.push(...step.skipped);
+        onStep({ ...step, created, skipped: [...skipped] });
+        start = step.next;
+      }
+    },
+    // Hỏng giữa chừng thì các nhóm trước vẫn đã vào danh sách.
+    onSettled: refresh,
+  });
+}
+
 export function useRemoveListing(id: string) {
   const refresh = useRefreshListings();
   return useMutation({
@@ -687,6 +770,39 @@ export function useHomeReport(token: string) {
   const status = report.error instanceof HttpError ? report.error.status : null;
   // Thiếu mã hay mã hỏng thì API cũng trả 400.
   return { ...report, isLinkInvalid: status === 400 } as const;
+}
+
+export function useHomeOffer(token: string) {
+  const offer = useQuery(homeOfferOptions(token, browserApi));
+  const isLinkInvalid = offer.error instanceof HttpError && offer.error.status === 400;
+  return { ...offer, isLinkInvalid } as const;
+}
+
+/** Khách nói thích một căn hay không. Thấy ngay, lỗi thì trả lại như cũ. */
+export function useHomeOpinion(token: string, listingId: string) {
+  const queryClient = useQueryClient();
+  const write = (opinion: HomeOpinion) =>
+    queryClient.setQueryData(
+      homeOfferOptions(token, browserApi).queryKey,
+      (offer) =>
+        offer && {
+          ...offer,
+          homes: offer.homes.map((home) => (home.id === listingId ? { ...home, opinion } : home)),
+        },
+    );
+  return useMutation({
+    // Bấm nhanh hai lần thì gửi lần lượt, lần sau cùng thắng.
+    scope: { id: `home-opinion-${listingId}` },
+    mutationFn: async ({ next }: { next: HomeOpinion; previous: HomeOpinion }) => {
+      const { error, response } = await browserApi.POST('/api/v1/homes-for-you/opinion', {
+        ...SEND_ON_LEAVE,
+        body: { token, listingId, opinion: next },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onMutate: ({ next }) => void write(next),
+    onError: (_error, { previous }) => void write(previous),
+  });
 }
 
 export function useCreateLead() {

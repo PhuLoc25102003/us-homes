@@ -35,7 +35,7 @@ apps/web/src
   features/<tên>/      queries.ts, hooks.ts, components/: listings, leads, agents, seller-requests, auth
   components/ui|common Thành phần cơ bản và dùng chung
   lib/api/             client openapi-fetch có kiểu (browser và server)
-  lib/i18n/            en, es; mỗi ngôn ngữ một URL
+  lib/i18n/            en, es, zh, tl, vi, ar, ko; mỗi ngôn ngữ một URL
 apps/api/src
   config/ common/ infrastructure/ modules/{auth,users,listings,saved-homes,search-groups,leads,seller-requests,agents,brokerages,mls,feature-flags,health}
 packages/shared/src    Zod schema, mã lỗi, logic dùng chung (mortgage, slug, JSON-LD)
@@ -57,7 +57,7 @@ Dự án đang ở dạng khung sườn. Việc chưa làm nằm ở `docs/07-pr
 9. Trạng thái tìm kiếm nằm trên URL (nuqs), dữ liệu server nằm ở TanStack Query: prefetch ở server, `HydrationBoundary`, không copy vào store.
 10. Trang công khai phải render tĩnh hoặc ISR, không đọc cookie. Trang cần phiên hoặc nhập mật khẩu phải khớp `NONCE_PATHS` trong `proxy.ts` (CSP nonce).
 11. Chỉ dùng design token trong `docs/05-ui-tokens.md`. Cấm mã hex và class màu mặc định của Tailwind trong `.tsx`.
-12. Mọi chữ hiển thị đi qua i18n (en, es); `npm run lint` chặn chữ cứng trong JSX.
+12. Mọi chữ hiển thị đi qua i18n, đủ cả 7 ngôn ngữ; `npm run lint` chặn chữ cứng trong JSX.
 13. Màn hình có dữ liệu phải đủ 4 trạng thái: loading, empty, error, success. Vùng bấm tối thiểu 44 px, tôn trọng `prefers-reduced-motion`, axe không có lỗi nghiêm trọng.
 14. TypeScript strict, không dùng `any`.
 15. Thay đổi database theo kiểu "thêm". Đổi tên hoặc xoá cột chia hai lần deploy. Không bao giờ lưu SSN, số thẻ, số tài khoản ngân hàng.

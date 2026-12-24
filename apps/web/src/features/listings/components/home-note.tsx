@@ -37,7 +37,7 @@ export function HomeNote({ home }: { home: Pick<SavedHome, 'id' | 'addressLine' 
       <Button
         ref={opener}
         variant="ghost"
-        className="h-auto min-w-0 justify-start self-start justify-self-start px-2 py-2 text-left whitespace-normal"
+        className="h-auto min-w-0 justify-start self-start justify-self-start px-2 py-2 text-start whitespace-normal"
         onClick={() => setIsOpen(true)}
       >
         <NotebookPen aria-hidden className="size-5 shrink-0" />

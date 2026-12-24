@@ -38,6 +38,13 @@ export function toFormValues(home: ListingDetail) {
   };
 }
 
+/** Nhà mới giống nhà có sẵn. Địa chỉ để trống, vì trùng địa chỉ thì là hai lần đăng một nhà. */
+export const toCopyValues = (home: ListingDetail) => ({
+  ...toFormValues(home),
+  status: 'active' as const,
+  addressLine: '',
+});
+
 export function toUpdate(values: CreateListingInput): UpdateListingInput {
   const cleared = Object.fromEntries(CLEARABLE.map((name) => [name, values[name] ?? null]));
   return { ...values, ...cleared };

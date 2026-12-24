@@ -23,11 +23,10 @@ import type { InboxFilter } from '../queries';
 function RequestFollowUp({
   id,
   address,
-  status,
-  note,
-}: Pick<SellerRequest, 'id' | 'address' | 'status' | 'note'>) {
+  ...rest
+}: Pick<SellerRequest, 'id' | 'address' | 'status' | 'note' | 'remindOn'>) {
   const followUp = useSellerRequestFollowUp(id);
-  return <FollowUp about={address} status={status} note={note} followUp={followUp} />;
+  return <FollowUp about={address} {...rest} followUp={followUp} />;
 }
 
 type RequestAgentProps = Pick<SellerRequest, 'id' | 'address' | 'agent'> & { viewer: Viewer };
@@ -79,7 +78,7 @@ interface SellerRequestListProps {
 export function SellerRequestList({ filter, viewer, children }: SellerRequestListProps) {
   const { t } = useTranslation();
   const [text, setText] = useState('');
-  const isFiltered = Boolean(text || filter.status || filter.agentId);
+  const isFiltered = Boolean(text || filter.status || filter.agentId || filter.due);
   return (
     <>
       <div className="flex flex-col gap-4">
@@ -88,13 +87,21 @@ export function SellerRequestList({ filter, viewer, children }: SellerRequestLis
       </div>
       <MessageList
         query={useSellerRequests({ ...filter, text })}
-        emptyTitle={t(isFiltered ? 'inbox.emptyStatusTitle' : 'inbox.sellersEmptyTitle')}
+        emptyTitle={t(
+          filter.due && !text
+            ? 'inbox.dueEmptyTitle'
+            : isFiltered
+              ? 'inbox.emptyStatusTitle'
+              : 'inbox.sellersEmptyTitle',
+        )}
         emptyHint={t(
           text
             ? 'inbox.emptySearchHint'
-            : isFiltered
-              ? 'inbox.emptyStatusHint'
-              : 'inbox.sellersEmptyHint',
+            : filter.due
+              ? 'inbox.dueEmptyHint'
+              : isFiltered
+                ? 'inbox.emptyStatusHint'
+                : 'inbox.sellersEmptyHint',
         )}
       >
         {({ id, address, phone, createdAt, agent, ...rest }) => (
@@ -106,7 +113,7 @@ export function SellerRequestList({ filter, viewer, children }: SellerRequestLis
             <Button asChild variant="secondary" className="self-start">
               <a href={`tel:${phone}`}>
                 <Phone aria-hidden className="size-5" />
-                {formatUsPhone(phone)}
+                <span dir="ltr">{formatUsPhone(phone)}</span>
               </a>
             </Button>
             <RequestAgent id={id} address={address} agent={agent} viewer={viewer} />

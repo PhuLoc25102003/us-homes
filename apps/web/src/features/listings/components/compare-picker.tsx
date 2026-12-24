@@ -24,7 +24,7 @@ export function CompareToggle({
   const isPicked = picked.includes(home.id);
   const isFull = !isPicked && picked.length >= MAX_COMPARED;
   return (
-    <label className="relative inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-border-strong bg-surface pr-4 pl-3 font-medium outline-offset-2 outline-focus transition-colors hover:bg-surface-muted has-checked:border-primary has-checked:bg-primary has-checked:text-primary-fg has-disabled:cursor-not-allowed has-disabled:text-text-muted has-focus-visible:outline-3">
+    <label className="relative inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-border-strong bg-surface pe-4 ps-3 font-medium outline-offset-2 outline-focus transition-colors hover:bg-surface-muted has-checked:border-primary has-checked:bg-primary has-checked:text-primary-fg has-disabled:cursor-not-allowed has-disabled:text-text-muted has-focus-visible:outline-3">
       <input
         type="checkbox"
         className="sr-only"
@@ -67,7 +67,7 @@ export function CompareBar({
       role="region"
       aria-label={t('compare.title')}
       hidden={count === 0}
-      className="sticky bottom-[var(--above-bottom-nav,1rem)] z-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border-strong bg-surface p-3 pl-4 shadow-md [&[hidden]]:hidden"
+      className="sticky bottom-[var(--above-bottom-nav,1rem)] z-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border-strong bg-surface p-3 ps-4 shadow-md [&[hidden]]:hidden"
     >
       <ul aria-hidden className="flex gap-1.5 max-sm:hidden">
         {homes.map(({ id, coverPhotoUrl }) => (
@@ -81,7 +81,7 @@ export function CompareBar({
           </li>
         ))}
       </ul>
-      <p role="status" className="mr-auto font-medium">
+      <p role="status" className="me-auto font-medium">
         {count > 0 ? hint : null}
       </p>
       <Button variant="ghost" onClick={onClear}>

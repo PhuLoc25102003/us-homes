@@ -56,7 +56,7 @@ function RowLink({ href, label, Icon, isCurrent, badge }: Item) {
     >
       <Icon aria-hidden className="size-5 shrink-0" />
       {label}
-      {badge ? <span className="ml-auto">{badge}</span> : null}
+      {badge ? <span className="ms-auto">{badge}</span> : null}
     </AppLink>
   );
 }
@@ -71,7 +71,7 @@ function SlotContent({
     <>
       <span className={cn('relative rounded-full px-4 py-1', isCurrent && 'bg-primary-soft')}>
         <Icon aria-hidden className="size-5" />
-        {badge ? <span className="absolute -top-1 left-7">{badge}</span> : null}
+        {badge ? <span className="absolute -top-1 start-7">{badge}</span> : null}
       </span>
       <span className="max-w-full truncate">{label}</span>
     </>
@@ -92,7 +92,7 @@ function BottomBar({ items }: { items: Item[] }) {
     <nav
       data-bottom-nav
       aria-label={t('account.nav')}
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
     >
       <ul className="mx-auto flex max-w-xl">
         {shown.map(({ href, short, Icon, isCurrent, badge }) => (
@@ -184,7 +184,7 @@ export function AccountNav({ inboxBadge }: { inboxBadge: ReactNode }) {
 
   return (
     <>
-      <div data-side-nav className="hidden lg:block">
+      <div data-side-nav className="hidden lg:block print:hidden">
         <div className="sticky top-28 flex flex-col gap-6">
           <div className="px-3">
             <p className="font-display text-h2 font-light break-words">{user.displayName}</p>

@@ -9,10 +9,12 @@ import {
   type SentMessage,
 } from '@homes/shared';
 import { newestPage, ok } from '../../common/base/pagination';
+import { dayOf } from '../../common/base/weeks';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
 import { WebCacheService } from '../../infrastructure/web-cache/web-cache.service';
+import { toTour } from '../leads/leads.repository';
 import { toAuthUser, UsersRepository } from './users.repository';
 
 const notFound = () => new AppError(ERROR_CODES.NOT_FOUND, 'User not found', HttpStatus.NOT_FOUND);
@@ -57,10 +59,21 @@ export class UsersService {
     return {
       ...page,
       data: page.data.map(
-        ({ listing: { deletedAt, ...listing }, tourDate, createdAt, ...message }): SentMessage => ({
-          ...message,
+        ({
+          listing: { deletedAt, ...listing },
+          id,
+          message,
+          tourDate,
+          tourPart,
+          createdAt,
+          ...tour
+        }): SentMessage => ({
+          id,
+          message,
+          tourPart,
           listing: { ...listing, isRemoved: deletedAt !== null },
-          tourDate: tourDate?.toISOString().slice(0, 10) ?? null,
+          tourDate: dayOf(tourDate),
+          tour: toTour(tour),
           createdAt: createdAt.toISOString(),
         }),
       ),
@@ -118,13 +131,18 @@ export class UsersService {
         checks: visitChecksSchema.parse(checks),
         savedAt: createdAt.toISOString(),
       })),
-      sentMessages: messages.map(({ listing, message, tourDate, tourPart, createdAt }) => ({
-        ...listing,
-        message,
-        tourDate: tourDate?.toISOString().slice(0, 10) ?? null,
-        tourPart,
-        sentAt: createdAt.toISOString(),
-      })),
+      sentMessages: messages.map(
+        ({ listing, homeSets, message, tourDate, tourPart, createdAt }) => ({
+          ...listing,
+          message,
+          tourDate: dayOf(tourDate),
+          tourPart,
+          sentAt: createdAt.toISOString(),
+          pickedHomes: homeSets.flatMap(({ homes }) =>
+            homes.map((home) => ({ ...home.listing, opinion: home.opinion })),
+          ),
+        }),
+      ),
       priceEmailLocale: priceAlert?.locale ?? null,
       searchGroupJoinedAt: searchGroup?.joinedAt.toISOString() ?? null,
       savedSearches: savedSearches.map(({ filters, createdAt, lastViewedAt, emailLocale }) => ({

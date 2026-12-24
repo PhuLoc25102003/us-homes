@@ -23,13 +23,17 @@ export const ACTIVITY_ACTIONS = {
     'staff.join',
     'staff.role',
     'staff.remove',
+    'staff.away',
     'mfa.reset',
     'user.update',
     'user.lock',
     'user.unlock',
   ],
   clients: [
+    'lead.create',
     'lead.update',
+    'lead.tour',
+    'lead.homes',
     'lead.assign',
     'lead.export',
     'seller-request.update',
@@ -50,7 +54,7 @@ export const ACTIVITY_ACTIONS = {
     'session.end',
   ],
   /** Mở xem dữ liệu cá nhân. Rất nhiều dòng nên chỉ hiện khi chọn nhóm này. */
-  views: ['lead.list', 'seller-request.list', 'user.list', 'user.view', 'user.export'],
+  views: ['lead.list', 'lead.view', 'seller-request.list', 'user.list', 'user.view', 'user.export'],
 } as const;
 
 export const ACTIVITY_TYPES = ['homes', 'people', 'clients', 'accounts', 'views'] as const;

@@ -39,7 +39,7 @@ export const displayNameSchema = z
   .regex(/^\P{Cc}+$/u, vm('badChars', { field: 'displayName' }));
 
 /** Ngôn ngữ của web, để viết mail và đưa người dùng về đúng trang. */
-export const appLocaleSchema = z.enum(['en', 'es']);
+export const appLocaleSchema = z.enum(['en', 'es', 'zh', 'tl', 'vi', 'ar', 'ko']);
 export type AppLocale = z.infer<typeof appLocaleSchema>;
 
 export const registerSchema = z.object({

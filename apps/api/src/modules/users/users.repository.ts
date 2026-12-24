@@ -13,6 +13,7 @@ import { contains } from '../../common/base/text-search';
 import { olderThan } from '../../common/base/pagination';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { TOUR_SELECT } from '../leads/leads.repository';
 
 const UNIQUE_VIOLATION = 'P2002';
 
@@ -387,8 +388,7 @@ export class UsersRepository extends BaseRepository {
       select: {
         id: true,
         message: true,
-        tourDate: true,
-        tourPart: true,
+        ...TOUR_SELECT,
         createdAt: true,
         listing: {
           select: {
@@ -417,6 +417,19 @@ export class UsersRepository extends BaseRepository {
         tourPart: true,
         createdAt: true,
         listing: { select: { addressLine: true, city: true, state: true, postalCode: true } },
+        homeSets: {
+          select: {
+            homes: {
+              orderBy: { position: 'asc' },
+              select: {
+                opinion: true,
+                listing: {
+                  select: { addressLine: true, city: true, state: true, postalCode: true },
+                },
+              },
+            },
+          },
+        },
       },
     });
   }

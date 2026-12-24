@@ -3,11 +3,12 @@ import { ConfigService } from '@nestjs/config';
 import {
   ERROR_CODES,
   type ActivityChange,
-  type Brokerage,
   type BrokerageSizeQuery,
   type UpdateBrokerageInput,
 } from '@homes/shared';
+import { needsMfa } from '../../common/auth/needs-mfa';
 import { ok, pageOf } from '../../common/base/pagination';
+import { awayDay } from '../../common/base/weeks';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError, forbiddenError } from '../../common/errors/app-error';
 import type { Env } from '../../config/env';
@@ -28,6 +29,29 @@ export const invalidAssignee = () =>
     'Choose an active agent or manager of this brokerage',
     HttpStatus.UNPROCESSABLE_ENTITY,
   );
+
+interface HomeOwner {
+  agentId: string | null;
+  brokerageId: string | null;
+  agent: {
+    email: string;
+    deletedAt: Date | null;
+    lockedAt: Date | null;
+    awayUntil: Date | null;
+  } | null;
+}
+interface Receiver {
+  id: string | null;
+  findEmails: () => Promise<string[]>;
+}
+
+const INBOX_PATHS: Record<Exclude<NewMessage['kind'], 'homes'>, string> = {
+  buyer: '/account/inbox',
+  tour: '/account/inbox?tab=tours',
+  seller: '/account/inbox?tab=sellers',
+};
+const inboxPath = (message: NewMessage) =>
+  message.kind === 'homes' ? `/account/inbox/${message.leadId}` : INBOX_PATHS[message.kind];
 
 @Injectable()
 export class BrokeragesService {
@@ -51,6 +75,40 @@ export class BrokeragesService {
     return first && !second ? first : null;
   }
 
+  /**
+   * Khách mới tới tay ai. Agent của nhà nếu đang đi làm; không thì agent ít khách nhất, khi công ty
+   * bật tự giao; không nữa thì vẫn đứng tên agent của nhà và các quản lý nhận mail để chia.
+   */
+  async receiver({ agentId, agent, brokerageId }: HomeOwner): Promise<Receiver> {
+    const isActive = agent !== null && !agent.deletedAt && !agent.lockedAt;
+    if (isActive && !awayDay(agent.awayUntil)) {
+      return { id: agentId, findEmails: () => Promise.resolve([agent.email]) };
+    }
+    const next = brokerageId && (await this.nextAgent(brokerageId));
+    if (next) return { id: next.id, findEmails: () => Promise.resolve([next.email]) };
+    return {
+      id: agentId,
+      findEmails: async () => {
+        const managers = brokerageId ? await this.managerEmails(brokerageId) : [];
+        return managers.length === 0 && isActive ? [agent.email] : managers;
+      },
+    };
+  }
+
+  /** Như `receiver` khi việc chưa gắn với agent nào. `null` khi không tự giao được. */
+  nextAgent(brokerageId: string) {
+    return this.brokerages.nextAgent(brokerageId, needsMfa('AGENT', this.config));
+  }
+
+  /** Người phụ trách; không có ai đang hoạt động thì các quản lý của công ty. */
+  async handlerEmails(
+    person: { email: string; deletedAt: Date | null; lockedAt: Date | null } | null,
+    brokerageId: string | null,
+  ): Promise<string[]> {
+    if (person && !person.deletedAt && !person.lockedAt) return [person.email];
+    return brokerageId ? this.managerEmails(brokerageId) : [];
+  }
+
   /** Email quản lý của công ty. */
   managerEmails(brokerageId: string): Promise<string[]> {
     return this.brokerages.staffEmails(brokerageId, 'BROKER_ADMIN');
@@ -69,7 +127,7 @@ export class BrokeragesService {
       const url = webPageUrl(
         this.config.get('CORS_ORIGINS', { infer: true }),
         'en',
-        message.kind === 'buyer' ? '/account/inbox' : '/account/inbox?tab=sellers',
+        inboxPath(message),
       );
       const emails = await findEmails();
       if (emails.length === 0) this.logger.warn('Có tin mới nhưng không có nhân viên nào để báo');
@@ -107,23 +165,30 @@ export class BrokeragesService {
   }
 
   async mine({ brokerageId }: CurrentUserData) {
-    const [row] = brokerageId ? await this.brokerages.find(brokerageId, 1) : [];
-    if (!row) throw forbiddenError();
-    const { id: _id, ...brokerage } = row;
+    const brokerage = brokerageId && (await this.brokerages.findOwn(brokerageId));
+    if (!brokerage) throw forbiddenError();
     return ok(brokerage);
   }
 
   async updateMine(input: UpdateBrokerageInput, user: CurrentUserData, ip: string) {
     if (!user.brokerageId) throw forbiddenError();
-    const after: Brokerage = {
+    const next = {
       name: input.name,
       licenseNumber: input.licenseNumber || null,
       licenseState: input.licenseState || null,
+      autoAssign: input.autoAssign,
     };
-    const before = await this.brokerages.update(user.brokerageId, after);
-    const changes = (['name', 'licenseNumber', 'licenseState'] as const)
-      .map((field): ActivityChange => ({ field, from: before[field], to: after[field] }))
-      .filter(({ from, to }) => from !== to);
+    const before = await this.brokerages.update(user.brokerageId, next);
+    const after = { ...next, autoAssign: input.autoAssign ?? before.autoAssign };
+    const onOff = (isOn: boolean) => (isOn ? 'on' : 'off');
+    const changes = [
+      ...(['name', 'licenseNumber', 'licenseState'] as const).map((field): ActivityChange => ({
+        field,
+        from: before[field],
+        to: after[field],
+      })),
+      { field: 'autoAssign', from: onOff(before.autoAssign), to: onOff(after.autoAssign) },
+    ].filter(({ from, to }) => from !== to);
     if (changes.length > 0) {
       await this.audit.record({
         actorId: user.id,
