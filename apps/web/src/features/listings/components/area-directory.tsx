@@ -13,6 +13,7 @@ import { useLocalePath } from '@/lib/use-locale-path';
 import { cn, formatUsd } from '@/lib/utils';
 import { areaPhoto } from '../area-photos';
 import { busiest, groupByState } from '../place';
+import { AreaSun } from './area-sun';
 import { PhotoCredits } from './photo-credits';
 
 /** Ít hơn mức này thì nhìn là thấy hết: không cần ô lọc, không thu gọn. */
@@ -23,10 +24,10 @@ const PER_STATE = 5;
 const JUMP_FROM = 4;
 
 /**
- * Mọi thành phố có nhà bán, xếp theo bang: vài thành phố hay vài trăm đều một kiểu. Cùng cách trình
- * bày với phần khu vực ở trang chủ nhưng nền theo giao diện sáng hoặc tối: ảnh lớn đứng yên một bên, rê vào tên nào thì hiện nơi đó. Màn
- * hẹp không rê được nên mỗi hàng có ảnh nhỏ. Chữ lọc không lên URL, để HTML tĩnh có đủ link cho máy
- * tìm kiếm.
+ * Mọi thành phố có nhà bán, xếp theo bang: vài thành phố hay vài trăm đều một kiểu. Cùng cách trình bày
+ * với phần khu vực ở trang chủ nhưng nền theo giao diện sáng hoặc tối: mặt trời đứng yên một bên, rê vào
+ * tên nào thì hiện nơi đó. Màn hẹp không rê được nên mỗi hàng có ảnh nhỏ. Chữ lọc không lên URL, để HTML
+ * tĩnh có đủ link cho máy tìm kiếm.
  */
 export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
   const { t } = useTranslation();
@@ -47,51 +48,22 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
     return { ...group, canFold, isFolded, top: busiest(group.cities, PER_STATE) };
   });
 
-  // Chỉ tải ảnh của nơi đã rê tới, vì có thể có vài trăm thành phố.
-  const [seen, setSeen] = useState<string[]>([]);
   const [picked, setPicked] = useState<string | null>(null);
   const active = picked ?? groups[0]?.cities[0]?.path ?? null;
-  const show = (path: string) => {
-    setSeen((before) => [...new Set([...before, ...(active ? [active] : []), path])]);
-    setPicked(path);
-  };
 
   return (
-    <div className="grid bg-bg dark:bg-surface-muted lg:grid-cols-[53fr_47fr]">
-      <div className="hidden lg:block">
-        <div className="sticky top-0 h-dvh">
-          <div className="relative h-full overflow-hidden">
-            {items
-              .filter(({ path }) => path === active || seen.includes(path))
-              .map(({ path, city, photo }) =>
-                photo ? (
-                  <Image
-                    key={path}
-                    src={photo.src}
-                    alt={path === active ? t('listing.photoAlt', { address: city }) : ''}
-                    fill
-                    loading="eager"
-                    // Màn hẹp ẩn khung này nên chỉ cần bản nhỏ nhất.
-                    sizes="(min-width: 1024px) 53vw, 1px"
-                    className={cn(
-                      'object-cover transition-[opacity,scale] duration-700',
-                      path !== active && 'scale-105 opacity-0',
-                    )}
-                  />
-                ) : path === active ? (
-                  <p
-                    key={path}
-                    aria-hidden
-                    className="absolute inset-0 grid place-items-center p-8 text-center font-display text-section font-light text-text-muted"
-                  >
-                    {city}
-                  </p>
-                ) : null,
-              )}
-          </div>
-        </div>
+    <div className="gutter grid gap-x-20 bg-bg lg:grid-cols-2 xl:gap-x-28 dark:bg-surface-muted">
+      <div className="max-lg:hidden">
+        {/* Đứng yên khi cuộn danh sách dài; màn thấp thì thu nhỏ để luôn thấy trọn. */}
+        <AreaSun
+          areas={items}
+          active={active}
+          // Màn hẹp ẩn khung này nên chỉ cần bản nhỏ nhất.
+          sizes="(min-width: 1024px) 40rem, 1px"
+          className="sticky top-28 my-16 w-[min(100%,calc(100dvh-10rem))] bg-surface-muted text-text-muted dark:bg-surface"
+        />
       </div>
-      <div className="flex min-w-0 flex-col gap-8 py-10 max-lg:gutter lg:gap-10 lg:py-16 lg:ps-20 lg:gutter-end">
+      <div className="flex min-w-0 flex-col gap-8 py-10 lg:gap-10 lg:py-16">
         <h1 className="font-display text-section font-light text-balance">{t('area.allTitle')}</h1>
         {isLong ? (
           <div className="relative max-w-md">
@@ -159,20 +131,27 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
                   >
                     <AppLink
                       href={toPath(path)}
-                      onMouseEnter={() => show(path)}
-                      onFocus={() => show(path)}
+                      onMouseEnter={() => setPicked(path)}
+                      onFocus={() => setPicked(path)}
                       className="flex items-center gap-4 py-3 lg:py-4"
                     >
-                      <span className="relative aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-md bg-surface lg:hidden">
+                      <span className="relative size-16 shrink-0 overflow-hidden rounded-full bg-surface lg:hidden">
                         {photo ? (
                           <Image
                             src={photo.src}
                             alt=""
                             fill
-                            sizes="96px"
+                            sizes="64px"
                             className="object-cover"
                           />
-                        ) : null}
+                        ) : (
+                          <span
+                            aria-hidden
+                            className="absolute inset-0 grid place-items-center font-display text-h2 font-light text-text-muted"
+                          >
+                            {city.charAt(0)}
+                          </span>
+                        )}
                       </span>
                       <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-6">
                         <span

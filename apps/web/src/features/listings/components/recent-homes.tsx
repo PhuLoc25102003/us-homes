@@ -21,8 +21,8 @@ export function RecentHomes() {
   if (homes.length === 0) return null;
   return (
     <section aria-labelledby="recent-homes" className="gutter pt-16 lg:pt-24">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
-        <h2 id="recent-homes" className="text-h1 font-medium tracking-tight">
+      <div className="mb-6 flex flex-wrap items-end lg:mb-8 justify-between gap-x-8 gap-y-2">
+        <h2 id="recent-homes" className="font-display text-city font-light text-balance">
           {t('recent.title')}
         </h2>
         <Button variant="ghost" className="-mx-4" onClick={seenHomes.clear}>

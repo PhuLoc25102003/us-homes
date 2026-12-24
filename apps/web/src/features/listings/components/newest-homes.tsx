@@ -17,7 +17,7 @@ interface Props {
   t: Translate;
 }
 
-/** Một nhà lớn rồi các nhà nhỏ. Giá, địa chỉ, thông số luôn nằm ngay dưới ảnh. */
+/** Vài nhà mới nhất, mỗi nhà một ô cửa vòm đứng thành dãy. */
 export function NewestHomes({ homes, totalHomes, locale, t }: Props) {
   return (
     <section aria-labelledby="newest" className="gutter py-16 lg:py-32">
@@ -45,24 +45,33 @@ function Homes({ homes, locale, t }: Omit<Props, 'totalHomes'>) {
     return <EmptyState title={t('home.emptyTitle')} description={t('home.emptyHint')} />;
   }
   return (
-    <ul className="grid gap-x-8 gap-y-12 md:grid-cols-2 lg:gap-y-16">
-      {homes.map((home, index) => (
-        <li key={home.id} className={cn(index === 0 && 'md:col-span-2')}>
-          <HomeItem home={home} isLarge={index === 0} locale={locale} t={t} />
-        </li>
-      ))}
-    </ul>
+    <div className="@container">
+      <ul className="window-row flex flex-col gap-14 lg:flex-row lg:gap-6">
+        {homes.map((home) => (
+          <li key={home.id} className="group/home min-w-0">
+            <HomeItem home={home} openWidth={OPEN_WIDTHS[homes.length]} locale={locale} t={t} />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
+/** Bề rộng của ô đang mở, theo số nhà. Ảnh luôn rộng đúng chừng này nên mở ô là thấy thêm, ảnh không co giãn. */
+const OPEN_WIDTHS: Record<number, string> = {
+  1: 'lg:w-[100cqw]',
+  2: 'lg:w-[71cqw]',
+  3: 'lg:w-[56cqw]',
+};
+
 function HomeItem({
   home,
-  isLarge,
+  openWidth,
   locale,
   t,
 }: {
   home: ListingCard;
-  isLarge: boolean;
+  openWidth: string | undefined;
   locale: Locale;
   t: Translate;
 }) {
@@ -74,36 +83,36 @@ function HomeItem({
   ];
   return (
     <article>
-      <AppLink href={localePath(locale, routes.listing(home))} className="group/home block">
+      <AppLink href={localePath(locale, routes.listing(home))} className="block outline-offset-8">
         <HomePhotoTransition id={home.id}>
-          <div
-            className={cn(
-              'unveil relative aspect-[3/2] overflow-hidden bg-surface-muted',
-              isLarge && 'md:aspect-[2.05]',
-            )}
-          >
+          <div className="relative aspect-[4/5] overflow-hidden rounded-t-full bg-surface-muted sm:aspect-square lg:aspect-auto lg:h-[38rem]">
             {home.coverPhotoUrl ? (
-              <Image
-                src={home.coverPhotoUrl}
-                alt={t('listing.photoAlt', { address })}
-                fill
-                sizes={
-                  isLarge ? '(min-width: 1440px) 1312px, 100vw' : '(min-width: 768px) 50vw, 100vw'
-                }
-                className="object-cover transition-transform duration-700 group-hover/home:scale-[1.03]"
-              />
+              <div className={cn('absolute inset-0 mx-auto lg:-inset-x-[50cqw]', openWidth)}>
+                <Image
+                  src={home.coverPhotoUrl}
+                  alt={t('listing.photoAlt', { address })}
+                  fill
+                  sizes="(min-width: 1024px) 60vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
             ) : (
-              <span className="absolute inset-0 grid place-items-center text-text-muted">
+              <span className="absolute inset-0 grid place-items-center px-4 text-center text-text-muted">
                 {t('listing.noPhoto')}
               </span>
             )}
+            <span aria-hidden data-night className="absolute inset-0 bg-brand/40 opacity-0" />
           </div>
         </HomePhotoTransition>
-        <p className="mt-5 text-price font-medium">{formatUsd(home.priceUsd)}</p>
-        <p className="mt-2 text-text-muted underline-offset-4 group-hover/home:underline">
-          {address}
-        </p>
-        <p className="text-text-muted">{specs.join(', ')}</p>
+        {/* Rộng cố định bằng ô khép: ô mở hay khép thì chữ vẫn không xuống dòng lại. */}
+        <div className="mt-6 lg:w-[21cqw]">
+          <p className="font-display text-h1 font-light lg:text-h2 xl:text-h1 tracking-tight text-balance break-words decoration-1 underline-offset-4 group-hover/home:underline">
+            {home.addressLine}
+          </p>
+          <p className="mt-1 text-text-muted">{`${home.city}, ${home.state}`}</p>
+          <p className="mt-4 text-h2 font-medium">{formatUsd(home.priceUsd)}</p>
+          <p className="mt-1 text-text-muted">{specs.join(', ')}</p>
+        </div>
       </AppLink>
     </article>
   );

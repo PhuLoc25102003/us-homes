@@ -242,11 +242,6 @@ body {
   padding-inline: max(clamp(1rem, 4.45vw, 4rem), calc(50% - 41rem));
 }
 
-/* Lề ngoài cho cột nằm sát một bên màn hình, để chữ vẫn thẳng hàng với phần còn lại của trang. */
-@utility gutter-end {
-  padding-inline-end: max(clamp(1rem, 4.45vw, 4rem), calc(50vw - 41rem));
-}
-
 /* Mảng tối thương hiệu. Đổi luôn màu viền focus để thấy rõ trên nền tối. */
 @utility on-brand {
   --focus: var(--highlight);
@@ -337,6 +332,16 @@ body {
   from {
     --sun-r: 0px;
     --sun-x: 12%;
+  }
+}
+
+/* Mặt trời mới đi ngang qua, che dần mặt trời cũ. */
+@keyframes eclipse {
+  from {
+    clip-path: circle(50% at 150% 50%);
+  }
+  to {
+    clip-path: circle(50% at 50% 50%);
   }
 }
 
@@ -446,6 +451,12 @@ body {
   }
 }
 
+@utility animate-eclipse {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: eclipse 1100ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+}
+
 /* Mặt trời trang chủ mở ra và trôi tới chỗ nghỉ, một lần khi mở trang. */
 @utility sunrise {
   @media (prefers-reduced-motion: no-preference) {
@@ -478,6 +489,33 @@ body {
       animation: unveil linear both;
       animation-timeline: view();
       animation-range: entry 10% cover 35%;
+    }
+  }
+}
+
+/*
+ * Dãy ô cửa của phần nhà mới nhất, trên màn rộng. Ô đầu mở sẵn; rê chuột hoặc đi phím tới ô nào thì ô đó
+ * mở ra và sáng như ban ngày, các ô khác khép lại và tối đi (`data-night` là lớp tối trên ảnh).
+ */
+@utility window-row {
+  @media (width >= 64rem) {
+    & > li {
+      flex: 1 1 0;
+      transition: flex-grow 900ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    & [data-night] {
+      opacity: 1;
+      transition: opacity 900ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    &:not(:has(> li:hover, > li :focus-visible)) > li:first-child,
+    & > li:is(:hover, :has(:focus-visible)) {
+      flex-grow: 2.4;
+
+      & [data-night] {
+        opacity: 0;
+      }
     }
   }
 }
