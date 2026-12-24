@@ -180,6 +180,7 @@ describe('/agents/me', () => {
       photoUrl: null,
       bio: '',
       isPublished: false,
+      awayFrom: null,
       awayUntil: null,
       canUploadPhoto: false,
     });

@@ -774,6 +774,8 @@
     "dueEmptyHint": "Set a call-back day on any message and it shows up here on that day."
   },
   "profile": {
+    "photoTitle": "Photo",
+    "detailsTitle": "Details",
     "title": "Your public profile",
     "intro": "Buyers and sellers see this on the home page and on Our agents.",
     "name": "Name",
@@ -869,7 +871,7 @@
     "saveName": "Save name",
     "nameSaved": "Your name was changed.",
     "nameFailed": "We could not change your name. Please try again.",
-    "nameHint": "Your public profile uses this name too."
+    "editInProfile": "Change your name in Public profile"
   },
   "twoFactor": {
     "title": "Enter your code",
@@ -1194,20 +1196,20 @@
     }
   },
   "note": {
-    "add": "Add a note",
+    "title": "Notes",
+    "close": "Close notes",
+    "add": "Add notes",
     "label": "Your note",
     "private": "Only you can see this.",
     "saving": "Saving",
     "saved": "Saved. Only you can see this.",
-    "failed": "We could not save your note.",
     "left_one": "{{count}} character left",
     "left_other": "{{count}} characters left",
     "done": "Done",
     "edit": "Edit note"
   },
   "visit": {
-    "title": "Visit notes",
-    "intro": "Check these while you are at the home. Everything saves as you tap, and only you can see it.",
+    "title": "When you visit",
     "rating": "Your rating",
     "notRated": "Not rated",
     "score": "{{rating}} of {{max}}",
@@ -1218,8 +1220,6 @@
     "progress": "{{count}} of {{total}} checked",
     "offline": "No connection. Keep this page open and we will save when you are back online.",
     "failed": "We could not save your last change.",
-    "emptyTitle": "This home is not in your saved homes",
-    "emptyHint": "Save a home first, then write visit notes for it.",
     "disclaimer": "This list helps you remember what you saw. It does not replace a professional home inspection.",
     "marks": {
       "good": "Good",
@@ -1295,6 +1295,7 @@
       "rooms": "More bedrooms",
       "newer": "Newer home"
     },
+    "notListed": "{{choices, list}} is off: not enough of these homes list that number.",
     "ask": "Choose one or more, and we will point out the home that fits best.",
     "matchTitle": "{{address}} fits best",
     "match": "Best fit",
@@ -1881,9 +1882,13 @@
     "hint": "While you are off, new buyers can go to someone else. You keep the clients you already have.",
     "set": "Set time off",
     "until": "Off until {{day}}",
+    "between": "Off {{from}} to {{to}}",
+    "firstDay": "First day off",
     "lastDay": "Last day off",
     "save": "Save time off",
     "back": "Back at work",
+    "cancel": "Cancel time off",
+    "savedBetween": "Time off saved, {{from}} to {{to}}.",
     "saved": "Time off saved until {{day}}.",
     "cleared": "Time off removed."
   },

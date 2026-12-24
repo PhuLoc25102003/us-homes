@@ -748,6 +748,8 @@
     "dueEmptyHint": "Đặt ngày gọi lại ở bất kỳ tin nào, tới ngày đó tin sẽ hiện ở đây."
   },
   "profile": {
+    "photoTitle": "Ảnh",
+    "detailsTitle": "Thông tin",
     "title": "Hồ sơ công khai của bạn",
     "intro": "Người mua và người bán thấy hồ sơ này ở trang chủ và trang Agent.",
     "name": "Tên",
@@ -843,7 +845,7 @@
     "saveName": "Lưu tên",
     "nameSaved": "Đã đổi tên.",
     "nameFailed": "Không đổi được tên. Vui lòng thử lại.",
-    "nameHint": "Hồ sơ công khai của bạn cũng dùng tên này."
+    "editInProfile": "Sửa tên ở Hồ sơ công khai"
   },
   "twoFactor": {
     "title": "Nhập mã",
@@ -1162,19 +1164,19 @@
     }
   },
   "note": {
+    "title": "Ghi chú",
+    "close": "Đóng ghi chú",
     "add": "Thêm ghi chú",
     "label": "Ghi chú của bạn",
     "private": "Chỉ bạn thấy ghi chú này.",
     "saving": "Đang lưu",
     "saved": "Đã lưu. Chỉ bạn thấy ghi chú này.",
-    "failed": "Không lưu được ghi chú.",
     "left_other": "Còn {{count}} ký tự",
     "done": "Xong",
     "edit": "Sửa ghi chú"
   },
   "visit": {
-    "title": "Ghi chép khi xem nhà",
-    "intro": "Kiểm tra những mục này khi bạn đang ở căn nhà. Mọi thứ được lưu ngay khi bạn bấm, và chỉ bạn thấy.",
+    "title": "Khi đi xem nhà",
     "rating": "Điểm bạn chấm",
     "notRated": "Chưa chấm",
     "score": "{{rating}} / {{max}}",
@@ -1184,8 +1186,6 @@
     "progress": "Đã kiểm tra {{count}} / {{total}}",
     "offline": "Mất kết nối. Hãy giữ trang này mở, chúng tôi sẽ lưu khi có mạng lại.",
     "failed": "Không lưu được thay đổi gần nhất.",
-    "emptyTitle": "Căn nhà này không có trong nhà đã lưu",
-    "emptyHint": "Hãy lưu nhà trước rồi ghi chép khi xem.",
     "disclaimer": "Danh sách này giúp bạn nhớ những gì đã thấy. Nó không thay cho việc kiểm định nhà chuyên nghiệp.",
     "marks": {
       "good": "Tốt",
@@ -1259,6 +1259,7 @@
       "rooms": "Nhiều phòng ngủ hơn",
       "newer": "Nhà mới hơn"
     },
+    "notListed": "Chưa chọn được {{choices, list}}: các nhà này chưa ghi đủ số liệu để so.",
     "ask": "Chọn một hoặc nhiều mục, chúng tôi sẽ chỉ ra căn hợp nhất.",
     "matchTitle": "{{address}} hợp nhất",
     "match": "Hợp nhất",
@@ -1830,9 +1831,13 @@
     "hint": "Trong lúc bạn nghỉ, khách mua mới có thể được giao cho người khác. Khách đang có vẫn là của bạn.",
     "set": "Báo nghỉ",
     "until": "Nghỉ đến hết {{day}}",
+    "between": "Nghỉ từ {{from}} đến hết {{to}}",
+    "firstDay": "Ngày nghỉ đầu tiên",
     "lastDay": "Ngày nghỉ cuối cùng",
     "save": "Lưu ngày nghỉ",
     "back": "Đi làm lại",
+    "cancel": "Huỷ kỳ nghỉ",
+    "savedBetween": "Đã lưu kỳ nghỉ từ {{from}} đến hết {{to}}.",
     "saved": "Đã lưu ngày nghỉ đến hết {{day}}.",
     "cleared": "Đã bỏ ngày nghỉ."
   },

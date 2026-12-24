@@ -66,7 +66,7 @@ Bốn cột `Listing.monthly…Usd` do PostgreSQL tự tính (`GENERATED ALWAYS 
 
 `User.notificationsSeenAt` là mốc đã xem chuông thông báo; `Lead.tourRepliedAt` là lần khách trả lời giờ hẹn gần nhất. Không có bảng thông báo: module `notifications` đọc từ `ListingPriceEvent`, `OpenHouse`, `Lead`, `HomeSet`, `SellerRequest`.
 
-`User.awayUntil` là ngày nghỉ cuối cùng, tính cả ngày đó; đã qua thì coi như không nghỉ. `Brokerage.autoAssign` bật tự chia khách mới. `Lead.outcome` và `closedAt` chỉ có khi `status` là `closed`; mở lại thì xoá cả hai.
+`User.awayUntil` là ngày nghỉ cuối cùng, tính cả ngày đó; đã qua thì coi như không nghỉ. `User.awayFrom` là ngày nghỉ đầu tiên, trống là nghỉ ngay; chưa tới thì vẫn nhận khách. `Brokerage.autoAssign` bật tự chia khách mới. `Lead.outcome` và `closedAt` chỉ có khi `status` là `closed`; mở lại thì xoá cả hai.
 
 ## PostGIS
 

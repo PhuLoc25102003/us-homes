@@ -748,6 +748,8 @@
     "dueEmptyHint": "在任意留言上设置回访日期，到当天就会显示在这里。"
   },
   "profile": {
+    "photoTitle": "照片",
+    "detailsTitle": "资料",
     "title": "你的公开资料",
     "intro": "买家和卖家会在首页和经纪人页面看到这些内容。",
     "name": "姓名",
@@ -843,7 +845,7 @@
     "saveName": "保存姓名",
     "nameSaved": "姓名已更改。",
     "nameFailed": "无法更改姓名。请重试。",
-    "nameHint": "你的公开资料也使用此姓名。"
+    "editInProfile": "在公开资料中修改姓名"
   },
   "twoFactor": {
     "title": "输入验证码",
@@ -1162,19 +1164,19 @@
     }
   },
   "note": {
+    "title": "笔记",
+    "close": "关闭笔记",
     "add": "添加笔记",
     "label": "你的笔记",
     "private": "只有你能看到。",
     "saving": "正在保存",
     "saved": "已保存。只有你能看到。",
-    "failed": "无法保存你的笔记。",
     "left_other": "还可输入 {{count}} 个字符",
     "done": "完成",
     "edit": "编辑笔记"
   },
   "visit": {
-    "title": "看房笔记",
-    "intro": "在看房时逐项检查。点击后会立即保存，只有你能看到。",
+    "title": "看房时",
     "rating": "你的评分",
     "notRated": "未评分",
     "score": "{{rating}} / {{max}}",
@@ -1184,8 +1186,6 @@
     "progress": "已检查 {{count}} / {{total}}",
     "offline": "没有网络连接。请保持此页面打开，恢复联网后我们会保存。",
     "failed": "无法保存你的上一次更改。",
-    "emptyTitle": "这套房屋不在你的收藏中",
-    "emptyHint": "请先收藏房屋，再写看房笔记。",
     "disclaimer": "此清单帮助你记住所见，不能代替专业验房。",
     "marks": {
       "good": "良好",
@@ -1259,6 +1259,7 @@
       "rooms": "卧室更多",
       "newer": "房屋更新"
     },
+    "notListed": "无法按“{{choices, list}}”比较：这些房屋列出的数据不够。",
     "ask": "选择一项或多项，我们会指出最合适的房屋。",
     "matchTitle": "{{address}} 最合适",
     "match": "最合适",
@@ -1830,9 +1831,13 @@
     "hint": "休假期间，新买家可以交给其他人。你已有的客户仍归你负责。",
     "set": "设置休假",
     "until": "休假至 {{day}}",
+    "between": "休假：{{from}}至{{to}}",
+    "firstDay": "休假第一天",
     "lastDay": "休假最后一天",
     "save": "保存休假",
     "back": "已回来上班",
+    "cancel": "取消休假",
+    "savedBetween": "休假已保存：{{from}}至{{to}}。",
     "saved": "休假已保存，至 {{day}}。",
     "cleared": "已取消休假。"
   },

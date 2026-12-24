@@ -6634,6 +6634,7 @@ export interface operations {
                             bio: string;
                             licenseNumber: string | null;
                             isPublished: boolean;
+                            awayFrom: string | null;
                             awayUntil: string | null;
                             canUploadPhoto: boolean;
                         };
@@ -6672,6 +6673,7 @@ export interface operations {
                             bio: string;
                             licenseNumber: string | null;
                             isPublished: boolean;
+                            awayFrom: string | null;
                             awayUntil: string | null;
                             canUploadPhoto: boolean;
                         };
@@ -6708,6 +6710,7 @@ export interface operations {
                             bio: string;
                             licenseNumber: string | null;
                             isPublished: boolean;
+                            awayFrom: string | null;
                             awayUntil: string | null;
                             canUploadPhoto: boolean;
                         };
@@ -6737,6 +6740,7 @@ export interface operations {
                             bio: string;
                             licenseNumber: string | null;
                             isPublished: boolean;
+                            awayFrom: string | null;
                             awayUntil: string | null;
                             canUploadPhoto: boolean;
                         };
@@ -6755,6 +6759,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @default null */
+                    from?: string | null;
                     until: string | null;
                 };
             };
@@ -6796,6 +6802,7 @@ export interface operations {
                             role: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
                             mfaEnabled: boolean;
                             isLocked: boolean;
+                            awayFrom: string | null;
                             awayUntil: string | null;
                             isSelf: boolean;
                         }[];
@@ -6862,6 +6869,7 @@ export interface operations {
                             role: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
                             mfaEnabled: boolean;
                             isLocked: boolean;
+                            awayFrom: string | null;
                             awayUntil: string | null;
                             createdAt: string;
                             licenseNumber: string | null;
@@ -6914,6 +6922,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @default null */
+                    from?: string | null;
                     until: string | null;
                 };
             };

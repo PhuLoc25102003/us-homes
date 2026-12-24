@@ -38,7 +38,7 @@ export function StaffList({ canManage }: { canManage: boolean }) {
       loadingLabel={t('staff.loading')}
       moreLabel={t('staff.loadMore')}
     >
-      {({ id, name, email, role, mfaEnabled, isLocked, awayUntil, isSelf }) => {
+      {({ id, name, email, role, mfaEnabled, isLocked, awayFrom, awayUntil, isSelf }) => {
         const Shield = mfaEnabled ? ShieldCheck : ShieldAlert;
         return (
           <MessageItem key={id}>
@@ -79,7 +79,12 @@ export function StaffList({ canManage }: { canManage: boolean }) {
                 {awayUntil ? (
                   <p className="flex items-center gap-2 text-small">
                     <Palmtree aria-hidden className="size-5 shrink-0 text-text-muted" />
-                    {t('away.until', { day: formatDay(awayUntil, locale) })}
+                    {awayFrom
+                      ? t('away.between', {
+                          from: formatDay(awayFrom, locale),
+                          to: formatDay(awayUntil, locale),
+                        })
+                      : t('away.until', { day: formatDay(awayUntil, locale) })}
                   </p>
                 ) : null}
               </div>

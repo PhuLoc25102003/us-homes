@@ -46,6 +46,7 @@ const SUMMARY_SELECT = {
 const PROFILE_SELECT = {
   displayName: true,
   licenseNumber: true,
+  awayFrom: true,
   awayUntil: true,
   agentProfile: { select: { photoUrl: true, bio: true, isPublished: true } },
 } as const;
@@ -116,6 +117,7 @@ export class AgentsRepository extends BaseRepository {
         role: true,
         mfaEnabled: true,
         lockedAt: true,
+        awayFrom: true,
         awayUntil: true,
       },
     });
@@ -151,6 +153,7 @@ export class AgentsRepository extends BaseRepository {
         createdAt: true,
         licenseNumber: true,
         lockedAt: true,
+        awayFrom: true,
         awayUntil: true,
         lockedByManager: true,
         agentProfile: { select: { isPublished: true } },
@@ -159,15 +162,15 @@ export class AgentsRepository extends BaseRepository {
     });
   }
 
-  /** Trả ngày nghỉ trước khi đổi. */
-  setAway(id: string, awayUntil: Date | null): Promise<Date | null> {
+  /** Trả kỳ nghỉ trước khi đổi. */
+  setAway(id: string, away: { awayFrom: Date | null; awayUntil: Date | null }) {
     return this.prisma.$transaction(async (tx) => {
       const before = await tx.user.findUniqueOrThrow({
         where: { id },
-        select: { awayUntil: true },
+        select: { awayFrom: true, awayUntil: true },
       });
-      await tx.user.update({ where: { id }, data: { awayUntil }, select: { id: true } });
-      return before.awayUntil;
+      await tx.user.update({ where: { id }, data: away, select: { id: true } });
+      return before;
     });
   }
 

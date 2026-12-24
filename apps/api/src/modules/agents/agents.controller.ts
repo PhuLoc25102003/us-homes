@@ -114,11 +114,11 @@ export class AgentsController {
   @ApiOperation({ summary: 'Set the last day off of the caller, or null when back at work' })
   @ApiZodBody(setAwaySchema)
   setOwnAway(
-    @Body(new ZodValidationPipe(setAwaySchema)) { until }: SetAwayInput,
+    @Body(new ZodValidationPipe(setAwaySchema)) away: SetAwayInput,
     @CurrentUser() user: CurrentUserData,
     @Ip() ip: string,
   ) {
-    return this.agents.setAway(user.id, until, user, ip);
+    return this.agents.setAway(user.id, away, user, ip);
   }
 
   @Get('staff')
@@ -185,11 +185,11 @@ export class AgentsController {
   @ApiZodBody(setAwaySchema)
   setAway(
     @Param('id') id: string,
-    @Body(new ZodValidationPipe(setAwaySchema)) { until }: SetAwayInput,
+    @Body(new ZodValidationPipe(setAwaySchema)) away: SetAwayInput,
     @CurrentUser() user: CurrentUserData,
     @Ip() ip: string,
   ) {
-    return this.agents.setAway(id, until, user, ip);
+    return this.agents.setAway(id, away, user, ip);
   }
 
   @Post('staff/:id/lock')

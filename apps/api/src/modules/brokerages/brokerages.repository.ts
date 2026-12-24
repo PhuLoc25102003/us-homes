@@ -48,13 +48,14 @@ export class BrokeragesRepository extends BaseRepository {
     brokerageId: string,
     mfaOnly: boolean,
   ): Promise<{ id: string; email: string } | null> {
+    const today = dayOf(usToday());
     const [agent] = await this.prisma.$queryRaw<{ id: string; email: string }[]>`
       SELECT u.id, u.email
       FROM "User" u
       JOIN "Brokerage" b ON b.id = u."brokerageId"
       WHERE b.id = ${brokerageId} AND b."autoAssign" AND u.role = 'AGENT' AND (u."mfaEnabled" OR NOT ${mfaOnly})
         AND u."deletedAt" IS NULL AND u."lockedAt" IS NULL
-        AND (u."awayUntil" IS NULL OR u."awayUntil" < ${dayOf(usToday())}::date)
+        AND (u."awayUntil" IS NULL OR u."awayUntil" < ${today}::date OR u."awayFrom" > ${today}::date)
       ORDER BY
         (SELECT count(*) FROM "Lead" l
           WHERE l."assignedAgentId" = u.id AND l.status <> 'closed')
