@@ -4,6 +4,7 @@ export * from './schemas/activity';
 export * from './schemas/api';
 export * from './schemas/auth';
 export * from './schemas/bot-check';
+export * from './schemas/calendar';
 export * from './schemas/iso-day';
 export * from './schemas/home-report';
 export * from './schemas/home-set';

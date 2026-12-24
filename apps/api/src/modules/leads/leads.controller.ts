@@ -30,7 +30,9 @@ import {
   leadExportQuerySchema,
   leadListResponseSchema,
   leadQuerySchema,
+  leadReplyResponseSchema,
   overviewResponseSchema,
+  replyLeadSchema,
   setTourSchema,
   tourQuerySchema,
   tourSetResponseSchema,
@@ -45,6 +47,7 @@ import type {
   InboxSearch,
   LeadExportQuery,
   LeadQuery,
+  ReplyLeadInput,
   SetTourInput,
   TourQuery,
   UpdateLeadInput,
@@ -61,6 +64,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { AuthThrottlerGuard, RegisterThrottle } from '../auth/auth-throttler.guard';
 import { HomeSetsService } from './home-sets.service';
+import { LeadRepliesService } from './lead-replies.service';
 import { LeadsService } from './leads.service';
 import { ToursService } from './tours.service';
 
@@ -71,6 +75,7 @@ export class LeadsController {
     private readonly leads: LeadsService,
     private readonly tours: ToursService,
     private readonly homeSets: HomeSetsService,
+    private readonly replies: LeadRepliesService,
   ) {}
 
   /** Khách chưa đăng nhập gửi được. Giới hạn theo IP như đăng ký, vì có thể dùng để spam agent. */
@@ -251,6 +256,21 @@ export class LeadsController {
     @Req() request: FastifyRequest,
   ) {
     return this.homeSets.create(id, dto, user, request.ip);
+  }
+
+  @Post(':id/replies')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Email the client. Their answer goes to the mailbox of the caller' })
+  @ApiZodBody(replyLeadSchema)
+  @ApiZodResponse(leadReplyResponseSchema, 201)
+  reply(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(replyLeadSchema)) dto: ReplyLeadInput,
+    @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.replies.send(id, dto, user, request.ip);
   }
 
   @Patch(':id')

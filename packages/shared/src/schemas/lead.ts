@@ -243,6 +243,21 @@ export const replyTourSchema = tourTokenSchema.extend({
 });
 export type ReplyTourInput = z.infer<typeof replyTourSchema>;
 
+/** Số lời trả lời mới nhất đi kèm một tin. */
+export const LEAD_REPLIES = 10;
+export const replyLeadSchema = z.object({ message: z.string().trim().min(1).max(3000) });
+export type ReplyLeadInput = z.infer<typeof replyLeadSchema>;
+/** Mail nhân viên đã gửi cho khách từ hộp thư. */
+export const leadReplySchema = z.object({
+  id: z.string(),
+  /** `null` khi tài khoản người gửi không còn. */
+  senderName: z.string().nullable(),
+  message: z.string(),
+  createdAt: z.string(),
+});
+export type LeadReply = z.infer<typeof leadReplySchema>;
+export const leadReplyResponseSchema = envelope(leadReplySchema);
+
 export const leadSchema = z.object({
   id: z.string(),
   listing: z.object({
@@ -267,6 +282,9 @@ export const leadSchema = z.object({
   tour: tourSchema.nullable(),
   createdAt: z.string(),
   agent: assignedAgentSchema,
+  /** Mới nhất trước, tối đa `LEAD_REPLIES`. */
+  replies: z.array(leadReplySchema),
+  replyCount: z.number(),
   ...leadFollowUpSchema.shape,
 });
 export type Lead = z.infer<typeof leadSchema>;

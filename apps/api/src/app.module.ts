@@ -30,6 +30,7 @@ import { SavedHomesModule } from './modules/saved-homes/saved-homes.module';
 import { SearchGroupsModule } from './modules/search-groups/search-groups.module';
 import { SellerRequestsModule } from './modules/seller-requests/seller-requests.module';
 import { AgentsModule } from './modules/agents/agents.module';
+import { CalendarModule } from './modules/calendar/calendar.module';
 import { BrokeragesModule } from './modules/brokerages/brokerages.module';
 import { SavedSearchesModule } from './modules/saved-searches/saved-searches.module';
 import { MlsModule } from './modules/mls/mls.module';
@@ -70,6 +71,7 @@ import { UsersModule } from './modules/users/users.module';
     SavedSearchesModule,
     MlsModule,
     NotificationsModule,
+    CalendarModule,
     HealthModule,
     FeatureFlagsModule,
   ],

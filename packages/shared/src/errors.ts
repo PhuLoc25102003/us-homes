@@ -33,6 +33,8 @@ export const ERROR_CODES = {
   OPEN_HOUSE_DATE: 'OPEN_HOUSE_DATE',
   /** Giờ xem nhà đã qua, hoặc quá xa. */
   TOUR_DATE: 'TOUR_DATE',
+  /** Máy chủ mail không nhận thư, khách chưa nhận được gì. */
+  MAIL_FAILED: 'MAIL_FAILED',
   /** Máy chủ chưa có kho ảnh. */
   UPLOAD_UNAVAILABLE: 'UPLOAD_UNAVAILABLE',
   CONSENT_REQUIRED: 'CONSENT_REQUIRED',

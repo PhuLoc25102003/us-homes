@@ -11,6 +11,13 @@ export const scopeOf = (user: CurrentUserData): OwnLeadScope =>
     ? { brokerageId: user.brokerageId }
     : { assignedAgentId: user.id };
 
+/** Đồng nghiệp đang nghỉ mà người này trực thay. */
+export const coveredBy = (userId: string, brokerageId: string) => ({
+  awayCoverId: userId,
+  brokerageId,
+  ...awayOn(usToday()),
+});
+
 /**
  * Khách đang phải lo: như `scopeOf`, thêm khách của đồng nghiệp đang nghỉ mà mình trực thay. Hết kỳ
  * nghỉ, hoặc một trong hai người rời công ty, thì không thấy nữa.
@@ -19,7 +26,7 @@ export function workScopeOf(user: CurrentUserData): LeadScope {
   const own = scopeOf(user);
   if (!user.brokerageId || 'brokerageId' in own) return own;
   const { brokerageId } = user;
-  const assignee = { awayCoverId: user.id, brokerageId, ...awayOn(usToday()) };
+  const assignee = coveredBy(user.id, brokerageId);
   // `AND` để ghép được với điều kiện `OR` khác.
   return { AND: [{ OR: [own, { brokerageId, assignee }] }] };
 }

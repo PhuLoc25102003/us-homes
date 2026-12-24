@@ -25,6 +25,7 @@ import { TurnstileService } from '../../infrastructure/turnstile/turnstile.servi
 import { BrokeragesService } from '../brokerages/brokerages.service';
 import { SellerRequestsService } from '../seller-requests/seller-requests.service';
 import { tableFile } from '../../common/base/table-file';
+import { toReply } from './lead-replies.service';
 import { leadsTable } from './leads-csv';
 import { leadNotFound, scopeOf, workScopeOf } from './lead-access';
 import { LeadsRepository, toTour } from './leads.repository';
@@ -33,15 +34,24 @@ type ListingOwner = NonNullable<Awaited<ReturnType<LeadsRepository['findListingO
 
 type LeadRow = Awaited<ReturnType<LeadsRepository['list']>>[number];
 
-const toLead = ({ listing: { deletedAt, ...listing }, assignee, ...row }: LeadRow) => {
-  const { tourStartsAt, tourTimeZone, tourReply, tourReplyNote, ...lead } = row;
+const toLead = (lead: LeadRow) => {
+  const {
+    listing: { deletedAt, ...listing },
+    assignee,
+    replies,
+    _count,
+    ...row
+  } = lead;
+  const { tourStartsAt, tourTimeZone, tourReply, tourReplyNote, ...fields } = row;
   return {
-    ...lead,
+    ...fields,
     agent: assignee && { id: assignee.id, name: assignee.displayName },
-    createdAt: lead.createdAt.toISOString(),
-    tourDate: dayOf(lead.tourDate),
+    createdAt: fields.createdAt.toISOString(),
+    tourDate: dayOf(fields.tourDate),
     tour: toTour({ tourStartsAt, tourTimeZone, tourReply, tourReplyNote }),
-    remindOn: dayOf(lead.remindOn),
+    remindOn: dayOf(fields.remindOn),
+    replies: replies.map(toReply),
+    replyCount: _count.replies,
     listing: { ...listing, isRemoved: deletedAt !== null },
   };
 };
