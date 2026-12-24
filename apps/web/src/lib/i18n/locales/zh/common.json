@@ -1509,11 +1509,16 @@
   },
   "sent": {
     "title": "你的留言",
-    "intro": "你向经纪人提出的问题和他们的回复。每条回复也会发送到你的邮箱。",
+    "intro": "你与经纪人的对话，以及他们为你挑选的房源。每条回复也会发送到你的邮箱。",
     "emptyTitle": "还没有留言",
     "emptyHint": "登录后打开房屋页面并给经纪人留言，你的消息和回复会显示在这里。",
     "tour": "你要求在 {{day}}{{part}}看房",
-    "you": "你"
+    "you": "你",
+    "yourMessage": "你的消息",
+    "send": "发送",
+    "failed": "消息没有发出。文字仍在这里，请重试。",
+    "agent": "房源经纪人",
+    "homes_other": "为你挑选的 {{count}} 套房源"
   },
   "brokerage": {
     "title": "经纪公司",
@@ -1546,7 +1551,7 @@
     "write": "写回复",
     "writeTo": "写回复给 {{name}}",
     "title": "回复 {{name}}",
-    "hint": "选一段开头文字并随意修改。我们替你发送邮件，对方的回复会进入你自己的邮箱。",
+    "hint": "选一段开头文字并随意修改。我们替你发送邮件。客户可以回复邮件，回信会进入你自己的邮箱；也可以在网站上回复，内容会显示在这里。",
     "pick": "开头文字",
     "text": "你的回复",
     "hello": "{{name}}，你好：",
@@ -1557,6 +1562,9 @@
     "copyFailed": "无法复制。请选中文字后手动复制。",
     "noTexts": "这位客户没有同意接收短信，请打电话或发邮件。",
     "templates": {
+      "blank": {
+        "label": "自己写"
+      },
       "available": {
         "label": "仍在出售",
         "text": "感谢你的留言。{{address}} 仍在出售。你想了解什么？什么时候方便通话？"
@@ -1605,7 +1613,7 @@
       "declined": "客户要求改时间"
     },
     "mine": {
-      "waiting": "经纪人正在等你答复。请使用他们发给你的链接。",
+      "waiting": "经纪人正在等你答复。",
       "accepted": "你已确认此时间",
       "declined": "你要求改时间"
     }
@@ -1657,22 +1665,18 @@
   "homeSet": {
     "send": "发送房源",
     "sendTo": "向 {{name}} 发送房源",
-    "hint": "挑选几套房源。客户会收到链接，并告诉你喜欢哪些，无需注册账户。",
+    "hint": "挑选几套房源。它们会出现在对话中并通过邮件发送，客户会告诉你喜欢哪些。",
     "picked": "要发送的房源：{{chosen}}/{{max}}",
     "remove": "移除 {{address}}",
     "sentBefore": "曾发送过",
     "noneForSale": "没有符合的在售房源。请检查地址。",
     "chooseOne": "请至少选择一套房源。",
     "message": "给客户的留言（可选）",
-    "submit": "发送并生成链接",
     "failed": "无法发送房源。请重试。",
     "homeGone": "其中一套房源已不再出售。请移除后重试。",
     "linkTitle": "房源已发送",
-    "sent": "你发送的房源",
-    "opened": "客户已打开链接",
-    "notOpened": "客户尚未打开链接",
-    "emptyTitle": "还没有发送过房源",
-    "emptyHint": "发送几套房源后，你可以在这里看到客户喜欢哪些。",
+    "opened": "客户已看过",
+    "notOpened": "客户尚未查看",
     "more": "显示更早的房源",
     "count_other": "{{count}} 套房源",
     "answers": {
@@ -1817,25 +1821,14 @@
       "clients": "客户",
       "messages": "消息"
     },
-    "agentReply": "经纪人回复了你关于 {{address}} 的消息"
+    "agentReply": "经纪人回复了你关于 {{address}} 的消息",
+    "clientReply": "你的客户回复了关于 {{address}} 的消息",
+    "homesSent_other": "你的经纪人为你挑选了 {{count}} 套房源"
   },
   "recent": {
     "title": "你看过的房屋",
     "clear": "清空列表",
     "seen": "已看过"
-  },
-  "hidden": {
-    "hide": "隐藏 {{address}}",
-    "done": "{{address}} 已从你的搜索中隐藏。",
-    "show_other": "显示 {{count}} 套隐藏的房屋",
-    "tip": "不感兴趣？可将此房从搜索结果中隐藏，随时可以恢复。",
-    "where": "点击结果上方的隐藏房屋按钮即可恢复。",
-    "title": "已隐藏的房屋",
-    "hint": "这些房屋不会出现在此设备的搜索结果中。",
-    "restore": "重新显示",
-    "restoreAll": "全部重新显示",
-    "moreHomes": "显示更多隐藏的房屋",
-    "gone_other": "{{count}} 套隐藏的房屋已下架。"
   },
   "ask": {
     "title": "快速提问",

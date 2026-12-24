@@ -27,6 +27,8 @@ Gợi ý khởi đầu (đổi được): web trên Vercel, API trên Render ho�
 2. Vercel: Root Directory `apps/web`, đặt `SITE_URL` và `NEXT_PUBLIC_API_URL` là địa chỉ web đó, `API_INTERNAL_URL` là địa chỉ `onrender.com` của API. Deploy sau khi API đã chạy.
 3. Địa chỉ web khác với dự tính thì sửa cả hai nơi rồi deploy lại.
 
+Rewrite không chở được WebSocket, nên trình duyệt mở đường báo tin mới thẳng tới `API_INTERNAL_URL`; `next.config.ts` tự điền, không cần thêm biến. Nơi khác muốn đổi địa chỉ này thì đặt `NEXT_PUBLIC_LIVE_URL`. Proxy đứng trước API phải cho WebSocket đi qua ở `/api/v1/live`.
+
 Giới hạn: API ngủ sau 15 phút không có ai dùng và mất khoảng một phút để dậy; database miễn phí hết hạn sau 30 ngày; không gửi mail nên khách không tự đăng ký được, dùng tài khoản mẫu trong `apps/api/prisma/seed.ts`; không tải ảnh lên được. Mật khẩu mẫu ai có mã nguồn cũng biết, nên không nhập dữ liệu thật của khách.
 
 ## Gửi mail (Resend)

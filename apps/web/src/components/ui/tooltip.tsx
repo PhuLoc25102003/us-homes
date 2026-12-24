@@ -18,7 +18,7 @@ export function Tooltip({ label, children }: { label: string; children: ReactNod
           <TooltipPrimitive.Content
             sideOffset={8}
             collisionPadding={16}
-            className={cn(PANEL, 'max-w-60 px-3 py-2 text-small')}
+            className={cn(PANEL, 'z-40 max-w-60 px-3 py-2 text-small')}
           >
             {label}
           </TooltipPrimitive.Content>

@@ -46,14 +46,16 @@ interface Receiver {
 const isActive = (person: Pick<Handler, 'deletedAt' | 'lockedAt'> | null) =>
   person !== null && !person.deletedAt && !person.lockedAt;
 
-const INBOX_PATHS: Record<Exclude<NewMessage['kind'], 'homes'>, string> = {
+const INBOX_PATHS: Record<Exclude<NewMessage['kind'], 'homes' | 'reply'>, string> = {
   cover: '/account/inbox',
   buyer: '/account/inbox',
   tour: '/account/calendar?view=visits',
   seller: '/account/inbox?tab=sellers',
 };
 const inboxPath = (message: NewMessage) =>
-  message.kind === 'homes' ? `/account/inbox/${message.leadId}` : INBOX_PATHS[message.kind];
+  message.kind === 'homes' || message.kind === 'reply'
+    ? `/account/inbox/${message.leadId}`
+    : INBOX_PATHS[message.kind];
 
 @Injectable()
 export class BrokeragesService {

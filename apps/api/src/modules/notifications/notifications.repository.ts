@@ -3,7 +3,7 @@ import { MAX_NOTIFICATIONS } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
-import { sentBy, type LeadScope } from '../leads/leads.repository';
+import { sentByUser, type LeadScope } from '../leads/leads.repository';
 import { scopeWhere, type RequestScope } from '../seller-requests/seller-requests.repository';
 
 const HOME = {
@@ -96,20 +96,31 @@ export class NotificationsRepository extends BaseRepository {
     });
   }
 
-  /**
-   * Công ty trả lời tin người này gửi, mỗi tin một lần mới nhất.
-   */
+  /** Công ty trả lời tin người này gửi, mỗi tin một lần mới nhất. */
   async agentReplies(userId: string, since: Date) {
-    const user = await this.prisma.user.findFirst({
-      where: { id: userId, deletedAt: null, emailVerified: true },
-      select: { email: true },
-    });
+    const lead = await sentByUser(this.prisma, userId);
     return this.prisma.leadReply.findMany({
-      where: { createdAt: { gt: since }, lead: sentBy(userId, user?.email ?? null) },
+      where: { createdAt: { gt: since }, fromClient: false, lead },
       orderBy: { createdAt: 'desc' },
       distinct: ['leadId'],
       take: MAX_NOTIFICATIONS,
-      select: { id: true, createdAt: true, lead: { select: { listing: { select: HOME } } } },
+      select: {
+        id: true,
+        createdAt: true,
+        leadId: true,
+        lead: { select: { listing: { select: HOME } } },
+      },
+    });
+  }
+
+  /** Nhà công ty chọn gửi cho người này. */
+  async homesSent(userId: string, since: Date) {
+    const lead = await sentByUser(this.prisma, userId);
+    return this.prisma.homeSet.findMany({
+      where: { createdAt: { gt: since }, lead },
+      orderBy: { createdAt: 'desc' },
+      take: MAX_NOTIFICATIONS,
+      select: { id: true, createdAt: true, leadId: true, _count: { select: { homes: true } } },
     });
   }
 
@@ -124,6 +135,22 @@ export class NotificationsRepository extends BaseRepository {
       orderBy: { createdAt: 'desc' },
       take: MAX_NOTIFICATIONS,
       select: { id: true, createdAt: true, listing: { select: HOME } },
+    });
+  }
+
+  /** Khách viết tiếp trong tin cũ, mỗi tin một lần mới nhất. */
+  clientReplies(lead: LeadScope, since: Date) {
+    return this.prisma.leadReply.findMany({
+      where: { createdAt: { gt: since }, fromClient: true, lead },
+      orderBy: { createdAt: 'desc' },
+      distinct: ['leadId'],
+      take: MAX_NOTIFICATIONS,
+      select: {
+        id: true,
+        createdAt: true,
+        leadId: true,
+        lead: { select: { listing: { select: HOME } } },
+      },
     });
   }
 

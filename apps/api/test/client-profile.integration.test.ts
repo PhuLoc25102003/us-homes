@@ -174,6 +174,46 @@ describe('gửi khách một bộ nhà', () => {
     expect(outbox).toHaveLength(0);
   });
 
+  it('khách đã đăng nhập thấy nhà trong tin nhắn và trả lời được, người khác thì không', async () => {
+    const { a, buyer, lead, home } = await setUp();
+    const stranger = await createUser(app, {});
+    await prisma.lead.update({ where: { id: lead.id }, data: { senderId: buyer.id } });
+    const listingIds = [(await home()).id, (await home()).id];
+    await send(lead.id, a.auth, { listingIds, message: 'Have a look' }).expect(201);
+    // Link hết hạn cũng không sao: khách đã đăng nhập.
+    await prisma.homeSet.updateMany({ data: { expiresAt: new Date(0) } });
+
+    const url = `/api/v1/users/me/messages/${lead.id}/homes`;
+    const mail = await http().get('/api/v1/users/me/messages').set(buyer.auth).expect(200);
+    expect(mail.body.data[0]).toMatchObject({ lastHomes: { count: 2 } });
+    expect(mail.body.data[0].agentName).toEqual(expect.any(String));
+    const { body } = await http().get(url).set(buyer.auth).expect(200);
+    expect(body.data).toMatchObject([
+      { message: 'Have a look', homes: listingIds.map((id) => ({ id, opinion: null })) },
+    ]);
+    const answerUrl = `${url}/${body.data[0].id}/opinion`;
+    const like = { listingId: listingIds[1], opinion: 'liked' };
+
+    await http().get(url).expect(401);
+    await http().get(url).set(stranger.auth).expect(404);
+    await http().put(answerUrl).set(stranger.auth).send(like).expect(400);
+    outbox.length = 0;
+    await http().put(answerUrl).set(buyer.auth).send(like).expect(204);
+    await http()
+      .put(answerUrl)
+      .set(buyer.auth)
+      .send({ ...like, opinion: 'passed' })
+      .expect(204);
+    await http().put(answerUrl).set(buyer.auth).send(like).expect(204);
+    expect(outbox).toHaveLength(1);
+
+    const sets = await http().get(`/api/v1/leads/${lead.id}/home-sets`).set(a.auth).expect(200);
+    expect(sets.body.data[0].openedAt).not.toBeNull();
+    expect(sets.body.data[0].homes[1].opinion).toBe('liked');
+    const bell = await http().get('/api/v1/notifications').set(buyer.auth).expect(200);
+    expect(bell.body.data).toMatchObject([{ kind: 'homes_sent', leadId: lead.id, count: 2 }]);
+  });
+
   it('link hết hạn, tin đã đóng hay nhà đã gỡ thì không dùng được', async () => {
     const { a, lead, listing, foreign, home } = await setUp();
     const removed = await home();

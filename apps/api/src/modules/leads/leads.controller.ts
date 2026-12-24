@@ -26,6 +26,7 @@ import {
   homeSetPageSchema,
   inboxCountsResponseSchema,
   inboxSearchSchema,
+  leadConversationResponseSchema,
   leadCreatedResponseSchema,
   leadExportQuerySchema,
   leadListResponseSchema,
@@ -228,6 +229,15 @@ export class LeadsController {
     @Req() request: FastifyRequest,
   ) {
     return this.leads.client(id, user, request.ip);
+  }
+
+  @Get(':id/conversation')
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Replies, visit and status of a lead that is already open on screen' })
+  @ApiZodResponse(leadConversationResponseSchema)
+  conversation(@Param('id') id: string, @CurrentUser() user: CurrentUserData) {
+    return this.leads.conversation(id, user);
   }
 
   @Get(':id/home-sets')

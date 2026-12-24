@@ -4,19 +4,25 @@ import { ok } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
+import { LiveService } from '../../infrastructure/live/live.service';
 import { leadReplyMail } from '../../infrastructure/mail/lead-reply-mail';
 import { MailService } from '../../infrastructure/mail/mail.service';
 import { tryDeliver } from '../../infrastructure/mail/try-deliver';
+import { BrokeragesService } from '../brokerages/brokerages.service';
 import { leadNotFound, workScopeOf } from './lead-access';
 import { LeadRepliesRepository, type ReplyRow } from './lead-replies.repository';
 
 export const toReply = ({ sender, createdAt, ...reply }: ReplyRow): LeadReply => ({
   ...reply,
-  senderName: sender?.displayName ?? null,
+  // Khách đã biết tên mình, còn hộp thư của công ty đã có tên khách trên tin.
+  senderName: reply.fromClient ? null : (sender?.displayName ?? null),
   createdAt: createdAt.toISOString(),
 });
 
-/** Nhân viên trả lời khách bằng mail của web. Khách bấm trả lời thì thư về hộp mail của nhân viên. */
+/**
+ * Nhân viên trả lời khách bằng mail của web; khách bấm trả lời mail thì thư về hộp mail của nhân viên.
+ * Khách có tài khoản thì viết lại được ngay trên web.
+ */
 @Injectable()
 export class LeadRepliesService {
   private readonly logger = new Logger(LeadRepliesService.name);
@@ -25,6 +31,8 @@ export class LeadRepliesService {
     private readonly replies: LeadRepliesRepository,
     private readonly audit: AuditService,
     private readonly mail: MailService,
+    private readonly brokerages: BrokeragesService,
+    private readonly live: LiveService,
   ) {}
 
   /** Gửi trước rồi mới lưu: trong hộp thư chỉ có lời khách thật sự nhận được. */
@@ -59,6 +67,8 @@ export class LeadRepliesService {
       );
     }
     const reply = await this.replies.add(leadId, user.id, message);
+    await this.live.changedFor((onlineIds) => this.replies.findClientUsers(leadId, onlineIds));
+    this.live.changed({ brokerageId: lead.brokerageId, leadId });
     await this.audit.record({
       actorId: user.id,
       brokerageId: user.brokerageId,
@@ -67,6 +77,26 @@ export class LeadRepliesService {
       entityId: leadId,
       ip,
     });
+    return ok(toReply(reply));
+  }
+
+  /** Khách viết liền nhiều lời thì agent chỉ nhận một mail, tới khi có người trả lời. */
+  async sendFromClient(leadId: string, { message }: ReplyLeadInput, userId: string) {
+    const lead = await this.replies.findSentLead(leadId, userId);
+    if (!lead) throw leadNotFound();
+    const reply = await this.replies.addFromClient(leadId, userId, message);
+    const { status, assignee, brokerageId, listing, replies } = lead;
+    this.live.changed({ brokerageId, userIds: assignee ? [assignee.id] : [], leadId });
+    if (status !== 'new' && !replies[0]?.fromClient) {
+      await this.brokerages.notifyStaff(
+        () => this.brokerages.handlerEmails(assignee, brokerageId),
+        {
+          kind: 'reply',
+          leadId,
+          address: `${listing.addressLine}, ${listing.city}, ${listing.state}`,
+        },
+      );
+    }
     return ok(toReply(reply));
   }
 }

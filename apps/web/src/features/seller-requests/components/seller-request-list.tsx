@@ -91,6 +91,12 @@ export function SellerRequestList({ filter, viewer, children }: SellerRequestLis
         query={useSellerRequests({ ...filter, text })}
         nameOf={({ address }) => address}
         row={(request) => <MessageRow name={request.address} {...request} />}
+        head={({ address, createdAt }) => (
+          <>
+            <h2 className="text-h2 font-semibold break-words">{address}</h2>
+            <LocalTime value={createdAt} className="text-small text-text-muted" />
+          </>
+        )}
         emptyTitle={t(
           filter.due && !text
             ? 'inbox.dueEmptyTitle'
@@ -108,18 +114,14 @@ export function SellerRequestList({ filter, viewer, children }: SellerRequestLis
                 : 'inbox.sellersEmptyHint',
         )}
       >
-        {({ id, address, phone, createdAt, agent, ...rest }) => (
+        {({ id, address, phone, agent, status, note, remindOn }) => (
           <>
-            <div>
-              <h2 className="text-h2 font-semibold break-words">{address}</h2>
-              <LocalTime value={createdAt} className="text-small text-text-muted" />
-            </div>
             <div>
               <CallButton phone={phone} />
             </div>
             <TeamSection>
               <RequestAgent id={id} address={address} agent={agent} viewer={viewer} />
-              <RequestFollowUp id={id} address={address} {...rest} />
+              <RequestFollowUp id={id} {...{ address, status, note, remindOn }} />
             </TeamSection>
           </>
         )}

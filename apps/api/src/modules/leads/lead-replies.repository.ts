@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { BaseRepository } from '../../common/base/base.repository';
 import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
-import { REPLY_SELECT, type LeadScope } from './leads.repository';
+import { HANDLER_SELECT } from '../brokerages/brokerages.repository';
+import { REPLY_SELECT, sentByUser, type LeadScope } from './leads.repository';
 
 export type ReplyRow = Prisma.LeadReplyGetPayload<{ select: typeof REPLY_SELECT }>;
 
@@ -19,6 +20,7 @@ export class LeadRepliesRepository extends BaseRepository {
       select: {
         email: true,
         locale: true,
+        brokerageId: true,
         listing: { select: { addressLine: true, city: true, state: true } },
       },
     });
@@ -42,6 +44,60 @@ export class LeadRepliesRepository extends BaseRepository {
       this.prisma.lead.updateMany({
         where: { id: leadId, status: 'new' },
         data: { status: 'contacted' },
+      }),
+    ]);
+    return reply;
+  }
+
+  /** Tài khoản của khách đã gửi tin, trong số `among`. Cùng điều kiện với `sentByUser`. */
+  async findClientUsers(leadId: string, among: string[]): Promise<string[]> {
+    const { senderId, email } = await this.prisma.lead.findUniqueOrThrow({
+      where: { id: leadId },
+      select: { senderId: true, email: true },
+    });
+    const users = await this.prisma.user.findMany({
+      where: {
+        id: { in: among },
+        deletedAt: null,
+        OR: [
+          ...(senderId ? [{ id: senderId }] : []),
+          ...(email ? [{ email, emailVerified: true }] : []),
+        ],
+      },
+      select: { id: true },
+    });
+    return users.map(({ id }) => id);
+  }
+
+  /** Tin do chính người này gửi. `null` khi không phải của họ. */
+  async findSentLead(id: string, userId: string) {
+    const mine = await sentByUser(this.prisma, userId);
+    return this.prisma.lead.findFirst({
+      where: { AND: [{ id }, mine] },
+      select: {
+        status: true,
+        brokerageId: true,
+        assignee: { select: HANDLER_SELECT },
+        listing: { select: { addressLine: true, city: true, state: true } },
+        replies: {
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+          take: 1,
+          select: { fromClient: true },
+        },
+      },
+    });
+  }
+
+  /** Khách viết thì tin lại chờ công ty trả lời. Tin đã đóng thì vẫn đóng, để giữ kết quả đã ghi. */
+  async addFromClient(leadId: string, senderId: string, message: string): Promise<ReplyRow> {
+    const [reply] = await this.prisma.$transaction([
+      this.prisma.leadReply.create({
+        data: { leadId, senderId, message, fromClient: true },
+        select: REPLY_SELECT,
+      }),
+      this.prisma.lead.updateMany({
+        where: { id: leadId, status: 'contacted' },
+        data: { status: 'new' },
       }),
     ]);
     return reply;

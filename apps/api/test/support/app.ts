@@ -3,6 +3,7 @@ import cookie from '@fastify/cookie';
 import multipart from '@fastify/multipart';
 import type { ModuleMetadata } from '@nestjs/common';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
+import { WsAdapter } from '@nestjs/platform-ws';
 import { Test } from '@nestjs/testing';
 import type { FastifyServerOptions } from 'fastify';
 import { AppModule } from '../../src/app.module';
@@ -71,6 +72,7 @@ export async function createTestApp(
 
   const app = moduleRef.createNestApplication<NestFastifyApplication>(adapter, { logger: false });
   app.setGlobalPrefix('api/v1');
+  app.useWebSocketAdapter(new WsAdapter(app));
   await app.register(cookie);
   await app.register(multipart);
   await app.init();

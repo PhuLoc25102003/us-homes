@@ -1,6 +1,6 @@
 'use client';
 
-import { CircleUser, LayoutDashboard, LogOut, Mail } from 'lucide-react';
+import { CircleUser, Heart, LayoutDashboard, LogOut, Mail } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useRef, useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +8,7 @@ import type { AuthUser } from '@homes/shared';
 import { AppLink } from '@/components/common/app-link';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Tooltip } from '@/components/ui/tooltip';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { cn, initials } from '@/lib/utils';
@@ -19,7 +20,7 @@ const ROW =
 
 /**
  * Phần của người đã đăng nhập trên header: nút tên mở ra tài khoản và đăng xuất. Người mua có thêm
- * link nhà đã lưu bên cạnh; nhân viên có đường vào khu làm việc trong bảng mở ra. Trong menu điện thoại thì bày hết ra, không mở thêm bảng.
+ * trái tim mở nhà đã lưu, cùng hình với nút lưu trên từng căn nhà; nhân viên có đường vào khu làm việc trong bảng mở ra. Trong menu điện thoại thì bày hết ra, không mở thêm bảng.
  */
 export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean }) {
   const { t } = useTranslation();
@@ -37,6 +38,8 @@ export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean 
     ? { href: toPath(routes.overview), label: t('overview.title') }
     : { href: toPath(routes.savedHomes), label: t('nav.saved') };
 
+  const isAtMain = pathname === main.href;
+
   const askToLeave = (event: MouseEvent<HTMLElement>) => {
     // Menu điện thoại nằm trên mọi thứ khác. Đóng nó thì con trỏ về nút mở menu.
     event.currentTarget.closest<HTMLElement>('[popover]')?.hidePopover();
@@ -45,13 +48,6 @@ export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean 
     setIsLeaving(true);
   };
 
-  const mainLink = (
-    <Button asChild variant="onBrand" className={inMenu ? 'border border-brand-border' : undefined}>
-      <AppLink href={main.href} aria-current={pathname === main.href ? 'page' : undefined}>
-        {main.label}
-      </AppLink>
-    </Button>
-  );
   const dialog = (
     <LogoutDialog
       email={user.email}
@@ -66,7 +62,13 @@ export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean 
   if (inMenu) {
     return (
       <>
-        {isAtWork ? null : mainLink}
+        {isAtWork ? null : (
+          <Button asChild variant="onBrand" className="border border-brand-border">
+            <AppLink href={main.href} aria-current={isAtMain ? 'page' : undefined}>
+              {main.label}
+            </AppLink>
+          </Button>
+        )}
         {staff ? null : (
           <Button asChild variant="onBrand" className="border border-brand-border">
             <AppLink href={toPath(routes.sentMessages)}>{t('sent.title')}</AppLink>
@@ -90,7 +92,16 @@ export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean 
   }
   return (
     <>
-      {staff ? null : mainLink}
+      {staff ? null : (
+        <Tooltip label={main.label}>
+          <Button asChild variant="onBrand" size="icon">
+            <AppLink href={main.href} aria-current={isAtMain ? 'page' : undefined}>
+              <Heart aria-hidden className={cn('size-5', isAtMain && 'fill-current')} />
+              <span className="sr-only">{main.label}</span>
+            </AppLink>
+          </Button>
+        </Tooltip>
+      )}
       <Popover open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
           <Button ref={trigger} variant="onBrand" size="icon" className="me-4 ms-1">

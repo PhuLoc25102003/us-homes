@@ -68,7 +68,7 @@ Bốn cột `Listing.monthly…Usd` do PostgreSQL tự tính (`GENERATED ALWAYS 
 
 `User.notificationsSeenAt` là mốc đã xem chuông thông báo; `Lead.tourRepliedAt` là lần khách trả lời giờ hẹn gần nhất. `NotificationRead` là dấu đã đọc từng thông báo của một người, tự dọn sau 30 ngày. Không có bảng thông báo: module `notifications` đọc từ `ListingPriceEvent`, `OpenHouse`, `Lead`, `HomeSet`, `SellerRequest`.
 
-`LeadReply` là mail nhân viên đã gửi cho khách từ web, xoá theo `Lead`; người gửi rời đi thì `senderId` trống. Mail khách trả lời về thẳng hộp thư của người gửi, web không giữ. `CalendarNote` là ghi chú riêng trên lịch, chỉ người viết đọc được, xoá theo `User`. Mọi việc khác trên lịch đọc từ `Lead`, `SellerRequest`, `OpenHouse`, `User`, không có bảng sự kiện.
+`LeadReply` là lời trao đổi sau tin đầu, xoá theo `Lead`: mail nhân viên gửi cho khách từ web, hoặc lời khách viết lại trên web (`fromClient`). Người gửi rời đi thì `senderId` trống. Khách trả lời bằng mail thì thư về thẳng hộp thư của người gửi, web không giữ. `CalendarNote` là ghi chú riêng trên lịch, chỉ người viết đọc được, xoá theo `User`. Mọi việc khác trên lịch đọc từ `Lead`, `SellerRequest`, `OpenHouse`, `User`, không có bảng sự kiện.
 
 `User.awayUntil` là ngày nghỉ cuối cùng, tính cả ngày đó; đã qua thì coi như không nghỉ. `User.awayFrom` là ngày nghỉ đầu tiên, trống là nghỉ ngay; chưa tới thì vẫn nhận khách. `User.awayCoverId` là đồng nghiệp trực thay, chỉ có tác dụng khi đang nghỉ, cả hai cùng công ty và người trực đang hoạt động; rời công ty thì bị xoá. `Brokerage.autoAssign` bật tự chia khách mới. `Lead.outcome` và `closedAt` chỉ có khi `status` là `closed`; mở lại thì xoá cả hai.
 

@@ -1,20 +1,30 @@
 import { Injectable } from '@nestjs/common';
-import type { CreateHomeSetInput, HomeOpinionInput } from '@homes/shared';
+import type { CreateHomeSetInput, ReceivedOpinionInput } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import { olderThan } from '../../common/base/pagination';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { HANDLER_SELECT } from '../brokerages/brokerages.repository';
 import { ACTIVE, cardSelect } from '../listings/listings.repository';
-import { sameClient, type ClientContact, type LeadScope } from './leads.repository';
+import { sameClient, sentByUser, type ClientContact, type LeadScope } from './leads.repository';
+
+/** Tìm bộ nhà bằng mã trong link, hoặc bằng tin do chính người đang đăng nhập gửi. */
+export type HomeSetKey = { tokenHash: string } | { id: string; leadId: string; userId: string };
 
 /** Link còn hạn. Tin đã đóng là khách đã mua hoặc thôi tìm. */
-const openSet = (tokenHash: string) =>
+const openLink = (tokenHash: string) =>
   ({
     tokenHash,
     expiresAt: { gt: new Date() },
     lead: { status: { not: 'closed' } },
   }) satisfies Prisma.HomeSetWhereInput;
+
+const OFFERED_HOMES = () =>
+  ({
+    where: { listing: { deletedAt: null } },
+    orderBy: { position: 'asc' },
+    select: { opinion: true, listing: { select: cardSelect() } },
+  }) satisfies Prisma.HomeSet$homesArgs;
 
 const LEAD_HANDLER = {
   brokerageId: true,
@@ -78,21 +88,10 @@ export class HomeSetsRepository extends BaseRepository {
         message: true,
         createdAt: true,
         openedAt: true,
+        leadId: true,
         homes: {
           orderBy: { position: 'asc' },
-          select: {
-            opinion: true,
-            listing: {
-              select: {
-                id: true,
-                addressLine: true,
-                city: true,
-                state: true,
-                postalCode: true,
-                deletedAt: true,
-              },
-            },
-          },
+          select: { opinion: true, listing: { select: { ...cardSelect(), deletedAt: true } } },
         },
       },
     });
@@ -100,41 +99,63 @@ export class HomeSetsRepository extends BaseRepository {
 
   findOpen(tokenHash: string) {
     return this.prisma.homeSet.findFirst({
-      where: openSet(tokenHash),
+      where: openLink(tokenHash),
       select: {
         id: true,
         message: true,
         lead: { select: { id: true, ...LEAD_HANDLER } },
-        homes: {
-          where: { listing: { deletedAt: null } },
-          orderBy: { position: 'asc' },
-          select: { opinion: true, listing: { select: cardSelect() } },
-        },
+        homes: OFFERED_HOMES(),
       },
     });
   }
 
-  async markOpened(id: string): Promise<void> {
+  /** `null` khi tin không phải của người này. */
+  async received(leadId: string, userId: string, cursor: string | undefined, take: number) {
+    const mine = await sentByUser(this.prisma, userId);
+    const lead = await this.prisma.lead.findFirst({
+      where: { AND: [{ id: leadId }, mine] },
+      select: { id: true },
+    });
+    if (!lead) return null;
+    return this.prisma.homeSet.findMany({
+      where: { AND: [{ leadId }, olderThan(cursor)] },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take,
+      select: { id: true, message: true, createdAt: true, homes: OFFERED_HOMES() },
+    });
+  }
+
+  async markOpened(ids: string[]): Promise<void> {
     await this.prisma.homeSet.updateMany({
-      where: { id, openedAt: null },
+      where: { id: { in: ids }, openedAt: null },
       data: { openedAt: new Date() },
     });
   }
 
+  /** Khách đã đăng nhập thì không cần link còn hạn. */
+  private async whereOf(key: HomeSetKey): Promise<Prisma.HomeSetWhereInput> {
+    if ('tokenHash' in key) return openLink(key.tokenHash);
+    return {
+      id: key.id,
+      lead: { AND: [{ id: key.leadId }, await sentByUser(this.prisma, key.userId)] },
+    };
+  }
+
   /** `null` khi link hết chạy hoặc nhà không có trong bộ. `isFirst`: khách trả lời lần đầu. */
-  async setOpinion(tokenHash: string, { listingId, opinion }: Omit<HomeOpinionInput, 'token'>) {
+  async setOpinion(key: HomeSetKey, { listingId, opinion }: ReceivedOpinionInput) {
+    const set = await this.prisma.homeSet.findFirst({
+      where: await this.whereOf(key),
+      select: { id: true, lead: { select: { id: true, ...LEAD_HANDLER } } },
+    });
+    if (!set) return null;
     const { count } = await this.prisma.homeSetItem.updateMany({
-      where: { listingId, set: openSet(tokenHash), listing: { deletedAt: null } },
+      where: { listingId, setId: set.id, listing: { deletedAt: null } },
       data: { opinion },
     });
     if (count === 0) return null;
     const first = await this.prisma.homeSet.updateMany({
-      where: { tokenHash, answeredAt: null },
+      where: { id: set.id, answeredAt: null },
       data: { answeredAt: new Date() },
-    });
-    const set = await this.prisma.homeSet.findUniqueOrThrow({
-      where: { tokenHash },
-      select: { lead: { select: { id: true, ...LEAD_HANDLER } } },
     });
     return { lead: set.lead, isFirst: first.count > 0 };
   }

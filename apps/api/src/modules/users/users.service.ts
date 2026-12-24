@@ -69,9 +69,24 @@ export class UsersService {
           createdAt,
           replies,
           _count,
+          brokerage,
+          assignee,
+          homeSets: [lastSet],
           ...tour
         }): SentMessage => ({
           id,
+          // Có trang công khai, hoặc đã liên hệ thì khách biết tên rồi.
+          agentName:
+            assignee?.agentProfile?.isPublished ||
+            lastSet ||
+            tour.tourStartsAt ||
+            replies.some(({ fromClient }) => !fromClient)
+              ? (assignee?.displayName ?? null)
+              : null,
+          brokerageName: brokerage?.name ?? null,
+          lastHomes: lastSet
+            ? { at: lastSet.createdAt.toISOString(), count: lastSet._count.homes }
+            : null,
           message,
           tourPart,
           listing: { ...listing, isRemoved: deletedAt !== null },

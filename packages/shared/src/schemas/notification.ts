@@ -46,9 +46,13 @@ export const notificationSchema = z.discriminatedUnion('kind', [
     timeZone: z.string(),
   }),
   /** Công ty trả lời tin mình đã gửi. */
-  base.extend({ kind: z.literal('agent_reply'), home: homeSchema }),
+  base.extend({ kind: z.literal('agent_reply'), home: homeSchema, leadId: z.string() }),
+  /** Agent chọn vài căn nhà cho mình. */
+  base.extend({ kind: z.literal('homes_sent'), leadId: z.string(), count: z.number() }),
   // Khách của nhân viên.
   base.extend({ kind: z.literal('new_client'), home: homeSchema, leadId: z.string() }),
+  /** Khách viết tiếp trong tin cũ. */
+  base.extend({ kind: z.literal('client_reply'), home: homeSchema, leadId: z.string() }),
   base.extend({
     kind: z.literal('visit_reply'),
     home: homeSchema,

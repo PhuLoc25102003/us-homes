@@ -13,7 +13,7 @@ import { contains } from '../../common/base/text-search';
 import { olderThan } from '../../common/base/pagination';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
-import { sentBy, THREAD_SELECT, TOUR_SELECT } from '../leads/leads.repository';
+import { sentByUser, THREAD_SELECT, TOUR_SELECT } from '../leads/leads.repository';
 
 const UNIQUE_VIOLATION = 'P2002';
 
@@ -374,19 +374,11 @@ export class UsersRepository extends BaseRepository {
   }
 
   /** Email đã xác minh, để biết tin nào là của người này. */
-  private async findVerifiedEmail(id: string): Promise<string | null> {
-    const user = await this.prisma.user.findFirst({
-      where: { id, deletedAt: null, emailVerified: true },
-      select: { email: true },
-    });
-    return user?.email ?? null;
-  }
-
   /** Một trang tin đã gửi, mới nhất trước. */
   async listSentMessages(id: string, { cursor, limit }: CursorPagination) {
-    const email = await this.findVerifiedEmail(id);
+    const mine = await sentByUser(this.prisma, id);
     return this.prisma.lead.findMany({
-      where: { AND: [sentBy(id, email), olderThan(cursor)] },
+      where: { AND: [mine, olderThan(cursor)] },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: limit + 1,
       select: {
@@ -395,6 +387,15 @@ export class UsersRepository extends BaseRepository {
         ...TOUR_SELECT,
         ...THREAD_SELECT,
         createdAt: true,
+        brokerage: { select: { name: true } },
+        assignee: {
+          select: { displayName: true, agentProfile: { select: { isPublished: true } } },
+        },
+        homeSets: {
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+          take: 1,
+          select: { createdAt: true, _count: { select: { homes: true } } },
+        },
         listing: {
           select: {
             id: true,
@@ -411,9 +412,9 @@ export class UsersRepository extends BaseRepository {
 
   /** Mọi tin người này đã gửi qua form. */
   async findSentMessages(id: string) {
-    const email = await this.findVerifiedEmail(id);
+    const mine = await sentByUser(this.prisma, id);
     return this.prisma.lead.findMany({
-      where: sentBy(id, email),
+      where: mine,
       orderBy: { createdAt: 'desc' },
       select: {
         message: true,

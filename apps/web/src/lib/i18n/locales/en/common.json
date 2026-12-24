@@ -1545,11 +1545,17 @@
   },
   "sent": {
     "title": "Your messages",
-    "intro": "What you asked agents about homes, and what they answered. We email you every answer too.",
+    "intro": "Your conversations with agents and the homes they picked for you. We email you every answer too.",
     "emptyTitle": "No messages yet",
     "emptyHint": "Open a home and write to its agent while logged in. Your message and the answers appear here.",
     "tour": "You asked to visit on {{day}}, {{part}}",
-    "you": "You"
+    "you": "You",
+    "yourMessage": "Your message",
+    "send": "Send",
+    "failed": "Your message did not go out. Your text is still here, please try again.",
+    "agent": "Listing agent",
+    "homes_one": "{{count}} home picked for you",
+    "homes_other": "{{count}} homes picked for you"
   },
   "brokerage": {
     "title": "Brokerage",
@@ -1582,7 +1588,7 @@
     "write": "Write a reply",
     "writeTo": "Write a reply to {{name}}",
     "title": "Reply to {{name}}",
-    "hint": "Pick a starting text and change it as you like. We email it for you, and the answer comes to your own mailbox.",
+    "hint": "Pick a starting text and change it as you like. We email it for you. Clients can answer that email, which comes to your own mailbox, or write back on the site, which shows up here.",
     "pick": "Starting text",
     "text": "Your reply",
     "hello": "Hi {{name}},",
@@ -1593,6 +1599,9 @@
     "copyFailed": "We could not copy the text. Select it and copy it by hand.",
     "noTexts": "This client has not agreed to text messages, so please call or email.",
     "templates": {
+      "blank": {
+        "label": "Write my own"
+      },
       "available": {
         "label": "Still for sale",
         "text": "Thank you for your message. {{address}} is still for sale. What would you like to know, and when is a good time to talk?"
@@ -1641,7 +1650,7 @@
       "declined": "Client asked for another time"
     },
     "mine": {
-      "waiting": "Your agent is waiting for your answer. Use the link they sent you.",
+      "waiting": "Your agent is waiting for your answer.",
       "accepted": "You confirmed this time",
       "declined": "You asked for another time"
     }
@@ -1693,22 +1702,18 @@
   "homeSet": {
     "send": "Send homes",
     "sendTo": "Send homes to {{name}}",
-    "hint": "Pick a few homes. The client gets a link and says which ones they like. They do not need an account.",
+    "hint": "Pick a few homes. They appear in the conversation and go out by email, and the client says which ones they like.",
     "picked": "Homes to send: {{chosen}} of {{max}}",
     "remove": "Remove {{address}}",
     "sentBefore": "Sent before",
     "noneForSale": "No homes for sale match. Check the address.",
     "chooseOne": "Choose at least one home.",
     "message": "Message to the client (optional)",
-    "submit": "Send and make a link",
     "failed": "We could not send the homes. Please try again.",
     "homeGone": "One of these homes is no longer for sale. Remove it and try again.",
     "linkTitle": "Homes sent",
-    "sent": "Homes you sent",
-    "opened": "The client opened the link",
-    "notOpened": "The client has not opened the link yet",
-    "emptyTitle": "No homes sent yet",
-    "emptyHint": "Send a few homes and you will see here which ones the client likes.",
+    "opened": "The client has seen these",
+    "notOpened": "The client has not seen these yet",
     "more": "Show older homes",
     "count_one": "{{count}} home",
     "count_other": "{{count}} homes",
@@ -1867,27 +1872,15 @@
       "clients": "Clients",
       "messages": "Messages"
     },
-    "agentReply": "Your agent answered you about {{address}}"
+    "agentReply": "Your agent answered you about {{address}}",
+    "clientReply": "Your client wrote back about {{address}}",
+    "homesSent_one": "Your agent picked {{count}} home for you",
+    "homesSent_other": "Your agent picked {{count}} homes for you"
   },
   "recent": {
     "title": "Homes you looked at",
     "clear": "Clear list",
     "seen": "Viewed"
-  },
-  "hidden": {
-    "hide": "Hide {{address}}",
-    "done": "{{address}} is hidden from your searches.",
-    "show_one": "Show {{count}} hidden home",
-    "show_other": "Show {{count}} hidden homes",
-    "tip": "Not for you? Hide this home from your searches. You can bring it back any time.",
-    "where": "Bring it back from the hidden homes button above the results.",
-    "title": "Hidden homes",
-    "hint": "These homes stay out of your search results on this device.",
-    "restore": "Show again",
-    "restoreAll": "Show all of them again",
-    "moreHomes": "Show more hidden homes",
-    "gone_one": "{{count}} hidden home is no longer listed.",
-    "gone_other": "{{count}} hidden homes are no longer listed."
   },
   "ask": {
     "title": "Quick questions",

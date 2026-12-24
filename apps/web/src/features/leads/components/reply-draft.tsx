@@ -18,7 +18,7 @@ import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useLeadFollowUp, useReplyLead } from '../hooks';
 
-const TEMPLATES = ['available', 'askTime', 'checkIn', 'gone'] as const;
+const TEMPLATES = ['blank', 'available', 'askTime', 'checkIn', 'gone'] as const;
 type Template = (typeof TEMPLATES)[number];
 
 /** `sms:` trên iPhone cần `&body=`, máy khác cần `?body=`; `?&body=` chạy được ở cả hai. */
@@ -57,11 +57,16 @@ function Draft({ lead, sender, onSent }: { lead: Lead; sender: string; onSent: (
   const { name, email, phone, contactConsent, listing, status } = lead;
   const address = `${listing.addressLine}, ${listing.city}`;
   const textOf = (template: Template) =>
-    [t('reply.hello', { name }), t(`reply.templates.${template}.text`, { address }), sender].join(
-      '\n\n',
-    );
-  const [template, setTemplate] = useState<Template>('available');
-  const [text, setText] = useState(() => textOf('available'));
+    template === 'blank'
+      ? ''
+      : [
+          t('reply.hello', { name }),
+          t(`reply.templates.${template}.text`, { address }),
+          sender,
+        ].join('\n\n');
+  // Đang nói chuyện dở thì không chào lại từ đầu.
+  const [template, setTemplate] = useState<Template>(lead.replyCount > 0 ? 'blank' : 'available');
+  const [text, setText] = useState(() => textOf(template));
 
   /** Mở ứng dụng gửi tin là đã trả lời khách. */
   const markContacted = () => {

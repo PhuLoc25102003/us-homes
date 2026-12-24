@@ -1545,11 +1545,17 @@
   },
   "sent": {
     "title": "Tus mensajes",
-    "intro": "Lo que preguntaste a los agentes y lo que respondieron. También te enviamos cada respuesta por correo.",
+    "intro": "Tus conversaciones con agentes y las casas que eligieron para ti. También te enviamos cada respuesta por correo.",
     "emptyTitle": "Todavía no hay mensajes",
     "emptyHint": "Abre una casa y escribe a su agente con la sesión iniciada. Tu mensaje y las respuestas aparecerán aquí.",
     "tour": "Pediste visitarla el {{day}}, {{part}}",
-    "you": "Tú"
+    "you": "Tú",
+    "yourMessage": "Tu mensaje",
+    "send": "Enviar",
+    "failed": "Tu mensaje no se envió. El texto sigue aquí, inténtalo de nuevo.",
+    "agent": "Agente de la casa",
+    "homes_one": "{{count}} casa elegida para ti",
+    "homes_other": "{{count}} casas elegidas para ti"
   },
   "brokerage": {
     "title": "Agencia",
@@ -1582,7 +1588,7 @@
     "write": "Escribir respuesta",
     "writeTo": "Escribir respuesta a {{name}}",
     "title": "Responder a {{name}}",
-    "hint": "Elige un texto inicial y cámbialo como quieras. Lo enviamos por correo y la respuesta llega a tu propio buzón.",
+    "hint": "Elige un texto inicial y cámbialo como quieras. Lo enviamos por correo. El cliente puede responder a ese correo, que llega a tu propio buzón, o escribir en el sitio, y lo verás aquí.",
     "pick": "Texto inicial",
     "text": "Tu respuesta",
     "hello": "Hola, {{name}}:",
@@ -1593,6 +1599,9 @@
     "copyFailed": "No pudimos copiar el texto. Selecciónalo y cópialo a mano.",
     "noTexts": "Este cliente no aceptó recibir mensajes de texto. Llámalo o escríbele un correo.",
     "templates": {
+      "blank": {
+        "label": "Escribir el mío"
+      },
       "available": {
         "label": "Sigue en venta",
         "text": "Gracias por tu mensaje. {{address}} sigue en venta. ¿Qué te gustaría saber y cuándo podemos hablar?"
@@ -1641,7 +1650,7 @@
       "declined": "El cliente pidió otra hora"
     },
     "mine": {
-      "waiting": "Tu agente espera tu respuesta. Usa el enlace que te envió.",
+      "waiting": "Tu agente espera tu respuesta.",
       "accepted": "Confirmaste esta hora",
       "declined": "Pediste otra hora"
     }
@@ -1693,22 +1702,18 @@
   "homeSet": {
     "send": "Enviar casas",
     "sendTo": "Enviar casas a {{name}}",
-    "hint": "Elige algunas casas. El cliente recibe un enlace y dice cuáles le gustan. No necesita una cuenta.",
+    "hint": "Elige algunas casas. Aparecen en la conversación y se envían por correo, y el cliente dice cuáles le gustan.",
     "picked": "Casas para enviar: {{chosen}} de {{max}}",
     "remove": "Quitar {{address}}",
     "sentBefore": "Ya enviada",
     "noneForSale": "No hay casas en venta que coincidan. Revisa la dirección.",
     "chooseOne": "Elige al menos una casa.",
     "message": "Mensaje para el cliente (opcional)",
-    "submit": "Enviar y crear un enlace",
     "failed": "No pudimos enviar las casas. Inténtalo de nuevo.",
     "homeGone": "Una de estas casas ya no está en venta. Quítala e inténtalo de nuevo.",
     "linkTitle": "Casas enviadas",
-    "sent": "Casas que enviaste",
-    "opened": "El cliente abrió el enlace",
-    "notOpened": "El cliente aún no ha abierto el enlace",
-    "emptyTitle": "Aún no has enviado casas",
-    "emptyHint": "Envía algunas casas y aquí verás cuáles le gustan al cliente.",
+    "opened": "El cliente ya las vio",
+    "notOpened": "El cliente aún no las ha visto",
     "more": "Ver casas anteriores",
     "count_one": "{{count}} casa",
     "count_other": "{{count}} casas",
@@ -1867,27 +1872,15 @@
       "clients": "Clientes",
       "messages": "Mensajes"
     },
-    "agentReply": "Tu agente te respondió sobre {{address}}"
+    "agentReply": "Tu agente te respondió sobre {{address}}",
+    "clientReply": "Tu cliente te respondió sobre {{address}}",
+    "homesSent_one": "Tu agente eligió {{count}} casa para ti",
+    "homesSent_other": "Tu agente eligió {{count}} casas para ti"
   },
   "recent": {
     "title": "Casas que viste",
     "clear": "Borrar lista",
     "seen": "Vista"
-  },
-  "hidden": {
-    "hide": "Ocultar {{address}}",
-    "done": "{{address}} ya no aparece en tus búsquedas.",
-    "show_one": "Mostrar {{count}} casa oculta",
-    "show_other": "Mostrar {{count}} casas ocultas",
-    "tip": "¿No te interesa? Oculta esta casa de tus búsquedas. Puedes recuperarla cuando quieras.",
-    "where": "Recupérala con el botón de casas ocultas, encima de los resultados.",
-    "title": "Casas ocultas",
-    "hint": "Estas casas no aparecen en tus búsquedas en este dispositivo.",
-    "restore": "Volver a mostrar",
-    "restoreAll": "Volver a mostrar todas",
-    "moreHomes": "Ver más casas ocultas",
-    "gone_one": "{{count}} casa oculta ya no está publicada.",
-    "gone_other": "{{count}} casas ocultas ya no están publicadas."
   },
   "ask": {
     "title": "Preguntas rápidas",
