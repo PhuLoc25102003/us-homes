@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { readSheet } from 'read-excel-file/node';
 import { expect, test, type Cookie, type Page } from '@playwright/test';
 import { expectAccessible } from './a11y';
 import { linkFromMail, logIn as fillLogIn, logOut, signUp } from './mail';
@@ -380,7 +381,7 @@ test('the inbox shows buyers and sellers, and closes on log out', async ({ page,
   await filter.getByRole('link', { name: 'New' }).click();
   await expect(page.getByText('No messages match')).toBeVisible();
   await expect(find).toHaveValue(`buyer ${stamp}`);
-  await expect(page.getByRole('button', { name: 'Download CSV' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Download Excel file' })).toHaveCount(0);
 
   await page.getByRole('link', { name: 'Tours' }).click();
   const visit = page.getByRole('listitem').filter({ hasText: `Visitor ${stamp}` });
@@ -895,10 +896,11 @@ test('a manager opens one agent, sees what changed and edits the brokerage', asy
     await expect(page.getByText('No messages match')).toBeVisible({ timeout: 2000 });
   }).toPass();
   const downloading = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download CSV' }).click();
+  await page.getByRole('button', { name: 'Download Excel file' }).click();
   const file = await downloading;
-  expect(file.suggestedFilename()).toBe('clients.csv');
-  expect(await readFile(await file.path(), 'utf8')).toMatch(/^\uFEFFReceived \(UTC\),Name,Email/);
+  expect(file.suggestedFilename()).toBe('clients.xlsx');
+  const [columns] = await readSheet(await file.path());
+  expect(columns?.slice(0, 3)).toEqual(['Received (UTC)', 'Name', 'Email']);
   await page.goto('/account/activity?type=clients');
   await expect(page.getByRole('main').getByText('Buyer list downloaded').first()).toBeVisible();
 
@@ -1319,22 +1321,36 @@ test('a manager adds homes from a spreadsheet, then changes several at once', as
 
   const saving = page.waitForEvent('download');
   await dialog.getByRole('button', { name: /^Download \d+ homes$/ }).click();
-  const homes = await readFile(await (await saving).path(), 'utf8');
-  expect(homes).toContain('Address,City,State,ZIP,Price,Type,Status');
-  expect(homes).toContain('123 Willow Glen Way');
+  const homesPath = await (await saving).path();
+  const homes = await readSheet(homesPath);
+  expect(homes[0]?.slice(0, 5)).toEqual(['Address', 'City', 'State', 'ZIP', 'Price']);
+  expect(homes.map(([address]) => address)).toContain('123 Willow Glen Way');
 
   const templating = page.waitForEvent('download');
-  await dialog.getByRole('button', { name: 'Template' }).click();
-  const template = (await readFile(await (await templating).path(), 'utf8')).trim();
+  await dialog.getByRole('link', { name: 'Template' }).click();
+  const [columns = []] = await readSheet(await (await templating).path());
+  const template = columns.join(',');
   const home = (index: number) =>
     `${stamp} Sheet St ${index},Marfa,TX,79843,"$300,00${index}",Condo,,2,1,900,,1990,,,Bright,30.31,-104.02`;
   const choose = async (csv: string) => {
     const chooser = page.waitForEvent('filechooser');
-    await dialog.getByRole('button', { name: 'Choose CSV file' }).click();
+    await dialog.getByRole('button', { name: 'Choose file' }).click();
     await (
       await chooser
     ).setFiles({ name: 'homes.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
   };
+  // File Excel vừa tải về đưa lên lại được, và mọi nhà trong đó đều đã có.
+  const excelChooser = page.waitForEvent('filechooser');
+  await dialog.getByRole('button', { name: 'Choose file' }).click();
+  await (
+    await excelChooser
+  ).setFiles({
+    name: 'homes.xlsx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    buffer: await readFile(homesPath),
+  });
+  await expect(dialog.getByText('0 homes are ready to add.')).toBeVisible();
+
   await choose('not,the,template');
   await expect(dialog.getByText('We could not read this file.')).toBeVisible();
   const csv = [template, home(1), home(2), 'No Price St,Marfa,TX,79843,,Condo,,2,1'].join('\r\n');
@@ -1456,22 +1472,22 @@ test('the bell tells a buyer about a price drop, once', async ({ page, browser }
   await page.request.delete(`${API}/saved-homes/${home.id}`, { headers });
 });
 
-test('a manager shares new clients, marks time off and records why a buyer left', async ({
-  page,
-}) => {
+test('a manager shares new clients and marks time off', async ({ page }) => {
   await logIn(page, 'manager@example.com');
   await expect(page).not.toHaveURL(/login/);
   const share = page.getByRole('checkbox', { name: 'Share new clients automatically' });
-  const saveBrokerage = async (isOn: boolean) => {
-    await page.goto('/account/brokerage');
-    await share.setChecked(isOn);
-    await page.getByRole('button', { name: 'Save' }).click();
-    await expect(page.getByText('Brokerage details saved.').first()).toBeVisible();
-  };
+  // Bấm trước khi trang nạp xong JavaScript thì mất cú bấm: tải lại xem đã lưu thật chưa, chưa thì làm lại.
+  const saveBrokerage = (isOn: boolean) =>
+    expect(async () => {
+      await page.goto('/account/brokerage');
+      await share.setChecked(isOn);
+      await page.getByRole('button', { name: 'Save' }).click();
+      await expect(page.getByText('Brokerage details saved.').first()).toBeVisible();
+      await page.reload();
+      await expect(share).toBeChecked({ checked: isOn, timeout: 2_000 });
+    }).toPass({ timeout: 25_000 });
   await saveBrokerage(true);
   await expectAccessible(page);
-  await page.reload();
-  await expect(share).toBeChecked();
 
   await page.goto('/account/staff');
   await page.getByRole('link', { name: 'Demo Agent', exact: true }).click();
@@ -1496,12 +1512,19 @@ test('a manager shares new clients, marks time off and records why a buyer left'
   await page.goto('/account/inbox');
   const shared = page.getByRole('main').getByRole('listitem').filter({ hasText: name });
   const handler = shared.getByRole('combobox', { name: /^Handled by/ });
-  await expect(handler).toContainText(/Agent/);
+  // Ai ít khách nhất thì nhận, tên nào cũng được miễn là đã có người.
+  await expect(handler).toHaveText(/\S/);
+  await expect(handler).not.toContainText('Nobody yet');
   await expect(handler).not.toContainText('Demo Agent');
   await page.goBack();
   await page.getByRole('button', { name: 'Back at work' }).click();
   await expect(page.getByRole('button', { name: 'Set time off' })).toBeVisible();
+  await saveBrokerage(false);
+});
 
+test('a manager records why a buyer left', async ({ page }) => {
+  await logIn(page, 'manager@example.com');
+  await expect(page).not.toHaveURL(/login/);
   await page.goto('/account/inbox');
   const lead = page.getByRole('main').getByRole('listitem').filter({ hasText: 'Status' }).first();
   await lead.getByText('Closed', { exact: true }).click();
@@ -1525,5 +1548,4 @@ test('a manager shares new clients, marks time off and records why a buyer left'
   await page.goto('/account/inbox');
   await lead.getByText('Contacted', { exact: true }).click();
   await expect(lead.getByRole('combobox', { name: /^What happened with/ })).toBeHidden();
-  await saveBrokerage(false);
 });
