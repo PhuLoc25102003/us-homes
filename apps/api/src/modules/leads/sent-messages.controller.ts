@@ -31,7 +31,7 @@ import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorat
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
-import { AccountThrottle, AuthThrottlerGuard } from '../auth/auth-throttler.guard';
+import { AuthThrottlerGuard, ChatThrottle } from '../auth/auth-throttler.guard';
 import { HomeSetsService } from './home-sets.service';
 import { LeadRepliesService } from './lead-replies.service';
 import { ToursService } from './tours.service';
@@ -41,7 +41,7 @@ import { ToursService } from './tours.service';
 @ApiCookieAuth()
 @Controller('users/me/messages')
 @UseGuards(AuthThrottlerGuard)
-@AccountThrottle()
+@ChatThrottle()
 export class SentMessagesController {
   constructor(
     private readonly replies: LeadRepliesService,

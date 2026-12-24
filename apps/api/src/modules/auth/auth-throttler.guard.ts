@@ -29,6 +29,8 @@ export const ONE_MINUTE_MS = 60_000;
 export const REGISTER_LIMIT_PER_IP = 3;
 const REGISTER_KEY = 'registerThrottle';
 const ACCOUNT_CHANGE_LIMIT_PER_USER = 5;
+/** Đủ cho người nhắn từng câu ngắn, vẫn chặn được máy gửi liên tục. */
+const CHAT_LIMIT_PER_USER = 20;
 const LOGIN_LIMIT_PER_ACCOUNT = 5;
 /** Số mail mà người lạ có thể làm gửi tới một địa chỉ, tính chung mọi IP. */
 const MAILS_PER_ADDRESS = { limit: 3, ttl: 15 * ONE_MINUTE_MS };
@@ -44,19 +46,23 @@ const mailAddress = (request: Record<string, unknown>) => emailOf(request) || St
 const ipAndEmail = (request: Record<string, unknown>) =>
   `${String(request.ip)}:${emailOf(request)}`;
 
-/** Sửa cách đăng nhập phải kiểm tra mật khẩu hoặc mã, nên giới hạn theo từng người dùng. */
-export const AccountThrottle = () =>
+const perUser = (limit: number) =>
   applyDecorators(
     SkipThrottle({ account: true }),
     Throttle({
       ip: {
-        limit: ACCOUNT_CHANGE_LIMIT_PER_USER,
+        limit,
         ttl: ONE_MINUTE_MS,
         getTracker: (request: Record<string, unknown>) =>
           (request as unknown as FastifyRequest).user?.id ?? String(request.ip),
       },
     }),
   );
+
+/** Sửa cách đăng nhập phải kiểm tra mật khẩu hoặc mã, nên giới hạn theo từng người dùng. */
+export const AccountThrottle = () => perUser(ACCOUNT_CHANGE_LIMIT_PER_USER);
+/** Khách và chủ nhà nhắn cho agent. */
+export const ChatThrottle = () => perUser(CHAT_LIMIT_PER_USER);
 
 /**
  * `account` chặn dò mật khẩu của một email. `ip` giới hạn tổng số lần thử,

@@ -87,11 +87,11 @@ export const activitySchema = z.object({
   at: z.string(),
   /** `null` khi hệ thống tự làm hoặc tài khoản không còn. */
   actorName: z.string().nullable(),
-  /** Nhà hoặc người bị tác động. Việc với khách không có tên khách. */
+  /** Nhà hoặc người bị tác động. Khách thì `label` trống: tên họ không nằm trong nhật ký. */
   subject: z
     .object({
       id: z.string(),
-      kind: z.enum(['home', 'person']),
+      kind: z.enum(['home', 'person', 'client']),
       label: z.string(),
       /** Nhà hoặc tài khoản đã xoá, không mở được nữa. */
       isDeleted: z.boolean(),
