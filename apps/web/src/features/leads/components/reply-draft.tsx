@@ -1,7 +1,7 @@
 'use client';
 
 import type { Lead } from '@homes/shared';
-import { Copy, Mail, MessageSquare, PenLine } from 'lucide-react';
+import { Copy, MessageSquare, Reply, Send } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -13,28 +13,26 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { Field, FieldLabel } from '@/components/ui/field';
+import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { useLeadFollowUp } from '../hooks';
+import { useLeadFollowUp, useReplyLead } from '../hooks';
 
 const TEMPLATES = ['available', 'askTime', 'checkIn', 'gone'] as const;
 type Template = (typeof TEMPLATES)[number];
 
 /** `sms:` trên iPhone cần `&body=`, máy khác cần `?body=`; `?&body=` chạy được ở cả hai. */
 const smsUrl = (phone: string, text: string) => `sms:${phone}?&body=${encodeURIComponent(text)}`;
-const mailUrl = (email: string, subject: string, text: string) =>
-  `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
 
-/** Soạn sẵn câu trả lời có tên khách và địa chỉ. Gửi từ email hay điện thoại của chính agent. */
-export function ReplyDraft({ lead }: { lead: Lead }) {
+/** Trả lời khách bằng mail gửi từ web, hoặc tin nhắn từ điện thoại của agent. Có sẵn vài câu mở đầu. */
+export function ReplyDraft({ lead, sender }: { lead: Lead; sender: string }) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button variant="secondary" aria-label={t('reply.writeTo', { name: lead.name })}>
-          <PenLine aria-hidden className="size-5" />
+        <Button aria-label={t('reply.writeTo', { name: lead.name })}>
+          <Reply aria-hidden className="size-5 rtl:-scale-x-100" />
           {t('reply.write')}
         </Button>
       </DialogTrigger>
@@ -42,25 +40,26 @@ export function ReplyDraft({ lead }: { lead: Lead }) {
         <DialogTitle className="font-display text-h1 font-light break-words">
           {t('reply.title', { name: lead.name })}
         </DialogTitle>
-        <DialogDescription className="mt-2 text-text-muted">{t('reply.hint')}</DialogDescription>
-        <Draft lead={lead} onSent={() => setIsOpen(false)} />
+        <DialogDescription className="mt-2 text-text-muted">
+          {t(lead.email ? 'reply.hint' : 'reply.hintNoEmail')}
+        </DialogDescription>
+        <Draft lead={lead} sender={sender} onSent={() => setIsOpen(false)} />
       </DialogContent>
     </Dialog>
   );
 }
 
-function Draft({ lead, onSent }: { lead: Lead; onSent: () => void }) {
+function Draft({ lead, sender, onSent }: { lead: Lead; sender: string; onSent: () => void }) {
   const { t } = useTranslation();
   const id = useId();
   const followUp = useLeadFollowUp(lead.id);
-  const { name, email, phone, contactConsent, listing, agent, status } = lead;
+  const reply = useReplyLead(lead);
+  const { name, email, phone, contactConsent, listing, status } = lead;
   const address = `${listing.addressLine}, ${listing.city}`;
   const textOf = (template: Template) =>
-    [
-      t('reply.hello', { name }),
-      t(`reply.templates.${template}.text`, { address }),
-      ...(agent ? [agent.name] : []),
-    ].join('\n\n');
+    [t('reply.hello', { name }), t(`reply.templates.${template}.text`, { address }), sender].join(
+      '\n\n',
+    );
   const [template, setTemplate] = useState<Template>('available');
   const [text, setText] = useState(() => textOf('available'));
 
@@ -74,6 +73,13 @@ function Draft({ lead, onSent }: { lead: Lead; onSent: () => void }) {
     }
     onSent();
   };
+  const send = () =>
+    reply.mutate(text.trim(), {
+      onSuccess: () => {
+        toast.success(t('reply.sent', { email }));
+        onSent();
+      },
+    });
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
@@ -106,18 +112,17 @@ function Draft({ lead, onSent }: { lead: Lead; onSent: () => void }) {
         <Textarea
           id={id}
           rows={9}
-          maxLength={1000}
+          maxLength={3000}
           value={text}
           onChange={(event) => setText(event.target.value)}
         />
       </Field>
+      <FieldError>{reply.isError ? t('reply.failed') : null}</FieldError>
       <div className="flex flex-wrap gap-2 max-sm:*:flex-auto">
         {email ? (
-          <Button asChild>
-            <a href={mailUrl(email, t('reply.subject', { address }), text)} onClick={markContacted}>
-              <Mail aria-hidden className="size-5" />
-              {t('reply.email')}
-            </a>
+          <Button loading={reply.isPending} disabled={!text.trim()} onClick={send}>
+            <Send aria-hidden className="size-5 rtl:-scale-x-100" />
+            {t('reply.email')}
           </Button>
         ) : null}
         {phone && contactConsent ? (

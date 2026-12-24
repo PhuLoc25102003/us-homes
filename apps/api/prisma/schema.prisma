@@ -130,6 +130,8 @@ model User {
   accounts               Account[]
   twoFactor              TwoFactor?
   passkeys               Passkey[]
+  leadReplies            LeadReply[]
+  calendarNotes          CalendarNote[]
 
   @@index([brokerageId])
   @@index([awayCoverId])
@@ -517,16 +519,48 @@ model Lead {
   remindOn        DateTime?    @db.Date
   createdAt       DateTime     @default(now())
 
-  listing   Listing    @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  brokerage Brokerage? @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
-  assignee  User?      @relation("LeadAssignee", fields: [assignedAgentId], references: [id], onDelete: SetNull)
+  listing   Listing     @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  brokerage Brokerage?  @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
+  assignee  User?       @relation("LeadAssignee", fields: [assignedAgentId], references: [id], onDelete: SetNull)
   homeSets  HomeSet[]
+  replies   LeadReply[]
 
   @@index([assignedAgentId, createdAt])
   @@index([brokerageId, createdAt])
   @@index([listingId])
   @@index([email])
   @@index([phone])
+}
+
+/// Mail nhân viên đã gửi cho khách từ hộp thư. Ai xem được `Lead` thì xem được.
+model LeadReply {
+  id        String   @id @default(cuid())
+  leadId    String
+  /// Trống khi tài khoản người gửi không còn.
+  senderId  String?
+  message   String
+  createdAt DateTime @default(now())
+
+  lead   Lead  @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  sender User? @relation(fields: [senderId], references: [id], onDelete: SetNull)
+
+  @@index([leadId, createdAt])
+  @@index([senderId])
+}
+
+/// Việc riêng nhân viên tự ghi vào lịch. Chỉ người viết thấy.
+model CalendarNote {
+  id        String   @id @default(cuid())
+  userId    String
+  day       DateTime @db.Date
+  /// Giờ trên đồng hồ của người viết, dạng `13:30`. Trống là cả ngày.
+  time      String?
+  text      String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, day])
 }
 
 /// Vài căn nhà nhân viên chọn cho một khách, khách mở bằng link riêng. Ai xem được `Lead` thì xem được.

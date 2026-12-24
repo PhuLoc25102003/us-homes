@@ -49,7 +49,7 @@ const isActive = (person: Pick<Handler, 'deletedAt' | 'lockedAt'> | null) =>
 const INBOX_PATHS: Record<Exclude<NewMessage['kind'], 'homes'>, string> = {
   cover: '/account/inbox',
   buyer: '/account/inbox',
-  tour: '/account/inbox?tab=tours',
+  tour: '/account/calendar?view=visits',
   seller: '/account/inbox?tab=sellers',
 };
 const inboxPath = (message: NewMessage) =>

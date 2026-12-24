@@ -7,13 +7,15 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import type {
-  AddClientInput,
-  AssignedAgent,
-  CreateHomeSetInput,
-  ListingStatus,
-  ReplyTourInput,
-  SetTourInput,
+import {
+  LEAD_REPLIES,
+  type AddClientInput,
+  type AssignedAgent,
+  type CreateHomeSetInput,
+  type Lead,
+  type ListingStatus,
+  type ReplyTourInput,
+  type SetTourInput,
 } from '@homes/shared';
 import { inboxCountsKey } from '@/lib/api/account-key';
 import { SEND_ON_LEAVE, browserApi } from '@/lib/api/client';
@@ -132,6 +134,29 @@ export function useSetTour(id: string) {
   });
   const isWrongTime = mutation.error instanceof HttpError && mutation.error.status === 422;
   return { ...mutation, isWrongTime };
+}
+
+/** Gửi mail cho khách từ web. Gửi xong thì lời vừa gửi hiện ngay cạnh tin. */
+export function useReplyLead({ id, status, replies, replyCount }: Lead) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (message: string) => {
+      const { data, error, response } = await browserApi.POST('/api/v1/leads/{id}/replies', {
+        params: { path: { id } },
+        body: { message },
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+    onSuccess: (reply) => {
+      patchItem(queryClient, leadKeys.lists, id, {
+        status: status === 'new' ? 'contacted' : status,
+        replies: [reply, ...replies].slice(0, LEAD_REPLIES),
+        replyCount: replyCount + 1,
+      });
+      return queryClient.invalidateQueries({ queryKey: inboxCountsKey });
+    },
+  });
 }
 
 export function useClient(id: string) {

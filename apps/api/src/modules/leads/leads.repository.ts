@@ -4,6 +4,7 @@ import { decodeCursor, dueBy, handledBy, olderThan } from '../../common/base/pag
 import { contains, phoneDigits, wordsOf } from '../../common/base/text-search';
 import { dayOf, usToday } from '../../common/base/weeks';
 import {
+  LEAD_REPLIES,
   TOUR_PARTS,
   timeZoneSchema,
   tourPartSchema,
@@ -44,6 +45,13 @@ export function toTour({
   };
 }
 
+export const REPLY_SELECT = {
+  id: true,
+  message: true,
+  createdAt: true,
+  sender: { select: { displayName: true } },
+} satisfies Prisma.LeadReplySelect;
+
 const LEAD_SELECT = {
   id: true,
   name: true,
@@ -68,6 +76,17 @@ const LEAD_SELECT = {
       deletedAt: true,
     },
   },
+} satisfies Prisma.LeadSelect;
+
+/** Tin trong hộp thư, kèm lời đã trả lời. */
+const INBOX_SELECT = {
+  ...LEAD_SELECT,
+  replies: {
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    take: LEAD_REPLIES,
+    select: REPLY_SELECT,
+  },
+  _count: { select: { replies: true } },
 } satisfies Prisma.LeadSelect;
 
 type LeadRow = Prisma.LeadGetPayload<{ select: typeof LEAD_SELECT }>;
@@ -199,7 +218,7 @@ export class LeadsRepository extends BaseRepository {
       },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: limit + 1,
-      select: LEAD_SELECT,
+      select: INBOX_SELECT,
     });
   }
 
@@ -235,7 +254,7 @@ export class LeadsRepository extends BaseRepository {
         { id: 'asc' },
       ],
       take: limit + 1,
-      select: LEAD_SELECT,
+      select: INBOX_SELECT,
     });
   }
 

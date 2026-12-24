@@ -2,6 +2,7 @@
 
 import {
   Building2,
+  CalendarDays,
   CircleUser,
   Ellipsis,
   Heart,
@@ -154,6 +155,7 @@ export function AccountNav({ inboxBadge }: { inboxBadge: ReactNode }) {
             ...item(routes.inbox, t('account.inbox'), t('account.inbox'), Mail),
             badge: inboxBadge,
           },
+          item(routes.calendar(), t('calendar.title'), t('calendar.title'), CalendarDays),
           item(routes.profile, t('account.profile'), t('account.short.profile'), IdCard),
         ]
       : []),

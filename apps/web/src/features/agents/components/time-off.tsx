@@ -185,7 +185,7 @@ export function TimeOffPlan({ id, plan: { cover, awayWork } }: Props) {
           <span className="flex flex-col">
             {visits > 0 ? (
               <AppLink
-                href={toPath(routes.inboxTours(id))}
+                href={toPath(routes.calendarVisits(id))}
                 className="-my-3 inline-flex min-h-11 items-center underline underline-offset-4"
               >
                 {t('away.visits', { count: visits })}

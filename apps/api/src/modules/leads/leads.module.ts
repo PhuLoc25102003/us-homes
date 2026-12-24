@@ -5,6 +5,8 @@ import { SellerRequestsModule } from '../seller-requests/seller-requests.module'
 import { HomeOffersController } from './home-offers.controller';
 import { HomeSetsRepository } from './home-sets.repository';
 import { HomeSetsService } from './home-sets.service';
+import { LeadRepliesRepository } from './lead-replies.repository';
+import { LeadRepliesService } from './lead-replies.service';
 import { LeadsController } from './leads.controller';
 import { LeadsRepository } from './leads.repository';
 import { LeadsService } from './leads.service';
@@ -22,6 +24,8 @@ import { ToursService } from './tours.service';
     ToursRepository,
     HomeSetsService,
     HomeSetsRepository,
+    LeadRepliesService,
+    LeadRepliesRepository,
   ],
 })
 export class LeadsModule {}

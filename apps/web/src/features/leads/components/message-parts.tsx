@@ -1,36 +1,46 @@
 'use client';
 
 import type { Lead } from '@homes/shared';
-import { CalendarDays, Mail, Phone } from 'lucide-react';
+import { CalendarDays, Copy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import { AppLink } from '@/components/common/app-link';
+import { CallButton } from '@/components/common/call-button';
 import { Button } from '@/components/ui/button';
-import { formatDay, formatVisit } from '@/lib/format-day';
+import { formatClock, formatDay, formatShortDay, formatVisit } from '@/lib/format-day';
 import { routes } from '@/lib/routes';
 import { useLocale } from '@/lib/use-locale';
 import { useLocalePath } from '@/lib/use-locale-path';
-import { cn, formatUsPhone } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 
-/** Viết mail hoặc gọi cho khách bằng ứng dụng của máy. */
+/**
+ * Chép email, và gọi cho khách. Không dùng link `mailto:`: máy chưa gắn ứng dụng mail thì bấm vào không
+ * có gì xảy ra. Trả lời khách thì dùng `ReplyDraft`.
+ */
 export function ContactButtons({ email, phone }: Pick<Lead, 'email' | 'phone'>) {
+  const { t } = useTranslation();
+  const copy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(t('inbox.emailCopied'));
+    } catch {
+      toast.error(t('inbox.emailCopyFailed'));
+    }
+  };
   return (
     <>
       {email ? (
-        <Button asChild variant="secondary" className="max-w-full">
-          <a href={`mailto:${email}`}>
-            <Mail aria-hidden className="size-5 shrink-0" />
-            <span className="truncate">{email}</span>
-          </a>
+        <Button
+          variant="secondary"
+          className="max-w-full"
+          aria-label={t('inbox.copyEmail', { email })}
+          onClick={() => void copy(email)}
+        >
+          <Copy aria-hidden className="size-5 shrink-0" />
+          <span className="truncate">{email}</span>
         </Button>
       ) : null}
-      {phone ? (
-        <Button asChild variant="secondary">
-          <a href={`tel:${phone}`}>
-            <Phone aria-hidden className="size-5" />
-            <span dir="ltr">{formatUsPhone(phone)}</span>
-          </a>
-        </Button>
-      ) : null}
+      {phone ? <CallButton phone={phone} /> : null}
     </>
   );
 }
@@ -94,5 +104,25 @@ export function MessageTour({
         part: t(`tour.parts.${tourPart}`).toLowerCase(),
       })}
     </p>
+  );
+}
+
+/** Một dòng về buổi xem nhà, cho danh sách. */
+export function TourLine({
+  tour,
+  tourDate,
+  tourPart,
+}: Pick<Lead, 'tour' | 'tourDate' | 'tourPart'>) {
+  const { t } = useTranslation();
+  const locale = useLocale();
+  if (!tourDate || !tourPart) return null;
+  const time = tour
+    ? formatClock(tour.startsAt, tour.timeZone, locale)
+    : t(`tour.parts.${tourPart}`).toLowerCase();
+  return (
+    <span className="flex items-center gap-2 text-small">
+      <CalendarDays aria-hidden className="size-4 shrink-0 text-primary" />
+      <span className="truncate">{`${formatShortDay(tourDate, locale)}, ${time}`}</span>
+    </span>
   );
 }

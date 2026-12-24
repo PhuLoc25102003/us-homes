@@ -772,7 +772,13 @@
     "dueCount_one": "{{count}} persona por llamar",
     "dueCount_other": "{{count}} personas por llamar",
     "dueEmptyTitle": "Nadie a quien llamar hoy",
-    "dueEmptyHint": "Pon un día para llamar en cualquier mensaje y aparecerá aquí ese día."
+    "dueEmptyHint": "Pon un día para llamar en cualquier mensaje y aparecerá aquí ese día.",
+    "back": "Todos los mensajes",
+    "team": "Solo tu equipo ve esto",
+    "noMessage": "Sin mensaje, solo sus datos de contacto.",
+    "copyEmail": "Copiar el correo {{email}}",
+    "emailCopied": "Correo copiado.",
+    "emailCopyFailed": "No pudimos copiar el correo. Selecciónalo y cópialo a mano."
   },
   "profile": {
     "photoTitle": "Foto",
@@ -1465,7 +1471,8 @@
       "lead_tour": "Hora de visita fijada",
       "lead_homes": "Casas enviadas a un cliente",
       "lead_view": "Datos de un cliente abiertos",
-      "staff_away": "Días libres cambiados"
+      "staff_away": "Días libres cambiados",
+      "lead_reply": "Correo enviado a un cliente"
     }
   },
   "assign": {
@@ -1573,12 +1580,11 @@
     "write": "Escribir respuesta",
     "writeTo": "Escribir respuesta a {{name}}",
     "title": "Responder a {{name}}",
-    "hint": "Elige un texto inicial y cámbialo como quieras. Se envía desde tu propio correo o teléfono.",
+    "hint": "Elige un texto inicial y cámbialo como quieras. Lo enviamos por correo y la respuesta llega a tu propio buzón.",
     "pick": "Texto inicial",
     "text": "Tu respuesta",
     "hello": "Hola, {{name}}:",
-    "subject": "Sobre {{address}}",
-    "email": "Abrir en el correo",
+    "email": "Enviar correo",
     "sms": "Abrir en mensajes de texto",
     "copy": "Copiar texto",
     "copied": "Texto copiado.",
@@ -1601,7 +1607,12 @@
         "label": "Ya no está en venta",
         "text": "Gracias por preguntar por {{address}}. Ya no está en venta, pero puedo enviarte casas parecidas. ¿Qué es lo más importante para ti?"
       }
-    }
+    },
+    "hintNoEmail": "Este cliente no dejó correo. Elige un texto inicial y envíalo desde tu teléfono.",
+    "sent": "Correo enviado a {{email}}.",
+    "failed": "El correo no se envió. Tu texto sigue aquí: inténtalo de nuevo, o cópialo y envíalo tú.",
+    "cut": "Se muestran las {{shown}} respuestas más recientes de {{total}}",
+    "formerStaff": "Antiguo miembro del personal"
   },
   "visitTime": {
     "when": "Visita: {{when}}",
@@ -1655,7 +1666,8 @@
     "missingTitle": "No encontramos a este cliente",
     "missingHint": "Es posible que ahora lo atienda otra persona. Vuelve a tu bandeja para ver tus clientes.",
     "messages": "Mensajes, visitas y notas",
-    "messagesHint": "Todo lo que llegó con el mismo correo o número de teléfono."
+    "messagesHint": "Todo lo que llegó con el mismo correo o número de teléfono.",
+    "open": "Perfil completo del cliente"
   },
   "myVisit": {
     "title": "Tu visita a la casa",
@@ -1923,5 +1935,37 @@
       "no_reply": "No respondió",
       "other": "Otro"
     }
+  },
+  "calendar": {
+    "title": "Calendario",
+    "byDay": "Por día",
+    "visits": "Próximas visitas",
+    "loading": "Cargando tu calendario",
+    "months": "Cambiar de mes",
+    "nextMonth": "Mes siguiente",
+    "previousMonth": "Mes anterior",
+    "today": "Ir a hoy",
+    "allDay": "Todo el día",
+    "until": "Hasta las {{time}}",
+    "kinds": {
+      "visit": "Visita a una casa",
+      "openHouse": "Casa abierta",
+      "callBack": "Volver a llamar a un comprador",
+      "sellerCallBack": "Volver a llamar a un vendedor",
+      "timeOff": "Días libres",
+      "note": "Tu nota"
+    },
+    "emptyTitle": "No hay nada planeado para este día",
+    "emptyHint": "Las visitas, llamadas, casas abiertas y días libres aparecen aquí solos. También puedes agregar una nota abajo.",
+    "cut": "Este día tiene más de lo que podemos mostrar. Elige un agente para ver menos.",
+    "noteLabel": "Agrega tu propia nota. Solo tú la ves.",
+    "noteTime": "Hora (opcional)",
+    "addNote": "Agregar nota",
+    "noteEmpty": "Escribe algo primero.",
+    "addNoteFailed": "No pudimos guardar la nota. Inténtalo de nuevo.",
+    "removeNote": "Eliminar nota: {{text}}",
+    "removeNoteFailed": "No pudimos eliminar la nota. Inténtalo de nuevo.",
+    "count_one": "{{count}} pendiente",
+    "count_other": "{{count}} pendientes"
   }
 }

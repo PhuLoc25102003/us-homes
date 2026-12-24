@@ -1,18 +1,18 @@
 'use client';
 
 import type { SellerRequest } from '@homes/shared';
-import { Phone } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AssignAgent } from '@/components/common/assign-agent';
+import { CallButton } from '@/components/common/call-button';
 import { CoveringNote } from '@/components/common/covering-note';
 import { ListToolbar } from '@/components/common/list-toolbar';
 import { LocalTime } from '@/components/common/local-time';
-import { MessageItem, MessageList } from '@/components/common/message-list';
+import { MessageSplit } from '@/components/common/message-list';
+import { MessageRow, TeamSection } from '@/components/common/message-row';
 import { Button } from '@/components/ui/button';
 import { FollowUp } from '@/components/common/follow-up';
-import { formatUsPhone } from '@/lib/utils';
 import {
   isGone,
   useAssignSellerRequest,
@@ -87,8 +87,10 @@ export function SellerRequestList({ filter, viewer, children }: SellerRequestLis
         <ListToolbar search={{ label: t('inbox.searchSellers'), value: text, onCommit: setText }} />
         {children}
       </div>
-      <MessageList
+      <MessageSplit
         query={useSellerRequests({ ...filter, text })}
+        nameOf={({ address }) => address}
+        row={(request) => <MessageRow name={request.address} {...request} />}
         emptyTitle={t(
           filter.due && !text
             ? 'inbox.dueEmptyTitle'
@@ -107,22 +109,21 @@ export function SellerRequestList({ filter, viewer, children }: SellerRequestLis
         )}
       >
         {({ id, address, phone, createdAt, agent, ...rest }) => (
-          <MessageItem key={id}>
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-              <h2 className="text-h3 font-semibold break-words">{address}</h2>
+          <>
+            <div>
+              <h2 className="text-h2 font-semibold break-words">{address}</h2>
               <LocalTime value={createdAt} className="text-small text-text-muted" />
             </div>
-            <Button asChild variant="secondary" className="self-start">
-              <a href={`tel:${phone}`}>
-                <Phone aria-hidden className="size-5" />
-                <span dir="ltr">{formatUsPhone(phone)}</span>
-              </a>
-            </Button>
-            <RequestAgent id={id} address={address} agent={agent} viewer={viewer} />
-            <RequestFollowUp id={id} address={address} {...rest} />
-          </MessageItem>
+            <div>
+              <CallButton phone={phone} />
+            </div>
+            <TeamSection>
+              <RequestAgent id={id} address={address} agent={agent} viewer={viewer} />
+              <RequestFollowUp id={id} address={address} {...rest} />
+            </TeamSection>
+          </>
         )}
-      </MessageList>
+      </MessageSplit>
     </>
   );
 }

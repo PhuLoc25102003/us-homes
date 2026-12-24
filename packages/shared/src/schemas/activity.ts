@@ -34,6 +34,7 @@ export const ACTIVITY_ACTIONS = {
     'lead.update',
     'lead.tour',
     'lead.homes',
+    'lead.reply',
     'lead.assign',
     'lead.export',
     'seller-request.update',
