@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Toaster as Sonner } from 'sonner';
 
 const TOKENS = {
+  fontFamily: 'inherit',
   '--normal-bg': 'var(--surface)',
   '--normal-text': 'var(--text)',
   '--normal-border': 'var(--border-strong)',

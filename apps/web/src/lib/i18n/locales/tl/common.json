@@ -778,7 +778,8 @@
     "noMessage": "Walang mensahe, mga detalye lang ng contact.",
     "copyEmail": "Kopyahin ang email na {{email}}",
     "emailCopied": "Nakopya ang email address.",
-    "emailCopyFailed": "Hindi namin makopya ang address. Piliin ito at kopyahin nang mano-mano."
+    "emailCopyFailed": "Hindi namin makopya ang address. Piliin ito at kopyahin nang mano-mano.",
+    "newMail": "May mga bagong mensahe. Ipakita"
   },
   "profile": {
     "photoTitle": "Larawan",
@@ -1544,10 +1545,11 @@
   },
   "sent": {
     "title": "Mga mensahe mo",
-    "intro": "Ang mga itinanong mo sa mga agent tungkol sa mga bahay. Sumasagot sila sa email o telepono.",
+    "intro": "Ang mga tanong mo sa mga agent at ang mga sagot nila. Ini-email din namin sa iyo ang bawat sagot.",
     "emptyTitle": "Wala pang mensahe",
-    "emptyHint": "Magbukas ng bahay at sumulat sa agent nito. Lalabas dito ang mensahe kapag ginamit mo ang email ng account na ito.",
-    "tour": "Humiling kang bumisita sa {{day}}, {{part}}"
+    "emptyHint": "Magbukas ng bahay at sumulat sa agent nito habang naka-log in. Dito lalabas ang mensahe mo at ang mga sagot.",
+    "tour": "Humiling kang bumisita sa {{day}}, {{part}}",
+    "you": "Ikaw"
   },
   "brokerage": {
     "title": "Brokerage",
@@ -1843,7 +1845,6 @@
   },
   "notifications": {
     "title": "Mga abiso",
-    "isNew": "Bago",
     "emptyTitle": "Wala pang bago",
     "emptyHint": "Makikita rito ang mga bawas-presyo, open house at sagot ng mga kliyente.",
     "priceCut": "Bumaba ng {{cut}} ang {{address}}, {{price}} na ngayon",
@@ -1855,7 +1856,18 @@
     "homesAnswered": "Sumagot ang kliyente tungkol sa mga bahay na ipinadala sa kanila",
     "sellerRequest": "May may-ari na nagtanong kung magkano maibebenta ang bahay nila",
     "newCount_one": "{{count}} bago",
-    "newCount_other": "{{count}} bago"
+    "newCount_other": "{{count}} bago",
+    "all": "Lahat",
+    "unread": "Hindi pa nabasa",
+    "readAll": "Markahang nabasa lahat",
+    "filter": "Salain ang mga abiso",
+    "allRead": "Nabasa mo na lahat.",
+    "groups": {
+      "homes": "Mga naka-save na bahay",
+      "clients": "Mga kliyente",
+      "messages": "Mga mensahe"
+    },
+    "agentReply": "Sinagot ka ng agent mo tungkol sa {{address}}"
   },
   "recent": {
     "title": "Mga bahay na tiningnan mo",
@@ -1864,12 +1876,18 @@
   },
   "hidden": {
     "hide": "Itago ang {{address}}",
-    "unhide": "Huwag nang itago ang {{address}}",
     "done": "Nakatago na ang {{address}} sa mga paghahanap mo.",
-    "collapse": "Itago ulit",
     "show_one": "Ipakita ang {{count}} nakatagong bahay",
     "show_other": "Ipakita ang {{count}} nakatagong bahay",
-    "badge": "Nakatago"
+    "tip": "Hindi mo gusto? Itago ang bahay na ito sa mga paghahanap mo. Maibabalik mo ito kahit kailan.",
+    "where": "Ibalik ito gamit ang button ng mga nakatagong bahay sa itaas ng mga resulta.",
+    "title": "Mga nakatagong bahay",
+    "hint": "Hindi lalabas ang mga bahay na ito sa mga paghahanap mo sa device na ito.",
+    "restore": "Ipakita ulit",
+    "restoreAll": "Ipakita ulit lahat",
+    "moreHomes": "Magpakita pa ng nakatagong bahay",
+    "gone_one": "{{count}} nakatagong bahay ang hindi na naka-lista.",
+    "gone_other": "{{count}} nakatagong bahay ang hindi na naka-lista."
   },
   "ask": {
     "title": "Mabilis na tanong",
@@ -1938,7 +1956,7 @@
   },
   "calendar": {
     "title": "Kalendaryo",
-    "byDay": "Ayon sa araw",
+    "byDay": "Buwan",
     "visits": "Mga susunod na pagbisita",
     "loading": "Nilo-load ang kalendaryo mo",
     "months": "Magpalit ng buwan",
@@ -1966,6 +1984,10 @@
     "removeNote": "Burahin ang tala: {{text}}",
     "removeNoteFailed": "Hindi namin mabura ang tala. Pakisubukan ulit.",
     "count_one": "{{count}} gagawin",
-    "count_other": "{{count}} gagawin"
+    "count_other": "{{count}} gagawin",
+    "callBack": "Tawagan ulit",
+    "monthEmpty": "Walang nakaplano ngayong buwan. Pumindot ng araw para magdagdag ng tala.",
+    "more_one": "{{count}} pa",
+    "more_other": "{{count}} pa"
   }
 }

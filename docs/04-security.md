@@ -140,7 +140,7 @@ Turnstile bật khi có `TURNSTILE_SECRET` (API) và `NEXT_PUBLIC_TURNSTILE_SITE
 
 ## Dữ liệu cá nhân
 
-`GET /users/me/messages` cho người mua xem lại tin đã gửi, chỉ khi email đã xác minh. Người khác có thể gõ nhầm email đó vào form, nên không trả tên và số điện thoại; trạng thái và ghi chú là việc nội bộ của công ty, cũng không trả.
+`GET /users/me/messages` cho người mua xem lại tin đã gửi và lời công ty trả lời (đã mail tới chính địa chỉ đó), chỉ với tin gửi lúc đang đăng nhập (`Lead.senderId`), hoặc gửi bằng email mà tài khoản đã xác minh. Người khác có thể gõ nhầm email đó vào form, nên không trả tên và số điện thoại; trạng thái và ghi chú là việc nội bộ của công ty, cũng không trả.
 
 `GET /users/me/export` trả bản sao dữ liệu của chính người đang đăng nhập và ghi `AuditLog`. Không có trong file:
 

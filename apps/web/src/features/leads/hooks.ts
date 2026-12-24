@@ -6,6 +6,7 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
+  type QueryKey,
 } from '@tanstack/react-query';
 import {
   LEAD_REPLIES,
@@ -37,12 +38,20 @@ import {
   type InboxFilter,
 } from './queries';
 
+const NEW_MAIL_MS = 20_000;
+
 export function useLeads(filter: InboxFilter) {
   return useInfiniteQuery(leadsOptions(filter, browserApi));
 }
 
 export function useTours(agentId: string | undefined) {
   return useInfiniteQuery(toursOptions(agentId, browserApi));
+}
+
+/** Tải lại các danh sách tin đang mở. */
+export function useReloadLists(listsKey: QueryKey) {
+  const queryClient = useQueryClient();
+  return () => void queryClient.invalidateQueries({ queryKey: listsKey });
 }
 
 /** Khách của cả công ty thành một file Excel. Mỗi lần tải đều được ghi lại. */
@@ -61,15 +70,24 @@ export function useDownloadLeads() {
 }
 
 export function useSentMessages() {
-  return useInfiniteQuery(sentMessagesOptions(browserApi));
+  return useInfiniteQuery({
+    ...sentMessagesOptions(browserApi),
+    refetchInterval: NEW_MAIL_MS,
+    refetchOnWindowFocus: true,
+  });
 }
 
 export function useOverview() {
   return useQuery(overviewOptions(browserApi));
 }
 
+/** Tự hỏi lại khi tab đang mở. Chỉ là vài con số, nên hỏi thường xuyên mà không ghi nhật ký. */
 export function useInboxCounts() {
-  return useQuery(inboxCountsOptions(browserApi));
+  return useQuery({
+    ...inboxCountsOptions(browserApi),
+    refetchInterval: NEW_MAIL_MS,
+    refetchOnWindowFocus: true,
+  });
 }
 
 export function useLeadFollowUp(id: string) {

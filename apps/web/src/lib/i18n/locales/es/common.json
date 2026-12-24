@@ -778,7 +778,8 @@
     "noMessage": "Sin mensaje, solo sus datos de contacto.",
     "copyEmail": "Copiar el correo {{email}}",
     "emailCopied": "Correo copiado.",
-    "emailCopyFailed": "No pudimos copiar el correo. Selecciónalo y cópialo a mano."
+    "emailCopyFailed": "No pudimos copiar el correo. Selecciónalo y cópialo a mano.",
+    "newMail": "Hay mensajes nuevos. Verlos"
   },
   "profile": {
     "photoTitle": "Foto",
@@ -1544,10 +1545,11 @@
   },
   "sent": {
     "title": "Tus mensajes",
-    "intro": "Lo que preguntaste a los agentes sobre las casas. Ellos responden por correo o teléfono.",
+    "intro": "Lo que preguntaste a los agentes y lo que respondieron. También te enviamos cada respuesta por correo.",
     "emptyTitle": "Todavía no hay mensajes",
-    "emptyHint": "Abre una casa y escribe a su agente. El mensaje aparece aquí si usas el correo de esta cuenta.",
-    "tour": "Pediste visitarla el {{day}}, {{part}}"
+    "emptyHint": "Abre una casa y escribe a su agente con la sesión iniciada. Tu mensaje y las respuestas aparecerán aquí.",
+    "tour": "Pediste visitarla el {{day}}, {{part}}",
+    "you": "Tú"
   },
   "brokerage": {
     "title": "Agencia",
@@ -1843,7 +1845,6 @@
   },
   "notifications": {
     "title": "Avisos",
-    "isNew": "Nuevo",
     "emptyTitle": "Aún no hay novedades",
     "emptyHint": "Aquí verás bajadas de precio, casas abiertas y respuestas de clientes.",
     "priceCut": "{{address}} bajó {{cut}}, ahora {{price}}",
@@ -1855,7 +1856,18 @@
     "homesAnswered": "Un cliente respondió sobre las casas que recibió",
     "sellerRequest": "Un propietario preguntó en cuánto se vendería su casa",
     "newCount_one": "{{count}} nuevo",
-    "newCount_other": "{{count}} nuevos"
+    "newCount_other": "{{count}} nuevos",
+    "all": "Todos",
+    "unread": "Sin leer",
+    "readAll": "Marcar todo como leído",
+    "filter": "Filtrar avisos",
+    "allRead": "Ya leíste todo.",
+    "groups": {
+      "homes": "Casas guardadas",
+      "clients": "Clientes",
+      "messages": "Mensajes"
+    },
+    "agentReply": "Tu agente te respondió sobre {{address}}"
   },
   "recent": {
     "title": "Casas que viste",
@@ -1864,12 +1876,18 @@
   },
   "hidden": {
     "hide": "Ocultar {{address}}",
-    "unhide": "Dejar de ocultar {{address}}",
     "done": "{{address}} ya no aparece en tus búsquedas.",
-    "collapse": "Volver a ocultarlas",
     "show_one": "Mostrar {{count}} casa oculta",
     "show_other": "Mostrar {{count}} casas ocultas",
-    "badge": "Oculta"
+    "tip": "¿No te interesa? Oculta esta casa de tus búsquedas. Puedes recuperarla cuando quieras.",
+    "where": "Recupérala con el botón de casas ocultas, encima de los resultados.",
+    "title": "Casas ocultas",
+    "hint": "Estas casas no aparecen en tus búsquedas en este dispositivo.",
+    "restore": "Volver a mostrar",
+    "restoreAll": "Volver a mostrar todas",
+    "moreHomes": "Ver más casas ocultas",
+    "gone_one": "{{count}} casa oculta ya no está publicada.",
+    "gone_other": "{{count}} casas ocultas ya no están publicadas."
   },
   "ask": {
     "title": "Preguntas rápidas",
@@ -1938,7 +1956,7 @@
   },
   "calendar": {
     "title": "Calendario",
-    "byDay": "Por día",
+    "byDay": "Mes",
     "visits": "Próximas visitas",
     "loading": "Cargando tu calendario",
     "months": "Cambiar de mes",
@@ -1966,6 +1984,10 @@
     "removeNote": "Eliminar nota: {{text}}",
     "removeNoteFailed": "No pudimos eliminar la nota. Inténtalo de nuevo.",
     "count_one": "{{count}} pendiente",
-    "count_other": "{{count}} pendientes"
+    "count_other": "{{count}} pendientes",
+    "callBack": "Volver a llamar",
+    "monthEmpty": "No hay nada planeado este mes. Toca un día para agregar una nota.",
+    "more_one": "{{count}} más",
+    "more_other": "{{count}} más"
   }
 }

@@ -52,14 +52,15 @@ export class CalendarController {
   }
 
   @Get('days')
-  @ApiOperation({ summary: 'How many things to do on each day, for a month view' })
+  @ApiOperation({ summary: 'First things to do and their number on each day, for a month view' })
   @ApiZodQuery(calendarDaysQuerySchema)
   @ApiZodResponse(calendarDaysResponseSchema)
   days(
     @Query(new ZodValidationPipe(calendarDaysQuerySchema)) query: CalendarDaysQuery,
     @CurrentUser() user: CurrentUserData,
+    @Req() request: FastifyRequest,
   ) {
-    return this.calendar.days(query, user);
+    return this.calendar.days(query, user, request.ip);
   }
 
   @Post('notes')

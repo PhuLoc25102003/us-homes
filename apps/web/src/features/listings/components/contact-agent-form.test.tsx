@@ -75,3 +75,31 @@ it('xoá trống ngày thì báo lỗi, không gửi', async () => {
   expect(await screen.findByText(/^Choose a day/)).toBeInTheDocument();
   expect(sent).toEqual([]);
 });
+
+it('có số điện thoại thì phải đồng ý, đồng ý rồi thì gửi được kèm nguyên văn câu đã tick', async () => {
+  const sent = show();
+  await fill();
+  await userEvent.type(screen.getByLabelText('Phone (optional)'), '(408) 555-0100');
+  await submit();
+  expect(await screen.findByText(/^Check this box/)).toBeInTheDocument();
+  expect(sent).toEqual([]);
+
+  const consent = screen.getByRole('checkbox', { name: /^I agree to be contacted/ });
+  await userEvent.click(consent);
+  await submit();
+  await screen.findByRole('status');
+  expect(sent[0]).toMatchObject({
+    phone: '+14085550100',
+    contactConsent: true,
+    consentText: expect.stringMatching(/^I agree to be contacted/),
+  });
+});
+
+it('không tick thì không gửi câu đồng ý', async () => {
+  const sent = show();
+  await fill();
+  await submit();
+  await screen.findByRole('status');
+  expect(sent[0]).toMatchObject({ contactConsent: false });
+  expect(sent[0]).not.toHaveProperty('consentText');
+});

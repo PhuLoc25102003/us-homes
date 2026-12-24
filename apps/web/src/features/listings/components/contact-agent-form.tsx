@@ -45,6 +45,8 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
       email: '',
       message: '',
       contactConsent: false,
+      // Phải có sẵn: schema đòi câu này ngay lúc kiểm tra, khi khách để lại số điện thoại.
+      consentText,
     },
   });
   // Khách quét mã ở cửa: agent cần biết người này đã ghé, khách không phải tự gõ.

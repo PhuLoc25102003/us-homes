@@ -290,7 +290,7 @@ export const leadSchema = z.object({
 export type Lead = z.infer<typeof leadSchema>;
 
 /**
- * Tin mình đã gửi. Form không cần đăng nhập, có thể người khác gõ nhầm email, nên không kèm tên và số
+ * Tin mình đã gửi, kèm các mail công ty đã trả lời về đúng địa chỉ này. Form không cần đăng nhập, có thể người khác gõ nhầm email, nên không kèm tên và số
  * điện thoại. Trạng thái và ghi chú là việc nội bộ của công ty.
  */
 export const sentMessageSchema = leadSchema.pick({
@@ -301,6 +301,8 @@ export const sentMessageSchema = leadSchema.pick({
   tourPart: true,
   tour: true,
   createdAt: true,
+  replies: true,
+  replyCount: true,
 });
 export type SentMessage = z.infer<typeof sentMessageSchema>;
 export const sentMessagePageSchema = z.object({

@@ -229,10 +229,10 @@ test('a buyer changes their name and password, and logs out another device', asy
   await phone.context().close();
 });
 
-test('a buyer reads the messages they sent', async ({ page, request }) => {
+test('a buyer reads the messages they sent and the answers', async ({ page, request, browser }) => {
   const home = (await (await request.get('http://localhost:4100/api/v1/listings?limit=1')).json())
     .data[0];
-  await request.post('http://localhost:4100/api/v1/leads', {
+  const created = await request.post('http://localhost:4100/api/v1/leads', {
     data: {
       listingId: home.id,
       name: 'Demo buyer',
@@ -240,6 +240,16 @@ test('a buyer reads the messages they sent', async ({ page, request }) => {
       message: 'Is the garage included?',
     },
   });
+  const { data: lead } = (await created.json()) as { data: { id: string } };
+  const manager = await (await browser.newContext()).newPage();
+  await logIn(manager, 'manager@example.com');
+  await expect(manager).not.toHaveURL(/login/);
+  const answer = `Yes, it is. ${Date.now()}`;
+  const replied = await manager.request.post(
+    `http://localhost:4100/api/v1/leads/${lead.id}/replies`,
+    { headers: { origin: 'http://localhost:3100' }, data: { message: answer } },
+  );
+  expect(replied.ok()).toBe(true);
   await page.setViewportSize({ width: 360, height: 740 });
   await logIn(page, 'buyer@example.com');
   await expect(page).toHaveURL(/\/account\/saved$/);
@@ -247,6 +257,12 @@ test('a buyer reads the messages they sent', async ({ page, request }) => {
   await page.getByRole('link', { name: 'Your messages' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Your messages' })).toBeVisible();
   await expect(page.getByText('Is the garage included?').first()).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: answer }).first()).toBeVisible();
+  expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+  await page.getByRole('button', { name: /^Notifications/ }).click();
+  await expect(
+    page.getByRole('dialog', { name: 'Notifications' }).getByRole('link').first(),
+  ).toContainText('Your agent answered you about');
   await expectAccessible(page);
 });
 
@@ -1204,30 +1220,52 @@ test.describe('client follow-up', () => {
     await page.goto('/account/overview');
     await expect(page.getByRole('heading', { name: 'Call back today' })).toBeVisible();
 
-    // Lịch hôm nay tự có cuộc gọi lại, và thêm được ghi chú riêng.
+    // Lịch tháng: bấm hôm nay thì thấy cuộc gọi lại, nút Back đóng hộp.
     await page.goto('/account/calendar');
-    const day = page.getByRole('main').getByRole('listitem');
-    await expect(day.filter({ hasText: name })).toContainText('Call back a buyer');
-    const note = `Pick up keys ${stamp}`;
-    await page.getByLabel('Add your own note').fill(note);
-    await page.getByLabel('Time (optional)').fill('09:15');
-    await page.getByRole('button', { name: 'Add note' }).click();
-    await expect(day.filter({ hasText: note })).toContainText('9:15 AM');
-    await expect(page.getByLabel('Add your own note')).toHaveValue('');
-    await expect(page.getByRole('gridcell', { selected: true })).toContainText(/\d/);
+    const main = page.getByRole('main');
+    const todayCell = main.locator('[data-today]').getByRole('button');
+    const dayBox = page.getByRole('dialog');
+    const day = dayBox.getByRole('listitem');
+    await expect(todayCell).toHaveAccessibleName(/things? to do/);
+    // Điện thoại: các ngày có việc còn xếp thành danh sách dưới lịch.
     await expect(
-      page.getByRole('gridcell', { selected: true }).getByRole('button'),
-    ).toHaveAccessibleName(/things? to do/);
+      main
+        .getByRole('listitem')
+        .getByRole('button')
+        .filter({ hasText: 'Call back a buyer' })
+        .first(),
+    ).toBeVisible();
+    await todayCell.click();
+    await expect(page).toHaveURL(/\?day=\d{4}-\d{2}-\d{2}$/);
+    await expect(day.filter({ hasText: name })).toContainText('Call back a buyer');
     await expectAccessible(page);
     expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
-    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goBack();
+    await expect(dayBox).toBeHidden();
     await expectAccessible(page);
-    await page.getByRole('button', { name: `Delete note: ${note}` }).click();
+
+    // Máy tính: ghi chú vừa thêm nằm ngay trong ô ngày, không phải mở ra mới thấy.
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await main.getByRole('button', { name: 'Next month' }).click();
+    await main.getByRole('gridcell').getByRole('button').nth(20).click();
+    const note = `Pick up keys ${stamp}`;
+    await dayBox.getByLabel('Add your own note').fill(note);
+    await dayBox.getByLabel('Time (optional)').fill('09:15');
+    await dayBox.getByRole('button', { name: 'Add note' }).click();
+    await expect(day.filter({ hasText: note })).toContainText('9:15 AM');
+    await expect(dayBox.getByLabel('Add your own note')).toHaveValue('');
+    await page.keyboard.press('Escape');
+    await expect(dayBox).toBeHidden();
+    const cell = main.getByRole('gridcell').getByRole('button').filter({ hasText: note });
+    await expect(cell).toContainText('9:15 AM');
+    await expectAccessible(page);
+    await cell.click();
+    await dayBox.getByRole('button', { name: `Delete note: ${note}` }).click();
     await expect(day.filter({ hasText: note })).toHaveCount(0);
-    await page.getByRole('button', { name: 'Next month' }).click();
-    await page.getByRole('gridcell').getByRole('button').nth(20).click();
-    await expect(page).toHaveURL(/\?day=\d{4}-\d{2}-\d{2}$/);
-    await page.getByRole('button', { name: 'Go to today' }).click();
+    await page.keyboard.press('Escape');
+    await expect(cell).toHaveCount(0);
+    await main.getByRole('button', { name: 'Go to today' }).click();
+    await todayCell.click();
     await day.filter({ hasText: name }).getByRole('link', { name }).click();
     await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
   });
@@ -1515,11 +1553,19 @@ test('an agent prints a flyer, and an open house guest signs in by scanning', as
   );
   await page.getByLabel('Your name').fill(`Guest ${stamp}`);
   await page.getByLabel('Email').fill(`guest-${stamp}@example.com`);
+  await page.getByLabel('Phone (optional)').fill('(408) 555-0100');
+  await page.getByRole('checkbox', { name: /^I agree to be contacted/ }).check();
   await page.getByRole('button', { name: 'Send message' }).click();
   await expect(page.getByRole('status')).toBeVisible();
 
   await page.goto(`/account/inbox?text=${stamp}`);
   await expect(page.getByRole('main')).toContainText('I visited the open house.');
+  await expect(
+    page
+      .getByRole('main')
+      .getByRole('link', { name: /555.*0100/ })
+      .first(),
+  ).toBeVisible();
 });
 
 test('the bell tells a buyer about a price drop, once', async ({ page, browser }) => {
@@ -1546,10 +1592,18 @@ test('the bell tells a buyer about a price drop, once', async ({ page, browser }
   const panel = page.getByRole('dialog', { name: 'Notifications' });
   await expect(panel.getByRole('link').first()).toContainText('88 Almaden Ct dropped $5,000');
   await expectAccessible(page);
+  await expect(panel.getByRole('link').first()).toContainText('Unread');
   await panel.getByRole('link').first().click();
   await expect(page).toHaveURL(/88-almaden-ct/);
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Notifications', exact: true })).toBeVisible();
+  // Mở chuông thì hết số, còn từng việc chỉ thành đã đọc khi bấm vào hoặc đánh dấu tất cả.
+  await page.getByRole('button', { name: 'Notifications', exact: true }).click();
+  await expect(panel.getByRole('link').first()).not.toContainText('Unread');
+  const readAll = panel.getByRole('button', { name: 'Mark all as read' });
+  if (await readAll.isEnabled()) await readAll.click();
+  await panel.getByRole('button', { name: /^Unread/ }).click();
+  await expect(panel).toContainText('You have read everything.');
+  await expectAccessible(page);
 
   await setPrice(SEED_PRICE);
   await page.request.delete(`${API}/saved-homes/${home.id}`, { headers });

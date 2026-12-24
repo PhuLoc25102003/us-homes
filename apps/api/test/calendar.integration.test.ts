@@ -1,5 +1,5 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
-import { MAX_CALENDAR_ITEMS, type CalendarItem } from '@homes/shared';
+import { MAX_CALENDAR_ITEMS, type CalendarDay, type CalendarItem } from '@homes/shared';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
@@ -78,8 +78,10 @@ const daysOf = async (user: User, query: object = {}) =>
         .query({ from: '2030-06-01', to: '2030-07-05', today: TODAY, ...query })
         .set(user.auth)
         .expect(200)
-    ).body as { data: { day: string; count: number }[] }
+    ).body as { data: CalendarDay[] }
   ).data;
+const countsOf = async (...args: Parameters<typeof daysOf>) =>
+  (await daysOf(...args)).map(({ day, count }) => ({ day, count }));
 const addNote = (user: User, body: object) =>
   http().post('/api/v1/calendar/notes').set(user.auth).send(body);
 
@@ -95,14 +97,17 @@ it('xếp việc trong ngày theo giờ, dồn cuộc gọi quá hạn về hôm
   ]);
   expect(await titles(ann, '2030-06-07')).toEqual([]);
   expect(await titles(ann, '2030-06-08')).toEqual(['Done']);
-  expect(await daysOf(ann)).toEqual([
+  expect(await countsOf(ann)).toEqual([
     { day: '2030-06-08', count: 1 },
     { day: TODAY, count: 5 },
   ]);
+  const [past, now] = await daysOf(ann);
+  expect(past!.items).toMatchObject([{ kind: 'visit', title: 'Done' }]);
+  expect(now!.items.map(({ title }) => title)).toEqual(['Late call', 'Morning', 'Pick up keys']);
   const { items } = await dayOf(ann);
   expect(items[3]).toMatchObject({ kind: 'visit', reply: 'waiting', agentName: 'Ann' });
   // Ngày không có khách thì không ghi.
-  expect(await prisma.auditLog.count({ where: { action: 'lead.list', actorId: ann.id } })).toBe(3);
+  expect(await prisma.auditLog.count({ where: { action: 'lead.list', actorId: ann.id } })).toBe(5);
 });
 
 it('quản lý thấy cả công ty và lọc theo người; người công ty khác không thấy gì', async () => {
@@ -127,6 +132,11 @@ it('nghỉ thì hiện ở lịch của mình và của quản lý, không hiệ
   expect(await titles(manager, '2030-06-21')).toEqual(['Ann']);
   expect(await titles(ben, '2030-06-21')).toEqual([]);
   expect(await titles(manager, '2030-06-23')).toEqual([]);
+  const off = (await daysOf(manager)).filter(({ items }) =>
+    items.some(({ kind }) => kind === 'timeOff'),
+  );
+  expect(off.map(({ day }) => day)).toEqual(['2030-06-20', '2030-06-21', '2030-06-22']);
+  expect(await countsOf(ben)).toEqual([]);
 });
 
 it('ghi chú chỉ người viết thấy và xoá được', async () => {
@@ -135,6 +145,7 @@ it('ghi chú chỉ người viết thấy và xoá được', async () => {
   const { id } = (body as { data: { id: string } }).data;
   expect(await titles(ann, '2030-06-15')).toEqual(['Dentist']);
   expect(await titles(manager, '2030-06-15')).toEqual([]);
+  expect((await countsOf(manager)).map(({ day }) => day)).not.toContain('2030-06-15');
   const remove = (user: User) =>
     http()
       .delete(`/api/v1/calendar/notes/${id}`)
@@ -159,7 +170,8 @@ it('nhiều việc quá thì cắt và báo', async () => {
   const { items, isCut } = await dayOf(ann, '2030-06-12');
   expect(items).toHaveLength(MAX_CALENDAR_ITEMS);
   expect(isCut).toBe(true);
-  expect(await daysOf(ann)).toContainEqual({ day: '2030-06-12', count: MAX_CALENDAR_ITEMS + 5 });
+  expect(await countsOf(ann)).toContainEqual({ day: '2030-06-12', count: MAX_CALENDAR_ITEMS + 5 });
+  expect((await daysOf(ann)).find(({ day }) => day === '2030-06-12')!.items).toHaveLength(3);
 });
 
 it('từ chối khách vãng lai, người mua, khoảng ngày quá dài và ghi chú trống', async () => {

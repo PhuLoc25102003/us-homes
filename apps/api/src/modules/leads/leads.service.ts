@@ -66,7 +66,7 @@ export class LeadsService {
     private readonly sellerRequests: SellerRequestsService,
   ) {}
 
-  async create(input: CreateLeadInput, ip: string) {
+  async create(input: CreateLeadInput, ip: string, senderId: string | null) {
     await this.turnstile.assertHuman(input.turnstileToken, ip);
     const owner = await this.leads.findListingOwner(input.listingId);
     if (!owner) {
@@ -77,6 +77,7 @@ export class LeadsService {
     const receiver = await this.brokerages.receiver(owner, tourDate);
     const lead = await this.leads.create({
       ...fields,
+      senderId,
       phone: fields.phone ?? null,
       tourDate,
       brokerageId: owner.brokerageId,

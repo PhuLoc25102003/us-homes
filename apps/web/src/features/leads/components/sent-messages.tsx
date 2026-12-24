@@ -1,12 +1,12 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { LocalTime } from '@/components/common/local-time';
 import { MessageItem, MessageList } from '@/components/common/message-list';
 import { useSentMessages } from '../hooks';
+import { Conversation } from './conversation';
 import { MessageHome, MessageTour } from './message-parts';
 
-/** Tin người mua đã gửi cho agent, mới nhất trước. */
+/** Tin người mua đã gửi cho agent và lời agent trả lời, mới nhất trước. */
 export function SentMessages() {
   const { t } = useTranslation();
   return (
@@ -15,16 +15,11 @@ export function SentMessages() {
       emptyTitle={t('sent.emptyTitle')}
       emptyHint={t('sent.emptyHint')}
     >
-      {({ id, listing, message, createdAt, ...tour }) => (
+      {({ id, listing, message, createdAt, replies, replyCount, ...tour }) => (
         <MessageItem key={id}>
-          <div className="flex flex-wrap items-center justify-between gap-x-4">
-            <MessageHome listing={listing} />
-            <LocalTime value={createdAt} className="text-small text-text-muted" />
-          </div>
+          <MessageHome listing={listing} />
           <MessageTour {...tour} isMine />
-          {message ? (
-            <p className="max-w-[65ch] break-words whitespace-pre-line">{message}</p>
-          ) : null}
+          <Conversation {...{ message, createdAt, replies, replyCount }} />
         </MessageItem>
       )}
     </MessageList>

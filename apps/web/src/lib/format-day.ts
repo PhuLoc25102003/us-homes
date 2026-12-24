@@ -52,6 +52,14 @@ export const formatClock = (instant: string, timeZone: string, locale: Locale) =
     timeZoneName: 'short',
   }).format(new Date(instant));
 
+/** Như `formatClock` nhưng không ghi múi giờ, cho chỗ hẹp. */
+export const formatTimeAt = (instant: string, timeZone: string, locale: Locale) =>
+  new Intl.DateTimeFormat(FORMAT_LOCALE[locale], {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone,
+  }).format(new Date(instant));
+
 /** Giờ `13:30` viết theo thói quen của từng ngôn ngữ. */
 export const formatTime = (time: string, locale: Locale) =>
   new Intl.DateTimeFormat(FORMAT_LOCALE[locale], {

@@ -403,15 +403,15 @@ Câu đầu tiên của người bán là "bán xong tôi cầm về bao nhiêu"
 **Tiêu chí**
 
 - [x] Trang chủ hiện 6 nhà vừa xem với giá mới nhất, xoá được. Thẻ nhà đã mở có nhãn "Đã xem" ở trang tìm. Không cần tài khoản.
-- [x] Mỗi thẻ ở trang tìm có nút ẩn, hoàn tác được. Ẩn khỏi cả danh sách và bản đồ; luôn thấy đang ẩn bao nhiêu căn và mở lại được.
+- [x] Mỗi thẻ ở trang tìm có nút ẩn, rê chuột có câu giải thích, bấm xong hoàn tác được ngay nên không hỏi lại. Ẩn khỏi cả danh sách và bản đồ; nút phía trên kết quả mở danh sách mọi nhà đã ẩn để cho hiện lại.
 - [x] Form liên hệ có bốn câu hỏi bấm là thêm vào tin nhắn, giữ chữ đang gõ.
 - [x] Chuông trên header cho người đã đăng nhập. Nhà đã lưu: giảm giá, đổi trạng thái, ngày mở cửa mới. Nhân viên: khách mới, người bán mới, khách trả lời giờ hẹn hoặc nhà đã gửi.
-- [x] Mở chuông là coi như đã xem. Không ai thấy việc của người khác hay công ty khác.
+- [x] Chuông lọc được theo chưa đọc, nhà đã lưu, khách hàng; mỗi dòng ghi thuộc nhóm nào. Mở chuông thì số về 0, còn từng việc chỉ thành đã đọc khi bấm vào hoặc đánh dấu tất cả. Nhà đổi trạng thái nhiều lần chỉ báo lần mới nhất. Không ai thấy việc của người khác hay công ty khác.
 
 **Kỹ thuật**
 
 - Nhà vừa xem (50) và nhà đã ẩn (500) chỉ nằm trong `localStorage`, quá giới hạn thì bỏ căn cũ nhất: `features/listings/local-homes.ts`.
-- Chuông không có bảng riêng, đọc thẳng từ dữ liệu gốc trong 30 ngày, tối đa 20 việc, nên không lệch và không phải dọn. Đổi lại, không xoá được từng thông báo. Web hỏi lại mỗi 2 phút khi tab đang mở.
+- Chuông không có bảng riêng, đọc thẳng từ dữ liệu gốc trong 30 ngày, tối đa 20 việc, nên không lệch và không phải dọn. `NotificationRead` chỉ giữ dấu đã đọc. Không xoá được từng thông báo. Web hỏi lại mỗi 2 phút khi tab đang mở.
 - Thông báo không nêu tên hay liên hệ của khách. Muốn xem thì mở hộp thư, nơi có ghi nhật ký.
 - Số nhà ở đầu trang tìm vẫn tính cả nhà đã ẩn, vì server không biết khách ẩn căn nào.
 
@@ -448,15 +448,18 @@ Trước đây nút trả lời là link `mailto:`: máy chưa gắn ứng dụn
 
 - [x] Agent, quản lý và người trực thay viết và gửi mail cho khách ngay trong tin. Khách bấm trả lời thì mail về hộp thư của người gửi.
 - [x] Lời đã gửi nằm dưới tin của khách như một cuộc trò chuyện, ghi rõ ai gửi, lúc nào. Người công ty khác không đọc, không gửi được.
+- [x] Khách gửi lúc đang đăng nhập, hoặc bằng đúng email đã xác minh của tài khoản, thấy lời trả lời ngay dưới tin của mình ở trang tin nhắn, và chuông báo. Khách không có tài khoản nhận qua mail.
 - [x] Gửi hỏng thì báo rõ, chữ đã viết còn nguyên để thử lại hoặc chép ra.
 - [x] Hộp thư: danh sách gọn bên trái, tin đang mở bên phải. Điện thoại hiện một trong hai, nút Back quay lại danh sách. Phần chỉ công ty thấy tách riêng.
-- [x] Trang Lịch: tháng có chấm ở ngày có việc, bấm ngày thì thấy buổi xem nhà, cuộc gọi lại, buổi mở cửa, ngày nghỉ theo giờ. Cuộc gọi lại quá hạn dồn về hôm nay.
+- [x] Hộp thư đang mở tự hỏi tin mới mỗi 20 giây và khi quay lại tab, có thì hiện nút để xem. Không tự chen vào danh sách, để không mất chữ đang gõ.
+- [x] Trang Lịch: tháng lớn, giờ và tên khách ghi thẳng trong từng ô, không phải mở từng ngày; điện thoại có chấm và danh sách các ngày có việc bên dưới. Bấm một ngày mở hộp thấy đủ buổi xem nhà, cuộc gọi lại, buổi mở cửa, ngày nghỉ theo giờ. Cuộc gọi lại quá hạn dồn về hôm nay.
 - [x] Mỗi người tự thêm ghi chú vào ngày, chỉ mình thấy. Quản lý xem lịch cả công ty hoặc của một người.
-- [x] Dữ liệu nhiều: tin tải dần, mỗi tin hiện 10 lời trả lời mới nhất, mỗi ngày tối đa 100 việc và báo khi còn nữa.
+- [x] Dữ liệu nhiều: tin tải dần, mỗi tin hiện 10 lời trả lời mới nhất, mỗi ô lịch hiện 3 việc và ghi còn bao nhiêu, mỗi ngày tối đa 100 việc và báo khi còn nữa.
 
 **Kỹ thuật**
 
 - Gửi mail trước rồi mới lưu, nên lời hiện trong web là lời đã đi.
+- Tin mới dùng hỏi lại định kỳ thay cho WebSocket: chỉ đọc vài con số, không cần giữ kết nối hay Redis. Cần tức thì (trò chuyện hai chiều) thì mới đổi.
 - Lịch không có bảng sự kiện: đọc thẳng từ khách, nhà và ngày nghỉ, nên không bao giờ lệch.
 - Giờ xem nhà và mở cửa theo nơi có nhà, kèm tên múi giờ.
 

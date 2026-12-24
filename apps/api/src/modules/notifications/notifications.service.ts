@@ -8,13 +8,26 @@ import { NotificationsRepository } from './notifications.repository';
 
 const DAY_MS = 86_400_000;
 
-/** Bỏ `isNew`: tính một chỗ, sau khi gộp. */
+/** Bỏ các trường tính chung một chỗ sau khi gộp. */
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
-type News = DistributiveOmit<Notification, 'isNew' | 'at'> & { at: Date };
+type News = DistributiveOmit<Notification, 'isNew' | 'isRead' | 'key' | 'at'> & { at: Date };
 
 type SavedRow = { createdAt: Date; listing: { saved: { createdAt: Date }[] } };
 const isAfterSaving = ({ createdAt, listing }: SavedRow) =>
   listing.saved.some((saved) => createdAt > saved.createdAt);
+
+const keyOf = ({ kind, id, at }: News) => `${kind}:${id}:${at.getTime()}`;
+
+/** Nhà đổi trạng thái qua lại thì chỉ báo trạng thái bây giờ. `events` mới nhất trước. */
+function latestStatusOnly(news: News[]): News[] {
+  const told = new Set<string>();
+  return news.filter((item) => {
+    if (item.kind !== 'home_status') return true;
+    const isRepeat = told.has(item.home.id);
+    told.add(item.home.id);
+    return !isRepeat;
+  });
+}
 
 const homeOf = <T extends { saved: unknown }>({ saved: _saved, ...home }: T) => home;
 
@@ -25,20 +38,42 @@ export class NotificationsService {
   async list(user: CurrentUserData) {
     const since = new Date(Date.now() - NOTIFICATION_DAYS * DAY_MS);
     const isAgent = user.role === 'AGENT' || user.role === 'BROKER_ADMIN';
-    const [seenAt, saved, work] = await Promise.all([
+    const [seenAt, saved, answers, work] = await Promise.all([
       this.notifications.seenAt(user.id),
       this.aboutSavedHomes(user.id, since),
+      this.notifications.agentReplies(user.id, since),
       isAgent ? this.aboutClients(user, since) : [],
     ]);
-    const news = [...saved, ...work]
+    const news = latestStatusOnly([
+      ...saved,
+      ...answers.map(({ id, createdAt, lead }): News => ({
+        kind: 'agent_reply',
+        id,
+        at: createdAt,
+        home: lead.listing,
+      })),
+      ...work,
+    ])
       .sort((a, b) => b.at.getTime() - a.at.getTime())
       .slice(0, MAX_NOTIFICATIONS);
+    const read = await this.notifications.readKeys(user.id, news.map(keyOf));
     return ok(
       news.map((item) => ({
         ...item,
+        key: keyOf(item),
+        isRead: read.has(keyOf(item)),
         at: item.at.toISOString(),
         isNew: seenAt === null || item.at > seenAt,
       })),
+    );
+  }
+
+  /** Mã lạ chỉ thành một dòng vô hại của chính người gọi, và tự bị dọn. */
+  async read(userId: string, keys: string[]): Promise<void> {
+    await this.notifications.addReads(userId, keys);
+    await this.notifications.dropReadsBefore(
+      userId,
+      new Date(Date.now() - NOTIFICATION_DAYS * DAY_MS),
     );
   }
 

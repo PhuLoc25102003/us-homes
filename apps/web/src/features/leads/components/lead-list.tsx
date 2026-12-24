@@ -10,16 +10,16 @@ import { AssignAgent } from '@/components/common/assign-agent';
 import { CoveringNote } from '@/components/common/covering-note';
 import { FollowUp } from '@/components/common/follow-up';
 import { ListToolbar } from '@/components/common/list-toolbar';
-import { LocalTime } from '@/components/common/local-time';
 import { MessageItem, MessageList, MessageSplit } from '@/components/common/message-list';
 import { MessageRow, TeamSection } from '@/components/common/message-row';
 import { Button } from '@/components/ui/button';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
-import { cn, formatNumber } from '@/lib/utils';
+import { formatNumber } from '@/lib/utils';
 import { useAssignLead, useDownloadLeads, useLeadFollowUp, useLeads, useTours } from '../hooks';
 import type { InboxFilter } from '../queries';
 import { AddClient } from './add-client';
+import { Conversation } from './conversation';
 import { ContactButtons, MessageHome, MessageTour, TourLine } from './message-parts';
 import { ReplyDraft } from './reply-draft';
 import { SetTour } from './set-tour';
@@ -62,44 +62,6 @@ function LeadRow({ lead }: { lead: Lead }) {
   );
 }
 
-/** Lời khách rồi tới các mail đã trả lời, cũ trước như một cuộc trò chuyện. */
-function Conversation({ lead }: { lead: Lead }) {
-  const { t } = useTranslation();
-  const { name, message, createdAt, replies, replyCount } = lead;
-  const bubble = 'max-w-[min(65ch,90%)] rounded-xl px-4 py-3';
-  return (
-    <ol className="flex flex-col gap-3">
-      <li className={cn(bubble, 'self-start bg-surface-muted')}>
-        <p className="text-small text-text-muted">
-          {name}, <LocalTime value={createdAt} />
-        </p>
-        {message ? (
-          <p dir="auto" className="mt-1 break-words whitespace-pre-line">
-            {message}
-          </p>
-        ) : (
-          <p className="mt-1 text-text-muted">{t('inbox.noMessage')}</p>
-        )}
-      </li>
-      {replyCount > replies.length ? (
-        <li className="text-small text-text-muted">
-          {t('reply.cut', { shown: replies.length, total: replyCount })}
-        </li>
-      ) : null}
-      {replies.toReversed().map((reply) => (
-        <li key={reply.id} className={cn(bubble, 'self-end bg-primary-soft')}>
-          <p className="text-small text-text-muted">
-            {reply.senderName ?? t('reply.formerStaff')}, <LocalTime value={reply.createdAt} />
-          </p>
-          <p dir="auto" className="mt-1 break-words whitespace-pre-line">
-            {reply.message}
-          </p>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
 interface LeadDetailProps {
   lead: Lead;
   viewer: LeadViewer;
@@ -128,7 +90,7 @@ function LeadDetail({ lead, viewer, inProfile = false }: LeadDetailProps) {
         )}
         <MessageHome listing={listing} />
       </div>
-      <Conversation lead={lead} />
+      <Conversation {...lead} author={lead.name} />
       <MessageTour {...lead} />
       <div className="flex flex-wrap gap-2">
         <ReplyDraft lead={lead} sender={viewer.name} />

@@ -28,6 +28,8 @@ PostgreSQL 17 + PostGIS (`postgis/postgis:17-3.5`). Prisma 7 với driver adapte
 
 Không còn dùng, xoá ở lần deploy sau: `RefreshSession`, `OAuthAccount`, `User.passwordHash`, `User.tokenVersion`.
 
+`Lead.senderId` là tài khoản đang đăng nhập lúc gửi form, để họ xem lại tin và lời trả lời dù điền email khác; trống khi khách không đăng nhập.
+
 `Lead.firstRepliedAt` là lúc tin rời trạng thái `new` lần đầu, chỉ ghi một lần. Tin có trước cột này để trống.
 
 `SavedHome.note`, `rating`, `checks` là ghi chú, điểm và danh sách đã xem của riêng người lưu: không trả cho agent hay công ty, mất khi bỏ lưu nhà, có trong bản tải dữ liệu cá nhân.
@@ -64,7 +66,7 @@ Bốn cột `Listing.monthly…Usd` do PostgreSQL tự tính (`GENERATED ALWAYS 
 
 `HomeSet` là vài căn nhà nhân viên chọn cho khách của một `Lead`, ai xem được `Lead` thì xem được. Chỉ giữ SHA-256 của mã trong link; link chạy tới `expiresAt` hoặc khi tin đóng. `HomeSetItem.opinion` (`liked`, `passed`, trống) là câu trả lời của khách. `answeredAt` là lần trả lời đầu tiên, để chỉ báo mail cho agent một lần.
 
-`User.notificationsSeenAt` là mốc đã xem chuông thông báo; `Lead.tourRepliedAt` là lần khách trả lời giờ hẹn gần nhất. Không có bảng thông báo: module `notifications` đọc từ `ListingPriceEvent`, `OpenHouse`, `Lead`, `HomeSet`, `SellerRequest`.
+`User.notificationsSeenAt` là mốc đã xem chuông thông báo; `Lead.tourRepliedAt` là lần khách trả lời giờ hẹn gần nhất. `NotificationRead` là dấu đã đọc từng thông báo của một người, tự dọn sau 30 ngày. Không có bảng thông báo: module `notifications` đọc từ `ListingPriceEvent`, `OpenHouse`, `Lead`, `HomeSet`, `SellerRequest`.
 
 `LeadReply` là mail nhân viên đã gửi cho khách từ web, xoá theo `Lead`; người gửi rời đi thì `senderId` trống. Mail khách trả lời về thẳng hộp thư của người gửi, web không giữ. `CalendarNote` là ghi chú riêng trên lịch, chỉ người viết đọc được, xoá theo `User`. Mọi việc khác trên lịch đọc từ `Lead`, `SellerRequest`, `OpenHouse`, `User`, không có bảng sự kiện.
 

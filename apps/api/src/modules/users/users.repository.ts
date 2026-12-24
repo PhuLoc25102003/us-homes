@@ -13,7 +13,7 @@ import { contains } from '../../common/base/text-search';
 import { olderThan } from '../../common/base/pagination';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
-import { TOUR_SELECT } from '../leads/leads.repository';
+import { sentBy, THREAD_SELECT, TOUR_SELECT } from '../leads/leads.repository';
 
 const UNIQUE_VIOLATION = 'P2002';
 
@@ -382,18 +382,18 @@ export class UsersRepository extends BaseRepository {
     return user?.email ?? null;
   }
 
-  /** Một trang tin đã gửi, mới nhất trước. Chưa xác minh email thì trống. */
+  /** Một trang tin đã gửi, mới nhất trước. */
   async listSentMessages(id: string, { cursor, limit }: CursorPagination) {
     const email = await this.findVerifiedEmail(id);
-    if (!email) return [];
     return this.prisma.lead.findMany({
-      where: { AND: [{ email }, olderThan(cursor)] },
+      where: { AND: [sentBy(id, email), olderThan(cursor)] },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: limit + 1,
       select: {
         id: true,
         message: true,
         ...TOUR_SELECT,
+        ...THREAD_SELECT,
         createdAt: true,
         listing: {
           select: {
@@ -409,12 +409,11 @@ export class UsersRepository extends BaseRepository {
     });
   }
 
-  /** Mọi tin gửi qua form bằng email này. Chỉ khi chủ tài khoản đã xác minh email, nếu không thì trống. */
+  /** Mọi tin người này đã gửi qua form. */
   async findSentMessages(id: string) {
     const email = await this.findVerifiedEmail(id);
-    if (!email) return [];
     return this.prisma.lead.findMany({
-      where: { email },
+      where: sentBy(id, email),
       orderBy: { createdAt: 'desc' },
       select: {
         message: true,

@@ -32,7 +32,7 @@ import {
   pickMatch,
   priorityParser,
 } from '../compare';
-import { useComparedHomes, useSavedHomes } from '../hooks';
+import { useHomesById, useSavedHomes } from '../hooks';
 import { CompareVerdict } from './compare-verdict';
 import { ListingStatus } from './listing-status';
 
@@ -136,7 +136,7 @@ export function CompareHomes() {
   const [ids, setIds] = useQueryState('homes', compareParser);
   const [priorities, setPriorities] = useQueryState('by', priorityParser);
   const saved = useSavedHomes();
-  const compared = useComparedHomes(ids);
+  const compared = useHomesById(ids);
 
   if (saved.isError) {
     return <AccountError error={saved.error} onRetry={() => void saved.refetch()} />;
