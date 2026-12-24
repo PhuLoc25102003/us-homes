@@ -309,7 +309,10 @@
     "visitsMore_one": "Y {{count}} solicitud más.",
     "visitsMore_other": "Y {{count}} solicitudes más.",
     "openHousesHint": "Los compradores pueden venir en este horario, sin cita. Las horas son las del lugar de la casa.",
-    "questions": "¿Preguntas? Tu agente es"
+    "questions": "¿Preguntas? Tu agente es",
+    "views": "Vistas",
+    "viewsHeadline_one": "{{count}} vista de tu casa",
+    "viewsHeadline_other": "{{count}} vistas de tu casa"
   },
   "searches": {
     "title": "Búsquedas guardadas",
@@ -1473,8 +1476,11 @@
       "lead_homes": "Casas enviadas a un cliente",
       "lead_view": "Datos de un cliente abiertos",
       "staff_away": "Días libres cambiados",
-      "lead_reply": "Correo enviado a un cliente"
-    }
+      "lead_reply": "Correo enviado a un cliente",
+      "seller_request_reply": "Mensaje enviado a un vendedor",
+      "seller_request_listing": "Casa publicada vinculada a un vendedor"
+    },
+    "linkedHome": "Casa vinculada"
   },
   "assign": {
     "label": "A cargo de",
@@ -1876,7 +1882,9 @@
     "agentReply": "Tu agente te respondió sobre {{address}}",
     "clientReply": "Tu cliente te respondió sobre {{address}}",
     "homesSent_one": "Tu agente eligió {{count}} casa para ti",
-    "homesSent_other": "Tu agente eligió {{count}} casas para ti"
+    "homesSent_other": "Tu agente eligió {{count}} casas para ti",
+    "sellerReply": "Tu agente te respondió sobre la venta de {{address}}",
+    "sellerMessage": "Un propietario te respondió"
   },
   "recent": {
     "title": "Casas que viste",
@@ -1983,5 +1991,41 @@
     "monthEmpty": "No hay nada planeado este mes. Toca un día para agregar una nota.",
     "more_one": "{{count}} más",
     "more_other": "{{count}} más"
+  },
+  "mySale": {
+    "title": "Casas que vendes",
+    "menu": "Vender tu casa",
+    "intro": "Mira en qué punto está cada venta y habla con tu agente.",
+    "emptyTitle": "Todavía no vendes ninguna casa",
+    "emptyHint": "Pregunta en cuánto se vendería tu casa con la sesión iniciada. Tu solicitud y las respuestas del agente aparecerán aquí.",
+    "loginHint": "¿Quieres seguir tu solicitud y escribir al agente en este sitio? Inicia sesión antes de enviarla.",
+    "loginReason": "Inicia sesión para seguir la venta de tu casa.",
+    "follow": "Seguir tu solicitud",
+    "loading": "Cargando tus casas",
+    "more": "Mostrar más casas",
+    "numbers": "Ver cómo va",
+    "noNumbersTitle": "Todavía no hay cifras",
+    "noNumbersHint": "Aparecerán cuando tu agente publique tu casa en el sitio.",
+    "asked": "Preguntaste en cuánto se vendería esta casa.",
+    "ownerAsked": "Preguntó en cuánto se vendería esta casa.",
+    "owner": "Propietario",
+    "writeOwner": "Mensaje para el propietario",
+    "noAccount": "Este propietario envió el formulario sin iniciar sesión, así que llámalo.",
+    "pickHome": "Casa publicada de este propietario",
+    "link": "Vincular la casa publicada",
+    "linkHint": "El propietario podrá ver sus visitas a la página, guardados y solicitudes de visita. Los nombres de los compradores siguen ocultos.",
+    "linked": "Casa vinculada. El propietario ya puede verla.",
+    "unlink": "Desvincular",
+    "unlinked": "Casa desvinculada.",
+    "linkFailed": "No pudimos guardar el cambio. Inténtalo de nuevo.",
+    "steps": {
+      "label": "En qué punto está tu venta",
+      "received": "Solicitud recibida",
+      "agent": "{{name}} es tu agente",
+      "agentNext": "Un agente se encarga",
+      "listed": "A la venta",
+      "homeNext": "Tu casa aparece en el sitio",
+      "done": "hecho"
+    }
   }
 }

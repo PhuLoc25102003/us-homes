@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { readSheet } from 'read-excel-file/node';
+import { listingPath, type ListingCard } from '@homes/shared';
 import { expect, test, type Cookie, type Page } from '@playwright/test';
 import { expectAccessible } from './a11y';
 import { linkFromMail, logIn as fillLogIn, logOut, signUp, textFromMail } from './mail';
@@ -1810,4 +1811,101 @@ test('an agent starts with their own homes, and the account menu repeats nothing
   await page.goto('/');
   await menu.click();
   await expect(panel.getByRole('link')).toHaveText(['Overview', 'Your account']);
+});
+
+test('a home owner follows the sale: asks for a price, chats with the agent, sees the numbers', async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(90_000);
+  const address = `${Date.now()} Seller Ln, Austin, TX`;
+  const homes = 'http://localhost:4100/api/v1/listings?limit=1';
+  const home = (await (await page.request.get(homes)).json()).data[0] as ListingCard;
+
+  // Chưa đăng nhập thì được mời đăng nhập, nhưng không bắt buộc.
+  await page.goto('/sell');
+  await expect(page.getByText(/Log in before you send it/)).toBeVisible();
+  await expectAccessible(page);
+  await logIn(page, 'buyer@example.com');
+  await expect(page).toHaveURL(/\/account\/saved$/);
+
+  await page.goto('/sell');
+  await expect(page.getByText(/Log in before you send it/)).toHaveCount(0);
+  const form = page.getByRole('main');
+  await form.getByRole('textbox').first().fill(address);
+  await form.getByLabel(/phone/i).fill('(408) 555-0100');
+  await form.getByRole('checkbox').check();
+  await form.getByRole('button', { name: 'Request a price' }).click();
+  await form.getByRole('link', { name: 'Follow your request' }).click();
+  await expect(page).toHaveURL(/\/account\/selling\?message=/);
+  const sale = page
+    .getByRole('region')
+    .filter({ has: page.getByRole('heading', { name: address }) });
+  const steps = sale.getByRole('list', { name: 'Where your sale stands' });
+  await expect(steps).toContainText('An agent takes it on');
+  await expectAccessible(page);
+
+  // Quản lý nhận chuông, trả lời ngay trên web rồi gắn căn nhà đã đăng.
+  const manager = await (await browser.newContext()).newPage();
+  await logIn(manager, 'manager@example.com');
+  await expect(manager).toHaveURL(/\/account\/homes$/);
+  await manager.getByRole('button', { name: /^Notifications/ }).click();
+  await manager
+    .getByRole('link', { name: /A home owner asked/ })
+    .first()
+    .click();
+  await expect(manager).toHaveURL(/tab=sellers&message=/);
+  const request = manager.getByRole('region', { name: address });
+  const answer = `I can visit on Friday. ${Date.now()}`;
+  await request.getByLabel('Message to the owner').fill(answer);
+  await request.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(request.getByRole('listitem').filter({ hasText: answer })).toBeVisible();
+  await pick(manager, `Handled by: ${address}`, 'Demo Manager');
+  await expectAccessible(manager);
+
+  // Chủ nhà đang mở trang thì thấy ngay, viết lại, bên kia cũng thấy ngay.
+  await expect(sale.getByRole('listitem').filter({ hasText: answer })).toBeVisible();
+  await expect(steps).toContainText('Demo Manager is your agent');
+  const back = `Friday works. ${Date.now()}`;
+  await sale.getByLabel('Your message', { exact: true }).fill(back);
+  await sale.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(request.getByRole('listitem').filter({ hasText: back })).toBeVisible();
+
+  await request.getByRole('button', { name: 'Link the listed home' }).click();
+  const dialog = manager.getByRole('dialog');
+  await dialog.getByRole('searchbox').fill(home.addressLine);
+  await expect(dialog.getByRole('radio')).toHaveCount(1);
+  await dialog.getByRole('radio').check();
+  await expectAccessible(manager);
+  await dialog.getByRole('button', { name: 'Link the listed home' }).click();
+  await expect(request.getByRole('link', { name: new RegExp(home.addressLine) })).toBeVisible();
+
+  // Một người lạ mở trang nhà hai lần chỉ tính một lượt xem.
+  const visitor = await (await browser.newContext()).newPage();
+  const counted = visitor.waitForResponse((response) => response.url().endsWith('/view'));
+  await visitor.goto(listingPath(home));
+  expect((await counted).status()).toBe(204);
+  let again = 0;
+  visitor.on('request', (sent) => (again += sent.url().endsWith('/view') ? 1 : 0));
+  await visitor.reload();
+  await expect(visitor.getByRole('heading', { level: 1 })).toBeVisible();
+  await visitor.waitForLoadState('networkidle');
+  expect(again).toBe(0);
+
+  await expect(steps).toContainText('On the market');
+  await sale.getByRole('link', { name: 'See how it is doing' }).click();
+  await expect(page).toHaveURL(/\/account\/selling\/[^/]+$/);
+  await expect(page.getByRole('heading', { level: 1, name: home.addressLine })).toBeVisible();
+  await expect(page.getByText('Views', { exact: true }).first()).toBeVisible();
+  await expectAccessible(page);
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+  await page.getByRole('link', { name: 'Homes you are selling' }).click();
+  await expect(sale.getByLabel('Your message', { exact: true })).toBeVisible();
+  expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+  await expectAccessible(page);
+
+  await manager.close();
+  await visitor.close();
 });

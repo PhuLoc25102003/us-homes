@@ -2,7 +2,7 @@
 
 import type { HomeReport as Report } from '@homes/shared';
 import { CalendarDays } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
 import { FocusBand, OverviewSkeleton } from '@/components/common/focus-band';
@@ -17,7 +17,7 @@ import { routes } from '@/lib/routes';
 import { useLocale } from '@/lib/use-locale';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { formatUsd } from '@/lib/utils';
-import { useHomeReport } from '../hooks';
+import { useHomeReport, useSaleReport } from '../hooks';
 import { ListingStatus } from './listing-status';
 import { OpenHouses } from './open-houses';
 import { PriceHistory } from './price-history';
@@ -54,19 +54,14 @@ function Visits({ tours }: Pick<Report, 'tours'>) {
   );
 }
 
-/** Mở từ link agent gửi, không cần tài khoản. Chỉ có con số, không có ai là ai. */
+/** Mở từ link agent gửi, không cần tài khoản. */
 export function HomeReport({ token }: { token: string }) {
   const { t } = useTranslation();
-  const locale = useLocale();
   const toPath = useLocalePath();
-  const report = useHomeReport(token);
-  const [now] = useState(() => new Date().toISOString());
-
-  if (report.isPending) return <OverviewSkeleton />;
-  if (report.isLinkInvalid) {
-    return (
-      <>
-        <PageHeading title={t('report.title')} />
+  return (
+    <ReportView
+      report={useHomeReport(token)}
+      missing={
         <EmptyState
           title={t('report.invalidTitle')}
           description={t('report.invalidHint')}
@@ -76,13 +71,52 @@ export function HomeReport({ token }: { token: string }) {
             </Button>
           }
         />
+      }
+    />
+  );
+}
+
+/** Như `HomeReport`, cho chủ nhà đã đăng nhập, mở từ trang nhà mình đang bán. */
+export function SaleReport({ saleId, back }: { saleId: string; back: ReactNode }) {
+  const { t } = useTranslation();
+  return (
+    <ReportView
+      report={useSaleReport(saleId)}
+      back={back}
+      missing={
+        <EmptyState title={t('mySale.noNumbersTitle')} description={t('mySale.noNumbersHint')} />
+      }
+    />
+  );
+}
+
+interface ReportViewProps {
+  report: ReturnType<typeof useHomeReport>;
+  back?: ReactNode;
+  /** Thay cho báo cáo khi không còn hoặc chưa có. */
+  missing: ReactNode;
+}
+
+/** Chỉ có con số, không có ai là ai. */
+function ReportView({ report, back, missing }: ReportViewProps) {
+  const { t } = useTranslation();
+  const locale = useLocale();
+  const toPath = useLocalePath();
+  const [now] = useState(() => new Date().toISOString());
+
+  if (report.isPending) return <OverviewSkeleton />;
+  if (report.isMissing) {
+    return (
+      <>
+        <PageHeading back={back} title={t('report.title')} />
+        {missing}
       </>
     );
   }
   if (!report.data) {
     return (
       <>
-        <PageHeading title={t('report.title')} />
+        <PageHeading back={back} title={t('report.title')} />
         <ErrorState
           title={t('errors.title')}
           description={t('errors.hint')}
@@ -91,7 +125,7 @@ export function HomeReport({ token }: { token: string }) {
       </>
     );
   }
-  const { home, savedCount, messageCount, tourCount, weeks, tours } = report.data;
+  const { home, viewCount, savedCount, messageCount, tourCount, weeks, tours } = report.data;
   const isOnMarket = home.status === 'active' || home.status === 'pending';
   const thisWeek = weeks.at(-1);
   const newThisWeek = (count = 0) => (count > 0 ? t('report.newThisWeek', { count }) : undefined);
@@ -100,18 +134,29 @@ export function HomeReport({ token }: { token: string }) {
       ? t('report.messagesHeadline', { count: messageCount })
       : savedCount > 0
         ? t('report.savedHeadline', { count: savedCount })
-        : t('report.quietHeadline');
+        : viewCount > 0
+          ? t('report.viewsHeadline', { count: viewCount })
+          : t('report.quietHeadline');
 
   return (
     <>
       <div>
         <PageHeading
+          back={back}
           title={home.addressLine}
           intro={`${home.city}, ${home.state} ${home.postalCode}`}
         />
         <p className="mt-3 flex flex-wrap items-center gap-3 text-h2">
           {formatUsd(home.priceUsd)}
           <ListingStatus status={home.status} />
+          <span className="text-small text-text-muted">
+            {`${t('report.listed')} ${new Intl.DateTimeFormat(locale, {
+              year: 'numeric',
+              month: 'short',
+              day: 'numeric',
+              timeZone: 'UTC',
+            }).format(new Date(home.listedAt))}`}
+          </span>
         </p>
       </div>
       <FocusBand
@@ -120,6 +165,7 @@ export function HomeReport({ token }: { token: string }) {
         isClear={false}
         action={{ href: toPath(routes.listing(home)), label: t('report.seeHome') }}
         facts={[
+          { label: t('report.views'), value: viewCount, hint: newThisWeek(thisWeek?.views) },
           {
             label: t('report.messages'),
             value: messageCount,
@@ -127,15 +173,6 @@ export function HomeReport({ token }: { token: string }) {
           },
           { label: t('report.tours'), value: tourCount },
           { label: t('report.saved'), value: savedCount, hint: newThisWeek(thisWeek?.saved) },
-          {
-            label: t('report.listed'),
-            value: new Intl.DateTimeFormat(locale, {
-              year: 'numeric',
-              month: 'short',
-              day: 'numeric',
-              timeZone: 'UTC',
-            }).format(new Date(home.listedAt)),
-          },
         ]}
       />
       <div className="grid items-start gap-6 xl:grid-cols-2">

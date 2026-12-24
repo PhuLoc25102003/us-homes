@@ -2,7 +2,6 @@ import type {
   InboxCounts,
   LeadConversation,
   LeadQuery,
-  ListingStatus,
   Overview,
   SentMessage,
 } from '@homes/shared';
@@ -21,7 +20,6 @@ export const leadKeys = {
   sent: sentMessagesKey,
   /** Nằm dưới `sent`, nên có việc mới thì cũng được tải lại. */
   received: (id: string) => [...sentMessagesKey, 'homes', id] as const,
-  homes: [...accountKey, 'client-homes'] as const,
   /** Ngoài `lists`: không phải danh sách tin nên `patchItem` không đụng tới. */
   client: (id: string) => [...accountKey, 'client', id] as const,
   allHomeSets: [...accountKey, 'home-sets'] as const,
@@ -136,21 +134,6 @@ export function inboxCountsOptions(api: Api) {
       return data.data;
     },
     retry: false,
-  });
-}
-
-/** Vài nhà khớp nhất, để chọn khi thêm khách bằng tay. */
-export function clientHomesOptions(text: string, status: ListingStatus | undefined, api: Api) {
-  return queryOptions({
-    queryKey: [...leadKeys.homes, text, status ?? ''],
-    queryFn: async ({ signal }) => {
-      const { data, error, response } = await api.GET('/api/v1/listings/managed', {
-        params: { query: { text, status, limit: 5 } },
-        signal,
-      });
-      if (!data) throw toHttpError(response.status, error);
-      return data.data;
-    },
   });
 }
 

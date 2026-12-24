@@ -2,7 +2,7 @@
 
 import { ArrowLeft } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -35,6 +35,8 @@ interface StatesProps<T> {
   };
   emptyTitle: string;
   emptyHint: string;
+  /** Việc làm được khi chưa có gì. */
+  emptyAction?: ReactNode;
   /** Mặc định nói về tin nhắn. */
   loadingLabel?: string;
   moreLabel?: string;
@@ -45,6 +47,7 @@ function ListStates<T>({
   query,
   emptyTitle,
   emptyHint,
+  emptyAction,
   loadingLabel,
   moreLabel,
   children,
@@ -60,7 +63,9 @@ function ListStates<T>({
       />
     );
   }
-  if (items.length === 0) return <EmptyState title={emptyTitle} description={emptyHint} />;
+  if (items.length === 0) {
+    return <EmptyState title={emptyTitle} description={emptyHint} action={emptyAction} />;
+  }
   return children(
     items,
     query.hasNextPage ? (
@@ -113,6 +118,8 @@ interface SplitProps<T> extends StatesProps<T> {
 
 /** Chừa chỗ cho thanh header khi khung dính lại, bằng `top-28`. */
 const STUCK_TOP_PX = 112;
+/** Tin mở từ thông báo nằm sâu hơn mức này thì thôi, không tải cả danh sách để tìm. */
+const SEARCH_LIMIT = 100;
 
 /** Ghi khoảng cách từ mép trên màn hình, để khung tin vừa đúng phần còn lại và luôn thấy đáy của nó. */
 function trackTop(node: HTMLElement | null) {
@@ -152,6 +159,17 @@ export function MessageSplit<T extends { id: string }>({
   const [firstId, setFirstId] = useState<string | null>(null);
   const loaded = states.query.data?.pages.flatMap((page) => page.data) ?? [];
   if (loaded[0] && !loaded.some(({ id }) => id === firstId)) setFirstId(loaded[0].id);
+  // Mở từ link trong thông báo mà tin nằm ở trang sau thì tải tiếp tới khi thấy.
+  const { hasNextPage, isFetchingNextPage, fetchNextPage, error } = states.query;
+  const isBuried =
+    openId !== null &&
+    loaded.length > 0 &&
+    loaded.length < SEARCH_LIMIT &&
+    !loaded.some(({ id }) => id === openId);
+  const shouldLookFurther = isBuried && hasNextPage && !isFetchingNextPage && !error;
+  useEffect(() => {
+    if (shouldLookFurther) void fetchNextPage();
+  }, [shouldLookFurther, fetchNextPage]);
   /** Nơi nhận focus sau khi bấm: tin vừa mở, hoặc dòng vừa quay lại. */
   const focusOn = useRef<string | null>(null);
   const takeFocus = (key: string) => (node: HTMLElement | null) => {

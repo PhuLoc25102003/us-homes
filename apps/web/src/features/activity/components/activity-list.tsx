@@ -56,6 +56,7 @@ function useChangeText() {
     if (field === 'role') return t('users.role');
     if (field === 'brokerage') return t('users.brokerage');
     if (field === 'agent') return t('assign.label');
+    if (field === 'home') return t('activity.linkedHome');
     if (field === 'autoAssign') return t('brokerage.autoAssign');
     if (field === 'awayFrom') return t('away.firstDay');
     if (field === 'awayUntil') return t('away.lastDay');

@@ -4,7 +4,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { LIVE_PATH, liveSignalSchema } from '@homes/shared';
 import { env } from '@/env';
-import { inboxCountsKey, notificationsKey, sentMessagesKey } from './account-key';
+import { inboxCountsKey, mySalesKey, notificationsKey, sentMessagesKey } from './account-key';
 import { browserApi } from './client';
 
 /** Có đường trực tiếp thì chỉ hỏi lại để phòng sót, không có thì hỏi thường xuyên. */
@@ -32,11 +32,16 @@ export function useRefreshMs(): number {
   return live ? LIVE_REFRESH_MS : REFRESH_MS;
 }
 
-const leadListeners = new Set<(leadId: string) => void>();
-/** Gọi `listener` mỗi khi một cuộc trò chuyện với khách vừa đổi. */
-export function onLeadChanged(listener: (leadId: string) => void) {
-  leadListeners.add(listener);
-  return () => void leadListeners.delete(listener);
+type Thread = 'leadId' | 'requestId';
+type ThreadListener = (id: string) => void;
+const threadListeners: Record<Thread, Set<ThreadListener>> = {
+  leadId: new Set(),
+  requestId: new Set(),
+};
+/** Gọi `listener` mỗi khi một cuộc trò chuyện với người mua, hoặc với chủ nhà, vừa đổi. */
+export function onThreadChanged(thread: Thread, listener: ThreadListener) {
+  threadListeners[thread].add(listener);
+  return () => void threadListeners[thread].delete(listener);
 }
 
 function readSignal(data: unknown) {
@@ -54,7 +59,7 @@ export function liveUrl(): string {
 }
 
 /** Những gì đổi khi có việc mới. Không có danh sách khách, vì mỗi lần tải nó là một dòng nhật ký. */
-const NEWS_KEYS: QueryKey[] = [notificationsKey, inboxCountsKey, sentMessagesKey];
+const NEWS_KEYS: QueryKey[] = [notificationsKey, inboxCountsKey, sentMessagesKey, mySalesKey];
 
 /** Giữ một đường tới API khi đã đăng nhập; đứt thì thư viện tự nối lại, chậm dần. */
 export function useLiveNews() {
@@ -96,7 +101,10 @@ export function useLiveNews() {
           hasOpened = true;
         } else {
           reload();
-          if (signal.leadId) for (const tell of leadListeners) tell(signal.leadId);
+          for (const thread of ['leadId', 'requestId'] as const) {
+            const id = signal[thread];
+            if (id) for (const tell of threadListeners[thread]) tell(id);
+          }
         }
       });
       socket.addEventListener('close', () => setLive(false));

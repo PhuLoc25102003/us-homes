@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { SaleEstimate } from '@/components/common/sale-estimate';
+import { SellLoginHint } from '@/features/auth/components/sell-login-hint';
 import { SellPanel } from '@/features/seller-requests/components/sell-panel';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
@@ -28,7 +29,9 @@ export default async function SellPage({ params }: PageProps<'/[locale]/sell'>) 
   const { t } = await getT(locale);
   return (
     <div className="flex flex-col gap-16 py-6 lg:gap-24 lg:py-16">
-      <SellPanel titleAs="h1" t={t} />
+      <SellPanel titleAs="h1" t={t}>
+        <SellLoginHint />
+      </SellPanel>
       <SaleEstimate />
       <section aria-labelledby="steps-title">
         <h2 id="steps-title" className="mb-8 font-display text-city font-light text-balance">

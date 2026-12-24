@@ -43,11 +43,13 @@ const KINDS: Record<Notification['kind'], { icon: LucideIcon; group: Group }> = 
   open_house: { icon: CalendarDays, group: 'homes' },
   agent_reply: { icon: MessageSquareReply, group: 'messages' },
   homes_sent: { icon: House, group: 'messages' },
+  seller_reply: { icon: MessageSquareReply, group: 'messages' },
   new_client: { icon: Mail, group: 'clients' },
   client_reply: { icon: MessageSquareReply, group: 'clients' },
   visit_reply: { icon: CalendarCheck, group: 'clients' },
   homes_answered: { icon: ThumbsUp, group: 'clients' },
   seller_request: { icon: BadgeDollarSign, group: 'clients' },
+  seller_message: { icon: MessageSquareReply, group: 'clients' },
 };
 const GROUPS: Group[] = ['homes', 'messages', 'clients'];
 
@@ -64,8 +66,11 @@ function pathOf(item: Notification): string {
     case 'agent_reply':
     case 'homes_sent':
       return routes.sentMessage(item.leadId);
+    case 'seller_reply':
+      return routes.sale(item.requestId);
     case 'seller_request':
-      return routes.inboxSellers;
+    case 'seller_message':
+      return routes.inboxSeller(item.requestId);
     default:
       return routes.client(item.leadId);
   }
@@ -97,6 +102,10 @@ function useSentence() {
         return t('notifications.agentReply', { address: item.home.addressLine });
       case 'homes_sent':
         return t('notifications.homesSent', { count: item.count });
+      case 'seller_reply':
+        return t('notifications.sellerReply', { address: item.address });
+      case 'seller_message':
+        return t('notifications.sellerMessage');
       case 'new_client':
         return t('notifications.newClient', { address: item.home.addressLine });
       case 'client_reply':

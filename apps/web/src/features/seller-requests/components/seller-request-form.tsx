@@ -2,13 +2,16 @@
 
 import { createSellerRequestSchema } from '@homes/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { AppLink } from '@/components/common/app-link';
 import { useBotCheck } from '@/components/common/bot-check';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { routes } from '@/lib/routes';
+import { useLocalePath } from '@/lib/use-locale-path';
 import { useCreateSellerRequest } from '../hooks';
 
 type FieldName = 'address' | 'phone' | 'contactConsent';
@@ -18,8 +21,14 @@ const UNDERLINED =
   'min-h-12 rounded-none border-0 border-b border-text bg-transparent px-0 text-h3 outline-none! focus-visible:border-b-2 focus-visible:border-primary';
 
 /** Chủ nhà hỏi giá bán. TCPA: câu đồng ý gửi đi luôn là câu đang hiển thị, lưu làm bằng chứng. */
-export function SellerRequestForm() {
+export function SellerRequestForm({
+  children,
+}: {
+  /** Lời mời đăng nhập, đứng ngay trên nút gửi. */
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
+  const toPath = useLocalePath();
   const id = useId();
   const create = useCreateSellerRequest();
   const consentText = t('sell.consentText');
@@ -39,9 +48,14 @@ export function SellerRequestForm() {
 
   if (create.isSuccess) {
     return (
-      <p role="status" className="rounded-xl bg-surface p-5 text-primary">
-        {t('sell.success')}
-      </p>
+      <div role="status" className="flex flex-col items-start gap-4 rounded-xl bg-surface p-5">
+        <p className="text-primary">{t('sell.success')}</p>
+        {create.data?.isTracked ? (
+          <Button asChild variant="secondary">
+            <AppLink href={toPath(routes.sale(create.data.id))}>{t('mySale.follow')}</AppLink>
+          </Button>
+        ) : null}
+      </div>
     );
   }
 
@@ -88,6 +102,7 @@ export function SellerRequestForm() {
         {error('contactConsent')}
       </div>
       <FieldError>{create.isError ? failure : null}</FieldError>
+      {children}
       <div className="flex flex-col">
         {botCheck}
         <Button type="submit" loading={isSubmitting} className="px-8 sm:self-start">

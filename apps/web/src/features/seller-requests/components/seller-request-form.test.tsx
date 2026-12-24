@@ -54,6 +54,7 @@ describe('SellerRequestForm', () => {
         phone: '+14085550100',
         contactConsent: true,
         consentText: expect.stringMatching(/.+/),
+        locale: 'en',
       },
     ]);
   });

@@ -1,20 +1,18 @@
 'use client';
 
 import type { SentMessage as Sent } from '@homes/shared';
-import { Send } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccountError } from '@/components/common/account-error';
+import { Conversation } from '@/components/common/conversation';
 import { LocalTime } from '@/components/common/local-time';
+import { MessageComposer } from '@/components/common/message-composer';
 import { MessageSplit } from '@/components/common/message-list';
 import { LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
-import { FieldError } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Textarea } from '@/components/ui/textarea';
 import { useAnswerVisit, useReceivedHomes, useSentMessages, useWriteBack } from '../hooks';
 import { lastTurnAt } from '../queries';
-import { Conversation } from './conversation';
 import { MessageHome, MessageTour } from './message-parts';
 import { ReceivedHomes } from './offered-homes';
 import { VisitAnswer } from './visit-answer';
@@ -62,39 +60,7 @@ function SentRow({ sent }: { sent: Sent }) {
 
 function WriteBack({ sent }: { sent: Sent }) {
   const { t } = useTranslation();
-  const id = useId();
-  const [text, setText] = useState('');
-  const send = useWriteBack(sent);
-  return (
-    <form
-      className="flex flex-col gap-2"
-      onSubmit={(event) => {
-        event.preventDefault();
-        send.mutate(text.trim(), { onSuccess: () => setText('') });
-      }}
-    >
-      <FieldError>{send.isError ? t('sent.failed') : null}</FieldError>
-      <div className="flex items-end gap-2">
-        <label htmlFor={id} className="sr-only">
-          {t('sent.yourMessage')}
-        </label>
-        {/* Cao dần theo chữ, tới một mức thì cuộn bên trong. */}
-        <Textarea
-          id={id}
-          rows={1}
-          maxLength={3000}
-          placeholder={t('sent.yourMessage')}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          className="field-sizing-content max-h-40 resize-none"
-        />
-        <Button type="submit" loading={send.isPending} disabled={!text.trim()}>
-          <Send aria-hidden className="size-5 rtl:-scale-x-100" />
-          {t('sent.send')}
-        </Button>
-      </div>
-    </form>
-  );
+  return <MessageComposer label={t('sent.yourMessage')} send={useWriteBack(sent)} />;
 }
 
 /** Lời hai bên, xen các lần agent gửi nhà theo đúng thứ tự thời gian. */

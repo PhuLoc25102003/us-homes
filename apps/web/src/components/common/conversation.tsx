@@ -1,13 +1,21 @@
 'use client';
 
-import type { Lead } from '@homes/shared';
+import type { LeadReply } from '@homes/shared';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LocalTime } from '@/components/common/local-time';
 import { useStickToEnd } from '@/lib/use-stick-to-end';
 import { cn } from '@/lib/utils';
+import { LocalTime } from './local-time';
 
-type Props = Pick<Lead, 'message' | 'createdAt' | 'replies' | 'replyCount'> & {
+interface Props {
+  /** Trống thì hiện `noMessage`. */
+  message?: string;
+  /** Mặc định nói về tin chỉ có thông tin liên hệ. */
+  noMessage?: string;
+  createdAt: string;
+  /** Mới nhất trước. */
+  replies: LeadReply[];
+  replyCount: number;
   /** Người gửi tin đầu. Trống khi chính người đang xem gửi. */
   author?: string;
   /** Mở ở lời mới nhất và giữ ở đó. */
@@ -16,7 +24,7 @@ type Props = Pick<Lead, 'message' | 'createdAt' | 'replies' | 'replyCount'> & {
   visit?: ReactNode;
   /** Thứ khác lời nhắn do công ty gửi, xen vào theo thời gian. */
   extras?: { id: string; createdAt: string; author: string; content: ReactNode }[];
-};
+}
 
 const BUBBLE = 'max-w-[min(65ch,90%)] rounded-xl px-4 py-3';
 /** Lời của phía người đang xem nằm bên phải, như mọi ứng dụng nhắn tin. */
@@ -26,7 +34,8 @@ const side = (isMine: boolean) =>
 /** Tin đầu của khách rồi tới lời hai bên, cũ trước. Dùng cho cả hai phía. */
 export function Conversation({
   author,
-  message,
+  message = '',
+  noMessage,
   createdAt,
   replies,
   replyCount,
@@ -65,7 +74,7 @@ export function Conversation({
             {message}
           </p>
         ) : (
-          <p className="mt-1 text-text-muted">{t('inbox.noMessage')}</p>
+          <p className="mt-1 text-text-muted">{noMessage ?? t('inbox.noMessage')}</p>
         )}
       </li>
       {replyCount > replies.length ? (

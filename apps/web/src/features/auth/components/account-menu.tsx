@@ -1,6 +1,6 @@
 'use client';
 
-import { CircleUser, Heart, LayoutDashboard, LogOut, Mail } from 'lucide-react';
+import { CircleUser, HandCoins, Heart, LayoutDashboard, LogOut, Mail } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useRef, useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -70,9 +70,14 @@ export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean 
           </Button>
         )}
         {staff ? null : (
-          <Button asChild variant="onBrand" className="border border-brand-border">
-            <AppLink href={toPath(routes.sentMessages)}>{t('sent.title')}</AppLink>
-          </Button>
+          <>
+            <Button asChild variant="onBrand" className="border border-brand-border">
+              <AppLink href={toPath(routes.sentMessages)}>{t('sent.title')}</AppLink>
+            </Button>
+            <Button asChild variant="onBrand" className="border border-brand-border">
+              <AppLink href={toPath(routes.sales)}>{t('mySale.menu')}</AppLink>
+            </Button>
+          </>
         )}
         {isAtWork ? null : (
           <Button asChild variant="onBrand" className="border border-brand-border">
@@ -81,7 +86,7 @@ export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean 
         )}
         <Button
           variant="onBrand"
-          className={cn('border border-brand-border', staff && 'col-span-2')}
+          className="col-span-2 border border-brand-border"
           onClick={askToLeave}
         >
           {t('nav.logout')}
@@ -134,10 +139,16 @@ export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean 
                     {main.label}
                   </AppLink>
                 ) : (
-                  <AppLink href={toPath(routes.sentMessages)} className={ROW}>
-                    <Mail aria-hidden className="size-5 text-text-muted" />
-                    {t('sent.title')}
-                  </AppLink>
+                  <>
+                    <AppLink href={toPath(routes.sentMessages)} className={ROW}>
+                      <Mail aria-hidden className="size-5 text-text-muted" />
+                      {t('sent.title')}
+                    </AppLink>
+                    <AppLink href={toPath(routes.sales)} className={ROW}>
+                      <HandCoins aria-hidden className="size-5 text-text-muted" />
+                      {t('mySale.menu')}
+                    </AppLink>
+                  </>
                 )}
                 <AppLink href={toPath(routes.settings)} className={ROW}>
                   <CircleUser aria-hidden className="size-5 text-text-muted" />

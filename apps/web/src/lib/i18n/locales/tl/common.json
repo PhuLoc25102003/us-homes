@@ -309,7 +309,10 @@
     "visitsMore_one": "At {{count}} pang kahilingan.",
     "visitsMore_other": "At {{count}} pang kahilingan.",
     "openHousesHint": "Puwedeng dumaan ang mga buyer sa mga oras na ito. Ang oras ay ayon sa lugar ng bahay.",
-    "questions": "May tanong? Ang agent mo ay si"
+    "questions": "May tanong? Ang agent mo ay si",
+    "views": "Mga pagtingin",
+    "viewsHeadline_one": "{{count}} pagtingin sa bahay mo",
+    "viewsHeadline_other": "{{count}} pagtingin sa bahay mo"
   },
   "searches": {
     "title": "Mga naka-save na paghahanap",
@@ -1473,8 +1476,11 @@
       "lead_homes": "Mga bahay na ipinadala sa kliyente",
       "lead_view": "Binuksan ang detalye ng kliyente",
       "staff_away": "Binago ang bakasyon",
-      "lead_reply": "Email na ipinadala sa kliyente"
-    }
+      "lead_reply": "Email na ipinadala sa kliyente",
+      "seller_request_reply": "Mensaheng ipinadala sa seller",
+      "seller_request_listing": "Naka-list na bahay na ini-link sa seller"
+    },
+    "linkedHome": "Naka-link na bahay"
   },
   "assign": {
     "label": "Hawak ni",
@@ -1876,7 +1882,9 @@
     "agentReply": "Sinagot ka ng agent mo tungkol sa {{address}}",
     "clientReply": "Sumagot ang kliyente mo tungkol sa {{address}}",
     "homesSent_one": "Pumili ang agent mo ng {{count}} bahay para sa iyo",
-    "homesSent_other": "Pumili ang agent mo ng {{count}} na bahay para sa iyo"
+    "homesSent_other": "Pumili ang agent mo ng {{count}} na bahay para sa iyo",
+    "sellerReply": "Sinagot ka ng agent mo tungkol sa pagbebenta ng {{address}}",
+    "sellerMessage": "Sumagot ang isang may-ari ng bahay"
   },
   "recent": {
     "title": "Mga bahay na tiningnan mo",
@@ -1983,5 +1991,41 @@
     "monthEmpty": "Walang nakaplano ngayong buwan. Pumindot ng araw para magdagdag ng tala.",
     "more_one": "{{count}} pa",
     "more_other": "{{count}} pa"
+  },
+  "mySale": {
+    "title": "Mga bahay na ibinebenta mo",
+    "menu": "Pagbebenta ng bahay mo",
+    "intro": "Tingnan kung nasaan na ang bawat bentahan at makipag-usap sa agent mo.",
+    "emptyTitle": "Wala ka pang ibinebentang bahay",
+    "emptyHint": "Itanong kung magkano maibebenta ang bahay mo habang naka-log in. Dito lalabas ang hiling mo at ang mga sagot ng agent.",
+    "loginHint": "Gusto mo bang subaybayan ang hiling mo at magmensahe sa agent dito sa site? Mag-log in muna bago ipadala.",
+    "loginReason": "Mag-log in para masubaybayan ang pagbebenta ng bahay mo.",
+    "follow": "Subaybayan ang hiling mo",
+    "loading": "Nilo-load ang mga bahay mo",
+    "more": "Magpakita ng iba pang bahay",
+    "numbers": "Tingnan ang lagay nito",
+    "noNumbersTitle": "Wala pang maipapakitang bilang",
+    "noNumbersHint": "Lalabas ang mga ito kapag nailagay na ng agent mo ang bahay sa site.",
+    "asked": "Itinanong mo kung magkano maibebenta ang bahay na ito.",
+    "ownerAsked": "Nagtanong kung magkano maibebenta ang bahay na ito.",
+    "owner": "May-ari",
+    "writeOwner": "Mensahe sa may-ari",
+    "noAccount": "Ipinadala ng may-aring ito ang form nang hindi naka-log in, kaya tawagan siya.",
+    "pickHome": "Bahay na naka-list para sa may-aring ito",
+    "link": "I-link ang naka-list na bahay",
+    "linkHint": "Makikita na ng may-ari ang bilang ng tumingin, nag-save at humiling bumisita. Nananatiling nakatago ang mga pangalan ng buyer.",
+    "linked": "Na-link na ang bahay. Makikita na ito ng may-ari.",
+    "unlink": "Alisin ang link",
+    "unlinked": "Inalis ang link ng bahay.",
+    "linkFailed": "Hindi namin ito na-save. Pakisubukan ulit.",
+    "steps": {
+      "label": "Kung nasaan na ang bentahan mo",
+      "received": "Natanggap ang hiling",
+      "agent": "Si {{name}} ang agent mo",
+      "agentNext": "May agent na hahawak nito",
+      "listed": "Ibinebenta na",
+      "homeNext": "Lalabas ang bahay mo sa site",
+      "done": "tapos na"
+    }
   }
 }
