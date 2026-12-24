@@ -58,6 +58,7 @@ import type {
   UpdateListingInput,
 } from '@homes/shared';
 import type { FastifyRequest } from 'fastify';
+import { EXCEL_TYPE } from '../../common/base/table-file';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
 import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
@@ -196,18 +197,16 @@ export class ListingsController {
   @Get('export')
   @Roles('AGENT', 'BROKER_ADMIN', 'ADMIN')
   @ApiCookieAuth()
-  @Header('Content-Type', 'text/csv; charset=utf-8')
-  @Header('Content-Disposition', 'attachment; filename="homes.csv"')
   @Header('Cache-Control', 'no-store')
-  @ApiOperation({ summary: 'CSV file with the homes that match the managed list filters' })
+  @ApiOperation({ summary: 'CSV or Excel file with the homes that match the managed list filters' })
   @ApiZodQuery(listingExportQuerySchema)
-  @ApiProduces('text/csv')
+  @ApiProduces('text/csv', EXCEL_TYPE)
   @ApiOkResponse({ schema: { type: 'string' } })
-  exportCsv(
+  exportFile(
     @Query(new ZodValidationPipe(listingExportQuerySchema)) query: ListingExportQuery,
     @CurrentUser() user: CurrentUserData,
   ) {
-    return this.listings.exportCsv(query, user);
+    return this.listings.exportFile(query, user);
   }
 
   @Public()

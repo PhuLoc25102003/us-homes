@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { assignedAgentSchema } from './agent';
-import { envelope } from './api';
+import { envelope, fileFormatSchema } from './api';
 import { openHouseSchema } from './open-house';
 import {
   cursorMetaSchema,
@@ -332,8 +332,10 @@ export const managedListingQuerySchema = pagePaginationSchema.extend({
 });
 export type ManagedListingQuery = z.infer<typeof managedListingQuerySchema>;
 
-/** File CSV lấy đúng những nhà đang lọc, không chia trang. */
-export const listingExportQuerySchema = managedListingQuerySchema.omit({ page: true, limit: true });
+/** File tải về lấy đúng những nhà đang lọc, không chia trang. */
+export const listingExportQuerySchema = managedListingQuerySchema
+  .omit({ page: true, limit: true })
+  .extend({ format: fileFormatSchema });
 export type ListingExportQuery = z.infer<typeof listingExportQuerySchema>;
 
 const bulkIdsSchema = z

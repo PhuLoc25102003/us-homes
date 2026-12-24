@@ -44,7 +44,8 @@ import {
   priceCutSince,
   REMOVED_ORDER,
 } from './listings.repository';
-import { listingsCsv } from './listings-csv';
+import { tableFile } from '../../common/base/table-file';
+import { listingsTable } from './listings-csv';
 import { toOpenHouse } from './open-houses.service';
 
 const isOnMarket = ({ status }: CardRow) => status === 'active' || status === 'pending';
@@ -353,7 +354,7 @@ export class ListingsService {
   }
 
   /** Đúng những nhà đang lọc, không chia trang. */
-  async exportCsv(query: ListingExportQuery, user: CurrentUserData): Promise<string> {
+  async exportFile(query: ListingExportQuery, user: CurrentUserData) {
     const { status } = query;
     const isRemoved = status === 'removed';
     const where = managedWhere(scopeOf(user), query, isRemoved);
@@ -362,7 +363,7 @@ export class ListingsService {
       orderOf(query),
       MAX_EXPORT_HOMES,
     );
-    return listingsCsv(rows);
+    return tableFile('homes', query.format, listingsTable(rows));
   }
 
   /** Agent chỉ đứng tên nhà của mình. ADMIN không đọc được tin của khách nên không đứng tên nhà. */

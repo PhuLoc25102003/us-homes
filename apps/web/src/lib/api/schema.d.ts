@@ -901,8 +901,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** CSV file with the homes that match the managed list filters */
-        get: operations["ListingsController_exportCsv"];
+        /** CSV or Excel file with the homes that match the managed list filters */
+        get: operations["ListingsController_exportFile"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1405,8 +1405,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** CSV file with the newest leads of the brokerage */
-        get: operations["LeadsController_exportCsv"];
+        /** CSV or Excel file with the newest leads of the brokerage */
+        get: operations["LeadsController_exportFile"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4222,7 +4222,7 @@ export interface operations {
             };
         };
     };
-    ListingsController_exportCsv: {
+    ListingsController_exportFile: {
         parameters: {
             query?: {
                 text?: string;
@@ -4230,6 +4230,7 @@ export interface operations {
                 agentId?: string;
                 needs?: "photos" | "details" | "quiet";
                 sort?: "newest" | "priceHigh" | "priceLow" | "messages" | "saves";
+                format?: "csv" | "xlsx";
             };
             header?: never;
             path?: never;
@@ -4243,6 +4244,7 @@ export interface operations {
                 };
                 content: {
                     "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
         };
@@ -5737,10 +5739,11 @@ export interface operations {
             };
         };
     };
-    LeadsController_exportCsv: {
+    LeadsController_exportFile: {
         parameters: {
             query?: {
                 locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                format?: "csv" | "xlsx";
             };
             header?: never;
             path?: never;
@@ -5754,6 +5757,7 @@ export interface operations {
                 };
                 content: {
                     "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
         };

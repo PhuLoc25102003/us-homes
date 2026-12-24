@@ -8,7 +8,7 @@ import {
   RESULT_DAYS,
   UPCOMING_TOUR_DAYS,
   type AddClientInput,
-  type AppLocale,
+  type LeadExportQuery,
   type CreateLeadInput,
   type LeadQuery,
   type InboxSearch,
@@ -24,7 +24,8 @@ import { AuditService } from '../../infrastructure/audit/audit.service';
 import { TurnstileService } from '../../infrastructure/turnstile/turnstile.service';
 import { BrokeragesService } from '../brokerages/brokerages.service';
 import { SellerRequestsService } from '../seller-requests/seller-requests.service';
-import { leadsCsv } from './leads-csv';
+import { tableFile } from '../../common/base/table-file';
+import { leadsTable } from './leads-csv';
 import { leadNotFound, scopeOf } from './lead-access';
 import { LeadsRepository, toTour } from './leads.repository';
 
@@ -151,7 +152,7 @@ export class LeadsService {
     return { ...page, data: page.data.map(toLead) };
   }
 
-  async exportCsv(locale: AppLocale, user: CurrentUserData, ip: string): Promise<string> {
+  async exportFile({ locale, format }: LeadExportQuery, user: CurrentUserData, ip: string) {
     const rows = await this.leads.forExport(scopeOf(user), LEAD_EXPORT_LIMIT);
     await this.audit.record({
       actorId: user.id,
@@ -161,7 +162,7 @@ export class LeadsService {
       ip,
       meta: { count: rows.length },
     });
-    return leadsCsv(rows, locale);
+    return tableFile('clients', format, leadsTable(rows, locale));
   }
 
   /** Xem danh sách lead là thao tác nhạy cảm nên ghi nhật ký. */
