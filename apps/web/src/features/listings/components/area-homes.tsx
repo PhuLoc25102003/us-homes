@@ -72,7 +72,7 @@ export function AreaHomes({ area, locale, t }: { area: Area; locale: Locale; t: 
                 {lowest === null ? null : <Fact label={t('area.from')}>{formatUsd(lowest)}</Fact>}
                 {openHouses > 0 ? <Fact label={t('area.openHouses')}>{openHouses}</Fact> : null}
               </dl>
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-3 max-sm:*:w-full">
                 <Button asChild variant="highlight">
                   <AppLink href={mapPath}>{t('area.map')}</AppLink>
                 </Button>

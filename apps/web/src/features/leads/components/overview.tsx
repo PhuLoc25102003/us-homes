@@ -16,7 +16,7 @@ import { Results } from './results';
 import { Workload } from './workload';
 
 /**
- * Agent: ai đang chờ mình và sắp tới mình đi đâu. Quản lý: ai trong công ty đang nhiều khách chờ.
+ * Agent: sắp tới mình đi đâu và ai đang chờ mình. Quản lý: ai trong công ty đang nhiều khách chờ.
  * `homes`: nhà được hỏi nhiều.
  */
 export function OverviewPanel({ homes }: { homes: ReactNode }) {
@@ -72,16 +72,11 @@ export function OverviewPanel({ homes }: { homes: ReactNode }) {
           },
         ]}
       />
-      <div className="grid items-start gap-6 xl:grid-cols-2">
+      {/* Phần trống không hiện. Còn lẻ một phần trước biểu đồ thì nó rộng cả hàng. */}
+      <div className="grid items-start gap-6 xl:grid-cols-2 xl:[&>:nth-last-child(2):nth-child(odd)]:col-span-2">
+        {agents ? null : <NextTours />}
         {dueLeads > 0 ? <DueClients /> : null}
-        {agents ? (
-          <Workload {...agents} />
-        ) : (
-          <>
-            <WaitingClients />
-            <NextTours />
-          </>
-        )}
+        {agents ? <Workload {...agents} /> : <WaitingClients />}
         {homes}
         <Results results={results} />
         <div className="grid xl:col-span-2">

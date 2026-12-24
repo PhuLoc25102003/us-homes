@@ -484,3 +484,21 @@ Người bán gửi form xong thì chỉ biết chờ điện thoại, và công
 **Kỹ thuật:** dùng lại khung trò chuyện, ô nhập và báo cáo chủ nhà đã có. Yêu cầu gửi lúc chưa đăng nhập không tự nối vào tài khoản về sau, vì form không hỏi email nên không chứng minh được là của ai.
 
 **Không làm:** chủ nhà tự đăng hay tự sửa nhà, gửi giấy tờ, ký tên trên web.
+
+## Y. Rà soát luồng dùng hằng ngày
+
+Đi lại từng việc của khách, chủ nhà, agent và quản lý, sửa chỗ phải bấm thừa hoặc dễ mất việc đang làm.
+
+**Tiêu chí**
+
+- [x] Hộp thư gom tin của cùng một khách (trùng email hoặc số điện thoại) thành một dòng, đổi giữa các tin ngay ở đầu cuộc trò chuyện. Ô trả lời nằm sẵn bên dưới, chữ viết dở được giữ khi mở tin khác rồi quay lại.
+- [x] Đã đăng nhập thì form liên hệ có sẵn tên, email; gửi xong có đường tới cuộc trò chuyện. Chưa đăng nhập thì được mời tạo tài khoản.
+- [x] Nhắn được cho agent từ trang của họ, chọn căn muốn hỏi.
+- [x] Khách và chủ nhà nhắn tối đa 20 lời mỗi phút, đủ cho người gõ từng câu ngắn.
+- [x] Rời trang sửa nhà khi chưa lưu thì được hỏi; trang có đường sang bản khách xem. Người phụ trách mở trang công khai thấy nút sửa thay cho form liên hệ.
+- [x] Lịch tự cập nhật khi khách đổi giờ. Đặt giờ xem nhà trước 8:00 hoặc sau 20:00 thì nhắc kiểm tra lại.
+- [x] Nhật ký gộp việc giống hệt làm liền nhau; quản lý mở được khách từ nhật ký, còn tên khách thì không nằm trong nhật ký.
+- [x] Nhân viên: mọi việc của một người nằm trong một nút "…".
+- [x] Dữ liệu nhiều: chỉ gom những tin đã tải, tải thêm thì gom tiếp; hộp chọn nhà ở trang agent gồm trang nhà đầu tiên.
+
+**Không làm:** chặn nút Back của trình duyệt khi form chưa lưu, vì Next.js không cho chặn an toàn.

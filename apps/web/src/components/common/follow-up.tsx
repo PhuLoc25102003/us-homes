@@ -37,12 +37,12 @@ export function FollowUp({ about, status, outcome, note, remindOn, followUp }: P
   return (
     <div className="flex flex-col mt-2 gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <fieldset className="flex max-w-full rounded-full bg-surface-muted p-1">
+        <fieldset className="flex rounded-full max-sm:w-full bg-surface-muted p-1">
           <legend className="sr-only">{t('inbox.statusOf', { about })}</legend>
           {LEAD_STATUSES.map((value) => (
             <label
               key={value}
-              className="inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-small text-text-muted outline-offset-2 outline-focus transition-colors hover:text-text has-checked:bg-surface has-checked:font-medium has-checked:text-text has-checked:shadow-sm has-focus-visible:outline-3"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-4 text-small max-sm:flex-auto max-sm:px-2 text-text-muted outline-offset-2 outline-focus transition-colors hover:text-text has-checked:bg-surface has-checked:font-medium has-checked:text-text has-checked:shadow-sm has-focus-visible:outline-3"
             >
               <input
                 type="radio"
@@ -66,17 +66,19 @@ export function FollowUp({ about, status, outcome, note, remindOn, followUp }: P
             </label>
           ))}
         </fieldset>
-        {draft === null ? (
-          <Button
-            variant="ghost"
-            onClick={() => setDraft(note)}
-            aria-label={t(note ? 'inbox.editNoteOf' : 'inbox.addNoteOf', { about })}
-          >
-            <NotebookPen aria-hidden className="size-5" />
-            {t(note ? 'inbox.editNote' : 'inbox.addNote')}
-          </Button>
-        ) : null}
-        <Reminder about={about} remindOn={remindOn} followUp={followUp} />
+        <div className="flex gap-2 max-sm:w-full max-sm:*:flex-1">
+          {draft === null ? (
+            <Button
+              variant="ghost"
+              onClick={() => setDraft(note)}
+              aria-label={t(note ? 'inbox.editNoteOf' : 'inbox.addNoteOf', { about })}
+            >
+              <NotebookPen aria-hidden className="size-5" />
+              {t(note ? 'inbox.editNote' : 'inbox.addNote')}
+            </Button>
+          ) : null}
+          <Reminder about={about} remindOn={remindOn} followUp={followUp} />
+        </div>
       </div>
       {status === 'closed' && outcome !== undefined ? (
         <Field className="max-w-full self-start sm:flex-row sm:items-center sm:gap-3">

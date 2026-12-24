@@ -266,6 +266,38 @@ test('filters show what is applied, pass axe when open and can be cleared', asyn
   await expect(page.getByText('12 homes', { exact: true })).toBeVisible();
 });
 
+test('on a phone one button opens every filter', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/homes?beds=3');
+  await settle(page);
+  await expect(page.getByRole('button', { name: 'Price', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Filters 1' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Filters' });
+  await dialog.getByRole('textbox', { name: 'Min price' }).fill('700000');
+  await expect(page).toHaveURL(/minPrice=700000/);
+  await expectAccessible(page);
+  await dialog.getByRole('button', { name: 'Show homes' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Filters 2' })).toBeFocused();
+});
+
+test('a visitor writes to an agent from the agent page', async ({ page }) => {
+  await page.goto('/agents');
+  await page.getByRole('main').getByRole('link', { name: 'Demo Agent' }).first().click();
+  await settle(page);
+  await page.getByRole('button', { name: 'Message Demo Agent' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Message Demo Agent' });
+  await dialog.getByLabel('Your name').fill('Ann Lee');
+  await dialog.getByLabel('Email').fill('ann@example.com');
+  await dialog.getByRole('button', { name: 'Send message' }).click();
+  await expect(dialog.getByText('Choose the home you are asking about.')).toBeVisible();
+  await expectAccessible(page);
+  await dialog.getByRole('combobox').first().click();
+  await page.getByRole('option').nth(1).click();
+  await dialog.getByRole('button', { name: 'Send message' }).click();
+  await expect(dialog.getByText('Message sent.')).toBeVisible();
+});
+
 test('more filters narrow the list, and an empty search says which filter to remove', async ({
   page,
 }) => {

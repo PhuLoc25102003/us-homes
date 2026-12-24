@@ -38,7 +38,7 @@ export function LockAccount({ name, isLocked, setLocked }: Props) {
         <AlertDialogTitle>{t(`users.${action}.title`, { name })}</AlertDialogTitle>
         <AlertDialogDescription>{t(`users.${action}.hint`)}</AlertDialogDescription>
         <FieldError>{setLocked.isError ? t('staff.changeError') : null}</FieldError>
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2 max-sm:*:flex-auto">
           <AlertDialogCancel asChild>
             <Button variant="secondary">{t('staff.cancel')}</Button>
           </AlertDialogCancel>

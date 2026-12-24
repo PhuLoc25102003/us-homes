@@ -15,7 +15,7 @@ import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorat
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
-import { AccountThrottle, AuthThrottlerGuard } from '../auth/auth-throttler.guard';
+import { AuthThrottlerGuard, ChatThrottle } from '../auth/auth-throttler.guard';
 import { SalesService } from './sales.service';
 
 /** Nhà mà chính người gọi đang muốn bán. */
@@ -48,7 +48,7 @@ export class MySalesController {
   /** Giới hạn theo người vì có thể gửi mail cho agent. */
   @Post(':id/replies')
   @UseGuards(AuthThrottlerGuard)
-  @AccountThrottle()
+  @ChatThrottle()
   @ApiOperation({ summary: 'Write to the agent about a home the caller wants to sell' })
   @ApiZodBody(replyLeadSchema)
   @ApiZodResponse(leadReplyResponseSchema, 201)

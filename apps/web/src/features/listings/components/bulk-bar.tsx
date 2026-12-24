@@ -102,7 +102,7 @@ export function BulkBar({ homes, canAssign, onClear }: Props) {
           <AlertDialogTitle>{t('bulk.removeTitle', { count })}</AlertDialogTitle>
           <AlertDialogDescription>{t('manage.removeHint')}</AlertDialogDescription>
           <FieldError>{failed}</FieldError>
-          <div className="flex flex-wrap justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2 max-sm:*:flex-auto">
             <AlertDialogCancel asChild>
               <Button variant="secondary">{t('bulk.keep')}</Button>
             </AlertDialogCancel>

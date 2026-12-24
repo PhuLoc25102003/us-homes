@@ -3901,7 +3901,7 @@ export interface operations {
                             subject: {
                                 id: string;
                                 /** @enum {string} */
-                                kind: "home" | "person";
+                                kind: "home" | "person" | "client";
                                 label: string;
                                 isDeleted: boolean;
                             } | null;
@@ -3949,7 +3949,7 @@ export interface operations {
                             subject: {
                                 id: string;
                                 /** @enum {string} */
-                                kind: "home" | "person";
+                                kind: "home" | "person" | "client";
                                 label: string;
                                 isDeleted: boolean;
                             } | null;

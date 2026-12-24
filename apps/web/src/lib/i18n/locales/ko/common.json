@@ -115,7 +115,8 @@
     "downUsd": "계약금(다운페이먼트)($)",
     "downUsdHint": "비워 두면 가격의 20%로 계산합니다. {{years}}년 대출, 금리 {{rate}}%.",
     "monthlyUpTo": "월 최대 {{price}}",
-    "monthlyWithDown": "월 최대 {{price}}, 다운페이먼트 {{down}}"
+    "monthlyWithDown": "월 최대 {{price}}, 다운페이먼트 {{down}}",
+    "show": "집 보기"
   },
   "listing": {
     "beds_other": "침실 {{count}}",
@@ -441,8 +442,14 @@
       "phone": "10자리 미국 전화번호를 입력하세요.",
       "message": "최대 2,000자까지 입력할 수 있습니다.",
       "tourDate": "내일부터 30일 이내의 날짜를 선택하세요.",
-      "contactConsent": "에이전트가 전화나 문자로 연락할 수 있도록 이 칸을 선택하세요."
-    }
+      "contactConsent": "에이전트가 전화나 문자로 연락할 수 있도록 이 칸을 선택하세요.",
+      "home": "문의할 집을 선택하세요."
+    },
+    "home": "어느 집에 대한 문의인가요?",
+    "chooseHome": "집을 선택하세요",
+    "openChat": "대화 열기",
+    "join": "계정 만들기",
+    "joinHint": "같은 이메일로 계정을 만들면 여기에서 답변을 볼 수 있습니다."
   },
   "map": {
     "label": "집 지도",
@@ -484,7 +491,8 @@
     "noMatchHint": "철자를 확인하거나 다른 지역을 선택하세요.",
     "showAll": "모든 에이전트 보기",
     "showMore": "에이전트 더 보기",
-    "found_other": "에이전트 {{count}}명"
+    "found_other": "에이전트 {{count}}명",
+    "message": "{{name}}에게 메시지 보내기"
   },
   "sell": {
     "title": "내 집은 얼마에 팔릴까요?",
@@ -538,7 +546,9 @@
       "homes": "집",
       "profile": "프로필",
       "saved": "저장",
-      "settings": "계정"
+      "settings": "계정",
+      "messages": "메시지",
+      "selling": "집 팔기"
     },
     "users": "사용자",
     "activity": "활동"
@@ -564,7 +574,6 @@
     "contacted_other": "{{count}}명 연락 완료",
     "popular": "문의가 많은 집",
     "popularHint": "현재 판매 중, 메시지가 많은 순입니다.",
-    "popularEmpty": "판매 중인 집에 아직 메시지나 저장이 없습니다.",
     "allHomes": "판매 중인 집 모두 보기",
     "youWaiting_zero": "답변을 기다리는 사람이 없습니다",
     "youWaiting_other": "{{count}}명이 답변을 기다리고 있습니다",
@@ -573,7 +582,6 @@
     "openInbox": "답변하기",
     "clients": "답변할 구매자",
     "clientsHint": "최신순입니다.",
-    "clientsEmpty": "모든 구매자에게 답변했습니다.",
     "allClients": "받은 메시지에서 보기",
     "nextTours": "다음 방문 일정",
     "nextToursHint": "가까운 날짜순입니다.",
@@ -700,7 +708,11 @@
     "removedTab": "내린 집",
     "removedOn": "내린 날짜",
     "noneRemovedTitle": "내린 집이 없습니다",
-    "noneRemovedHint": "내린 집은 복원할 수 있도록 여기에 보관됩니다."
+    "noneRemovedHint": "내린 집은 복원할 수 있도록 여기에 보관됩니다.",
+    "viewLive": "사이트에서 보기",
+    "yours": "담당 중인 집입니다",
+    "yoursHint": "구매자에게는 여기에 문의 양식이 보입니다.",
+    "editThis": "이 집 수정"
   },
   "inbox": {
     "title": "받은 메시지",
@@ -714,7 +726,6 @@
     "sellersEmptyHint": "집주인이 예상 가격을 요청하면 여기에 표시됩니다.",
     "removedHome": "{{address}}(내림)",
     "filter": "상태로 필터링",
-    "all": "전체",
     "status": {
       "new": "신규",
       "contacted": "연락 완료",
@@ -755,7 +766,9 @@
     "copyEmail": "이메일 {{email}} 복사",
     "emailCopied": "이메일 주소를 복사했습니다.",
     "emailCopyFailed": "주소를 복사하지 못했습니다. 직접 선택해 복사하세요.",
-    "newMail": "새 메시지가 있습니다. 보기"
+    "newMail": "새 메시지가 있습니다. 보기",
+    "otherMessages": "{{name}}님의 메시지",
+    "moreFromClient_other": "메시지 {{count}}개 더"
   },
   "profile": {
     "photoTitle": "사진",
@@ -847,7 +860,7 @@
     "email": "이메일",
     "dataTitle": "내 데이터",
     "dataHint": "계정 정보, 저장한 집, 저장한 검색, 로그인 기록, 에이전트에게 보낸 메시지의 사본을 다운로드하세요.",
-    "dataExcluded": "집 팔기 페이지에서 보낸 요청은 이메일을 묻지 않으므로 이 파일에 포함되지 않습니다. 양식에 입력한 이름과 전화번호도 제외됩니다.",
+    "dataExcluded": "로그인하지 않고 보낸 집 판매 요청은 이 파일에 포함되지 않습니다. 양식에 입력한 이름과 전화번호도 제외됩니다.",
     "download": "내 데이터 다운로드",
     "downloaded": "데이터를 다운로드했습니다.",
     "downloadFailed": "데이터를 준비하지 못했습니다. 다시 시도해 주세요.",
@@ -967,7 +980,8 @@
     "detail": "직원",
     "search": "이름",
     "noMatchHint": "이름의 일부를 입력하거나 전체를 선택하세요.",
-    "lockedBySupport": "사이트 지원팀이 잠근 계정이므로 지원팀만 잠금을 풀 수 있습니다."
+    "lockedBySupport": "사이트 지원팀이 잠근 계정이므로 지원팀만 잠금을 풀 수 있습니다.",
+    "actions": "{{name}} 관련 작업"
   },
   "join": {
     "pageTitle": "중개회사 참여",
@@ -1443,7 +1457,9 @@
       "seller_request_reply": "판매자에게 메시지를 보냄",
       "seller_request_listing": "등록한 집을 판매자에게 연결함"
     },
-    "linkedHome": "연결된 집"
+    "linkedHome": "연결된 집",
+    "openClient": "고객 열기",
+    "times_other": "{{count}}회"
   },
   "assign": {
     "label": "담당자",
@@ -1510,7 +1526,9 @@
     "ended": "{{name}}에서 로그아웃했습니다.",
     "endOthers": "다른 모든 기기에서 로그아웃",
     "othersEnded": "다른 모든 기기에서 로그아웃했습니다.",
-    "endFailed": "그 기기는 아직 로그인되어 있습니다. 다시 시도해 주세요."
+    "endFailed": "그 기기는 아직 로그인되어 있습니다. 다시 시도해 주세요.",
+    "showAll": "기기 {{total}}대 모두 보기",
+    "showFewer": "간단히 보기"
   },
   "sent": {
     "title": "보낸 메시지",
@@ -1553,23 +1571,16 @@
     "clear": "알림 삭제"
   },
   "reply": {
-    "write": "답장 쓰기",
     "writeTo": "답장 쓰기: {{name}}",
-    "title": "{{name}} 님에게 답장",
     "hint": "시작 문구를 고르고 원하는 대로 고치세요. 이메일은 대신 보내 드립니다. 고객이 이메일로 답하면 내 메일함으로 오고, 사이트에서 답하면 여기에 표시됩니다.",
     "pick": "시작 문구",
-    "text": "답장 내용",
     "hello": "{{name}} 님, 안녕하세요.",
-    "email": "이메일 보내기",
     "sms": "문자 메시지에서 열기",
     "copy": "텍스트 복사",
     "copied": "텍스트를 복사했습니다.",
     "copyFailed": "복사하지 못했습니다. 텍스트를 선택해 직접 복사하세요.",
     "noTexts": "이 고객은 문자 수신에 동의하지 않았습니다. 전화나 이메일로 연락하세요.",
     "templates": {
-      "blank": {
-        "label": "직접 쓰기"
-      },
       "available": {
         "label": "아직 판매 중",
         "text": "메시지 감사합니다. {{address}} 주택은 아직 판매 중입니다. 어떤 점이 궁금하신가요? 언제 통화가 편하신가요?"
@@ -1588,11 +1599,11 @@
       }
     },
     "hintNoEmail": "이 고객은 이메일을 남기지 않았습니다. 시작 문구를 고른 뒤 내 휴대폰으로 보내세요.",
-    "sent": "{{email}}(으)로 이메일을 보냈습니다.",
     "sentOnSite": "{{name}} 님은 사이트의 메시지에서 볼 수 있습니다. 이메일은 전송되지 않았습니다.",
-    "failed": "이메일이 전송되지 않았습니다. 작성한 글은 그대로 있습니다. 다시 시도하거나 복사해서 직접 보내세요.",
     "cut": "답장 {{total}}개 중 최신 {{shown}}개 표시",
-    "formerStaff": "이전 직원"
+    "formerStaff": "이전 직원",
+    "more": "더 보기",
+    "moreOf": "{{name}}님에게 답하는 다른 방법"
   },
   "visitTime": {
     "when": "방문: {{when}}",
@@ -1622,7 +1633,8 @@
       "waiting": "에이전트가 답변을 기다리고 있습니다.",
       "accepted": "이 시간을 확인하셨습니다",
       "declined": "다른 시간을 요청하셨습니다"
-    }
+    },
+    "unusual": "오전 8시 이전이거나 오후 8시 이후입니다. 저장하기 전에 시간을 확인하세요."
   },
   "client": {
     "add": "고객 추가",
@@ -1885,7 +1897,6 @@
   },
   "results": {
     "title": "구매자 결과",
-    "empty": "받은 메시지함에서 구매자를 종료하고 결과를 선택하세요. 이유가 여기에 집계됩니다.",
     "none": "미입력",
     "ask": "결과는 어떻게 되었나요?",
     "askOf": "{{about}} 고객의 결과는 어떻게 되었나요?",
@@ -1969,5 +1980,11 @@
       "homeNext": "집이 사이트에 등록됩니다",
       "done": "완료"
     }
+  },
+  "leave": {
+    "title": "저장하지 않고 나갈까요?",
+    "hint": "이 페이지에서 변경한 내용이 사라집니다.",
+    "go": "저장하지 않고 나가기",
+    "stay": "계속 수정"
   }
 }

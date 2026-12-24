@@ -111,6 +111,40 @@ it('quản lý B không thấy lịch sử của A; ADMIN thấy hết; ADMIN s�
   await http().get(url).set(a.agent.auth).expect(200);
 });
 
+it('quản lý có đường tới hồ sơ khách của công ty mình; ADMIN và công ty khác thì không', async () => {
+  const a = await createCompany();
+  const b = await createCompany();
+  const home = await createListing(app, { agentId: a.agent.id, brokerageId: a.brokerageId });
+  const lead = await prisma.lead.create({
+    data: {
+      listingId: home.id,
+      brokerageId: a.brokerageId,
+      name: 'Secret Buyer',
+      email: 'secret@example.com',
+    },
+  });
+  const log = (brokerageId: string) =>
+    prisma.auditLog.create({
+      data: { action: 'lead.update', entity: 'lead', entityId: lead.id, brokerageId },
+    });
+  await log(a.brokerageId);
+  // Dòng ghi sai công ty cũng không lộ khách của công ty khác.
+  await log(b.brokerageId);
+  const subjectOf = async (user: User) => {
+    const { body, text } = await activity(user).expect(200);
+    expect(text).not.toMatch(/Secret|secret@/);
+    return body.data[0].subject;
+  };
+  expect(await subjectOf(a.manager)).toEqual({
+    id: lead.id,
+    kind: 'client',
+    label: '',
+    isDeleted: false,
+  });
+  expect(await subjectOf(b.manager)).toBeNull();
+  expect(await subjectOf(await createUser(app, { role: 'ADMIN' }))).toBeNull();
+});
+
 it('khách 401; người mua và agent 403; quản lý chưa có công ty nhận danh sách trống', async () => {
   const { agent } = await createCompany();
   await http().get('/api/v1/activity').expect(401);

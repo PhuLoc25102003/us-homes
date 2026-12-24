@@ -49,8 +49,12 @@ export class ActivityRepository extends BaseRepository {
   }
 
   /** Tính cả người và nhà đã xoá: lịch sử vẫn phải đọc được. */
-  async findNames(userIds: string[], listingIds: string[]) {
-    const [users, listings] = await Promise.all([
+  async findNames(
+    userIds: string[],
+    listingIds: string[],
+    leads: { ids: string[]; brokerageId: string } | null,
+  ) {
+    const [users, listings, clients] = await Promise.all([
       this.prisma.user.findMany({
         where: { id: { in: userIds } },
         select: { id: true, displayName: true, deletedAt: true },
@@ -59,8 +63,15 @@ export class ActivityRepository extends BaseRepository {
         where: { id: { in: listingIds } },
         select: { id: true, addressLine: true, deletedAt: true },
       }),
+      leads
+        ? this.prisma.lead.findMany({
+            where: { id: { in: leads.ids }, brokerageId: leads.brokerageId },
+            select: { id: true },
+          })
+        : [],
     ]);
     return {
+      clients: new Map(clients.map(({ id }) => [id, { label: '', isDeleted: false }])),
       users: new Map(
         users.map((row) => [row.id, { label: row.displayName, isDeleted: row.deletedAt !== null }]),
       ),

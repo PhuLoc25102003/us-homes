@@ -146,7 +146,24 @@ function ActionIcon({ action }: Pick<Activity, 'action'>) {
   );
 }
 
-function Row({ action, at, actorName, subject, changes, showsSubject }: RowProps) {
+/** Việc làm lặp lại liền nhau, như thêm mười tấm ảnh, gom thành một dòng. Việc có giá trị cũ và mới thì giữ riêng. */
+export function groupRepeats(items: Activity[]): Activity[][] {
+  const groups: Activity[][] = [];
+  for (const item of items) {
+    const group = groups.at(-1);
+    const last = group?.[0];
+    const isRepeat =
+      last?.action === item.action &&
+      last.actorName === item.actorName &&
+      last.subject?.id === item.subject?.id &&
+      last.changes.length + item.changes.length === 0;
+    if (group && isRepeat) group.push(item);
+    else groups.push([item]);
+  }
+  return groups;
+}
+
+function Row({ action, at, actorName, subject, changes, showsSubject, count }: RowProps) {
   const { t } = useTranslation();
   const toPath = useLocalePath();
   const canOpen = subject?.kind === 'home' && !subject.isDeleted;
@@ -156,7 +173,17 @@ function Row({ action, at, actorName, subject, changes, showsSubject }: RowProps
       <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-6 gap-y-1">
         <p className="min-w-0 break-words">
           <span className="font-medium">{t(`activity.actions.${keyOf(action)}`)}</span>
-          {showsSubject && subject ? (
+          {showsSubject && subject?.kind === 'client' ? (
+            <>
+              {': '}
+              <AppLink
+                href={toPath(routes.client(subject.id))}
+                className="relative underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-2.5"
+              >
+                {t('activity.openClient')}
+              </AppLink>
+            </>
+          ) : showsSubject && subject ? (
             <>
               {': '}
               {canOpen ? (
@@ -170,6 +197,11 @@ function Row({ action, at, actorName, subject, changes, showsSubject }: RowProps
                 subject.label
               )}
             </>
+          ) : null}
+          {count > 1 ? (
+            <span className="ms-2 inline-block rounded-full bg-surface-muted px-2 text-small text-text-muted">
+              {t('activity.times', { count })}
+            </span>
           ) : null}
         </p>
         <p className="text-small text-text-muted">
@@ -187,6 +219,8 @@ function Row({ action, at, actorName, subject, changes, showsSubject }: RowProps
 
 interface RowProps extends Omit<Activity, 'id'> {
   showsSubject: boolean;
+  /** Làm bao nhiêu lần liền nhau; `at` là lần mới nhất. */
+  count: number;
 }
 
 function List({
@@ -200,12 +234,15 @@ function List({
   return (
     <MessageList
       query={query}
+      groupBy={groupRepeats}
       emptyTitle={t('activity.emptyTitle')}
       emptyHint={t('activity.emptyHint')}
       loadingLabel={t('activity.loading')}
       moreLabel={t('activity.loadMore')}
     >
-      {({ id, ...item }) => <Row key={id} {...item} showsSubject={showsSubject} />}
+      {({ id, ...item }, group) => (
+        <Row key={id} {...item} count={group.length} showsSubject={showsSubject} />
+      )}
     </MessageList>
   );
 }

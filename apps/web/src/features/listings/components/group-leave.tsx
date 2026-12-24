@@ -29,7 +29,7 @@ export function GroupLeave() {
           <AlertDialogTitle>{t('together.leaveTitle')}</AlertDialogTitle>
           <AlertDialogDescription>{t('together.leaveHint')}</AlertDialogDescription>
           <FieldError>{leave.isError ? t('together.leaveFailed') : null}</FieldError>
-          <div className="flex flex-wrap justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2 max-sm:*:flex-auto">
             <AlertDialogCancel asChild>
               <Button variant="secondary">{t('together.leaveCancel')}</Button>
             </AlertDialogCancel>

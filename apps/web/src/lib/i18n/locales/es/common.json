@@ -119,7 +119,8 @@
     "downUsd": "Enganche ($)",
     "downUsdHint": "Vacío significa 20% del precio. Préstamo a {{years}} años al {{rate}}%.",
     "monthlyUpTo": "Hasta {{price}}/mes",
-    "monthlyWithDown": "Hasta {{price}}/mes, enganche de {{down}}"
+    "monthlyWithDown": "Hasta {{price}}/mes, enganche de {{down}}",
+    "show": "Ver casas"
   },
   "listing": {
     "beds_one": "{{count}} rec.",
@@ -453,8 +454,14 @@
       "phone": "Escribe un teléfono de EE. UU. de 10 dígitos.",
       "message": "Usa como máximo 2,000 caracteres.",
       "tourDate": "Elige un día entre mañana y los próximos 30 días.",
-      "contactConsent": "Marca esta casilla para que el agente pueda llamarte o escribirte."
-    }
+      "contactConsent": "Marca esta casilla para que el agente pueda llamarte o escribirte.",
+      "home": "Elige la casa sobre la que preguntas."
+    },
+    "home": "¿Sobre qué casa es?",
+    "chooseHome": "Elige una casa",
+    "openChat": "Abrir la conversación",
+    "join": "Crear una cuenta",
+    "joinHint": "Crea una cuenta con el mismo correo para leer la respuesta aquí."
   },
   "map": {
     "label": "Mapa de casas",
@@ -500,7 +507,8 @@
     "showAll": "Ver todos los agentes",
     "showMore": "Ver más agentes",
     "found_one": "{{count}} agente",
-    "found_other": "{{count}} agentes"
+    "found_other": "{{count}} agentes",
+    "message": "Escribir a {{name}}"
   },
   "sell": {
     "title": "¿En cuánto se vendería tu casa?",
@@ -554,7 +562,9 @@
       "homes": "Casas",
       "profile": "Perfil",
       "saved": "Guardadas",
-      "settings": "Cuenta"
+      "settings": "Cuenta",
+      "messages": "Mensajes",
+      "selling": "Vender"
     },
     "users": "Usuarios",
     "activity": "Actividad"
@@ -582,7 +592,6 @@
     "contacted_other": "{{count}} contactados",
     "popular": "Casas por las que preguntan",
     "popularHint": "En venta ahora, primero las que tienen más mensajes.",
-    "popularEmpty": "Aún no hay mensajes ni guardados en casas en venta.",
     "allHomes": "Ver todas las casas en venta",
     "youWaiting_zero": "Nadie espera una respuesta",
     "youWaiting_one": "{{count}} persona espera tu respuesta",
@@ -593,7 +602,6 @@
     "openInbox": "Responder",
     "clients": "Compradores por responder",
     "clientsHint": "Primero los más recientes.",
-    "clientsEmpty": "Ya respondiste a todos los compradores.",
     "allClients": "Verlos en tu bandeja",
     "nextTours": "Tus próximas visitas",
     "nextToursHint": "Primero las más cercanas.",
@@ -725,7 +733,11 @@
     "removedTab": "Quitadas",
     "removedOn": "Quitada el",
     "noneRemovedTitle": "No hay casas quitadas",
-    "noneRemovedHint": "Las casas que quitas esperan aquí, para que puedas restaurarlas."
+    "noneRemovedHint": "Las casas que quitas esperan aquí, para que puedas restaurarlas.",
+    "viewLive": "Ver en el sitio",
+    "yours": "Tú te encargas de esta casa",
+    "yoursHint": "Los compradores ven aquí el formulario de contacto.",
+    "editThis": "Editar esta casa"
   },
   "inbox": {
     "title": "Mensajes",
@@ -739,7 +751,6 @@
     "sellersEmptyHint": "Cuando un propietario pida un precio, la solicitud aparecerá aquí.",
     "removedHome": "{{address}} (quitada)",
     "filter": "Filtrar por estado",
-    "all": "Todos",
     "status": {
       "new": "Nuevo",
       "contacted": "Contactado",
@@ -782,7 +793,10 @@
     "copyEmail": "Copiar el correo {{email}}",
     "emailCopied": "Correo copiado.",
     "emailCopyFailed": "No pudimos copiar el correo. Selecciónalo y cópialo a mano.",
-    "newMail": "Hay mensajes nuevos. Verlos"
+    "newMail": "Hay mensajes nuevos. Verlos",
+    "otherMessages": "Mensajes de {{name}}",
+    "moreFromClient_one": "{{count}} mensaje más",
+    "moreFromClient_other": "{{count}} mensajes más"
   },
   "profile": {
     "photoTitle": "Foto",
@@ -874,7 +888,7 @@
     "email": "Correo electrónico",
     "dataTitle": "Tus datos",
     "dataHint": "Descarga una copia de los datos de tu cuenta, tus casas guardadas, búsquedas guardadas, inicios de sesión y los mensajes que enviaste a agentes.",
-    "dataExcluded": "Este archivo no incluye las solicitudes de la página de vender, porque ese formulario no pide un correo. Tampoco incluye los nombres y teléfonos escritos en los formularios.",
+    "dataExcluded": "Este archivo no incluye las solicitudes de venta que enviaste sin iniciar sesión. Tampoco incluye los nombres y teléfonos escritos en los formularios.",
     "download": "Descargar mis datos",
     "downloaded": "Tus datos se descargaron.",
     "downloadFailed": "No pudimos preparar tus datos. Inténtalo de nuevo.",
@@ -994,7 +1008,8 @@
     "detail": "Miembro del personal",
     "search": "Nombre",
     "noMatchHint": "Prueba con parte del nombre o elige ver a todos.",
-    "lockedBySupport": "El soporte del sitio bloqueó esta cuenta, así que solo ellos pueden desbloquearla."
+    "lockedBySupport": "El soporte del sitio bloqueó esta cuenta, así que solo ellos pueden desbloquearla.",
+    "actions": "Acciones para {{name}}"
   },
   "join": {
     "pageTitle": "Únete a una agencia",
@@ -1480,7 +1495,10 @@
       "seller_request_reply": "Mensaje enviado a un vendedor",
       "seller_request_listing": "Casa publicada vinculada a un vendedor"
     },
-    "linkedHome": "Casa vinculada"
+    "linkedHome": "Casa vinculada",
+    "openClient": "Abrir cliente",
+    "times_one": "{{count}} veces",
+    "times_other": "{{count}} veces"
   },
   "assign": {
     "label": "A cargo de",
@@ -1547,7 +1565,9 @@
     "ended": "Se cerró la sesión en {{name}}.",
     "endOthers": "Cerrar sesión en los demás dispositivos",
     "othersEnded": "Se cerró la sesión en los demás dispositivos.",
-    "endFailed": "Ese dispositivo sigue con la sesión abierta. Inténtalo de nuevo."
+    "endFailed": "Ese dispositivo sigue con la sesión abierta. Inténtalo de nuevo.",
+    "showAll": "Ver los {{total}} dispositivos",
+    "showFewer": "Ver menos"
   },
   "sent": {
     "title": "Tus mensajes",
@@ -1591,23 +1611,16 @@
     "clear": "Quitar recordatorio"
   },
   "reply": {
-    "write": "Escribir respuesta",
     "writeTo": "Escribir respuesta a {{name}}",
-    "title": "Responder a {{name}}",
     "hint": "Elige un texto inicial y cámbialo como quieras. Lo enviamos por correo. El cliente puede responder a ese correo, que llega a tu propio buzón, o escribir en el sitio, y lo verás aquí.",
     "pick": "Texto inicial",
-    "text": "Tu respuesta",
     "hello": "Hola, {{name}}:",
-    "email": "Enviar correo",
     "sms": "Abrir en mensajes de texto",
     "copy": "Copiar texto",
     "copied": "Texto copiado.",
     "copyFailed": "No pudimos copiar el texto. Selecciónalo y cópialo a mano.",
     "noTexts": "Este cliente no aceptó recibir mensajes de texto. Llámalo o escríbele un correo.",
     "templates": {
-      "blank": {
-        "label": "Escribir el mío"
-      },
       "available": {
         "label": "Sigue en venta",
         "text": "Gracias por tu mensaje. {{address}} sigue en venta. ¿Qué te gustaría saber y cuándo podemos hablar?"
@@ -1626,11 +1639,11 @@
       }
     },
     "hintNoEmail": "Este cliente no dejó correo. Elige un texto inicial y envíalo desde tu teléfono.",
-    "sent": "Correo enviado a {{email}}.",
     "sentOnSite": "{{name}} puede leerlo en sus mensajes del sitio. El correo no se envió.",
-    "failed": "El correo no se envió. Tu texto sigue aquí: inténtalo de nuevo, o cópialo y envíalo tú.",
     "cut": "Se muestran las {{shown}} respuestas más recientes de {{total}}",
-    "formerStaff": "Antiguo miembro del personal"
+    "formerStaff": "Antiguo miembro del personal",
+    "more": "Más",
+    "moreOf": "Otras formas de responder a {{name}}"
   },
   "visitTime": {
     "when": "Visita: {{when}}",
@@ -1660,7 +1673,8 @@
       "waiting": "Tu agente espera tu respuesta.",
       "accepted": "Confirmaste esta hora",
       "declined": "Pediste otra hora"
-    }
+    },
+    "unusual": "Es antes de las 8 a. m. o después de las 8 p. m. Revisa la hora antes de guardar."
   },
   "client": {
     "add": "Agregar cliente",
@@ -1940,7 +1954,6 @@
   },
   "results": {
     "title": "Cómo terminaron los compradores",
-    "empty": "Cierra un comprador en la bandeja y elige qué pasó. Los motivos se suman aquí.",
     "none": "Sin completar",
     "ask": "¿Qué pasó?",
     "askOf": "¿Qué pasó con {{about}}?",
@@ -2027,5 +2040,11 @@
       "homeNext": "Tu casa aparece en el sitio",
       "done": "hecho"
     }
+  },
+  "leave": {
+    "title": "¿Salir sin guardar?",
+    "hint": "Se perderán los cambios que hiciste en esta página.",
+    "go": "Salir sin guardar",
+    "stay": "Seguir editando"
   }
 }

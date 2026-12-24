@@ -121,7 +121,7 @@ Trong một cột, mọi phần cùng cấp phải cùng một kiểu. Không l�
 
 ## Khu tài khoản
 
-Người mua không có menu riêng: Saved homes là một trang như trang tìm nhà, dùng hết bề ngang. Header có hình trái tim mở "Saved homes" (rê chuột hiện tên, đang ở trang đó thì tô đầy) và nút chữ cái đầu của tên, mở ra tên, email, "Your messages", "Your account", "Log out"; trên điện thoại các mục này nằm trong menu của trang. Đăng xuất luôn hỏi lại (`LogoutDialog`).
+Người mua không có cột menu: bốn trang của họ (nhà đã lưu, tin nhắn, bán nhà, tài khoản) nối nhau bằng hàng tab đầu trang (`TabNav`), màn hẹp là thanh dưới đáy (`BottomBar`). Saved homes là một trang như trang tìm nhà, dùng hết bề ngang. Header có hình trái tim mở "Saved homes" (rê chuột hiện tên, đang ở trang đó thì tô đầy) và nút chữ cái đầu của tên, mở ra tên, email, "Your messages", "Your account", "Log out"; trên điện thoại các mục này nằm trong menu của trang. Đăng xuất luôn hỏi lại (`LogoutDialog`).
 
 Nhân viên có khu làm việc. Từ 1024 px: cột menu 13rem bên trái, dính khi cuộn, có tên và vai trò, chia hai nhóm "Work" và "Personal". Hẹp hơn: thanh dưới đáy, tối đa 5 ô; nhiều hơn thì 4 ô và "More". Không dùng hàng tab cuộn ngang để đi giữa các trang: mục cuối bị khuất, không biết mình đang ở đâu.
 
@@ -141,9 +141,21 @@ Nhân viên có khu làm việc. Từ 1024 px: cột menu 13rem bên trái, dín
 - Menu ở ảnh đại diện không lặp lại cột bên trái: trong khu làm việc chỉ có tên và đăng xuất; ở trang công khai, nhân viên có thêm đường vào Overview và tài khoản.
 - Danh sách nhà của agent: địa chỉ trước, giá sau, vì agent tìm theo địa chỉ. Trang tìm nhà của khách thì giá trước.
 - Hai danh sách của cùng một trang (khách mua, chủ nhà) dùng công tắc `TabNav`.
+- Form dài đang sửa dở: thanh lưu dính ở đáy, và bấm link rời trang thì hỏi trước (`LeaveGuard`).
+- Thiết bị đang đăng nhập chỉ hiện 3 dòng, bấm mới thấy hết và cuộn trong khung.
 - Trang cài đặt chia phần bằng `SettingsSection`, đầu trang dùng `PageHeading`.
 
 Mọi danh sách quản lý có cùng phần đầu: một hàng gồm ô tìm, các ô lọc có viền và nút chính (`ListToolbar`), rồi một khung bo tròn chứa các lựa chọn chính như trạng thái hay vai trò (`ChipFilter`, `LinkFilter`). Danh sách bên dưới nằm trong một khung nền `surface` (`FRAME`), các dòng ngăn nhau bằng đường kẻ (người dùng chê bản không khung là không biết nhìn vào đâu). Mỗi dòng có một điểm neo bên trái (ảnh nhà, chữ cái đầu của tên, biểu tượng nhóm việc), tên đậm nhất, phần phụ nhỏ và xám; giá, vai trò, trạng thái nằm thành cột hoặc nhãn màu. Tìm kiếm đã lưu, bảng thông tin của một người (`FactList`), mỗi phần của form nhà và mỗi `SettingsSection` dùng cùng khung; không lồng khung trong khung. Dưới 1024 px các ô lọc gom vào một nút, khung lựa chọn vuốt ngang. Chân danh sách là `Pagination`: đang xem mục nào trên tổng số, và số trang nếu có hơn một trang.
+
+### Hàng nút và bộ lọc trên màn hẹp
+
+Không để nút rớt xuống dòng dưới rồi nằm lẻ một mình: người dùng chê lệch và kém thẩm mỹ.
+
+- Hai tới bốn nút ngang vai: `ActionRow` chia đều một hàng, màn hẹp thì chữ nằm dưới icon.
+- Nút chính đi một mình thì rộng hết hàng; đi cùng nút phụ thì chia đôi hàng.
+- Bộ lọc của hộp thư xếp lưới hai cột, thẳng mép với danh sách bên dưới.
+- Nhiều hơn bốn việc, hoặc việc lặp ở từng dòng của danh sách, thì gom vào nút "…" (`StaffMenu`).
+- Nút ở cuối hộp hỏi lại: đủ chỗ thì cùng hàng, không đủ thì mỗi nút rộng hết hàng.
 
 ### Dữ liệu nhiều thì sao
 
@@ -167,7 +179,7 @@ Mỗi danh sách, kể cả danh sách nhỏ, phải trả lời được câu n
 
 Mỗi vai trò có một câu hỏi, và câu trả lời nằm trong dải xanh đậm đầu trang (`FocusBand`): agent "ai đang chờ mình", quản lý "đội mình có theo kịp không", hỗ trợ hệ thống "ai chưa làm việc được". Dưới câu đó là một nút và bốn số phụ. Hết việc thì mặt trời của trang chủ hiện lên và nút biến mất. Tiêu đề trang vẫn dùng `PageHeading` như mọi trang tài khoản. Không xếp bốn ô số bằng nhau ở đầu trang: người dùng chê không biết nhìn vào đâu.
 
-Dưới dải đầu trang là danh sách của riêng vai trò (agent: khách cần trả lời, buổi hẹn; quản lý: việc của từng người; hỗ trợ: người cần nhắc, các công ty), rồi mới tới biểu đồ.
+Dưới dải đầu trang là danh sách của riêng vai trò (agent: khách cần trả lời, buổi hẹn; quản lý: việc của từng người; hỗ trợ: người cần nhắc, các công ty), rồi mới tới biểu đồ. Buổi hẹn sắp tới đứng đầu; phần không có gì để xem thì ẩn hẳn.
 
 ## Trang theo khu vực
 
@@ -179,7 +191,7 @@ Bấm vào là thấy nơi đang có nhà bán kèm số nhà, gõ thì lọc. E
 
 ## Trang tìm nhà
 
-Một ô nơi chốn hiểu thành phố, bang và ZIP: gõ thẳng vào ô, bên dưới là gợi ý kèm số nhà, giống ô ở trang chủ. Giá, phòng, loại nhà là nút mở bảng chọn; giá là thanh kéo hai đầu, thả tay mới tìm, có ô để gõ số chính xác; đang lọc thì nút hiện luôn điều kiện. Sắp xếp nằm cạnh kết quả, ẩn khi xem bản đồ. Nút lưu tìm kiếm và nút xoá chỉ hiện khi đang lọc.
+Một ô nơi chốn hiểu thành phố, bang và ZIP: gõ thẳng vào ô, bên dưới là gợi ý kèm số nhà, giống ô ở trang chủ. Từ 1024 px, giá, phòng, loại nhà là nút mở bảng chọn; hẹp hơn thì gom vào một nút "Filters" kèm số điều kiện đang bật, mở một hộp có đủ mọi điều kiện. Xem bản đồ từ 1024 px thì danh sách nằm bên trái, bản đồ bên phải; rê vào thẻ nào thì giá của căn đó sáng lên trên bản đồ. Giá là thanh kéo hai đầu, thả tay mới tìm, có ô để gõ số chính xác; đang lọc thì nút hiện luôn điều kiện. Sắp xếp nằm cạnh kết quả, ẩn khi xem bản đồ. Nút lưu tìm kiếm và nút xoá chỉ hiện khi đang lọc.
 
 ## Quy tắc
 

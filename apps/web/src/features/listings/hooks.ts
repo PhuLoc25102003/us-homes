@@ -415,8 +415,11 @@ export function useManagedListings(filter: ManagedFilter) {
   });
 }
 
-export function useManagedListing(id: string) {
-  return useQuery(managedListingOptions(id, browserApi));
+export function useManagedListing(
+  id: string,
+  options: { enabled?: boolean; retry?: boolean } = {},
+) {
+  return useQuery({ ...managedListingOptions(id, browserApi), ...options });
 }
 
 /** Nhà vừa đổi: tải lại mọi danh sách, và bỏ bản trang công khai mà router đang giữ. */

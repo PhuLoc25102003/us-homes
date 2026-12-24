@@ -60,7 +60,9 @@ function SentRow({ sent }: { sent: Sent }) {
 
 function WriteBack({ sent }: { sent: Sent }) {
   const { t } = useTranslation();
-  return <MessageComposer label={t('sent.yourMessage')} send={useWriteBack(sent)} />;
+  return (
+    <MessageComposer threadId={sent.id} label={t('sent.yourMessage')} send={useWriteBack(sent)} />
+  );
 }
 
 /** Lời hai bên, xen các lần agent gửi nhà theo đúng thứ tự thời gian. */

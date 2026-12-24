@@ -8,6 +8,7 @@ import { Fact } from '@/components/common/fact';
 import { JsonLd } from '@/components/common/json-ld';
 import { AgentPortrait } from '@/features/agents/components/agent-portrait';
 import { HomesByCity } from '@/features/listings/components/homes-by-city';
+import { MessageAgent } from '@/features/listings/components/message-agent';
 import { MoreAgentHomes } from '@/features/listings/components/more-agent-homes';
 import { groupByCity } from '@/features/listings/group-by-city';
 import { fetchAgentHomes } from '@/features/listings/queries';
@@ -143,6 +144,7 @@ export default async function AgentPage({ params }: Props) {
                 </Fact>
               </dl>
             ) : null}
+            {homes.length > 0 ? <MessageAgent name={agent.name} homes={homes} /> : null}
           </div>
         </div>
       </header>
