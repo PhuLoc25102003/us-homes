@@ -2086,6 +2086,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Mark some news as read */
+        put: operations["NotificationsController_read"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications/seen": {
         parameters: {
             query?: never;
@@ -2127,7 +2144,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** How many things to do on each day, for a month view */
+        /** First things to do and their number on each day, for a month view */
         get: operations["CalendarController_days"];
         put?: never;
         post?: never;
@@ -3086,6 +3103,13 @@ export interface operations {
                                 replyNote: string;
                             } | null;
                             createdAt: string;
+                            replies: {
+                                id: string;
+                                senderName: string | null;
+                                message: string;
+                                createdAt: string;
+                            }[];
+                            replyCount: number;
                         }[];
                         meta: {
                             nextCursor: string | null;
@@ -7509,8 +7533,10 @@ export interface operations {
                     "application/json": {
                         data: ({
                             id: string;
+                            key: string;
                             at: string;
                             isNew: boolean;
+                            isRead: boolean;
                             /** @constant */
                             kind: "price_cut";
                             home: {
@@ -7524,8 +7550,10 @@ export interface operations {
                             cutUsd: number;
                         } | {
                             id: string;
+                            key: string;
                             at: string;
                             isNew: boolean;
+                            isRead: boolean;
                             /** @constant */
                             kind: "home_status";
                             home: {
@@ -7539,8 +7567,10 @@ export interface operations {
                             status: "active" | "pending" | "sold" | "off_market";
                         } | {
                             id: string;
+                            key: string;
                             at: string;
                             isNew: boolean;
+                            isRead: boolean;
                             /** @constant */
                             kind: "open_house";
                             home: {
@@ -7554,8 +7584,25 @@ export interface operations {
                             timeZone: string;
                         } | {
                             id: string;
+                            key: string;
                             at: string;
                             isNew: boolean;
+                            isRead: boolean;
+                            /** @constant */
+                            kind: "agent_reply";
+                            home: {
+                                id: string;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                            };
+                        } | {
+                            id: string;
+                            key: string;
+                            at: string;
+                            isNew: boolean;
+                            isRead: boolean;
                             /** @constant */
                             kind: "new_client";
                             home: {
@@ -7568,8 +7615,10 @@ export interface operations {
                             leadId: string;
                         } | {
                             id: string;
+                            key: string;
                             at: string;
                             isNew: boolean;
+                            isRead: boolean;
                             /** @constant */
                             kind: "visit_reply";
                             home: {
@@ -7583,20 +7632,47 @@ export interface operations {
                             accepted: boolean;
                         } | {
                             id: string;
+                            key: string;
                             at: string;
                             isNew: boolean;
+                            isRead: boolean;
                             /** @constant */
                             kind: "homes_answered";
                             leadId: string;
                         } | {
                             id: string;
+                            key: string;
                             at: string;
                             isNew: boolean;
+                            isRead: boolean;
                             /** @constant */
                             kind: "seller_request";
                         })[];
                     };
                 };
+            };
+        };
+    };
+    NotificationsController_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    keys: string[];
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -7690,6 +7766,22 @@ export interface operations {
                         data: {
                             day: string;
                             count: number;
+                            items: {
+                                id: string;
+                                /** @enum {string} */
+                                kind: "timeOff" | "callBack" | "sellerCallBack" | "visit" | "openHouse" | "note";
+                                title: string;
+                                address: string | null;
+                                part: ("morning" | "afternoon" | "evening") | null;
+                                startsAt: string | null;
+                                endsAt: string | null;
+                                timeZone: ("America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu") | null;
+                                time: string | null;
+                                reply: ("waiting" | "accepted" | "declined") | null;
+                                agentName: string | null;
+                                leadId: string | null;
+                                listingId: string | null;
+                            }[];
                         }[];
                     };
                 };

@@ -151,8 +151,10 @@ export class OAuthService {
 
   /** Không ghi tham số gọi về hay nội dung token. */
   private logFailure(provider: OAuthProvider, error: unknown) {
-    const { name, code } = (error ?? {}) as { name?: unknown; code?: unknown };
-    this.logger.warn(`Đăng nhập ${provider} không thành: ${String(name)} ${String(code ?? '')}`);
+    // `error` là mã chuẩn OAuth, ví dụ `invalid_client` khi khoá trong `.env` sai.
+    const { name, code, error: reason } = (error ?? {}) as Record<string, unknown>;
+    const detail = [name, code, reason].filter((part) => typeof part === 'string').join(' ');
+    this.logger.warn(`Đăng nhập ${provider} không thành: ${detail}`);
   }
 
   private callbackUrl(name: OAuthProvider) {

@@ -2,7 +2,9 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Put } from '@nestjs/common
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   notificationListResponseSchema,
+  readNotificationsSchema,
   seenNotificationsSchema,
+  type ReadNotificationsInput,
   type SeenNotificationsInput,
 } from '@homes/shared';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
@@ -24,6 +26,17 @@ export class NotificationsController {
   @ApiZodResponse(notificationListResponseSchema)
   list(@CurrentUser() user: CurrentUserData) {
     return this.notifications.list(user);
+  }
+
+  @Put('read')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Mark some news as read' })
+  @ApiZodBody(readNotificationsSchema)
+  read(
+    @CurrentUser() user: CurrentUserData,
+    @Body(new ZodValidationPipe(readNotificationsSchema)) { keys }: ReadNotificationsInput,
+  ): Promise<void> {
+    return this.notifications.read(user.id, keys);
   }
 
   @Put('seen')

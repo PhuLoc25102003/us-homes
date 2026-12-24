@@ -7,6 +7,8 @@ import { clockSchema, timeZoneSchema } from './open-house';
 export const MAX_CALENDAR_DAYS = 42;
 /** Mỗi loại việc trong một ngày trả tối đa chừng này dòng. */
 export const MAX_CALENDAR_ITEMS = 100;
+/** Số việc ghi thẳng trong một ô của lịch tháng. */
+export const CALENDAR_DAY_PREVIEW = 3;
 
 /** `today`: hôm nay ở chỗ người xem. Cuộc gọi lại đã quá hạn được dồn về ngày này. */
 const calendarScopeSchema = z.object({
@@ -25,11 +27,6 @@ export const calendarDaysQuerySchema = calendarScopeSchema
     { path: ['to'], message: `Ask for at most ${MAX_CALENDAR_DAYS} days` },
   );
 export type CalendarDaysQuery = z.infer<typeof calendarDaysQuerySchema>;
-/** Ngày không có việc thì không có dòng. */
-export const calendarDaysResponseSchema = envelope(
-  z.array(z.object({ day: z.string(), count: z.number() })),
-);
-
 export const calendarQuerySchema = calendarScopeSchema.extend({ day: z.iso.date() });
 export type CalendarQuery = z.infer<typeof calendarQuerySchema>;
 
@@ -72,6 +69,16 @@ export const calendarResponseSchema = envelope(
     isCut: z.boolean(),
   }),
 );
+
+export const calendarDaySchema = z.object({
+  day: z.string(),
+  count: z.number(),
+  /** Tối đa `CALENDAR_DAY_PREVIEW` việc đầu ngày. Ngày nghỉ của người khác đứng sau việc phải làm. */
+  items: z.array(calendarItemSchema),
+});
+export type CalendarDay = z.infer<typeof calendarDaySchema>;
+/** Ngày không có việc thì không có dòng. */
+export const calendarDaysResponseSchema = envelope(z.array(calendarDaySchema));
 
 export const createCalendarNoteSchema = z.object({
   day: z.iso.date(),

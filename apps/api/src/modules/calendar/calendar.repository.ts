@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { MAX_CALENDAR_ITEMS, type CreateCalendarNoteInput } from '@homes/shared';
+import type { CreateCalendarNoteInput } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import { dueBy, handledBy } from '../../common/base/pagination';
-import { awayOn, DAY_MS } from '../../common/base/weeks';
+import { DAY_MS } from '../../common/base/weeks';
 import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import type { LeadScope } from '../leads/leads.repository';
@@ -28,8 +28,6 @@ export interface DayRange {
 
 const HOME = { select: { addressLine: true, city: true } } as const;
 const NAME = { select: { displayName: true } } as const;
-/** Lấy dư một dòng để biết còn nữa. */
-const take = MAX_CALENDAR_ITEMS + 1;
 
 /** Buổi hẹn từ hôm nay mà đã đóng là đã huỷ. Buổi đã qua thì giữ lại để xem. */
 const visitsIn = ({ leads, agentId }: CalendarScope, { from, to, today }: DayRange) =>
@@ -63,14 +61,15 @@ export class CalendarRepository extends BaseRepository {
     super(prisma);
   }
 
-  visits(scope: CalendarScope, range: DayRange) {
+  visits(scope: CalendarScope, range: DayRange, take: number) {
     return this.prisma.lead.findMany({
       where: visitsIn(scope, range),
-      orderBy: [{ tourPart: 'asc' }, { tourStartsAt: 'asc' }, { id: 'asc' }],
+      orderBy: [{ tourDate: 'asc' }, { tourPart: 'asc' }, { tourStartsAt: 'asc' }, { id: 'asc' }],
       take,
       select: {
         id: true,
         name: true,
+        tourDate: true,
         tourPart: true,
         tourStartsAt: true,
         tourTimeZone: true,
@@ -81,25 +80,25 @@ export class CalendarRepository extends BaseRepository {
     });
   }
 
-  callBacks({ leads, agentId }: CalendarScope, range: DayRange) {
+  callBacks({ leads, agentId }: CalendarScope, range: DayRange, take: number) {
     const due = callBacksIn(range);
     if (!due) return [];
     return this.prisma.lead.findMany({
       where: { AND: [leads, handledBy(agentId), due] },
       orderBy: [{ remindOn: 'asc' }, { id: 'asc' }],
       take,
-      select: { id: true, name: true, assignee: NAME, listing: HOME },
+      select: { id: true, name: true, remindOn: true, assignee: NAME, listing: HOME },
     });
   }
 
-  sellerCallBacks({ requests, agentId }: CalendarScope, range: DayRange) {
+  sellerCallBacks({ requests, agentId }: CalendarScope, range: DayRange, take: number) {
     const due = callBacksIn(range);
     if (!due || !requests) return [];
     return this.prisma.sellerRequest.findMany({
       where: { AND: [scopeWhere(requests), handledBy(agentId), due] },
       orderBy: [{ remindOn: 'asc' }, { id: 'asc' }],
       take,
-      select: { id: true, address: true, assignee: NAME },
+      select: { id: true, address: true, remindOn: true, assignee: NAME },
     });
   }
 
@@ -119,29 +118,36 @@ export class CalendarRepository extends BaseRepository {
     });
   }
 
-  timeOff({ people }: CalendarScope, day: Date) {
+  /** Người có nghỉ ít nhất một ngày trong khoảng này. */
+  timeOff({ people }: CalendarScope, { from, to }: DayRange, take: number) {
     return this.prisma.user.findMany({
-      where: { AND: [people, { deletedAt: null }, awayOn(day)] },
+      where: {
+        AND: [
+          people,
+          { deletedAt: null, awayUntil: { gte: from } },
+          { OR: [{ awayFrom: null }, { awayFrom: { lte: to } }] },
+        ],
+      },
       orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
       take,
-      select: { id: true, displayName: true },
+      select: { id: true, displayName: true, awayFrom: true, awayUntil: true },
     });
   }
 
-  notes(userId: string, day: Date) {
+  notes({ userId }: CalendarScope, { from, to }: DayRange, take: number) {
     return this.prisma.calendarNote.findMany({
-      where: { userId, day },
-      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      where: { userId, day: { gte: from, lte: to } },
+      orderBy: [{ day: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
       take,
-      select: { id: true, time: true, text: true },
+      select: { id: true, day: true, time: true, text: true },
     });
   }
 
-  /** Số việc theo từng cột ngày, chưa gộp. */
+  /** Số việc theo từng cột ngày, chưa gộp. Mở cửa và ngày nghỉ đã đọc đủ dòng nên không đếm ở đây. */
   async countDays(scope: CalendarScope, range: DayRange) {
     const { from, to } = range;
     const due = callBacksIn(range);
-    const [visits, callBacks, sellerCallBacks, notes, openHouses] = await Promise.all([
+    const [visits, callBacks, sellerCallBacks, notes] = await Promise.all([
       this.prisma.lead.groupBy({
         by: ['tourDate'],
         where: visitsIn(scope, range),
@@ -166,10 +172,6 @@ export class CalendarRepository extends BaseRepository {
         where: { userId: scope.userId, day: { gte: from, lte: to } },
         _count: true,
       }),
-      this.prisma.openHouse.findMany({
-        where: openHousesIn(scope, range),
-        select: { startsAt: true, timeZone: true },
-      }),
     ]);
     return {
       visits: visits.map(({ tourDate, _count }) => ({ day: tourDate, count: _count })),
@@ -178,7 +180,6 @@ export class CalendarRepository extends BaseRepository {
         count: _count,
       })),
       notes: notes.map(({ day, _count }) => ({ day, count: _count })),
-      openHouses,
     };
   }
 

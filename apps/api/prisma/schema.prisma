@@ -115,6 +115,7 @@ model User {
 
   brokerage              Brokerage?         @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
   awayCover              User?              @relation("AwayCover", fields: [awayCoverId], references: [id], onDelete: SetNull)
+  notificationReads      NotificationRead[]
   covering               User[]             @relation("AwayCover")
   refreshSessions        RefreshSession[]
   listings               Listing[]          @relation("ListingAgent")
@@ -123,6 +124,7 @@ model User {
   priceAlert             PriceAlert?
   searchGroup            SearchGroupMember?
   assignedLeads          Lead[]             @relation("LeadAssignee")
+  sentLeads              Lead[]             @relation("LeadSender")
   assignedSellerRequests SellerRequest[]    @relation("SellerRequestAssignee")
   agentProfile           AgentProfile?
   oauthAccounts          OAuthAccount[]
@@ -482,6 +484,8 @@ model Lead {
   listingId       String
   brokerageId     String?
   assignedAgentId String?
+  /// Tài khoản đang đăng nhập lúc gửi form. Trống khi khách không đăng nhập, hoặc nhân viên tự nhập.
+  senderId        String?
   name            String
   /// Trống khi nhân viên tự nhập khách chỉ có số điện thoại.
   email           String?
@@ -521,6 +525,7 @@ model Lead {
 
   listing   Listing     @relation(fields: [listingId], references: [id], onDelete: Cascade)
   brokerage Brokerage?  @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
+  sender    User?       @relation("LeadSender", fields: [senderId], references: [id], onDelete: SetNull)
   assignee  User?       @relation("LeadAssignee", fields: [assignedAgentId], references: [id], onDelete: SetNull)
   homeSets  HomeSet[]
   replies   LeadReply[]
@@ -528,6 +533,7 @@ model Lead {
   @@index([assignedAgentId, createdAt])
   @@index([brokerageId, createdAt])
   @@index([listingId])
+  @@index([senderId])
   @@index([email])
   @@index([phone])
 }
@@ -546,6 +552,17 @@ model LeadReply {
 
   @@index([leadId, createdAt])
   @@index([senderId])
+}
+
+/// Thông báo người này đã đọc. `key` là loại, mã và lúc xảy ra của việc, do module `notifications` đặt.
+model NotificationRead {
+  userId String
+  key    String
+  readAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, key])
 }
 
 /// Việc riêng nhân viên tự ghi vào lịch. Chỉ người viết thấy.

@@ -57,9 +57,9 @@ import { EXCEL_TYPE } from '../../common/base/table-file';
 import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
-import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { CurrentUser, OptionalUser } from '../../common/decorators/current-user.decorator';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
-import { Public } from '../../common/decorators/public.decorator';
+import { OptionalAuth } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { AuthThrottlerGuard, RegisterThrottle } from '../auth/auth-throttler.guard';
@@ -79,7 +79,7 @@ export class LeadsController {
   ) {}
 
   /** Khách chưa đăng nhập gửi được. Giới hạn theo IP như đăng ký, vì có thể dùng để spam agent. */
-  @Public()
+  @OptionalAuth()
   @Post()
   @HttpCode(HttpStatus.ACCEPTED)
   @UseGuards(AuthThrottlerGuard)
@@ -89,9 +89,10 @@ export class LeadsController {
   @ApiZodResponse(leadCreatedResponseSchema, 202)
   create(
     @Body(new ZodValidationPipe(createLeadSchema)) dto: CreateLeadInput,
+    @OptionalUser() user: CurrentUserData | null,
     @Req() request: FastifyRequest,
   ) {
-    return this.leads.create(dto, request.ip);
+    return this.leads.create(dto, request.ip, user?.id ?? null);
   }
 
   @Get()

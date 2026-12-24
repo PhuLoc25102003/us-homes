@@ -52,6 +52,24 @@ export const REPLY_SELECT = {
   sender: { select: { displayName: true } },
 } satisfies Prisma.LeadReplySelect;
 
+/**
+ * Tin của người này: gửi lúc đang đăng nhập, hoặc gửi bằng email của họ. `verifiedEmail` phải là email
+ * đã xác minh, vì form không cần đăng nhập nên ai cũng gõ được địa chỉ của người khác.
+ */
+export const sentBy = (userId: string, verifiedEmail: string | null): Prisma.LeadWhereInput => ({
+  OR: [{ senderId: userId }, ...(verifiedEmail ? [{ email: verifiedEmail }] : [])],
+});
+
+/** Các lời trả lời mới nhất của một tin, và tổng số lời. */
+export const THREAD_SELECT = {
+  replies: {
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    take: LEAD_REPLIES,
+    select: REPLY_SELECT,
+  },
+  _count: { select: { replies: true } },
+} satisfies Prisma.LeadSelect;
+
 const LEAD_SELECT = {
   id: true,
   name: true,
@@ -81,12 +99,7 @@ const LEAD_SELECT = {
 /** Tin trong hộp thư, kèm lời đã trả lời. */
 const INBOX_SELECT = {
   ...LEAD_SELECT,
-  replies: {
-    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-    take: LEAD_REPLIES,
-    select: REPLY_SELECT,
-  },
-  _count: { select: { replies: true } },
+  ...THREAD_SELECT,
 } satisfies Prisma.LeadSelect;
 
 type LeadRow = Prisma.LeadGetPayload<{ select: typeof LEAD_SELECT }>;

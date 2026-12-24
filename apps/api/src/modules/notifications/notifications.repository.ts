@@ -3,7 +3,7 @@ import { MAX_NOTIFICATIONS } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
-import type { LeadScope } from '../leads/leads.repository';
+import { sentBy, type LeadScope } from '../leads/leads.repository';
 import { scopeWhere, type RequestScope } from '../seller-requests/seller-requests.repository';
 
 const HOME = {
@@ -49,6 +49,26 @@ export class NotificationsRepository extends BaseRepository {
     });
   }
 
+  async readKeys(userId: string, keys: string[]): Promise<Set<string>> {
+    const rows = await this.prisma.notificationRead.findMany({
+      where: { userId, key: { in: keys } },
+      select: { key: true },
+    });
+    return new Set(rows.map(({ key }) => key));
+  }
+
+  async addReads(userId: string, keys: string[]): Promise<void> {
+    await this.prisma.notificationRead.createMany({
+      data: keys.map((key) => ({ userId, key })),
+      skipDuplicates: true,
+    });
+  }
+
+  /** Việc cũ hơn thì chuông không hiện nữa, nên dấu đã đọc của nó cũng thừa. */
+  async dropReadsBefore(userId: string, before: Date): Promise<void> {
+    await this.prisma.notificationRead.deleteMany({ where: { userId, readAt: { lt: before } } });
+  }
+
   priceEvents(userId: string, since: Date) {
     const { where, select } = savedBy(userId);
     return this.prisma.listingPriceEvent.findMany({
@@ -73,6 +93,23 @@ export class NotificationsRepository extends BaseRepository {
       orderBy: { createdAt: 'desc' },
       take: MAX_NOTIFICATIONS,
       select: { id: true, createdAt: true, startsAt: true, timeZone: true, listing: { select } },
+    });
+  }
+
+  /**
+   * Công ty trả lời tin người này gửi, mỗi tin một lần mới nhất.
+   */
+  async agentReplies(userId: string, since: Date) {
+    const user = await this.prisma.user.findFirst({
+      where: { id: userId, deletedAt: null, emailVerified: true },
+      select: { email: true },
+    });
+    return this.prisma.leadReply.findMany({
+      where: { createdAt: { gt: since }, lead: sentBy(userId, user?.email ?? null) },
+      orderBy: { createdAt: 'desc' },
+      distinct: ['leadId'],
+      take: MAX_NOTIFICATIONS,
+      select: { id: true, createdAt: true, lead: { select: { listing: { select: HOME } } } },
     });
   }
 

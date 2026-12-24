@@ -14,6 +14,7 @@ import type { CurrentUserData } from '../../common/decorators/current-user.decor
 import { AppError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
 import { WebCacheService } from '../../infrastructure/web-cache/web-cache.service';
+import { toReply } from '../leads/lead-replies.service';
 import { toTour } from '../leads/leads.repository';
 import { toAuthUser, UsersRepository } from './users.repository';
 
@@ -66,6 +67,8 @@ export class UsersService {
           tourDate,
           tourPart,
           createdAt,
+          replies,
+          _count,
           ...tour
         }): SentMessage => ({
           id,
@@ -75,6 +78,8 @@ export class UsersService {
           tourDate: dayOf(tourDate),
           tour: toTour(tour),
           createdAt: createdAt.toISOString(),
+          replies: replies.map(toReply),
+          replyCount: _count.replies,
         }),
       ),
     };
