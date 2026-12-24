@@ -119,7 +119,8 @@
     "downUsd": "Down payment ($)",
     "downUsdHint": "Kapag blangko, 20% ng presyo. Loan na {{years}} taon sa {{rate}}%.",
     "monthlyUpTo": "Hanggang {{price}}/buwan",
-    "monthlyWithDown": "Hanggang {{price}}/buwan, {{down}} ang down"
+    "monthlyWithDown": "Hanggang {{price}}/buwan, {{down}} ang down",
+    "show": "Ipakita ang mga bahay"
   },
   "listing": {
     "beds_one": "{{count}} kuwarto",
@@ -453,8 +454,14 @@
       "phone": "Maglagay ng 10-digit na numero ng telepono sa US.",
       "message": "Hanggang 2,000 character lang.",
       "tourDate": "Pumili ng araw mula bukas hanggang 30 araw mula ngayon.",
-      "contactConsent": "I-check ang kahong ito para matawagan o ma-text ka ng agent."
-    }
+      "contactConsent": "I-check ang kahong ito para matawagan o ma-text ka ng agent.",
+      "home": "Piliin ang bahay na itinatanong mo."
+    },
+    "home": "Tungkol sa aling bahay?",
+    "chooseHome": "Pumili ng bahay",
+    "openChat": "Buksan ang usapan",
+    "join": "Gumawa ng account",
+    "joinHint": "Gumawa ng account gamit ang parehong email para mabasa rito ang sagot."
   },
   "map": {
     "label": "Mapa ng mga bahay",
@@ -500,7 +507,8 @@
     "showAll": "Ipakita ang lahat ng agent",
     "showMore": "Magpakita ng iba pang agent",
     "found_one": "{{count}} agent",
-    "found_other": "{{count}} agent"
+    "found_other": "{{count}} agent",
+    "message": "Mag-message kay {{name}}"
   },
   "sell": {
     "title": "Magkano kaya maibebenta ang bahay mo?",
@@ -554,7 +562,9 @@
       "homes": "Mga bahay",
       "profile": "Profile",
       "saved": "Naka-save",
-      "settings": "Account"
+      "settings": "Account",
+      "messages": "Mensahe",
+      "selling": "Pagbenta"
     },
     "users": "Mga user",
     "activity": "Aktibidad"
@@ -582,7 +592,6 @@
     "contacted_other": "{{count}} nakontak",
     "popular": "Mga bahay na madalas itanong",
     "popularHint": "Ibinebenta ngayon, pinakamaraming mensahe ang nauuna.",
-    "popularEmpty": "Wala pang mensahe o save sa mga ibinebentang bahay.",
     "allHomes": "Tingnan ang lahat ng ibinebentang bahay",
     "youWaiting_zero": "Walang naghihintay ng sagot",
     "youWaiting_one": "{{count}} tao ang naghihintay ng sagot mo",
@@ -593,7 +602,6 @@
     "openInbox": "Sagutin sila",
     "clients": "Mga buyer na sasagutin",
     "clientsHint": "Pinakabago muna.",
-    "clientsEmpty": "Nasagot mo na ang lahat ng buyer.",
     "allClients": "Tingnan sila sa inbox mo",
     "nextTours": "Mga susunod mong tour",
     "nextToursHint": "Pinakamalapit na petsa muna.",
@@ -725,7 +733,11 @@
     "removedTab": "Inalis",
     "removedOn": "Inalis noong",
     "noneRemovedTitle": "Walang inalis na bahay",
-    "noneRemovedHint": "Narito ang mga bahay na inalis mo, para maibalik mo."
+    "noneRemovedHint": "Narito ang mga bahay na inalis mo, para maibalik mo.",
+    "viewLive": "Tingnan sa site",
+    "yours": "Ikaw ang humahawak sa bahay na ito",
+    "yoursHint": "Dito nakikita ng mga mamimili ang contact form.",
+    "editThis": "I-edit ang bahay na ito"
   },
   "inbox": {
     "title": "Inbox",
@@ -739,7 +751,6 @@
     "sellersEmptyHint": "Kapag humingi ng presyo ang isang may-ari, lalabas dito ang kahilingan.",
     "removedHome": "{{address}} (inalis)",
     "filter": "I-filter ayon sa status",
-    "all": "Lahat",
     "status": {
       "new": "Bago",
       "contacted": "Nakontak",
@@ -782,7 +793,10 @@
     "copyEmail": "Kopyahin ang email na {{email}}",
     "emailCopied": "Nakopya ang email address.",
     "emailCopyFailed": "Hindi namin makopya ang address. Piliin ito at kopyahin nang mano-mano.",
-    "newMail": "May mga bagong mensahe. Ipakita"
+    "newMail": "May mga bagong mensahe. Ipakita",
+    "otherMessages": "Mga mensahe ni {{name}}",
+    "moreFromClient_one": "{{count}} pang mensahe",
+    "moreFromClient_other": "{{count}} pang mensahe"
   },
   "profile": {
     "photoTitle": "Larawan",
@@ -874,7 +888,7 @@
     "email": "Email",
     "dataTitle": "Data mo",
     "dataHint": "Mag-download ng kopya ng mga detalye ng account mo, naka-save na bahay, naka-save na paghahanap, mga login session at mga mensaheng ipinadala mo sa mga agent.",
-    "dataExcluded": "Wala sa file na ito ang mga kahilingang ipinadala mo mula sa pahinang Magbenta, dahil hindi humihingi ng email ang form na iyon. Hindi rin kasama ang mga pangalan at numero ng teleponong inilagay sa mga form.",
+    "dataExcluded": "Wala sa file na ito ang mga kahilingang magbenta na ipinadala mo nang hindi naka-log in. Hindi rin kasama ang mga pangalan at numero ng teleponong inilagay sa mga form.",
     "download": "I-download ang data ko",
     "downloaded": "Na-download ang data mo.",
     "downloadFailed": "Hindi maihanda ang data mo. Pakisubukan ulit.",
@@ -994,7 +1008,8 @@
     "detail": "Miyembro ng staff",
     "search": "Pangalan",
     "noMatchHint": "Subukan ang bahagi ng pangalan, o piliin ang Lahat.",
-    "lockedBySupport": "Ang site support ang nag-lock ng account na ito, kaya sila lang ang makakapag-unlock."
+    "lockedBySupport": "Ang site support ang nag-lock ng account na ito, kaya sila lang ang makakapag-unlock.",
+    "actions": "Mga aksyon para kay {{name}}"
   },
   "join": {
     "pageTitle": "Sumali sa brokerage",
@@ -1480,7 +1495,10 @@
       "seller_request_reply": "Mensaheng ipinadala sa seller",
       "seller_request_listing": "Naka-list na bahay na ini-link sa seller"
     },
-    "linkedHome": "Naka-link na bahay"
+    "linkedHome": "Naka-link na bahay",
+    "openClient": "Buksan ang kliyente",
+    "times_one": "{{count}} beses",
+    "times_other": "{{count}} beses"
   },
   "assign": {
     "label": "Hawak ni",
@@ -1547,7 +1565,9 @@
     "ended": "Na-log out ang {{name}}.",
     "endOthers": "I-log out ang lahat ng ibang device",
     "othersEnded": "Na-log out ang lahat ng ibang device.",
-    "endFailed": "Naka-log in pa ang device na iyon. Pakisubukan ulit."
+    "endFailed": "Naka-log in pa ang device na iyon. Pakisubukan ulit.",
+    "showAll": "Tingnan ang lahat ng {{total}} device",
+    "showFewer": "Ipakita ang mas kaunti"
   },
   "sent": {
     "title": "Mga mensahe mo",
@@ -1591,23 +1611,16 @@
     "clear": "Alisin ang paalala"
   },
   "reply": {
-    "write": "Sumulat ng sagot",
     "writeTo": "Sumulat ng sagot kay {{name}}",
-    "title": "Sagutin si {{name}}",
     "hint": "Pumili ng panimulang teksto at baguhin ito ayon sa gusto mo. Ipapadala namin ito sa email. Puwedeng sagutin ng kliyente ang email, na darating sa sarili mong mailbox, o sumagot sa site, na lalabas dito.",
     "pick": "Panimulang teksto",
-    "text": "Ang sagot mo",
     "hello": "Hi {{name}},",
-    "email": "Ipadala ang email",
     "sms": "Buksan sa text messages",
     "copy": "Kopyahin ang teksto",
     "copied": "Nakopya ang teksto.",
     "copyFailed": "Hindi nakopya ang teksto. Piliin ito at kopyahin nang mano-mano.",
     "noTexts": "Hindi pumayag ang kliyenteng ito sa text, kaya tumawag o mag-email.",
     "templates": {
-      "blank": {
-        "label": "Ako ang magsusulat"
-      },
       "available": {
         "label": "Ibinebenta pa",
         "text": "Salamat sa mensahe mo. Ibinebenta pa ang {{address}}. Ano ang gusto mong malaman, at kailan tayo puwedeng mag-usap?"
@@ -1626,11 +1639,11 @@
       }
     },
     "hintNoEmail": "Walang iniwang email ang kliyenteng ito. Pumili ng panimulang teksto, saka ipadala mula sa sarili mong telepono.",
-    "sent": "Naipadala ang email sa {{email}}.",
     "sentOnSite": "Mababasa ito ni {{name}} sa mga mensahe niya sa site. Hindi naipadala ang email.",
-    "failed": "Hindi naipadala ang email. Narito pa ang teksto mo: subukan ulit, o kopyahin at ikaw ang magpadala.",
     "cut": "Ipinapakita ang pinakabagong {{shown}} sa {{total}} sagot",
-    "formerStaff": "Dating kawani"
+    "formerStaff": "Dating kawani",
+    "more": "Iba pa",
+    "moreOf": "Iba pang paraan para sagutin si {{name}}"
   },
   "visitTime": {
     "when": "Pagbisita: {{when}}",
@@ -1660,7 +1673,8 @@
       "waiting": "Hinihintay ng agent ang sagot mo.",
       "accepted": "Kinumpirma mo ang oras na ito",
       "declined": "Humiling ka ng ibang oras"
-    }
+    },
+    "unusual": "Bago mag-8 AM o lampas 8 PM ito. Tingnan muna ang oras bago i-save."
   },
   "client": {
     "add": "Magdagdag ng kliyente",
@@ -1940,7 +1954,6 @@
   },
   "results": {
     "title": "Kinalabasan ng mga mamimili",
-    "empty": "Isara ang mamimili sa inbox at piliin kung ano ang nangyari. Dito pinagsasama ang mga dahilan.",
     "none": "Hindi pa nasagutan",
     "ask": "Ano ang nangyari?",
     "askOf": "Ano ang nangyari kay {{about}}?",
@@ -2027,5 +2040,11 @@
       "homeNext": "Lalabas ang bahay mo sa site",
       "done": "tapos na"
     }
+  },
+  "leave": {
+    "title": "Umalis nang hindi nagse-save?",
+    "hint": "Mawawala ang mga binago mo sa page na ito.",
+    "go": "Umalis nang hindi nagse-save",
+    "stay": "Ituloy ang pag-edit"
   }
 }
