@@ -1,13 +1,12 @@
-import { LEAD_STATUSES, leadStatusSchema, type LeadStatus } from '@homes/shared';
+import { leadStatusSchema } from '@homes/shared';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { LinkFilter } from '@/components/common/link-filter';
 import { PageHeading } from '@/components/common/page-heading';
 import { TabNav } from '@/components/common/tab-nav';
 import { meOptions } from '@/features/auth/queries';
-import { InboxAgentFilter } from '@/features/leads/components/inbox-agent-filter';
-import { LeadList } from '@/features/leads/components/lead-list';
+import { InboxFilters } from '@/features/leads/components/inbox-filters';
+import { InboxActions, LeadList } from '@/features/leads/components/lead-list';
 import { NewCount } from '@/features/leads/components/new-count';
 import { NewMail } from '@/features/leads/components/new-mail';
 import { inboxCountsOptions, leadKeys, leadsOptions } from '@/features/leads/queries';
@@ -59,35 +58,19 @@ export default async function InboxPage({
     current === 'buyers' && queryClient.prefetchInfiniteQuery(leadsOptions(filter, api)),
     current === 'sellers' && queryClient.prefetchInfiniteQuery(sellerRequestsOptions(filter, api)),
   ]);
-  const hrefOf = (tab: Tab, value?: LeadStatus | 'due') => {
+  const hrefOf = (tab: Tab) => {
     const search = new URLSearchParams({
       ...(tab !== 'buyers' && { tab }),
-      ...(value === 'due' ? { due: 'today' } : value && { status: value }),
       ...(agentId && { agent: agentId }),
     }).toString();
     return localePath(locale, routes.inbox) + (search && `?${search}`);
   };
   const filters = (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <LinkFilter
-          label={t('inbox.filter')}
-          options={[
-            ...[undefined, ...LEAD_STATUSES].map((value) => ({
-              href: hrefOf(current, value),
-              label: value ? t(`inbox.status.${value}`) : t('inbox.all'),
-              isCurrent: !due && value === status,
-            })),
-            {
-              href: hrefOf(current, 'due'),
-              label: t('inbox.due'),
-              isCurrent: due !== undefined,
-              badge: <NewCount of={current === 'sellers' ? 'dueSellerRequests' : 'dueLeads'} />,
-            },
-          ]}
-        />
-        {canAssign ? <InboxAgentFilter /> : null}
-      </div>
+      <InboxFilters
+        dueOf={current === 'sellers' ? 'dueSellerRequests' : 'dueLeads'}
+        canAssign={canAssign}
+      />
       <NewMail
         key={current}
         of={COUNT_OF[current]}
@@ -97,17 +80,19 @@ export default async function InboxPage({
   );
   return (
     <>
-      <PageHeading title={t('inbox.title')} />
       <HydrationBoundary state={dehydrate(queryClient)}>
-        <TabNav
-          label={t('inbox.title')}
-          tabs={TABS.map((tab) => ({
-            href: hrefOf(tab),
-            label: t(`inbox.${tab}`),
-            isCurrent: tab === current,
-            badge: <NewCount of={COUNT_OF[tab]} />,
-          }))}
-        />
+        <PageHeading title={t('inbox.title')}>
+          <TabNav
+            label={t('inbox.title')}
+            tabs={TABS.map((tab) => ({
+              href: hrefOf(tab),
+              label: t(`inbox.${tab}`),
+              isCurrent: tab === current,
+              badge: <NewCount of={COUNT_OF[tab]} />,
+            }))}
+          />
+          {current === 'buyers' ? <InboxActions canDownload={canAssign} /> : null}
+        </PageHeading>
         {current === 'buyers' ? (
           <LeadList filter={filter} viewer={viewer}>
             {filters}

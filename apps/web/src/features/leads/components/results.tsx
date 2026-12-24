@@ -10,15 +10,12 @@ import { cn } from '@/lib/utils';
 export function Results({ results }: Pick<Overview, 'results'>) {
   const { t } = useTranslation();
   const total = results.reduce((sum, { count }) => sum + count, 0);
+  if (total === 0) return null;
   const bought = results.find(({ outcome }) => outcome === 'bought')?.count ?? 0;
   return (
     <ListPanel
       title={t('results.title')}
-      hint={
-        total === 0
-          ? t('results.empty')
-          : t('results.summary', { count: total, bought, days: RESULT_DAYS })
-      }
+      hint={t('results.summary', { count: total, bought, days: RESULT_DAYS })}
     >
       {results.map(({ outcome, count }) => (
         <li

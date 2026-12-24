@@ -2,7 +2,7 @@
 
 import { LEAD_EXPORT_LIMIT, type Lead } from '@homes/shared';
 import { Download } from 'lucide-react';
-import { useState, type ComponentProps, type ReactNode } from 'react';
+import { useId, useState, type ComponentProps, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AppLink } from '@/components/common/app-link';
@@ -16,8 +16,11 @@ import { MessageRow, TeamSection } from '@/components/common/message-row';
 import { AccountError } from '@/components/common/account-error';
 import { LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
+import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { formatShortDay } from '@/lib/format-day';
 import { routes } from '@/lib/routes';
+import { useLocale } from '@/lib/use-locale';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { formatNumber } from '@/lib/utils';
 import {
@@ -33,8 +36,6 @@ import { AddClient } from './add-client';
 import { ContactButtons, MessageHome, MessageTour, TourLine } from './message-parts';
 import { SentHomes } from './offered-homes';
 import { ReplyDraft } from './reply-draft';
-import { SendHomes } from './send-homes';
-import { SetTour } from './set-tour';
 
 function LeadFollowUp({
   id,
@@ -56,15 +57,38 @@ export interface LeadViewer {
   canAssign: boolean;
 }
 
-function LeadRow({ lead }: { lead: Lead }) {
+/**
+ * Tin trùng email hoặc số điện thoại là của cùng một khách, như API hiểu ở trang hồ sơ khách. Nhóm đứng
+ * ở chỗ của tin mới nhất.
+ */
+export function groupByClient(leads: Lead[]): Lead[][] {
+  const groups: Lead[][] = [];
+  for (const lead of leads) {
+    const { email, phone } = lead;
+    const group = groups.find((members) =>
+      members.some(
+        (member) => (email && member.email === email) || (phone && member.phone === phone),
+      ),
+    );
+    if (group) group.push(lead);
+    else groups.push([lead]);
+  }
+  return groups;
+}
+
+function LeadRow({ lead, group }: { lead: Lead; group: Lead[] }) {
+  const { t } = useTranslation();
   const { listing, tour, tourDate, tourPart } = lead;
   // Khách vừa viết thêm thì đó mới là điều cần đọc.
   const latest = lead.replies[0]?.fromClient ? lead.replies[0].message : null;
   const message = latest ?? lead.message;
+  // Tin cũ hơn còn chờ trả lời thì cả dòng vẫn là chưa trả lời.
+  const waiting = group.find(({ status }) => status === 'new');
   return (
-    <MessageRow {...lead}>
+    <MessageRow {...lead} status={waiting ? 'new' : lead.status}>
       <span className="truncate text-small text-text-muted">
         {`${listing.addressLine}, ${listing.city}`}
+        {group.length > 1 ? `, ${t('inbox.moreFromClient', { count: group.length - 1 })}` : null}
       </span>
       {!latest && (tour || (tourDate && tourPart)) ? (
         <TourLine {...lead} />
@@ -124,31 +148,47 @@ interface LeadPartProps {
   viewer: LeadViewer;
 }
 
-function LeadHead({ lead: { id, name, listing } }: { lead: Lead }) {
-  const { t } = useTranslation();
-  const toPath = useLocalePath();
-  return (
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-x-4">
-        <h2 className="min-w-0 text-h2 font-semibold break-words">{name}</h2>
-        <AppLink
-          href={toPath(routes.client(id))}
-          className="inline-flex min-h-11 items-center text-small underline"
-        >
-          {t('client.open')}
-        </AppLink>
-      </div>
-      <MessageHome listing={listing} />
-    </>
-  );
+interface LeadHeadProps {
+  lead: Lead;
+  group: Lead[];
+  open: (id: string) => void;
 }
 
-function LeadActions({ lead, viewer }: LeadPartProps) {
+function LeadHead({ lead: { id, name, listing }, group, open }: LeadHeadProps) {
+  const { t } = useTranslation();
+  const locale = useLocale();
+  const toPath = useLocalePath();
+  const selectId = useId();
   return (
-    <div className="flex flex-wrap gap-2">
-      <ReplyDraft lead={lead} sender={viewer.name} />
-      <SendHomes client={lead} />
-      {lead.listing.isRemoved ? null : <SetTour lead={lead} />}
+    <div className="flex flex-wrap items-center gap-x-4">
+      <h2 className="min-w-0 flex-auto text-h3 font-semibold break-words">{name}</h2>
+      <AppLink
+        href={toPath(routes.client(id))}
+        className="inline-flex min-h-11 items-center text-small underline"
+      >
+        {t('client.open')}
+      </AppLink>
+      <div className="-mt-2 w-full">
+        <MessageHome listing={listing} />
+      </div>
+      {group.length > 1 ? (
+        <div className="w-full pb-2">
+          <label htmlFor={selectId} className="sr-only">
+            {t('inbox.otherMessages', { name })}
+          </label>
+          <Select
+            id={selectId}
+            shape="pill"
+            className="w-full"
+            value={id}
+            options={group.map((lead) => ({
+              value: lead.id,
+              label: `${formatShortDay(lead.createdAt.slice(0, 10), locale)}: ${lead.listing.addressLine}`,
+            }))}
+            onValueChange={open}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -173,22 +213,22 @@ function LeadSplit({
   ...list
 }: { viewer: LeadViewer } & Pick<
   ComponentProps<typeof MessageSplit<Lead>>,
-  'query' | 'emptyTitle' | 'emptyHint' | 'loadingLabel' | 'moreLabel'
+  'query' | 'tools' | 'emptyTitle' | 'emptyHint' | 'loadingLabel' | 'moreLabel'
 >) {
   return (
     <MessageSplit
       {...list}
       nameOf={({ name }) => name}
-      row={(lead) => <LeadRow lead={lead} />}
-      head={(lead) => <LeadHead lead={lead} />}
-      foot={(lead) => <LeadActions lead={lead} viewer={viewer} />}
-      isFootTall
+      groupBy={groupByClient}
+      row={(lead, group) => <LeadRow lead={lead} group={group} />}
+      head={(lead, group, open) => <LeadHead lead={lead} group={group} open={open} />}
+      foot={(lead) => <ReplyDraft lead={lead} sender={viewer.name} />}
     >
       {(lead) => (
         <>
           <LeadThread lead={lead} isFollowed />
           {lead.email || lead.phone ? (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 max-sm:*:w-full">
               <ContactButtons email={lead.email} phone={lead.phone} />
             </div>
           ) : null}
@@ -205,6 +245,7 @@ function DownloadLeads() {
   return (
     <Button
       variant="secondary"
+      className="flex-auto"
       loading={download.isPending}
       onClick={() =>
         download.mutate(undefined, {
@@ -220,10 +261,20 @@ function DownloadLeads() {
   );
 }
 
+/** Việc làm với cả hộp thư, đứng cạnh tiêu đề trang. */
+export function InboxActions({ canDownload }: { canDownload: boolean }) {
+  return (
+    <div className="flex gap-2 max-sm:w-full max-sm:*:flex-1">
+      {canDownload ? <DownloadLeads /> : null}
+      <AddClient />
+    </div>
+  );
+}
+
 interface LeadListProps {
   filter: InboxFilter;
   viewer: LeadViewer;
-  /** Hàng lọc theo trạng thái và người phụ trách, nằm giữa ô tìm và danh sách. */
+  /** Ô lọc theo trạng thái và người phụ trách, nằm giữa ô tìm và danh sách. */
   children: ReactNode;
 }
 
@@ -232,40 +283,34 @@ export function LeadList({ filter, viewer, children }: LeadListProps) {
   const [text, setText] = useState('');
   const isFiltered = Boolean(text || filter.status || filter.agentId || filter.due);
   return (
-    <>
-      <div className="flex flex-col gap-4">
-        <ListToolbar
-          search={{ label: t('inbox.searchBuyers'), value: text, onCommit: setText }}
-          action={
-            <div className="flex flex-wrap gap-2 *:flex-auto">
-              {viewer.canAssign ? <DownloadLeads /> : null}
-              <AddClient />
-            </div>
-          }
-        />
-        {children}
-      </div>
-      <LeadSplit
-        viewer={viewer}
-        query={useLeads({ ...filter, text })}
-        emptyTitle={t(
-          filter.due && !text
-            ? 'inbox.dueEmptyTitle'
+    <LeadSplit
+      viewer={viewer}
+      query={useLeads({ ...filter, text })}
+      tools={
+        <>
+          <ListToolbar
+            search={{ label: t('inbox.searchBuyers'), value: text, onCommit: setText }}
+          />
+          {children}
+        </>
+      }
+      emptyTitle={t(
+        filter.due && !text
+          ? 'inbox.dueEmptyTitle'
+          : isFiltered
+            ? 'inbox.emptyStatusTitle'
+            : 'inbox.buyersEmptyTitle',
+      )}
+      emptyHint={t(
+        text
+          ? 'inbox.emptySearchHint'
+          : filter.due
+            ? 'inbox.dueEmptyHint'
             : isFiltered
-              ? 'inbox.emptyStatusTitle'
-              : 'inbox.buyersEmptyTitle',
-        )}
-        emptyHint={t(
-          text
-            ? 'inbox.emptySearchHint'
-            : filter.due
-              ? 'inbox.dueEmptyHint'
-              : isFiltered
-                ? 'inbox.emptyStatusHint'
-                : 'inbox.buyersEmptyHint',
-        )}
-      />
-    </>
+              ? 'inbox.emptyStatusHint'
+              : 'inbox.buyersEmptyHint',
+      )}
+    />
   );
 }
 
@@ -299,7 +344,7 @@ export function ClientMessages({ id, viewer }: { id: string; viewer: LeadViewer 
             <MessageHome listing={lead.listing} />
           </div>
           <LeadThread lead={lead} />
-          <LeadActions lead={lead} viewer={viewer} />
+          <ReplyDraft lead={lead} sender={viewer.name} />
           <LeadTeam lead={lead} viewer={viewer} />
         </MessageItem>
       )}

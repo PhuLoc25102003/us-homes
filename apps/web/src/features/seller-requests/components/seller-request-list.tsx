@@ -70,7 +70,13 @@ function RequestAgent({ id, address, agent, viewer }: RequestAgentProps) {
 
 function WriteToOwner({ request }: { request: SellerRequest }) {
   const { t } = useTranslation();
-  return <MessageComposer label={t('mySale.writeOwner')} send={useWriteToOwner(request)} />;
+  return (
+    <MessageComposer
+      threadId={request.id}
+      label={t('mySale.writeOwner')}
+      send={useWriteToOwner(request)}
+    />
+  );
 }
 
 function RequestRow({ request }: { request: SellerRequest }) {
@@ -95,7 +101,7 @@ interface Viewer {
 interface SellerRequestListProps {
   filter: InboxFilter;
   viewer: Viewer;
-  /** Hàng lọc theo trạng thái và người phụ trách, nằm giữa ô tìm và danh sách. */
+  /** Ô lọc theo trạng thái và người phụ trách, nằm giữa ô tìm và danh sách. */
   children: ReactNode;
 }
 
@@ -104,70 +110,72 @@ export function SellerRequestList({ filter, viewer, children }: SellerRequestLis
   const [text, setText] = useState('');
   const isFiltered = Boolean(text || filter.status || filter.agentId || filter.due);
   return (
-    <>
-      <div className="flex flex-col gap-4">
-        <ListToolbar search={{ label: t('inbox.searchSellers'), value: text, onCommit: setText }} />
-        {children}
-      </div>
-      <MessageSplit
-        query={useSellerRequests({ ...filter, text })}
-        nameOf={({ address }) => address}
-        row={(request) => <RequestRow request={request} />}
-        head={({ address, phone, createdAt }) => (
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-2">
-            <div className="min-w-0">
-              <h2 className="text-h2 font-semibold break-words">{address}</h2>
-              <LocalTime value={createdAt} className="text-small text-text-muted" />
-            </div>
-            <CallButton phone={phone} />
+    <MessageSplit
+      query={useSellerRequests({ ...filter, text })}
+      tools={
+        <>
+          <ListToolbar
+            search={{ label: t('inbox.searchSellers'), value: text, onCommit: setText }}
+          />
+          {children}
+        </>
+      }
+      nameOf={({ address }) => address}
+      row={(request) => <RequestRow request={request} />}
+      head={({ address, phone, createdAt }) => (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-2">
+          <div className="min-w-0">
+            <h2 className="text-h2 font-semibold break-words">{address}</h2>
+            <LocalTime value={createdAt} className="text-small text-text-muted" />
           </div>
-        )}
-        foot={(request) =>
-          request.hasAccount ? (
-            <WriteToOwner request={request} />
-          ) : (
-            <p className="text-small text-text-muted">{t('mySale.noAccount')}</p>
-          )
-        }
-        emptyTitle={t(
-          filter.due && !text
-            ? 'inbox.dueEmptyTitle'
+          <CallButton phone={phone} />
+        </div>
+      )}
+      foot={(request) =>
+        request.hasAccount ? (
+          <WriteToOwner request={request} />
+        ) : (
+          <p className="text-small text-text-muted">{t('mySale.noAccount')}</p>
+        )
+      }
+      emptyTitle={t(
+        filter.due && !text
+          ? 'inbox.dueEmptyTitle'
+          : isFiltered
+            ? 'inbox.emptyStatusTitle'
+            : 'inbox.sellersEmptyTitle',
+      )}
+      emptyHint={t(
+        text
+          ? 'inbox.emptySearchHint'
+          : filter.due
+            ? 'inbox.dueEmptyHint'
             : isFiltered
-              ? 'inbox.emptyStatusTitle'
-              : 'inbox.sellersEmptyTitle',
-        )}
-        emptyHint={t(
-          text
-            ? 'inbox.emptySearchHint'
-            : filter.due
-              ? 'inbox.dueEmptyHint'
-              : isFiltered
-                ? 'inbox.emptyStatusHint'
-                : 'inbox.sellersEmptyHint',
-        )}
-      >
-        {({ id, address, agent, status, note, remindOn, hasAccount, home, ...thread }) => (
-          <>
-            {hasAccount ? (
-              <>
-                <Conversation
-                  {...thread}
-                  author={t('mySale.owner')}
-                  noMessage={t('mySale.ownerAsked')}
-                  isFollowed
-                />
-                <div>
-                  <SaleHome id={id} address={address} home={home} />
-                </div>
-              </>
-            ) : null}
-            <TeamSection>
-              <RequestAgent id={id} address={address} agent={agent} viewer={viewer} />
-              <RequestFollowUp id={id} {...{ address, status, note, remindOn }} />
-            </TeamSection>
-          </>
-        )}
-      </MessageSplit>
-    </>
+              ? 'inbox.emptyStatusHint'
+              : 'inbox.sellersEmptyHint',
+      )}
+    >
+      {({ id, address, agent, status, note, remindOn, hasAccount, home, ...thread }) => (
+        <>
+          {hasAccount ? (
+            <>
+              <Conversation
+                {...thread}
+                author={t('mySale.owner')}
+                noMessage={t('mySale.ownerAsked')}
+                isFollowed
+              />
+              <div>
+                <SaleHome id={id} address={address} home={home} />
+              </div>
+            </>
+          ) : null}
+          <TeamSection>
+            <RequestAgent id={id} address={address} agent={agent} viewer={viewer} />
+            <RequestFollowUp id={id} {...{ address, status, note, remindOn }} />
+          </TeamSection>
+        </>
+      )}
+    </MessageSplit>
   );
 }
