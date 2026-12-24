@@ -1244,8 +1244,11 @@ test.describe('client follow-up', () => {
     await client.getByLabel('What times work for you?').fill('After 5 pm');
     await client.getByRole('button', { name: 'Send to the agent' }).click();
     await expect(client.getByText('We told the agent.')).toBeVisible();
+    // Agent đang mở tin này thấy ngay từng câu trả lời, không tải lại trang.
+    await expect(row).toContainText('After 5 pm');
     await client.getByRole('button', { name: 'This time works' }).click();
     await expect(client.getByText('You are all set.')).toBeVisible();
+    await expect(row).toContainText('Client confirmed');
     const started = client.waitForEvent('download');
     await client.getByRole('link', { name: 'Add to calendar', exact: true }).click();
     const calendar = await readFile(await (await started).path(), 'utf8');

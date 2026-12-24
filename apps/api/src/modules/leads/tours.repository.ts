@@ -8,6 +8,7 @@ import { sentByUser, TOUR_SELECT, type LeadScope } from './leads.repository';
 
 const INVITE_SELECT = {
   ...TOUR_SELECT,
+  id: true,
   brokerageId: true,
   assignee: { select: HANDLER_SELECT },
   listing: {
