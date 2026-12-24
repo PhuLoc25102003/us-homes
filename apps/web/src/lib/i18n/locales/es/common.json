@@ -18,6 +18,7 @@
     "theme": "Cambiar entre claro y oscuro",
     "dark": "Modo oscuro",
     "light": "Modo claro",
+    "workspace": "Gestión",
     "accountMenu": "Menú de tu cuenta",
     "language": "Idioma",
     "languageNow": "Idioma: {{name}}"

@@ -18,6 +18,7 @@
     "theme": "밝은 화면과 어두운 화면 전환",
     "dark": "어두운 화면",
     "light": "밝은 화면",
+    "workspace": "관리",
     "accountMenu": "내 계정 메뉴",
     "language": "언어",
     "languageNow": "언어: {{name}}"

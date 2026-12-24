@@ -1,6 +1,6 @@
 'use client';
 
-import { CircleUser, HandCoins, Heart, LayoutDashboard, LogOut, Mail } from 'lucide-react';
+import { BriefcaseBusiness, CircleUser, HandCoins, Heart, LogOut, Mail } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useRef, useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -34,8 +34,9 @@ export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean 
   const staff = isStaff(user);
   // Trong khu làm việc, cột bên trái hoặc thanh dưới đáy đã có đủ các trang: ở đây chỉ còn đăng xuất.
   const isAtWork = staff && pathname.startsWith(toPath(routes.account));
+  // Tên chung cho cả khu, mở ra trang Overview.
   const main = staff
-    ? { href: toPath(routes.overview), label: t('overview.title') }
+    ? { href: toPath(routes.overview), label: t('nav.workspace') }
     : { href: toPath(routes.savedHomes), label: t('nav.saved') };
 
   const isAtMain = pathname === main.href;
@@ -135,7 +136,7 @@ export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean 
               <>
                 {staff ? (
                   <AppLink href={main.href} className={ROW}>
-                    <LayoutDashboard aria-hidden className="size-5 text-text-muted" />
+                    <BriefcaseBusiness aria-hidden className="size-5 text-text-muted" />
                     {main.label}
                   </AppLink>
                 ) : (

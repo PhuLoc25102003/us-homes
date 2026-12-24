@@ -18,6 +18,7 @@
     "theme": "Magpalit sa maliwanag o madilim",
     "dark": "Madilim",
     "light": "Maliwanag",
+    "workspace": "Pamamahala",
     "accountMenu": "Menu ng iyong account",
     "language": "Wika",
     "languageNow": "Wika: {{name}}"

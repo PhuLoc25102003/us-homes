@@ -11,3 +11,5 @@ Chỉ dùng cho bản mẫu. Thay bằng ảnh thật của khách trước khi 
 | area-san-jose.jpg               | Allie Caulfield  | CC BY 2.0        | https://commons.wikimedia.org/wiki/File:Valencia_Hotel,_Santana_Row,_SJ_03.jpg (đã cắt)               |
 
 Ảnh tải thẳng từ Unsplash (Unsplash License): đầu trang chủ `photo-1618221195710-dd6b41faaea6` (`home-hero.tsx`), phần bán nhà `photo-1600210492486-724fe5c67fb0` (`sell-panel.tsx`).
+
+Ảnh của các thành phố khác trong `area-photos.ts` và ảnh nhà của `prisma:seed:more` lấy thẳng từ Unsplash (giấy phép Unsplash, không bắt buộc ghi tên); mã ảnh nằm ngay trong code.

@@ -4,6 +4,7 @@ import { hash } from 'argon2';
 import { suggestTimeZone } from '@homes/shared';
 import { PrismaClient, type PropertyType } from '../src/generated/prisma/client';
 import { weekendIn } from '../src/modules/listings/open-house-times';
+import { seedMoreAreas } from './demo-areas';
 
 /**
  * Dữ liệu demo cho môi trường dev và E2E. Chạy lại an toàn (upsert theo khoá tự nhiên).
@@ -417,6 +418,9 @@ async function main() {
       }
     }
     console.log(`Seeded ${DEMOS.length} demo listings.`);
+    if (process.argv.includes('--more')) {
+      await seedMoreAreas(prisma, { agentIds, brokerage }, photoUrl);
+    }
   } finally {
     await prisma.$disconnect();
   }

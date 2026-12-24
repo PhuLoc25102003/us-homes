@@ -18,6 +18,7 @@
     "theme": "Đổi nền sáng hoặc tối",
     "dark": "Nền tối",
     "light": "Nền sáng",
+    "workspace": "Quản lý",
     "accountMenu": "Menu tài khoản",
     "language": "Ngôn ngữ",
     "languageNow": "Ngôn ngữ: {{name}}"

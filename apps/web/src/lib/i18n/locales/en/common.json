@@ -18,6 +18,7 @@
     "theme": "Switch between light and dark",
     "dark": "Dark mode",
     "light": "Light mode",
+    "workspace": "Workspace",
     "accountMenu": "Your account menu",
     "language": "Language",
     "languageNow": "Language: {{name}}"

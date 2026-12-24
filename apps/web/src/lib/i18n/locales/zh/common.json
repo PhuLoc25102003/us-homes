@@ -18,6 +18,7 @@
     "theme": "切换浅色或深色",
     "dark": "深色模式",
     "light": "浅色模式",
+    "workspace": "管理",
     "accountMenu": "你的账户菜单",
     "language": "语言",
     "languageNow": "语言：{{name}}"

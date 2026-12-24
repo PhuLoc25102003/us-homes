@@ -23,6 +23,7 @@ npm run db:down
 npm run db:migrate -- --name ten_migration
 npm run prisma:deploy -w @homes/api
 npm run prisma:seed -w @homes/api    # dữ liệu demo
+npm run prisma:seed:more -w @homes/api    # thêm nhà ở nhiều thành phố, chỉ để xem trên máy
 npm run api:contract                 # sinh lại apps/web/src/lib/api/schema.d.ts từ OpenAPI
 ```
 

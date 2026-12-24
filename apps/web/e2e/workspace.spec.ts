@@ -1888,7 +1888,7 @@ test('an agent starts with their own homes, and the account menu repeats nothing
   await expect(panel.getByRole('button', { name: 'Log out' })).toBeVisible();
   await page.goto('/');
   await menu.click();
-  await expect(panel.getByRole('link')).toHaveText(['Overview', 'Your account']);
+  await expect(panel.getByRole('link')).toHaveText(['Workspace', 'Your account']);
 });
 
 test('a home owner follows the sale: asks for a price, chats with the agent, sees the numbers', async ({
