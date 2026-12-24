@@ -384,10 +384,11 @@
     "filterHomes": "Filter these homes",
     "from": "Prices from",
     "openHouses": "Open houses",
-    "states": "Jump to a state",
+    "states": "State",
     "showState_one": "Show {{count}} city in {{state}}",
     "showState_other": "Show all {{count}} cities in {{state}}",
-    "foldState": "Show fewer in {{state}}"
+    "foldState": "Show fewer in {{state}}",
+    "allStates": "All states"
   },
   "footer": {
     "equal": "Equal Housing Opportunity",
@@ -589,8 +590,6 @@
     "replyHint": "Half were answered faster, last {{count}} days",
     "replyNone": "Shows after you mark a new message as contacted",
     "weekly": "New clients by week",
-    "tooFew": "{{count}} in the last 12 weeks. The chart appears once there are {{min}}, so a quiet week does not look like a trend.",
-    "thisWeek": "This week",
     "asTable": "See the numbers",
     "week": "Week starting",
     "workload": "Buyers by agent",
@@ -618,12 +617,25 @@
     "allTours": "See every tour",
     "allStaff": "See all staff",
     "dueHint": "Their call-back day has come.",
-    "allDue": "See everyone to call back"
+    "allDue": "See everyone to call back",
+    "noneYet": "Nothing in the last 12 weeks yet. The chart starts with the first one.",
+    "lastWeeks": "in the last {{count}} weeks",
+    "newClients": "New clients this week",
+    "views": "Home views this week",
+    "viewsWeekly": "Home views by week",
+    "lastWeek": "{{value}} last week",
+    "funnel": {
+      "title": "How far buyers got",
+      "hint": "Buyers who wrote in the last {{count}} days.",
+      "wrote": "Wrote to you",
+      "answered": "Got a reply",
+      "toured": "Set a visit",
+      "bought": "Bought"
+    }
   },
   "siteOverview": {
     "homes": "Homes for sale",
     "homesHint": "Added by staff, without MLS feeds",
-    "accounts": "New accounts",
     "noMfaHint": "Work pages stay closed until they turn on two-step login.",
     "locked": "Locked accounts",
     "lockedHint": "Cannot log in",
@@ -637,7 +649,9 @@
     "noMfa_other": "{{count}} people on staff cannot work yet",
     "noMfaAction": "See who",
     "noMfaAll": "See all {{count}} people",
-    "allBrokerages": "See all {{count}} brokerages"
+    "allBrokerages": "See all {{count}} brokerages",
+    "accountsThisWeek": "New accounts this week",
+    "ready": "{{ready}} of {{count}} people on staff can work"
   },
   "brokerages": {
     "title": "Brokerages",

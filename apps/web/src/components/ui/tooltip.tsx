@@ -1,7 +1,7 @@
 'use client';
 
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { PANEL } from './popover';
 
@@ -12,16 +12,20 @@ import { PANEL } from './popover';
 export function Tooltip({
   label,
   side,
+  isOff = false,
   children,
 }: {
   label: string;
   /** Mặc định ở trên. */
   side?: 'left' | 'right';
+  /** Tên đã hiện sẵn thì không nhắc lại. Tắt ở đây thay vì bỏ `Tooltip`, để `children` không dựng lại. */
+  isOff?: boolean;
   children: ReactNode;
 }) {
+  const [isOpen, setIsOpen] = useState(false);
   return (
     <TooltipPrimitive.Provider delayDuration={200}>
-      <TooltipPrimitive.Root>
+      <TooltipPrimitive.Root open={isOpen && !isOff} onOpenChange={setIsOpen}>
         <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
         <TooltipPrimitive.Portal>
           <TooltipPrimitive.Content

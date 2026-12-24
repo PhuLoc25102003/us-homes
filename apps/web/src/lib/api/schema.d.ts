@@ -3578,6 +3578,7 @@ export interface operations {
                         data: {
                             homesForSale: number;
                             lockedCount: number;
+                            staffCount: number;
                             staffWithoutMfa: {
                                 count: number;
                                 people: {
@@ -6266,10 +6267,17 @@ export interface operations {
                                 outcome: ("bought" | "bought_elsewhere" | "price" | "financing" | "stopped_looking" | "no_reply" | "other") | null;
                                 count: number;
                             }[];
+                            funnel: {
+                                wrote: number;
+                                answered: number;
+                                toured: number;
+                                bought: number;
+                            };
                             weeks: {
                                 start: string;
                                 buyers: number;
                                 sellers: number;
+                                views: number;
                             }[];
                             agents: {
                                 count: number;

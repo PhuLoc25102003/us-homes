@@ -128,7 +128,7 @@ Trong một cột, mọi phần cùng cấp phải cùng một kiểu. Không l�
 
 Người mua không có cột menu: bốn trang của họ (nhà đã lưu, tin nhắn, bán nhà, tài khoản) nối nhau bằng hàng tab đầu trang (`TabNav`), màn hẹp là thanh dưới đáy (`BottomBar`). Saved homes là một trang như trang tìm nhà, dùng hết bề ngang. Header có hình trái tim mở "Saved homes" (rê chuột hiện tên, đang ở trang đó thì tô đầy) và nút chữ cái đầu của tên, mở ra tên, email, "Your messages", "Your account", "Log out"; trên điện thoại các mục này nằm trong menu của trang. Đăng xuất luôn hỏi lại (`LogoutDialog`).
 
-Nhân viên vào khu làm việc từ mục "Workspace" trong menu tên (tiếng Việt: "Quản lý"), mở ra Overview. Nhân viên có khu làm việc dùng hết bề ngang màn hình (người dùng chọn ngày 24/12/2026): bảng, hộp thư, lịch và Overview giãn theo màn hình; ô nhập ở trang cài đặt, hồ sơ, công ty giữ bề ngang dễ đọc. Từ 1024 px: cột menu 15rem sát mép trái, nền `surface`, dính khi cuộn, có tên và vai trò, chia hai nhóm "Work" và "Personal". Nút ở đầu cột thu gọn nó thành dải hình rộng 68px (rê chuột hiện tên); lựa chọn nhớ bằng cookie `account-nav` để server dựng đúng ngay. Hẹp hơn: thanh dưới đáy, tối đa 5 ô; nhiều hơn thì 4 ô và "More". Không dùng hàng tab cuộn ngang để đi giữa các trang: mục cuối bị khuất, không biết mình đang ở đâu.
+Nhân viên vào khu làm việc từ mục "Workspace" trong menu tên (tiếng Việt: "Quản lý"), mở ra Overview. Nhân viên có khu làm việc dùng hết bề ngang màn hình (người dùng chọn ngày 24/12/2026): bảng, hộp thư, lịch và Overview giãn theo màn hình; ô nhập ở trang cài đặt, hồ sơ, công ty giữ bề ngang dễ đọc. Từ 1024 px: cột menu 15rem sát mép trái, nền `surface`, dính khi cuộn, có tên và vai trò, chia hai nhóm "Work" và "Personal". Nút ở đầu cột thu gọn nó thành dải hình rộng 68px (rê chuột hiện tên); lựa chọn nhớ bằng cookie `account-nav` để server dựng đúng ngay. Lúc đóng mở, bề ngang trượt trong 300 ms, chữ mờ đi, còn hình đứng yên một chỗ. Hẹp hơn: thanh dưới đáy, tối đa 5 ô; nhiều hơn thì 4 ô và "More". Không dùng hàng tab cuộn ngang để đi giữa các trang: mục cuối bị khuất, không biết mình đang ở đâu.
 
 - Form dùng hết bề ngang của khu làm việc. Trang sửa nhà từ 1280 px chia hai cột: form và lịch mở cửa bên trái, ảnh bên phải; hẹp hơn thì xếp một cột và có link nhảy tới từng phần. Trang thêm nhà chia giống vậy, màn hẹp thì ảnh đứng trước form.
 - Hộp thoại rộng theo nội dung: đăng nhập, đăng ký, đăng xuất `max-w-md`; hỏi xác nhận `max-w-lg`; form vài ô `max-w-xl` (mặc định), ô liên quan nằm cạnh nhau; vừa chọn vừa điền thì `max-w-3xl` hai cột; danh sách dài như sổ đi xem thì `max-w-6xl` ba cột, đầu và chân hộp đứng yên. Dưới 640 px luôn một cột.
@@ -137,7 +137,7 @@ Nhân viên vào khu làm việc từ mục "Workspace" trong menu tên (tiếng
 - Mỗi trang một nút chính. Việc phá huỷ (gỡ nhà) là nút biểu tượng xám, đỏ khi rê chuột, luôn hỏi lại.
 - Trang agent (`/agents`): mỗi người một hàng gồm ảnh nhỏ, tên, giấy phép, số nhà đang bán, thành phố và ba ảnh nhà. Không xếp ảnh chân dung lớn chồng nhau. Quá 8 người thì có ô tìm theo tên, lọc theo thành phố và nút xem thêm; mọi link vẫn nằm trong HTML.
 - Trang của một agent: nền tối đầu trang có ảnh, giới thiệu và số liệu, dưới là nhà xếp theo thành phố. Màn hẹp thì mỗi thành phố là một hàng vuốt ngang.
-- Trang khu vực (`/areas`): ít nơi thì cả trang gọn trong một màn hình, tên bang đứng cùng hàng với thành phố; nền theo giao diện sáng hoặc tối (người dùng chê nền tối cố định), ảnh lớn bo góc (`AreaStage`) đứng yên một bên khi cuộn và đổi theo tên đang rê; trên 6 nơi thì chỉ tải ảnh của nơi đã xem. Màn hẹp thì mỗi hàng có ảnh nhỏ, chưa có ảnh thì là chữ cái đầu. Từ 12 thành phố thì có ô tìm, mỗi bang chỉ hiện 5 nơi nhiều nhà nhất kèm nút xem hết, và từ 4 bang thì có hàng tên bang để nhảy tới. Chỉ có một thành phố thì ẩn khỏi menu.
+- Trang khu vực (`/areas`): ít nơi thì cả trang gọn trong một màn hình, tên bang đứng cùng hàng với thành phố; nền theo giao diện sáng hoặc tối (người dùng chê nền tối cố định), ảnh lớn bo góc (`AreaStage`) đứng yên một bên khi cuộn và đổi theo tên đang rê; trên 6 nơi thì chỉ tải ảnh của nơi đã xem. Màn hẹp thì mỗi hàng có ảnh nhỏ, chưa có ảnh thì là chữ cái đầu. Từ 12 thành phố thì có ô tìm, mỗi bang chỉ hiện 5 nơi nhiều nhà nhất kèm nút xem hết, và từ 4 bang thì có ô chọn bang cạnh ô tìm, cùng kiểu với trang Our agents (hàng tên bang cuộn ngang trước đây lòi thanh kéo và giấu mất các bang phía sau). Chỉ có một thành phố thì ẩn khỏi menu.
 - Trang một thành phố hoặc ZIP: đầu trang nền tối có ảnh nơi đó, số nhà, giá thấp nhất, lịch mở cửa và nút xem trên bản đồ; cuối trang có ba khu vực khác, cùng bang đứng trước.
 - Thẻ nhà cùng hàng luôn cao bằng nhau. Nút chọn để so sánh nằm ngay trên ảnh.
 - Ghi chú chỉ là một dòng chữ, bấm vào mới thành ô nhập, rời ô thì thu lại.
@@ -184,9 +184,17 @@ Mỗi danh sách, kể cả danh sách nhỏ, phải trả lời được câu n
 
 ### Trang Overview
 
-Mỗi vai trò có một câu hỏi, và câu trả lời nằm trong dải xanh đậm đầu trang (`FocusBand`): agent "ai đang chờ mình", quản lý "đội mình có theo kịp không", hỗ trợ hệ thống "ai chưa làm việc được". Dưới câu đó là một nút và bốn số phụ. Hết việc thì một mặt trời hiện lên và nút biến mất. Tiêu đề trang vẫn dùng `PageHeading` như mọi trang tài khoản. Không xếp bốn ô số bằng nhau ở đầu trang: người dùng chê không biết nhìn vào đâu.
+Mỗi vai trò có một câu hỏi, và câu trả lời nằm trong khối xanh đậm đầu trang (`FocusBand`): agent "ai đang chờ mình", quản lý "đội mình có theo kịp không", hỗ trợ hệ thống "ai chưa làm việc được". Khối đó chỉ chứa việc phải làm ngay: câu nói, một nút, và câu đó gồm những phần nào (người mua, chủ nhà) hoặc đã xong bao nhiêu. Biểu đồ chính của vai trò đứng ngay bên cạnh, không để ở cuối trang. Con số để theo dõi nằm ở hàng dưới, kèm số tuần trước để biết tăng hay giảm. Không lặp một con số ở hai chỗ. Không xếp bốn ô số bằng nhau ở đầu trang: người dùng chê không biết nhìn vào đâu.
 
-Dưới dải đầu trang là danh sách của riêng vai trò (agent: khách cần trả lời, buổi hẹn; quản lý: việc của từng người; hỗ trợ: người cần nhắc, các công ty), rồi mới tới biểu đồ. Buổi hẹn sắp tới đứng đầu; phần không có gì để xem thì ẩn hẳn.
+Phần dưới chia 5/7 thẳng mép với đầu trang (`OverviewColumns`): danh sách việc bên hẹp, biểu đồ bên rộng. Phần không có gì để xem thì ẩn hẳn.
+
+| Vai trò         | Biểu đồ                                                                                             |
+| --------------- | --------------------------------------------------------------------------------------------------- |
+| Agent           | Khách mới theo tuần; khách đi tới đâu (nhắn, được trả lời, hẹn xem, mua); lượt xem nhà của mình     |
+| Quản lý         | Như trên cho cả công ty, thêm khách của từng người: vàng là đang chờ, xanh là đã liên hệ            |
+| Hỗ trợ hệ thống | Tài khoản mới theo tuần; bao nhiêu nhân viên đã bật xác thực hai lớp; nhà đang bán của từng công ty |
+
+Biểu đồ vẽ từ khách đầu tiên, luôn có tổng số và bảng số. Mỗi biểu đồ một trục: khách và lượt xem khác cỡ nên là hai biểu đồ.
 
 ## Trang theo khu vực
 

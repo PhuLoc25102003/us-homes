@@ -384,10 +384,11 @@
     "filterHomes": "Filtrar estas casas",
     "from": "Precios desde",
     "openHouses": "Casas abiertas",
-    "states": "Ir a un estado",
+    "states": "Estado",
     "showState_one": "Ver {{count}} ciudad de {{state}}",
     "showState_other": "Ver las {{count}} ciudades de {{state}}",
-    "foldState": "Ver menos de {{state}}"
+    "foldState": "Ver menos de {{state}}",
+    "allStates": "Todos los estados"
   },
   "footer": {
     "equal": "Igualdad de oportunidades de vivienda",
@@ -589,8 +590,6 @@
     "replyHint": "La mitad se respondió antes, últimos {{count}} días",
     "replyNone": "Aparece cuando marcas un mensaje nuevo como contactado",
     "weekly": "Clientes nuevos por semana",
-    "tooFew": "{{count}} en las últimas 12 semanas. El gráfico aparece cuando haya {{min}}, para que una semana tranquila no parezca una tendencia.",
-    "thisWeek": "Esta semana",
     "asTable": "Ver los números",
     "week": "Semana del",
     "workload": "Compradores por agente",
@@ -618,12 +617,25 @@
     "allTours": "Ver todas las visitas",
     "allStaff": "Ver todo el personal",
     "dueHint": "Ya llegó el día de llamarles.",
-    "allDue": "Ver a todos los que hay que llamar"
+    "allDue": "Ver a todos los que hay que llamar",
+    "noneYet": "Nada en las últimas 12 semanas. El gráfico empieza con el primero.",
+    "lastWeeks": "en las últimas {{count}} semanas",
+    "newClients": "Clientes nuevos esta semana",
+    "views": "Visitas a casas esta semana",
+    "viewsWeekly": "Visitas a casas por semana",
+    "lastWeek": "{{value}} la semana pasada",
+    "funnel": {
+      "title": "Hasta dónde llegaron los compradores",
+      "hint": "Compradores que escribieron en los últimos {{count}} días.",
+      "wrote": "Escribieron",
+      "answered": "Recibieron respuesta",
+      "toured": "Fijaron visita",
+      "bought": "Compraron"
+    }
   },
   "siteOverview": {
     "homes": "Casas en venta",
     "homesHint": "Agregadas por el equipo, sin las del MLS",
-    "accounts": "Cuentas nuevas",
     "noMfaHint": "Las páginas de trabajo siguen cerradas hasta que activen el acceso en dos pasos.",
     "locked": "Cuentas bloqueadas",
     "lockedHint": "No pueden iniciar sesión",
@@ -637,7 +649,9 @@
     "noMfa_other": "{{count}} personas del equipo aún no pueden trabajar",
     "noMfaAction": "Ver quiénes",
     "noMfaAll": "Ver a las {{count}} personas",
-    "allBrokerages": "Ver las {{count}} agencias"
+    "allBrokerages": "Ver las {{count}} agencias",
+    "accountsThisWeek": "Cuentas nuevas esta semana",
+    "ready": "{{ready}} de {{count}} personas del equipo pueden trabajar"
   },
   "brokerages": {
     "title": "Agencias",

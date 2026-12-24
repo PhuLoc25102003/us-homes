@@ -117,6 +117,8 @@ export const UPCOMING_TOUR_DAYS = 7;
 export const OVERVIEW_ROWS = 5;
 /** Kết quả của khách đóng trong chừng này ngày. */
 export const RESULT_DAYS = 90;
+/** Khách nhắn trong chừng này ngày đi được tới đâu. */
+export const FUNNEL_DAYS = 90;
 
 /** Chỉ có số đếm và tên nhân viên, không có dữ liệu của khách. */
 export const overviewSchema = z.object({
@@ -125,8 +127,20 @@ export const overviewSchema = z.object({
   medianReplyMinutes: z.number().nullable(),
   /** Nhiều khách trước. `null` là đóng mà chưa chọn kết quả. */
   results: z.array(z.object({ outcome: leadOutcomeSchema.nullable(), count: z.number() })),
-  /** Đủ `OVERVIEW_WEEKS` tuần, cũ trước. `start` là thứ Hai, theo UTC. */
-  weeks: z.array(z.object({ start: z.string(), buyers: z.number(), sellers: z.number() })),
+  /** Khách mua nhắn trong `FUNNEL_DAYS` ngày: bao nhiêu người đã được trả lời, có giờ xem nhà, đã mua. */
+  funnel: z.object({
+    wrote: z.number(),
+    answered: z.number(),
+    toured: z.number(),
+    bought: z.number(),
+  }),
+  /**
+   * Đủ `OVERVIEW_WEEKS` tuần, cũ trước. `start` là thứ Hai, theo UTC. `views` là lượt xem trang của những
+   * căn nhà trong phạm vi người gọi.
+   */
+  weeks: z.array(
+    z.object({ start: z.string(), buyers: z.number(), sellers: z.number(), views: z.number() }),
+  ),
   /**
    * Khách đang mở của từng người. Khách chưa có ai phụ trách đứng đầu, rồi tới người nhiều khách chờ
    * nhất. `null` khi người gọi không phải quản lý.

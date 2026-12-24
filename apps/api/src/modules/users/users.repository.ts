@@ -191,6 +191,13 @@ export class UsersRepository extends BaseRepository {
     return this.prisma.listing.count({ where: HOME_FOR_SALE });
   }
 
+  /** Cùng cách đếm với `needsMfa`, để hai số so được với nhau. */
+  countStaff(): Promise<number> {
+    return this.prisma.user.count({
+      where: { deletedAt: null, lockedAt: null, role: { not: 'BUYER' } },
+    });
+  }
+
   /** Tài khoản mở theo tuần, `week` là thứ Hai dạng `2026-12-21`. Không đếm tài khoản đã xoá. */
   createdByWeek(from: Date) {
     return this.prisma.$queryRaw<{ week: string; isStaff: boolean; count: number }[]>`

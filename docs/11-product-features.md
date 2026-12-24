@@ -240,7 +240,7 @@ Mỗi con số phải trả lời "hôm nay cần làm gì". Quản lý cần bi
 **Tiêu chí**
 
 - [x] Agent và quản lý có trang Overview, đứng đầu menu: khách mua chưa trả lời, chủ nhà chưa trả lời, buổi hẹn trong 7 ngày tới, thời gian trả lời đầu tiên. Bấm vào số nào thì mở đúng danh sách đó.
-- [x] Biểu đồ khách mới theo tuần, 12 tuần. Dưới 10 khách thì không vẽ, chỉ nói rõ lý do. Có bảng số cho trình đọc màn hình.
+- [x] Biểu đồ khách mới theo tuần, 12 tuần. Kèm lượt xem nhà theo tuần, và khách mua trong 90 ngày đi tới bước nào. Có bảng số cho trình đọc màn hình.
 - [x] Quản lý thấy số khách đang chờ và đang theo của từng người, ai nhiều khách chờ nhất đứng đầu. Agent không thấy số của người khác.
 - [x] Năm nhà đang bán được hỏi nhiều nhất, kèm số lượt lưu.
 - [x] Công ty B không thấy số của công ty A; người mua không mở được, ADMIN có trang riêng (mục M).

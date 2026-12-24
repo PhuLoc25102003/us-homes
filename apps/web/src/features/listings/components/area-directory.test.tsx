@@ -41,7 +41,14 @@ it('nhiều thành phố thì mỗi bang hiện 5 nơi nhiều nhà nhất, mở
   expect(cityLinks()).toHaveLength(1);
 });
 
-it('từ 4 bang thì có hàng tên bang để nhảy tới', () => {
-  render(<AreaDirectory areas={['TX', 'CA', 'FL', 'WA'].flatMap((state) => cities(state, 3))} />);
-  expect(screen.getByRole('link', { name: 'Texas' })).toHaveAttribute('href', '#state-TX');
+it('từ 4 bang thì có ô chọn bang, chọn rồi thì hiện đủ thành phố của bang đó', async () => {
+  const user = userEvent.setup();
+  render(
+    <AreaDirectory
+      areas={[...cities('TX', 9), ...['CA', 'FL', 'WA'].flatMap((state) => cities(state, 3))]}
+    />,
+  );
+  await user.click(screen.getByRole('combobox', { name: 'State' }));
+  await user.click(screen.getByRole('option', { name: 'Texas' }));
+  expect(cityLinks()).toHaveLength(9);
 });

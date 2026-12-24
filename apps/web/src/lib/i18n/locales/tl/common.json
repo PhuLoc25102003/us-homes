@@ -384,10 +384,11 @@
     "filterHomes": "I-filter ang mga bahay na ito",
     "from": "Presyo mula",
     "openHouses": "Mga open house",
-    "states": "Pumunta sa isang estado",
+    "states": "Estado",
     "showState_one": "Ipakita ang {{count}} lungsod sa {{state}}",
     "showState_other": "Ipakita ang lahat ng {{count}} lungsod sa {{state}}",
-    "foldState": "Bawasan ang ipinapakita sa {{state}}"
+    "foldState": "Bawasan ang ipinapakita sa {{state}}",
+    "allStates": "Lahat ng estado"
   },
   "footer": {
     "equal": "Pantay na Oportunidad sa Pabahay",
@@ -589,8 +590,6 @@
     "replyHint": "Mas mabilis ang sagot sa kalahati, nakaraang {{count}} araw",
     "replyNone": "Lalabas pagkatapos mong markahan ang bagong mensahe na nakontak na",
     "weekly": "Mga bagong kliyente kada linggo",
-    "tooFew": "{{count}} sa nakaraang 12 linggo. Lalabas ang chart kapag umabot sa {{min}}, para hindi mapagkamalang trend ang isang tahimik na linggo.",
-    "thisWeek": "Ngayong linggo",
     "asTable": "Tingnan ang mga numero",
     "week": "Linggong nagsimula sa",
     "workload": "Mga buyer kada agent",
@@ -618,12 +617,25 @@
     "allTours": "Tingnan ang lahat ng tour",
     "allStaff": "Tingnan ang lahat ng staff",
     "dueHint": "Dumating na ang araw ng pagtawag sa kanila.",
-    "allDue": "Tingnan ang lahat ng tatawagan"
+    "allDue": "Tingnan ang lahat ng tatawagan",
+    "noneYet": "Wala pa sa huling 12 linggo. Lalabas ang chart kapag may una na.",
+    "lastWeeks": "sa huling {{count}} linggo",
+    "newClients": "Mga bagong kliyente ngayong linggo",
+    "views": "Mga tumingin sa bahay ngayong linggo",
+    "viewsWeekly": "Mga tumingin sa bahay kada linggo",
+    "lastWeek": "{{value}} noong nakaraang linggo",
+    "funnel": {
+      "title": "Hanggang saan umabot ang mga bumibili",
+      "hint": "Mga bumibiling sumulat sa huling {{count}} araw.",
+      "wrote": "Sumulat",
+      "answered": "Nasagot",
+      "toured": "May oras ng bisita",
+      "bought": "Bumili"
+    }
   },
   "siteOverview": {
     "homes": "Mga ibinebentang bahay",
     "homesHint": "Idinagdag ng staff, hindi kasama ang mga MLS feed",
-    "accounts": "Mga bagong account",
     "noMfaHint": "Mananatiling sarado ang mga work page hanggang i-on nila ang two-step login.",
     "locked": "Mga naka-lock na account",
     "lockedHint": "Hindi makapag-log in",
@@ -637,7 +649,9 @@
     "noMfa_other": "{{count}} staff ang hindi pa makapagtrabaho",
     "noMfaAction": "Tingnan kung sino",
     "noMfaAll": "Tingnan ang lahat ng {{count}} tao",
-    "allBrokerages": "Tingnan ang lahat ng {{count}} brokerage"
+    "allBrokerages": "Tingnan ang lahat ng {{count}} brokerage",
+    "accountsThisWeek": "Mga bagong account ngayong linggo",
+    "ready": "{{ready}} sa {{count}} staff ang puwede nang magtrabaho"
   },
   "brokerages": {
     "title": "Mga brokerage",

@@ -162,8 +162,17 @@ function ReportView({ report, back, missing }: ReportViewProps) {
       <FocusBand
         headline={headline}
         hint={t('report.privacy')}
-        isClear={false}
         action={{ href: toPath(routes.listing(home)), label: t('report.seeHome') }}
+        chart={
+          <WeeklyChart
+            title={t('report.weekly')}
+            series={[t('report.messages'), t('report.saved')]}
+            weeks={weeks.map(({ start, messages, saved }) => ({
+              start,
+              values: [messages, saved],
+            }))}
+          />
+        }
         facts={[
           { label: t('report.views'), value: viewCount, hint: newThisWeek(thisWeek?.views) },
           {
@@ -177,14 +186,6 @@ function ReportView({ report, back, missing }: ReportViewProps) {
       />
       <div className="grid items-start gap-6 xl:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-6">
-          <WeeklyChart
-            title={t('report.weekly')}
-            series={[t('report.messages'), t('report.saved')]}
-            weeks={weeks.map(({ start, messages, saved }) => ({
-              start,
-              values: [messages, saved],
-            }))}
-          />
           <PriceHistory
             frame={PANEL}
             events={home.priceHistory}

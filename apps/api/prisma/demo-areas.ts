@@ -554,6 +554,133 @@ function homesOf() {
   });
 }
 
+const FIRST = [
+  'Maria',
+  'James',
+  'Wei',
+  'Olivia',
+  'Ahmed',
+  'Grace',
+  'Minh',
+  'Sofia',
+  'Daniel',
+  'Priya',
+  'Jin',
+];
+const LAST = ['Lopez', 'Carter', 'Chen', 'Brooks', 'Hassan', 'Reyes', 'Tran', 'Rossi', 'Kim'];
+const ASKS = [
+  'Is this home still for sale? I can visit this weekend.',
+  'Could you tell me more about the roof and the heating?',
+  'We are moving in the spring. Is the price open to an offer?',
+  'How old is the kitchen, and are there other offers?',
+];
+const OUTCOMES = [
+  'bought',
+  'price',
+  'bought_elsewhere',
+  'bought',
+  'financing',
+  'no_reply',
+] as const;
+const CLIENTS = 72;
+const SELLERS = 16;
+
+/** Khách, chủ nhà và lượt xem mẫu trong 12 tuần, để trang Overview có số mà xem. Tên và email là tự đặt. */
+async function seedClients(prisma: PrismaClient, agentIds: string[], brokerageId: string) {
+  const homes = await prisma.listing.findMany({
+    where: { source: 'demo', externalId: { startsWith: 'demo-more-' } },
+    orderBy: { externalId: 'asc' },
+    select: { id: true, agentId: true },
+  });
+  const now = Date.now();
+  // Nhiều khách dần về gần đây. Bốn người mới nhất chưa được trả lời.
+  const sentAt = (index: number, total: number) =>
+    new Date(now - (0.1 + (index / total) ** 1.4 * 82) * DAY_MS);
+  const nameOf = (index: number) => `${at(FIRST, index)} ${at(LAST, index)}`;
+  for (let index = 0; index < CLIENTS; index++) {
+    const agentId = at([agentIds[0]!, agentIds[1]!, agentIds[0]!, agentIds[2]!], index);
+    const home = at(
+      homes.filter((one) => one.agentId === agentId),
+      index * 5,
+    );
+    const createdAt = sentAt(index, CLIENTS);
+    const isNew = index < 4;
+    const isClosed = !isNew && index > 14 && index % 3 === 0;
+    const hasTour = !isNew && index % 5 < 2;
+    // Buổi hẹn của khách mới nằm trong tuần tới, của khách cũ thì đã qua. 18 giờ UTC là ban ngày ở Mỹ.
+    const tourDay = new Date(+createdAt + (index < 14 ? 6 : 4) * DAY_MS).toISOString().slice(0, 10);
+    const id = `demo-lead-${index + 1}`;
+    await prisma.lead.upsert({
+      where: { id },
+      update: {},
+      create: {
+        id,
+        listingId: home.id,
+        brokerageId,
+        assignedAgentId: agentId,
+        name: nameOf(index),
+        email: `demo.client${index + 1}@example.com`,
+        message: at(ASKS, index),
+        createdAt,
+        status: isNew ? 'new' : isClosed ? 'closed' : 'contacted',
+        ...(isNew
+          ? {}
+          : { firstRepliedAt: new Date(+createdAt + (8 + spread(index, 3) * 170) * 60_000) }),
+        ...(isClosed
+          ? {
+              outcome: at(OUTCOMES, index / 3),
+              closedAt: new Date(Math.min(now, +createdAt + 12 * DAY_MS)),
+            }
+          : {}),
+        ...(hasTour
+          ? {
+              tourDate: new Date(tourDay),
+              tourPart: 'morning',
+              tourStartsAt: new Date(`${tourDay}T18:00:00Z`),
+              tourTimeZone: 'America/Los_Angeles',
+              tourReply: 'accepted',
+            }
+          : {}),
+      },
+    });
+  }
+  for (let index = 0; index < SELLERS; index++) {
+    const id = `demo-seller-${index + 1}`;
+    const createdAt = sentAt(index + 0.5, SELLERS);
+    await prisma.sellerRequest.upsert({
+      where: { id },
+      update: {},
+      create: {
+        id,
+        brokerageId,
+        assignedAgentId: at(agentIds, index),
+        address: `${210 + index * 37} ${at(['Oak St', 'Maple Ave', 'Cedar Ln', 'Lake Dr'], index)}, San Jose, CA`,
+        // 555-01xx là dải số để làm ví dụ, không ai dùng.
+        phone: `+140855501${String(10 + index)}`,
+        consentText: 'Demo data',
+        consentAt: createdAt,
+        consentIp: '127.0.0.1',
+        createdAt,
+        status: index === 0 ? 'new' : index % 4 === 3 ? 'closed' : 'contacted',
+      },
+    });
+  }
+  const today = new Date(now).toISOString().slice(0, 10);
+  await prisma.listingViewDay.createMany({
+    skipDuplicates: true,
+    data: homes.flatMap(({ id }, home) =>
+      Array.from({ length: 82 }, (_, ago) => ({
+        listingId: id,
+        day: new Date(+new Date(today) - ago * DAY_MS),
+        // Cuối tuần đông hơn, và tăng dần về gần đây.
+        count: Math.round(
+          spread(home * 7 + ago * 3, 19) * (ago % 7 < 2 ? 5 : 3) * (1.3 - ago / 110),
+        ),
+      })).filter(({ count }) => count > 0),
+    ),
+  });
+}
+
 export async function seedMoreAreas(
   prisma: PrismaClient,
   { agentIds, brokerage }: { agentIds: string[]; brokerage: { id: string; name: string } },
@@ -619,5 +746,6 @@ export async function seedMoreAreas(
       },
     });
   }
+  await seedClients(prisma, agentIds, brokerage.id);
   console.log(`Seeded ${homes.length} more demo listings in ${CITIES.length} cities.`);
 }

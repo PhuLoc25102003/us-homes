@@ -373,9 +373,10 @@
     "filterHomes": "筛选这些房屋",
     "from": "起价",
     "openHouses": "开放参观",
-    "states": "跳到某个州",
+    "states": "州",
     "showState_other": "显示 {{state}} 的全部 {{count}} 个城市",
-    "foldState": "收起 {{state}} 的部分城市"
+    "foldState": "收起 {{state}} 的部分城市",
+    "allStates": "全部州"
   },
   "footer": {
     "equal": "住房机会平等",
@@ -572,8 +573,6 @@
     "replyHint": "过去 {{count}} 天，有一半回复得更快",
     "replyNone": "将新留言标记为已联系后显示",
     "weekly": "每周新客户",
-    "tooFew": "过去 12 周有 {{count}} 位。达到 {{min}} 位后会显示图表，以免把冷清的一周误认为趋势。",
-    "thisWeek": "本周",
     "asTable": "查看数字",
     "week": "周起始日",
     "workload": "各经纪人的买家",
@@ -597,12 +596,25 @@
     "allTours": "查看全部看房安排",
     "allStaff": "查看全部员工",
     "dueHint": "已到约定的回访日期。",
-    "allDue": "查看所有要回访的客户"
+    "allDue": "查看所有要回访的客户",
+    "noneYet": "最近 12 周还没有数据。有第一条后就会显示图表。",
+    "lastWeeks": "最近 {{count}} 周",
+    "newClients": "本周新客户",
+    "views": "本周房源浏览量",
+    "viewsWeekly": "每周房源浏览量",
+    "lastWeek": "上周 {{value}}",
+    "funnel": {
+      "title": "买家走到哪一步",
+      "hint": "最近 {{count}} 天内留言的买家。",
+      "wrote": "已留言",
+      "answered": "已收到回复",
+      "toured": "已约看房",
+      "bought": "已购买"
+    }
   },
   "siteOverview": {
     "homes": "在售房屋",
     "homesHint": "由员工添加，不含 MLS 数据源",
-    "accounts": "新账户",
     "noMfaHint": "开启两步登录之前，他们无法打开工作页面。",
     "locked": "已锁定的账户",
     "lockedHint": "无法登录",
@@ -615,7 +627,9 @@
     "noMfa_other": "{{count}} 位员工还不能工作",
     "noMfaAction": "查看是谁",
     "noMfaAll": "查看全部 {{count}} 人",
-    "allBrokerages": "查看全部 {{count}} 家经纪公司"
+    "allBrokerages": "查看全部 {{count}} 家经纪公司",
+    "accountsThisWeek": "本周新账户",
+    "ready": "{{count}} 名员工中有 {{ready}} 名可以工作"
   },
   "brokerages": {
     "title": "经纪公司",

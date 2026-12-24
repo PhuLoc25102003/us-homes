@@ -373,9 +373,10 @@
     "filterHomes": "이 집들 필터링하기",
     "from": "최저 가격",
     "openHouses": "오픈하우스",
-    "states": "주로 바로 가기",
+    "states": "주",
     "showState_other": "{{state}}의 도시 {{count}}곳 모두 보기",
-    "foldState": "{{state}} 접기"
+    "foldState": "{{state}} 접기",
+    "allStates": "모든 주"
   },
   "footer": {
     "equal": "공정 주거 기회",
@@ -572,8 +573,6 @@
     "replyHint": "최근 {{count}}일 동안 절반은 더 빨리 답변했습니다",
     "replyNone": "새 메시지를 연락 완료로 표시하면 나타납니다",
     "weekly": "주별 신규 고객",
-    "tooFew": "최근 12주 동안 {{count}}명. 한 주가 한산한 것을 추세로 오해하지 않도록 {{min}}명이 되면 차트가 표시됩니다.",
-    "thisWeek": "이번 주",
     "asTable": "숫자 보기",
     "week": "주 시작일",
     "workload": "에이전트별 구매자",
@@ -597,12 +596,25 @@
     "allTours": "모든 방문 일정 보기",
     "allStaff": "모든 직원 보기",
     "dueHint": "다시 연락하기로 한 날이 되었습니다.",
-    "allDue": "다시 연락할 고객 모두 보기"
+    "allDue": "다시 연락할 고객 모두 보기",
+    "noneYet": "최근 12주 동안 아직 없습니다. 첫 건이 생기면 차트가 나타납니다.",
+    "lastWeeks": "최근 {{count}}주",
+    "newClients": "이번 주 신규 고객",
+    "views": "이번 주 매물 조회수",
+    "viewsWeekly": "주별 매물 조회수",
+    "lastWeek": "지난주 {{value}}",
+    "funnel": {
+      "title": "구매자가 어디까지 왔나",
+      "hint": "최근 {{count}}일 동안 문의한 구매자입니다.",
+      "wrote": "문의함",
+      "answered": "답장 받음",
+      "toured": "방문 예약",
+      "bought": "구매함"
+    }
   },
   "siteOverview": {
     "homes": "판매 중인 집",
     "homesHint": "MLS 데이터를 제외하고 직원이 등록한 집",
-    "accounts": "신규 계정",
     "noMfaHint": "2단계 로그인을 켤 때까지 업무 페이지를 열 수 없습니다.",
     "locked": "잠긴 계정",
     "lockedHint": "로그인할 수 없음",
@@ -615,7 +627,9 @@
     "noMfa_other": "직원 {{count}}명이 아직 업무를 볼 수 없습니다",
     "noMfaAction": "누구인지 보기",
     "noMfaAll": "{{count}}명 모두 보기",
-    "allBrokerages": "중개회사 {{count}}곳 모두 보기"
+    "allBrokerages": "중개회사 {{count}}곳 모두 보기",
+    "accountsThisWeek": "이번 주 신규 계정",
+    "ready": "직원 {{count}}명 중 {{ready}}명이 일할 수 있습니다"
   },
   "brokerages": {
     "title": "중개회사",

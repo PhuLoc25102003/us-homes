@@ -51,6 +51,8 @@ export const siteOverviewSchema = z.object({
   /** Nhà đang bán do người trong trang nhập, không gồm nhà từ MLS. */
   homesForSale: z.number(),
   lockedCount: z.number(),
+  /** Nhân viên của các công ty và người hỗ trợ, không tính tài khoản bị khoá. */
+  staffCount: z.number(),
   staffWithoutMfa: z.object({
     count: z.number(),
     /** Vài người đầu theo tên. */

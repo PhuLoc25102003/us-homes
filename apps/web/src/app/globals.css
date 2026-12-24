@@ -305,6 +305,11 @@ div.maplibregl-map {
   padding: 0;
 }
 
+/* Thẻ nhà đang mở nằm trên mọi tag giá, kể cả tag đang được chỉ tới (`zIndex: 1`). */
+.maplibregl-popup {
+  z-index: 2;
+}
+
 .maplibregl-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
   border-top-color: var(--surface);
 }

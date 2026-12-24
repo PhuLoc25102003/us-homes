@@ -2,6 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import {
   ERROR_CODES,
   LEAD_EXPORT_LIMIT,
+  FUNNEL_DAYS,
   OVERVIEW_ROWS,
   OVERVIEW_WEEKS,
   REPLY_TIME_DAYS,
@@ -221,8 +222,8 @@ export class LeadsService {
     const starts = lastWeeks(OVERVIEW_WEEKS);
     const from = new Date(starts[0]!);
     const today = usToday();
-    const [upcomingTours, medianReplyMinutes, results, buyers, sellers, agents] = await Promise.all(
-      [
+    const [upcomingTours, medianReplyMinutes, results, funnel, buyers, sellers, views, agents] =
+      await Promise.all([
         this.leads.countTours(
           workScopeOf(user),
           today,
@@ -230,19 +231,22 @@ export class LeadsService {
         ),
         this.leads.medianReplyMinutes(scope, new Date(Date.now() - REPLY_TIME_DAYS * DAY_MS)),
         this.leads.results(scope, new Date(Date.now() - RESULT_DAYS * DAY_MS)),
+        this.leads.funnel(scope, new Date(Date.now() - FUNNEL_DAYS * DAY_MS)),
         this.leads.countByWeek(scope, from),
         this.sellerRequests.countByWeek(user, from),
+        this.leads.viewsByWeek(scope, from),
         this.workload(user),
-      ],
-    );
+      ]);
     return ok({
       upcomingTours,
       medianReplyMinutes,
       results,
+      funnel,
       weeks: starts.map((start) => ({
         start,
         buyers: buyers.get(start) ?? 0,
         sellers: sellers.get(start) ?? 0,
+        views: views.get(start) ?? 0,
       })),
       agents,
     } satisfies Overview);

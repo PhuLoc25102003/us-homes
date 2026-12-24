@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { cn, formatUsd } from '@/lib/utils';
@@ -20,8 +21,8 @@ import { PhotoCredits } from './photo-credits';
 const MANY = 12;
 /** Số thành phố hiện sẵn của mỗi bang khi có nhiều nơi. */
 const PER_STATE = 5;
-/** Từ chừng này bang thì có hàng tên bang để nhảy tới. */
-const JUMP_FROM = 4;
+/** Từ chừng này bang thì có ô chọn bang. */
+const PICK_STATE_FROM = 4;
 
 /**
  * Mọi thành phố có nhà bán, xếp theo bang: vài thành phố hay vài trăm đều một kiểu. Ảnh lớn đứng yên một
@@ -33,15 +34,20 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
   const toPath = useLocalePath();
   const id = useId();
   const [text, setText] = useState('');
+  const [state, setState] = useState('');
   const items = areas.map((area) => ({
     ...area,
     path: routes.area(area.state, area.city),
     photo: areaPhoto(area),
   }));
   const isLong = areas.length >= MANY;
-  const isSearching = text.trim() !== '';
+  const isSearching = text.trim() !== '' || state !== '';
+  const states = groupByState(items, '');
   const [expanded, setExpanded] = useState<string[]>([]);
-  const groups = groupByState(items, text).map((group) => {
+  const groups = groupByState(
+    state ? items.filter((area) => area.state === state) : items,
+    text,
+  ).map((group) => {
     const canFold = isLong && !isSearching && group.cities.length > PER_STATE;
     const isFolded = canFold && !expanded.includes(group.state);
     return { ...group, canFold, isFolded, top: busiest(group.cities, PER_STATE) };
@@ -65,43 +71,50 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
       <div className="flex min-w-0 flex-col gap-6 py-10">
         <h1 className="font-display text-city font-light text-balance">{t('area.allTitle')}</h1>
         {isLong ? (
-          <div className="relative max-w-md">
-            <label htmlFor={id} className="sr-only">
-              {t('area.filter')}
-            </label>
-            <Search
-              aria-hidden
-              className="pointer-events-none absolute top-1/2 start-4 size-5 -translate-y-1/2 text-text-muted"
-            />
-            <Input
-              id={id}
-              type="search"
-              value={text}
-              maxLength={100}
-              placeholder={t('area.filter')}
-              onChange={(event) => {
-                setText(event.target.value);
-                setPicked(null);
-              }}
-              className="rounded-full ps-12"
-            />
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative min-w-56 flex-1">
+              <label htmlFor={id} className="sr-only">
+                {t('area.filter')}
+              </label>
+              <Search
+                aria-hidden
+                className="pointer-events-none absolute top-1/2 start-4 size-5 -translate-y-1/2 text-text-muted"
+              />
+              <Input
+                id={id}
+                type="search"
+                value={text}
+                maxLength={100}
+                placeholder={t('area.filter')}
+                onChange={(event) => {
+                  setText(event.target.value);
+                  setPicked(null);
+                }}
+                className="rounded-full ps-12"
+              />
+            </div>
+            {states.length >= PICK_STATE_FROM ? (
+              <>
+                <label htmlFor={`${id}-state`} className="sr-only">
+                  {t('area.states')}
+                </label>
+                <Select
+                  id={`${id}-state`}
+                  shape="pill"
+                  searchable
+                  value={state}
+                  onValueChange={(value) => {
+                    setState(value);
+                    setPicked(null);
+                  }}
+                  options={[
+                    { value: '', label: t('area.allStates') },
+                    ...states.map(({ state: value, name }) => ({ value, label: name })),
+                  ]}
+                />
+              </>
+            ) : null}
           </div>
-        ) : null}
-        {isLong && !isSearching && groups.length >= JUMP_FROM ? (
-          <nav aria-label={t('area.states')}>
-            <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1">
-              {groups.map(({ state, name }) => (
-                <li key={state} className="shrink-0">
-                  <a
-                    href={`#state-${state}`}
-                    className="inline-flex min-h-11 items-center rounded-full border border-border-strong bg-surface px-4 transition-colors hover:bg-surface-muted"
-                  >
-                    {name}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
         ) : null}
         {groups.length === 0 ? (
           <div role="status" className="flex flex-col items-start gap-3">
@@ -109,14 +122,21 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
               {t('area.noMatch', { text: text.trim() })}
             </p>
             <p className="text-text-muted">{t('area.noMatchHint')}</p>
-            <Button onClick={() => setText('')}>{t('area.showAll')}</Button>
+            <Button
+              onClick={() => {
+                setText('');
+                setState('');
+              }}
+            >
+              {t('area.showAll')}
+            </Button>
           </div>
         ) : (
           groups.map((group) => (
             <section
               key={group.state}
               aria-labelledby={`state-${group.state}`}
-              className="-mt-6 grid border-t border-border-strong/50 first-of-type:mt-0 sm:grid-cols-[8.5rem_minmax(0,1fr)]"
+              className="-mt-6 grid border-t border-border-strong/50 first-of-type:mt-0 sm:grid-cols-[7rem_minmax(0,1fr)]"
             >
               <h2
                 id={`state-${group.state}`}
@@ -166,7 +186,7 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
                         >
                           {city}
                         </span>
-                        <span className="text-text-muted">
+                        <span className="text-text-muted sm:shrink-0">
                           {t('home.areaHomes', { count, price: formatUsd(minPriceUsd) })}
                         </span>
                       </span>
@@ -183,7 +203,7 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
                     setExpanded(
                       group.isFolded
                         ? [...expanded, group.state]
-                        : expanded.filter((state) => state !== group.state),
+                        : expanded.filter((one) => one !== group.state),
                     )
                   }
                 >

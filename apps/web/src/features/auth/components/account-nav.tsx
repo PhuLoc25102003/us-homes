@@ -50,38 +50,71 @@ const ROW = 'flex min-h-11 items-center gap-3 rounded-md px-3 transition-colors'
 const SLOT =
   'flex min-h-14 w-full flex-col items-center justify-center gap-1 px-1 text-tiny transition-colors';
 
+/** Chữ trong cột bên mờ đi khi cột thu lại. Bề ngang cố định nên chữ không xuống dòng giữa chừng. */
+const FADE = 'transition-opacity duration-200';
+
 /** Tên của nút trong cột thu gọn, hiện về phía nội dung trang. */
-function SideTooltip({ label, children }: { label: string; children: ReactNode }) {
+function SideTooltip({
+  label,
+  isOff,
+  children,
+}: {
+  label: string;
+  isOff?: boolean;
+  children: ReactNode;
+}) {
   const { i18n } = useTranslation();
   return (
-    <Tooltip label={label} side={i18n.dir() === 'rtl' ? 'left' : 'right'}>
+    <Tooltip label={label} side={i18n.dir() === 'rtl' ? 'left' : 'right'} isOff={isOff}>
       {children}
     </Tooltip>
   );
 }
 
-/** `isMini`: cột đang thu gọn, chỉ còn hình, tên hiện khi rê chuột hay focus. */
-function RowLink({ href, label, Icon, isCurrent, badge, isMini }: Item & { isMini?: boolean }) {
-  const link = (
+const rowColor = (isCurrent: boolean) =>
+  isCurrent
+    ? 'bg-primary-soft font-medium text-primary'
+    : 'text-text-muted hover:bg-surface-muted hover:text-text';
+
+/** Một dòng trong bảng "Thêm" của màn hẹp. */
+function RowLink({ href, label, Icon, isCurrent, badge }: Item) {
+  return (
     <AppLink
       href={href}
       aria-current={isCurrent ? 'page' : undefined}
-      className={cn(
-        ROW,
-        isMini && 'relative justify-center',
-        isCurrent
-          ? 'bg-primary-soft font-medium text-primary'
-          : 'text-text-muted hover:bg-surface-muted hover:text-text',
-      )}
+      className={cn(ROW, rowColor(isCurrent))}
     >
       <Icon aria-hidden className="size-5 shrink-0" />
-      <span className={cn(isMini && 'sr-only')}>{label}</span>
-      {badge ? (
-        <span className={isMini ? 'absolute end-0.5 top-0' : 'ms-auto'}>{badge}</span>
-      ) : null}
+      {label}
+      {badge ? <span className="ms-auto">{badge}</span> : null}
     </AppLink>
   );
-  return isMini ? <SideTooltip label={label}>{link}</SideTooltip> : link;
+}
+
+/**
+ * Một dòng trong cột bên. `isMini`: cột đang thu gọn, chỉ còn hình, tên hiện khi rê chuột hay focus. Hình
+ * đứng yên một chỗ ở cả hai cỡ, chỉ phần tên bị mép cột che đi.
+ */
+function SideLink({ href, label, Icon, isCurrent, badge, isMini }: Item & { isMini: boolean }) {
+  return (
+    <SideTooltip label={label} isOff={!isMini}>
+      <AppLink
+        href={href}
+        aria-current={isCurrent ? 'page' : undefined}
+        className={cn(ROW, 'relative overflow-hidden', rowColor(isCurrent))}
+      >
+        <Icon aria-hidden className="size-5 shrink-0" />
+        <span className={cn('shrink-0', FADE, badge ? 'w-28' : 'w-39', isMini && 'opacity-0')}>
+          {label}
+        </span>
+        {badge ? (
+          <span className={cn('absolute end-0.5', isMini ? 'top-0' : 'top-1/2 -translate-y-1/2')}>
+            {badge}
+          </span>
+        ) : null}
+      </AppLink>
+    </SideTooltip>
+  );
 }
 
 function SlotContent({
@@ -247,14 +280,20 @@ export function AccountNav({
       <div
         data-side-nav
         className={cn(
-          'hidden border-e border-border bg-surface lg:block print:hidden',
+          'hidden overflow-x-clip border-e border-border bg-surface transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:block print:hidden',
           isMini ? 'w-17' : 'w-60',
         )}
       >
         {/* Header cao 76 px. Màn thấp thì menu tự cuộn, không bị cắt mục cuối. */}
-        <div className="sticky top-19 flex max-h-[calc(100dvh-4.75rem)] flex-col gap-6 overflow-y-auto px-3 py-8">
-          <div className="flex items-start justify-between gap-2">
-            <div className={isMini ? 'hidden' : 'min-w-0 ps-3'}>
+        <div className="sticky top-19 flex max-h-[calc(100dvh-4.75rem)] flex-col gap-6 overflow-x-hidden overflow-y-auto px-3 py-8">
+          {/* Tên vẫn giữ chỗ khi ẩn, để các hình bên dưới không nhảy lên xuống. */}
+          <div className="relative min-h-11 shrink-0">
+            <div
+              className={cn(
+                'w-40 ps-3 transition-[opacity,visibility] duration-200',
+                isMini && 'invisible opacity-0',
+              )}
+            >
               <p className="font-display text-h2 font-light break-words">{user.displayName}</p>
               <p className="text-small text-text-muted">{t(`staff.roles.${user.role}`)}</p>
             </div>
@@ -266,7 +305,7 @@ export function AccountNav({
                 aria-expanded={!isMini}
                 aria-controls={id}
                 onClick={toggle}
-                className="shrink-0 text-text-muted"
+                className="absolute end-0 top-0 text-text-muted"
               >
                 <ToggleIcon aria-hidden className="size-5 rtl:-scale-x-100" />
               </Button>
@@ -275,13 +314,19 @@ export function AccountNav({
           <nav id={id} aria-label={t('account.nav')} className="flex flex-col gap-6">
             {groups.map(({ title, items }) => (
               <div key={title}>
-                <p className={cn('mb-1 px-3 text-small text-text-muted', isMini && 'sr-only')}>
+                <p
+                  className={cn(
+                    'mb-1 px-3 text-small whitespace-nowrap text-text-muted',
+                    FADE,
+                    isMini && 'opacity-0',
+                  )}
+                >
                   {title}
                 </p>
                 <ul className="flex flex-col gap-1">
                   {items.map((link) => (
                     <li key={link.href}>
-                      <RowLink {...link} isMini={isMini} />
+                      <SideLink {...link} isMini={isMini} />
                     </li>
                   ))}
                 </ul>
