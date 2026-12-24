@@ -130,13 +130,18 @@ function toDetail(row: DetailRow, siteId?: string): ListingDetail {
   };
 }
 
+/** Khách quan tâm tới nhà là việc của người bán nhà đó và quản lý, không phải của đồng nghiệp. */
+const seesInterest = ({ agentId }: { agentId: string | null }, user: CurrentUserData) =>
+  user.role !== 'AGENT' || agentId === user.id;
+
 function toManaged(row: ManagedRow, user: CurrentUserData): ManagedListing {
+  const showsInterest = seesInterest(row, user);
   return {
     ...toCard(row),
     agentName: row.agent?.displayName ?? null,
     canEdit: canManageListing(row, user),
-    savedCount: row._count.saved,
-    leadCount: row._count.leads,
+    savedCount: showsInterest ? row._count.saved : null,
+    leadCount: showsInterest ? row._count.leads : null,
     removedAt: row.deletedAt?.toISOString() ?? null,
   };
 }
@@ -363,7 +368,11 @@ export class ListingsService {
       orderOf(query),
       MAX_EXPORT_HOMES,
     );
-    return tableFile('homes', query.format, listingsTable(rows));
+    return tableFile(
+      'homes',
+      query.format,
+      listingsTable(rows, (row) => seesInterest(row, user)),
+    );
   }
 
   /** Agent chỉ đứng tên nhà của mình. ADMIN không đọc được tin của khách nên không đứng tên nhà. */

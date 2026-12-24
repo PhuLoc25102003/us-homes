@@ -20,7 +20,10 @@ const toWords = (code: string) => {
 const toCode = (words: string) => words.toLowerCase().replace(/[\s-]+/g, '_');
 
 /** Ba cột cuối chỉ để xem, đưa file lên lại thì được bỏ qua. */
-export function listingsTable(rows: ExportRow[]): Table {
+export function listingsTable(
+  rows: ExportRow[],
+  showsInterest: (row: ExportRow) => boolean,
+): Table {
   return {
     columns: [...Object.values(LISTING_CSV_COLUMNS), 'Agent', 'Messages', 'Saves'],
     rows: rows.map((row) => [
@@ -28,8 +31,7 @@ export function listingsTable(rows: ExportRow[]): Table {
         field === 'type' || field === 'status' ? toWords(row[field]) : row[field],
       ),
       row.agent?.displayName,
-      row._count.leads,
-      row._count.saved,
+      ...(showsInterest(row) ? [row._count.leads, row._count.saved] : [null, null]),
     ]),
   };
 }

@@ -136,6 +136,8 @@ Nhân viên có khu làm việc. Từ 1024 px: cột menu 13rem bên trái, dín
 - Thẻ nhà cùng hàng luôn cao bằng nhau. Nút chọn để so sánh nằm ngay trên ảnh.
 - Ghi chú chỉ là một dòng chữ, bấm vào mới thành ô nhập, rời ô thì thu lại.
 - So sánh nhà: hỏi khách cần gì nhất rồi nói căn nào hợp nhất, được gì, mất gì. Chỉ dựa trên số liệu của căn nhà, không bao giờ nói về khu dân cư. Nhà hết bán không được khuyên; số nào thiếu thì nói là thiếu; bằng nhau thì nói là bằng.
+- Trang quản lý nhà: agent vào là thấy nhà mình bán, chọn "All homes" mới thấy nhà đồng nghiệp (chỉ để xem). Quản lý thấy cả công ty, lọc theo từng người.
+- Menu ở ảnh đại diện không lặp lại cột bên trái: trong khu làm việc chỉ có tên và đăng xuất; ở trang công khai, nhân viên có thêm đường vào Overview và tài khoản.
 - Danh sách nhà của agent: địa chỉ trước, giá sau, vì agent tìm theo địa chỉ. Trang tìm nhà của khách thì giá trước.
 - Hai danh sách của cùng một trang (khách mua, chủ nhà) dùng công tắc `TabNav`.
 - Trang cài đặt chia phần bằng `SettingsSection`, đầu trang dùng `PageHeading`.

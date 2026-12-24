@@ -1549,3 +1549,31 @@ test('a manager records why a buyer left', async ({ page }) => {
   await lead.getByText('Contacted', { exact: true }).click();
   await expect(lead.getByRole('combobox', { name: /^What happened with/ })).toBeHidden();
 });
+
+test('an agent starts with their own homes, and the account menu repeats nothing', async ({
+  page,
+}) => {
+  await logIn(page, 'agent2@example.com');
+  await expect(page).toHaveURL(/\/account\/homes$/);
+  const homes = page.getByRole('main').getByRole('listitem');
+  await expect(homes.filter({ hasText: '2201 Barton Springs Rd' })).toContainText(/\d+ saves?/);
+  await expect(homes.filter({ hasText: '88 Almaden Ct' })).toHaveCount(0);
+
+  // Nhà của đồng nghiệp chỉ để xem: không sửa được, không thấy bao nhiêu khách quan tâm.
+  await pick(page, 'Agent', 'All homes');
+  await expect(page).toHaveURL(/agent=all/);
+  const colleague = homes.filter({ hasText: '88 Almaden Ct' });
+  await expect(colleague).toContainText('Demo Agent');
+  await expect(colleague).not.toContainText(/\d+ (saves?|messages?)/);
+  await expect(colleague.getByRole('button')).toHaveCount(0);
+  await expectAccessible(page);
+
+  const menu = page.getByRole('button', { name: 'Your account menu' });
+  const panel = page.getByRole('dialog', { name: 'Your account menu' });
+  await menu.click();
+  await expect(panel.getByRole('link')).toHaveCount(0);
+  await expect(panel.getByRole('button', { name: 'Log out' })).toBeVisible();
+  await page.goto('/');
+  await menu.click();
+  await expect(panel.getByRole('link')).toHaveText(['Overview', 'Your account']);
+});

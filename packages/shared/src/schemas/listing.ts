@@ -360,9 +360,9 @@ export const managedListingSchema = listingCardSchema.extend({
   agentName: z.string().nullable(),
   /** Agent thấy nhà của cả công ty nhưng chỉ sửa được nhà của mình. */
   canEdit: z.boolean(),
-  /** Số người đang lưu nhà. Không cho biết là ai. */
-  savedCount: z.number(),
-  leadCount: z.number(),
+  /** Số người đang lưu nhà, không cho biết là ai. Agent xem nhà của đồng nghiệp thì hai số này là `null`. */
+  savedCount: z.number().nullable(),
+  leadCount: z.number().nullable(),
   /** Lúc gỡ. `null` là nhà còn trong danh sách. */
   removedAt: z.string().nullable(),
 });

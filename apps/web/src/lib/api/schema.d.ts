@@ -4108,8 +4108,8 @@ export interface operations {
                             } | null;
                             agentName: string | null;
                             canEdit: boolean;
-                            savedCount: number;
-                            leadCount: number;
+                            savedCount: number | null;
+                            leadCount: number | null;
                             removedAt: string | null;
                         }[];
                         meta: {
