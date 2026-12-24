@@ -13,7 +13,7 @@ import { PANEL } from '@/components/common/frame';
 import { JsonLd } from '@/components/common/json-ld';
 import { Button } from '@/components/ui/button';
 import { AgentCard } from '@/features/agents/components/agent-card';
-import { ContactAgentForm } from '@/features/listings/components/contact-agent-form';
+import { ContactPanel } from '@/features/listings/components/contact-panel';
 import { HomeCost } from '@/features/listings/components/home-cost';
 import { HomeFacts } from '@/features/listings/components/home-facts';
 import { HomeLocation } from '@/features/listings/components/home-location';
@@ -207,7 +207,7 @@ export default async function ListingPage({ params }: Props) {
         <aside className="flex flex-col gap-4">
           <AgentCard agent={listing.agent} locale={locale} t={t} />
           <div id="contact">
-            <ContactAgentForm listingId={listing.id} />
+            <ContactPanel listingId={listing.id} />
           </div>
           <p className="text-small text-text-muted">{t('contact.wireWarning')}</p>
         </aside>

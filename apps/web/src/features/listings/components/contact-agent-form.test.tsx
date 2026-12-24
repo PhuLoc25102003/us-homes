@@ -7,7 +7,7 @@ import { expect, it } from 'vitest';
 import { apiUrl, server } from '@/test/server';
 import { ContactAgentForm } from './contact-agent-form';
 
-function show() {
+function show({ me = null as object | null, form = <ContactAgentForm listingId="home" /> } = {}) {
   const sent: CreateLeadInput[] = [];
   server.use(
     http.post(apiUrl('/leads'), async ({ request }) => {
@@ -15,11 +15,9 @@ function show() {
       return HttpResponse.json({ data: { id: 'lead' } }, { status: 202 });
     }),
   );
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <ContactAgentForm listingId="home" />
-    </QueryClientProvider>,
-  );
+  const client = new QueryClient();
+  client.setQueryData(['auth', 'me'], me);
+  render(<QueryClientProvider client={client}>{form}</QueryClientProvider>);
   return sent;
 }
 const fill = async () => {
@@ -102,4 +100,27 @@ it('không tick thì không gửi câu đồng ý', async () => {
   await screen.findByRole('status');
   expect(sent[0]).toMatchObject({ contactConsent: false });
   expect(sent[0]).not.toHaveProperty('consentText');
+});
+
+it('đã đăng nhập thì có sẵn tên và email, gửi xong có đường tới cuộc trò chuyện', async () => {
+  const sent = show({ me: { role: 'BUYER', displayName: 'Ann Lee', email: 'ann@example.com' } });
+  expect(screen.getByLabelText('Your name')).toHaveValue('Ann Lee');
+  await submit();
+  expect(await screen.findByRole('link', { name: 'Open the conversation' })).toHaveAttribute(
+    'href',
+    expect.stringContaining('/account/messages?message=lead'),
+  );
+  expect(sent[0]).toMatchObject({ name: 'Ann Lee', email: 'ann@example.com' });
+});
+
+it('mở từ trang agent có nhiều nhà thì phải chọn căn muốn hỏi', async () => {
+  const homes = [
+    { value: 'one', label: '1 Main St' },
+    { value: 'two', label: '2 Main St' },
+  ];
+  const sent = show({ form: <ContactAgentForm homes={homes} /> });
+  await fill();
+  await submit();
+  expect(await screen.findByText('Choose the home you are asking about.')).toBeInTheDocument();
+  expect(sent).toEqual([]);
 });

@@ -5,14 +5,20 @@ import { FRAME } from '@/components/common/frame';
 import { createLeadSchema, MAX_TOUR_DAYS, TOUR_PARTS, type CreateLeadInput } from '@homes/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useId } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { AppLink } from '@/components/common/app-link';
+import { useAuthPrompt } from '@/components/common/auth-prompt';
 import { useBotCheck } from '@/components/common/bot-check';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { routes } from '@/lib/routes';
 import { useLocale } from '@/lib/use-locale';
+import { useLocalePath } from '@/lib/use-locale-path';
+import { useMe } from '@/lib/use-me';
 import { localDay } from '@/lib/utils';
 import { useCreateLead } from '../hooks';
 import { OPEN_HOUSE_ANCHOR, useIsOpenHouseGuest } from '../open-house-guest';
@@ -26,11 +32,16 @@ const orUndefined = (value?: string) => value || undefined;
 
 type FieldName = 'name' | 'email' | 'phone' | 'message' | 'tourDate';
 
+type Props =
+  | { listingId: string; homes?: undefined }
+  /** Mở ngoài trang của một căn nhà: khách chọn căn muốn hỏi. */
+  | { listingId?: undefined; homes: { value: string; label: string }[] };
+
 /**
  * TCPA: lưu nguyên văn câu người dùng đã tick làm bằng chứng đồng ý. Câu này lấy từ i18n,
  * nên bản gửi đi luôn khớp với bản đang hiển thị.
  */
-export function ContactAgentForm({ listingId }: { listingId: string }) {
+export function ContactAgentForm({ listingId, homes }: Props) {
   const { t } = useTranslation();
   const id = useId();
   const locale = useLocale();
@@ -40,7 +51,8 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
   const form = useForm({
     resolver: zodResolver(createLeadSchema),
     defaultValues: {
-      listingId,
+      // Chỉ có một căn thì khỏi hỏi.
+      listingId: listingId ?? (homes.length === 1 ? homes[0]?.value : '') ?? '',
       name: '',
       email: '',
       message: '',
@@ -54,6 +66,14 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
   useEffect(() => {
     if (isGuest && !form.getValues('message')) form.setValue('message', t('flyer.visited'));
   }, [isGuest, form, t]);
+  // Đã đăng nhập thì khỏi gõ lại tên và email. Trang nằm trong cache nên chỉ trình duyệt biết là ai.
+  // Nhân viên thì không: họ thường mở form này cho khách đứng cạnh.
+  const { data: me } = useMe();
+  useEffect(() => {
+    if (me?.role !== 'BUYER') return;
+    if (!form.getValues('name')) form.setValue('name', me.displayName);
+    if (!form.getValues('email')) form.setValue('email', me.email);
+  }, [me, form]);
   const { errors, isDirty, isSubmitting } = form.formState;
   const tourPart = useWatch({ control: form.control, name: 'tourPart' });
   const { botCheck, withBotToken } = useBotCheck(isDirty);
@@ -72,12 +92,7 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
   });
 
   if (create.isSuccess) {
-    const { agentName: name } = create.data;
-    return (
-      <p role="status" className="rounded-lg border border-border bg-primary-soft p-4 text-primary">
-        {name ? t('lead.successFrom', { name }) : t('lead.success')}
-      </p>
-    );
+    return <Sent {...create.data} isMember={Boolean(me)} />;
   }
 
   /** Thêm vào cuối, giữ chữ khách đã gõ. */
@@ -119,9 +134,33 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
       id={OPEN_HOUSE_ANCHOR}
       onSubmit={onSubmit}
       noValidate
-      className={cn(FRAME, 'flex flex-col gap-3 p-4')}
+      className={cn('flex flex-col gap-3', !homes && [FRAME, 'p-4'])}
     >
-      <h2 className="text-h3 font-semibold">{t(isGuest ? 'flyer.guestTitle' : 'lead.title')}</h2>
+      {homes ? (
+        <Field>
+          <FieldLabel htmlFor={`${id}-home`}>{t('lead.home')}</FieldLabel>
+          <Controller
+            control={form.control}
+            name="listingId"
+            render={({ field: home }) => (
+              <Select
+                id={`${id}-home`}
+                ref={home.ref}
+                searchable
+                value={home.value}
+                onValueChange={home.onChange}
+                onBlur={home.onBlur}
+                options={
+                  homes.length > 1 ? [{ value: '', label: t('lead.chooseHome') }, ...homes] : homes
+                }
+              />
+            )}
+          />
+          <FieldError>{errors.listingId ? t('lead.errors.home') : null}</FieldError>
+        </Field>
+      ) : (
+        <h2 className="text-h3 font-semibold">{t(isGuest ? 'flyer.guestTitle' : 'lead.title')}</h2>
+      )}
       <Field>
         <FieldLabel htmlFor={`${id}-name`}>{t('lead.name')}</FieldLabel>
         <Input autoComplete="name" {...field('name')} />
@@ -173,12 +212,12 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
         <Textarea rows={3} {...field('message')} />
         {error('message')}
       </Field>
-      <div role="group" aria-label={t('ask.title')} className="flex flex-wrap gap-2">
+      <div role="group" aria-label={t('ask.title')} className="grid grid-cols-2 gap-2">
         {QUESTIONS.map((name) => (
           <Button
             key={name}
             variant="secondary"
-            className="h-auto px-3 text-start text-small whitespace-normal"
+            className="h-auto px-3 text-small whitespace-normal"
             onClick={() => ask(t(`ask.${name}.question`))}
           >
             {t(`ask.${name}.label`)}
@@ -202,5 +241,40 @@ export function ContactAgentForm({ listingId }: { listingId: string }) {
         </Button>
       </div>
     </form>
+  );
+}
+
+interface SentProps {
+  id: string;
+  agentName: string | null;
+  isMember: boolean;
+}
+
+/** Gửi xong: đường tới cuộc trò chuyện. Khách thì cần tài khoản cùng email để đọc trả lời trên web. */
+function Sent({ id, agentName: name, isMember }: SentProps) {
+  const { t } = useTranslation();
+  const toPath = useLocalePath();
+  const { setPrompt } = useAuthPrompt();
+  return (
+    <div className="flex flex-col items-start gap-3 rounded-lg border border-border bg-primary-soft p-4">
+      <p role="status" className="text-primary">
+        {name ? t('lead.successFrom', { name }) : t('lead.success')}
+      </p>
+      {isMember ? (
+        <Button asChild>
+          <AppLink href={toPath(routes.sentMessage(id))}>{t('lead.openChat')}</AppLink>
+        </Button>
+      ) : (
+        <>
+          <p className="text-small">{t('lead.joinHint')}</p>
+          <Button
+            variant="secondary"
+            onClick={() => setPrompt({ mode: 'signup', reason: t('lead.joinHint') })}
+          >
+            {t('lead.join')}
+          </Button>
+        </>
+      )}
+    </div>
   );
 }

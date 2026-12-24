@@ -153,7 +153,7 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
                           </span>
                         )}
                       </span>
-                      <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-6">
+                      <span className="flex min-w-0 flex-1 items-center justify-between gap-x-6 max-sm:flex-col max-sm:items-start">
                         <span
                           className={cn(
                             'min-w-0 font-display text-h1 font-light break-words transition-[color,translate] duration-300',

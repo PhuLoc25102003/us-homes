@@ -1,9 +1,10 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { Copy, Printer } from 'lucide-react';
+import { Copy, ExternalLink, Printer } from 'lucide-react';
 import { AccountError } from '@/components/common/account-error';
 import { LoadingState } from '@/components/common/state-views';
+import { ActionRow } from '@/components/common/action-row';
 import { AppLink } from '@/components/common/app-link';
 import { Button } from '@/components/ui/button';
 import { routes } from '@/lib/routes';
@@ -35,7 +36,7 @@ export function EditListing({ id, canAssign }: { id: string; canAssign: boolean 
   return (
     // Màn hình rộng: ảnh đứng cạnh form, nên không cần link nhảy xuống.
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
-      <div className="flex flex-wrap gap-x-6 xl:hidden">
+      <div className="flex items-center gap-x-6 xl:hidden">
         <a href="#open-houses" className={JUMP_LINK}>
           {t('openHouse.goTo')}
         </a>
@@ -44,7 +45,13 @@ export function EditListing({ id, canAssign }: { id: string; canAssign: boolean 
         </a>
       </div>
       <div className="flex min-w-0 flex-col gap-6">
-        <div className="flex flex-wrap gap-2">
+        <ActionRow>
+          <Button asChild variant="secondary">
+            <AppLink href={toPath(routes.listing(home.data))}>
+              <ExternalLink aria-hidden className="size-5" />
+              {t('manage.viewLive')}
+            </AppLink>
+          </Button>
           <Button asChild variant="secondary">
             <AppLink href={toPath(routes.copyHome(id))}>
               <Copy aria-hidden className="size-5" />
@@ -57,7 +64,7 @@ export function EditListing({ id, canAssign }: { id: string; canAssign: boolean 
               {t('flyer.open')}
             </AppLink>
           </Button>
-        </div>
+        </ActionRow>
         {canAssign ? <ListingAgent {...home.data} /> : null}
         <ListingForm home={home.data} />
         <OpenHouseEditor listingId={id} state={home.data.state} />

@@ -1,8 +1,8 @@
 'use client';
 
-import { estimateHomeCost, LISTING_SORTS } from '@homes/shared';
+import { estimateHomeCost, LISTING_SORTS, type ListingCard as Home } from '@homes/shared';
 import { useQueryState, useQueryStates } from 'nuqs';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
@@ -47,6 +47,27 @@ export function SearchResults() {
   const search = useHomeSearch(filters, bbox);
   const seenIds = seenHomes.useIds();
   const { homes } = search;
+  /** Căn đang được chỉ tới trong danh sách, để bản đồ làm nổi giá của nó. */
+  const [pointedId, setPointedId] = useState<string | null>(null);
+
+  const cardOf = (home: Home, priority = false) => (
+    <ListingCard
+      listing={home}
+      priority={priority}
+      onPhoto={
+        seenIds.includes(home.id) ? (
+          <span className="rounded-full bg-surface px-2.5 py-1 text-tiny font-medium text-text">
+            {t('recent.seen')}
+          </span>
+        ) : null
+      }
+      monthlyUsd={
+        filters.maxMonthly === undefined
+          ? undefined
+          : estimateHomeCost(home, { downUsd: filters.downUsd }).monthlyUsd
+      }
+    />
+  );
 
   let body;
   if (search.isError) {
@@ -80,7 +101,7 @@ export function SearchResults() {
               </Button>
             ) : null}
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="ms-auto flex items-center gap-x-2 sm:gap-x-4">
             {view === 'list' ? <SortSelect /> : null}
             <div role="group" aria-label={t('search.view')} className="flex gap-1">
               {SEARCH_VIEWS.map((option) => (
@@ -101,33 +122,37 @@ export function SearchResults() {
           className={cn('transition-opacity', search.isStale && 'opacity-60')}
         >
           {view === 'map' ? (
-            <ListingMap
-              listings={homes}
-              bbox={bbox}
-              // Tìm theo vùng thay cho tìm theo tên nơi, nếu không vùng ngoài thành phố luôn trống.
-              onMove={(next) => void setState({ bbox: next, city: null, state: null, zip: null })}
-            />
+            <div className="lg:grid lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-6">
+              {/* Hai cột cùng cao; danh sách cuộn riêng để bản đồ luôn ở trước mắt. */}
+              <ul
+                aria-label={t('search.title')}
+                className="flex h-[calc(100dvh-9rem)] min-h-80 flex-col gap-4 overflow-y-auto overscroll-contain p-1 max-lg:hidden"
+              >
+                {homes.map((home) => (
+                  <li
+                    key={home.id}
+                    onMouseEnter={() => setPointedId(home.id)}
+                    onMouseLeave={() => setPointedId(null)}
+                    onFocus={() => setPointedId(home.id)}
+                    onBlur={() => setPointedId(null)}
+                  >
+                    {cardOf(home)}
+                  </li>
+                ))}
+              </ul>
+              <ListingMap
+                listings={homes}
+                bbox={bbox}
+                pointedId={pointedId}
+                className="lg:h-[calc(100dvh-9rem)]"
+                // Tìm theo vùng thay cho tìm theo tên nơi, nếu không vùng ngoài thành phố luôn trống.
+                onMove={(next) => void setState({ bbox: next, city: null, state: null, zip: null })}
+              />
+            </div>
           ) : (
             <ListingGrid>
               {homes.map((home, index) => (
-                <li key={home.id}>
-                  <ListingCard
-                    listing={home}
-                    priority={index < 3}
-                    onPhoto={
-                      seenIds.includes(home.id) ? (
-                        <span className="rounded-full bg-surface px-2.5 py-1 text-tiny font-medium text-text">
-                          {t('recent.seen')}
-                        </span>
-                      ) : null
-                    }
-                    monthlyUsd={
-                      filters.maxMonthly === undefined
-                        ? undefined
-                        : estimateHomeCost(home, { downUsd: filters.downUsd }).monthlyUsd
-                    }
-                  />
-                </li>
+                <li key={home.id}>{cardOf(home, index < 3)}</li>
               ))}
             </ListingGrid>
           )}
