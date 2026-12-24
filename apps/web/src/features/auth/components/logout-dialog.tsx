@@ -42,7 +42,7 @@ export function LogoutDialog({ email, isOpen, onOpenChange, onClosed }: Props) {
   return (
     <AlertDialog open={isOpen} onOpenChange={onOpenChange}>
       <AlertDialogContent
-        className="rounded-2xl px-6 py-8 text-center sm:px-10"
+        className="max-w-md rounded-2xl px-6 py-8 text-center sm:px-10"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           onClosed();

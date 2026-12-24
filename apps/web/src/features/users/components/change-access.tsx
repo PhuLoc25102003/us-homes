@@ -50,27 +50,29 @@ function AccessForm({ user, onDone }: { user: UserDetail; onDone: () => void }) 
       }}
       className="mt-5 flex flex-col gap-4"
     >
-      <Field>
-        <FieldLabel htmlFor={`${id}-role`}>{t('users.role')}</FieldLabel>
-        <Select
-          id={`${id}-role`}
-          value={role}
-          onValueChange={setRole}
-          options={ROLES.map((value) => ({ value, label: t(`staff.roles.${value}`) }))}
-        />
-      </Field>
-      {role !== 'BUYER' && brokerages.data ? (
+      <div className="grid gap-4 sm:auto-cols-fr sm:grid-flow-col">
         <Field>
-          <FieldLabel htmlFor={`${id}-brokerage`}>{t('users.brokerage')}</FieldLabel>
+          <FieldLabel htmlFor={`${id}-role`}>{t('users.role')}</FieldLabel>
           <Select
-            id={`${id}-brokerage`}
-            searchable
-            value={brokerageId ?? ''}
-            onValueChange={setPicked}
-            options={brokerages.data.map((item) => ({ value: item.id, label: item.name }))}
+            id={`${id}-role`}
+            value={role}
+            onValueChange={setRole}
+            options={ROLES.map((value) => ({ value, label: t(`staff.roles.${value}`) }))}
           />
         </Field>
-      ) : null}
+        {role !== 'BUYER' && brokerages.data ? (
+          <Field>
+            <FieldLabel htmlFor={`${id}-brokerage`}>{t('users.brokerage')}</FieldLabel>
+            <Select
+              id={`${id}-brokerage`}
+              searchable
+              value={brokerageId ?? ''}
+              onValueChange={setPicked}
+              options={brokerages.data.map((item) => ({ value: item.id, label: item.name }))}
+            />
+          </Field>
+        ) : null}
+      </div>
       {isLeaving && hasWork ? (
         <Field>
           <FieldLabel htmlFor={`${id}-heir`}>{t('staff.transferTo')}</FieldLabel>
@@ -124,7 +126,7 @@ export function ChangeAccess({ user }: { user: UserDetail }) {
         <Button>{t('users.changeAccess')}</Button>
       </DialogTrigger>
       <DialogContent>
-        <DialogTitle className="text-h3 font-semibold break-words">
+        <DialogTitle className="font-display text-h1 font-light break-words">
           {t('users.accessTitle', { name: user.name })}
         </DialogTitle>
         <DialogDescription className="mt-2 text-text-muted">

@@ -11,7 +11,10 @@ export const DialogClose = DialogPrimitive.Close;
 export const DialogTitle = DialogPrimitive.Title;
 export const DialogDescription = DialogPrimitive.Description;
 
-/** Hộp nhỏ giữa màn hình, trang phía sau mờ đi. Bấm ra ngoài là đóng. */
+/**
+ * Hộp giữa màn hình, trang phía sau mờ đi. Bấm ra ngoài là đóng. Bề rộng theo nội dung: mặc định cho
+ * form vài ô, `max-w-3xl` khi chia hai cột, `max-w-md` cho đăng nhập.
+ */
 export function DialogContent({
   className,
   ...props
@@ -21,7 +24,7 @@ export function DialogContent({
       <DialogPrimitive.Overlay className="modal-fade fixed inset-0 z-40 bg-overlay" />
       <DialogPrimitive.Content
         className={cn(
-          'modal-panel fixed inset-0 z-40 m-auto h-fit max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface px-6 py-8 shadow-md outline-none sm:px-10 sm:py-9',
+          'modal-panel fixed inset-0 z-40 m-auto h-fit max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface px-6 py-8 shadow-md outline-none sm:px-10 sm:py-9',
           className,
         )}
         {...props}

@@ -44,41 +44,43 @@ function InviteForm({ onDone }: { onDone: () => void }) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="mt-6 flex flex-col gap-5">
-      <Field>
-        <FieldLabel htmlFor={`${id}-email`}>{t('staff.inviteEmail')}</FieldLabel>
-        <Input
-          id={`${id}-email`}
-          type="email"
-          autoComplete="off"
-          invalid={Boolean(errors.email)}
-          aria-describedby={errors.email ? `${id}-email-error` : undefined}
-          {...form.register('email')}
-        />
-        <FieldError id={`${id}-email-error`}>
-          {errors.email ? t('signup.errors.email') : null}
-        </FieldError>
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-role`}>{t('staff.inviteRole')}</FieldLabel>
-        <Controller
-          control={form.control}
-          name="role"
-          render={({ field: { onChange, ...field } }) => (
-            <>
-              <Select
-                {...field}
-                id={`${id}-role`}
-                onValueChange={onChange}
-                options={staffRoleSchema.options.map((value) => ({
-                  value,
-                  label: t(`staff.roles.${value}`),
-                }))}
-              />
-              <p className="text-small text-text-muted">{t(`staff.roleHints.${field.value}`)}</p>
-            </>
-          )}
-        />
-      </Field>
+      <div className="grid gap-5 sm:grid-cols-[3fr_2fr]">
+        <Field>
+          <FieldLabel htmlFor={`${id}-email`}>{t('staff.inviteEmail')}</FieldLabel>
+          <Input
+            id={`${id}-email`}
+            type="email"
+            autoComplete="off"
+            invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? `${id}-email-error` : undefined}
+            {...form.register('email')}
+          />
+          <FieldError id={`${id}-email-error`}>
+            {errors.email ? t('signup.errors.email') : null}
+          </FieldError>
+        </Field>
+        <Field>
+          <FieldLabel htmlFor={`${id}-role`}>{t('staff.inviteRole')}</FieldLabel>
+          <Controller
+            control={form.control}
+            name="role"
+            render={({ field: { onChange, ...field } }) => (
+              <>
+                <Select
+                  {...field}
+                  id={`${id}-role`}
+                  onValueChange={onChange}
+                  options={staffRoleSchema.options.map((value) => ({
+                    value,
+                    label: t(`staff.roles.${value}`),
+                  }))}
+                />
+                <p className="text-small text-text-muted">{t(`staff.roleHints.${field.value}`)}</p>
+              </>
+            )}
+          />
+        </Field>
+      </div>
       <FieldError>{invite.errorKey ? t(invite.errorKey) : null}</FieldError>
       <div className="flex flex-wrap justify-end gap-2">
         <DialogClose asChild>
@@ -103,7 +105,7 @@ export function InviteStaff() {
           {t('staff.invite')}
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-w-2xl">
         <DialogTitle className="font-display text-h1 font-light">{t('staff.invite')}</DialogTitle>
         <DialogDescription className="mt-2 text-text-muted">
           {t('staff.inviteHint')}

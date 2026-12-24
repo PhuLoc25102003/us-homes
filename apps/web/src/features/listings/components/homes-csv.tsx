@@ -57,7 +57,7 @@ export function HomesCsv(props: Props) {
           {t('csv.open')}
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-w-3xl">
         <DialogTitle className="font-display text-h1 font-light">{t('csv.title')}</DialogTitle>
         <DialogDescription className="mt-2 text-text-muted">{t('csv.hint')}</DialogDescription>
         <div className="mt-6 flex flex-col gap-6">
@@ -80,7 +80,7 @@ function Export({ filter, total }: Pick<Props, 'filter' | 'total'>) {
   const { t } = useTranslation();
   const download = useDownloadHomes();
   return (
-    <section className="flex flex-col items-start gap-2">
+    <section className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
       <h3 className="text-h3 font-semibold">{t('csv.download')}</h3>
       <Button
         variant="secondary"
