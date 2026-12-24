@@ -1,7 +1,6 @@
 'use client';
 
 import type { Bbox, ListingCard, MultiPolygonCoordinates } from '@homes/shared';
-import { Layers } from 'lucide-react';
 import { setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -15,9 +14,10 @@ import MapView, {
   type MapRef,
   type MarkerInstance,
 } from 'react-map-gl/maplibre';
-import { Button } from '@/components/ui/button';
 import { cn, formatUsd, formatUsdShort } from '@/lib/utils';
 import { crowdedIds } from '../map-dots';
+import { homeTag } from '../home-tag';
+import { TAG_ICON } from './home-tags';
 import { MapHomeCard } from './map-home-card';
 
 // MapLibre 6 không tự tìm được file worker khi đã qua bundler; thiếu thì bản đồ trống.
@@ -25,14 +25,6 @@ setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url)
 
 /** Kiểu bản đồ miễn phí, không cần khoá API. Đổi sang nhà cung cấp trả phí khi có lưu lượng. */
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
-/** Ảnh vệ tinh của USGS: miễn phí, chỉ có nước Mỹ, nét tới mức phóng 16. */
-const SATELLITE = {
-  tiles: [
-    'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',
-  ],
-  maxzoom: 16,
-  attribution: 'USGS The National Map',
-};
 const US_VIEW = { longitude: -98.5, latitude: 39.8, zoom: 3 };
 const FIT = { padding: 64, maxZoom: 14 };
 
@@ -111,10 +103,8 @@ export default function ListingMapInner({
   /** Chưa biết mức phóng thì nhà nào cũng là chấm. */
   const [zoom, setZoom] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [isSatellite, setIsSatellite] = useState(false);
-  /** Lớp chữ đầu tiên của kiểu bản đồ: ảnh vệ tinh và ranh giới nằm dưới, để tên đường vẫn đọc được. */
-  const [labelLayer, setLabelLayer] = useState<string>();
   const [colors] = useState(brandColors);
+  const [openedAt] = useState(() => Date.now());
   const selected = listings.find(({ id }) => id === selectedId);
   const crowded = crowdedIds(listings, zoom);
 
@@ -145,7 +135,6 @@ export default function ListingMapInner({
       cooperativeGestures={!onMove}
       onLoad={({ target }) => {
         setZoom(target.getZoom());
-        setLabelLayer(target.getStyle().layers.find(({ type }) => type === 'symbol')?.id);
       }}
       onMoveEnd={(event) => {
         setZoom(event.viewState.zoom);
@@ -165,11 +154,6 @@ export default function ListingMapInner({
       }}
     >
       <NavigationControl position="bottom-right" showCompass={false} />
-      {isSatellite ? (
-        <Source id="satellite" type="raster" tileSize={256} {...SATELLITE}>
-          <Layer id="satellite" type="raster" beforeId={labelLayer} />
-        </Source>
-      ) : null}
       {boundary ? (
         <Source
           id="boundary"
@@ -201,15 +185,26 @@ export default function ListingMapInner({
           : seenIds.includes(home.id)
             ? 'border-primary bg-surface text-text'
             : 'border-primary-fg bg-primary text-primary-fg';
+        const tag = onMove ? homeTag(home, openedAt) : null;
+        const Icon = tag && TAG_ICON[tag];
         const mark = isDot ? (
-          <span className={cn('size-3.5 rounded-full border-2 shadow-md', tone)} />
-        ) : (
           <span
             className={cn(
-              'rounded-full border px-2.5 py-1 text-tiny font-semibold shadow-md',
+              'grid place-items-center rounded-full border-2 shadow-md',
+              Icon ? 'size-5.5' : 'size-3.5',
               tone,
             )}
           >
+            {Icon ? <Icon aria-hidden className="size-3" /> : null}
+          </span>
+        ) : (
+          <span
+            className={cn(
+              'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-tiny font-semibold shadow-md',
+              tone,
+            )}
+          >
+            {Icon ? <Icon aria-hidden className="size-3.5" /> : null}
             {onMove ? formatUsdShort(home.priceUsd) : formatUsd(home.priceUsd)}
           </span>
         );
@@ -223,9 +218,9 @@ export default function ListingMapInner({
             onClick={
               onMove
                 ? (event) => {
-                    // Không để bản đồ nhận cùng lần bấm, vì nó sẽ đóng popup vừa mở.
+                    // Không để bản đồ nhận cùng lần bấm, vì nó sẽ đóng popup vừa mở. Bấm lại thì đóng.
                     event.originalEvent.stopPropagation();
-                    setSelectedId(home.id);
+                    setSelectedId(home.id === selectedId ? null : home.id);
                   }
                 : undefined
             }
@@ -234,7 +229,15 @@ export default function ListingMapInner({
               <button
                 type="button"
                 // Bắt đầu bằng đúng chữ đang thấy, để người điều khiển bằng giọng nói gọi được.
-                aria-label={`${formatUsdShort(home.priceUsd)}, ${home.addressLine}`}
+                aria-label={[
+                  formatUsdShort(home.priceUsd),
+                  home.addressLine,
+                  tag && t(`listing.tags.${tag}`),
+                ]
+                  .filter(Boolean)
+                  .join(', ')}
+                aria-expanded={home.id === selectedId}
+                title={tag ? t(`listing.tags.${tag}`) : undefined}
                 className={cn(
                   'flex cursor-pointer items-center justify-center rounded-full',
                   // Các chấm đứng sát nhau: vùng bấm 44 px sẽ che mất chấm bên cạnh.
@@ -263,24 +266,9 @@ export default function ListingMapInner({
         </Popup>
       ) : null}
       {onMove ? (
-        <>
-          <div className="pointer-events-none absolute inset-x-3 top-3 flex text-body flex-wrap items-start gap-2 *:pointer-events-auto">
-            {children}
-          </div>
-          <Button
-            variant="secondary"
-            aria-pressed={isSatellite}
-            onClick={() => setIsSatellite(!isSatellite)}
-            className={cn(
-              // Bên trái ở mọi ngôn ngữ: MapLibre luôn đặt nút phóng ở bên phải.
-              'absolute bottom-16 left-3 text-body shadow-md lg:bottom-3',
-              isSatellite && 'border-primary bg-primary-soft hover:bg-primary-soft',
-            )}
-          >
-            <Layers aria-hidden className="size-5" />
-            {t('map.satellite')}
-          </Button>
-        </>
+        <div className="pointer-events-none absolute inset-x-3 top-3 flex text-body flex-wrap items-start gap-2 *:pointer-events-auto">
+          {children}
+        </div>
       ) : null}
     </MapView>
   );

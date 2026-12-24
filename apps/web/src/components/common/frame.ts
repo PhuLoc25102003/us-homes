@@ -2,4 +2,6 @@
 export const FRAME = 'overflow-clip rounded-xl border border-border bg-surface shadow-sm';
 /** Khung có sẵn khoảng đệm cho một phần nội dung. */
 export const PANEL = `${FRAME} p-4 sm:p-6`;
+/** Ô nền của các trang công khai (trang nhà, `/sell`): bo lớn, không viền, không bóng. */
+export const SHEET = 'rounded-2xl bg-surface p-5 sm:p-8';
 export const LIST_ROW = 'border-b border-border px-4 last:border-b-0 sm:px-5';

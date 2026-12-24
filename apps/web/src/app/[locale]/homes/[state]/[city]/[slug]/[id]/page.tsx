@@ -9,7 +9,7 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { cache } from 'react';
 import { AppLink } from '@/components/common/app-link';
-import { PANEL } from '@/components/common/frame';
+import { SHEET } from '@/components/common/frame';
 import { JsonLd } from '@/components/common/json-ld';
 import { Button } from '@/components/ui/button';
 import { AgentCard } from '@/features/agents/components/agent-card';
@@ -17,6 +17,7 @@ import { ContactPanel } from '@/features/listings/components/contact-panel';
 import { HomeCost } from '@/features/listings/components/home-cost';
 import { HomeFacts } from '@/features/listings/components/home-facts';
 import { HomeLocation } from '@/features/listings/components/home-location';
+import { HomeSpecs } from '@/features/listings/components/home-specs';
 import { PhotoGallery } from '@/features/listings/components/photo-gallery';
 import { ShareButton } from '@/features/listings/components/share-button';
 import { OpenHouses } from '@/features/listings/components/open-houses';
@@ -33,7 +34,7 @@ import { getT } from '@/lib/i18n/server';
 import { localePath } from '@/lib/locale-path';
 import { routes } from '@/lib/routes';
 import { absoluteUrl, alternatesFor, SHARE_IMAGE } from '@/lib/seo';
-import { formatNumber, formatUsd } from '@/lib/utils';
+import { cn, formatUsd } from '@/lib/utils';
 
 type Props = PageProps<'/[locale]/homes/[state]/[city]/[slug]/[id]'>;
 
@@ -148,32 +149,43 @@ export default async function ListingPage({ params }: Props) {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
         <div className="flex min-w-0 flex-col gap-6">
-          <header className="flex items-start justify-between gap-4">
-            <div>
-              <div className="flex flex-wrap items-center gap-x-3">
-                <p className="text-h1 font-semibold">{formatUsd(listing.priceUsd)}</p>
-                <PriceCut amount={listing.priceCutUsd} />
+          <header className="flex flex-col items-start">
+            {/* Giá vắt trên mép ảnh, cùng kiểu với thẻ nhà. */}
+            <p
+              className={cn(
+                'relative z-1 rounded-full bg-surface px-5 py-2 text-h1 font-bold tracking-tight shadow-md sm:px-7 sm:py-3',
+                listing.photos.length > 0 && '-mt-13 ms-3 sm:-mt-15 sm:ms-6',
+              )}
+            >
+              {formatUsd(listing.priceUsd)}
+            </p>
+            <div className="mt-5 flex w-full items-start justify-between gap-4 sm:mt-6">
+              <h1 className="min-w-0">
+                <span className="block font-display text-city font-light text-balance">
+                  {listing.addressLine}
+                </span>{' '}
+                <span className="mt-1 block text-h3 text-text-muted">
+                  {listing.city}, {listing.state} {listing.postalCode}
+                </span>
+              </h1>
+              <div className="flex gap-2">
+                <ShareButton url={absoluteUrl(locale, canonical)} title={address} />
+                <SaveButton listing={card} />
               </div>
-              <h1 className="text-body">{address}</h1>
-              <p className="text-text-muted">
-                {t('listing.beds', { count: listing.beds })} ·{' '}
-                {t('listing.baths', { count: listing.baths })}
-                {listing.sqft
-                  ? ` · ${t('listing.sqft', { value: formatNumber(listing.sqft) })}`
-                  : ''}
-              </p>
             </div>
-            <div className="flex gap-2">
-              <ShareButton url={absoluteUrl(locale, canonical)} title={address} />
-              <SaveButton listing={card} />
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-h3">
+              <HomeSpecs home={card} />
+              <PriceCut amount={listing.priceCutUsd} />
             </div>
           </header>
           <OpenHouses openHouses={listing.openHouses} />
           <HomeFacts listing={listing} t={t} />
           {listing.description ? (
-            <section className={PANEL}>
-              <h2 className="text-h3 font-semibold">{t('listing.description')}</h2>
-              <p className="mt-2 max-w-[65ch] whitespace-pre-line">{listing.description}</p>
+            <section className={SHEET}>
+              <h2 className="font-display text-h1 font-light text-balance">
+                {t('listing.description')}
+              </h2>
+              <p className="mt-4 max-w-[65ch] whitespace-pre-line">{listing.description}</p>
             </section>
           ) : null}
           <HomeCost home={card} />

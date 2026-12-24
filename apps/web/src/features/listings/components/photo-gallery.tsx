@@ -48,7 +48,7 @@ export function PhotoGallery({ listingId, photos, address }: Props) {
         type="button"
         aria-label={t('photos.open', { number: index + 1, count: photos.length })}
         onClick={(event) => open(index, event.currentTarget)}
-        className="absolute inset-0 cursor-zoom-in rounded-lg outline-offset-[-4px]"
+        className="absolute inset-0 cursor-zoom-in rounded-xl outline-offset-[-4px]"
       >
         {image}
       </button>
@@ -58,14 +58,14 @@ export function PhotoGallery({ listingId, photos, address }: Props) {
   return (
     <div className="relative grid gap-2 sm:grid-cols-3">
       <HomePhotoTransition id={listingId}>
-        <div className="relative aspect-[3/2] overflow-hidden rounded-lg sm:col-span-2 sm:row-span-2">
+        <div className="relative aspect-[3/2] overflow-hidden rounded-xl sm:col-span-2 sm:row-span-2">
           {photo(cover, 0)}
         </div>
       </HomePhotoTransition>
       {rest.slice(0, 2).map((item, index) => (
         <div
           key={item.url}
-          className="relative hidden aspect-[3/2] overflow-hidden rounded-lg sm:block"
+          className="relative hidden aspect-[3/2] overflow-hidden rounded-xl sm:block"
         >
           {photo(item, index + 1)}
         </div>
@@ -74,7 +74,7 @@ export function PhotoGallery({ listingId, photos, address }: Props) {
         <Button
           variant="secondary"
           onClick={(event) => open(0, event.currentTarget)}
-          className="absolute end-3 bottom-3 shadow-md"
+          className="absolute end-3 top-3 shadow-md sm:top-auto sm:bottom-3"
         >
           <Images aria-hidden className="size-5" />
           {t('photos.seeAll', { count: photos.length })}

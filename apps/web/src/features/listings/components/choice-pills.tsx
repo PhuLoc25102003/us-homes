@@ -27,6 +27,7 @@ export function ChoicePills<T extends string | number>({
   onChange,
   isJoined = false,
 }: Props<T>) {
+  const canClear = options.some((option) => option.value === null);
   return (
     <fieldset>
       <legend className="mb-2 font-semibold">{legend}</legend>
@@ -39,6 +40,10 @@ export function ChoicePills<T extends string | number>({
               className="sr-only"
               checked={option.value === value}
               onChange={() => onChange(option.value)}
+              // Bấm lại ô đang chọn là bỏ chọn, khi nhóm có lựa chọn trống.
+              onClick={() => {
+                if (canClear && option.value === value) onChange(null);
+              }}
             />
             {option.label}
           </label>

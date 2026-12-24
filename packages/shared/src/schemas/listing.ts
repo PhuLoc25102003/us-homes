@@ -164,6 +164,8 @@ export const listingCardSchema = z.object({
   hoaMonthlyUsd: z.number().nullable().default(null),
   propertyTaxYearlyUsd: z.number().nullable().default(null),
   coverPhotoUrl: z.string().nullable(),
+  /** Vài ảnh đầu, ảnh bìa đứng trước, để lướt ngay trên thẻ. */
+  photoUrls: z.array(z.string()).default([]),
   listedAt: z.string(),
   /** Số tiền đã giảm so với giá 14 ngày trước, `null` khi không giảm hoặc nhà không còn bán. */
   priceCutUsd: z.number().nullable().default(null),

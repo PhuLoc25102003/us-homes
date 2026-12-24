@@ -187,4 +187,12 @@ describe('SearchFilters', () => {
     expect(dialog.getByRole('textbox', { name: /^Most you want to pay/ })).toHaveValue('4000');
     expect(dialog.getByRole('textbox', { name: 'Built in or after' })).toHaveValue('1990');
   });
+
+  it('bấm lại ô đang chọn thì bỏ điều kiện đó', async () => {
+    renderFilters('?beds=3&minYear=1990');
+    open('Filters 2');
+    fireEvent.click(screen.getAllByRole('radio', { name: '3+' })[0]!);
+    await wait(100);
+    expect(queries().at(-1)).toBe('?minYear=1990');
+  });
 });

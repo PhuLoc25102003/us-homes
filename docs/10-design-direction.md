@@ -106,21 +106,21 @@ Bước email không hỏi máy chủ, và không nơi nào nói email có tài 
 
 ## Trang nhà
 
-Ảnh, rồi giá và địa chỉ, bảng thông tin, mô tả, vị trí. Mục không có dữ liệu thì không hiện. Bấm ảnh nào mở đúng ảnh đó trên cả màn hình. Bản đồ chỉ tải khi cuộn tới. Form liên hệ có ô "I want to see this home"; bật lên thì chọn sẵn sáng mai. Trên điện thoại, nút liên hệ dính ở đáy cho tới form.
+Ảnh, giá vắt trên mép ảnh như thẻ nhà, tên đường chữ `font-display` lớn, rồi bảng thông tin, mô tả, chi phí, vị trí. Mỗi phần là một ô `SHEET` (bo 28px, không viền, không bóng), tiêu đề `font-display text-h1`, ô nhập bo tròn, cùng kiểu với `/sell`. Trên điện thoại nút xem mọi ảnh ở góc trên để không đè lên giá. Mục không có dữ liệu thì không hiện. Bấm ảnh nào mở đúng ảnh đó trên cả màn hình. Bản đồ chỉ tải khi cuộn tới. Form liên hệ có ô "I want to see this home"; bật lên thì chọn sẵn sáng mai. Trên điện thoại, nút liên hệ dính ở đáy cho tới form.
 
 ## Chỗ nào có khung
 
 Người dùng thấy chữ ghi thẳng lên nền là thiếu sót khi phần ngay cạnh lại có khung. Quy tắc chung cho mọi trang:
 
-| Có khung (`FRAME`, `PANEL` trong `components/common/frame.ts`)                        | Để thẳng trên nền                                              |
-| ------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Danh sách, bảng, form, khối số liệu, từng phần thông tin của trang chi tiết, các bước | Tiêu đề trang, giá và địa chỉ đầu trang, bộ lọc, link quay lại |
-| Thẻ nhà; nút riêng của nhà nằm cùng khung với thẻ (`ListingWithActions`)              | Phần dẫn bằng ảnh lớn: trang chủ, khu vực, danh sách agent     |
-| Trạng thái trống và lỗi                                                               | Trang đọc dài: chính sách, điều khoản                          |
+| Có khung (`FRAME`, `PANEL` trong `components/common/frame.ts`)        | Để thẳng trên nền                                                       |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Danh sách, bảng, form, khối số liệu của khu tài khoản và khu làm việc | Tiêu đề trang, giá và địa chỉ đầu trang, thẻ nhà, bộ lọc, link quay lại |
+| Thẻ nhà có nút riêng đi kèm (`ListingWithActions`)                    | Phần dẫn bằng ảnh lớn: trang chủ, khu vực, danh sách agent              |
+| Trạng thái trống và lỗi                                               | Trang đọc dài: chính sách, điều khoản                                   |
 
 Trang giới thiệu (trang chủ, `/sell`) không dùng hộp trắng có viền và bóng: gom nội dung bằng ảnh lớn và khoảng trống.
 
-Ở `/sell`, bảng tính tiền và các bước là ô nền `surface` bo 28px, không viền, cùng kiểu với ảnh ở trên.
+Ở `/sell`, bảng tính tiền và các bước là ô nền `surface` bo 28px, không viền, cùng kiểu với ảnh ở trên (`SHEET` trong `frame.ts`).
 
 Trong một cột, mọi phần cùng cấp phải cùng một kiểu. Không lồng khung trong khung.
 
@@ -201,11 +201,13 @@ Người dùng chọn ngày 24/12/2026, theo thói quen của Zillow: dùng hế
 - **Thanh lọc** dính dưới header: ô nơi chốn, giá, phòng, loại nhà (từ 1280 px), tiền mỗi tháng (từ 1536 px), rồi nút "Filters" mở hộp chỉ gồm những điều kiện chưa có nút riêng trên thanh; số trên nút cũng chỉ đếm trong hộp. Dưới 1024 px chỉ còn ô nơi chốn và "Filters", hộp có đủ mọi điều kiện. Nút đang lọc hiện luôn điều kiện. Mỗi bảng có nút nói trước số nhà sẽ thấy ("Show 12 homes").
 - **Từ 1024 px:** bản đồ bên trái, dính lại; danh sách bên phải, cuộn cùng trang nên vẫn tới được footer. "Hide map" thì danh sách dùng hết bề ngang. Rê vào thẻ nào thì giá của căn đó sáng lên trên bản đồ.
 - **Màn hẹp:** danh sách trước; nút nổi "Map" / "List" đổi qua lại. Bản đồ chỉ tải khi được mở.
-- **Trên bản đồ:** ranh giới của nơi đang tìm, giá viết gọn ("$710K"), các căn đứng sát nhau thì mỗi căn là một chấm nhỏ và hiện giá khi phóng gần, không gộp thành cụm có số (người dùng chọn ngày 24/12/2026); chấm có vùng bấm 24 px để không che chấm bên cạnh; nhà đã xem có nền nhạt, bấm vào giá hoặc chấm mở thẻ có ảnh và nút lưu, đổi sang ảnh vệ tinh (USGS, miễn phí). Kéo bản đồ thì vẫn chỉ tìm trong nơi đã chọn, tới khi bấm "Search outside …"; "Re-center map" đưa về như cũ. Bản đồ chấm tối đa 200 căn; nhiều hơn thì ghi rõ đang hiện bao nhiêu trên tổng số.
+- **Trên bản đồ:** ranh giới của nơi đang tìm, giá viết gọn ("$710K"), các căn đứng sát nhau thì mỗi căn là một chấm nhỏ và hiện giá khi phóng gần, không gộp thành cụm có số (người dùng chọn ngày 24/12/2026); chấm có vùng bấm 24 px để không che chấm bên cạnh; nhà đã xem có nền nhạt, bấm vào giá hoặc chấm mở thẻ có ảnh và nút lưu, bấm lại thì đóng. Nhà có điều đáng chú ý thì mang hình riêng: mở cửa xem nhà, giảm giá, mới đăng trong 7 ngày (`home-tag.ts`, xếp theo thứ tự đó). Không có ảnh vệ tinh: đã thử nguồn miễn phí của USGS, tải chậm và hay lỗi nên người dùng bỏ (25/12/2026). Kéo bản đồ thì vẫn chỉ tìm trong nơi đã chọn, tới khi bấm "Search outside …"; "Re-center map" đưa về như cũ. Bản đồ chấm tối đa 200 căn; nhiều hơn thì ghi rõ đang hiện bao nhiêu trên tổng số.
 - Điều kiện không thấy được trên thanh lọc thì hiện thành nhãn trên đầu danh sách, bấm vào là bỏ.
 - Không có lớp trường học hay tội phạm: rủi ro Fair Housing, xem `docs/11-product-features.md`.
 
-**Thẻ nhà:** giá to và đậm nhất, rồi một hàng chữ đậm gồm phòng ngủ, phòng tắm, diện tích (`HomeSpecs`), địa chỉ nhỏ và xám. Người dùng từng chê thông tin quan trọng trên thẻ không nổi.
+**Thẻ nhà** (`ListingCard`, dùng ở mọi danh sách và trang chủ): ảnh bo góc đứng thẳng trên nền, không hộp trắng có viền. Giá là nhãn chữ đậm vắt trên mép dưới của ảnh, cùng ý với ô tìm ở trang chủ và nhãn giá trên bản đồ; rê vào thẻ thì nhãn đổi sang màu `highlight`, đúng màu của căn đó trên bản đồ. Dưới ảnh là tên đường, thành phố, rồi phòng ngủ, phòng tắm, diện tích kèm hình. Nhà đang bán không ghi "For sale"; chỉ ghi điều khác thường (mới, giảm giá, đang chờ, đã bán). Hơn một ảnh thì có nút lướt ngay trên thẻ, điện thoại vuốt được; ảnh kế tiếp chỉ tải khi khách để ý tới thẻ. Người dùng từng chê thông tin quan trọng không nổi, và sau đó chê thẻ quá giống Zillow.
+
+Lựa chọn trong bộ lọc: bấm lại ô đang chọn là bỏ chọn.
 
 ## Quy tắc
 

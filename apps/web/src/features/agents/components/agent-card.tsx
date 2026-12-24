@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-import { FRAME } from '@/components/common/frame';
+import { SHEET } from '@/components/common/frame';
 import type { ListingDetail } from '@homes/shared';
 import { AppLink } from '@/components/common/app-link';
 import type { Locale } from '@/lib/i18n/config';
@@ -23,7 +23,10 @@ export function AgentCard({
   return (
     <AppLink
       href={localePath(locale, routes.agent({ id, name }))}
-      className={cn(FRAME, 'flex items-center gap-4 p-4 transition-colors hover:bg-surface-muted')}
+      className={cn(
+        SHEET,
+        'flex items-center gap-4 sm:p-6 transition-colors hover:bg-surface-muted',
+      )}
     >
       <AgentPortrait
         name={name}

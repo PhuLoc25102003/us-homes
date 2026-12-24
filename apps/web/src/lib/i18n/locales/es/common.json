@@ -137,6 +137,12 @@
     "save": "Guardar casa",
     "unsave": "Quitar de guardadas",
     "photoAlt": "Foto de {{address}}",
+    "photosOf": "Fotos de {{address}}",
+    "tags": {
+      "new": "Nueva",
+      "openHouse": "Casa abierta",
+      "priceCut": "Bajó de precio"
+    },
     "noPhoto": "Sin foto",
     "monthly": "Unos {{price}} al mes",
     "attribution": "Listado proporcionado por {{source}}.",
@@ -476,7 +482,6 @@
     "count_other": "{{count}} casas en esta zona del mapa",
     "empty": "No hay casas en esta zona del mapa. Mueve el mapa o aléjalo.",
     "recenter": "Volver a centrar",
-    "satellite": "Satélite",
     "outside": "Buscar fuera de {{place}}",
     "shown": "{{shown}} de {{total}} casas en el mapa"
   },

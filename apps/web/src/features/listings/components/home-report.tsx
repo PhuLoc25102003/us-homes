@@ -186,6 +186,7 @@ function ReportView({ report, back, missing }: ReportViewProps) {
             }))}
           />
           <PriceHistory
+            frame={PANEL}
             events={home.priceHistory}
             now={isOnMarket ? now : null}
             t={(key, options) => t(key, options ?? {})}
@@ -193,7 +194,11 @@ function ReportView({ report, back, missing }: ReportViewProps) {
         </div>
         <div className="flex min-w-0 flex-col gap-6">
           {isOnMarket ? <Visits tours={tours} /> : null}
-          <OpenHouses openHouses={home.openHouses} hint={t('report.openHousesHint')} />
+          <OpenHouses
+            openHouses={home.openHouses}
+            hint={t('report.openHousesHint')}
+            frame={PANEL}
+          />
         </div>
       </div>
       {isOnMarket ? <SaleEstimate priceUsd={home.priceUsd} isFramed /> : null}

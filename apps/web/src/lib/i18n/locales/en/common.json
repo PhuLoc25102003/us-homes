@@ -137,6 +137,12 @@
     "save": "Save home",
     "unsave": "Remove from saved",
     "photoAlt": "Photo of {{address}}",
+    "photosOf": "Photos of {{address}}",
+    "tags": {
+      "new": "New",
+      "openHouse": "Open house",
+      "priceCut": "Price cut"
+    },
     "noPhoto": "No photo",
     "monthly": "About {{price}} a month",
     "attribution": "Listing provided by {{source}}.",
@@ -476,7 +482,6 @@
     "count_other": "{{count}} homes in this map area",
     "empty": "No homes in this map area. Move the map or zoom out.",
     "recenter": "Re-center map",
-    "satellite": "Satellite",
     "outside": "Search outside {{place}}",
     "shown": "{{shown}} of {{total}} homes on the map"
   },

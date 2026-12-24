@@ -36,6 +36,7 @@ import { WebCacheService } from '../../infrastructure/web-cache/web-cache.servic
 import type { AssigneeRow } from '../brokerages/brokerages.repository';
 import { BrokeragesService, invalidAssignee } from '../brokerages/brokerages.service';
 import {
+  CARD_PHOTOS,
   type CardRow,
   type DetailRow,
   type EditableRow,
@@ -81,6 +82,7 @@ export function toCard(row: CardRow): ListingCard {
     hoaMonthlyUsd: row.hoaMonthlyUsd,
     propertyTaxYearlyUsd: row.propertyTaxYearlyUsd,
     coverPhotoUrl: row.photos[0]?.url ?? null,
+    photoUrls: row.photos.slice(0, CARD_PHOTOS).map(({ url }) => url),
     listedAt: row.listedAt.toISOString(),
     priceCutUsd: priceCut(row),
     nextOpenHouse: openHouse && isOnMarket(row) ? toOpenHouse(openHouse) : null,

@@ -16,12 +16,7 @@ interface SecurityHeaderOptions {
 
 /** Nguồn ảnh listing và tile bản đồ. Thêm domain thật khi chọn nhà cung cấp. */
 const IMAGE_SOURCES = ['https://images.unsplash.com', 'https://res.cloudinary.com'];
-const MAP_TILE_SOURCES = [
-  'https://tiles.openfreemap.org',
-  'https://demotiles.maplibre.org',
-  // Ảnh vệ tinh của USGS, không cần khoá.
-  'https://basemap.nationalmap.gov',
-];
+const MAP_TILE_SOURCES = ['https://tiles.openfreemap.org', 'https://demotiles.maplibre.org'];
 const TURNSTILE = 'https://challenges.cloudflare.com';
 
 /**

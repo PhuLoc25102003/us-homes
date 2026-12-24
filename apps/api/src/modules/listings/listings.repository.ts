@@ -35,11 +35,13 @@ import { upcomingOpenHouses } from './open-houses.repository';
 /** Giảm giá trong từng này ngày thì thẻ nhà có nhãn. */
 const PRICE_CUT_DAYS = 14;
 export const priceCutSince = () => new Date(Date.now() - PRICE_CUT_DAYS * 86_400_000);
+/** Số ảnh gửi kèm mỗi thẻ. Ít thôi: bản đồ trả tới 200 căn một lần. */
+export const CARD_PHOTOS = 5;
 /** Số lần đổi giá hiện ở trang nhà. */
 export const PRICE_HISTORY_LENGTH = 20;
 
 /**
- * Card chỉ lấy đúng trường cần: không mô tả dài, chỉ một ảnh bìa. `priceEvents` là lần đổi đầu tiên
+ * Card chỉ lấy đúng trường cần: không mô tả dài, chỉ vài ảnh đầu. `priceEvents` là lần đổi đầu tiên
  * trong 14 ngày qua, đủ để biết giá trước đó. Là hàm vì mốc 14 ngày tính theo lúc gọi.
  */
 export const cardSelect = () =>
@@ -60,7 +62,7 @@ export const cardSelect = () =>
     hoaMonthlyUsd: true,
     propertyTaxYearlyUsd: true,
     listedAt: true,
-    photos: { select: { url: true }, orderBy: { position: 'asc' }, take: 1 },
+    photos: { select: { url: true }, orderBy: { position: 'asc' }, take: CARD_PHOTOS },
     priceEvents: {
       where: { createdAt: { gt: priceCutSince() } },
       select: { priceUsd: true, previousPriceUsd: true },

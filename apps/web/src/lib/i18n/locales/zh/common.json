@@ -131,6 +131,12 @@
     "save": "收藏房屋",
     "unsave": "取消收藏",
     "photoAlt": "{{address}} 的照片",
+    "photosOf": "{{address}} 的照片",
+    "tags": {
+      "new": "新上市",
+      "openHouse": "开放参观",
+      "priceCut": "降价"
+    },
     "noPhoto": "没有照片",
     "monthly": "每月约 {{price}}",
     "attribution": "房源由 {{source}} 提供。",
@@ -462,7 +468,6 @@
     "count_other": "此地图范围内有 {{count}} 套房屋",
     "empty": "此地图范围内没有房屋。请移动或缩小地图。",
     "recenter": "重新居中",
-    "satellite": "卫星图",
     "outside": "搜索{{place}}以外的地区",
     "shown": "地图上显示 {{shown}} / {{total}} 套房屋"
   },

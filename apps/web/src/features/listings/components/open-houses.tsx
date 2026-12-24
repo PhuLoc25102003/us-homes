@@ -3,7 +3,7 @@
 import type { OpenHouse } from '@homes/shared';
 import { CalendarDays } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { PANEL } from '@/components/common/frame';
+import { SHEET } from '@/components/common/frame';
 import { OpenHouseTime, useIsOver } from './open-house-time';
 
 /** Dòng nhỏ trên thẻ nhà. Dữ liệu trong cache có thể có từ trước khi có trường này. */
@@ -35,25 +35,36 @@ function Row({ openHouse }: { openHouse: OpenHouse }) {
 }
 
 /** Các buổi mở cửa ở trang nhà. Buổi cuối qua thì cả phần tự ẩn. */
-export function OpenHouses({ openHouses, hint }: { openHouses: OpenHouse[]; hint?: string }) {
+export function OpenHouses({
+  openHouses,
+  hint,
+  frame = SHEET,
+}: {
+  openHouses: OpenHouse[];
+  hint?: string;
+  /** Khung của cả phần, đổi khi đặt cạnh các khung có viền. */
+  frame?: string;
+}) {
   const last = openHouses.toSorted((a, b) => a.endsAt.localeCompare(b.endsAt)).at(-1);
-  return last ? <Section openHouses={openHouses} last={last} hint={hint} /> : null;
+  return last ? <Section openHouses={openHouses} last={last} hint={hint} frame={frame} /> : null;
 }
 
 function Section({
   openHouses,
   last,
   hint,
+  frame,
 }: {
   openHouses: OpenHouse[];
   last: OpenHouse;
   hint: string | undefined;
+  frame: string;
 }) {
   const { t } = useTranslation();
   if (useIsOver(last)) return null;
   return (
-    <section aria-labelledby="open-houses-title" className={PANEL}>
-      <h2 id="open-houses-title" className="text-h3 font-semibold">
+    <section aria-labelledby="open-houses-title" className={frame}>
+      <h2 id="open-houses-title" className="font-display text-h1 font-light text-balance">
         {t('openHouse.title')}
       </h2>
       <p className="mt-1 mb-3 text-text-muted">{hint ?? t('openHouse.hint')}</p>

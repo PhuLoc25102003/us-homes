@@ -17,6 +17,7 @@ const listing: ListingDetail = {
   latitude: 37.33,
   longitude: -121.89,
   coverPhotoUrl: 'https://cdn.example.com/1.jpg',
+  photoUrls: ['https://cdn.example.com/1.jpg'],
   listedAt: '2026-01-02T00:00:00.000Z',
   priceCutUsd: null,
   priceHistory: [],

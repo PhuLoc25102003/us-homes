@@ -11,16 +11,12 @@ export function ListingGrid({ children }: { children: ReactNode }) {
   return (
     // Số cột theo bề rộng thật của chỗ đặt: khu tài khoản có menu bên nên hẹp hơn màn hình.
     <div className="@container">
-      <ul className="grid gap-4 @xl:grid-cols-2 @4xl:grid-cols-3 @min-[88rem]:grid-cols-4">
+      <ul className="grid gap-x-5 gap-y-9 @xl:grid-cols-2 @4xl:grid-cols-3 @min-[88rem]:grid-cols-4">
         {children}
       </ul>
     </div>
   );
 }
-
-/** Đặt vào `className` của `ListingCard` nằm trong `ListingWithActions`: khung ngoài đã lo viền và bóng. */
-export const INNER_CARD =
-  'rounded-b-none border-0 shadow-none hover:translate-y-0 hover:shadow-none';
 
 /**
  * Thẻ nhà và các nút của riêng nhà đó, chung một khung. Hai hàng con chung với cả lưới: phần dưới dài
@@ -38,12 +34,12 @@ export function ListingWithActions({
   return (
     <li
       className={cn(
-        'row-span-2 grid grid-rows-subgrid gap-y-0 rounded-lg border border-border bg-surface shadow-sm',
+        'row-span-2 grid grid-rows-subgrid gap-y-0 rounded-2xl bg-surface p-2',
         className,
       )}
     >
       {card}
-      <div className="min-w-0 border-t border-border p-2">{children}</div>
+      <div className="min-w-0 border-t border-border px-1 pt-2">{children}</div>
     </li>
   );
 }
@@ -55,13 +51,9 @@ export function ListingGridSkeleton({ count = 6 }: { count?: number }) {
     <LoadingState label={t('search.loading')}>
       <ListingGrid>
         {Array.from({ length: count }, (_, index) => (
-          <li
-            key={index}
-            aria-hidden
-            className="overflow-hidden rounded-lg border border-border bg-surface shadow-sm"
-          >
-            <Skeleton className="aspect-[3/2] rounded-none" />
-            <div className="flex flex-col gap-2 p-4">
+          <li key={index} aria-hidden>
+            <Skeleton className="aspect-[4/3] rounded-xl" />
+            <div className="flex flex-col gap-2 px-1 pt-4">
               <Skeleton className="h-6 w-1/3" />
               <Skeleton className="h-4 w-1/2" />
               <Skeleton className="h-4 w-4/5" />

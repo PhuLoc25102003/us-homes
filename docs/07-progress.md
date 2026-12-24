@@ -173,6 +173,8 @@ Theo `docs/09-tech-stack.md`.
 - [x] Rà soát luồng: hộp thư gom tin cùng khách và trả lời ngay dưới cuộc trò chuyện, nhắn agent từ trang của họ, hỏi trước khi rời trang sửa nhà, bản đồ cạnh danh sách, nút và bộ lọc trên điện thoại không rớt dòng (mục Y) (#141).
 - [x] Trang tìm nhà toàn màn hình với bộ lọc và bản đồ mới, thẻ nhà nổi bật thông tin chính, khu làm việc của nhân viên hết bề ngang (mục Z).
 - [x] Trang chủ làm lại theo mẫu người dùng chốt: ảnh phòng khách lớn, thanh tìm nhà đè mép ảnh, nền trắng; bỏ mặt trời kéo được, khung cửa vòm và ảnh tròn ở mọi trang.
+- [x] Trang chi tiết nhà cùng kiểu với thẻ nhà và `/sell`.
+- [x] Thẻ nhà kiểu mới, lướt ảnh ngay trên thẻ (`photoUrls`, tối đa 5 ảnh), nhãn nhiều loại trên bản đồ, bấm lại để tắt, hộp Filters hết lặp điều kiện; bỏ ảnh vệ tinh.
 - [x] Menu cùng một vị trí ở mọi trang; `/sell` đồng bộ một kiểu; `/areas` gọn trong một màn hình; hộp thư giữ nút thêm khách ở cả hai tab; hết bản nháp nhà rỗng hiện lại sau khi bấm "Start over".
 - [ ] Xoá cột `ListingPhoto.light` và trường `light` trong API ở lần deploy sau khi trang chủ mới đã chạy.
 - [ ] Nhờ người bản ngữ đọc lại 5 bản dịch mới, nhất là câu đồng ý gọi điện (TCPA), tiền vay và pháp lý, trước khi ra mắt (cần khách).

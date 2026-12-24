@@ -1,47 +1,54 @@
 'use client';
 
 import type { ListingCard } from '@homes/shared';
-import Image from 'next/image';
-import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { formatUsd } from '@/lib/utils';
+import { CardPhotos, PhotoSteps, useCardPhotos } from './card-photos';
 import { HomeSpecs } from './home-specs';
-import { PriceCut } from './price-cut';
+import { HomeTags } from './home-tags';
+import { NextOpenHouse } from './open-houses';
 import { SaveButton } from './save-button';
 
 /** Thẻ nhỏ mở ra từ một điểm trên bản đồ. Không dùng `ListingCard`: mỗi trang chỉ được nối một ảnh cho mỗi nhà. */
 export function MapHomeCard({ home }: { home: ListingCard }) {
-  const { t } = useTranslation();
   const toPath = useLocalePath();
-  const address = `${home.addressLine}, ${home.city}, ${home.state} ${home.postalCode}`;
+  const photos = useCardPhotos(home);
+  const place = `${home.city}, ${home.state} ${home.postalCode}`;
   return (
-    <article className="relative w-64 font-sans text-body">
+    <article {...photos.wake} className="group/card relative w-72 font-sans text-body">
       <AppLink href={toPath(routes.listing(home))} className="block outline-offset-0">
-        <div className="relative aspect-[3/2] bg-surface-muted">
-          {home.coverPhotoUrl ? (
-            <Image
-              src={home.coverPhotoUrl}
-              alt={t('listing.photoAlt', { address })}
-              fill
-              sizes="16rem"
-              className="object-cover"
-            />
-          ) : (
-            <span className="absolute inset-0 grid place-items-center text-small text-text-muted">
-              {t('listing.noPhoto')}
-            </span>
-          )}
-        </div>
-        <div className="flex flex-col gap-1 p-3">
-          <p className="text-h3 font-bold tracking-tight">{formatUsd(home.priceUsd)}</p>
-          <PriceCut amount={home.priceCutUsd} />
+        <CardPhotos
+          photos={photos}
+          address={`${home.addressLine}, ${place}`}
+          sizes="18rem"
+          className="aspect-[3/2]"
+        />
+        <div className="flex flex-col gap-1.5 p-4">
+          <p className="text-h2 font-bold tracking-tight">{formatUsd(home.priceUsd)}</p>
+          <p className="text-small">
+            <span className="block text-body font-semibold">{home.addressLine}</span>
+            <span className="text-text-muted">{place}</span>
+          </p>
           <HomeSpecs home={home} />
-          <p className="text-small text-text-muted">{address}</p>
+          <NextOpenHouse openHouse={home.nextOpenHouse} />
         </div>
       </AppLink>
-      <SaveButton listing={home} className="absolute end-2 top-2" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 aspect-[3/2] p-2">
+        <div className="flex flex-wrap gap-1.5 pe-12">
+          <HomeTags home={home} />
+        </div>
+        <SaveButton
+          listing={home}
+          className="pointer-events-auto absolute end-2 top-2 border-transparent"
+        />
+        <PhotoSteps
+          photos={photos}
+          address={home.addressLine}
+          className="pointer-events-auto absolute end-2 bottom-2"
+        />
+      </div>
     </article>
   );
 }

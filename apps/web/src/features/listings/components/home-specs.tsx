@@ -1,10 +1,13 @@
 'use client';
 
 import type { ListingCard } from '@homes/shared';
+import { Bath, BedDouble, Scaling } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatNumber } from '@/lib/utils';
 
-/** Phòng ngủ, phòng tắm, diện tích: điều khách nhìn ngay sau giá, nên chữ đậm và ngăn nhau rõ. */
+const ICON = 'size-4.5 text-primary';
+
+/** Phòng ngủ, phòng tắm, diện tích: chữ đậm, mỗi số có hình riêng để lướt qua là thấy. */
 export function HomeSpecs({
   home: { beds, baths, sqft },
 }: {
@@ -12,13 +15,21 @@ export function HomeSpecs({
 }) {
   const { t } = useTranslation();
   return (
-    // Vạch ngăn đầu mỗi dòng nằm ngoài khung và bị cắt, nên xuống dòng cũng không thừa vạch.
-    <div className="overflow-hidden">
-      <ul className="-ms-[11px] flex flex-wrap gap-y-0.5 font-semibold *:border-s *:border-border-strong *:px-2.5">
-        <li>{t('listing.beds', { count: beds })}</li>
-        <li>{t('listing.baths', { count: baths })}</li>
-        {sqft ? <li>{t('listing.sqft', { value: formatNumber(sqft) })}</li> : null}
-      </ul>
-    </div>
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 font-semibold *:inline-flex *:items-center *:gap-1.5">
+      <li>
+        <BedDouble aria-hidden className={ICON} />
+        {t('listing.beds', { count: beds })}
+      </li>
+      <li>
+        <Bath aria-hidden className={ICON} />
+        {t('listing.baths', { count: baths })}
+      </li>
+      {sqft ? (
+        <li>
+          <Scaling aria-hidden className={ICON} />
+          {t('listing.sqft', { value: formatNumber(sqft) })}
+        </li>
+      ) : null}
+    </ul>
   );
 }

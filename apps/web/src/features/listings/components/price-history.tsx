@@ -1,5 +1,5 @@
 import type { PriceEvent } from '@homes/shared';
-import { PANEL } from '@/components/common/frame';
+import { SHEET } from '@/components/common/frame';
 import { LocalTime } from '@/components/common/local-time';
 import type { Translate } from '@/lib/i18n/server';
 import { formatUsd } from '@/lib/utils';
@@ -24,18 +24,20 @@ interface Props {
   /** Lúc dựng trang, `null` khi nhà không còn bán. */
   now: string | null;
   t: Translate;
+  /** Khung của cả phần, đổi khi đặt cạnh các khung có viền. */
+  frame?: string;
 }
 
 /**
  * Giá chỉ hiện ở dòng có đổi giá: dòng "Đã bán" mà kèm giá đang rao thì khách tưởng đó là giá bán,
  * thứ mà nhiều bang không công bố.
  */
-export function PriceHistory({ events, now, t }: Props) {
+export function PriceHistory({ events, now, t, frame = SHEET }: Props) {
   if (!events.some(({ changeUsd }) => changeUsd !== null)) return null;
   const points = priceSeries(events, now);
   return (
-    <section aria-labelledby="price-history-title" className={PANEL}>
-      <h2 id="price-history-title" className="text-h3 font-semibold">
+    <section aria-labelledby="price-history-title" className={frame}>
+      <h2 id="price-history-title" className="font-display text-h1 font-light text-balance">
         {t('priceHistory.title')}
       </h2>
       {points ? <PriceChart points={points} /> : null}

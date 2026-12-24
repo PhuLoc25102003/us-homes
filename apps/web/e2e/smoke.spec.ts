@@ -178,6 +178,33 @@ test('map view shows homes, opens a popup and passes axe', async ({ page }) => {
   expect(serious, serious.map((v) => v.id).join(', ')).toEqual([]);
 });
 
+test('a card shows more photos without leaving the list, and a map tag closes on a second press', async ({
+  page,
+}) => {
+  await stubTiles(page);
+  await page.goto('/homes?city=San+Jose');
+  await settle(page);
+  const card = page.locator('article').first();
+  const photo = card.getByRole('img', { name: /^Photo of/ });
+  const first = await photo.getAttribute('src');
+  await card.getByRole('button', { name: 'Next photo' }).click();
+  await expect(card.getByText(/^2 of \d$/)).toBeAttached();
+  await expect(photo).not.toHaveAttribute('src', first!);
+  await card.getByRole('button', { name: 'Previous photo' }).click();
+  await expect(photo).toHaveAttribute('src', first!);
+  await expect(page).toHaveURL(/\/homes\?city=San/);
+
+  const tag = page
+    .getByRole('region', { name: 'Map of homes' })
+    .getByRole('button', { name: /Open house$/ });
+  const popup = page.locator('.maplibregl-popup');
+  await tag.click();
+  await expect(popup).toBeVisible();
+  await expect(tag).toHaveAttribute('aria-expanded', 'true');
+  await tag.click();
+  await expect(popup).toHaveCount(0);
+});
+
 test('map shows a dot for every nearby home and searches the area in view', async ({ page }) => {
   await stubTiles(page);
   await page.goto('/homes?view=map');

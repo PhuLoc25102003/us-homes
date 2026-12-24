@@ -4042,6 +4042,8 @@ export interface operations {
                             /** @default null */
                             propertyTaxYearlyUsd: number | null;
                             coverPhotoUrl: string | null;
+                            /** @default [] */
+                            photoUrls: string[];
                             listedAt: string;
                             /** @default null */
                             priceCutUsd: number | null;
@@ -4167,6 +4169,8 @@ export interface operations {
                             /** @default null */
                             propertyTaxYearlyUsd: number | null;
                             coverPhotoUrl: string | null;
+                            /** @default [] */
+                            photoUrls: string[];
                             listedAt: string;
                             /** @default null */
                             priceCutUsd: number | null;
@@ -4505,6 +4509,8 @@ export interface operations {
                             /** @default null */
                             propertyTaxYearlyUsd: number | null;
                             coverPhotoUrl: string | null;
+                            /** @default [] */
+                            photoUrls: string[];
                             listedAt: string;
                             /** @default null */
                             priceCutUsd: number | null;
@@ -4573,6 +4579,8 @@ export interface operations {
                             /** @default null */
                             propertyTaxYearlyUsd: number | null;
                             coverPhotoUrl: string | null;
+                            /** @default [] */
+                            photoUrls: string[];
                             listedAt: string;
                             /** @default null */
                             priceCutUsd: number | null;
@@ -4697,6 +4705,8 @@ export interface operations {
                             /** @default null */
                             propertyTaxYearlyUsd: number | null;
                             coverPhotoUrl: string | null;
+                            /** @default [] */
+                            photoUrls: string[];
                             listedAt: string;
                             /** @default null */
                             priceCutUsd: number | null;
@@ -4851,6 +4861,8 @@ export interface operations {
                             /** @default null */
                             propertyTaxYearlyUsd: number | null;
                             coverPhotoUrl: string | null;
+                            /** @default [] */
+                            photoUrls: string[];
                             listedAt: string;
                             /** @default null */
                             priceCutUsd: number | null;
@@ -5329,6 +5341,8 @@ export interface operations {
                                 /** @default null */
                                 propertyTaxYearlyUsd: number | null;
                                 coverPhotoUrl: string | null;
+                                /** @default [] */
+                                photoUrls: string[];
                                 listedAt: string;
                                 /** @default null */
                                 priceCutUsd: number | null;
@@ -5437,6 +5451,8 @@ export interface operations {
                             /** @default null */
                             propertyTaxYearlyUsd: number | null;
                             coverPhotoUrl: string | null;
+                            /** @default [] */
+                            photoUrls: string[];
                             listedAt: string;
                             /** @default null */
                             priceCutUsd: number | null;
@@ -5764,6 +5780,8 @@ export interface operations {
                             /** @default null */
                             propertyTaxYearlyUsd: number | null;
                             coverPhotoUrl: string | null;
+                            /** @default [] */
+                            photoUrls: string[];
                             listedAt: string;
                             /** @default null */
                             priceCutUsd: number | null;
@@ -6505,6 +6523,8 @@ export interface operations {
                                 /** @default null */
                                 propertyTaxYearlyUsd: number | null;
                                 coverPhotoUrl: string | null;
+                                /** @default [] */
+                                photoUrls: string[];
                                 listedAt: string;
                                 /** @default null */
                                 priceCutUsd: number | null;
@@ -6727,6 +6747,8 @@ export interface operations {
                                 /** @default null */
                                 propertyTaxYearlyUsd: number | null;
                                 coverPhotoUrl: string | null;
+                                /** @default [] */
+                                photoUrls: string[];
                                 listedAt: string;
                                 /** @default null */
                                 priceCutUsd: number | null;
@@ -6912,6 +6934,8 @@ export interface operations {
                                 /** @default null */
                                 propertyTaxYearlyUsd: number | null;
                                 coverPhotoUrl: string | null;
+                                /** @default [] */
+                                photoUrls: string[];
                                 listedAt: string;
                                 /** @default null */
                                 priceCutUsd: number | null;
@@ -7399,6 +7423,8 @@ export interface operations {
                                 /** @default null */
                                 propertyTaxYearlyUsd: number | null;
                                 coverPhotoUrl: string | null;
+                                /** @default [] */
+                                photoUrls: string[];
                                 listedAt: string;
                                 /** @default null */
                                 priceCutUsd: number | null;

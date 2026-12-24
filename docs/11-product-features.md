@@ -511,7 +511,7 @@ Người nhận: người mua, và nhân viên ở khu làm việc.
 
 - [x] Trang tìm nhà dùng hết màn hình, bản đồ cạnh danh sách, mọi điều kiện lọc trong một hộp, biết trước số nhà.
 - [x] Tổng số nhà là số thật, không phải số đã tải.
-- [x] Bản đồ có ranh giới bang, thành phố, ZIP; ảnh vệ tinh; thẻ nhà có ảnh; nút căn lại; nhớ nhà đã xem.
+- [x] Bản đồ có ranh giới bang, thành phố, ZIP; thẻ nhà có ảnh; nút căn lại; nhớ nhà đã xem.
 - [x] Thẻ nhà nổi bật giá, số phòng và diện tích.
 - [x] Khu làm việc của nhân viên dùng hết bề ngang.
 - [x] Dữ liệu nhiều: danh sách tải dần, bản đồ tối đa 200 căn và nói rõ còn bao nhiêu.

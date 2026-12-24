@@ -137,6 +137,12 @@
     "save": "I-save ang bahay",
     "unsave": "Alisin sa naka-save",
     "photoAlt": "Larawan ng {{address}}",
+    "photosOf": "Mga litrato ng {{address}}",
+    "tags": {
+      "new": "Bago",
+      "openHouse": "Open house",
+      "priceCut": "Bumaba ang presyo"
+    },
     "noPhoto": "Walang larawan",
     "monthly": "Mga {{price}} kada buwan",
     "attribution": "Listing mula sa {{source}}.",
@@ -476,7 +482,6 @@
     "count_other": "{{count}} bahay sa bahaging ito ng mapa",
     "empty": "Walang bahay sa bahaging ito ng mapa. Igalaw ang mapa o mag-zoom out.",
     "recenter": "Igitna ulit ang mapa",
-    "satellite": "Satellite",
     "outside": "Maghanap sa labas ng {{place}}",
     "shown": "{{shown}} sa {{total}} bahay ang nasa mapa"
   },

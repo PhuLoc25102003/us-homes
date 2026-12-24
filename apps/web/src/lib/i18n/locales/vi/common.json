@@ -131,6 +131,12 @@
     "save": "Lưu nhà",
     "unsave": "Bỏ khỏi nhà đã lưu",
     "photoAlt": "Ảnh của {{address}}",
+    "photosOf": "Ảnh của {{address}}",
+    "tags": {
+      "new": "Mới đăng",
+      "openHouse": "Mở cửa xem nhà",
+      "priceCut": "Giảm giá"
+    },
     "noPhoto": "Chưa có ảnh",
     "monthly": "Khoảng {{price}} mỗi tháng",
     "attribution": "Tin đăng do {{source}} cung cấp.",
@@ -462,7 +468,6 @@
     "count_other": "{{count}} căn nhà trong vùng bản đồ này",
     "empty": "Không có nhà trong vùng này. Hãy di chuyển hoặc thu nhỏ bản đồ.",
     "recenter": "Căn lại bản đồ",
-    "satellite": "Vệ tinh",
     "outside": "Tìm cả ngoài {{place}}",
     "shown": "{{shown}} trên {{total}} căn nhà trên bản đồ"
   },

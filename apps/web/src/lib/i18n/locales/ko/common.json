@@ -131,6 +131,12 @@
     "save": "집 저장",
     "unsave": "저장 취소",
     "photoAlt": "{{address}} 사진",
+    "photosOf": "{{address}} 사진",
+    "tags": {
+      "new": "신규",
+      "openHouse": "오픈하우스",
+      "priceCut": "가격 인하"
+    },
     "noPhoto": "사진 없음",
     "monthly": "월 약 {{price}}",
     "attribution": "매물 제공: {{source}}.",
@@ -462,7 +468,6 @@
     "count_other": "이 지도 범위에 집 {{count}}채",
     "empty": "이 지도 범위에는 집이 없습니다. 지도를 옮기거나 축소하세요.",
     "recenter": "지도 다시 맞추기",
-    "satellite": "위성",
     "outside": "{{place}} 밖에서도 찾기",
     "shown": "지도에 집 {{total}}채 중 {{shown}}채 표시"
   },
