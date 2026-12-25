@@ -9,15 +9,17 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { cache } from 'react';
 import { AppLink } from '@/components/common/app-link';
-import { SHEET } from '@/components/common/frame';
 import { JsonLd } from '@/components/common/json-ld';
 import { Button } from '@/components/ui/button';
 import { AgentCard } from '@/features/agents/components/agent-card';
 import { ContactPanel } from '@/features/listings/components/contact-panel';
+import { HomeAbout } from '@/features/listings/components/home-about';
 import { HomeCost } from '@/features/listings/components/home-cost';
 import { HomeFacts } from '@/features/listings/components/home-facts';
 import { HomeLocation } from '@/features/listings/components/home-location';
-import { HomeSpecs } from '@/features/listings/components/home-specs';
+import { HomeNav } from '@/features/listings/components/home-nav';
+import { HomeNumbers } from '@/features/listings/components/home-numbers';
+import { HomeRooms } from '@/features/listings/components/home-rooms';
 import { PhotoGallery } from '@/features/listings/components/photo-gallery';
 import { ShareButton } from '@/features/listings/components/share-button';
 import { OpenHouses } from '@/features/listings/components/open-houses';
@@ -173,22 +175,20 @@ export default async function ListingPage({ params }: Props) {
                 <SaveButton listing={card} />
               </div>
             </div>
-            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-h3">
-              <HomeSpecs home={card} />
+            <div className="mt-3 text-h3 empty:hidden">
               <PriceCut amount={listing.priceCutUsd} />
+            </div>
+            <div className="mt-6 w-full">
+              <HomeNumbers listing={listing} t={t} />
             </div>
           </header>
           <OpenHouses openHouses={listing.openHouses} />
-          <HomeFacts listing={listing} t={t} />
-          {listing.description ? (
-            <section className={SHEET}>
-              <h2 className="font-display text-h1 font-light text-balance">
-                {t('listing.description')}
-              </h2>
-              <p className="mt-4 max-w-[65ch] whitespace-pre-line">{listing.description}</p>
-            </section>
-          ) : null}
-          <HomeCost home={card} />
+          <HomeAbout listing={listing} t={t} />
+          <HomeFacts listing={listing} locale={locale} t={t} />
+          <HomeRooms listing={listing} t={t} />
+          <div id="costs">
+            <HomeCost home={card} />
+          </div>
           <PriceHistory
             events={listing.priceHistory}
             now={isOnMarket ? new Date().toISOString() : null}
@@ -222,6 +222,7 @@ export default async function ListingPage({ params }: Props) {
             <ContactPanel listingId={listing.id} />
           </div>
           <p className="text-small text-text-muted">{t('contact.wireWarning')}</p>
+          <HomeNav listing={listing} t={t} />
         </aside>
       </div>
 

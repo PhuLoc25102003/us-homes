@@ -6,10 +6,12 @@ import {
   ACTIVITY_FILTERS,
   ACTIVITY_TYPES,
   IMPORTANT_ACTIONS,
+  knownFeatures,
   leadStatusSchema,
   LISTING_STATUSES,
   PROPERTY_TYPES,
   roleSchema,
+  roomKindSchema,
   type Activity,
   type ActivityChange,
   type ActivityType,
@@ -49,6 +51,10 @@ const FIELDS = [
   'sqft',
   'lotSqft',
   'yearBuilt',
+  'stories',
+  'garageSpaces',
+  'renovatedYear',
+  'roofYear',
   'hoaMonthlyUsd',
   'propertyTaxYearlyUsd',
   'description',
@@ -74,8 +80,19 @@ function useChangeText() {
     if (field === 'awayFrom') return t('away.firstDay');
     if (field === 'awayUntil') return t('away.lastDay');
     if (field === 'awayCover') return t('away.cover');
+    if (field === 'features') return t('manage.sections.features');
+    if (field === 'rooms') return t('manage.sections.rooms');
     const known = FIELDS.find((name) => name === field);
     return known ? t(`manage.fields.${known}`) : field;
+  };
+  /** API ghi mỗi phòng là `loại:tầng:rộng x dài`. */
+  const roomOf = (room: string) => {
+    const [kind, level, size] = room.split(':');
+    const known = roomKindSchema.safeParse(kind).data;
+    const [width, length] = (size ?? '').split('x');
+    return known && level && width && length
+      ? `${t(`rooms.kinds.${known}`)} (${level === '0' ? t('rooms.basement') : t('rooms.level', { number: level })}, ${t('rooms.size', { width, length })})`
+      : room;
   };
   const valueOf = (field: string, value: ActivityChange['from']) => {
     if (value === null || value === '') {
@@ -89,6 +106,11 @@ function useChangeText() {
     if (status) return t(`listing.status.${status}`);
     const type = field === 'type' && PROPERTY_TYPES.find((item) => item === value);
     if (type) return t(`filters.types.${type}`);
+    if (field === 'features') {
+      const names = knownFeatures(value.split(',')).map((name) => t(`features.names.${name}`));
+      return joinNames(names, locale);
+    }
+    if (field === 'rooms') return value.split(',').map(roomOf).join('; ');
     if (field === 'autoAssign') return t(value === 'on' ? 'users.on' : 'users.off');
     if (field === 'awayFrom' || field === 'awayUntil') return formatDay(value, locale);
     const role = field === 'role' && roleSchema.safeParse(value).data;

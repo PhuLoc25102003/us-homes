@@ -31,6 +31,8 @@ const pickPlace = async (page: Page, text: string) => {
     await expect(page.getByRole('option').first()).toBeVisible({ timeout: 500 });
   }).toPass();
   await place.press('Enter');
+  // Bảng gợi ý mờ dần rồi mới gỡ; số nhà trong đó trùng chữ với kết quả.
+  await expect(page.getByRole('option')).toHaveCount(0);
 };
 
 /** Smoke test: các trang công khai render được và không có lỗi truy cập nghiêm trọng (axe). */

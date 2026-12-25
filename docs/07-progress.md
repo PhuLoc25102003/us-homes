@@ -115,6 +115,7 @@ Theo `docs/09-tech-stack.md`.
 ## Dữ liệu và hạ tầng
 
 - [x] Nhập nhà từ MLS theo chuẩn RESO, đồng bộ tăng dần theo `source`, `externalId` (#71). Chưa chạy với MLS thật: chờ khách có hợp đồng IDX và khoá.
+- [x] Trang nhà có thông tin chi tiết: gần 100 đặc điểm, số đo từng phòng, năm sửa và thay mái; agent nhập trong form, MLS tự điền phần đặc điểm. File CSV chưa mang các mục này (#151).
 - [ ] Theo hợp đồng của MLS: câu miễn trừ, logo, và chép ảnh về kho của mình nếu họ yêu cầu.
 - [x] Webhook `revalidateTag` khi listing đổi (#17).
 - [x] Sitemap chia lô khi >50.000 URL (#24).

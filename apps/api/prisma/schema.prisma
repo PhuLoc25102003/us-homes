@@ -258,6 +258,14 @@ model Listing {
   sqft                  Int?
   lotSqft               Int?
   yearBuilt             Int?
+  stories               Int?
+  garageSpaces          Int?
+  renovatedYear         Int?
+  roofYear              Int?
+  /// Mã trong `HOME_FEATURES` ở shared. Mã lạ thì API bỏ qua lúc đọc.
+  features              String[]      @default([])
+  /// Danh sách `homeRoomSchema`: loại phòng, tầng, rộng và dài.
+  rooms                 Json          @default("[]")
   hoaMonthlyUsd         Int?
   propertyTaxYearlyUsd  Int?
   /// Bốn cột dưới do PostgreSQL tự tính (GENERATED), không ghi được. Công thức: `mortgage.ts` ở shared.

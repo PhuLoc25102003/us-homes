@@ -62,6 +62,8 @@ Không còn dùng, xoá ở lần deploy sau: `RefreshSession`, `OAuthAccount`, 
 
 Bốn cột `Listing.monthly…Usd` do PostgreSQL tự tính (`GENERATED ALWAYS AS … STORED`), để lọc nhà theo tiền trả mỗi tháng; Prisma chỉ đọc, không ghi. Công thức giống `packages/shared/src/lib/mortgage.ts`. Đổi `DEFAULT_LOAN` hoặc `COST_RATES` thì thêm migration xoá và tạo lại các cột; test ở `listings.integration.test.ts` so hai bên và báo nếu quên.
 
+Thông tin chi tiết của nhà: `stories`, `garageSpaces`, `renovatedYear`, `roofYear` là số, trống nghĩa là tin đăng chưa ghi. `Listing.features` là danh sách mã trong `HOME_FEATURES` (`packages/shared/src/schemas/home-features.ts`); bỏ hay đổi tên một mã thì nhà cũ tự mất mục đó lúc đọc, không hỏng trang. `Listing.rooms` là JSON theo `homeRoomSchema`: loại phòng, tầng (`0` là tầng hầm), hai cạnh tính bằng foot. Chỉ mô tả căn nhà, không thêm mục nào về khu dân cư hay người nên ở đó (luật Fair Housing).
+
 `ListingSync` là tiến độ lấy nhà của một nguồn MLS, mỗi nguồn một dòng. `modifiedSince` là mốc đã nhập tới, lưu sau mỗi trang dữ liệu. `lockedBy`, `lockedUntil` là khoá để chỉ một máy chủ chạy, tự hết hạn sau 10 phút nếu máy đó chết. Muốn đọc lại toàn bộ nguồn thì đặt `modifiedSince` về trống.
 
 `Lead.tourStartsAt` và `tourTimeZone` là giờ xem nhà agent đã chốt; có giờ thì `tourDate`, `tourPart` luôn khớp với nó. `tourReply` (`waiting`, `accepted`, `declined`) và `tourReplyNote` là câu trả lời của khách. `tourTokenHash` là SHA-256 của mã trong link gửi khách, đổi giờ thì mã cũ hết dùng.

@@ -107,7 +107,13 @@ Bước email không hỏi máy chủ, và không nơi nào nói email có tài 
 
 ## Trang nhà
 
-Ảnh, giá vắt trên mép ảnh như thẻ nhà, tên đường chữ `font-display` lớn, rồi bảng thông tin, mô tả, chi phí, vị trí. Mỗi phần là một ô `SHEET` (bo 28px, không viền, không bóng), tiêu đề `font-display text-h1`, ô nhập bo tròn, cùng kiểu với `/sell`. Ảnh lớn có mũi tên hai bên (`PhotoArrow`) và vuốt được, hai ảnh nhỏ là hai ảnh kế tiếp; hộp xem cả màn hình dùng cùng mũi tên đó. Trên điện thoại nút xem mọi ảnh ở góc trên để không đè lên giá. Mục không có dữ liệu thì không hiện. Bấm ảnh nào mở đúng ảnh đó trên cả màn hình. Bản đồ chỉ tải khi cuộn tới. Form liên hệ có ô "I want to see this home"; bật lên thì chọn sẵn sáng mai. Trên điện thoại, nút liên hệ dính ở đáy cho tới form.
+Ảnh, giá vắt trên mép ảnh như thẻ nhà, tên đường chữ `font-display` lớn, rồi dải số lớn trên nền `brand` (`HomeNumbers`: phòng, diện tích, garage, tầng, năm xây), giới thiệu kèm tối đa sáu điểm nổi bật, bảng thông tin chia nhóm, số đo phòng, chi phí, vị trí. Mỗi phần là một ô `SHEET` (bo 28px, không viền, không bóng), tiêu đề `font-display text-h1`, ô nhập bo tròn, cùng kiểu với `/sell`. Ảnh lớn có mũi tên hai bên (`PhotoArrow`) và vuốt được, hai ảnh nhỏ là hai ảnh kế tiếp; hộp xem cả màn hình dùng cùng mũi tên đó. Trên điện thoại nút xem mọi ảnh ở góc trên để không đè lên giá. Mục không có dữ liệu thì không hiện. Bấm ảnh nào mở đúng ảnh đó trên cả màn hình. Bản đồ chỉ tải khi cuộn tới. Form liên hệ có ô "I want to see this home"; bật lên thì chọn sẵn sáng mai. Trên điện thoại, nút liên hệ dính ở đáy cho tới form.
+
+- Điểm nổi bật rút ra từ dữ liệu theo thứ tự trong `home-details.ts`, mỗi điểm một icon nói đúng thứ đó. Thứ nhà nào cũng có (tủ lạnh, thảm) không tính.
+- `HomeFacts` là bảng kẻ mảnh: tên nhóm một bên, thông tin một bên. Không chia mỗi nhóm một khung. Thông tin quan trọng chưa ghi (sưởi, mái, chỗ đậu xe, HOA) gom vào một dòng cuối kèm link hỏi agent, không ghi "không rõ" ở từng mục.
+- `HomeRooms` vẽ các phòng cùng một tỉ lệ để thấy ngay phòng nào rộng hơn. Chưa có số đo thì ẩn cả phần.
+- Màn hai cột: dưới form là mục lục dính (`HomeNav`), tự tô mục đang đọc bằng CSS (`spy`), để cột phải không trống khi cuộn.
+- Form của agent: gần trăm đặc điểm chia nhóm gập lại, mỗi dòng ghi luôn những gì đã chọn.
 
 ## Chỗ nào có khung
 

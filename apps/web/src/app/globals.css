@@ -404,6 +404,18 @@ div.maplibregl-map {
 }
 
 /*
+ * Mục lục tự tô mục đang đọc, không cần JavaScript. Trình duyệt chưa hỗ trợ thì mục lục vẫn dùng bình
+ * thường, chỉ không có dấu.
+ */
+@utility spy {
+  scroll-target-group: auto;
+  & a:target-current {
+    font-weight: 600;
+    color: var(--primary);
+  }
+}
+
+/*
  * Phần mở ra tại chỗ và đẩy nội dung bên dưới: `fold` cho `<details>`, `fold-body` cho khối bật tắt bằng
  * `hidden`. Trình duyệt chưa đổi được chiều cao `auto` thì chỉ hiện mờ dần, chưa có gì thì mở ngay.
  */
