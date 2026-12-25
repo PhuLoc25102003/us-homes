@@ -54,21 +54,23 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
   });
 
   const [picked, setPicked] = useState<string | null>(null);
-  const active = picked ?? groups[0]?.cities[0]?.path ?? null;
+  // Mới mở trang thì xem nơi nhiều nhà nhất; đang tìm thì xem kết quả đầu tiên.
+  const first = isSearching ? groups[0]?.cities[0] : busiest(items, 1)[0];
+  const active = picked ?? first?.path ?? null;
 
   return (
-    <div className="gutter grid gap-x-20 bg-bg lg:grid-cols-2 xl:gap-x-28 dark:bg-surface-muted">
-      <div className="max-lg:hidden">
-        {/* Đứng yên khi cuộn danh sách dài. Cao vừa đủ để ít nơi thì cả trang gọn trong một màn hình. */}
+    <div className="gutter grid bg-bg lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-x-10 lg:ps-2 xl:grid-cols-2 xl:gap-x-16 dark:bg-surface-muted">
+      <div className="pt-2 pb-10 max-lg:hidden">
+        {/* Cao hết phần dưới header (76 px) và đứng yên khi cuộn, nên danh sách dài mấy cũng không hở. */}
         <AreaStage
           areas={items}
           active={active}
-          // Màn hẹp ẩn khung này nên chỉ cần bản nhỏ nhất.
-          sizes="(min-width: 1024px) 40rem, 1px"
-          className="sticky top-28 my-10 h-[clamp(20rem,calc(100dvh-22rem),40rem)] bg-surface-muted text-text-muted dark:bg-surface"
+          // Ảnh ngang phủ khung cao nên tải theo chiều cao. Màn hẹp ẩn khung này: chỉ cần bản nhỏ nhất.
+          sizes="(min-width: 1024px) 75rem, 1px"
+          className="sticky top-21 h-[calc(100dvh-5.75rem)] min-h-96"
         />
       </div>
-      <div className="flex min-w-0 flex-col gap-6 py-10">
+      <div className="flex min-w-0 flex-col gap-6 py-10 lg:py-14">
         <h1 className="font-display text-city font-light text-balance">{t('area.allTitle')}</h1>
         {isLong ? (
           <div className="flex flex-wrap items-center gap-3">
@@ -136,11 +138,11 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
             <section
               key={group.state}
               aria-labelledby={`state-${group.state}`}
-              className="-mt-6 grid border-t border-border-strong/50 first-of-type:mt-0 sm:grid-cols-[7rem_minmax(0,1fr)]"
+              className="-mt-6 grid border-t border-border-strong/50 first-of-type:mt-0 sm:grid-cols-[8.5rem_minmax(0,1fr)]"
             >
               <h2
                 id={`state-${group.state}`}
-                className="scroll-mt-28 pt-4 text-text-muted sm:max-lg:pt-8 lg:pt-5"
+                className="scroll-mt-28 pe-4 pt-4 text-text-muted sm:max-lg:pt-8 lg:pt-4.5"
               >
                 {group.name}
               </h2>
@@ -156,7 +158,7 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
                       href={toPath(path)}
                       onMouseEnter={() => setPicked(path)}
                       onFocus={() => setPicked(path)}
-                      className="flex items-center gap-4 py-3"
+                      className="flex items-center gap-4 py-3 lg:min-h-15 lg:py-2"
                     >
                       <span className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-surface lg:hidden">
                         {photo ? (
@@ -179,7 +181,7 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
                       <span className="flex min-w-0 flex-1 items-center justify-between gap-x-6 max-sm:flex-col max-sm:items-start">
                         <span
                           className={cn(
-                            'min-w-0 font-display text-h1 font-light break-words transition-[color,translate] duration-300',
+                            'min-w-0 font-display text-h1 font-light break-words transition-[color,translate] duration-300 lg:text-h2',
                             path === active &&
                               'lg:translate-x-2 lg:text-primary lg:rtl:-translate-x-2',
                           )}

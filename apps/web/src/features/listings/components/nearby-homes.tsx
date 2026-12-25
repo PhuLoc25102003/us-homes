@@ -22,7 +22,7 @@ import { AreaPicker } from './area-picker';
 import { ListingCard } from './listing-card';
 
 /** Đủ cho hàng thẻ nhà cao nhất. Trạng thái nào cũng cao bằng nhau nên không đẩy phần bên dưới. */
-const HEIGHT = 'min-h-[48rem] sm:min-h-[40rem]';
+const HEIGHT = 'min-h-[42rem] sm:min-h-[38.5rem]';
 const CARD = 'w-[min(20rem,80vw)] shrink-0';
 const [NEAR_MILES] = NEARBY_RADII_MILES;
 

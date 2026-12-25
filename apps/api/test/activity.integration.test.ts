@@ -64,6 +64,36 @@ it('sửa nhà lưu đúng trường đã đổi, giá trị cũ và mới; khô
   ]);
 });
 
+it('đặc điểm và phòng: chỉ ghi mục bị bỏ và mục mới thêm', async () => {
+  const { manager, agent, brokerageId } = await createCompany();
+  const home = await createListing(app, { agentId: agent.id, brokerageId });
+  const patch = (body: object) =>
+    http().patch(`/api/v1/listings/${home.id}`).set(agent.auth).send(body).expect(200);
+  const kitchen = { kind: 'kitchen', level: 1, widthFt: 10, lengthFt: 12.5 };
+  await patch({ features: ['pool', 'fireplace'], rooms: [kitchen] });
+  // Gửi lại đúng như cũ, khác thứ tự: không phải là thay đổi.
+  await patch({ features: ['fireplace', 'pool'], rooms: [kitchen] });
+  expect(await prisma.auditLog.count()).toBe(1);
+  await patch({ features: ['pool', 'deck'], rooms: [] });
+  const bedroom = { ...kitchen, kind: 'bedroom' };
+  await patch({ rooms: [bedroom] });
+  await patch({ rooms: [bedroom, bedroom] });
+
+  const { body } = await activity(manager).expect(200);
+  expect(body.data.map(({ changes }: { changes: unknown }) => changes)).toEqual([
+    [{ field: 'rooms', from: null, to: 'bedroom:1:10x12.5' }],
+    [{ field: 'rooms', from: null, to: 'bedroom:1:10x12.5' }],
+    [
+      { field: 'features', from: 'fireplace', to: 'deck' },
+      { field: 'rooms', from: 'kitchen:1:10x12.5', to: null },
+    ],
+    [
+      { field: 'features', from: null, to: 'fireplace,pool' },
+      { field: 'rooms', from: null, to: 'kitchen:1:10x12.5' },
+    ],
+  ]);
+});
+
 it('tạo nhà, thêm và bỏ lịch mở cửa đều có nhật ký', async () => {
   const { agent } = await createCompany();
   const created = await http()

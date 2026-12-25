@@ -11,6 +11,13 @@ describe('hasTyped', () => {
     ).toBe(false);
   });
 
+  it('danh sách so theo nội dung', () => {
+    const copied = { ...defaults, features: ['pool' as const] };
+    expect(hasTyped({ ...defaults, features: [], rooms: [] }, defaults)).toBe(false);
+    expect(hasTyped({ ...copied, features: ['pool'] }, copied)).toBe(false);
+    expect(hasTyped({ ...copied, features: ['pool', 'deck'] }, copied)).toBe(true);
+  });
+
   it('gõ chữ, đổi lựa chọn hoặc xoá giá trị có sẵn đều tính', () => {
     expect(hasTyped({ ...defaults, city: 'Austin' }, defaults)).toBe(true);
     expect(hasTyped({ ...defaults, type: 'condo' }, defaults)).toBe(true);

@@ -123,6 +123,41 @@ describe('nhập nhà', () => {
     expect(refresh).toHaveBeenCalledExactlyOnceWith(['listings']);
   });
 
+  it('lấy cả đặc điểm nhà, giá trị lạ thì bỏ qua', async () => {
+    await createBrokerage(app);
+    mls.state.homes = [
+      fakeHome('D1', {
+        Stories: 2,
+        GarageSpaces: 2,
+        Heating: ['Forced Air', 'Magic'],
+        Cooling: 'Central Air,Ceiling Fan(s)',
+        Appliances: ['Dishwasher', 'Free-Standing Gas Range'],
+        PoolPrivateYN: true,
+        SpaYN: false,
+        View: ['Mountain(s)'],
+        Sewer: ['Public Sewer'],
+      }),
+      fakeHome('D2', { Stories: 0, GarageSpaces: null, Heating: null, Cooling: 5 }),
+    ];
+    await sync.run(NOW);
+
+    const { body } = await http()
+      .get(`/api/v1/listings/${(await find('D1'))?.id}`)
+      .expect(200);
+    expect(body.data).toMatchObject({ stories: 2, garageSpaces: 2, rooms: [] });
+    expect(body.data.features.toSorted()).toEqual([
+      'ceiling_fans',
+      'central_air',
+      'city_sewer',
+      'dishwasher',
+      'forced_air',
+      'gas_range',
+      'mountain_view',
+      'pool',
+    ]);
+    expect(await find('D2')).toMatchObject({ stories: null, garageSpaces: null, features: [] });
+  });
+
   it('chạy lại cùng dữ liệu thì không tạo trùng, không ghi, không làm mới trang', async () => {
     mls.state.homes = [fakeHome('A1'), fakeHome('A2')];
     await sync.run(NOW);

@@ -1,5 +1,6 @@
 import { MAX_LISTING_PHOTOS, type ListingStatus, type PropertyType } from '@homes/shared';
 import { z } from 'zod';
+import { toFeatures } from './reso-features';
 
 /** Kiểu số nguyên của Postgres. */
 const MAX_INT = 2_147_483_647;
@@ -107,6 +108,8 @@ const homeSchema = z.object({
   LotSizeSquareFeet: amount,
   LotSizeAcres: amount,
   YearBuilt: optional(z.number().int().min(1600).max(2200)),
+  Stories: optional(z.number().int().min(1).max(100)),
+  GarageSpaces: optional(z.number().min(0).max(50).transform(Math.round)),
   AssociationFee: optional(z.number().min(0).max(MAX_INT)),
   AssociationFeeFrequency: text,
   TaxAnnualAmount: amount,
@@ -209,6 +212,10 @@ export function toHome(record: unknown, photoHosts: string[]) {
       sqft: whole(data.LivingArea),
       lotSqft: whole(lot ?? (acres ? Math.min(acres * SQFT_PER_ACRE, MAX_INT) : null)),
       yearBuilt: data.YearBuilt ?? null,
+      // Không lấy `StoriesTotal`: đó là số tầng của cả toà nhà.
+      stories: data.Stories ?? null,
+      garageSpaces: data.GarageSpaces ?? null,
+      features: toFeatures(record),
       hoaMonthlyUsd: monthlyFee(data),
       propertyTaxYearlyUsd: whole(data.TaxAnnualAmount),
       addressLine: clean(addressLine),

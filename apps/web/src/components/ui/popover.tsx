@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 
 /** Khung chung của mọi bảng mở ra từ nút, kể cả danh sách của `Select`. */
 export const PANEL =
-  'z-20 rounded-lg border border-border bg-surface text-text shadow-md transition-[scale,translate] duration-200 ease-out starting:-translate-y-1 starting:scale-[0.97]';
+  'z-20 rounded-lg border border-border bg-surface text-text shadow-md panel-motion';
 
 export const Popover = PopoverPrimitive.Root;
 /** Neo bảng vào một phần tử khác nút mở, như ô nhập. */

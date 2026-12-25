@@ -1,6 +1,8 @@
 import type { CreateListingFields } from '@homes/shared';
 
 type Draft = Partial<CreateListingFields>;
+/** Giá trị ban đầu của form. React Hook Form cho phép thiếu cả phần tử bên trong danh sách. */
+export type DraftDefaults = Partial<Record<keyof CreateListingFields, unknown>>;
 
 /** Riêng từng tài khoản, vì hai người có thể dùng chung một máy. */
 const keyOf = (userId: string) => `homes.draft.${userId}`;
@@ -18,13 +20,19 @@ export function readHomeDraft(userId: string): Draft | null {
 }
 
 const isEmpty = (value: unknown) =>
-  value === undefined || value === null || value === '' || Number.isNaN(value);
+  value === undefined ||
+  value === null ||
+  value === '' ||
+  Number.isNaN(value) ||
+  (Array.isArray(value) && value.length === 0);
 
 /** Có ô nào khác form trống không. Ô chưa gõ có thể là `undefined`, chuỗi rỗng hoặc `NaN`. */
-export function hasTyped(values: Draft, defaults: Draft): boolean {
+export function hasTyped(values: Draft, defaults: DraftDefaults): boolean {
   return Object.entries(values).some(([name, value]) => {
     const initial = defaults[name as keyof Draft];
-    return !(isEmpty(value) && isEmpty(initial)) && value !== initial;
+    return (
+      !(isEmpty(value) && isEmpty(initial)) && JSON.stringify(value) !== JSON.stringify(initial)
+    );
   });
 }
 

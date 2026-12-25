@@ -107,7 +107,13 @@ Bước email không hỏi máy chủ, và không nơi nào nói email có tài 
 
 ## Trang nhà
 
-Ảnh, giá vắt trên mép ảnh như thẻ nhà, tên đường chữ `font-display` lớn, rồi bảng thông tin, mô tả, chi phí, vị trí. Mỗi phần là một ô `SHEET` (bo 28px, không viền, không bóng), tiêu đề `font-display text-h1`, ô nhập bo tròn, cùng kiểu với `/sell`. Ảnh lớn có mũi tên hai bên (`PhotoArrow`) và vuốt được, hai ảnh nhỏ là hai ảnh kế tiếp; hộp xem cả màn hình dùng cùng mũi tên đó. Trên điện thoại nút xem mọi ảnh ở góc trên để không đè lên giá. Mục không có dữ liệu thì không hiện. Bấm ảnh nào mở đúng ảnh đó trên cả màn hình. Bản đồ chỉ tải khi cuộn tới. Form liên hệ có ô "I want to see this home"; bật lên thì chọn sẵn sáng mai. Trên điện thoại, nút liên hệ dính ở đáy cho tới form.
+Ảnh, giá vắt trên mép ảnh như thẻ nhà, tên đường chữ `font-display` lớn, rồi dải số lớn trên nền `brand` (`HomeNumbers`: phòng, diện tích, garage, tầng, năm xây), giới thiệu kèm tối đa sáu điểm nổi bật, bảng thông tin chia nhóm, số đo phòng, chi phí, vị trí. Mỗi phần là một ô `SHEET` (bo 28px, không viền, không bóng), tiêu đề `font-display text-h1`, ô nhập bo tròn, cùng kiểu với `/sell`. Ảnh lớn có mũi tên hai bên (`PhotoArrow`) và vuốt được, hai ảnh nhỏ là hai ảnh kế tiếp; hộp xem cả màn hình dùng cùng mũi tên đó. Trên điện thoại nút xem mọi ảnh ở góc trên để không đè lên giá. Mục không có dữ liệu thì không hiện. Bấm ảnh nào mở đúng ảnh đó trên cả màn hình. Bản đồ chỉ tải khi cuộn tới. Form liên hệ có ô "I want to see this home"; bật lên thì chọn sẵn sáng mai. Trên điện thoại, nút liên hệ dính ở đáy cho tới form.
+
+- Điểm nổi bật rút ra từ dữ liệu theo thứ tự trong `home-details.ts`, mỗi điểm một icon nói đúng thứ đó. Thứ nhà nào cũng có (tủ lạnh, thảm) không tính.
+- `HomeFacts` là bảng kẻ mảnh: tên nhóm một bên, thông tin một bên. Không chia mỗi nhóm một khung. Thông tin quan trọng chưa ghi (sưởi, mái, chỗ đậu xe, HOA) gom vào một dòng cuối kèm link hỏi agent, không ghi "không rõ" ở từng mục.
+- `HomeRooms` vẽ các phòng cùng một tỉ lệ để thấy ngay phòng nào rộng hơn. Chưa có số đo thì ẩn cả phần.
+- Màn hai cột: dưới form là mục lục dính (`HomeNav`), tự tô mục đang đọc bằng CSS (`spy`), để cột phải không trống khi cuộn.
+- Form của agent: gần trăm đặc điểm chia nhóm gập lại, mỗi dòng ghi luôn những gì đã chọn.
 
 ## Chỗ nào có khung
 
@@ -138,7 +144,7 @@ Nhân viên vào khu làm việc từ mục "Workspace" trong menu tên (tiếng
 - Mỗi trang một nút chính. Việc phá huỷ (gỡ nhà) là nút biểu tượng xám, đỏ khi rê chuột, luôn hỏi lại.
 - Trang agent (`/agents`): mỗi người một hàng gồm ảnh nhỏ, tên, giấy phép, số nhà đang bán, thành phố và ba ảnh nhà. Không xếp ảnh chân dung lớn chồng nhau. Quá 8 người thì có ô tìm theo tên, lọc theo thành phố và nút xem thêm; mọi link vẫn nằm trong HTML.
 - Trang của một agent: nền tối đầu trang có ảnh, giới thiệu và số liệu, dưới là nhà xếp theo thành phố. Màn hẹp thì mỗi thành phố là một hàng vuốt ngang.
-- Trang khu vực (`/areas`): ít nơi thì cả trang gọn trong một màn hình, tên bang đứng cùng hàng với thành phố; nền theo giao diện sáng hoặc tối (người dùng chê nền tối cố định), ảnh lớn bo góc (`AreaStage`) đứng yên một bên khi cuộn và đổi theo tên đang rê; trên 6 nơi thì chỉ tải ảnh của nơi đã xem. Màn hẹp thì mỗi hàng có ảnh nhỏ, chưa có ảnh thì là chữ cái đầu. Từ 12 thành phố thì có ô tìm, mỗi bang chỉ hiện 5 nơi nhiều nhà nhất kèm nút xem hết, và từ 4 bang thì có ô chọn bang cạnh ô tìm, cùng kiểu với trang Our agents (hàng tên bang cuộn ngang trước đây lòi thanh kéo và giấu mất các bang phía sau). Chỉ có một thành phố thì ẩn khỏi menu.
+- Trang khu vực (`/areas`): tên bang đứng cùng hàng với thành phố; nền theo giao diện sáng hoặc tối (người dùng chê nền tối cố định), từ 1024 px có ảnh lớn bo góc (`AreaStage`) cao hết phần dưới header, đứng yên khi cuộn nên danh sách dài mấy cũng không hở một bên; trên ảnh có tên và số nhà, mở đầu bằng nơi nhiều nhà nhất, đổi theo tên đang rê hoặc đang Tab tới; lề ngoài của danh sách thẳng với header; trên 6 nơi thì chỉ tải ảnh của nơi đã xem. Màn hẹp thì mỗi hàng có ảnh nhỏ, chưa có ảnh thì là chữ cái đầu. Từ 12 thành phố thì có ô tìm, mỗi bang chỉ hiện 5 nơi nhiều nhà nhất kèm nút xem hết, và từ 4 bang thì có ô chọn bang cạnh ô tìm, cùng kiểu với trang Our agents (hàng tên bang cuộn ngang trước đây lòi thanh kéo và giấu mất các bang phía sau). Chỉ có một thành phố thì ẩn khỏi menu.
 - Trang một thành phố hoặc ZIP: đầu trang nền tối có ảnh nơi đó, số nhà, giá thấp nhất, lịch mở cửa và nút xem trên bản đồ; cuối trang có ba khu vực khác, cùng bang đứng trước.
 - Thẻ nhà cùng hàng luôn cao bằng nhau. Nút chọn để so sánh nằm ngay trên ảnh.
 - Ghi chú chỉ là một dòng chữ, bấm vào mới thành ô nhập, rời ô thì thu lại.
@@ -182,7 +188,7 @@ Mỗi danh sách, kể cả danh sách nhỏ, phải trả lời được câu n
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | Tóm tắt, ở Overview hay trang chủ         | Vài dòng quan trọng nhất (`OVERVIEW_ROWS` = 5), tổng số, và link "See all" tới trang đầy đủ. Dùng `ListPanel` |
 | Trang quản lý                             | Tìm, lọc, chia trang: `ListToolbar`, `Pagination`                                                             |
-| Dòng thời gian, tin nhắn, trang công khai | Cursor, nút xem thêm (`MessageList`)                                                                          |
+| Dòng thời gian, tin nhắn, trang công khai | Cursor, tự tải khi lướt gần tới (`LoadMore`, có sẵn trong `MessageList`)                                      |
 | Ô chọn                                    | Quá khoảng 20 lựa chọn thì phải gõ để tìm (`Command`), không bắt cuộn                                         |
 | Biểu đồ                                   | Số cột cố định theo thời gian; quá nhiều nhóm thì gộp phần còn lại                                            |
 
@@ -190,7 +196,10 @@ Mỗi danh sách, kể cả danh sách nhỏ, phải trả lời được câu n
 - Link "See all" mở đúng danh sách đã lọc, tổng số ở hai nơi bằng nhau. Mọi dòng đã hiện thì không có link.
 - API xếp và cắt trong database, không tải hết rồi cắt ở web hay trong service.
 - Test có ca nhiều hơn số dòng được hiện.
+- `LoadMore` tự tải trước khoảng một màn hình (người dùng yêu cầu ngày 25/12/2026). Sau ba lượt, hoặc khi lượt vừa rồi lỗi, thì đợi khách bấm nút: chân trang có link pháp lý nên phải luôn lướt tới được. Đặt nút trong cùng khung cuộn với danh sách, nếu không nó luôn "ở gần" và tải hết một lượt.
 - Không cắt bớt trước khi lọc, và không lặp `while (cursor)` để tải hết nhà hay khách rồi mới vẽ.
+
+Ảnh và link cũng theo cách đó: ảnh lớn nhất ở đầu trang có `priority`, mọi ảnh khác để `next/image` tự tải khi lướt gần tới. `AppLink` chỉ tải trước trang đích khi khách trỏ, chạm hay Tab tới link; tải trước mọi link đang thấy từng tốn 685 KB mỗi lần mở `/areas`.
 
 ### Trang Overview
 

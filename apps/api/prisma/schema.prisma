@@ -258,6 +258,14 @@ model Listing {
   sqft                  Int?
   lotSqft               Int?
   yearBuilt             Int?
+  stories               Int?
+  garageSpaces          Int?
+  renovatedYear         Int?
+  roofYear              Int?
+  /// Mã trong `HOME_FEATURES` ở shared. Mã lạ thì API bỏ qua lúc đọc.
+  features              String[]      @default([])
+  /// Danh sách `homeRoomSchema`: loại phòng, tầng, rộng và dài.
+  rooms                 Json          @default("[]")
   hoaMonthlyUsd         Int?
   propertyTaxYearlyUsd  Int?
   /// Bốn cột dưới do PostgreSQL tự tính (GENERATED), không ghi được. Công thức: `mortgage.ts` ở shared.
@@ -302,6 +310,9 @@ model Listing {
   @@index([state, city, status, priceUsd])
   @@index([postalCode, status])
   @@index([status, listedAt, id])
+  @@index([status, priceUsd, id])
+  /// Tìm từ trong mô tả (`ILIKE`). Index `Listing_active_city_idx` viết tay trong migration.
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin)
   @@index([status, monthlyDefaultDownUsd])
   @@index([agentId])
   @@index([brokerageId])

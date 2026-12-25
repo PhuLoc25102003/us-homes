@@ -69,6 +69,11 @@ export function buildListingJsonLd(listing: ListingDetail, url: string): Record<
     },
     about: {
       '@type': SCHEMA_TYPES[listing.type],
+      amenityFeature: listing.features.map((feature) => ({
+        '@type': 'LocationFeatureSpecification',
+        name: feature.replace(/^hoa_/, 'HOA covers ').replaceAll('_', ' '),
+        value: true,
+      })),
       address: postalAddress(listing),
       geo: {
         '@type': 'GeoCoordinates',

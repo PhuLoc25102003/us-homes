@@ -95,6 +95,12 @@ const detailSelect = () =>
     description: true,
     lotSqft: true,
     yearBuilt: true,
+    stories: true,
+    garageSpaces: true,
+    renovatedYear: true,
+    roofYear: true,
+    features: true,
+    rooms: true,
     source: true,
     brokerageId: true,
     listingBrokerageName: true,
@@ -135,6 +141,12 @@ const EDITABLE_SELECT = {
   sqft: true,
   lotSqft: true,
   yearBuilt: true,
+  stories: true,
+  garageSpaces: true,
+  renovatedYear: true,
+  roofYear: true,
+  features: true,
+  rooms: true,
   hoaMonthlyUsd: true,
   propertyTaxYearlyUsd: true,
   addressLine: true,
@@ -453,42 +465,33 @@ export class ListingsRepository extends BaseRepository {
     );
   }
 
-  /** Mọi thành phố đang có nhà bán, nhiều nhà trước, kèm ảnh bìa của căn mới nhất có ảnh. */
-  async activeCities(): Promise<ListingArea[]> {
-    const [groups, photos] = await Promise.all([
-      this.prisma.listing.groupBy({
-        by: ['state', 'city'],
-        where: ACTIVE,
-        _count: { id: true },
-        _min: { priceUsd: true },
-        _avg: { longitude: true },
-        orderBy: [{ _count: { id: 'desc' } }, { city: 'asc' }, { state: 'asc' }],
-      }),
-      // Một câu cho mọi thành phố. Chọn nhà trước rồi mới lấy ảnh, để không phải xếp mọi tấm ảnh.
-      this.prisma.$queryRaw<{ state: string; city: string; url: string }[]>`
-        SELECT home.state, home.city, cover.url
-        FROM (
-          SELECT DISTINCT ON (l.state, l.city) l.id, l.state, l.city
-          FROM "Listing" l
-          WHERE l.status = 'active' AND l."deletedAt" IS NULL
-            AND EXISTS (SELECT 1 FROM "ListingPhoto" p WHERE p."listingId" = l.id)
-          ORDER BY l.state, l.city, l."listedAt" DESC, l.id DESC
-        ) home
+  /**
+   * Mọi thành phố đang có nhà bán, nhiều nhà trước, kèm ảnh bìa của căn mới nhất có ảnh. Điều kiện nhà
+   * đang bán phải viết thẳng trong câu để dùng được index `Listing_active_city_idx` (migration viết tay).
+   */
+  activeCities(): Promise<ListingArea[]> {
+    return this.prisma.$queryRaw<ListingArea[]>`
+      SELECT area.city, area.state, area.count, area."minPriceUsd", cover.url AS "photoUrl", area.longitude
+      FROM (
+        SELECT state, city, count(*)::int AS count, min("priceUsd") AS "minPriceUsd",
+          round(avg(longitude))::int AS longitude
+        FROM "Listing"
+        WHERE status = 'active' AND "deletedAt" IS NULL
+        GROUP BY state, city
+      ) area
+      LEFT JOIN LATERAL (
+        SELECT photo.url
+        FROM "Listing" home
         CROSS JOIN LATERAL (
-          SELECT p.url FROM "ListingPhoto" p
-          WHERE p."listingId" = home.id ORDER BY p.position LIMIT 1
-        ) cover
-      `,
-    ]);
-    const photoOf = new Map(photos.map(({ state, city, url }) => [`${state}/${city}`, url]));
-    return groups.map(({ state, city, _count, _min, _avg }) => ({
-      city,
-      state,
-      count: _count.id,
-      minPriceUsd: _min.priceUsd ?? 0,
-      photoUrl: photoOf.get(`${state}/${city}`) ?? null,
-      longitude: Math.round(_avg.longitude ?? 0),
-    }));
+          SELECT url FROM "ListingPhoto" WHERE "listingId" = home.id ORDER BY position LIMIT 1
+        ) photo
+        WHERE home.status = 'active' AND home."deletedAt" IS NULL
+          AND home.state = area.state AND home.city = area.city
+        ORDER BY home."listedAt" DESC, home.id DESC
+        LIMIT 1
+      ) cover ON true
+      ORDER BY area.count DESC, area.city, area.state
+    `;
   }
 
   /** Mọi cách viết tên thành phố của một bang, cách dùng nhiều nhất xếp trước. */

@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { AccountError } from './account-error';
 import { FRAME, LIST_ROW } from './frame';
+import { LoadMore } from './load-more';
 import { EmptyState, LoadingState } from './state-views';
 
 export function MessageListSkeleton({ label }: { label?: string }) {
@@ -30,7 +31,8 @@ interface StatesProps<T> {
     isPending: boolean;
     hasNextPage: boolean;
     isFetchingNextPage: boolean;
-    fetchNextPage: () => unknown;
+    isFetchNextPageError: boolean;
+    fetchNextPage: (options?: { cancelRefetch?: boolean }) => unknown;
     refetch: () => unknown;
   };
   emptyTitle: string;
@@ -88,14 +90,13 @@ function ListStates<T>({
   return children(
     items,
     query.hasNextPage ? (
-      <Button
-        variant="secondary"
-        loading={query.isFetchingNextPage}
-        onClick={() => void query.fetchNextPage()}
-        className="self-center"
+      <LoadMore
+        isLoading={query.isFetchingNextPage}
+        isError={query.isFetchNextPageError}
+        onLoad={() => void query.fetchNextPage({ cancelRefetch: false })}
       >
         {moreLabel ?? t('inbox.loadMore')}
-      </Button>
+      </LoadMore>
     ) : null,
   );
 }
@@ -304,25 +305,28 @@ export function MessageSplit<T extends { id: string }>({
                   isOpened && 'max-xl:hidden',
                 )}
               >
-                <ul className={cn(FRAME, 'relative xl:overflow-y-auto xl:overscroll-contain')}>
-                  {groups.map((members) => {
-                    const first = members[0]!;
-                    return (
-                      <li key={first.id} className="border-b border-border last:border-b-0">
-                        <button
-                          type="button"
-                          ref={takeFocus(`row-${first.id}`)}
-                          aria-current={members === group || undefined}
-                          onClick={() => open(first.id)}
-                          className="flex w-full flex-col gap-1 px-4 py-3 text-start -outline-offset-3 transition-colors hover:bg-surface-muted xl:aria-[current]:bg-primary-soft"
-                        >
-                          {row(first, members)}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-                {more}
+                {/* Nút xem thêm nằm trong khung cuộn: lướt gần hết danh sách mới tải tiếp. */}
+                <div className={cn(FRAME, 'relative xl:overflow-y-auto xl:overscroll-contain')}>
+                  <ul>
+                    {groups.map((members) => {
+                      const first = members[0]!;
+                      return (
+                        <li key={first.id} className="border-b border-border last:border-b-0">
+                          <button
+                            type="button"
+                            ref={takeFocus(`row-${first.id}`)}
+                            aria-current={members === group || undefined}
+                            onClick={() => open(first.id)}
+                            className="flex w-full flex-col gap-1 px-4 py-3 text-start -outline-offset-3 transition-colors hover:bg-surface-muted xl:aria-[current]:bg-primary-soft"
+                          >
+                            {row(first, members)}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  {more ? <div className="flex justify-center p-4">{more}</div> : null}
+                </div>
               </div>
               <section
                 key={shown.id}

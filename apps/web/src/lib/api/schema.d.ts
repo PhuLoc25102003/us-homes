@@ -4149,6 +4149,18 @@ export interface operations {
                     sqft?: number;
                     lotSqft?: number;
                     yearBuilt?: number;
+                    stories?: number;
+                    garageSpaces?: number;
+                    renovatedYear?: number;
+                    roofYear?: number;
+                    features?: ("fireplace" | "high_ceilings" | "walk_in_closet" | "home_office" | "loft" | "skylights" | "smart_home" | "hardwood" | "tile_floor" | "carpet" | "laminate" | "vinyl_plank" | "concrete_floor" | "finished_basement" | "unfinished_basement" | "crawl_space" | "slab_foundation" | "attic" | "kitchen_island" | "pantry" | "gas_range" | "electric_range" | "refrigerator" | "dishwasher" | "microwave" | "disposal" | "laundry_room" | "washer" | "dryer" | "laundry_hookups" | "shared_laundry" | "forced_air" | "heat_pump" | "radiant_heat" | "baseboard_heat" | "central_air" | "mini_split" | "window_ac" | "ceiling_fans" | "city_water" | "well_water" | "city_sewer" | "septic" | "natural_gas" | "solar_panels" | "generator" | "attached_garage" | "detached_garage" | "carport" | "driveway" | "assigned_parking" | "street_parking" | "ev_charger" | "pool" | "hot_tub" | "patio" | "deck" | "balcony" | "fenced_yard" | "garden" | "sprinklers" | "outdoor_kitchen" | "guest_house" | "city_view" | "water_view" | "mountain_view" | "park_view" | "wood_siding" | "brick" | "stucco" | "stone" | "fiber_cement" | "vinyl_siding" | "shingle_roof" | "tile_roof" | "metal_roof" | "flat_roof" | "hoa_water" | "hoa_trash" | "hoa_landscaping" | "hoa_exterior" | "hoa_insurance" | "hoa_pool" | "hoa_gym" | "hoa_security" | "step_free_entry" | "wide_doorways" | "elevator")[];
+                    rooms?: {
+                        /** @enum {string} */
+                        kind: "living_room" | "family_room" | "dining_room" | "kitchen" | "primary_bedroom" | "bedroom" | "bathroom" | "office" | "laundry" | "garage" | "other";
+                        level: number;
+                        widthFt: number;
+                        lengthFt: number;
+                    }[];
                     hoaMonthlyUsd?: number;
                     propertyTaxYearlyUsd?: number;
                     addressLine: string;
@@ -4734,6 +4746,24 @@ export interface operations {
                             description: string;
                             lotSqft: number | null;
                             yearBuilt: number | null;
+                            /** @default null */
+                            stories: number | null;
+                            /** @default null */
+                            garageSpaces: number | null;
+                            /** @default null */
+                            renovatedYear: number | null;
+                            /** @default null */
+                            roofYear: number | null;
+                            /** @default [] */
+                            features: ("fireplace" | "high_ceilings" | "walk_in_closet" | "home_office" | "loft" | "skylights" | "smart_home" | "hardwood" | "tile_floor" | "carpet" | "laminate" | "vinyl_plank" | "concrete_floor" | "finished_basement" | "unfinished_basement" | "crawl_space" | "slab_foundation" | "attic" | "kitchen_island" | "pantry" | "gas_range" | "electric_range" | "refrigerator" | "dishwasher" | "microwave" | "disposal" | "laundry_room" | "washer" | "dryer" | "laundry_hookups" | "shared_laundry" | "forced_air" | "heat_pump" | "radiant_heat" | "baseboard_heat" | "central_air" | "mini_split" | "window_ac" | "ceiling_fans" | "city_water" | "well_water" | "city_sewer" | "septic" | "natural_gas" | "solar_panels" | "generator" | "attached_garage" | "detached_garage" | "carport" | "driveway" | "assigned_parking" | "street_parking" | "ev_charger" | "pool" | "hot_tub" | "patio" | "deck" | "balcony" | "fenced_yard" | "garden" | "sprinklers" | "outdoor_kitchen" | "guest_house" | "city_view" | "water_view" | "mountain_view" | "park_view" | "wood_siding" | "brick" | "stucco" | "stone" | "fiber_cement" | "vinyl_siding" | "shingle_roof" | "tile_roof" | "metal_roof" | "flat_roof" | "hoa_water" | "hoa_trash" | "hoa_landscaping" | "hoa_exterior" | "hoa_insurance" | "hoa_pool" | "hoa_gym" | "hoa_security" | "step_free_entry" | "wide_doorways" | "elevator")[];
+                            /** @default [] */
+                            rooms: {
+                                /** @enum {string} */
+                                kind: "living_room" | "family_room" | "dining_room" | "kitchen" | "primary_bedroom" | "bedroom" | "bathroom" | "office" | "laundry" | "garage" | "other";
+                                level: number;
+                                widthFt: number;
+                                lengthFt: number;
+                            }[];
                             photos: {
                                 url: string;
                                 alt: string;
@@ -4860,6 +4890,24 @@ export interface operations {
                             description: string;
                             lotSqft: number | null;
                             yearBuilt: number | null;
+                            /** @default null */
+                            stories: number | null;
+                            /** @default null */
+                            garageSpaces: number | null;
+                            /** @default null */
+                            renovatedYear: number | null;
+                            /** @default null */
+                            roofYear: number | null;
+                            /** @default [] */
+                            features: ("fireplace" | "high_ceilings" | "walk_in_closet" | "home_office" | "loft" | "skylights" | "smart_home" | "hardwood" | "tile_floor" | "carpet" | "laminate" | "vinyl_plank" | "concrete_floor" | "finished_basement" | "unfinished_basement" | "crawl_space" | "slab_foundation" | "attic" | "kitchen_island" | "pantry" | "gas_range" | "electric_range" | "refrigerator" | "dishwasher" | "microwave" | "disposal" | "laundry_room" | "washer" | "dryer" | "laundry_hookups" | "shared_laundry" | "forced_air" | "heat_pump" | "radiant_heat" | "baseboard_heat" | "central_air" | "mini_split" | "window_ac" | "ceiling_fans" | "city_water" | "well_water" | "city_sewer" | "septic" | "natural_gas" | "solar_panels" | "generator" | "attached_garage" | "detached_garage" | "carport" | "driveway" | "assigned_parking" | "street_parking" | "ev_charger" | "pool" | "hot_tub" | "patio" | "deck" | "balcony" | "fenced_yard" | "garden" | "sprinklers" | "outdoor_kitchen" | "guest_house" | "city_view" | "water_view" | "mountain_view" | "park_view" | "wood_siding" | "brick" | "stucco" | "stone" | "fiber_cement" | "vinyl_siding" | "shingle_roof" | "tile_roof" | "metal_roof" | "flat_roof" | "hoa_water" | "hoa_trash" | "hoa_landscaping" | "hoa_exterior" | "hoa_insurance" | "hoa_pool" | "hoa_gym" | "hoa_security" | "step_free_entry" | "wide_doorways" | "elevator")[];
+                            /** @default [] */
+                            rooms: {
+                                /** @enum {string} */
+                                kind: "living_room" | "family_room" | "dining_room" | "kitchen" | "primary_bedroom" | "bedroom" | "bathroom" | "office" | "laundry" | "garage" | "other";
+                                level: number;
+                                widthFt: number;
+                                lengthFt: number;
+                            }[];
                             photos: {
                                 url: string;
                                 alt: string;
@@ -4941,6 +4989,18 @@ export interface operations {
                     sqft?: number | null;
                     lotSqft?: number | null;
                     yearBuilt?: number | null;
+                    stories?: number | null;
+                    garageSpaces?: number | null;
+                    renovatedYear?: number | null;
+                    roofYear?: number | null;
+                    features?: ("fireplace" | "high_ceilings" | "walk_in_closet" | "home_office" | "loft" | "skylights" | "smart_home" | "hardwood" | "tile_floor" | "carpet" | "laminate" | "vinyl_plank" | "concrete_floor" | "finished_basement" | "unfinished_basement" | "crawl_space" | "slab_foundation" | "attic" | "kitchen_island" | "pantry" | "gas_range" | "electric_range" | "refrigerator" | "dishwasher" | "microwave" | "disposal" | "laundry_room" | "washer" | "dryer" | "laundry_hookups" | "shared_laundry" | "forced_air" | "heat_pump" | "radiant_heat" | "baseboard_heat" | "central_air" | "mini_split" | "window_ac" | "ceiling_fans" | "city_water" | "well_water" | "city_sewer" | "septic" | "natural_gas" | "solar_panels" | "generator" | "attached_garage" | "detached_garage" | "carport" | "driveway" | "assigned_parking" | "street_parking" | "ev_charger" | "pool" | "hot_tub" | "patio" | "deck" | "balcony" | "fenced_yard" | "garden" | "sprinklers" | "outdoor_kitchen" | "guest_house" | "city_view" | "water_view" | "mountain_view" | "park_view" | "wood_siding" | "brick" | "stucco" | "stone" | "fiber_cement" | "vinyl_siding" | "shingle_roof" | "tile_roof" | "metal_roof" | "flat_roof" | "hoa_water" | "hoa_trash" | "hoa_landscaping" | "hoa_exterior" | "hoa_insurance" | "hoa_pool" | "hoa_gym" | "hoa_security" | "step_free_entry" | "wide_doorways" | "elevator")[];
+                    rooms?: {
+                        /** @enum {string} */
+                        kind: "living_room" | "family_room" | "dining_room" | "kitchen" | "primary_bedroom" | "bedroom" | "bathroom" | "office" | "laundry" | "garage" | "other";
+                        level: number;
+                        widthFt: number;
+                        lengthFt: number;
+                    }[];
                     hoaMonthlyUsd?: number | null;
                     propertyTaxYearlyUsd?: number | null;
                     addressLine?: string;
@@ -5496,6 +5556,24 @@ export interface operations {
                                 description: string;
                                 lotSqft: number | null;
                                 yearBuilt: number | null;
+                                /** @default null */
+                                stories: number | null;
+                                /** @default null */
+                                garageSpaces: number | null;
+                                /** @default null */
+                                renovatedYear: number | null;
+                                /** @default null */
+                                roofYear: number | null;
+                                /** @default [] */
+                                features: ("fireplace" | "high_ceilings" | "walk_in_closet" | "home_office" | "loft" | "skylights" | "smart_home" | "hardwood" | "tile_floor" | "carpet" | "laminate" | "vinyl_plank" | "concrete_floor" | "finished_basement" | "unfinished_basement" | "crawl_space" | "slab_foundation" | "attic" | "kitchen_island" | "pantry" | "gas_range" | "electric_range" | "refrigerator" | "dishwasher" | "microwave" | "disposal" | "laundry_room" | "washer" | "dryer" | "laundry_hookups" | "shared_laundry" | "forced_air" | "heat_pump" | "radiant_heat" | "baseboard_heat" | "central_air" | "mini_split" | "window_ac" | "ceiling_fans" | "city_water" | "well_water" | "city_sewer" | "septic" | "natural_gas" | "solar_panels" | "generator" | "attached_garage" | "detached_garage" | "carport" | "driveway" | "assigned_parking" | "street_parking" | "ev_charger" | "pool" | "hot_tub" | "patio" | "deck" | "balcony" | "fenced_yard" | "garden" | "sprinklers" | "outdoor_kitchen" | "guest_house" | "city_view" | "water_view" | "mountain_view" | "park_view" | "wood_siding" | "brick" | "stucco" | "stone" | "fiber_cement" | "vinyl_siding" | "shingle_roof" | "tile_roof" | "metal_roof" | "flat_roof" | "hoa_water" | "hoa_trash" | "hoa_landscaping" | "hoa_exterior" | "hoa_insurance" | "hoa_pool" | "hoa_gym" | "hoa_security" | "step_free_entry" | "wide_doorways" | "elevator")[];
+                                /** @default [] */
+                                rooms: {
+                                    /** @enum {string} */
+                                    kind: "living_room" | "family_room" | "dining_room" | "kitchen" | "primary_bedroom" | "bedroom" | "bathroom" | "office" | "laundry" | "garage" | "other";
+                                    level: number;
+                                    widthFt: number;
+                                    lengthFt: number;
+                                }[];
                                 photos: {
                                     url: string;
                                     alt: string;
@@ -7658,6 +7736,24 @@ export interface operations {
                                 description: string;
                                 lotSqft: number | null;
                                 yearBuilt: number | null;
+                                /** @default null */
+                                stories: number | null;
+                                /** @default null */
+                                garageSpaces: number | null;
+                                /** @default null */
+                                renovatedYear: number | null;
+                                /** @default null */
+                                roofYear: number | null;
+                                /** @default [] */
+                                features: ("fireplace" | "high_ceilings" | "walk_in_closet" | "home_office" | "loft" | "skylights" | "smart_home" | "hardwood" | "tile_floor" | "carpet" | "laminate" | "vinyl_plank" | "concrete_floor" | "finished_basement" | "unfinished_basement" | "crawl_space" | "slab_foundation" | "attic" | "kitchen_island" | "pantry" | "gas_range" | "electric_range" | "refrigerator" | "dishwasher" | "microwave" | "disposal" | "laundry_room" | "washer" | "dryer" | "laundry_hookups" | "shared_laundry" | "forced_air" | "heat_pump" | "radiant_heat" | "baseboard_heat" | "central_air" | "mini_split" | "window_ac" | "ceiling_fans" | "city_water" | "well_water" | "city_sewer" | "septic" | "natural_gas" | "solar_panels" | "generator" | "attached_garage" | "detached_garage" | "carport" | "driveway" | "assigned_parking" | "street_parking" | "ev_charger" | "pool" | "hot_tub" | "patio" | "deck" | "balcony" | "fenced_yard" | "garden" | "sprinklers" | "outdoor_kitchen" | "guest_house" | "city_view" | "water_view" | "mountain_view" | "park_view" | "wood_siding" | "brick" | "stucco" | "stone" | "fiber_cement" | "vinyl_siding" | "shingle_roof" | "tile_roof" | "metal_roof" | "flat_roof" | "hoa_water" | "hoa_trash" | "hoa_landscaping" | "hoa_exterior" | "hoa_insurance" | "hoa_pool" | "hoa_gym" | "hoa_security" | "step_free_entry" | "wide_doorways" | "elevator")[];
+                                /** @default [] */
+                                rooms: {
+                                    /** @enum {string} */
+                                    kind: "living_room" | "family_room" | "dining_room" | "kitchen" | "primary_bedroom" | "bedroom" | "bathroom" | "office" | "laundry" | "garage" | "other";
+                                    level: number;
+                                    widthFt: number;
+                                    lengthFt: number;
+                                }[];
                                 photos: {
                                     url: string;
                                     alt: string;

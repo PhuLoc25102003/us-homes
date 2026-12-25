@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
+import { LoadMore } from '@/components/common/load-more';
 import { useMoreAgentHomes } from '../hooks';
 import { ListingCard } from './listing-card';
 import { ListingGrid } from './listing-grid';
@@ -28,14 +28,13 @@ export function MoreAgentHomes({ agentId, after }: { agentId: string; after: str
         </p>
       ) : null}
       {!more.data || more.hasNextPage ? (
-        <Button
-          variant="secondary"
-          loading={more.isFetching}
-          onClick={() => void more.fetchNextPage()}
-          className="self-center"
+        <LoadMore
+          isLoading={more.isFetching}
+          isError={more.isError}
+          onLoad={() => void more.fetchNextPage({ cancelRefetch: false })}
         >
           {t('search.loadMore')}
-        </Button>
+        </LoadMore>
       ) : null}
     </div>
   );

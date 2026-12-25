@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { SHEET } from '@/components/common/frame';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { whenNear } from '@/lib/when-near';
 import { ListingMap } from './listing-map';
 
 /** Tải sớm hơn một chút so với lúc cuộn tới. */
@@ -21,16 +22,7 @@ export function HomeLocation({ listing, address }: { listing: ListingCard; addre
 
   const watch = (element: HTMLElement | null) => {
     if (!element) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        observer.disconnect();
-        setMap(hasWebGl() ? 'shown' : 'unsupported');
-      },
-      { rootMargin: NEAR },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
+    return whenNear(element, NEAR, () => setMap(hasWebGl() ? 'shown' : 'unsupported'));
   };
 
   const directions = `https://www.google.com/maps/dir/?${new URLSearchParams({ api: '1', destination: address }).toString()}`;

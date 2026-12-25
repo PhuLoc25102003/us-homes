@@ -379,7 +379,7 @@ test('an agent adds, edits and removes a home and the public site follows', asyn
 
   await page.getByLabel('Price ($)').fill('$1,234,000');
   await page.getByLabel('Street address and unit').fill(street);
-  await page.getByLabel('City').fill('St. Louis');
+  await page.getByLabel('City', { exact: true }).fill('St. Louis');
   await page.getByLabel('State', { exact: true }).fill('mo');
   await page.getByLabel('ZIP code').fill('63101');
   await page.getByLabel('Bedrooms').fill('3');
@@ -391,6 +391,16 @@ test('an agent adds, edits and removes a home and the public site follows', asyn
   await page.getByRole('button', { name: 'Add home' }).click();
   await page.getByLabel('Latitude').fill('38.63');
   await page.getByLabel('Longitude').fill('-90.2');
+  await page.getByLabel('Garage spaces').fill('2');
+  await page.locator('summary', { hasText: 'Yard and outdoors' }).click();
+  // Ô thật ẩn đi, người dùng bấm vào nhãn.
+  await page.locator('label', { hasText: 'Private pool' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Private pool' })).toBeChecked();
+  await page.getByRole('button', { name: 'Add a room' }).click();
+  await page.getByRole('button', { name: 'Add home' }).click();
+  await expect(page.getByText('Enter the length and width in feet, from 1 to 200.')).toBeVisible();
+  await page.getByLabel('Length (ft)').fill('20');
+  await page.getByLabel('Width (ft)').fill('14.5');
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Add home' }).click();
 
@@ -423,6 +433,12 @@ test('an agent adds, edits and removes a home and the public site follows', asyn
   await expect(history).toHaveCount(2);
   await expect(history.first()).toContainText('Price cut $134,000. Sale pending$1,100,000');
   await expect(history.last()).toContainText('Listed$1,234,000');
+  await expect(publicPage.getByRole('region', { name: 'Home facts' })).toContainText(
+    'Private pool',
+  );
+  await expect(publicPage.getByRole('region', { name: 'Room sizes' })).toContainText(
+    'Living room20 × 14.5 ft',
+  );
   await expectAccessible(publicPage);
   await publicPage.close();
 
@@ -1699,7 +1715,7 @@ test('a home form keeps what was typed, and a home can be copied and repriced fr
   await page.getByRole('link', { name: 'Edit 123 Willow Glen Way' }).click();
   await page.getByRole('link', { name: 'Add a similar home' }).click();
   await expect(page.getByText('Copied from 123 Willow Glen Way.')).toBeVisible();
-  await expect(page.getByLabel('City')).toHaveValue('San Jose');
+  await expect(page.getByLabel('City', { exact: true })).toHaveValue('San Jose');
   await expect(page.getByLabel('Street address and unit')).toHaveValue('');
   await page.getByLabel('Street address and unit').fill(street);
   await page.getByRole('button', { name: 'Add home' }).click();

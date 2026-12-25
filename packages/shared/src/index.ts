@@ -7,6 +7,7 @@ export * from './schemas/bot-check';
 export * from './schemas/calendar';
 export * from './schemas/saved-reply';
 export * from './schemas/iso-day';
+export * from './schemas/home-features';
 export * from './schemas/home-report';
 export * from './schemas/home-set';
 export * from './schemas/lead';
