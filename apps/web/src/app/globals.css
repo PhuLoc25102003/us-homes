@@ -500,12 +500,87 @@ div.maplibregl-map {
 
 /* Header đứng yên, nằm trên trang cũ và trang mới khi sang trang. */
 ::view-transition-group(site-header) {
-  z-index: 1;
+  z-index: 3;
 }
 
 ::view-transition-group(.home-photo) {
   animation-duration: 480ms;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/*
+ * Tắt, bật bản đồ ở trang tìm nhà (`features/listings/map-motion.ts`). Bản đồ trượt sang mép của nó,
+ * màn hẹp thì trượt lên từ đáy. Nó nằm trên như một tấm che, thẻ nhà lướt về chỗ mới ở bên dưới.
+ */
+:root {
+  --map-away: -100% 0;
+}
+
+[dir='rtl'] {
+  --map-away: 100% 0;
+}
+
+@media (width < 64rem) {
+  :root {
+    --map-away: 0 100%;
+  }
+}
+
+@keyframes map-away {
+  to {
+    translate: var(--map-away);
+  }
+}
+
+@keyframes map-back {
+  from {
+    translate: var(--map-away);
+  }
+}
+
+::view-transition-group(search-heading),
+::view-transition-group(search-tools),
+::view-transition-group(search-title),
+::view-transition-group(search-actions),
+::view-transition-group(.home-card) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+/* Thẻ có ở cả hai bên thì chỉ vẽ bản mới: mờ chéo hai cỡ chữ sẽ thấy bóng đôi. */
+::view-transition-old(.home-card) {
+  display: none;
+}
+
+::view-transition-new(.home-card) {
+  animation: none;
+}
+
+/* Thẻ chỉ có ở một bên: tan ngay, hoặc hiện sau khi các thẻ khác đã gần tới chỗ. */
+::view-transition-old(.home-card):only-child {
+  display: block;
+  animation: page-out 120ms ease-in both;
+}
+
+::view-transition-new(.home-card):only-child {
+  animation: modal-fade 200ms ease-out 200ms both;
+}
+
+::view-transition-group(search-map) {
+  z-index: 1;
+}
+
+::view-transition-group(search-bar),
+::view-transition-group(search-switch) {
+  z-index: 2;
+}
+
+::view-transition-old(search-map):only-child {
+  animation: map-away 420ms cubic-bezier(0.3, 0, 0.1, 1) both;
+}
+
+::view-transition-new(search-map):only-child {
+  animation: map-back 420ms cubic-bezier(0.3, 0, 0.1, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
