@@ -66,7 +66,7 @@ export function AreaStage({ areas, active, sizes, className }: Props) {
                 className="object-cover"
               />
             ) : null}
-            <span className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-scrim/85 via-scrim/50 to-transparent" />
+            <span className="absolute inset-x-0 bottom-0 h-2/5 min-h-72 bg-linear-to-t from-scrim/85 via-scrim/50 to-transparent" />
             <span className="relative font-display text-section font-light text-balance break-words">
               {city}
             </span>
