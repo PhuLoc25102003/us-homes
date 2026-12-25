@@ -37,8 +37,10 @@ export function useStickToEnd<T extends HTMLElement>(ownTurnId: string | undefin
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
-    const onScroll = () => {
+    const onScroll = ({ target }: Event) => {
       const scroller = scrollerOf(node);
+      // Khung tự cuộn thì trang hay danh sách khác cuộn không nói lên điều gì.
+      if (scroller && target !== scroller) return;
       const edge = scroller ? scroller.getBoundingClientRect().bottom : window.innerHeight;
       const limit = scroller ? NEAR_PX : window.innerHeight / 2;
       isAtEnd.current = Math.abs(node.getBoundingClientRect().bottom - edge) < limit;

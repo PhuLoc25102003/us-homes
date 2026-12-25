@@ -464,7 +464,8 @@ test('the inbox shows buyers and sellers, and closes on log out', async ({ page,
     data: {
       listingId: data[0].id,
       name: `Visitor ${stamp}`,
-      email: 'v@example.com',
+      // Email riêng: tin cùng email được gom lại, khách của lần chạy hỏng trước sẽ che mất.
+      email: `v-${stamp}@example.com`,
       // Hôm nay, để đứng đầu danh sách hẹn dù database còn khách của lần chạy trước.
       tourDate: new Date().toISOString().slice(0, 10),
       tourPart: 'morning',
@@ -1312,13 +1313,44 @@ test.describe('client follow-up', () => {
     const reply = row.getByLabel(`Write a reply to ${name}`);
     const send = row.getByRole('button', { name: 'Send', exact: true });
     await row.getByRole('button', { name: 'Starting text' }).click();
-    await page.getByRole('button', { name: 'Offer a visit' }).click();
+    await page.getByRole('option', { name: 'Offer a visit' }).click();
     await expect(reply).toHaveValue(/88 Almaden Ct[^]*Which days/);
-    await row.getByRole('button', { name: `More ways to answer ${name}` }).click();
-    await expect(page.getByRole('button', { name: 'Copy text' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Open in text messages' })).toHaveCount(0);
+    // Lưu câu của mình: tên khách và địa chỉ đổi theo người đang trả lời. Đang viết thì nối thêm, không xoá.
+    const picker = page.getByRole('dialog', { name: 'Starting text' });
+    await reply.fill(`${name}: parking for 88 Almaden Ct is free ${stamp}`);
+    await row.getByRole('button', { name: 'Starting text' }).click();
+    await picker.getByRole('button', { name: 'Save what you wrote' }).click();
+    await expect(page.getByText('Saved. You can find it under Starting text.')).toBeVisible();
+    const { data: savedTexts } = (await (
+      await page.request.get('http://localhost:4100/api/v1/saved-replies')
+    ).json()) as { data: { text: string }[] };
+    expect(savedTexts[0]?.text).toBe(`{name}: parking for {address} is free ${stamp}`);
+    await reply.fill('');
+    await expect(reply).toHaveValue('');
+    await reply.press('/');
+    await expect(picker.getByRole('option', { name: `is free ${stamp}` })).toBeVisible();
     await expectAccessible(page);
+    await page.keyboard.press('Enter');
+    await expect(reply).toHaveValue(new RegExp(`^${name}: parking for 88 Almaden Ct.* ${stamp}$`));
+    await expect(reply).toBeFocused();
+    await reply.pressSequentially(' and/or street');
+    await expect(reply).toHaveValue(/ and\/or street$/);
+    await row.getByRole('button', { name: 'Starting text' }).click();
+    await picker.getByRole('option', { name: 'Check in' }).click();
+    await expect(reply).toHaveValue(/street\n\nI wanted to check in/);
+    await row.getByRole('button', { name: 'Starting text' }).click();
+    await picker.getByRole('button', { name: 'Remove texts' }).click();
+    await expectAccessible(page);
+    await picker
+      .getByRole('button', { name: new RegExp(`^Delete saved text: .*${stamp}`) })
+      .click();
+    await expect(picker.getByText(`is free ${stamp}`)).toHaveCount(0);
     await page.keyboard.press('Escape');
+    // Khách không cho nhắn tin: không có bảng "More", nút chép chỉ hiện khi đã viết.
+    await expect(row.getByRole('button', { name: `More ways to answer ${name}` })).toHaveCount(0);
+    await expect(row.getByRole('button', { name: 'Copy text' })).toBeVisible();
+    await reply.fill('');
+    await expect(row.getByRole('button', { name: 'Copy text' })).toHaveCount(0);
     await reply.fill(`Saturday works.\nSee you ${stamp}`);
     await send.click();
     await expect(row.getByText('Saturday works.')).toBeVisible();
@@ -1326,6 +1358,22 @@ test.describe('client follow-up', () => {
     expect(await textFromMail(page, email, 'About')).toContain(`See you ${stamp}`);
     await page.reload();
     await expect(row.getByText('Saturday works.')).toBeVisible();
+
+    // Điện thoại: lời dài cuộn trong khung, tên khách và ô trả lời đứng yên, về đầu bằng một nút.
+    await page.setViewportSize({ width: 375, height: 740 });
+    await reply.fill(Array.from({ length: 60 }, (_, index) => `Line ${index + 1}`).join('\n'));
+    await send.click();
+    await expect(reply).toHaveValue('');
+    await expect(row.getByRole('listitem').filter({ hasText: 'Line 60' })).toBeInViewport();
+    expect((await row.boundingBox())!.height).toBeLessThan(740);
+    await expect(reply).toBeInViewport();
+    await expectAccessible(page);
+    const toStart = row.getByRole('button', { name: 'Go to the start of the conversation' });
+    await toStart.click();
+    await expect(row.getByRole('listitem').first()).toBeInViewport();
+    await expect(reply).toBeInViewport();
+    await expect(toStart).toHaveCount(0);
+    await page.setViewportSize({ width: 1280, height: 720 });
 
     // Mất mạng thì báo rõ và chữ đã viết còn nguyên.
     const replies = '**/api/v1/leads/*/replies';
@@ -1410,8 +1458,11 @@ test.describe('client follow-up', () => {
       ),
     ).toBeLessThanOrEqual(0);
     // Điện thoại: mở tin thì thay danh sách, nút Back trả lại danh sách.
-    await row.getByRole('button', { name: 'All messages' }).click();
-    await expect(row).toBeHidden();
+    // Vừa tải lại trang: bấm trước khi JavaScript nạp xong thì mất cú bấm nên thử lại.
+    await expect(async () => {
+      await row.getByRole('button', { name: 'All messages' }).click({ timeout: 1000 });
+      await expect(row).toBeHidden({ timeout: 2000 });
+    }).toPass();
     const inList = page.getByRole('listitem').getByRole('button').filter({ hasText: name });
     await expect(inList).toBeFocused();
     await inList.click();

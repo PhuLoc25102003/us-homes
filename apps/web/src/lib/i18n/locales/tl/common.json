@@ -1658,14 +1658,14 @@
   },
   "reply": {
     "writeTo": "Sumulat ng sagot kay {{name}}",
-    "hint": "Pumili ng panimulang teksto at baguhin ito ayon sa gusto mo. Ipapadala namin ito sa email. Puwedeng sagutin ng kliyente ang email, na darating sa sarili mong mailbox, o sumagot sa site, na lalabas dito.",
+    "hint": "Ipapadala namin ito sa email. Ang sagot sa email ay darating sa sarili mong mailbox.",
     "pick": "Panimulang teksto",
     "hello": "Hi {{name}},",
     "sms": "Buksan sa text messages",
     "copy": "Kopyahin ang teksto",
     "copied": "Nakopya ang teksto.",
     "copyFailed": "Hindi nakopya ang teksto. Piliin ito at kopyahin nang mano-mano.",
-    "noTexts": "Hindi pumayag ang kliyenteng ito sa text, kaya tumawag o mag-email.",
+    "noTexts": "Walang iniwang email ang kliyenteng ito at hindi pumayag sa text, kaya tumawag na lang.",
     "templates": {
       "available": {
         "label": "Ibinebenta pa",
@@ -1684,12 +1684,28 @@
         "text": "Salamat sa pagtatanong tungkol sa {{address}}. Hindi na ito ibinebenta, pero mapapadalhan kita ng mga katulad na bahay. Ano ang pinakamahalaga sa iyo?"
       }
     },
-    "hintNoEmail": "Walang iniwang email ang kliyenteng ito. Pumili ng panimulang teksto, saka ipadala mula sa sarili mong telepono.",
+    "hintNoEmail": "Walang iniwang email ang kliyenteng ito, kaya ipadala mula sa sarili mong telepono.",
     "sentOnSite": "Mababasa ito ni {{name}} sa mga mensahe niya sa site. Hindi naipadala ang email.",
     "cut": "Ipinapakita ang pinakabagong {{shown}} sa {{total}} sagot",
     "formerStaff": "Dating kawani",
     "more": "Iba pa",
-    "moreOf": "Iba pang paraan para sagutin si {{name}}"
+    "moreOf": "Iba pang paraan para sagutin si {{name}}",
+    "saved": {
+      "title": "Mga naka-save mong teksto",
+      "ready": "Mga handa na",
+      "add": "I-save ang isinulat mo",
+      "done": "Na-save na. Makikita ito sa listahan ng panimulang teksto.",
+      "addHint": "Kusang magbabago ang pangalan ng kliyente at address sa susunod.",
+      "slashHint": "Tip: pindutin ang / sa walang lamang kahon para buksan ang listahang ito.",
+      "empty": "Sumulat ng mensahe, saka i-save dito para magamit ulit.",
+      "edit": "Magtanggal ng teksto",
+      "finish": "Tapos na",
+      "remove": "Burahin ang naka-save na teksto: {{text}}",
+      "failed": "Hindi ito gumana. Pakisubukan ulit.",
+      "full": "Mayroon ka nang {{max}} naka-save na teksto. Magbura muna ng isa.",
+      "loadFailed": "Hindi namin ma-load ang mga naka-save mong teksto."
+    },
+    "toStart": "Pumunta sa simula ng usapan"
   },
   "visitTime": {
     "when": "Pagbisita: {{when}}",

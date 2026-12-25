@@ -1658,14 +1658,14 @@
   },
   "reply": {
     "writeTo": "Écrire une réponse à {{name}}",
-    "hint": "Choisissez un texte de départ et modifiez-le à votre guise. Nous l’envoyons par e-mail. Le client peut répondre à cet e-mail, qui arrive dans votre propre boîte, ou répondre sur le site, et sa réponse s’affiche ici.",
+    "hint": "Nous l’envoyons par e-mail. Les réponses à cet e-mail arrivent dans votre propre boîte.",
     "pick": "Texte de départ",
     "hello": "Bonjour {{name}},",
     "sms": "Ouvrir dans les SMS",
     "copy": "Copier le texte",
     "copied": "Texte copié.",
     "copyFailed": "Impossible de copier le texte. Sélectionnez-le et copiez-le à la main.",
-    "noTexts": "Ce client n’a pas accepté les SMS : appelez-le ou écrivez-lui un e-mail.",
+    "noTexts": "Ce client n’a pas laissé d’e-mail et n’a pas accepté les SMS : appelez-le.",
     "templates": {
       "available": {
         "label": "Toujours à vendre",
@@ -1684,12 +1684,28 @@
         "text": "Merci de votre intérêt pour {{address}}. Cette maison n’est plus à vendre, mais je peux vous en envoyer de similaires. Qu’est-ce qui compte le plus pour vous ?"
       }
     },
-    "hintNoEmail": "Ce client n’a pas laissé d’e-mail. Choisissez un texte de départ, puis envoyez-le depuis votre propre téléphone.",
+    "hintNoEmail": "Ce client n’a pas laissé d’e-mail : envoyez-le depuis votre téléphone.",
     "sentOnSite": "{{name}} peut lire ceci dans ses messages sur le site. L’e-mail n’est pas parti.",
     "cut": "Les {{shown}} réponses les plus récentes sur {{total}}",
     "formerStaff": "Ancien membre de l’équipe",
     "more": "Plus",
-    "moreOf": "Autres façons de répondre à {{name}}"
+    "moreOf": "Autres façons de répondre à {{name}}",
+    "saved": {
+      "title": "Vos textes enregistrés",
+      "ready": "Textes prêts",
+      "add": "Enregistrer ce que vous avez écrit",
+      "done": "Enregistré. Vous le retrouverez dans cette liste.",
+      "addHint": "La prochaine fois, le nom du client et l’adresse changeront tout seuls.",
+      "slashHint": "Astuce : appuyez sur / dans la zone vide pour ouvrir cette liste.",
+      "empty": "Écrivez un message, puis enregistrez-le ici pour le réutiliser.",
+      "edit": "Retirer des textes",
+      "finish": "Terminé",
+      "remove": "Supprimer le texte enregistré : {{text}}",
+      "failed": "Cela n’a pas fonctionné. Réessayez.",
+      "full": "Vous avez déjà {{max}} textes enregistrés. Supprimez-en un d’abord.",
+      "loadFailed": "Impossible de charger vos textes enregistrés."
+    },
+    "toStart": "Aller au début de la conversation"
   },
   "visitTime": {
     "when": "Visite : {{when}}",

@@ -1658,14 +1658,14 @@
   },
   "reply": {
     "writeTo": "Write a reply to {{name}}",
-    "hint": "Pick a starting text and change it as you like. We email it for you. Clients can answer that email, which comes to your own mailbox, or write back on the site, which shows up here.",
+    "hint": "We email this for you. Answers to that email go to your own mailbox.",
     "pick": "Starting text",
     "hello": "Hi {{name}},",
     "sms": "Open in text messages",
     "copy": "Copy text",
     "copied": "Text copied.",
     "copyFailed": "We could not copy the text. Select it and copy it by hand.",
-    "noTexts": "This client has not agreed to text messages, so please call or email.",
+    "noTexts": "This client left no email and has not agreed to text messages, so please call.",
     "templates": {
       "available": {
         "label": "Still for sale",
@@ -1684,12 +1684,28 @@
         "text": "Thank you for asking about {{address}}. It is no longer for sale, but I can send you similar homes. What matters most to you?"
       }
     },
-    "hintNoEmail": "This client left no email. Pick a starting text, then send it from your own phone.",
+    "hintNoEmail": "This client left no email, so send it from your own phone.",
     "sentOnSite": "{{name}} can read this in their messages on the site. The email did not go out.",
     "cut": "Showing the newest {{shown}} of {{total}} replies",
     "formerStaff": "Former staff member",
     "more": "More",
-    "moreOf": "More ways to answer {{name}}"
+    "moreOf": "More ways to answer {{name}}",
+    "saved": {
+      "title": "Your saved texts",
+      "ready": "Ready-made",
+      "add": "Save what you wrote",
+      "done": "Saved. You can find it under Starting text.",
+      "addHint": "The client’s name and the address change by themselves next time.",
+      "slashHint": "Tip: press / in an empty box to open this list.",
+      "empty": "Write a message, then save it here to use it again.",
+      "edit": "Remove texts",
+      "finish": "Done",
+      "remove": "Delete saved text: {{text}}",
+      "failed": "That did not work. Please try again.",
+      "full": "You already have {{max}} saved texts. Delete one first.",
+      "loadFailed": "We could not load your saved texts."
+    },
+    "toStart": "Go to the start of the conversation"
   },
   "visitTime": {
     "when": "Visit: {{when}}",

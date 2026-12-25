@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { accountKey } from './api/account-key';
 
 /**
@@ -10,12 +11,18 @@ import { accountKey } from './api/account-key';
 export function useDraft(threadId: string) {
   const queryClient = useQueryClient();
   const queryKey = [...accountKey, 'draft', threadId];
-  const { data: text } = useQuery({
+  const { data: kept } = useQuery({
     queryKey,
     queryFn: () => '',
     initialData: '',
     enabled: false,
     gcTime: Infinity,
   });
-  return [text, (next: string) => void queryClient.setQueryData(queryKey, next)] as const;
+  // Bộ nhớ của TanStack Query báo chậm một nhịp: ô nhập chỉ dựa vào nó thì gõ nhanh sẽ rớt chữ.
+  const [typed, setTyped] = useState({ threadId, text: kept });
+  const setText = (text: string) => {
+    setTyped({ threadId, text });
+    queryClient.setQueryData(queryKey, text);
+  };
+  return [typed.threadId === threadId ? typed.text : kept, setText] as const;
 }

@@ -176,6 +176,8 @@ Theo `docs/09-tech-stack.md`.
 - [x] Trang chi tiết nhà cùng kiểu với thẻ nhà và `/sell`, có mũi tên chuyển ảnh; hộp thư giữ một kích thước; dữ liệu demo nhiều thành phố (`prisma:seed:more`).
 - [x] Thẻ nhà kiểu mới, lướt ảnh ngay trên thẻ (`photoUrls`, tối đa 5 ảnh), nhãn nhiều loại trên bản đồ, bấm lại để tắt, hộp Filters hết lặp điều kiện; bỏ ảnh vệ tinh.
 - [x] Menu cùng một vị trí ở mọi trang; `/sell` đồng bộ một kiểu; `/areas` gọn trong một màn hình; hộp thư giữ nút thêm khách ở cả hai tab; hết bản nháp nhà rỗng hiện lại sau khi bấm "Start over".
+- [x] Thêm tiếng Pháp (8 ngôn ngữ); trang hoạt động có bộ lọc và chia trang; hồ sơ công khai, tài khoản và trang công ty làm lại; quản lý chỉ còn một trang công ty kèm nhân viên.
+- [x] Trả lời khách nhanh hơn: tự lưu câu hay dùng, gõ `/` để mở, tên khách và địa chỉ tự đổi; khung trò chuyện trên điện thoại cao cố định và cuộn bên trong.
 - [ ] Xoá cột `ListingPhoto.light` và trường `light` trong API ở lần deploy sau khi trang chủ mới đã chạy.
 - [ ] Nhờ người bản ngữ đọc lại 5 bản dịch mới, nhất là câu đồng ý gọi điện (TCPA), tiền vay và pháp lý, trước khi ra mắt (cần khách).
 - [ ] Hỗ trợ hệ thống tạo công ty mới và mời quản lý đầu tiên, làm khi có công ty thứ hai dùng web.

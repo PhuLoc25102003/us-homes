@@ -57,6 +57,8 @@ function Form({ brokerage }: { brokerage: OwnBrokerage }) {
             maxLength={name === 'licenseState' ? 2 : undefined}
             invalid={Boolean(errors[name])}
             aria-describedby={errors[name] ? `${id}-${name}-error` : undefined}
+            // Có sẵn trong HTML từ server: chưa có JavaScript thì ô vẫn đúng, không trống rồi mới hiện.
+            defaultValue={brokerage[name] ?? ''}
             {...form.register(name)}
           />
           <FieldError id={`${id}-${name}-error`}>
@@ -70,6 +72,7 @@ function Form({ brokerage }: { brokerage: OwnBrokerage }) {
             type="checkbox"
             className="size-5 shrink-0"
             aria-describedby={`${id}-auto-hint`}
+            defaultChecked={brokerage.autoAssign}
             {...form.register('autoAssign')}
           />
           <span>{t('brokerage.autoAssign')}</span>

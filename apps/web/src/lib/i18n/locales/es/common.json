@@ -1658,14 +1658,14 @@
   },
   "reply": {
     "writeTo": "Escribir respuesta a {{name}}",
-    "hint": "Elige un texto inicial y cámbialo como quieras. Lo enviamos por correo. El cliente puede responder a ese correo, que llega a tu propio buzón, o escribir en el sitio, y lo verás aquí.",
+    "hint": "Lo enviamos por correo. Si responden a ese correo, llega a tu propio buzón.",
     "pick": "Texto inicial",
     "hello": "Hola, {{name}}:",
     "sms": "Abrir en mensajes de texto",
     "copy": "Copiar texto",
     "copied": "Texto copiado.",
     "copyFailed": "No pudimos copiar el texto. Selecciónalo y cópialo a mano.",
-    "noTexts": "Este cliente no aceptó recibir mensajes de texto. Llámalo o escríbele un correo.",
+    "noTexts": "Este cliente no dejó correo ni aceptó mensajes de texto. Llámalo.",
     "templates": {
       "available": {
         "label": "Sigue en venta",
@@ -1684,12 +1684,28 @@
         "text": "Gracias por preguntar por {{address}}. Ya no está en venta, pero puedo enviarte casas parecidas. ¿Qué es lo más importante para ti?"
       }
     },
-    "hintNoEmail": "Este cliente no dejó correo. Elige un texto inicial y envíalo desde tu teléfono.",
+    "hintNoEmail": "Este cliente no dejó correo; envíalo desde tu teléfono.",
     "sentOnSite": "{{name}} puede leerlo en sus mensajes del sitio. El correo no se envió.",
     "cut": "Se muestran las {{shown}} respuestas más recientes de {{total}}",
     "formerStaff": "Antiguo miembro del personal",
     "more": "Más",
-    "moreOf": "Otras formas de responder a {{name}}"
+    "moreOf": "Otras formas de responder a {{name}}",
+    "saved": {
+      "title": "Sus textos guardados",
+      "ready": "Ya preparados",
+      "add": "Guardar lo que escribió",
+      "done": "Guardado. Lo encontrará en Texto inicial.",
+      "addHint": "El nombre del cliente y la dirección cambian solos la próxima vez.",
+      "slashHint": "Consejo: pulse / en el cuadro vacío para abrir esta lista.",
+      "empty": "Escriba un mensaje y guárdelo aquí para usarlo otra vez.",
+      "edit": "Quitar textos",
+      "finish": "Listo",
+      "remove": "Eliminar texto guardado: {{text}}",
+      "failed": "No funcionó. Inténtelo de nuevo.",
+      "full": "Ya tiene {{max}} textos guardados. Elimine uno primero.",
+      "loadFailed": "No pudimos cargar sus textos guardados."
+    },
+    "toStart": "Ir al inicio de la conversación"
   },
   "visitTime": {
     "when": "Visita: {{when}}",

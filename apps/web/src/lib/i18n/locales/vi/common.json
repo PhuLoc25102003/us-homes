@@ -1615,14 +1615,14 @@
   },
   "reply": {
     "writeTo": "Soạn trả lời cho {{name}}",
-    "hint": "Chọn một mẫu rồi sửa tuỳ ý. Web gửi email giúp bạn. Khách trả lời email thì thư về hộp mail của bạn, khách viết trên web thì hiện ở đây.",
+    "hint": "Web gửi email giúp bạn. Khách trả lời email thì thư về hộp mail của bạn.",
     "pick": "Mẫu có sẵn",
     "hello": "Chào {{name}},",
     "sms": "Mở trong tin nhắn",
     "copy": "Chép nội dung",
     "copied": "Đã chép nội dung.",
     "copyFailed": "Không chép được. Hãy bôi đen nội dung rồi tự chép.",
-    "noTexts": "Khách này chưa đồng ý nhận tin nhắn, nên hãy gọi điện hoặc gửi email.",
+    "noTexts": "Khách này không để lại email và chưa đồng ý nhận tin nhắn, nên hãy gọi điện.",
     "templates": {
       "available": {
         "label": "Nhà còn bán",
@@ -1641,12 +1641,28 @@
         "text": "Cảm ơn bạn đã hỏi về căn {{address}}. Căn này không còn bán, nhưng tôi có thể gửi bạn những căn tương tự. Điều gì quan trọng nhất với bạn?"
       }
     },
-    "hintNoEmail": "Khách này không để lại email. Chọn một mẫu rồi gửi từ điện thoại của bạn.",
+    "hintNoEmail": "Khách này không để lại email, bạn gửi từ điện thoại của mình nhé.",
     "sentOnSite": "{{name}} đọc được lời này trong mục tin nhắn trên web. Email chưa gửi được.",
     "cut": "Đang hiện {{shown}} lời trả lời mới nhất trong {{total}}",
     "formerStaff": "Nhân viên cũ",
     "more": "Thêm",
-    "moreOf": "Cách khác để trả lời {{name}}"
+    "moreOf": "Cách khác để trả lời {{name}}",
+    "saved": {
+      "title": "Câu bạn đã lưu",
+      "ready": "Câu có sẵn",
+      "add": "Lưu câu vừa viết",
+      "done": "Đã lưu. Lần sau bạn chọn lại ngay trong danh sách này.",
+      "addHint": "Lần sau tên khách và địa chỉ tự đổi theo người bạn trả lời.",
+      "slashHint": "Mẹo: gõ / khi ô còn trống để mở danh sách này.",
+      "empty": "Viết một tin rồi lưu vào đây để dùng lại.",
+      "edit": "Xoá bớt câu",
+      "finish": "Xong",
+      "remove": "Xoá câu đã lưu: {{text}}",
+      "failed": "Chưa được. Vui lòng thử lại.",
+      "full": "Bạn đã lưu đủ {{max}} câu. Hãy xoá bớt một câu trước.",
+      "loadFailed": "Không tải được các câu bạn đã lưu."
+    },
+    "toStart": "Về đầu cuộc trò chuyện"
   },
   "visitTime": {
     "when": "Xem nhà: {{when}}",

@@ -338,6 +338,8 @@ Mất khách thường vì quên gọi lại hoặc nhắn qua nhắn lại đ�
 - [x] Mail không gửi được, hoặc khách không có email, thì web nói rõ và đưa link để agent tự gửi.
 - [x] Đặt ngày gọi lại ở tin của người mua và của chủ nhà. Tới ngày thì có trong bộ lọc "Call back today" và trang Overview, kể cả khi đã quá ngày; đóng tin thì hết nhắc.
 - [x] Bốn mẫu trả lời có sẵn tên khách và địa chỉ, sửa được, mở trong email hoặc tin nhắn của chính agent. Khách chưa đồng ý nhận tin nhắn thì không có nút nhắn tin.
+- [x] Nhân viên tự lưu câu vừa viết để dùng lại (tối đa 50), tên khách và địa chỉ tự đổi. Gõ `/` trong ô trống để mở nhanh; đang viết dở thì câu được nối thêm.
+- [x] Trên điện thoại, cuộc trò chuyện cuộn trong khung cao cố định, tên khách và ô trả lời đứng yên. Có nút về đầu cuộc trò chuyện.
 - [x] Nhập tay khách gọi điện hoặc tới văn phòng. Agent nhập thì là khách của agent đó, quản lý nhập thì giao cho người đứng tên nhà như tin mới, có mail báo.
 - [x] Dữ liệu nhiều: chọn nhà bằng ô tìm, chỉ hiện 5 căn khớp nhất; khách cần gọi lại dùng chung danh sách có cursor.
 
