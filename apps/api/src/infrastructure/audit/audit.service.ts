@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { ActivityAction, ActivityChange } from '@homes/shared';
+import { MERGED_ACTIONS, type ActivityAction, type ActivityChange } from '@homes/shared';
 import { AuditRepository } from './audit.repository';
 
 type AuditMeta = Record<string, string | number | boolean | null | string[] | ActivityChange[]>;
@@ -15,12 +15,20 @@ export interface AuditEntry {
   meta?: AuditMeta;
 }
 
+const MERGE_MS = 3_600_000;
+
 /** Nhật ký thao tác nhạy cảm. */
 @Injectable()
 export class AuditService {
   constructor(private readonly audit: AuditRepository) {}
 
-  record(entry: AuditEntry): Promise<void> {
-    return this.audit.create(entry);
+  /** Việc trong `MERGED_ACTIONS` làm lại trong một giờ thì cộng vào dòng cũ, không thêm dòng. */
+  async record(entry: AuditEntry): Promise<void> {
+    const same =
+      MERGED_ACTIONS.includes(entry.action) &&
+      (await this.audit.findSame(entry, new Date(Date.now() - MERGE_MS)));
+    if (!same) return this.audit.create(entry);
+    const count = entry.meta?.count;
+    await this.audit.addTo(same.id, typeof count === 'number' ? count : null);
   }
 }

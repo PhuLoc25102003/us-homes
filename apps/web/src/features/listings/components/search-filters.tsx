@@ -67,16 +67,17 @@ const CHIP_CLASS: Partial<Record<FilterName, string>> = {
   monthly: '2xl:hidden',
 };
 
-/** Nút xoá hết, chỉ có khi đang lọc. */
-export function ClearFilters() {
+/** Nút xoá hết, chỉ có khi đang lọc. `hasMapReset`: bên cạnh đã có nút bỏ vùng bản đồ. */
+export function ClearFilters({ hasMapReset = false }: { hasMapReset?: boolean }) {
   const { t } = useTranslation();
   const [state, setState] = useQueryStates(searchParsers);
-  const isFiltered = state.bbox || Object.values(describeEach(t, toFilters(state))).some(Boolean);
+  const isFiltered =
+    (state.bbox && !hasMapReset) || Object.values(describeEach(t, toFilters(state))).some(Boolean);
   if (!isFiltered) return null;
   return (
     <Button
       variant="ghost"
-      className="px-3 text-small underline underline-offset-4"
+      className={cn('px-3 text-small underline underline-offset-4', hasMapReset && '-ms-3 -mb-2')}
       onClick={() => void setState(NO_FILTERS)}
     >
       {t('filters.reset')}
@@ -294,26 +295,40 @@ export function SearchFilters() {
         </DialogTrigger>
         <DialogContent
           aria-describedby={undefined}
-          className="flex max-w-2xl flex-col gap-6 pb-0 sm:pb-0"
+          hasClose={false}
+          className="flex max-w-2xl flex-col gap-6 py-0 sm:py-0"
         >
-          <DialogTitle className="font-display text-h1 font-light">{t('list.filters')}</DialogTitle>
+          {/* Đứng yên khi cuộn: bảng lọc dài hơn màn hình điện thoại. */}
+          <div className="sticky top-0 z-2 -mx-6 flex items-center justify-between gap-4 border-b border-border bg-surface py-3 ps-6 pe-3 sm:-mx-10 sm:ps-10 sm:pe-4">
+            <DialogTitle className="font-display text-h1 font-light">
+              {t('list.filters')}
+            </DialogTitle>
+            <DialogClose asChild>
+              <Button variant="ghost" size="icon" aria-label={t('login.close')}>
+                <X aria-hidden className="size-5" />
+              </Button>
+            </DialogClose>
+          </div>
           {inDialog.map(({ name, hasHeading, fields }) => (
             <section
               key={name}
               aria-label={name}
-              className="flex flex-col gap-5 border-t border-border pt-6"
+              className="flex flex-col gap-5 not-nth-[2]:border-t not-nth-[2]:border-border not-nth-[2]:pt-6"
             >
               {hasHeading ? <h2 className="text-h3 font-semibold">{name}</h2> : null}
               {fields}
             </section>
           ))}
-          <section aria-label={t('filters.more')} className="border-t border-border pt-6">
+          <section
+            aria-label={t('filters.more')}
+            className="not-nth-[2]:border-t not-nth-[2]:border-border not-nth-[2]:pt-6"
+          >
             <MoreFilters
               value={{ minSqft, minYear, maxHoa, keyword, openHouse }}
               onChange={(next) => void setState(next)}
             />
           </section>
-          <div className="sticky bottom-0 z-1 -mx-6 flex gap-2 border-t border-border bg-surface px-6 py-3 *:flex-1 sm:-mx-10 sm:px-10">
+          <div className="sticky bottom-0 z-2 -mx-6 flex gap-2 border-t border-border bg-surface px-6 py-3 *:flex-1 sm:-mx-10 sm:px-10">
             {isFiltered ? (
               <Button variant="ghost" onClick={() => void setState(NO_FILTERS)}>
                 {t('filters.reset')}

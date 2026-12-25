@@ -143,12 +143,21 @@ Nhân viên vào khu làm việc từ mục "Workspace" trong menu tên (tiếng
 - Ghi chú chỉ là một dòng chữ, bấm vào mới thành ô nhập, rời ô thì thu lại.
 - So sánh nhà: hỏi khách cần gì nhất rồi nói căn nào hợp nhất, được gì, mất gì. Chỉ dựa trên số liệu của căn nhà, không bao giờ nói về khu dân cư. Nhà hết bán không được khuyên; số nào thiếu thì nói là thiếu; bằng nhau thì nói là bằng.
 - Trang quản lý nhà: agent vào là thấy nhà mình bán, chọn "All homes" mới thấy nhà đồng nghiệp (chỉ để xem). Quản lý thấy cả công ty, lọc theo từng người.
+- Menu điện thoại: các trang của người đăng nhập nằm chung một khung có tên và icon, cùng thứ tự với bảng trên máy tính. Ngôn ngữ và sáng tối là một hàng dưới cùng, hai đầu.
+- Không dùng icon lấp lánh (`Sparkles`) ở bất cứ đâu: nhìn như web làm bằng AI. Nhà mới đăng dùng `HousePlus`.
+- Trang Activity: mỗi ngày một khung, mỗi dòng nói việc gì, với ai, đổi từ đâu sang đâu, ai làm, lúc mấy giờ. Việc quan trọng có icon màu cảnh báo và bộ lọc riêng. Lượt mở xem dữ liệu nằm riêng, không lẫn vào "All".
+- Trang chi tiết một người dùng `ProfileSplit`: từ `xl`, hồ sơ và nút đứng yên ở cột đầu, nhà và lịch sử ở cột sau. Điện thoại thì mỗi thông tin một dòng.
+- Hàng nút dài hơn màn hình (`ChipFilter`, `TabNav`) dùng `ScrollRow`: đầu nào còn nội dung thì đầu đó có mũi tên. Nút lọc đứng cuối cùng hàng, không rớt xuống dòng dưới.
+- Mọi hộp thoại có nút đóng ở góc (`DialogContent` có sẵn). Bảng lọc dài hơn màn hình nên đầu hộp đứng yên khi cuộn.
+- Tìm nhà trên điện thoại, đang xem bản đồ: bản đồ kín phần dưới thanh lọc, số nhà hoặc câu "không có nhà" nổi ở một chỗ cố định trên bản đồ. Không dựng danh sách ở dưới. Danh sách theo vùng bản đồ mở 24 thẻ mỗi lần.
 - Menu ở ảnh đại diện không lặp lại cột bên trái: trong khu làm việc chỉ có tên và đăng xuất; ở trang công khai, nhân viên có thêm đường vào Overview và tài khoản.
 - Danh sách nhà của agent: địa chỉ trước, giá sau, vì agent tìm theo địa chỉ. Trang tìm nhà của khách thì giá trước.
 - Hai danh sách của cùng một trang (khách mua, chủ nhà) dùng công tắc `TabNav`.
 - Form dài đang sửa dở: thanh lưu dính ở đáy, và bấm link rời trang thì hỏi trước (`LeaveGuard`).
 - Thiết bị đang đăng nhập chỉ hiện 3 dòng, bấm mới thấy hết và cuộn trong khung.
-- Trang cài đặt chia phần bằng `SettingsSection`, đầu trang dùng `PageHeading`.
+- Trang cài đặt gom các phần gần nhau vào một `SettingsPanel`, mỗi phần là một `SettingsSection` có nút nằm cùng hàng với tên. Đầu trang dùng `PageHeading`.
+- Thông tin đi kèm việc chính đứng ở cột cuối bằng `AsideSplit`: bản xem trước của hồ sơ công khai, thông tin công ty cạnh danh sách nhân viên. Trang chỉ có vài ô thì gộp vào trang gần nghĩa nhất, không để riêng.
+- Lịch tháng chỉ vẽ các tuần có ngày trong tháng.
 
 Mọi danh sách quản lý có cùng phần đầu: một hàng gồm ô tìm, các ô lọc có viền và nút chính (`ListToolbar`), rồi một khung bo tròn chứa các lựa chọn chính như trạng thái hay vai trò (`ChipFilter`, `LinkFilter`). Danh sách bên dưới nằm trong một khung nền `surface` (`FRAME`), các dòng ngăn nhau bằng đường kẻ (người dùng chê bản không khung là không biết nhìn vào đâu). Mỗi dòng có một điểm neo bên trái (ảnh nhà, chữ cái đầu của tên, biểu tượng nhóm việc), tên đậm nhất, phần phụ nhỏ và xám; giá, vai trò, trạng thái nằm thành cột hoặc nhãn màu. Tìm kiếm đã lưu, bảng thông tin của một người (`FactList`), mỗi phần của form nhà và mỗi `SettingsSection` dùng cùng khung; không lồng khung trong khung. Dưới 1024 px các ô lọc gom vào một nút, khung lựa chọn vuốt ngang. Chân danh sách là `Pagination`: đang xem mục nào trên tổng số, và số trang nếu có hơn một trang.
 

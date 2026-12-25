@@ -50,14 +50,13 @@ export function Calendar(props: Props) {
 }
 
 const NO_DAYS: CalendarDay[] = [];
-/** Luôn vẽ sáu tuần, để khung không cao thấp theo tháng. */
-const GRID_DAYS = 42;
-
-/** Ô đầu và ô cuối của trang lịch chứa tháng `month`. Tuần bắt đầu từ Chủ nhật như lịch ở Mỹ. */
+/** Ô đầu và ô cuối của trang lịch chứa tháng `month`. Tuần bắt đầu từ Chủ nhật như lịch ở Mỹ.
+ * Chỉ gồm các tuần có ngày trong tháng. */
 function gridOf(month: Date) {
   const first = new Date(month.getFullYear(), month.getMonth(), 1);
   const from = new Date(first.getFullYear(), first.getMonth(), 1 - first.getDay());
-  const to = new Date(from.getFullYear(), from.getMonth(), from.getDate() + GRID_DAYS - 1);
+  const last = new Date(month.getFullYear(), month.getMonth() + 1, 0);
+  const to = new Date(last.getFullYear(), last.getMonth(), last.getDate() + 6 - last.getDay());
   return { from: dayOfDate(from), to: dayOfDate(to) };
 }
 
@@ -127,7 +126,7 @@ function MonthAndDay({ agentId, isManager, today }: Props & { today: string }) {
         >
           {day ? (
             <div className="flex flex-col gap-6">
-              <DialogTitle className="font-display text-h1 font-light first-letter:uppercase">
+              <DialogTitle className="pe-8 font-display text-h1 font-light first-letter:uppercase">
                 {formatDay(day, FORMAT_LOCALE[locale])}
               </DialogTitle>
               <DayAgenda {...{ day, today, agentId }} showAgent={isManager} />

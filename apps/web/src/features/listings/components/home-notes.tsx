@@ -97,6 +97,7 @@ export function HomeNotes({ home }: { home: SavedHome }) {
         </Button>
       </DialogTrigger>
       <DialogContent
+        hasClose={false}
         // Đầu và chân đứng yên, chỉ phần giữa cuộn.
         className="flex max-w-2xl flex-col overflow-hidden p-0 sm:p-0 lg:max-w-6xl"
         onOpenAutoFocus={(event) => {

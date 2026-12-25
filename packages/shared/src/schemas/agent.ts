@@ -100,12 +100,15 @@ export const agentProfileSchema = agentSchema.omit({ id: true }).extend({
 export type AgentProfile = z.infer<typeof agentProfileSchema>;
 export const agentProfileResponseSchema = envelope(agentProfileSchema);
 
+/** Độ dài phần giới thiệu của agent. */
+export const MAX_BIO_LENGTH = 1000;
+
 /** Luật các bang yêu cầu ghi số giấy phép khi quảng cáo, nên thiếu thì không đăng được. */
 export const updateAgentProfileSchema = z
   .object({
     name: displayNameSchema,
     licenseNumber: z.string().trim().max(50),
-    bio: z.string().trim().max(1000),
+    bio: z.string().trim().max(MAX_BIO_LENGTH),
     isPublished: z.boolean(),
   })
   .refine(({ isPublished, licenseNumber }) => !isPublished || licenseNumber !== '', {

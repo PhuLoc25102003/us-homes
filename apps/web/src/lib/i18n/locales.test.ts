@@ -46,10 +46,10 @@ describe.each(LOCALES)('bản dịch %s', (locale) => {
   );
 
   it('có đủ khoá và đủ dạng số nhiều', () => {
-    // "many" của tiếng Tây Ban Nha chỉ dùng cho số từ một triệu, web không có chỗ nào hiện.
+    // "many" của tiếng Tây Ban Nha và tiếng Pháp chỉ dùng cho số từ một triệu, web không có chỗ nào hiện.
     const forms = new Intl.PluralRules(locale)
       .resolvedOptions()
-      .pluralCategories.filter((form) => locale !== 'es' || form !== 'many');
+      .pluralCategories.filter((form) => !['es', 'fr'].includes(locale) || form !== 'many');
     const plurals = pluralBases.flatMap((base) => forms.map((form) => `${base}_${form}`));
     const others = enKeys.filter((key) => !pluralBases.includes(key.replace(PLURAL, '')));
     const zeros = enKeys.filter((key) => key.endsWith('_zero'));

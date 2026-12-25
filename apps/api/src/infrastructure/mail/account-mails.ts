@@ -270,6 +270,50 @@ const CONTENT: Record<AppLocale, Record<AccountMail, Content>> = {
       note: 'إذا كنت أنت فلا داعي لفعل شيء. وإلا فأعد تعيين كلمة المرور الآن.',
     },
   },
+  fr: {
+    verifyEmail: {
+      subject: 'Confirmez votre e-mail',
+      body: 'Confirmez cette adresse e-mail pour terminer la création de votre compte.',
+      button: 'Confirmer l’e-mail',
+      note: 'Le lien est valable 24 heures. Si vous n’avez pas créé ce compte, n’ouvrez pas le lien.',
+    },
+    resetPassword: {
+      subject: 'Réinitialisez votre mot de passe',
+      body: 'Quelqu’un a demandé à réinitialiser le mot de passe de ce compte. Choisissez-en un nouveau ici.',
+      button: 'Choisir un nouveau mot de passe',
+      note: 'Le lien fonctionne une seule fois, pendant 1 heure. Si vous n’avez rien demandé, ignorez cet e-mail : votre mot de passe ne change pas.',
+    },
+    accountExists: {
+      subject: 'Vous avez déjà un compte',
+      body: 'Quelqu’un a essayé de s’inscrire avec cet e-mail, mais il a déjà un compte. Si c’était vous et que vous ne pouvez pas vous connecter, réinitialisez votre mot de passe.',
+      button: 'Réinitialiser le mot de passe',
+      note: 'Si ce n’était pas vous, ignorez cet e-mail. Rien n’a changé.',
+    },
+    noAccount: {
+      subject: 'Aucun compte pour cet e-mail',
+      body: 'Quelqu’un a essayé de se connecter avec cet e-mail, mais il n’a pas encore de compte. Si c’était vous, inscrivez-vous ici ou connectez-vous avec l’e-mail utilisé auparavant.',
+      button: 'S’inscrire',
+      note: 'Si ce n’était pas vous, ignorez cet e-mail.',
+    },
+    mfaRemoved: {
+      subject: 'La connexion en deux étapes a été retirée de votre compte',
+      body: 'Votre agence a retiré la connexion en deux étapes de votre compte et vous a déconnecté de tous vos appareils. Connectez-vous avec votre mot de passe, puis configurez-la de nouveau avec votre téléphone.',
+      button: 'Se connecter',
+      note: 'Si vous n’avez rien demandé, réinitialisez votre mot de passe maintenant et prévenez votre agence.',
+    },
+    passkeyAdded: {
+      subject: 'Une clé d’accès a été ajoutée à votre compte',
+      body: 'Quelqu’un a ajouté une clé d’accès à votre compte. Elle permet de se connecter avec une empreinte, un visage ou le code de l’appareil au lieu de votre mot de passe.',
+      button: 'Voir vos clés d’accès',
+      note: 'Si c’était vous, vous n’avez rien à faire. Sinon, retirez la clé d’accès et réinitialisez votre mot de passe maintenant.',
+    },
+    passwordChanged: {
+      subject: 'Votre mot de passe a été modifié',
+      body: 'Le mot de passe de votre compte a été modifié et tous les autres appareils ont été déconnectés.',
+      button: 'Réinitialiser le mot de passe',
+      note: 'Si c’était vous, vous n’avez rien à faire. Sinon, réinitialisez votre mot de passe maintenant.',
+    },
+  },
   ko: {
     verifyEmail: {
       subject: '이메일을 확인해 주세요',
@@ -346,6 +390,11 @@ const LOGIN_CODE: Record<AppLocale, Omit<Content, 'button'>> = {
     subject: 'رمز الدخول الخاص بك',
     body: 'أدخل هذا الرمز لتسجيل الدخول:',
     note: 'يعمل الرمز مرة واحدة خلال 10 دقائق. لا نطلبه أبداً بالهاتف أو الرسائل. إذا لم تحاول الدخول فتجاهل هذه الرسالة.',
+  },
+  fr: {
+    subject: 'Votre code de connexion',
+    body: 'Entrez ce code pour vous connecter :',
+    note: 'Le code fonctionne une seule fois, pendant 10 minutes. Nous ne le demandons jamais par téléphone ni par message. Si vous n’avez pas essayé de vous connecter, ignorez cet e-mail.',
   },
   ko: {
     subject: '로그인 코드',

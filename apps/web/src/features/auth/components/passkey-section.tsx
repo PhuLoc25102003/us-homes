@@ -55,7 +55,7 @@ export function PasskeySection() {
     return (
       <>
         {passkeys.data.length === 0 ? (
-          <p className="text-text-muted">{t('passkeys.empty')}</p>
+          <p className="text-small">{t('passkeys.empty')}</p>
         ) : (
           <ul className="flex flex-col border-t border-border">
             {passkeys.data.map(({ id, name, createdAt }) => {
@@ -78,11 +78,6 @@ export function PasskeySection() {
           </ul>
         )}
         {!isSupported ? <p>{t('passkeys.unsupported')}</p> : null}
-        {isSupported && !isAdding ? (
-          <Button variant="secondary" className="self-start" onClick={() => setIsAdding(true)}>
-            {t('passkeys.add')}
-          </Button>
-        ) : null}
         {isAdding ? (
           <MfaPasswordForm
             hasPassword={mfa.data.hasPassword}
@@ -105,8 +100,18 @@ export function PasskeySection() {
   };
 
   return (
-    <SettingsSection id="passkeys" title={t('passkeys.title')}>
-      <p>{t('passkeys.intro')}</p>
+    <SettingsSection
+      id="passkeys"
+      title={t('passkeys.title')}
+      hint={t('passkeys.intro')}
+      action={
+        passkeys.data && mfa.data && isSupported && !isAdding ? (
+          <Button variant="secondary" onClick={() => setIsAdding(true)}>
+            {t('passkeys.add')}
+          </Button>
+        ) : null
+      }
+    >
       {content()}
     </SettingsSection>
   );

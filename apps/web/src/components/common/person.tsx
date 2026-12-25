@@ -5,11 +5,14 @@ import { useTranslation } from 'react-i18next';
 import { cn, initials } from '@/lib/utils';
 
 /** Chữ cái đầu của tên trong hình tròn, để mắt bám theo từng người trong danh sách. */
-export function Initials({ name }: { name: string }) {
+export function Initials({ name, className }: { name: string; className?: string }) {
   return (
     <span
       aria-hidden
-      className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-muted text-small font-medium"
+      className={cn(
+        'grid size-10 shrink-0 place-items-center rounded-full bg-surface-muted text-small font-medium',
+        className,
+      )}
     >
       {initials(name)}
     </span>

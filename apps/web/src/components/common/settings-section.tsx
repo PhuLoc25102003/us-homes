@@ -1,24 +1,38 @@
 import type { ReactNode } from 'react';
-import { cn } from '@/lib/utils';
 import { FRAME } from './frame';
 
-interface Props {
-  id: string;
-  title: string;
-  children: ReactNode;
+/** Khung chung của các phần gần nhau trong trang cài đặt, mỗi phần một `SettingsSection`. */
+export function SettingsPanel({ children }: { children: ReactNode }) {
+  return <div className={FRAME}>{children}</div>;
 }
 
-/** Một phần của trang cài đặt. Màn rộng thì tên phần đứng bên trái, để lướt mắt là tìm được. */
-export function SettingsSection({ id, title, children }: Props) {
+interface Props {
+  /** Cũng là chỗ để link `#id` nhảy tới. */
+  id: string;
+  title: string;
+  hint?: ReactNode;
+  /** Nút chính của phần này, cùng hàng với tên phần để khỏi phải tìm. */
+  action?: ReactNode;
+  children?: ReactNode;
+}
+
+/** Một phần của trang cài đặt, đặt trong `SettingsPanel`. */
+export function SettingsSection({ id, title, hint, action, children }: Props) {
   return (
     <section
       aria-labelledby={id}
-      className={cn(FRAME, 'grid gap-x-12 gap-y-3 p-4 sm:p-6 xl:grid-cols-[13rem_minmax(0,1fr)]')}
+      className="flex flex-col gap-4 border-b border-border p-4 last:border-b-0 sm:p-6"
     >
-      <h2 id={id} className="text-h3 font-semibold">
-        {title}
-      </h2>
-      <div className="flex max-w-[65ch] flex-col gap-3">{children}</div>
+      <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
+        <div className="min-w-0 flex-1 basis-64">
+          <h2 id={id} className="scroll-mt-28 text-h3 font-semibold">
+            {title}
+          </h2>
+          {hint ? <p className="mt-1 max-w-[65ch] text-small text-text-muted">{hint}</p> : null}
+        </div>
+        {action}
+      </div>
+      {children}
     </section>
   );
 }

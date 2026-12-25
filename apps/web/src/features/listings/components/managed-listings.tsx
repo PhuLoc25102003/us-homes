@@ -44,17 +44,17 @@ import { RestoreListing } from './restore-listing';
 
 const ROW = cn(
   LIST_ROW,
-  'grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-4 gap-y-2 py-4 transition-colors hover:bg-surface-muted/50 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:gap-x-6 xl:grid-cols-[9rem_minmax(0,1fr)_9rem_auto] xl:items-center',
+  'grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-4 gap-y-2 py-4 transition-colors hover:bg-surface-muted/50 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:gap-x-6 @4xl:grid-cols-[9rem_minmax(0,1fr)_9rem_auto] @4xl:items-center',
 );
 
 const ACTIONS =
-  'col-start-2 sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:self-center xl:col-start-4 xl:row-span-1';
+  'col-start-2 sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:self-center @4xl:col-start-4 @4xl:row-span-1';
 
 export function ManagedListingsSkeleton() {
   const { t } = useTranslation();
   return (
     <LoadingState label={t('search.loading')}>
-      <div aria-hidden className={FRAME}>
+      <div aria-hidden className={cn(FRAME, '@container')}>
         {Array.from({ length: 4 }, (_, index) => (
           <div key={index} className={ROW}>
             <Skeleton className="aspect-[3/2] w-full" />
@@ -91,7 +91,7 @@ function ManagedRow({ listing, from, selection }: RowProps) {
   const { addressLine, city, state, postalCode } = listing;
   return (
     <li className={ROW}>
-      <div className="relative row-span-3 aspect-[3/2] overflow-hidden rounded-md bg-surface-muted sm:row-span-2 xl:row-span-1">
+      <div className="relative row-span-3 aspect-[3/2] overflow-hidden rounded-md bg-surface-muted sm:row-span-2 @4xl:row-span-1">
         {listing.coverPhotoUrl ? (
           <Image src={listing.coverPhotoUrl} alt="" fill sizes="144px" className="object-cover" />
         ) : (
@@ -139,7 +139,7 @@ function ManagedRow({ listing, from, selection }: RowProps) {
           {listing.agentName ? t('manage.agent', { name: listing.agentName }) : t('manage.noAgent')}
         </p>
       </div>
-      <div className="col-start-2 flex flex-wrap items-center gap-x-3 gap-y-1 xl:col-start-3 xl:flex-col xl:items-start">
+      <div className="col-start-2 flex flex-wrap items-center gap-x-3 gap-y-1 @4xl:col-start-3 @4xl:flex-col @4xl:items-start">
         {canSelect(listing) ? (
           <QuickEdit listing={listing} />
         ) : (
@@ -211,7 +211,11 @@ function HomesPage({ query, onPage, empty, from, selection }: HomesPageProps) {
       ) : null}
       <ul
         aria-busy={query.isPlaceholderData}
-        className={cn(FRAME, 'transition-opacity', query.isPlaceholderData && 'opacity-60')}
+        className={cn(
+          FRAME,
+          '@container transition-opacity',
+          query.isPlaceholderData && 'opacity-60',
+        )}
       >
         {homes.map((home) => (
           <ManagedRow key={home.id} listing={home} from={from} selection={selection} />

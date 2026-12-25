@@ -1723,6 +1723,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/saved-replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Own saved texts for answering clients, newest first */
+        get: operations["SavedRepliesController_list"];
+        put?: never;
+        /** Save a text to use again */
+        post: operations["SavedRepliesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saved-replies/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an own saved text */
+        delete: operations["SavedRepliesController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/seller-requests": {
         parameters: {
             query?: never;
@@ -2469,7 +2504,7 @@ export interface operations {
                     password: string;
                     displayName: string;
                     /** @enum {string} */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                     turnstileToken?: string;
                 };
             };
@@ -2496,7 +2531,7 @@ export interface operations {
                     email: string;
                     password: string;
                     /** @enum {string} */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                 };
             };
         };
@@ -2534,7 +2569,7 @@ export interface operations {
                 "application/json": {
                     email: string;
                     /** @enum {string} */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                     turnstileToken?: string;
                 };
             };
@@ -2655,7 +2690,7 @@ export interface operations {
                 "application/json": {
                     email: string;
                     /** @enum {string} */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                     turnstileToken?: string;
                 };
             };
@@ -2709,7 +2744,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                 };
             };
         };
@@ -2736,7 +2771,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                 };
             };
         };
@@ -3002,7 +3037,7 @@ export interface operations {
     OAuthController_start: {
         parameters: {
             query?: {
-                locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
             };
             header?: never;
             path: {
@@ -3073,7 +3108,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                 };
             };
         };
@@ -3893,9 +3928,11 @@ export interface operations {
     ActivityController_list: {
         parameters: {
             query?: {
-                cursor?: string;
+                page?: number;
                 limit?: number;
-                type?: "homes" | "people" | "clients" | "accounts" | "views";
+                type?: "important" | "homes" | "people" | "clients" | "accounts" | "views";
+                days?: number;
+                brokerageId?: string;
                 personId?: string;
             };
             header?: never;
@@ -3919,7 +3956,7 @@ export interface operations {
                             subject: {
                                 id: string;
                                 /** @enum {string} */
-                                kind: "home" | "person" | "client";
+                                kind: "home" | "person" | "client" | "seller";
                                 label: string;
                                 isDeleted: boolean;
                             } | null;
@@ -3928,10 +3965,15 @@ export interface operations {
                                 from: string | number | null;
                                 to: string | number | null;
                             }[];
+                            edited: string[];
+                            status: string | null;
+                            count: number | null;
+                            times: number;
                         }[];
                         meta: {
-                            nextCursor: string | null;
+                            page: number;
                             limit: number;
+                            total: number;
                         };
                     };
                 };
@@ -3967,7 +4009,7 @@ export interface operations {
                             subject: {
                                 id: string;
                                 /** @enum {string} */
-                                kind: "home" | "person" | "client";
+                                kind: "home" | "person" | "client" | "seller";
                                 label: string;
                                 isDeleted: boolean;
                             } | null;
@@ -3976,6 +4018,10 @@ export interface operations {
                                 from: string | number | null;
                                 to: string | number | null;
                             }[];
+                            edited: string[];
+                            status: string | null;
+                            count: number | null;
+                            times: number;
                         }[];
                         meta: {
                             nextCursor: string | null;
@@ -5547,7 +5593,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                 };
             };
         };
@@ -5986,7 +6032,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                     turnstileToken?: string;
                 };
             };
@@ -6199,7 +6245,7 @@ export interface operations {
     LeadsController_exportFile: {
         parameters: {
             query?: {
-                locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                 format?: "csv" | "xlsx";
             };
             header?: never;
@@ -6988,6 +7034,79 @@ export interface operations {
             };
         };
     };
+    SavedRepliesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            text: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    SavedRepliesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    text: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            text: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    SavedRepliesController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     SellerRequestsController_list: {
         parameters: {
             query?: {
@@ -7069,7 +7188,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                     turnstileToken?: string;
                 };
             };
@@ -7584,7 +7703,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                 };
             };
         };
@@ -8033,7 +8152,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                 };
             };
         };
@@ -8380,7 +8499,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                 };
             };
         };

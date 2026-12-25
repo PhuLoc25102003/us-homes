@@ -264,7 +264,7 @@ function DownloadLeads() {
 /** Việc làm với cả hộp thư, đứng cạnh tiêu đề trang. */
 export function InboxActions({ canDownload }: { canDownload: boolean }) {
   return (
-    <div className="flex gap-2 max-sm:w-full max-sm:*:flex-1">
+    <div className="flex gap-2 max-sm:w-full max-sm:*:h-auto max-sm:*:min-w-0 max-sm:*:flex-1 max-sm:*:px-3 max-sm:*:whitespace-normal">
       {canDownload ? <DownloadLeads /> : null}
       <AddClient />
     </div>

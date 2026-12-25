@@ -9,10 +9,13 @@ const subscribe = () => () => {};
 export function LocalTime({
   value,
   dateOnly = false,
+  timeOnly = false,
   className,
 }: {
   value: string;
   dateOnly?: boolean;
+  /** Chỉ giờ, khi ngày đã ghi ở trên. Server không biết giờ của người xem nên để trống. */
+  timeOnly?: boolean;
   className?: string;
 }) {
   const { i18n } = useTranslation();
@@ -22,8 +25,11 @@ export function LocalTime({
     );
   const text = useSyncExternalStore(
     subscribe,
-    () => format(dateOnly ? {} : { timeStyle: 'short' }),
-    () => format({ timeZone: 'UTC' }),
+    () => {
+      if (timeOnly) return format({ dateStyle: undefined, timeStyle: 'short' });
+      return format(dateOnly ? {} : { timeStyle: 'short' });
+    },
+    () => (timeOnly ? '' : format({ timeZone: 'UTC' })),
   );
   return (
     <time dateTime={value} className={className}>

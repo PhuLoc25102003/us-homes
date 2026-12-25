@@ -1,8 +1,8 @@
 'use client';
 
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowUp } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -164,8 +164,54 @@ function trackTop(node: HTMLElement | null) {
   return () => layout.disconnect();
 }
 
+interface BackToStartProps {
+  /** Vạch đo ở đầu nội dung. Là ref để mở một tin không phải vẽ lại cả hộp thư. */
+  top: RefObject<HTMLElement | null>;
+  children: ReactNode;
+}
+
 /**
- * Hộp thư hai cột cao cố định: danh sách gọn, và tin đang mở, mỗi bên cuộn riêng. Màn hẹp chỉ hiện một trong hai. Tin đang mở nằm
+ * Về đầu cuộc trò chuyện. Chỉ hiện khi đã lướt qua khỏi đầu một đoạn. Đứng ngay trên ô trả lời, `children`.
+ */
+function WithBackToStart({ top, children }: BackToStartProps) {
+  const { t } = useTranslation();
+  const [isFar, setIsFar] = useState(false);
+  useEffect(() => {
+    const mark = top.current;
+    if (!mark) return;
+    const watch = new IntersectionObserver((entries) => {
+      const last = entries.at(-1);
+      if (last) setIsFar(!last.isIntersecting);
+    });
+    watch.observe(mark);
+    return () => watch.disconnect();
+  }, [top]);
+  const goToStart = () => {
+    const frame = top.current?.parentElement;
+    frame?.scrollTo({ top: 0 });
+    frame?.focus({ preventScroll: true });
+  };
+  return (
+    <>
+      {isFar ? (
+        <Button
+          variant="secondary"
+          size="icon"
+          aria-label={t('reply.toStart')}
+          onClick={goToStart}
+          className="absolute end-4 -top-14 bg-surface shadow-md sm:end-6"
+        >
+          <ArrowUp aria-hidden className="size-5" />
+        </Button>
+      ) : null}
+      {children}
+    </>
+  );
+}
+
+/**
+ * Hộp thư hai cột cao cố định: danh sách gọn, và tin đang mở, mỗi bên cuộn riêng. Màn hẹp chỉ hiện một
+ * trong hai, tin đang mở vẫn cuộn trong khung nên tên khách và ô trả lời luôn ở đó. Tin đang mở nằm
  * trên URL nên nút Back của trình duyệt quay lại danh sách.
  */
 export function MessageSplit<T extends { id: string }>({
@@ -198,6 +244,8 @@ export function MessageSplit<T extends { id: string }>({
   useEffect(() => {
     if (shouldLookFurther) void fetchNextPage();
   }, [shouldLookFurther, fetchNextPage]);
+  /** Vạch đo ở đầu nội dung của tin đang mở. */
+  const top = useRef<HTMLSpanElement>(null);
   /** Nơi nhận focus sau khi bấm: tin vừa mở, hoặc dòng vừa quay lại. */
   const focusOn = useRef<string | null>(null);
   const takeFocus = (key: string) => (node: HTMLElement | null) => {
@@ -206,6 +254,15 @@ export function MessageSplit<T extends { id: string }>({
     node.focus();
   };
   const isOpened = loaded.some(({ id }) => id === openId);
+  const frame = useRef<HTMLElement>(null);
+  const openFrame = (id: string) => (node: HTMLElement | null) => {
+    takeFocus(`open-${id}`)(node);
+    frame.current = node;
+  };
+  // Màn hẹp thì khung cao gần hết màn hình: mở tin là đưa cả khung vào vừa tầm mắt.
+  useEffect(() => {
+    if (isOpened) frame.current?.scrollIntoView({ block: 'nearest' });
+  }, [isOpened, openId]);
   const open = (id: string) => {
     focusOn.current = `open-${id}`;
     void setOpenId(id, { history: isOpened ? 'replace' : 'push' });
@@ -269,16 +326,16 @@ export function MessageSplit<T extends { id: string }>({
               </div>
               <section
                 key={shown.id}
-                ref={takeFocus(`open-${shown.id}`)}
+                ref={openFrame(shown.id)}
                 tabIndex={-1}
                 aria-label={nameOf(shown)}
                 className={cn(
                   FRAME,
-                  'flex min-w-0 scroll-mt-24 flex-col outline-none xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:min-h-0',
+                  'flex min-w-0 flex-col outline-none max-xl:h-[max(26rem,calc(100dvh-6rem-var(--above-bottom-nav,1rem)))] xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:min-h-0',
                   !isOpened && 'max-xl:hidden',
                 )}
               >
-                <div className="z-1 border-b border-border bg-surface px-4 pt-3 pb-1 top-17 max-xl:sticky lg:top-19 sm:px-6">
+                <div className="border-b border-border bg-surface px-4 pt-3 pb-1 sm:px-6">
                   <Button
                     variant="ghost"
                     className="-ms-3 self-start xl:hidden"
@@ -298,13 +355,18 @@ export function MessageSplit<T extends { id: string }>({
                   role="group"
                   aria-label={nameOf(shown)}
                   tabIndex={0}
-                  className="relative flex min-h-0 flex-1 flex-col gap-5 px-4 py-5 -outline-offset-3 sm:px-6 xl:overflow-y-auto xl:overscroll-contain"
+                  className="relative flex min-h-0 flex-1 flex-col gap-5 px-4 py-5 -outline-offset-3 sm:px-6 overflow-y-auto overscroll-contain"
                 >
+                  <span
+                    ref={top}
+                    aria-hidden
+                    className="pointer-events-none absolute start-0 top-0 h-40 max-h-full w-px"
+                  />
                   {children(shown)}
                 </div>
                 {foot ? (
-                  <div className="z-1 border-t border-border bg-surface px-4 py-3 max-xl:sticky max-xl:bottom-(--above-bottom-nav,0px) sm:px-6">
-                    {foot(shown)}
+                  <div className="relative border-t border-border bg-surface px-4 py-3 sm:px-6">
+                    <WithBackToStart top={top}>{foot(shown)}</WithBackToStart>
                   </div>
                 ) : null}
               </section>

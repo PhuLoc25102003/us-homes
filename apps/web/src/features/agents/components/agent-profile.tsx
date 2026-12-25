@@ -1,33 +1,34 @@
 'use client';
 
 import {
+  MAX_BIO_LENGTH,
   updateAgentProfileSchema,
   type AgentProfile as Profile,
   type UpdateAgentProfileInput,
 } from '@homes/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useId } from 'react';
-import { useForm } from 'react-hook-form';
+import { useId, type ReactNode } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AccountError } from '@/components/common/account-error';
-import { AppLink } from '@/components/common/app-link';
-import { SettingsSection } from '@/components/common/settings-section';
+import { LeaveGuard } from '@/components/common/leave-guard';
+import { AsideSplit } from '@/components/common/profile-split';
+import { SettingsPanel, SettingsSection } from '@/components/common/settings-section';
 import { LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
-import { routes } from '@/lib/routes';
-import { useLocalePath } from '@/lib/use-locale-path';
 import { useAgentProfile, useSaveAgentProfile } from '../hooks';
 import { ProfilePhoto } from './profile-photo';
+import { ProfilePreview } from './profile-preview';
 
-function ProfileForm({ profile }: { profile: Profile }) {
+/** Bên trái sửa, bên phải là trang mà khách sẽ thấy, đổi theo từng chữ đang gõ. */
+function ProfileEditor({ profile, children }: { profile: Profile; children: ReactNode }) {
   const { t } = useTranslation();
   const id = useId();
-  const toPath = useLocalePath();
   const save = useSaveAgentProfile();
   const form = useForm<UpdateAgentProfileInput>({
     resolver: zodResolver(updateAgentProfileSchema),
@@ -39,61 +40,93 @@ function ProfileForm({ profile }: { profile: Profile }) {
     },
     resetOptions: { keepDirtyValues: true },
   });
-  const { errors } = form.formState;
+  const { errors, isDirty } = form.formState;
+  const [name, licenseNumber, bio] = useWatch({
+    control: form.control,
+    name: ['name', 'licenseNumber', 'bio'],
+  });
 
   const onSubmit = form.handleSubmit((values) =>
-    save.mutate(values, { onSuccess: () => toast.success(t('profile.saved')) }),
+    save.mutate(values, {
+      onSuccess: () => {
+        form.reset(values);
+        toast.success(t('profile.saved'));
+      },
+    }),
   );
 
-  const control = (name: 'name' | 'licenseNumber' | 'bio') => ({
-    id: `${id}-${name}`,
-    invalid: Boolean(errors[name]),
-    'aria-describedby': errors[name] ? `${id}-${name}-error` : undefined,
-    ...form.register(name),
+  const control = (field: 'name' | 'licenseNumber' | 'bio') => ({
+    id: `${id}-${field}`,
+    invalid: Boolean(errors[field]),
+    'aria-describedby': errors[field] ? `${id}-${field}-error` : undefined,
+    ...form.register(field),
   });
-  const error = (name: 'name' | 'licenseNumber' | 'bio') => (
-    <FieldError id={`${id}-${name}-error`}>
-      {errors[name] ? t(`profile.errors.${name}`) : null}
+  const error = (field: 'name' | 'licenseNumber' | 'bio') => (
+    <FieldError id={`${id}-${field}-error`}>
+      {errors[field] ? t(`profile.errors.${field}`) : null}
     </FieldError>
   );
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-      <Field>
-        <FieldLabel htmlFor={`${id}-name`}>{t('profile.name')}</FieldLabel>
-        <Input autoComplete="name" {...control('name')} />
-        {error('name')}
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-licenseNumber`}>{t('profile.licenseNumber')}</FieldLabel>
-        <Input autoComplete="off" {...control('licenseNumber')} />
-        {error('licenseNumber')}
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-bio`}>{t('profile.bio')}</FieldLabel>
-        <Textarea rows={6} {...control('bio')} />
-        {error('bio')}
-      </Field>
-      <label className="flex min-h-11 items-center gap-3">
-        <input type="checkbox" className="size-5 shrink-0" {...form.register('isPublished')} />
-        <span>{t('profile.isPublished')}</span>
-      </label>
-      <FieldError>{save.isError ? t('profile.error') : null}</FieldError>
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" loading={save.isPending}>
-          {t('profile.save')}
-        </Button>
-        {profile.isPublished ? (
-          <Button asChild variant="ghost">
-            <AppLink href={toPath(routes.agents)}>{t('profile.view')}</AppLink>
-          </Button>
-        ) : null}
-      </div>
-    </form>
+    <AsideSplit
+      aside={
+        <ProfilePreview
+          profile={profile}
+          draft={{ name, licenseNumber, bio }}
+          onFill={(field) => form.setFocus(field)}
+        />
+      }
+    >
+      <SettingsPanel>
+        <ProfilePhoto profile={profile} />
+        <SettingsSection id="profile-details" title={t('profile.detailsTitle')}>
+          <LeaveGuard isDirty={isDirty} />
+          <form onSubmit={onSubmit} noValidate className="grid gap-5 sm:grid-cols-2">
+            <Field>
+              <FieldLabel htmlFor={`${id}-name`}>{t('profile.name')}</FieldLabel>
+              <Input autoComplete="name" {...control('name')} />
+              {error('name')}
+            </Field>
+            <Field>
+              <FieldLabel htmlFor={`${id}-licenseNumber`}>{t('profile.licenseNumber')}</FieldLabel>
+              <Input autoComplete="off" {...control('licenseNumber')} />
+              {error('licenseNumber')}
+            </Field>
+            <Field className="sm:col-span-2">
+              <FieldLabel htmlFor={`${id}-bio`}>{t('profile.bio')}</FieldLabel>
+              <Textarea rows={7} {...control('bio')} />
+              {error('bio')}
+              <p className="text-small text-text-muted tabular-nums">
+                {t('profile.bioLength', { used: bio.length, max: MAX_BIO_LENGTH })}
+              </p>
+            </Field>
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg bg-surface-muted px-4 py-3 sm:col-span-2">
+              <input
+                type="checkbox"
+                className="size-5 shrink-0"
+                {...form.register('isPublished')}
+              />
+              <span>{t('profile.isPublished')}</span>
+            </label>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:col-span-2">
+              <Button type="submit" loading={save.isPending}>
+                {t('profile.save')}
+              </Button>
+              {isDirty ? (
+                <p className="text-small text-text-muted">{t('profile.unsaved')}</p>
+              ) : null}
+              <FieldError>{save.isError ? t('profile.error') : null}</FieldError>
+            </div>
+          </form>
+        </SettingsSection>
+      </SettingsPanel>
+      {children}
+    </AsideSplit>
   );
 }
 
-export function AgentProfile() {
+/** `children` nằm dưới form, cùng cột. */
+export function AgentProfile({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const profile = useAgentProfile();
   if (profile.isPending) {
@@ -107,12 +140,5 @@ export function AgentProfile() {
   if (!profile.data) {
     return <AccountError error={profile.error} onRetry={() => void profile.refetch()} />;
   }
-  return (
-    <>
-      <ProfilePhoto profile={profile.data} />
-      <SettingsSection id="profile-details" title={t('profile.detailsTitle')}>
-        <ProfileForm profile={profile.data} />
-      </SettingsSection>
-    </>
-  );
+  return <ProfileEditor profile={profile.data}>{children}</ProfileEditor>;
 }

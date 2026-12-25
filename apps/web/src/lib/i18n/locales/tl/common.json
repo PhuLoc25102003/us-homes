@@ -834,7 +834,6 @@
     "save": "I-save ang profile",
     "saved": "Na-save ang profile.",
     "error": "Hindi ma-save ang profile mo. Pakisubukan ulit.",
-    "view": "Tingnan ang Mga agent",
     "errors": {
       "name": "Ilagay ang pangalan mo, hanggang 100 character.",
       "licenseNumber": "Idagdag ang numero ng lisensya mo para maipakita ang profile mo.",
@@ -848,7 +847,15 @@
       "saved": "Na-save ang larawan.",
       "removed": "Inalis ang larawan.",
       "hint": "JPEG, PNG o WebP, hanggang 15 MB. Pinakamaganda kung nasa gitna ang mukha mo."
-    }
+    },
+    "preview": "Ang nakikita ng mga tao",
+    "openPage": "Buksan ang iyong pampublikong page",
+    "unsaved": "May mga pagbabagong hindi pa naka-save.",
+    "bioLength": "{{used}} sa {{max}} character",
+    "missing": "Kulang pa",
+    "missingPhoto": "Magdagdag ng litrato",
+    "missingLicense": "Idagdag ang numero ng iyong lisensya",
+    "missingBio": "Sumulat ng ilang linya tungkol sa iyo"
   },
   "signup": {
     "title": "Mag-sign up",
@@ -920,7 +927,11 @@
     "saveName": "I-save ang pangalan",
     "nameSaved": "Napalitan ang pangalan mo.",
     "nameFailed": "Hindi mapalitan ang pangalan mo. Pakisubukan ulit.",
-    "editInProfile": "Palitan ang pangalan sa Pampublikong profile"
+    "editInProfile": "Palitan ang pangalan sa Pampublikong profile",
+    "safety": "Kaligtasan ng account",
+    "safetyTip": "I-on ang two-step login, para hindi sapat ang nanakaw na password para makapasok.",
+    "passwordSet": "Nakatakda",
+    "devices": "Mga device na naka-log in"
   },
   "twoFactor": {
     "title": "Ilagay ang code mo",
@@ -1444,6 +1455,7 @@
     "filter": "I-filter ayon sa uri",
     "all": "Lahat",
     "types": {
+      "important": "Mahalaga",
       "homes": "Mga bahay",
       "people": "Staff at mga role",
       "clients": "Mga kliyente",
@@ -1514,9 +1526,24 @@
       "seller_request_listing": "Naka-list na bahay na ini-link sa seller"
     },
     "linkedHome": "Naka-link na bahay",
-    "openClient": "Buksan ang kliyente",
     "times_one": "{{count}} beses",
-    "times_other": "{{count}} beses"
+    "times_other": "{{count}} beses",
+    "period": "Panahon",
+    "anyTime": "Anumang oras",
+    "lastDays_one": "Huling 24 oras",
+    "lastDays_other": "Huling {{count}} araw",
+    "person": "Tao",
+    "clientOf": "Kliyenteng nagtanong tungkol sa {{address}}",
+    "openSeller": "Buksan ang hiling ng nagbebenta",
+    "newStatus": "Status: {{status}}",
+    "noteEdited": "binago ang tala",
+    "reminderEdited": "binago ang araw ng pagtawag",
+    "outcomeEdited": "binago ang resulta",
+    "exported_one": "{{count}} kliyente sa file",
+    "exported_other": "{{count}} kliyente sa file",
+    "viewsHint": "Ang muling pagbukas ng parehong screen sa loob ng isang oras ay idinadagdag sa iisang linya.",
+    "noMatchTitle": "Walang tumugma",
+    "noMatchHint": "Pumili ng mas mahabang panahon o alisin ang mga filter."
   },
   "assign": {
     "label": "Hawak ni",
@@ -1615,7 +1642,8 @@
       "licenseState": "Gumamit ng dalawang letra, gaya ng CA, o iwan ding blangko ang numero."
     },
     "autoAssign": "Awtomatikong ibahagi ang mga bagong kliyente",
-    "autoAssignHint": "Napupunta ang mga bagong mamimili sa ahente ng bahay. Kung wala siya o walang ahente ang bahay, sa ahenteng may pinakakaunting bukas na kliyente. Ganoon din ang mga may-ari ng bahay."
+    "autoAssignHint": "Napupunta ang mga bagong mamimili sa ahente ng bahay. Kung wala siya o walang ahente ang bahay, sa ahenteng may pinakakaunting bukas na kliyente. Ganoon din ang mga may-ari ng bahay.",
+    "details": "Mga detalye ng brokerage"
   },
   "remind": {
     "add": "Itakda ang araw ng pagtawag",
@@ -1630,14 +1658,14 @@
   },
   "reply": {
     "writeTo": "Sumulat ng sagot kay {{name}}",
-    "hint": "Pumili ng panimulang teksto at baguhin ito ayon sa gusto mo. Ipapadala namin ito sa email. Puwedeng sagutin ng kliyente ang email, na darating sa sarili mong mailbox, o sumagot sa site, na lalabas dito.",
+    "hint": "Ipapadala namin ito sa email. Ang sagot sa email ay darating sa sarili mong mailbox.",
     "pick": "Panimulang teksto",
     "hello": "Hi {{name}},",
     "sms": "Buksan sa text messages",
     "copy": "Kopyahin ang teksto",
     "copied": "Nakopya ang teksto.",
     "copyFailed": "Hindi nakopya ang teksto. Piliin ito at kopyahin nang mano-mano.",
-    "noTexts": "Hindi pumayag ang kliyenteng ito sa text, kaya tumawag o mag-email.",
+    "noTexts": "Walang iniwang email ang kliyenteng ito at hindi pumayag sa text, kaya tumawag na lang.",
     "templates": {
       "available": {
         "label": "Ibinebenta pa",
@@ -1656,12 +1684,28 @@
         "text": "Salamat sa pagtatanong tungkol sa {{address}}. Hindi na ito ibinebenta, pero mapapadalhan kita ng mga katulad na bahay. Ano ang pinakamahalaga sa iyo?"
       }
     },
-    "hintNoEmail": "Walang iniwang email ang kliyenteng ito. Pumili ng panimulang teksto, saka ipadala mula sa sarili mong telepono.",
+    "hintNoEmail": "Walang iniwang email ang kliyenteng ito, kaya ipadala mula sa sarili mong telepono.",
     "sentOnSite": "Mababasa ito ni {{name}} sa mga mensahe niya sa site. Hindi naipadala ang email.",
     "cut": "Ipinapakita ang pinakabagong {{shown}} sa {{total}} sagot",
     "formerStaff": "Dating kawani",
     "more": "Iba pa",
-    "moreOf": "Iba pang paraan para sagutin si {{name}}"
+    "moreOf": "Iba pang paraan para sagutin si {{name}}",
+    "saved": {
+      "title": "Mga naka-save mong teksto",
+      "ready": "Mga handa na",
+      "add": "I-save ang isinulat mo",
+      "done": "Na-save na. Makikita ito sa listahan ng panimulang teksto.",
+      "addHint": "Kusang magbabago ang pangalan ng kliyente at address sa susunod.",
+      "slashHint": "Tip: pindutin ang / sa walang lamang kahon para buksan ang listahang ito.",
+      "empty": "Sumulat ng mensahe, saka i-save dito para magamit ulit.",
+      "edit": "Magtanggal ng teksto",
+      "finish": "Tapos na",
+      "remove": "Burahin ang naka-save na teksto: {{text}}",
+      "failed": "Hindi ito gumana. Pakisubukan ulit.",
+      "full": "Mayroon ka nang {{max}} naka-save na teksto. Magbura muna ng isa.",
+      "loadFailed": "Hindi namin ma-load ang mga naka-save mong teksto."
+    },
+    "toStart": "Pumunta sa simula ng usapan"
   },
   "visitTime": {
     "when": "Pagbisita: {{when}}",

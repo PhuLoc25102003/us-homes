@@ -58,6 +58,7 @@ export function PhotoDetails({
       }}
     >
       <DialogContent
+        hasClose={false}
         aria-describedby={undefined}
         onCloseAutoFocus={(event) => {
           event.preventDefault();

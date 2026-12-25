@@ -10,6 +10,7 @@ const UNSUBSCRIBE: Record<AppLocale, string> = {
   tl: 'Itigil ang mga email na ito',
   vi: 'Ngừng nhận các email này',
   ar: 'إيقاف هذه الرسائل',
+  fr: 'Arrêter ces e-mails',
   ko: '이 이메일 받지 않기',
 };
 

@@ -90,6 +90,7 @@ Nhật ký (`AuditLog`):
 
 - Mọi thao tác khai báo ở `ACTIVITY_ACTIONS` trong `@homes/shared`; thao tác chưa khai báo thì không biên dịch được.
 - Sửa nhà, đổi vai trò lưu `meta.changes`: trường nào, giá trị cũ, giá trị mới. Bấm lưu mà không đổi gì thì không ghi.
+- Mở xem dữ liệu khách vẫn luôn được ghi: mở lại trong một giờ thì tăng số lần của dòng cũ, máy khác (IP khác) thì thành dòng mới. Tải file khách và đổi quyền thì mỗi lần một dòng.
 - API lịch sử không trả IP, tên hay nội dung tin của khách, và nằm trong phạm vi công ty của dòng nhật ký.
 
 Hết phiên khi đang ở `/account` thì chuyển sang `/login`. Đăng xuất ở `/account` tải lại hẳn trang để dữ liệu khách rời bộ nhớ.

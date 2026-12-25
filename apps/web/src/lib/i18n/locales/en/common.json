@@ -834,7 +834,6 @@
     "save": "Save profile",
     "saved": "Profile saved.",
     "error": "We could not save your profile. Please try again.",
-    "view": "See Our agents",
     "errors": {
       "name": "Enter your name, up to 100 characters.",
       "licenseNumber": "Add your license number to show your profile.",
@@ -848,7 +847,15 @@
       "saved": "Photo saved.",
       "removed": "Photo removed.",
       "hint": "JPEG, PNG or WebP, up to 15 MB. Your face in the middle works best."
-    }
+    },
+    "preview": "What people see",
+    "openPage": "Open your public page",
+    "unsaved": "You have changes that are not saved.",
+    "bioLength": "{{used}} of {{max}} characters",
+    "missing": "Still missing",
+    "missingPhoto": "Add a photo",
+    "missingLicense": "Add your license number",
+    "missingBio": "Write a few lines about you"
   },
   "signup": {
     "title": "Sign up",
@@ -920,7 +927,11 @@
     "saveName": "Save name",
     "nameSaved": "Your name was changed.",
     "nameFailed": "We could not change your name. Please try again.",
-    "editInProfile": "Change your name in Public profile"
+    "editInProfile": "Change your name in Public profile",
+    "safety": "Account safety",
+    "safetyTip": "Turn on two-step login, so a stolen password is not enough to get in.",
+    "passwordSet": "Set",
+    "devices": "Devices logged in"
   },
   "twoFactor": {
     "title": "Enter your code",
@@ -1444,6 +1455,7 @@
     "filter": "Filter by kind",
     "all": "All",
     "types": {
+      "important": "Important",
       "homes": "Homes",
       "people": "Staff and roles",
       "clients": "Clients",
@@ -1514,9 +1526,24 @@
       "seller_request_listing": "Listed home linked to a seller"
     },
     "linkedHome": "Linked home",
-    "openClient": "Open client",
     "times_one": "{{count}} times",
-    "times_other": "{{count}} times"
+    "times_other": "{{count}} times",
+    "period": "Time",
+    "anyTime": "Any time",
+    "lastDays_one": "Last 24 hours",
+    "lastDays_other": "Last {{count}} days",
+    "person": "Person",
+    "clientOf": "Client who asked about {{address}}",
+    "openSeller": "Open the seller’s request",
+    "newStatus": "Status: {{status}}",
+    "noteEdited": "note edited",
+    "reminderEdited": "call-back day changed",
+    "outcomeEdited": "result changed",
+    "exported_one": "{{count}} client in the file",
+    "exported_other": "{{count}} clients in the file",
+    "viewsHint": "Opening the same screen again within an hour adds to one line.",
+    "noMatchTitle": "Nothing matches",
+    "noMatchHint": "Choose a longer time or clear the filters."
   },
   "assign": {
     "label": "Handled by",
@@ -1615,7 +1642,8 @@
       "licenseState": "Use two letters, like CA, or leave the number empty too."
     },
     "autoAssign": "Share new clients automatically",
-    "autoAssignHint": "New buyers go to the listing agent. If that person is off, or the home has no agent, they go to the agent with the fewest open clients. Home owners go there too."
+    "autoAssignHint": "New buyers go to the listing agent. If that person is off, or the home has no agent, they go to the agent with the fewest open clients. Home owners go there too.",
+    "details": "Brokerage details"
   },
   "remind": {
     "add": "Set a call-back day",
@@ -1630,14 +1658,14 @@
   },
   "reply": {
     "writeTo": "Write a reply to {{name}}",
-    "hint": "Pick a starting text and change it as you like. We email it for you. Clients can answer that email, which comes to your own mailbox, or write back on the site, which shows up here.",
+    "hint": "We email this for you. Answers to that email go to your own mailbox.",
     "pick": "Starting text",
     "hello": "Hi {{name}},",
     "sms": "Open in text messages",
     "copy": "Copy text",
     "copied": "Text copied.",
     "copyFailed": "We could not copy the text. Select it and copy it by hand.",
-    "noTexts": "This client has not agreed to text messages, so please call or email.",
+    "noTexts": "This client left no email and has not agreed to text messages, so please call.",
     "templates": {
       "available": {
         "label": "Still for sale",
@@ -1656,12 +1684,28 @@
         "text": "Thank you for asking about {{address}}. It is no longer for sale, but I can send you similar homes. What matters most to you?"
       }
     },
-    "hintNoEmail": "This client left no email. Pick a starting text, then send it from your own phone.",
+    "hintNoEmail": "This client left no email, so send it from your own phone.",
     "sentOnSite": "{{name}} can read this in their messages on the site. The email did not go out.",
     "cut": "Showing the newest {{shown}} of {{total}} replies",
     "formerStaff": "Former staff member",
     "more": "More",
-    "moreOf": "More ways to answer {{name}}"
+    "moreOf": "More ways to answer {{name}}",
+    "saved": {
+      "title": "Your saved texts",
+      "ready": "Ready-made",
+      "add": "Save what you wrote",
+      "done": "Saved. You can find it under Starting text.",
+      "addHint": "The client’s name and the address change by themselves next time.",
+      "slashHint": "Tip: press / in an empty box to open this list.",
+      "empty": "Write a message, then save it here to use it again.",
+      "edit": "Remove texts",
+      "finish": "Done",
+      "remove": "Delete saved text: {{text}}",
+      "failed": "That did not work. Please try again.",
+      "full": "You already have {{max}} saved texts. Delete one first.",
+      "loadFailed": "We could not load your saved texts."
+    },
+    "toStart": "Go to the start of the conversation"
   },
   "visitTime": {
     "when": "Visit: {{when}}",

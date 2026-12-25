@@ -805,7 +805,6 @@
     "save": "Lưu hồ sơ",
     "saved": "Đã lưu hồ sơ.",
     "error": "Không lưu được hồ sơ. Vui lòng thử lại.",
-    "view": "Xem trang Agent",
     "errors": {
       "name": "Nhập tên, tối đa 100 ký tự.",
       "licenseNumber": "Thêm số giấy phép để hiện hồ sơ của bạn.",
@@ -819,7 +818,15 @@
       "saved": "Đã lưu ảnh.",
       "removed": "Đã xóa ảnh.",
       "hint": "JPEG, PNG hoặc WebP, tối đa 15 MB. Khuôn mặt ở giữa ảnh là đẹp nhất."
-    }
+    },
+    "preview": "Khách nhìn thấy",
+    "openPage": "Mở trang công khai của bạn",
+    "unsaved": "Bạn có thay đổi chưa lưu.",
+    "bioLength": "{{used}} trên {{max}} ký tự",
+    "missing": "Còn thiếu",
+    "missingPhoto": "Thêm ảnh",
+    "missingLicense": "Thêm số giấy phép",
+    "missingBio": "Viết vài dòng về bạn"
   },
   "signup": {
     "title": "Đăng ký",
@@ -891,7 +898,11 @@
     "saveName": "Lưu tên",
     "nameSaved": "Đã đổi tên.",
     "nameFailed": "Không đổi được tên. Vui lòng thử lại.",
-    "editInProfile": "Sửa tên ở Hồ sơ công khai"
+    "editInProfile": "Sửa tên ở Hồ sơ công khai",
+    "safety": "An toàn tài khoản",
+    "safetyTip": "Hãy bật đăng nhập hai bước, để người lấy được mật khẩu vẫn không vào được.",
+    "passwordSet": "Đã đặt",
+    "devices": "Thiết bị đang đăng nhập"
   },
   "twoFactor": {
     "title": "Nhập mã",
@@ -1405,6 +1416,7 @@
     "filter": "Lọc theo loại",
     "all": "Tất cả",
     "types": {
+      "important": "Quan trọng",
       "homes": "Nhà",
       "people": "Nhân viên và vai trò",
       "clients": "Khách",
@@ -1475,8 +1487,21 @@
       "seller_request_listing": "Gắn nhà đã đăng cho người bán"
     },
     "linkedHome": "Nhà đã gắn",
-    "openClient": "Mở hồ sơ khách",
-    "times_other": "{{count}} lần"
+    "times_other": "{{count}} lần",
+    "period": "Thời gian",
+    "anyTime": "Mọi lúc",
+    "lastDays_other": "{{count}} ngày qua",
+    "person": "Người",
+    "clientOf": "Khách hỏi về {{address}}",
+    "openSeller": "Mở yêu cầu của chủ nhà",
+    "newStatus": "Trạng thái: {{status}}",
+    "noteEdited": "đã sửa ghi chú",
+    "reminderEdited": "đã đổi ngày gọi lại",
+    "outcomeEdited": "đã đổi kết quả",
+    "exported_other": "{{count}} khách trong file",
+    "viewsHint": "Mở lại cùng một màn hình trong một giờ thì cộng vào một dòng.",
+    "noMatchTitle": "Không có gì khớp",
+    "noMatchHint": "Hãy chọn thời gian dài hơn hoặc xoá bộ lọc."
   },
   "assign": {
     "label": "Người phụ trách",
@@ -1574,7 +1599,8 @@
       "licenseState": "Dùng hai chữ cái, ví dụ CA, hoặc để trống cả số giấy phép."
     },
     "autoAssign": "Tự chia khách mới",
-    "autoAssignHint": "Khách mua mới tới agent của căn nhà. Người đó nghỉ hoặc nhà chưa có agent thì tới agent đang ít khách nhất. Chủ nhà muốn bán cũng vậy."
+    "autoAssignHint": "Khách mua mới tới agent của căn nhà. Người đó nghỉ hoặc nhà chưa có agent thì tới agent đang ít khách nhất. Chủ nhà muốn bán cũng vậy.",
+    "details": "Thông tin công ty"
   },
   "remind": {
     "add": "Đặt ngày gọi lại",
@@ -1589,14 +1615,14 @@
   },
   "reply": {
     "writeTo": "Soạn trả lời cho {{name}}",
-    "hint": "Chọn một mẫu rồi sửa tuỳ ý. Web gửi email giúp bạn. Khách trả lời email thì thư về hộp mail của bạn, khách viết trên web thì hiện ở đây.",
+    "hint": "Web gửi email giúp bạn. Khách trả lời email thì thư về hộp mail của bạn.",
     "pick": "Mẫu có sẵn",
     "hello": "Chào {{name}},",
     "sms": "Mở trong tin nhắn",
     "copy": "Chép nội dung",
     "copied": "Đã chép nội dung.",
     "copyFailed": "Không chép được. Hãy bôi đen nội dung rồi tự chép.",
-    "noTexts": "Khách này chưa đồng ý nhận tin nhắn, nên hãy gọi điện hoặc gửi email.",
+    "noTexts": "Khách này không để lại email và chưa đồng ý nhận tin nhắn, nên hãy gọi điện.",
     "templates": {
       "available": {
         "label": "Nhà còn bán",
@@ -1615,12 +1641,28 @@
         "text": "Cảm ơn bạn đã hỏi về căn {{address}}. Căn này không còn bán, nhưng tôi có thể gửi bạn những căn tương tự. Điều gì quan trọng nhất với bạn?"
       }
     },
-    "hintNoEmail": "Khách này không để lại email. Chọn một mẫu rồi gửi từ điện thoại của bạn.",
+    "hintNoEmail": "Khách này không để lại email, bạn gửi từ điện thoại của mình nhé.",
     "sentOnSite": "{{name}} đọc được lời này trong mục tin nhắn trên web. Email chưa gửi được.",
     "cut": "Đang hiện {{shown}} lời trả lời mới nhất trong {{total}}",
     "formerStaff": "Nhân viên cũ",
     "more": "Thêm",
-    "moreOf": "Cách khác để trả lời {{name}}"
+    "moreOf": "Cách khác để trả lời {{name}}",
+    "saved": {
+      "title": "Câu bạn đã lưu",
+      "ready": "Câu có sẵn",
+      "add": "Lưu câu vừa viết",
+      "done": "Đã lưu. Lần sau bạn chọn lại ngay trong danh sách này.",
+      "addHint": "Lần sau tên khách và địa chỉ tự đổi theo người bạn trả lời.",
+      "slashHint": "Mẹo: gõ / khi ô còn trống để mở danh sách này.",
+      "empty": "Viết một tin rồi lưu vào đây để dùng lại.",
+      "edit": "Xoá bớt câu",
+      "finish": "Xong",
+      "remove": "Xoá câu đã lưu: {{text}}",
+      "failed": "Chưa được. Vui lòng thử lại.",
+      "full": "Bạn đã lưu đủ {{max}} câu. Hãy xoá bớt một câu trước.",
+      "loadFailed": "Không tải được các câu bạn đã lưu."
+    },
+    "toStart": "Về đầu cuộc trò chuyện"
   },
   "visitTime": {
     "when": "Xem nhà: {{when}}",

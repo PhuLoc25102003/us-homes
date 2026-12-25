@@ -10,6 +10,9 @@ import { LeadRepliesService } from './lead-replies.service';
 import { LeadsController } from './leads.controller';
 import { LeadsRepository } from './leads.repository';
 import { LeadsService } from './leads.service';
+import { SavedRepliesController } from './saved-replies.controller';
+import { SavedRepliesRepository } from './saved-replies.repository';
+import { SavedRepliesService } from './saved-replies.service';
 import { ReceivedHomesController, SentMessagesController } from './sent-messages.controller';
 import { TourRepliesController } from './tour-replies.controller';
 import { ToursRepository } from './tours.repository';
@@ -23,6 +26,7 @@ import { ToursService } from './tours.service';
     ReceivedHomesController,
     TourRepliesController,
     HomeOffersController,
+    SavedRepliesController,
   ],
   providers: [
     LeadsService,
@@ -33,6 +37,8 @@ import { ToursService } from './tours.service';
     HomeSetsRepository,
     LeadRepliesService,
     LeadRepliesRepository,
+    SavedRepliesService,
+    SavedRepliesRepository,
   ],
 })
 export class LeadsModule {}

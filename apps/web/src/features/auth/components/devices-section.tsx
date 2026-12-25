@@ -119,8 +119,7 @@ export function DevicesSection() {
   };
 
   return (
-    <SettingsSection id="devices" title={t('devices.title')}>
-      <p>{t('devices.intro')}</p>
+    <SettingsSection id="devices" title={t('devices.title')} hint={t('devices.intro')}>
       {content()}
     </SettingsSection>
   );

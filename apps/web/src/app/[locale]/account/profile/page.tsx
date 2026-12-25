@@ -26,8 +26,9 @@ export default async function ProfilePage({ params }: PageProps<'/[locale]/accou
     <>
       <PageHeading title={t('profile.title')} intro={t('profile.intro')} />
       <HydrationBoundary state={dehydrate(queryClient)}>
-        <AgentProfile />
-        <OwnTimeOff />
+        <AgentProfile>
+          <OwnTimeOff />
+        </AgentProfile>
       </HydrationBoundary>
     </>
   );

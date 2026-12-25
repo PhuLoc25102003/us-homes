@@ -1,6 +1,11 @@
 'use client';
 
-import { estimateHomeCost, LISTING_SORTS } from '@homes/shared';
+import {
+  estimateHomeCost,
+  LISTING_SORTS,
+  type ListingCard as Home,
+  type ListingFilters,
+} from '@homes/shared';
 import { List, LocateFixed, Map as MapIcon, X } from 'lucide-react';
 import { useQueryState, useQueryStates } from 'nuqs';
 import { useId, useState } from 'react';
@@ -102,10 +107,59 @@ const BAR =
   'sticky top-17 z-20 flex h-15 items-center gap-2 border-b border-border bg-surface px-4 *:min-w-0 *:first:flex-1 lg:top-19 lg:px-6';
 const SPLIT = 'lg:grid lg:grid-cols-[minmax(0,1fr)_25rem] xl:grid-cols-[minmax(0,1fr)_42rem]';
 const LIST_PANE = 'flex min-w-0 flex-col gap-4 px-4 pt-5 pb-24 lg:px-6 lg:pb-10';
-/** Màn rộng: bản đồ bên trái, dính lại khi danh sách cuộn. Màn hẹp: chừa thêm dòng đếm nhà cao 44 px. */
+/** Màn rộng: bản đồ bên trái, dính lại khi danh sách cuộn. Màn hẹp: kín phần dưới thanh lọc. */
 const MAP_PANE =
-  'h-[calc(100dvh-10.75rem)] min-h-80 lg:sticky lg:top-34 lg:order-first lg:h-[calc(100dvh-8.5rem)]';
+  'h-[calc(100dvh-8rem)] min-h-80 lg:sticky lg:top-34 lg:order-first lg:h-[calc(100dvh-8.5rem)]';
 const TITLE = 'font-display text-h1 font-light text-balance';
+
+/** Tách riêng để chỉ vào một thẻ thì các thẻ khác không phải vẽ lại. */
+function HomeCards({
+  homes,
+  seenIds,
+  filters,
+  isStale,
+  onPoint,
+}: {
+  homes: Home[];
+  seenIds: string[];
+  filters: ListingFilters;
+  isStale: boolean;
+  onPoint: (id: string | null) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div aria-busy={isStale} className={cn('transition-opacity', isStale && 'opacity-60')}>
+      <ListingGrid>
+        {homes.map((home, index) => (
+          <li
+            key={home.id}
+            onMouseEnter={() => onPoint(home.id)}
+            onMouseLeave={() => onPoint(null)}
+            onFocus={() => onPoint(home.id)}
+            onBlur={() => onPoint(null)}
+          >
+            <ListingCard
+              listing={home}
+              priority={index < 2}
+              onPhoto={
+                seenIds.includes(home.id) ? (
+                  <span className="rounded-full bg-surface px-2.5 py-1 text-tiny font-medium text-text">
+                    {t('recent.seen')}
+                  </span>
+                ) : null
+              }
+              monthlyUsd={
+                filters.maxMonthly === undefined
+                  ? undefined
+                  : estimateHomeCost(home, { downUsd: filters.downUsd }).monthlyUsd
+              }
+            />
+          </li>
+        ))}
+      </ListingGrid>
+    </div>
+  );
+}
 
 /** Đủ 4 trạng thái: loading, empty, error, success. */
 export function SearchResults() {
@@ -125,9 +179,23 @@ export function SearchResults() {
   const [pointedId, setPointedId] = useState<string | null>(null);
   const isEmpty = homes?.length === 0;
   const count = total ?? homes?.length;
+  /**
+   * Màn hẹp đang xem bản đồ: không dựng danh sách ở dưới, và số nhà nằm trên bản đồ, để có nhà hay
+   * không thì bản đồ vẫn đứng yên một chỗ.
+   */
+  const isMapOnly = view === 'map' && !isWide && !search.isError;
+  const isCut = total !== undefined && total > pins.length;
+  const shownText = isCut
+    ? t('map.shown', { shown: formatNumber(pins.length), total: formatNumber(total) })
+    : null;
+  let countText = null;
+  if (bbox && isEmpty) countText = t('map.empty');
+  else if (count !== undefined) countText = t(bbox ? 'map.count' : 'search.count', { count });
 
   let body;
-  if (search.isError) {
+  if (isMapOnly) {
+    body = null;
+  } else if (search.isError) {
     body = (
       <ErrorState
         title={t('search.errorTitle')}
@@ -142,39 +210,13 @@ export function SearchResults() {
   } else {
     body = (
       <>
-        <div
-          aria-busy={search.isStale}
-          className={cn('transition-opacity', search.isStale && 'opacity-60')}
-        >
-          <ListingGrid>
-            {homes.map((home, index) => (
-              <li
-                key={home.id}
-                onMouseEnter={() => setPointedId(home.id)}
-                onMouseLeave={() => setPointedId(null)}
-                onFocus={() => setPointedId(home.id)}
-                onBlur={() => setPointedId(null)}
-              >
-                <ListingCard
-                  listing={home}
-                  priority={index < 2}
-                  onPhoto={
-                    seenIds.includes(home.id) ? (
-                      <span className="rounded-full bg-surface px-2.5 py-1 text-tiny font-medium text-text">
-                        {t('recent.seen')}
-                      </span>
-                    ) : null
-                  }
-                  monthlyUsd={
-                    filters.maxMonthly === undefined
-                      ? undefined
-                      : estimateHomeCost(home, { downUsd: filters.downUsd }).monthlyUsd
-                  }
-                />
-              </li>
-            ))}
-          </ListingGrid>
-        </div>
+        <HomeCards
+          homes={homes}
+          seenIds={seenIds}
+          filters={filters}
+          isStale={search.isStale}
+          onPoint={setPointedId}
+        />
         {search.more ? (
           <Button
             variant="secondary"
@@ -195,32 +237,25 @@ export function SearchResults() {
         <SearchFilters />
       </div>
       <div className={view === 'list' ? undefined : SPLIT}>
-        <div className={cn(LIST_PANE, view === 'map' && !isEmpty && 'max-lg:py-0')}>
+        {isMapOnly ? <h1 className="sr-only">{t('search.title')}</h1> : null}
+        <div className={cn(LIST_PANE, isMapOnly && 'max-lg:hidden')}>
           <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
             <div>
-              <h1 className={cn(TITLE, view === 'map' && 'max-lg:sr-only')}>{t('search.title')}</h1>
+              <h1 className={TITLE}>{t('search.title')}</h1>
               <div className="flex min-h-11 items-center">
                 <p className="font-semibold" aria-live="polite">
-                  {bbox && isEmpty
-                    ? t('map.empty')
-                    : count === undefined
-                      ? null
-                      : t(bbox ? 'map.count' : 'search.count', { count })}
+                  {countText}
                 </p>
                 <ClearFilters />
               </div>
             </div>
-            <div className={cn('flex items-center gap-2', view === 'map' && 'max-lg:hidden')}>
+            <div className="flex items-center gap-2">
               <SortSelect />
               <MapToggle />
             </div>
           </div>
-          <div className={view === 'map' ? 'contents max-lg:hidden' : 'contents'}>
-            <AppliedFilters />
-          </div>
-          <div className={cn('flex flex-col gap-6', view === 'map' && !isEmpty && 'max-lg:hidden')}>
-            {body}
-          </div>
+          <AppliedFilters />
+          <div className="flex flex-col gap-6">{body}</div>
         </div>
         <div
           className={cn(MAP_PANE, view === 'list' && 'hidden', view === 'split' && 'max-lg:hidden')}
@@ -235,19 +270,33 @@ export function SearchResults() {
               className="h-full rounded-none border-0"
               onMove={(next) => void setState({ bbox: next })}
             >
-              {total !== undefined && total > pins.length ? (
-                <p className="rounded-full bg-brand px-4 py-2.5 text-small font-semibold text-brand-fg shadow-md">
-                  {t('map.shown', { shown: formatNumber(pins.length), total: formatNumber(total) })}
-                </p>
-              ) : null}
+              {/* Chừa đúng chỗ của nút căn giữa, nên câu dài hay ngắn thì nút vẫn ở nguyên. */}
+              <div className="pointer-events-none! max-lg:w-[calc(100%-3.25rem)]">
+                {shownText || isMapOnly ? (
+                  <div
+                    className={cn(
+                      'pointer-events-auto w-fit rounded-xl bg-surface px-4 py-2.5 text-text shadow-md transition-opacity',
+                      search.isStale && 'opacity-70',
+                    )}
+                  >
+                    <p
+                      className="text-small font-semibold"
+                      aria-live={isMapOnly ? 'polite' : undefined}
+                    >
+                      {shownText ?? countText}
+                    </p>
+                    {isMapOnly && isEmpty ? <ClearFilters hasMapReset /> : null}
+                  </div>
+                ) : null}
+              </div>
               {bbox ? (
                 <>
                   <Button
-                    className="ms-auto shadow-md"
+                    className="ms-auto shadow-md max-lg:size-11 max-lg:p-0"
                     onClick={() => void setState({ bbox: null })}
                   >
-                    <LocateFixed aria-hidden className="size-4" />
-                    {t('map.recenter')}
+                    <LocateFixed aria-hidden className="size-5 lg:size-4" />
+                    <span className="max-lg:sr-only">{t('map.recenter')}</span>
                   </Button>
                   {placeName ? (
                     <Button

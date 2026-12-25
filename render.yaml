@@ -13,7 +13,7 @@ services:
     plan: free
     region: virginia
     # Gói miễn phí không có bước trước khi deploy, nên migrate và nạp dữ liệu mẫu nằm ở đây.
-    buildCommand: npm ci --include=dev && npx turbo run build --filter=@homes/api && npm run prisma:deploy -w @homes/api && npm run prisma:seed -w @homes/api
+    buildCommand: npm ci --include=dev && npx turbo run build --filter=@homes/api && npm run prisma:deploy -w @homes/api && npm run prisma:seed:more -w @homes/api
     startCommand: npm run start -w @homes/api
     healthCheckPath: /api/v1/health
     envVars:
