@@ -27,6 +27,7 @@ Tên file kebab-case, tên component PascalCase. Chỉ thêm `'use client'` khi 
 | Danh sách chọn dài theo dữ liệu   | `Select` với `searchable`: hơn 20 mục thì tự có ô gõ để tìm                                                                                                   |
 | Ô lọc gắn với URL                 | `DebouncedInput` trong `components/common/debounced-input.tsx`                                                                                                |
 | Đầu và chân danh sách quản lý     | `ListToolbar`, `ChipFilter`, `Pagination` trong `components/common`                                                                                           |
+| Hàng nút vuốt ngang được          | `ScrollRow` trong `components/common/scroll-row.tsx`, đã có sẵn trong `ChipFilter` và `TabNav`                                                                |
 | Hai tới bốn nút ngang vai         | `ActionRow` trong `components/common/action-row.tsx`: một hàng đều nhau, không rớt dòng                                                                       |
 | Hỏi trước khi rời form dở         | `LeaveGuard` trong `components/common/leave-guard.tsx`                                                                                                        |
 | Tóm tắt vài dòng của danh sách    | `ListPanel`, `PanelRow` trong `components/common/list-panel.tsx`                                                                                              |
@@ -81,7 +82,7 @@ Không đặt `loading.tsx` ở route có trang con gọi `notFound()`: trang kh
 ## Quy tắc thiết kế
 
 - Màu, cỡ chữ, bo góc, bóng: chỉ class sinh từ token trong `docs/05-ui-tokens.md`. Không có token phù hợp thì đề xuất thêm, không tự viết giá trị.
-- Chữ hiển thị đi qua `t('...')`, thêm key vào cả 7 ngôn ngữ. Client dùng `useTranslation()`, Server Component dùng `await getT(locale)`.
+- Chữ hiển thị đi qua `t('...')`, thêm key vào cả 8 ngôn ngữ. Client dùng `useTranslation()`, Server Component dùng `await getT(locale)`.
 - Nút nói rõ việc sẽ xảy ra: "Save home", không dùng "OK" hay "Submit". Một hành động giữ một tên.
 - Lỗi nói sai gì và cách sửa. Trang trống mời một hành động.
 
@@ -130,7 +131,7 @@ Form dùng React Hook Form với `zodResolver` và schema từ `@homes/shared`: 
 ## Checklist cuối
 
 - [ ] Không có hex, class màu mặc định, cỡ chữ mặc định, `style={{ color }}`
-- [ ] Không có chữ cứng, đủ key ở cả 7 ngôn ngữ
+- [ ] Không có chữ cứng, đủ key ở cả 8 ngôn ngữ
 - [ ] Có loading, empty, error, success nếu component hiển thị dữ liệu
 - [ ] Danh sách vẫn dùng được khi có vài trăm dòng (`docs/10-design-direction.md`, mục "Dữ liệu nhiều thì sao")
 - [ ] Đúng ở light và dark (sáng là mặc định, bấm nút trên header để sang tối)

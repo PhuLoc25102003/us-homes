@@ -11,6 +11,7 @@ import { CoveringNote } from '@/components/common/covering-note';
 import { ListToolbar } from '@/components/common/list-toolbar';
 import { LocalTime } from '@/components/common/local-time';
 import { MessageComposer } from '@/components/common/message-composer';
+import { StartingTexts } from '@/components/common/starting-texts';
 import { MessageSplit } from '@/components/common/message-list';
 import { MessageRow, TeamSection } from '@/components/common/message-row';
 import { Button } from '@/components/ui/button';
@@ -75,7 +76,13 @@ function WriteToOwner({ request }: { request: SellerRequest }) {
       threadId={request.id}
       label={t('mySale.writeOwner')}
       send={useWriteToOwner(request)}
-    />
+    >
+      {(draft) => (
+        <div className="flex">
+          <StartingTexts draft={draft} subject={{ name: '', address: request.address }} />
+        </div>
+      )}
+    </MessageComposer>
   );
 }
 

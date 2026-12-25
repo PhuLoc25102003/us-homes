@@ -805,7 +805,6 @@
     "save": "保存资料",
     "saved": "资料已保存。",
     "error": "无法保存你的资料。请重试。",
-    "view": "查看经纪人页面",
     "errors": {
       "name": "请输入姓名，最多 100 个字符。",
       "licenseNumber": "请添加执照号码以显示你的资料。",
@@ -819,7 +818,15 @@
       "saved": "照片已保存。",
       "removed": "照片已删除。",
       "hint": "JPEG、PNG 或 WebP，最大 15 MB。脸部居中效果最好。"
-    }
+    },
+    "preview": "访客看到的样子",
+    "openPage": "打开您的公开页面",
+    "unsaved": "您有尚未保存的更改。",
+    "bioLength": "已用 {{used}} / {{max}} 个字符",
+    "missing": "还缺少",
+    "missingPhoto": "添加照片",
+    "missingLicense": "添加执照号码",
+    "missingBio": "写几句自我介绍"
   },
   "signup": {
     "title": "注册",
@@ -891,7 +898,11 @@
     "saveName": "保存姓名",
     "nameSaved": "姓名已更改。",
     "nameFailed": "无法更改姓名。请重试。",
-    "editInProfile": "在公开资料中修改姓名"
+    "editInProfile": "在公开资料中修改姓名",
+    "safety": "账户安全",
+    "safetyTip": "请开启两步登录，这样即使密码被盗，别人也无法登录。",
+    "passwordSet": "已设置",
+    "devices": "已登录的设备"
   },
   "twoFactor": {
     "title": "输入验证码",
@@ -1405,6 +1416,7 @@
     "filter": "按类型筛选",
     "all": "全部",
     "types": {
+      "important": "重要",
       "homes": "房屋",
       "people": "员工和角色",
       "clients": "客户",
@@ -1475,8 +1487,21 @@
       "seller_request_listing": "已将发布的房屋关联到卖家"
     },
     "linkedHome": "关联的房屋",
-    "openClient": "打开客户资料",
-    "times_other": "{{count}} 次"
+    "times_other": "{{count}} 次",
+    "period": "时间",
+    "anyTime": "不限时间",
+    "lastDays_other": "最近 {{count}} 天",
+    "person": "人员",
+    "clientOf": "咨询 {{address}} 的客户",
+    "openSeller": "打开卖家的请求",
+    "newStatus": "状态：{{status}}",
+    "noteEdited": "已修改备注",
+    "reminderEdited": "已更改回电日期",
+    "outcomeEdited": "已更改结果",
+    "exported_other": "文件中有 {{count}} 位客户",
+    "viewsHint": "一小时内重复打开同一页面会合并为一行。",
+    "noMatchTitle": "没有符合的记录",
+    "noMatchHint": "请选择更长的时间或清除筛选条件。"
   },
   "assign": {
     "label": "负责人",
@@ -1574,7 +1599,8 @@
       "licenseState": "请使用两个字母，例如 CA，或将号码也留空。"
     },
     "autoAssign": "自动分配新客户",
-    "autoAssignHint": "新买家会分给房屋的经纪人。如果此人休假或房屋没有经纪人，则分给未完成客户最少的经纪人。业主也按此分配。"
+    "autoAssignHint": "新买家会分给房屋的经纪人。如果此人休假或房屋没有经纪人，则分给未完成客户最少的经纪人。业主也按此分配。",
+    "details": "公司信息"
   },
   "remind": {
     "add": "设置回访日期",
@@ -1589,14 +1615,14 @@
   },
   "reply": {
     "writeTo": "写回复给 {{name}}",
-    "hint": "选一段开头文字并随意修改。我们替你发送邮件。客户可以回复邮件，回信会进入你自己的邮箱；也可以在网站上回复，内容会显示在这里。",
+    "hint": "我们替你发送邮件。客户回复邮件时，回信会进入你自己的邮箱。",
     "pick": "开头文字",
     "hello": "{{name}}，你好：",
     "sms": "用短信打开",
     "copy": "复制文字",
     "copied": "已复制文字。",
     "copyFailed": "无法复制。请选中文字后手动复制。",
-    "noTexts": "这位客户没有同意接收短信，请打电话或发邮件。",
+    "noTexts": "这位客户没有留下邮箱，也没有同意接收短信，请打电话。",
     "templates": {
       "available": {
         "label": "仍在出售",
@@ -1615,12 +1641,28 @@
         "text": "感谢你询问 {{address}}。这套房已不再出售，但我可以发给你类似的房子。你最看重什么？"
       }
     },
-    "hintNoEmail": "这位客户没有留下邮箱。选一段开头文字，再用你自己的手机发送。",
+    "hintNoEmail": "这位客户没有留下邮箱，请用你自己的手机发送。",
     "sentOnSite": "{{name}} 可以在网站的消息中看到。邮件没有发出。",
     "cut": "显示最新的 {{shown}} 条回复，共 {{total}} 条",
     "formerStaff": "前员工",
     "more": "更多",
-    "moreOf": "回复 {{name}} 的其他方式"
+    "moreOf": "回复 {{name}} 的其他方式",
+    "saved": {
+      "title": "你保存的文字",
+      "ready": "现成的文字",
+      "add": "保存你写的内容",
+      "done": "已保存。可在起始文字列表中找到。",
+      "addHint": "下次使用时，客户姓名和地址会自动更换。",
+      "slashHint": "提示：在空白框中按 / 即可打开此列表。",
+      "empty": "先写一条消息，再保存到这里以便重复使用。",
+      "edit": "删除文字",
+      "finish": "完成",
+      "remove": "删除已保存的文字：{{text}}",
+      "failed": "操作未成功，请重试。",
+      "full": "你已保存 {{max}} 条文字，请先删除一条。",
+      "loadFailed": "无法加载你保存的文字。"
+    },
+    "toStart": "回到对话开头"
   },
   "visitTime": {
     "when": "看房时间：{{when}}",

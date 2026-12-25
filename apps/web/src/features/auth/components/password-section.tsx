@@ -18,6 +18,16 @@ export function PasswordSection({ email }: { email: string }) {
   const link = useSendPasswordLink();
   const [isChanging, setIsChanging] = useState(false);
 
+  const change = (
+    <Button variant="secondary" onClick={() => setIsChanging(true)}>
+      {t('password.change')}
+    </Button>
+  );
+  const sendLink = (
+    <Button variant="secondary" loading={link.isPending} onClick={() => link.mutate()}>
+      {t('password.sendLink')}
+    </Button>
+  );
   const content = () => {
     if (mfa.isPending) {
       return (
@@ -27,42 +37,22 @@ export function PasswordSection({ email }: { email: string }) {
       );
     }
     if (!mfa.data) return <AccountError error={mfa.error} onRetry={() => void mfa.refetch()} />;
-    if (mfa.data.hasPassword) {
-      return (
-        <>
-          <p>{t('password.intro')}</p>
-          {isChanging ? (
-            <ChangePasswordForm onClose={() => setIsChanging(false)} />
-          ) : (
-            <Button variant="secondary" className="self-start" onClick={() => setIsChanging(true)}>
-              {t('password.change')}
-            </Button>
-          )}
-        </>
-      );
-    }
-    return (
-      <>
-        <p>{t('password.none')}</p>
-        {link.isSuccess ? (
-          <p role="status">{t('password.linkSent', { email })}</p>
-        ) : (
-          <Button
-            variant="secondary"
-            className="self-start"
-            loading={link.isPending}
-            onClick={() => link.mutate()}
-          >
-            {t('password.sendLink')}
-          </Button>
-        )}
-        <FieldError>{link.isError ? t('password.linkFailed') : null}</FieldError>
-      </>
-    );
+    if (isChanging) return <ChangePasswordForm onClose={() => setIsChanging(false)} />;
+    if (link.isSuccess) return <p role="status">{t('password.linkSent', { email })}</p>;
+    return link.isError ? <FieldError>{t('password.linkFailed')}</FieldError> : null;
+  };
+  const action = () => {
+    if (!mfa.data || isChanging || link.isSuccess) return null;
+    return mfa.data.hasPassword ? change : sendLink;
   };
 
   return (
-    <SettingsSection id="password" title={t('password.title')}>
+    <SettingsSection
+      id="password"
+      title={t('password.title')}
+      hint={t(mfa.data?.hasPassword === false ? 'password.none' : 'password.intro')}
+      action={action()}
+    >
       {content()}
     </SettingsSection>
   );

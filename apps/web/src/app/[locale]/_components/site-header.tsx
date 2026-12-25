@@ -57,12 +57,8 @@ export function SiteHeader({ locale, t, hasAreas }: Props) {
             links={links}
             title={t('site.name')}
             account={<AuthNav inMenu />}
-            settings={
-              <>
-                <ThemeToggle withLabel />
-                <LocaleMenu />
-              </>
-            }
+            language={<LocaleMenu />}
+            theme={<ThemeToggle withLabel />}
           />
         </div>
       </div>

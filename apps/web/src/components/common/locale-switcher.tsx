@@ -1,6 +1,6 @@
 'use client';
 
-import { CN, EG, ES, KR, PH, US, VN, type FlagComponent } from 'country-flag-icons/react/3x2';
+import { CN, EG, ES, FR, KR, PH, US, VN, type FlagComponent } from 'country-flag-icons/react/3x2';
 import { Check, ChevronDown } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
@@ -19,6 +19,7 @@ const NAME: Record<Locale, string> = {
   tl: 'Tagalog',
   vi: 'Tiếng Việt',
   ar: 'العربية',
+  fr: 'Français',
   ko: '한국어',
 };
 /** Cờ chỉ giúp nhận ra nhanh. Một ngôn ngữ có thể thuộc nhiều nước, nên luôn đi kèm tên. */
@@ -29,6 +30,7 @@ const FLAG: Record<Locale, FlagComponent> = {
   tl: PH,
   vi: VN,
   ar: EG,
+  fr: FR,
   ko: KR,
 };
 const PREFIX = new RegExp(`^/(${PREFIXED_LOCALES.join('|')})(?=/|$)`);
@@ -110,7 +112,7 @@ export function LocaleMenu() {
     <details className="group/locale w-full">
       <summary
         aria-label={t('nav.languageNow', { name })}
-        className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md px-4 font-medium [&::-webkit-details-marker]:hidden"
+        className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-md px-4 font-medium [&::-webkit-details-marker]:hidden"
       >
         <Flag locale={locale} />
         {name}

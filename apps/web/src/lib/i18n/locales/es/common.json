@@ -834,7 +834,6 @@
     "save": "Guardar perfil",
     "saved": "Perfil guardado.",
     "error": "No pudimos guardar tu perfil. Inténtalo de nuevo.",
-    "view": "Ver Nuestros agentes",
     "errors": {
       "name": "Escribe tu nombre, hasta 100 caracteres.",
       "licenseNumber": "Agrega tu número de licencia para mostrar tu perfil.",
@@ -848,7 +847,15 @@
       "saved": "Foto guardada.",
       "removed": "Foto quitada.",
       "hint": "JPEG, PNG o WebP, hasta 15 MB. Queda mejor con la cara en el centro."
-    }
+    },
+    "preview": "Lo que ve la gente",
+    "openPage": "Abrir su página pública",
+    "unsaved": "Tiene cambios sin guardar.",
+    "bioLength": "{{used}} de {{max}} caracteres",
+    "missing": "Todavía falta",
+    "missingPhoto": "Agregar una foto",
+    "missingLicense": "Agregar su número de licencia",
+    "missingBio": "Escribir unas líneas sobre usted"
   },
   "signup": {
     "title": "Crear cuenta",
@@ -920,7 +927,11 @@
     "saveName": "Guardar nombre",
     "nameSaved": "Tu nombre cambió.",
     "nameFailed": "No pudimos cambiar tu nombre. Inténtalo de nuevo.",
-    "editInProfile": "Cambiar tu nombre en Perfil público"
+    "editInProfile": "Cambiar tu nombre en Perfil público",
+    "safety": "Seguridad de la cuenta",
+    "safetyTip": "Active el inicio de sesión en dos pasos, para que una contraseña robada no baste para entrar.",
+    "passwordSet": "Creada",
+    "devices": "Dispositivos conectados"
   },
   "twoFactor": {
     "title": "Escribe tu código",
@@ -1444,6 +1455,7 @@
     "filter": "Filtrar por tipo",
     "all": "Todo",
     "types": {
+      "important": "Importante",
       "homes": "Casas",
       "people": "Personal y funciones",
       "clients": "Clientes",
@@ -1514,9 +1526,24 @@
       "seller_request_listing": "Casa publicada vinculada a un vendedor"
     },
     "linkedHome": "Casa vinculada",
-    "openClient": "Abrir cliente",
     "times_one": "{{count}} veces",
-    "times_other": "{{count}} veces"
+    "times_other": "{{count}} veces",
+    "period": "Tiempo",
+    "anyTime": "Cualquier fecha",
+    "lastDays_one": "Últimas 24 horas",
+    "lastDays_other": "Últimos {{count}} días",
+    "person": "Persona",
+    "clientOf": "Cliente que preguntó por {{address}}",
+    "openSeller": "Abrir la solicitud del vendedor",
+    "newStatus": "Estado: {{status}}",
+    "noteEdited": "nota editada",
+    "reminderEdited": "día de llamada cambiado",
+    "outcomeEdited": "resultado cambiado",
+    "exported_one": "{{count}} cliente en el archivo",
+    "exported_other": "{{count}} clientes en el archivo",
+    "viewsHint": "Abrir la misma pantalla otra vez en una hora se suma a una sola línea.",
+    "noMatchTitle": "Nada coincide",
+    "noMatchHint": "Elija un período más largo o borre los filtros."
   },
   "assign": {
     "label": "A cargo de",
@@ -1615,7 +1642,8 @@
       "licenseState": "Usa dos letras, como CA, o deja vacío también el número."
     },
     "autoAssign": "Repartir clientes nuevos automáticamente",
-    "autoAssignHint": "Los compradores nuevos van al agente de la casa. Si no está o la casa no tiene agente, van al agente con menos clientes abiertos. Los propietarios también."
+    "autoAssignHint": "Los compradores nuevos van al agente de la casa. Si no está o la casa no tiene agente, van al agente con menos clientes abiertos. Los propietarios también.",
+    "details": "Datos de la agencia"
   },
   "remind": {
     "add": "Poner día para llamar",
@@ -1630,14 +1658,14 @@
   },
   "reply": {
     "writeTo": "Escribir respuesta a {{name}}",
-    "hint": "Elige un texto inicial y cámbialo como quieras. Lo enviamos por correo. El cliente puede responder a ese correo, que llega a tu propio buzón, o escribir en el sitio, y lo verás aquí.",
+    "hint": "Lo enviamos por correo. Si responden a ese correo, llega a tu propio buzón.",
     "pick": "Texto inicial",
     "hello": "Hola, {{name}}:",
     "sms": "Abrir en mensajes de texto",
     "copy": "Copiar texto",
     "copied": "Texto copiado.",
     "copyFailed": "No pudimos copiar el texto. Selecciónalo y cópialo a mano.",
-    "noTexts": "Este cliente no aceptó recibir mensajes de texto. Llámalo o escríbele un correo.",
+    "noTexts": "Este cliente no dejó correo ni aceptó mensajes de texto. Llámalo.",
     "templates": {
       "available": {
         "label": "Sigue en venta",
@@ -1656,12 +1684,28 @@
         "text": "Gracias por preguntar por {{address}}. Ya no está en venta, pero puedo enviarte casas parecidas. ¿Qué es lo más importante para ti?"
       }
     },
-    "hintNoEmail": "Este cliente no dejó correo. Elige un texto inicial y envíalo desde tu teléfono.",
+    "hintNoEmail": "Este cliente no dejó correo; envíalo desde tu teléfono.",
     "sentOnSite": "{{name}} puede leerlo en sus mensajes del sitio. El correo no se envió.",
     "cut": "Se muestran las {{shown}} respuestas más recientes de {{total}}",
     "formerStaff": "Antiguo miembro del personal",
     "more": "Más",
-    "moreOf": "Otras formas de responder a {{name}}"
+    "moreOf": "Otras formas de responder a {{name}}",
+    "saved": {
+      "title": "Sus textos guardados",
+      "ready": "Ya preparados",
+      "add": "Guardar lo que escribió",
+      "done": "Guardado. Lo encontrará en Texto inicial.",
+      "addHint": "El nombre del cliente y la dirección cambian solos la próxima vez.",
+      "slashHint": "Consejo: pulse / en el cuadro vacío para abrir esta lista.",
+      "empty": "Escriba un mensaje y guárdelo aquí para usarlo otra vez.",
+      "edit": "Quitar textos",
+      "finish": "Listo",
+      "remove": "Eliminar texto guardado: {{text}}",
+      "failed": "No funcionó. Inténtelo de nuevo.",
+      "full": "Ya tiene {{max}} textos guardados. Elimine uno primero.",
+      "loadFailed": "No pudimos cargar sus textos guardados."
+    },
+    "toStart": "Ir al inicio de la conversación"
   },
   "visitTime": {
     "when": "Visita: {{when}}",

@@ -43,6 +43,12 @@ const CONTENT: Record<
     button: 'عرض الدعوة',
     note: 'يعمل الرابط مرة واحدة خلال 7 أيام. لا تُعد توجيهه. إذا كنت لا تعرف هذه الشركة فتجاهل هذه الرسالة.',
   }),
+  fr: (brokerage) => ({
+    subject: `Rejoignez ${brokerage} sur Homes`,
+    body: `${brokerage} vous invite à rejoindre son équipe sur Homes.`,
+    button: 'Voir l’invitation',
+    note: 'Le lien fonctionne une seule fois, pendant 7 jours. Ne le transférez pas. Si vous ne connaissez pas cette agence, ignorez cet e-mail.',
+  }),
   ko: (brokerage) => ({
     subject: `Homes에서 ${brokerage}에 참여하세요`,
     body: `${brokerage}에서 Homes 직원으로 초대했습니다.`,

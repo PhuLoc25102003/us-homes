@@ -29,12 +29,12 @@ export function StaffMemberFacts({ id, canManage }: { id: string; canManage: boo
   }
   const member = query.data;
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 xl:gap-4">
       {canManage && member.isLockedBySupport ? (
         <p className="text-text-muted">{t('staff.lockedBySupport')}</p>
       ) : null}
       {canManage && !member.isLockedBySupport ? (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-sm:*:flex-1 xl:*:flex-1">
           <TimeOff id={id} plan={member} />
           <LockAccount name={member.name} isLocked={member.isLocked} setLocked={setLocked} />
         </div>

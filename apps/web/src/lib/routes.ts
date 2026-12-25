@@ -48,7 +48,6 @@ export const routes = {
   profile: '/account/profile',
   staff: '/account/staff',
   staffMember: (id: string) => `/account/staff/${encodeURIComponent(id)}`,
-  brokerage: '/account/brokerage',
   brokerages: '/account/brokerages',
   users: '/account/users',
   user: (id: string) => `/account/users/${encodeURIComponent(id)}`,

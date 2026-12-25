@@ -10,10 +10,11 @@ import { Button } from '@/components/ui/button';
 interface Props {
   links: { href: string; label: string }[];
   title: string;
-  /** Hai nút ngang nhau: đăng nhập và đăng ký, hoặc trang của tôi và đăng xuất. */
+  /** Khách lạ: hai nút đăng nhập, đăng ký. Đã đăng nhập: khung có tên và các trang của họ. */
   account: ReactNode;
-  /** Sáng tối, ngôn ngữ. */
-  settings: ReactNode;
+  /** Hai nút cùng một hàng dưới đáy. */
+  language: ReactNode;
+  theme: ReactNode;
 }
 
 /** Dòng sau vào trễ hơn dòng trước một nhịp. */
@@ -23,7 +24,7 @@ const rowDelay = (row: number) => ({ animationDelay: `${40 + row * 30}ms` });
  * Menu cho màn hẹp, dùng `popover` của trình duyệt: phím Esc, bấm ra ngoài, trả focus và
  * `aria-expanded` có sẵn, mở được cả khi chưa có JS.
  */
-export function SiteMenu({ links, title, account, settings }: Props) {
+export function SiteMenu({ links, title, account, language, theme }: Props) {
   const { t } = useTranslation();
   const id = useId();
   const pathname = usePathname();
@@ -69,16 +70,15 @@ export function SiteMenu({ links, title, account, settings }: Props) {
             ))}
           </ul>
           <div
-            className="menu-row mt-4 grid grid-cols-2 gap-3 empty:hidden"
+            className="menu-row mt-3 grid grid-cols-2 gap-3 empty:hidden"
             style={rowDelay(links.length)}
           >
             {account}
           </div>
-          <div
-            className="menu-row -mx-4 mt-3 flex flex-col items-start"
-            style={rowDelay(links.length + 1)}
-          >
-            {settings}
+          <div className="menu-row relative -mx-4 mt-3" style={rowDelay(links.length + 1)}>
+            {/* Danh sách ngôn ngữ mở ra hết bề ngang, nên nút sáng tối đặt đè ở đầu bên kia. */}
+            {language}
+            <div className="absolute end-0 top-0">{theme}</div>
           </div>
         </nav>
       </div>

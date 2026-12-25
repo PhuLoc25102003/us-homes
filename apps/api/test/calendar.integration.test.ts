@@ -107,7 +107,9 @@ it('xếp việc trong ngày theo giờ, dồn cuộc gọi quá hạn về hôm
   const { items } = await dayOf(ann);
   expect(items[3]).toMatchObject({ kind: 'visit', reply: 'waiting', agentName: 'Ann' });
   // Ngày không có khách thì không ghi.
-  expect(await prisma.auditLog.count({ where: { action: 'lead.list', actorId: ann.id } })).toBe(5);
+  expect(
+    await prisma.auditLog.findMany({ where: { action: 'lead.list', actorId: ann.id } }),
+  ).toMatchObject([{ meta: { times: 5 } }]);
 });
 
 it('quản lý thấy cả công ty và lọc theo người; người công ty khác không thấy gì', async () => {

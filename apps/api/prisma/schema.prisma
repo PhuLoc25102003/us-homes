@@ -136,6 +136,7 @@ model User {
   sentSellerRequests     SellerRequest[]    @relation("SellerRequestSender")
   sellerReplies          SellerReply[]
   calendarNotes          CalendarNote[]
+  savedReplies           SavedReply[]
 
   @@index([brokerageId])
   @@index([awayCoverId])
@@ -585,6 +586,19 @@ model CalendarNote {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, day])
+}
+
+/// Câu nhân viên tự lưu để trả lời khách cho nhanh, chỉ người đó thấy. Tên khách và địa chỉ nằm trong
+/// `{name}`, `{firstName}`, `{address}` để dùng lại cho khách khác.
+model SavedReply {
+  id        String   @id @default(cuid())
+  userId    String
+  text      String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 /// Vài căn nhà nhân viên chọn cho một khách, khách mở bằng link riêng. Ai xem được `Lead` thì xem được.

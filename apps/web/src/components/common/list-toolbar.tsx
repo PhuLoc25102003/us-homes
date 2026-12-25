@@ -19,7 +19,8 @@ export interface ToolbarFilter {
 }
 
 interface Props {
-  search: { label: string; value: string; onCommit: (value: string) => void };
+  /** Trống thì danh sách không có gì để gõ tìm. */
+  search?: { label: string; value: string; onCommit: (value: string) => void };
   filters?: ToolbarFilter[];
   /** Nút chính của trang, đứng cuối hàng. */
   action?: ReactNode;
@@ -34,23 +35,25 @@ export function ListToolbar({ search, filters = [], action }: Props) {
   const onCount = filters.filter(isOn).length;
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="relative min-w-0 flex-1 sm:max-w-sm sm:min-w-64">
-        <label htmlFor={`${id}-search`} className="sr-only">
-          {search.label}
-        </label>
-        <Search
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 start-4 size-5 -translate-y-1/2 text-text-muted"
-        />
-        <DebouncedInput
-          id={`${id}-search`}
-          type="search"
-          placeholder={search.label}
-          value={search.value}
-          onCommit={search.onCommit}
-          className="rounded-full ps-12"
-        />
-      </div>
+      {search ? (
+        <div className="relative min-w-0 flex-1 sm:max-w-sm sm:min-w-64">
+          <label htmlFor={`${id}-search`} className="sr-only">
+            {search.label}
+          </label>
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 start-4 size-5 -translate-y-1/2 text-text-muted"
+          />
+          <DebouncedInput
+            id={`${id}-search`}
+            type="search"
+            placeholder={search.label}
+            value={search.value}
+            onCommit={search.onCommit}
+            className="rounded-full ps-12"
+          />
+        </div>
+      ) : null}
       {filters.map((filter, index) => (
         <div key={filter.label} className="hidden lg:block">
           <label htmlFor={`${id}-${index}`} className="sr-only">

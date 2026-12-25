@@ -1,10 +1,10 @@
-import { infiniteQueryOptions } from '@tanstack/react-query';
+import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 import type { ActivityQuery } from '@homes/shared';
 import { accountKey } from '@/lib/api/account-key';
 import { toHttpError } from '@/lib/api/http-error';
 import type { Api } from '@/lib/api/types';
 
-export type ActivityFilter = Pick<ActivityQuery, 'type' | 'personId'>;
+export type ActivityFilter = Omit<ActivityQuery, 'limit'>;
 
 const activityKeys = {
   list: (filter: ActivityFilter) => [...accountKey, 'activity', filter] as const,
@@ -14,19 +14,17 @@ const activityKeys = {
 
 /** Việc đã làm trong công ty, hoặc cả trang với ADMIN. Luôn hỏi lại khi mở. */
 export function activityOptions(filter: ActivityFilter, api: Api) {
-  return infiniteQueryOptions({
+  return queryOptions({
     queryKey: activityKeys.list(filter),
     staleTime: 0,
-    initialPageParam: undefined as string | undefined,
-    queryFn: async ({ pageParam, signal }) => {
+    queryFn: async ({ signal }) => {
       const { data, error, response } = await api.GET('/api/v1/activity', {
-        params: { query: { ...filter, cursor: pageParam } },
+        params: { query: filter },
         signal,
       });
       if (!data) throw toHttpError(response.status, error);
       return data;
     },
-    getNextPageParam: (last) => last.meta.nextCursor ?? undefined,
   });
 }
 

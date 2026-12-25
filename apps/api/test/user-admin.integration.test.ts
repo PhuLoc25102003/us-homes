@@ -74,7 +74,8 @@ describe('tìm và xem', () => {
     expect(await names({ limit: 2, page: 2 })).toEqual(['Zed']);
     expect(first.meta).toEqual({ page: 1, limit: 2, total: 3 });
     const logs = await prisma.auditLog.findMany({ where: { action: 'user.list' } });
-    expect(logs).toHaveLength(4);
+    // Tìm nhiều lần liền nhau thì cộng vào một dòng.
+    expect(logs).toMatchObject([{ meta: { times: 4 } }]);
     expect(JSON.stringify(logs)).not.toMatch(/lee/i);
   });
 

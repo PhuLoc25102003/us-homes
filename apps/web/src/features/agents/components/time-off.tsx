@@ -6,7 +6,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AppLink } from '@/components/common/app-link';
-import { SettingsSection } from '@/components/common/settings-section';
+import { SettingsPanel, SettingsSection } from '@/components/common/settings-section';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -206,13 +206,18 @@ export function OwnTimeOff() {
   const { data: profile } = useAgentProfile();
   if (!profile) return null;
   return (
-    <SettingsSection id="time-off" title={t('away.title')}>
-      <p className="text-text-muted">{t('away.hint')}</p>
-      {profile.covering.map(({ id, name, awayUntil }) => (
-        <p key={id}>{t('away.coveringUntil', { name, day: formatDay(awayUntil, locale) })}</p>
-      ))}
-      <TimeOff plan={profile} />
-      <TimeOffPlan plan={profile} />
-    </SettingsSection>
+    <SettingsPanel>
+      <SettingsSection
+        id="time-off"
+        title={t('away.title')}
+        hint={t('away.hint')}
+        action={<TimeOff plan={profile} />}
+      >
+        {profile.covering.map(({ id, name, awayUntil }) => (
+          <p key={id}>{t('away.coveringUntil', { name, day: formatDay(awayUntil, locale) })}</p>
+        ))}
+        <TimeOffPlan plan={profile} />
+      </SettingsSection>
+    </SettingsPanel>
   );
 }

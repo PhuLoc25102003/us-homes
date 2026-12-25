@@ -28,6 +28,8 @@ export function StaffList({ canManage }: { canManage: boolean }) {
   const [role, setRole] = useQueryState('role', parseAsStringLiteral(STAFF_ROLES));
   const query = useStaff({ text, role: role ?? undefined });
   const isFiltered = Boolean(text || role);
+  // Trang của quản lý đã có tiêu đề "Staff" ở trên danh sách.
+  const Name = canManage ? 'h3' : 'h2';
   const list = (
     <MessageList
       query={query}
@@ -40,10 +42,10 @@ export function StaffList({ canManage }: { canManage: boolean }) {
         const Shield = mfaEnabled ? ShieldCheck : ShieldAlert;
         return (
           <MessageItem key={id}>
-            <div className="grid grid-cols-[auto_minmax(0,1fr)_2.75rem] items-center gap-x-4 gap-y-3 xl:grid-cols-[auto_minmax(0,1fr)_8rem_17rem_2.75rem]">
+            <div className="grid grid-cols-[auto_minmax(0,1fr)_2.75rem] items-center gap-x-4 gap-y-3 @4xl:grid-cols-[auto_minmax(0,1fr)_8rem_17rem_2.75rem]">
               <Initials name={name} />
               <div className="min-w-0">
-                <h2 className="text-h3 font-semibold break-words">
+                <Name className="text-h3 font-semibold break-words">
                   {isSelf ? (
                     t('staff.you', { name })
                   ) : (
@@ -54,13 +56,13 @@ export function StaffList({ canManage }: { canManage: boolean }) {
                       {name}
                     </AppLink>
                   )}
-                </h2>
+                </Name>
                 <p className="text-small break-words text-text-muted">{email}</p>
               </div>
-              <div className="col-start-2 xl:col-start-3">
+              <div className="col-start-2 @4xl:col-start-3">
                 <RoleBadge role={role} />
               </div>
-              <div className="col-start-2 flex flex-col items-start gap-2 xl:col-start-4">
+              <div className="col-start-2 flex flex-col items-start gap-2 @4xl:col-start-4">
                 <p className="flex items-center gap-2 text-small">
                   <Shield
                     aria-hidden
@@ -87,7 +89,7 @@ export function StaffList({ canManage }: { canManage: boolean }) {
                 ) : null}
               </div>
               {isSelf || !(canManage || mfaEnabled) ? null : (
-                <div className="col-start-3 row-start-1 xl:col-start-5">
+                <div className="col-start-3 row-start-1 @4xl:col-start-5">
                   <StaffMenu member={{ id, name, role, mfaEnabled }} canManage={canManage} />
                 </div>
               )}
@@ -116,7 +118,7 @@ export function StaffList({ canManage }: { canManage: boolean }) {
       />
       <div
         aria-busy={query.isPlaceholderData}
-        className={cn('transition-opacity', query.isPlaceholderData && 'opacity-60')}
+        className={cn('@container transition-opacity', query.isPlaceholderData && 'opacity-60')}
       >
         {list}
       </div>

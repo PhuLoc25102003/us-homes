@@ -56,6 +56,10 @@ it('sửa nhà lưu đúng trường đã đổi, giá trị cũ và mới; khô
         { field: 'priceUsd', from: 500_000, to: 480_000 },
         { field: 'yearBuilt', from: null, to: 1990 },
       ],
+      edited: [],
+      status: null,
+      count: null,
+      times: 1,
     },
   ]);
 });
@@ -138,7 +142,7 @@ it('quản lý có đường tới hồ sơ khách của công ty mình; ADMIN v
   expect(await subjectOf(a.manager)).toEqual({
     id: lead.id,
     kind: 'client',
-    label: '',
+    label: home.addressLine,
     isDeleted: false,
   });
   expect(await subjectOf(b.manager)).toBeNull();
@@ -155,7 +159,7 @@ it('khách 401; người mua và agent 403; quản lý chưa có công ty nhận
   expect((await activity(lost).expect(200)).body.data).toEqual([]);
 });
 
-it('lọc theo nhóm và theo người, có phân trang; lượt xem chỉ hiện khi chọn', async () => {
+it('lọc theo nhóm và theo người, chia theo số trang; lượt xem chỉ hiện khi chọn', async () => {
   const { manager, agent, brokerageId } = await createCompany();
   const log = (action: string, actorId: string, entity = 'listing', entityId?: string) =>
     prisma.auditLog.create({ data: { action, actorId, brokerageId, entity, entityId } });
@@ -171,6 +175,65 @@ it('lọc theo nhóm và theo người, có phân trang; lượt xem chỉ hiệ
   expect((await list({ personId: agent.id })).sort()).toEqual(['listing.create', 'staff.role']);
   const first = (await activity(manager, { limit: 2 }).expect(200)).body;
   expect(first.data).toHaveLength(2);
-  expect(await list({ limit: 2, cursor: first.meta.nextCursor })).toHaveLength(1);
+  expect(first.meta).toEqual({ page: 1, limit: 2, total: 3 });
+  expect(await list({ limit: 2, page: 2 })).toHaveLength(1);
   await activity(manager, { type: 'nope' }).expect(400);
+});
+
+it('lọc việc quan trọng, theo thời gian; chỉ ADMIN lọc được theo công ty', async () => {
+  const a = await createCompany();
+  const b = await createCompany();
+  const admin = await createUser(app, { role: 'ADMIN' });
+  const log = (action: string, brokerageId: string, daysAgo = 0) =>
+    prisma.auditLog.create({
+      data: {
+        action,
+        brokerageId,
+        entity: 'listing',
+        createdAt: new Date(Date.now() - daysAgo * 86_400_000),
+      },
+    });
+  await log('listing.update', a.brokerageId);
+  await log('listing.delete', a.brokerageId, 10);
+  await log('lead.export', b.brokerageId);
+  const list = async (user: User, query: object) =>
+    actionsOf((await activity(user, query).expect(200)).body);
+  expect(await list(a.manager, { type: 'important' })).toEqual(['listing.delete']);
+  expect(await list(a.manager, { days: 7 })).toEqual(['listing.update']);
+  expect(await list(admin, { brokerageId: b.brokerageId })).toEqual(['lead.export']);
+  // Quản lý gửi mã công ty khác thì vẫn chỉ thấy công ty mình.
+  expect(await list(a.manager, { brokerageId: b.brokerageId, days: 7 })).toEqual([
+    'listing.update',
+  ]);
+});
+
+it('mở lại hộp thư trong một giờ thì cộng dồn; quá một giờ hoặc người khác thì thêm dòng', async () => {
+  const { manager, agent } = await createCompany();
+  const open = (user: User) => http().get('/api/v1/leads').set(user.auth).expect(200);
+  const logs = () => prisma.auditLog.findMany({ where: { action: 'lead.list' } });
+  for (let turn = 0; turn < 3; turn++) await open(agent);
+  expect(await logs()).toMatchObject([{ actorId: agent.id, meta: { times: 3, count: 0 } }]);
+  await open(manager);
+  expect(await logs()).toHaveLength(2);
+  await prisma.auditLog.updateMany({ data: { createdAt: new Date(Date.now() - 3_700_000) } });
+  await open(agent);
+  expect(await logs()).toHaveLength(3);
+});
+
+it('sửa khách thì nói đã sửa mục nào, không kèm nội dung ghi chú', async () => {
+  const { manager, agent, brokerageId } = await createCompany();
+  const home = await createListing(app, { agentId: agent.id, brokerageId });
+  const lead = await prisma.lead.create({
+    data: { listingId: home.id, brokerageId, assignedAgentId: agent.id, name: 'Ann' },
+  });
+  const patch = (body: object) =>
+    http().patch(`/api/v1/leads/${lead.id}`).set(agent.auth).send(body).expect(200);
+  await patch({ note: 'Secret note' });
+  await patch({ status: 'contacted' });
+  const { body, text } = await activity(manager).expect(200);
+  expect(text).not.toContain('Secret note');
+  expect(body.data).toMatchObject([
+    { status: 'contacted', edited: [] },
+    { status: null, edited: ['note'] },
+  ]);
 });

@@ -39,7 +39,7 @@ Chấm điểm: **Lợi ích** là giúp chốt được nhiều giao dịch hơ
 
 ---
 
-Từ đây là spec. Mỗi mục là một đợt, một issue, một PR. Mục nào cũng theo quy tắc trong `CLAUDE.md`: đủ 7 ngôn ngữ, 4 trạng thái, 360 px, sáng và tối, axe sạch, test quyền "B không đọc được của A".
+Từ đây là spec. Mỗi mục là một đợt, một issue, một PR. Mục nào cũng theo quy tắc trong `CLAUDE.md`: đủ 8 ngôn ngữ, 4 trạng thái, 360 px, sáng và tối, axe sạch, test quyền "B không đọc được của A".
 
 ## A. Khách không bị bỏ quên
 
@@ -314,9 +314,9 @@ Khách là một công ty nhỏ hoặc một agent tự làm. Ưu tiên việc �
 | Mọi người        | Quên căn đã xem, thấy lại căn không thích, không biết nhà đã lưu hay khách có gì mới | Cao     | Vừa  | U   |
 | Quản lý          | Agent nghỉ thì khách mới nằm chờ; không biết vì sao khách không mua                  | Cao     | Vừa  | V   |
 
-## P. Bảy ngôn ngữ, nền sáng hiện trước
+## P. Tám ngôn ngữ, nền sáng hiện trước
 
-Ngoài tiếng Anh, sáu thứ tiếng được nói ở nhà nhiều nhất tại Mỹ là Tây Ban Nha, Trung, Tagalog, Việt, Ả Rập, Hàn.
+Ngoài tiếng Anh, bảy thứ tiếng được nói ở nhà nhiều nhất tại Mỹ là Tây Ban Nha, Trung, Tagalog, Việt, Ả Rập, Pháp, Hàn. Tiếng Pháp thêm ngày 25/12/2026; ngày giờ viết kiểu Canada để có tên múi giờ Mỹ.
 
 - Tiếng Anh là mặc định, không tự đổi theo máy. Mỗi ngôn ngữ một URL (`/vi/homes`), có hreflang và sitemap.
 - Nút trên header mở danh sách ngôn ngữ, tên viết bằng chính thứ tiếng đó. Đổi ngôn ngữ giữ trang, bộ lọc và nền sáng hoặc tối.
@@ -338,6 +338,8 @@ Mất khách thường vì quên gọi lại hoặc nhắn qua nhắn lại đ�
 - [x] Mail không gửi được, hoặc khách không có email, thì web nói rõ và đưa link để agent tự gửi.
 - [x] Đặt ngày gọi lại ở tin của người mua và của chủ nhà. Tới ngày thì có trong bộ lọc "Call back today" và trang Overview, kể cả khi đã quá ngày; đóng tin thì hết nhắc.
 - [x] Bốn mẫu trả lời có sẵn tên khách và địa chỉ, sửa được, mở trong email hoặc tin nhắn của chính agent. Khách chưa đồng ý nhận tin nhắn thì không có nút nhắn tin.
+- [x] Nhân viên tự lưu câu vừa viết để dùng lại (tối đa 50), tên khách và địa chỉ tự đổi. Gõ `/` trong ô trống để mở nhanh; đang viết dở thì câu được nối thêm.
+- [x] Trên điện thoại, cuộc trò chuyện cuộn trong khung cao cố định, tên khách và ô trả lời đứng yên. Có nút về đầu cuộc trò chuyện.
 - [x] Nhập tay khách gọi điện hoặc tới văn phòng. Agent nhập thì là khách của agent đó, quản lý nhập thì giao cho người đứng tên nhà như tin mới, có mail báo.
 - [x] Dữ liệu nhiều: chọn nhà bằng ô tìm, chỉ hiện 5 căn khớp nhất; khách cần gọi lại dùng chung danh sách có cursor.
 
@@ -419,7 +421,7 @@ Câu đầu tiên của người bán là "bán xong tôi cầm về bao nhiêu"
 
 **Tiêu chí**
 
-- [x] Quản lý bật "Tự chia khách mới" ở trang Công ty, mặc định tắt. Khách mới tới agent của căn nhà; người đó nghỉ, bị khoá hoặc nhà chưa có agent thì tới agent đang ít khách chưa đóng nhất, bằng nhau thì lần lượt. Yêu cầu bán nhà cũng được chia.
+- [x] Quản lý bật "Tự chia khách mới" ở trang Công ty (chung với Nhân viên), mặc định tắt. Khách mới tới agent của căn nhà; người đó nghỉ, bị khoá hoặc nhà chưa có agent thì tới agent đang ít khách chưa đóng nhất, bằng nhau thì lần lượt. Yêu cầu bán nhà cũng được chia.
 - [x] Không bật thì như cũ: khách đứng tên agent của nhà. Người đó nghỉ thì các quản lý nhận mail để chia.
 - [x] Agent báo nghỉ ở trang hồ sơ, quản lý báo hộ ở trang nhân viên, chọn ngày đầu và ngày cuối, hẹn trước được. Qua ngày đó tự đi làm lại.
 - [x] Lúc báo nghỉ chọn được người trực thay cùng công ty. Người này nhận khách mới, kể cả khách hẹn xem nhà vào ngày nghỉ; không chọn thì chia như hai dòng trên.

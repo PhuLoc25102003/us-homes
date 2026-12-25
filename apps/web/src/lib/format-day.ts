@@ -1,6 +1,6 @@
 import type { Locale } from './i18n/config';
 
-/** Bản tiếng Tây Ban Nha của nước Mỹ mới có tên múi giờ như CST thay vì GMT-6. */
+/** Bản tiếng Tây Ban Nha của nước Mỹ và tiếng Pháp của Canada mới có tên múi giờ thay vì GMT-6. */
 export const FORMAT_LOCALE: Record<Locale, string> = {
   en: 'en-US',
   es: 'es-US',
@@ -8,6 +8,7 @@ export const FORMAT_LOCALE: Record<Locale, string> = {
   tl: 'fil',
   vi: 'vi',
   ar: 'ar',
+  fr: 'fr-CA',
   ko: 'ko',
 };
 
@@ -34,6 +35,12 @@ export const formatDay = (day: string, locale: string) =>
     day: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(day));
+
+/** Như `formatDay`, kèm năm. */
+export const formatFullDay = (day: string, locale: Locale) =>
+  new Intl.DateTimeFormat(FORMAT_LOCALE[locale], { dateStyle: 'full', timeZone: 'UTC' }).format(
+    new Date(day),
+  );
 
 /** "Dec 24", cho dòng hẹp. */
 export const formatShortDay = (day: string, locale: Locale) =>

@@ -9,6 +9,10 @@ const row = (id: string, more: Partial<Activity> = {}): Activity => ({
   actorName: 'Ann',
   subject: { id: 'home', kind: 'home', label: '1 Main St', isDeleted: false },
   changes: [],
+  edited: [],
+  status: null,
+  count: null,
+  times: 1,
   ...more,
 });
 const idsOf = (items: Activity[]) => groupRepeats(items).map((group) => group.map(({ id }) => id));

@@ -37,7 +37,7 @@ Khung file tạo bằng lệnh, không chép tay. Chạy `npm run gen -- module 
 6. **`features/<tên>/hooks.ts`:** gọi các option trên với `browserApi`. Mutation xong thì `invalidateQueries` theo key.
 7. **Component:** dùng skill `ui-component`.
 8. **Trang trong `app/[locale]/`:** prefetch ở server, bọc `HydrationBoundary`, không chứa nghiệp vụ.
-9. **Chữ hiển thị:** thêm key vào `locales/<ngôn ngữ>/common.json` của cả 7 ngôn ngữ. `locales.test.ts` báo chỗ thiếu.
+9. **Chữ hiển thị:** thêm key vào `locales/<ngôn ngữ>/common.json` của cả 8 ngôn ngữ. `locales.test.ts` báo chỗ thiếu.
 10. **Tài liệu:** cập nhật `docs/03-api.md`, `docs/07-progress.md`, và `docs/02-database.md` hoặc `docs/05-ui-tokens.md` nếu có đổi.
 
 ## Mẫu `queries.ts`

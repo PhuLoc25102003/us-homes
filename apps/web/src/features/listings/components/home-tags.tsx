@@ -1,7 +1,7 @@
 'use client';
 
 import type { ListingCard } from '@homes/shared';
-import { CalendarDays, Sparkles, TrendingDown } from 'lucide-react';
+import { CalendarDays, HousePlus, TrendingDown } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isNewHome, type HomeTag } from '../home-tag';
@@ -11,7 +11,7 @@ import { PriceCut } from './price-cut';
 export const TAG_ICON = {
   openHouse: CalendarDays,
   priceCut: TrendingDown,
-  new: Sparkles,
+  new: HousePlus,
 } satisfies Record<HomeTag, unknown>;
 
 const TAG = 'rounded-full bg-surface px-2.5 py-1 text-tiny font-medium text-text shadow-sm';
@@ -31,7 +31,7 @@ export function HomeTags({ home }: { home: ListingCard }) {
       {home.status === 'active' ? null : <ListingStatus status={home.status} />}
       {isNew ? (
         <span className={`${TAG} inline-flex items-center gap-1`}>
-          <Sparkles aria-hidden className="size-3.5" />
+          <HousePlus aria-hidden className="size-3.5" />
           {t('listing.tags.new')}
         </span>
       ) : null}

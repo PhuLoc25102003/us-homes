@@ -6,7 +6,7 @@ Người mua nhà ở Mỹ tìm nhà theo thành phố, giá, số phòng; xem �
 
 ## Phạm vi khung sườn
 
-- Có: tìm kiếm cursor + bộ lọc trên URL, trang chi tiết (canonical, JSON-LD, breadcrumb), trang khu vực theo thành phố và ZIP, lưu nhà, lead có bằng chứng đồng ý TCPA, đăng nhập, 7 ngôn ngữ (Anh mặc định, Tây Ban Nha, Trung, Tagalog, Việt, Ả Rập, Hàn), sitemap, robots.
+- Có: tìm kiếm cursor + bộ lọc trên URL, trang chi tiết (canonical, JSON-LD, breadcrumb), trang khu vực theo thành phố và ZIP, lưu nhà, lead có bằng chứng đồng ý TCPA, đăng nhập, 8 ngôn ngữ (Anh mặc định, Tây Ban Nha, Trung, Tagalog, Việt, Ả Rập, Hàn), sitemap, robots.
 - Chưa có: xem `docs/07-progress.md`.
 
 ## Vai trò

@@ -33,6 +33,10 @@ const WORDS: Record<AppLocale, Words> = {
     subject: (address) => `بخصوص ${address}`,
     note: (sender) => `أجب على هذه الرسالة وسيصل ردك إلى ${sender}.`,
   },
+  fr: {
+    subject: (address) => `Au sujet de ${address}`,
+    note: (sender) => `Répondez à cet e-mail\u00a0: votre réponse ira à ${sender}.`,
+  },
   ko: {
     subject: (address) => `${address} 관련 안내`,
     note: (sender) => `이 이메일에 답장하면 ${sender}에게 전달됩니다.`,

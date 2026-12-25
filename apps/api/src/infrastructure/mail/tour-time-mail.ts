@@ -10,6 +10,9 @@ interface Words {
   note: string;
 }
 
+/** Tiếng Pháp của Canada mới có tên múi giờ thay vì UTC−8. */
+const DATE_LOCALE: Partial<Record<AppLocale, string>> = { tl: 'fil', fr: 'fr-CA' };
+
 const WORDS: Record<AppLocale, Words> = {
   en: {
     subject: (address) => `Your visit to ${address}`,
@@ -47,6 +50,12 @@ const WORDS: Record<AppLocale, Words> = {
     button: 'تأكيد الموعد أو طلب موعد آخر',
     note: 'يمكنك أيضاً إضافة الزيارة إلى تقويمك من تلك الصفحة. هذا الرابط لك وحدك.',
   },
+  fr: {
+    subject: (address) => `Votre visite de ${address}`,
+    body: (agent, address) => `${agent} peut vous faire visiter ${address} à cet horaire\u00a0:`,
+    button: 'Confirmer ou demander un autre horaire',
+    note: 'Vous pouvez aussi ajouter la visite à votre agenda sur cette page. Le lien est réservé à vous seul.',
+  },
   ko: {
     subject: (address) => `집 방문 일정: ${address}`,
     body: (agent, address) =>
@@ -74,7 +83,7 @@ export function tourTimeMail({
   url: string;
 }): Mail {
   const { subject, body, button, note } = WORDS[locale];
-  const when = new Intl.DateTimeFormat(locale === 'tl' ? 'fil' : locale, {
+  const when = new Intl.DateTimeFormat(DATE_LOCALE[locale] ?? locale, {
     weekday: 'long',
     month: 'long',
     day: 'numeric',

@@ -59,7 +59,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
         <Providers locale={locale} resources={resources}>
           <SiteHeader locale={locale} t={t} hasAreas={areas?.length !== 1} />
           {/* Trang có phần tràn viền đặt `data-full-bleed` ở phần đầu trang để bỏ lề. */}
-          <main id="content" className="gutter w-full flex-1 py-8 has-[[data-full-bleed]]:p-0">
+          <main
+            id="content"
+            className="gutter w-full flex-1 py-8 has-[[data-full-bleed]]:p-0 has-data-work-area:flex has-data-work-area:flex-col print:block!"
+          >
             {children}
           </main>
           <SiteFooter brokerage={brokerage} locale={locale} t={t} />

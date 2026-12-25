@@ -43,6 +43,7 @@ const PAGES = [
   '/vi',
   '/ar',
   '/ar/homes',
+  '/fr',
   '/ko',
   '/sell',
   '/agents',
@@ -208,7 +209,7 @@ test('a card shows more photos without leaving the list, and a map tag closes on
 test('map shows a dot for every nearby home and searches the area in view', async ({ page }) => {
   await stubTiles(page);
   await page.goto('/homes?view=map');
-  const map = page.getByRole('region', { name: 'Map of homes' });
+  const map = page.locator('div').and(page.getByRole('region', { name: 'Map of homes' }));
   // Cả nước: nhà cùng thành phố đứng sát nhau, vẫn đủ 12 căn chứ không gộp lại.
   const homes = map.getByRole('button', { name: /^\$/ });
   await expect(homes).toHaveCount(12);
@@ -337,6 +338,46 @@ test('on a phone one button opens every filter', async ({ page }) => {
   await dialog.getByRole('button', { name: /^Show \d+ homes?$/ }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('button', { name: 'Filters 2' })).toBeFocused();
+  await page.getByRole('button', { name: 'Filters 2' }).click();
+  // Nút đóng còn trong tầm tay cả khi đã cuộn xuống.
+  await dialog.evaluate((box) => box.scrollTo(0, box.scrollHeight));
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toBeHidden();
+});
+
+test('on a phone the map stays in place whether the area has homes or not', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const map = page.locator('div').and(page.getByRole('region', { name: 'Map of homes' }));
+  const topOf = async () => (await map.boundingBox())!.y;
+  await page.goto('/homes?view=map');
+  await expect(map.getByText('12 homes', { exact: true })).toBeVisible();
+  const top = await topOf();
+  // Danh sách bị che thì không dựng, để kéo bản đồ không giật.
+  await expect(page.getByRole('main').getByRole('article')).toHaveCount(0);
+  await page.goto('/homes?view=map&bbox=-85,55,-78,62');
+  await expect(map.getByText('No homes in this map area.')).toBeVisible();
+  expect(await topOf()).toBe(top);
+  await expectAccessible(page);
+  await map.getByRole('button', { name: 'Re-center map' }).click();
+  await expect(map.getByText('12 homes', { exact: true })).toBeVisible();
+});
+
+test('switching to dark keeps the phone menu whole', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('button', { name: 'Dark mode' }).click();
+  // Header mà thành lớp riêng trong lúc đổi màu thì nó nằm đè lên menu.
+  await expect(page.locator('html')).toHaveAttribute('data-theme-changing', '');
+  expect(
+    await page
+      .locator('header')
+      .first()
+      .evaluate((el) => getComputedStyle(el).viewTransitionName),
+  ).toBe('none');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('button', { name: 'Close menu' })).toBeVisible();
 });
 
 test('a visitor writes to an agent from the agent page', async ({ page }) => {
@@ -1017,6 +1058,10 @@ test.describe('phone', () => {
     '/ar/signup',
     '/ar/homes?beds=3&maxPrice=1500000',
     '/zh',
+    '/fr',
+    '/fr/sell',
+    '/fr/signup',
+    '/fr/homes?beds=3&maxPrice=1500000',
     '/ko/homes',
   ]) {
     test(`${path} does not scroll sideways`, async ({ page }) => {
@@ -1368,7 +1413,7 @@ test('switching the language keeps the theme and the filters', async ({ page }) 
   await expect(html).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('button', { name: 'Language: English' }).click();
   // Cờ chỉ để nhìn: đủ 7 cờ, còn tên link vẫn chỉ là tên ngôn ngữ.
-  await expect(page.getByRole('dialog', { name: 'Language' }).locator('li svg.w-6')).toHaveCount(7);
+  await expect(page.getByRole('dialog', { name: 'Language' }).locator('li svg.w-6')).toHaveCount(8);
   await page.getByRole('link', { name: 'Español', exact: true }).click();
   await expect(html).toHaveAttribute('lang', 'es');
   await expect(html).toHaveAttribute('data-theme', 'dark');
