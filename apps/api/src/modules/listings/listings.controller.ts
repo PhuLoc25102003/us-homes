@@ -42,6 +42,8 @@ import {
   managedListingDetailResponseSchema,
   managedListingPageSchema,
   managedListingQuerySchema,
+  nearbyHomesResponseSchema,
+  nearbyHomesSchema,
   sitemapAreasResponseSchema,
   updateListingSchema,
   photoUploadResponseSchema,
@@ -58,6 +60,7 @@ import type {
   ListingSearch,
   ListingSitemapQuery,
   ManagedListingQuery,
+  NearbyHomesInput,
   UpdateListingInput,
 } from '@homes/shared';
 import type { FastifyRequest } from 'fastify';
@@ -105,6 +108,18 @@ export class ListingsController {
   @ApiZodResponse(listingListResponseSchema)
   map(@Query(new ZodValidationPipe(listingMapQuerySchema)) query: ListingMapQuery) {
     return this.listings.inBbox(query);
+  }
+
+  /** POST để vị trí của khách không nằm trên URL, trong log hay trong cache của CDN. */
+  @Public()
+  @Post('nearby')
+  @HttpCode(HttpStatus.OK)
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: 'Active homes closest to a rough point, a city or a ZIP code' })
+  @ApiZodBody(nearbyHomesSchema)
+  @ApiZodResponse(nearbyHomesResponseSchema)
+  nearby(@Body(new ZodValidationPipe(nearbyHomesSchema)) { near }: NearbyHomesInput) {
+    return this.listings.nearby(near);
   }
 
   @Public()

@@ -192,8 +192,15 @@ describe('dữ liệu trang chủ', () => {
     const { body } = await http().get('/api/v1/listings/areas').expect(200);
     expect(body).toEqual({
       data: [
-        { ...austin, count: 2, minPriceUsd: 400_000, photoUrl: '/cover.jpg' },
-        { city: 'San Jose', state: 'CA', count: 1, minPriceUsd: 500_000, photoUrl: null },
+        { ...austin, count: 2, minPriceUsd: 400_000, photoUrl: '/cover.jpg', longitude: -122 },
+        {
+          city: 'San Jose',
+          state: 'CA',
+          count: 1,
+          minPriceUsd: 500_000,
+          photoUrl: null,
+          longitude: -122,
+        },
       ],
       meta: { totalHomes: 3, totalAreas: 2 },
     });
@@ -211,7 +218,14 @@ describe('dữ liệu trang chủ', () => {
     expect(areas.body.meta.totalAreas).toBe(7);
     const cities = await http().get('/api/v1/listings/cities').expect(200);
     expect(cities.body.data).toEqual(
-      names.map((city) => ({ city, state: 'ID', count: 1, minPriceUsd: 300_000, photoUrl: null })),
+      names.map((city) => ({
+        city,
+        state: 'ID',
+        count: 1,
+        minPriceUsd: 300_000,
+        photoUrl: null,
+        longitude: -122,
+      })),
     );
   });
 });

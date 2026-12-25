@@ -201,9 +201,11 @@ function PlaceField({
 export function PlaceSearch({
   place,
   onChange,
+  className,
 }: {
   place: Place;
   onChange: (place: Place) => void;
+  className?: string;
 }) {
   const { t } = useTranslation();
   return (
@@ -223,7 +225,7 @@ export function PlaceSearch({
         </>
       }
       placeholder={t('filters.placeHint')}
-      className="min-w-0 flex-1 lg:max-w-96"
+      className={cn('min-w-0 flex-1 lg:max-w-96', className)}
       inputClassName="min-h-11 rounded-full border border-border-strong bg-surface ps-11 font-medium placeholder:text-text-muted"
     />
   );

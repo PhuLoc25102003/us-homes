@@ -12,6 +12,7 @@ const cities = (state: string, count: number): ListingArea[] =>
     count: index + 1,
     minPriceUsd: 300_000,
     photoUrl: null,
+    longitude: -98,
   }));
 const cityLinks = () => screen.queryAllByRole('link', { name: /city/ });
 

@@ -228,6 +228,8 @@ export const listingAreaSchema = z.object({
   count: z.number(),
   minPriceUsd: z.number(),
   photoUrl: z.string().nullable(),
+  /** Trung bình của các căn, làm tròn tới độ: đủ để biết múi giờ. */
+  longitude: z.number(),
 });
 export type ListingArea = z.infer<typeof listingAreaSchema>;
 
@@ -250,6 +252,50 @@ export const listingSitemapQuerySchema = z.object({
   page: z.coerce.number().int().min(0).max(10_000).default(0),
 });
 export type ListingSitemapQuery = z.infer<typeof listingSitemapQuerySchema>;
+
+/** Bán kính tìm nhà gần khách, tính bằng dặm. Bậc đầu ít nhà quá thì nới dần. */
+export const NEARBY_RADII_MILES = [10, 25, 50, 100, 250] as const;
+
+/** Hai số lẻ là khoảng 1 km: đủ để tìm nhà gần, không đủ để biết khách ở nhà nào. */
+const roughDegrees = (limit: number) =>
+  z
+    .number()
+    .min(-limit)
+    .max(limit)
+    .transform((degrees) => Math.round(degrees * 100) / 100);
+
+/** Vị trí đã làm tròn. Web làm tròn trước khi gửi, API làm tròn lại để không bao giờ dùng số chính xác. */
+export const roughPointSchema = z.object({
+  latitude: roughDegrees(90),
+  longitude: roughDegrees(180),
+});
+export type RoughPoint = z.infer<typeof roughPointSchema>;
+
+/** Nơi khách gõ thay cho vị trí. Cả một bang thì quá rộng để gọi là gần. */
+export const nearbyPlaceSchema = listingFiltersSchema
+  .pick({ state: true, city: true, zip: true })
+  .refine(({ city, zip }) => Boolean(city ?? zip), 'Send a city or a ZIP code');
+export type NearbyPlace = z.infer<typeof nearbyPlaceSchema>;
+
+export const nearbyHomesSchema = z.object({
+  near: z.union([roughPointSchema, nearbyPlaceSchema]),
+});
+export type NearbyHomesInput = z.infer<typeof nearbyHomesSchema>;
+
+export const nearbyHomeSchema = listingCardSchema.extend({ distanceMiles: z.number() });
+export type NearbyHome = z.infer<typeof nearbyHomeSchema>;
+
+export const nearbyHomesResponseSchema = z.object({
+  /** Gần nhất trước. */
+  data: z.array(nearbyHomeSchema),
+  meta: z.object({
+    /** `false` khi không biết nơi khách gõ nằm ở đâu. */
+    isPlaceFound: z.boolean(),
+    /** Bán kính đã dùng, là một trong `NEARBY_RADII_MILES`. */
+    radiusMiles: z.number(),
+  }),
+});
+export type NearbyHomes = z.infer<typeof nearbyHomesResponseSchema>;
 
 const wholeNumber = (min: number) => z.number().int().min(min).max(MAX_INT);
 

@@ -23,6 +23,7 @@ export function ListingCard({
   listing,
   priority = false,
   monthlyUsd,
+  note,
   onPhoto,
   canSave = true,
   growsIntoPage = true,
@@ -33,6 +34,8 @@ export function ListingCard({
   priority?: boolean;
   /** Tiền trả mỗi tháng, khi khách đang tìm theo số này. */
   monthlyUsd?: number;
+  /** Vì sao nhà này được gợi ý, đứng trên địa chỉ. */
+  note?: ReactNode;
   /** Nhãn hoặc nút đặt trên ảnh, dưới các nhãn của nhà. */
   onPhoto?: ReactNode;
   /** Nút trái tim để lưu nhà. */
@@ -79,6 +82,7 @@ export function ListingCard({
               {t('listing.monthly', { price: formatUsd(monthlyUsd) })}
             </p>
           )}
+          {note}
           <p>
             <span className="block text-h3 font-semibold">{listing.addressLine}</span>
             <span className="text-text-muted">{place}</span>

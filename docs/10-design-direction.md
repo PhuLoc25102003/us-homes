@@ -81,11 +81,12 @@ Nền trắng, lề 64px ở 1440px; màn rộng hơn thì nội dung giữ 1312
 
 1. **Đầu trang:** ảnh phòng khách cách mép màn hình 8px, header trong suốt nằm trên ảnh, tiêu đề ở giữa trên mảng tường trống. Đang là ảnh mẫu.
 2. **Tìm nhà:** thanh trắng đè mép dưới của ảnh, có nơi chốn, giá, phòng ngủ. Màn hẹp chỉ còn nơi chốn. Là form GET, chạy khi chưa có JS.
-3. **Nhà mới nhất:** năm căn; hàng đầu một ảnh rộng và một ảnh đứng cao bằng nhau, hàng sau ba ảnh. Ít nhà hơn thì lưới tự chia lại cho đầy hàng. Giá đậm, thông số cùng hàng, địa chỉ xám; nút trái tim trên ảnh. Không có khung.
-4. **Theo khu vực:** tối đa bốn thành phố nhiều nhà nhất, mỗi nơi một ảnh có tên, số nhà và giá thấp nhất; nhiều hơn thì có link sang `/areas`. Chỉ có một thành phố thì ẩn. Ảnh khai báo ở `features/listings/area-photos.ts`, chưa có thì dùng ảnh nhà mới nhất ở đó.
-5. **Bán nhà:** ảnh phòng khách có nắng một bên, form một bên, đặt thẳng trên nền. `/sell` dùng cùng phần này.
-6. **Agent:** tối đa ba người trên một hàng, chân dung bo góc, tên và nơi họ bán. Chưa có hồ sơ nào được đăng thì ẩn.
-7. **Footer:** nền sáng, một đường kẻ mảnh phía trên; tên công ty có giấy phép, số giấy phép, Equal Housing Opportunity.
+3. **Nhà chọn riêng cho bạn:** một hàng thẻ nhà vuốt ngang, có sẵn ngay khi mở trang, không bắt khách chọn gì. Câu dưới tiêu đề nói vì sao là nơi này; mỗi thẻ ghi khoảng cách và lý do. Vị trí và ô gõ nơi chốn nằm trong nút phụ "Change area". Mọi trạng thái giữ cùng một chiều cao để phần bên dưới không nhảy.
+4. **Nhà mới nhất:** năm căn; hàng đầu một ảnh rộng và một ảnh đứng cao bằng nhau, hàng sau ba ảnh. Ít nhà hơn thì lưới tự chia lại cho đầy hàng. Giá đậm, thông số cùng hàng, địa chỉ xám; nút trái tim trên ảnh. Không có khung.
+5. **Theo khu vực:** tối đa bốn thành phố nhiều nhà nhất, mỗi nơi một ảnh có tên, số nhà và giá thấp nhất; nhiều hơn thì có link sang `/areas`. Chỉ có một thành phố thì ẩn. Ảnh khai báo ở `features/listings/area-photos.ts`, chưa có thì dùng ảnh nhà mới nhất ở đó.
+6. **Bán nhà:** ảnh phòng khách có nắng một bên, form một bên, đặt thẳng trên nền. `/sell` dùng cùng phần này.
+7. **Agent:** tối đa ba người trên một hàng, chân dung bo góc, tên và nơi họ bán. Chưa có hồ sơ nào được đăng thì ẩn.
+8. **Footer:** nền sáng, một đường kẻ mảnh phía trên; tên công ty có giấy phép, số giấy phép, Equal Housing Opportunity.
 
 Phần tính tiền trả hằng tháng chuyển sang trang chi tiết nhà.
 
