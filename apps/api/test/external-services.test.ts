@@ -1,6 +1,7 @@
 import type { ConfigService } from '@nestjs/config';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../src/config/env';
+import { BoundaryService } from '../src/infrastructure/geocoding/boundary.service';
 import { GeocodingService } from '../src/infrastructure/geocoding/geocoding.service';
 import { TurnstileService } from '../src/infrastructure/turnstile/turnstile.service';
 import { WebCacheService } from '../src/infrastructure/web-cache/web-cache.service';
@@ -46,6 +47,45 @@ describe('GeocodingService', () => {
     const fetchMock = answer(match('CA'));
     expect(await new GeocodingService(config({ GEOCODER_URL: '' })).locate(address)).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('BoundaryService', () => {
+  const create = (url = 'https://tiger.test') => new BoundaryService(config({ BOUNDARY_URL: url }));
+  const ring = [
+    [-97, 30],
+    [-98, 30],
+    [-98, 31],
+    [-97, 30],
+  ];
+  const answer = (...geometries: object[]) =>
+    stubFetch(() =>
+      Promise.resolve(Response.json({ features: geometries.map((geometry) => ({ geometry })) })),
+    );
+
+  it('gộp mọi mảnh về một kiểu, hỏi một lần rồi nhớ', async () => {
+    const service = create();
+    const fetchMock = answer(
+      { type: 'Polygon', coordinates: [ring] },
+      { type: 'MultiPolygon', coordinates: [[ring]] },
+    );
+    expect(await service.find({ city: "O'Fallon", state: 'MO' })).toEqual([[ring], [ring]]);
+    expect(await service.find({ city: "O'Fallon", state: 'MO' })).toHaveLength(2);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const url = new URL(fetchMock.mock.calls[0]?.[0] as string);
+    expect(url.searchParams.get('where')).toBe("UPPER(BASENAME)='O''FALLON' AND STATE='29'");
+  });
+
+  it('không tìm thấy, thiếu bang, dịch vụ lỗi hoặc đã tắt thì trả null', async () => {
+    const service = create();
+    const fetchMock = answer();
+    expect(await service.find({ city: 'Nowhere', state: 'TX' })).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(await service.find({ city: 'Austin' })).toBeNull();
+    expect(await create('').find({ state: 'TX' })).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    stubFetch(() => Promise.reject(new Error('down')));
+    expect(await service.find({ zip: '95125' })).toBeNull();
   });
 });
 

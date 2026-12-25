@@ -26,6 +26,7 @@ const env = {
   REVALIDATE_SECRET: process.env.E2E_REVALIDATE_SECRET ?? '',
   // Test không ra mạng: địa chỉ mới luôn phải nhập toạ độ tay.
   GEOCODER_URL: '',
+  BOUNDARY_URL: '',
   // Mail đi vào Mailpit, test đọc link ở đó.
   SMTP_URL: 'smtp://localhost:1025',
   MAIL_FROM: 'Homes <no-reply@localhost>',

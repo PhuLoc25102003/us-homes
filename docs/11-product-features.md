@@ -240,7 +240,7 @@ Mỗi con số phải trả lời "hôm nay cần làm gì". Quản lý cần bi
 **Tiêu chí**
 
 - [x] Agent và quản lý có trang Overview, đứng đầu menu: khách mua chưa trả lời, chủ nhà chưa trả lời, buổi hẹn trong 7 ngày tới, thời gian trả lời đầu tiên. Bấm vào số nào thì mở đúng danh sách đó.
-- [x] Biểu đồ khách mới theo tuần, 12 tuần. Dưới 10 khách thì không vẽ, chỉ nói rõ lý do. Có bảng số cho trình đọc màn hình.
+- [x] Biểu đồ khách mới theo tuần, 12 tuần. Kèm lượt xem nhà theo tuần, và khách mua trong 90 ngày đi tới bước nào. Có bảng số cho trình đọc màn hình.
 - [x] Quản lý thấy số khách đang chờ và đang theo của từng người, ai nhiều khách chờ nhất đứng đầu. Agent không thấy số của người khác.
 - [x] Năm nhà đang bán được hỏi nhiều nhất, kèm số lượt lưu.
 - [x] Công ty B không thấy số của công ty A; người mua không mở được, ADMIN có trang riêng (mục M).
@@ -502,3 +502,18 @@ Người bán gửi form xong thì chỉ biết chờ điện thoại, và công
 - [x] Dữ liệu nhiều: chỉ gom những tin đã tải, tải thêm thì gom tiếp; hộp chọn nhà ở trang agent gồm trang nhà đầu tiên.
 
 **Không làm:** chặn nút Back của trình duyệt khi form chưa lưu, vì Next.js không cho chặn an toàn.
+
+## Z. Tìm nhà toàn màn hình, bản đồ nhiều việc hơn
+
+Người nhận: người mua, và nhân viên ở khu làm việc.
+
+**Tiêu chí**
+
+- [x] Trang tìm nhà dùng hết màn hình, bản đồ cạnh danh sách, mọi điều kiện lọc trong một hộp, biết trước số nhà.
+- [x] Tổng số nhà là số thật, không phải số đã tải.
+- [x] Bản đồ có ranh giới bang, thành phố, ZIP; thẻ nhà có ảnh; nút căn lại; nhớ nhà đã xem.
+- [x] Thẻ nhà nổi bật giá, số phòng và diện tích.
+- [x] Khu làm việc của nhân viên dùng hết bề ngang.
+- [x] Dữ liệu nhiều: danh sách tải dần, bản đồ tối đa 200 căn và nói rõ còn bao nhiêu.
+
+**Không làm:** lớp trường học, tội phạm (Fair Housing); tự vẽ vùng tìm; chọn nhiều loại nhà một lúc; Street View (trả phí).

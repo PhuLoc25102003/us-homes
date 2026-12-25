@@ -12,7 +12,7 @@ PostgreSQL 17 + PostGIS (`postgis/postgis:17-3.5`). Prisma 7 với driver adapte
 
 `AuditLog` chỉ thêm, không sửa, không xoá. Index `[entityId, createdAt]` cho lịch sử của một nhà hoặc một người.
 
-`ListingPhoto.light` (`day`, `night`, có thể trống) đánh dấu ảnh ngày và đêm chụp cùng một góc. Nhà đang bán mới nhất có đủ hai ảnh được lên đầu trang chủ.
+`ListingPhoto.light` (`day`, `night`, có thể trống) từng dùng cho đầu trang chủ cũ. Web không còn đọc hay sửa cột này; xoá ở một lần deploy sau.
 
 `ListingPhoto.storageKey` và `AgentProfile.photoKey` là tên file trong kho ảnh. Trống nghĩa là ảnh nằm ở nơi khác (demo, MLS). Xoá bản ghi không xoá file ngay: việc chạy mỗi ngày dọn file quá 24 giờ mà không bản ghi nào trỏ tới.
 

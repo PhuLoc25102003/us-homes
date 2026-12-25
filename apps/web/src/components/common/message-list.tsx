@@ -146,29 +146,26 @@ interface SplitProps<T> extends StatesProps<T> {
   children: (item: T) => ReactNode;
 }
 
-/** Chừa chỗ cho thanh header khi khung dính lại, bằng `top-28`. */
-const STUCK_TOP_PX = 112;
 /** Tin mở từ thông báo nằm sâu hơn mức này thì thôi, không tải cả danh sách để tìm. */
 const SEARCH_LIMIT = 100;
 
-/** Ghi khoảng cách từ mép trên màn hình, để khung tin vừa đúng phần còn lại và luôn thấy đáy của nó. */
+/**
+ * Ghi khoảng cách từ đầu trang tới hộp thư, để hộp thư cao vừa phần còn lại của cửa sổ. Tính theo trang chứ
+ * không theo chỗ đang cuộn tới: nếu không thì cứ cuộn là khung phình ra, thu vào.
+ */
 function trackTop(node: HTMLElement | null) {
   if (!node) return;
   const measure = () => {
-    const top = Math.max(STUCK_TOP_PX, node.getBoundingClientRect().top);
+    const top = node.getBoundingClientRect().top + window.scrollY;
     node.style.setProperty('--split-top', `${Math.round(top)}px`);
   };
-  measure();
-  window.addEventListener('scroll', measure, { passive: true });
-  window.addEventListener('resize', measure);
-  return () => {
-    window.removeEventListener('scroll', measure);
-    window.removeEventListener('resize', measure);
-  };
+  const layout = new ResizeObserver(measure);
+  layout.observe(document.body);
+  return () => layout.disconnect();
 }
 
 /**
- * Hộp thư hai cột: danh sách gọn, và tin đang mở, trong đó chỉ phần giữa cuộn. Màn hẹp chỉ hiện một trong hai. Tin đang mở nằm
+ * Hộp thư hai cột cao cố định: danh sách gọn, và tin đang mở, mỗi bên cuộn riêng. Màn hẹp chỉ hiện một trong hai. Tin đang mở nằm
  * trên URL nên nút Back của trình duyệt quay lại danh sách.
  */
 export function MessageSplit<T extends { id: string }>({
@@ -216,7 +213,7 @@ export function MessageSplit<T extends { id: string }>({
   return (
     <div
       ref={trackTop}
-      className="grid gap-x-6 gap-y-4 xl:grid-cols-[20rem_minmax(0,1fr)] xl:grid-rows-[auto_1fr] xl:items-start"
+      className="grid gap-x-6 gap-y-4 xl:h-[max(28rem,calc(100dvh-var(--split-top,12rem)-2rem))] xl:grid-cols-[20rem_minmax(0,1fr)] xl:grid-rows-[auto_minmax(0,1fr)]"
     >
       {tools ? (
         <div
@@ -245,12 +242,12 @@ export function MessageSplit<T extends { id: string }>({
             <>
               <div
                 className={cn(
-                  'flex min-w-0 flex-col gap-4',
+                  'flex min-w-0 flex-col gap-4 xl:min-h-0',
                   tools && 'xl:row-start-2',
                   isOpened && 'max-xl:hidden',
                 )}
               >
-                <ul className={FRAME}>
+                <ul className={cn(FRAME, 'relative xl:overflow-y-auto xl:overscroll-contain')}>
                   {groups.map((members) => {
                     const first = members[0]!;
                     return (
@@ -277,7 +274,7 @@ export function MessageSplit<T extends { id: string }>({
                 aria-label={nameOf(shown)}
                 className={cn(
                   FRAME,
-                  'flex min-w-0 scroll-mt-24 flex-col outline-none xl:sticky xl:top-28 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:max-h-[max(22rem,calc(100dvh-var(--split-top,19rem)-1rem))]',
+                  'flex min-w-0 scroll-mt-24 flex-col outline-none xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:min-h-0',
                   !isOpened && 'max-xl:hidden',
                 )}
               >
@@ -296,11 +293,12 @@ export function MessageSplit<T extends { id: string }>({
                   {head(shown, group, open)}
                 </div>
                 <div
+                  // `relative`: ô ẩn cho trình đọc màn hình phải cuộn cùng khung, không thì nó kéo dài cả trang.
                   // Cuộn được bằng bàn phím cả khi bên trong không có nút nào.
                   role="group"
                   aria-label={nameOf(shown)}
                   tabIndex={0}
-                  className="flex min-h-0 flex-1 flex-col gap-5 px-4 py-5 -outline-offset-3 sm:px-6 xl:overflow-y-auto xl:overscroll-contain"
+                  className="relative flex min-h-0 flex-1 flex-col gap-5 px-4 py-5 -outline-offset-3 sm:px-6 xl:overflow-y-auto xl:overscroll-contain"
                 >
                   {children(shown)}
                 </div>

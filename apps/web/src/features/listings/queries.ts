@@ -1,5 +1,5 @@
 import { infiniteQueryOptions, queryOptions, skipToken } from '@tanstack/react-query';
-import type { Bbox, ListingFilters } from '@homes/shared';
+import type { Bbox, ListingBoundaryQuery, ListingFilters } from '@homes/shared';
 import type { ManagedFilter } from './search-params';
 import { accountKey } from '@/lib/api/account-key';
 import { toHttpError } from '@/lib/api/http-error';
@@ -12,6 +12,9 @@ export const listingKeys = {
   search: (filters: ListingFilters) => [...listingKeys.all, 'search', filters] as const,
   map: (filters: Omit<ListingFilters, 'sort'>, bbox: Bbox | null) =>
     [...listingKeys.all, 'map', filters, bbox] as const,
+  count: (filters: Omit<ListingFilters, 'sort'>, bbox: Bbox | null) =>
+    [...listingKeys.all, 'count', filters, bbox] as const,
+  boundary: (place: ListingBoundaryQuery) => ['boundary', place] as const,
   relax: (filters: Omit<ListingFilters, 'sort'>, bbox: Bbox | null) =>
     [...listingKeys.all, 'relax', filters, bbox] as const,
   agent: (agentId: string, after: string) => [...listingKeys.all, 'agent', agentId, after] as const,
@@ -79,6 +82,41 @@ export function listingsInMapOptions(
           return data.data;
         }
       : skipToken,
+  });
+}
+
+/** Tổng số nhà khớp, vì danh sách và bản đồ chỉ tải một phần. */
+export function countOptions(
+  { sort: _sort, ...filters }: ListingFilters,
+  bbox: Bbox | null,
+  api: Api,
+) {
+  return queryOptions({
+    queryKey: listingKeys.count(filters, bbox),
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/listings/count', {
+        params: { query: { ...filters, bbox: bbox?.join(',') } },
+        signal,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data.count;
+    },
+  });
+}
+
+/** Ranh giới của bang, thành phố hoặc ZIP đang tìm. */
+export function boundaryOptions(place: ListingBoundaryQuery, api: Api) {
+  return queryOptions({
+    queryKey: listingKeys.boundary(place),
+    queryFn: async ({ signal }) => {
+      const { data, error, response } = await api.GET('/api/v1/listings/boundary', {
+        params: { query: place },
+        signal,
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data?.areas ?? null;
+    },
+    staleTime: Infinity,
   });
 }
 
@@ -442,26 +480,20 @@ export async function fetchArea(state: string, citySlug: string, zip: string | n
 export type Area = Awaited<ReturnType<typeof fetchArea>>;
 
 /** Số nhà ở phần "Nhà mới nhất" của trang chủ. */
-const NEWEST_COUNT = 3;
+const NEWEST_COUNT = 5;
 
 /** Dữ liệu trang chủ, gọi ở server. Phần nào không tải được thì là `null`. */
 export async function fetchHomePage(api: Api) {
-  const [featured, newest, areas] = await Promise.all([
-    orNull(api.GET('/api/v1/listings/featured')),
-    // Lấy dư một nhà để bỏ căn đã nằm ở đầu trang.
+  const [newest, areas] = await Promise.all([
     orNull(
       api.GET('/api/v1/listings', {
-        params: { query: { status: 'active', sort: 'newest', limit: NEWEST_COUNT + 1 } },
+        params: { query: { status: 'active', sort: 'newest', limit: NEWEST_COUNT } },
       }),
     ),
     orNull(api.GET('/api/v1/listings/areas')),
   ]);
-  const top = featured?.data ?? null;
   return {
-    featured: top,
-    newest: newest
-      ? newest.data.filter((home) => home.id !== top?.home.id).slice(0, NEWEST_COUNT)
-      : null,
+    newest: newest?.data ?? null,
     areas: areas?.data ?? [],
     totalHomes: areas?.meta.totalHomes ?? null,
     totalAreas: areas?.meta.totalAreas ?? 0,

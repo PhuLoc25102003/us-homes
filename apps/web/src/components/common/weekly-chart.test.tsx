@@ -10,14 +10,17 @@ const show = (buyers: number[]) => {
   return render(<WeeklyChart title="New clients" series={['Buyers', 'Sellers']} weeks={weeks} />);
 };
 
-it('ít khách thì nói lý do, không vẽ', () => {
-  show([1, 2, 3]);
-  expect(screen.getByText(/^8 in the last 12 weeks/)).toBeInTheDocument();
+it('chưa có ai thì nói rõ, không vẽ', () => {
+  render(
+    <WeeklyChart title="Views" series={['Views']} weeks={[{ start: '2026-10-05', values: [0] }]} />,
+  );
+  expect(screen.getByText(/^Nothing in the last 12 weeks/)).toBeInTheDocument();
   expect(screen.queryByRole('table', { hidden: true })).toBeNull();
 });
 
-it('đủ khách thì có chú thích và bảng số, tuần mới nhất đứng đầu', () => {
+it('có khách thì có tổng, chú thích và bảng số, tuần mới nhất đứng đầu', () => {
   show([4, 6, 3]);
+  expect(screen.getByText('15')).toBeInTheDocument();
   expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
     'Buyers',
     'Sellers',

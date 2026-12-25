@@ -164,8 +164,6 @@ test('public listing page is cached (ISR)', async ({ request }) => {
 test('map view shows homes, opens a popup and passes axe', async ({ page }) => {
   await stubTiles(page);
   await page.goto('/homes?city=San+Jose');
-  await page.getByRole('button', { name: 'Map', exact: true }).click();
-  await expect(page).toHaveURL(/view=map/);
   const marker = page.getByRole('region', { name: 'Map of homes' }).getByRole('button', {
     name: /^\$/,
   });
@@ -180,15 +178,43 @@ test('map view shows homes, opens a popup and passes axe', async ({ page }) => {
   expect(serious, serious.map((v) => v.id).join(', ')).toEqual([]);
 });
 
-test('map groups nearby homes and searches the area in view', async ({ page }) => {
+test('a card shows more photos without leaving the list, and a map tag closes on a second press', async ({
+  page,
+}) => {
+  await stubTiles(page);
+  await page.goto('/homes?city=San+Jose');
+  await settle(page);
+  const card = page.locator('article').first();
+  const photo = card.getByRole('img', { name: /^Photo of/ });
+  const first = await photo.getAttribute('src');
+  await card.getByRole('button', { name: 'Next photo' }).click();
+  await expect(card.getByText(/^2 of \d$/)).toBeAttached();
+  await expect(photo).not.toHaveAttribute('src', first!);
+  await card.getByRole('button', { name: 'Previous photo' }).click();
+  await expect(photo).toHaveAttribute('src', first!);
+  await expect(page).toHaveURL(/\/homes\?city=San/);
+
+  const tag = page
+    .getByRole('region', { name: 'Map of homes' })
+    .getByRole('button', { name: /Open house$/ });
+  const popup = page.locator('.maplibregl-popup');
+  await tag.click();
+  await expect(popup).toBeVisible();
+  await expect(tag).toHaveAttribute('aria-expanded', 'true');
+  await tag.click();
+  await expect(popup).toHaveCount(0);
+});
+
+test('map shows a dot for every nearby home and searches the area in view', async ({ page }) => {
   await stubTiles(page);
   await page.goto('/homes?view=map');
   const map = page.getByRole('region', { name: 'Map of homes' });
-  const clusters = map.getByRole('button', { name: /homes here/ });
-  const prices = map.getByRole('button', { name: /^\$/ });
-  await clusters.first().click();
+  // Cả nước: nhà cùng thành phố đứng sát nhau, vẫn đủ 12 căn chứ không gộp lại.
+  const homes = map.getByRole('button', { name: /^\$/ });
+  await expect(homes).toHaveCount(12);
+  await expect(homes.filter({ hasText: '$' })).toHaveCount(0);
+  await map.getByRole('button', { name: 'Zoom in', exact: true }).click();
   await expect(page).toHaveURL(/bbox=/);
-  await expect(prices).not.toHaveCount(0);
   await expect(page.getByText(/\d homes? in this map area/)).toBeVisible();
 
   // Kéo sang nơi không có nhà: bản đồ còn đó để kéo về.
@@ -207,6 +233,38 @@ test('map groups nearby homes and searches the area in view', async ({ page }) =
   await expect(page).toHaveURL(/city=Austin/);
   await expect(page).not.toHaveURL(/bbox=/);
   await expect(page.getByText('3 homes', { exact: true })).toBeVisible();
+
+  // Phóng bản đồ thì vẫn chỉ tìm trong thành phố, tới khi khách chọn tìm rộng hơn.
+  await map.getByRole('button', { name: 'Zoom in', exact: true }).click();
+  await expect(page).toHaveURL(/city=Austin.*bbox=/);
+  await map.getByRole('button', { name: /^Search outside Austin/ }).click();
+  await expect(page).not.toHaveURL(/city=/);
+  await map.getByRole('button', { name: 'Re-center map' }).click();
+  await expect(page).not.toHaveURL(/bbox=/);
+  await expect(page.getByText('12 homes', { exact: true })).toBeVisible();
+});
+
+test('the map can be hidden on a computer, and takes the whole screen on a phone', async ({
+  page,
+}) => {
+  await stubTiles(page);
+  await page.goto('/homes');
+  const map = page.getByRole('region', { name: 'Map of homes' }).first();
+  await expect(map).toBeVisible();
+  await page.getByRole('button', { name: 'Hide map' }).click();
+  await expect(map).toBeHidden();
+  await page.getByRole('button', { name: 'Show map' }).click();
+  await expect(map).toBeVisible();
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  await expect(map).toBeHidden();
+  await page.getByRole('button', { name: 'Map', exact: true }).click();
+  await expect(map).toBeVisible();
+  await expect(page.locator('article').first()).toBeHidden();
+  await settle(page);
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  await expect(page.locator('article').first()).toBeVisible();
 });
 
 test('listing detail shows similar homes in the same city', async ({ page, request }) => {
@@ -276,7 +334,7 @@ test('on a phone one button opens every filter', async ({ page }) => {
   await dialog.getByRole('textbox', { name: 'Min price' }).fill('700000');
   await expect(page).toHaveURL(/minPrice=700000/);
   await expectAccessible(page);
-  await dialog.getByRole('button', { name: 'Show homes' }).click();
+  await dialog.getByRole('button', { name: /^Show \d+ homes?$/ }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('button', { name: 'Filters 2' })).toBeFocused();
 });
@@ -302,7 +360,7 @@ test('more filters narrow the list, and an empty search says which filter to rem
   page,
 }) => {
   await page.goto('/homes?state=TX');
-  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('button', { name: /^Filters/ }).click();
   await page.getByLabel('Min square feet').fill('9000');
   await expect(page).toHaveURL(/minSqft=9000/);
   await page.getByLabel('Words in the description').fill('KITCHEN');
@@ -312,7 +370,7 @@ test('more filters narrow the list, and an empty search says which filter to rem
   const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
   expect(serious, serious.map((v) => v.id).join(', ')).toEqual([]);
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'More 2' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Filters 2' })).toBeFocused();
   await page.getByRole('button', { name: /^Remove filter: 9,000\+ sqft \(\d+ homes?\)$/ }).click();
   await expect(page).not.toHaveURL(/minSqft/);
   await expect(page.locator('article').first()).toContainText('TX');
@@ -574,6 +632,14 @@ test('a buyer writes a note and compares saved homes', async ({ page }) => {
   await cards.nth(0).getByRole('button', { name: 'Add notes' }).click();
   await expect(page).toHaveURL(/\/account\/saved\?notes=\w+$/);
   await expect(notes.getByLabel('Your note')).toBeFocused();
+  // Ghi chú dài thì cuộn bên trong ô, không đẩy phần bên dưới đi.
+  const noteBox = notes.getByLabel('Your note');
+  // `offsetHeight` không đổi theo hiệu ứng phóng to lúc hộp thoại mở ra.
+  const noteHeight = () => noteBox.evaluate((box: HTMLElement) => box.offsetHeight);
+  const emptyHeight = await noteHeight();
+  await noteBox.fill('line\n'.repeat(30));
+  expect(await noteHeight()).toBe(emptyHeight);
+  await noteBox.fill('');
   await page.keyboard.type(`Quiet street, small yard ${'x'.repeat(200)}`);
   const mark = (item: string, name: string) =>
     notes.getByRole('group', { name: item }).getByRole('button', { name });
@@ -673,41 +739,21 @@ test('a buyer writes a note and compares saved homes', async ({ page }) => {
 test.describe('home page', () => {
   test('shows homes from the API and is cached (ISR)', async ({ page, request }) => {
     await page.goto('/');
-    await expect(page.getByRole('link', { name: 'View this home' })).toHaveAttribute(
-      'href',
-      /^\/homes\/ca\/san-jose\/123-willow-glen-way/,
-    );
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Find a home you will love' }),
+    ).toBeVisible();
     await expect(page.getByRole('link', { name: 'See all 12 homes' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Newest homes' }).locator('article')).toHaveCount(
-      3,
+      5,
     );
     await expect(page.getByRole('link', { name: /Austin.*3 homes from \$540,000/ })).toBeVisible();
     // Bản cache quá 60 giây thì lần đầu trả `STALE` và dựng lại ở nền, xong mới là `HIT`.
     await expect.poll(async () => (await request.get('/')).headers()['x-nextjs-cache']).toBe('HIT');
   });
 
-  test('the sun moves by drag and by keyboard', async ({ page }) => {
-    await page.goto('/');
-    await settle(page);
-    const slider = page.getByRole('slider', { name: 'Sun position' });
-    const sun = page.getByTestId('sun');
-    const box = (await sun.boundingBox())!;
-    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-    await page.mouse.move(x + 300, y, { steps: 5 });
-    await page.mouse.up();
-    const moved = (await sun.boundingBox())!;
-    expect(moved.x - box.x).toBeCloseTo(300, -1);
-
-    const before = Number(await slider.inputValue());
-    await slider.press('ArrowLeft');
-    expect(Number(await slider.inputValue())).toBeLessThan(before);
-  });
-
   test('shows the agents and the licensed brokerage', async ({ page }) => {
     await page.goto('/');
-    const agents = page.getByRole('region', { name: 'Our agents' });
+    const agents = page.getByRole('region', { name: 'Talk to a local agent' });
     await expect(agents.getByRole('heading', { level: 3 })).toHaveCount(3);
     await expect(page.getByRole('contentinfo')).toContainText('Demo Realty, CA license DEMO-0001');
   });
@@ -840,6 +886,8 @@ test('select lists open in place, work by keyboard and pass axe', async ({ page 
   const sort = page.getByRole('combobox', { name: 'Sort' });
   // Mở danh sách thì phần còn lại ẩn với trình đọc màn hình, nên tìm tiêu đề bằng CSS.
   const title = page.locator('h1');
+  // Khung chờ cũng có tiêu đề; đợi trang thật thay nó.
+  await expect(title).toHaveCount(1);
   const before = await title.boundingBox();
   await sort.click();
   await expect(page.getByRole('option', { selected: true })).toBeVisible();
@@ -1243,6 +1291,11 @@ test('all photos open full screen, move with the keyboard and return focus', asy
   await page.goto('/homes');
   await page.getByRole('main').getByRole('listitem').getByRole('link').first().click();
   const open = page.getByRole('button', { name: /^See all \d+ photos$/ });
+  await settle(page);
+  // Mũi tên trên ảnh lớn đổi ảnh ngay trong trang.
+  await page.getByRole('main').getByRole('button', { name: 'Next photo' }).first().click();
+  await expect(page.getByText(/^2 of \d+$/).first()).toBeAttached();
+  await page.getByRole('main').getByRole('button', { name: 'Previous photo' }).first().click();
   await open.click();
   const viewer = page.getByRole('dialog');
   await expect(viewer.getByText(/^1 of \d+$/)).toBeVisible();
@@ -1259,7 +1312,8 @@ test('all photos open full screen, move with the keyboard and return focus', asy
 test('a buyer searches by monthly cost and the home page agrees', async ({ page }) => {
   await page.goto('/homes');
   await settle(page);
-  await page.getByRole('button', { name: 'Monthly cost' }).click();
+  // Màn 1280 px: điều kiện này nằm trong hộp "Filters".
+  await page.getByRole('button', { name: /^Filters/ }).click();
   await page.getByLabel(/^Most you want to pay per month/).fill('6000');
   await page.getByLabel(/^Down payment/).fill('90000');
   await expect(page).toHaveURL(/maxMonthly=6000&downUsd=90000/);
@@ -1290,7 +1344,7 @@ test('the home page of a listing shows facts, a map on scroll and directions', a
   await expect(page.getByText('Price per sqft')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Map of homes' })).toHaveCount(0);
   await page.getByRole('heading', { name: 'Location' }).scrollIntoViewIfNeeded();
-  await expect(page.getByRole('region', { name: 'Map of homes' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Map of homes' }).first()).toBeVisible();
   await expect(page.getByRole('link', { name: /^Get directions/ })).toHaveAttribute(
     'href',
     /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=/,
@@ -1400,33 +1454,17 @@ test('someone already logged in never sees the log in and sign up forms', async 
   await expect(page).toHaveURL(/\/sell$/);
 });
 
-test('the landing page opens one home at a time and shows the city being pointed at', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
+test('a home can be saved and a city opened from the landing page', async ({ page }) => {
   await page.goto('/');
-  const homes = page.getByRole('region', { name: 'Newest homes' }).getByRole('listitem');
-  await expect(homes).toHaveCount(3);
-  // Ô đang mở là ô rộng hơn hẳn các ô còn lại.
-  const open = () =>
-    homes.evaluateAll((items) => {
-      const widths = items.map((item) => item.getBoundingClientRect().width);
-      const narrowest = Math.min(...widths);
-      return widths.flatMap((width, index) => (width > narrowest * 2 ? [index] : []));
-    });
-  await expect.poll(open).toEqual([0]);
-  await homes.nth(2).hover();
-  await expect.poll(open).toEqual([2]);
-  await page.mouse.move(0, 0);
-  await expect.poll(open).toEqual([0]);
-  await homes.nth(0).getByRole('link').focus();
-  await page.keyboard.press('Tab');
-  await expect.poll(open).toEqual([1]);
+  const homes = page.getByRole('region', { name: 'Newest homes' });
+  await expect(async () => {
+    await homes.getByRole('button', { name: 'Save home' }).first().click();
+    await expect(page.getByRole('dialog')).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
 
   const areas = page.getByRole('region', { name: 'Browse by area' });
-  await areas.getByRole('link', { name: /^Seattle/ }).hover();
-  await expect(areas.getByRole('img')).toHaveCount(1);
-  await expect(areas.getByRole('img', { name: /Seattle/ })).toBeVisible();
-  await areas.getByRole('link', { name: /^Miami/ }).focus();
-  await expect(areas.getByRole('img', { name: /Miami/ })).toBeVisible();
+  await areas.getByRole('link', { name: /^Seattle/ }).click();
+  await expect(page).toHaveURL(/\/wa\/seattle$/);
 });

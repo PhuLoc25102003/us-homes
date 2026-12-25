@@ -134,6 +134,18 @@ export const listingRelaxQuerySchema = listingFiltersSchema
   .extend({ bbox: bboxSchema.optional() });
 export type ListingRelaxQuery = z.infer<typeof listingRelaxQuerySchema>;
 
+/** Nơi cần vẽ ranh giới. Thành phố phải kèm bang vì nhiều bang có thành phố trùng tên. */
+export const listingBoundaryQuerySchema = listingFiltersSchema.pick({
+  state: true,
+  city: true,
+  zip: true,
+});
+export type ListingBoundaryQuery = z.infer<typeof listingBoundaryQuerySchema>;
+
+/** Toạ độ như `MultiPolygon` của GeoJSON: nhiều mảnh, mỗi mảnh nhiều vòng, mỗi điểm `[kinh độ, vĩ độ]`. */
+export const multiPolygonSchema = z.array(z.array(z.array(z.array(z.number()))));
+export type MultiPolygonCoordinates = z.infer<typeof multiPolygonSchema>;
+
 /** Dữ liệu card: không trả mô tả dài hay toàn bộ ảnh. */
 export const listingCardSchema = z.object({
   id: z.string(),
@@ -152,6 +164,8 @@ export const listingCardSchema = z.object({
   hoaMonthlyUsd: z.number().nullable().default(null),
   propertyTaxYearlyUsd: z.number().nullable().default(null),
   coverPhotoUrl: z.string().nullable(),
+  /** Vài ảnh đầu, ảnh bìa đứng trước, để lướt ngay trên thẻ. */
+  photoUrls: z.array(z.string()).default([]),
   listedAt: z.string(),
   /** Số tiền đã giảm so với giá 14 ngày trước, `null` khi không giảm hoặc nhà không còn bán. */
   priceCutUsd: z.number().nullable().default(null),
@@ -205,13 +219,6 @@ export const listingDetailSchema = listingCardSchema.extend({
     .nullable(),
 });
 export type ListingDetail = z.infer<typeof listingDetailSchema>;
-
-/** Nhà ở đầu trang chủ. `photos` chỉ có khi nhà đủ cặp ảnh ngày và đêm chụp cùng một góc. */
-export const featuredHomeSchema = z.object({
-  home: listingCardSchema,
-  photos: z.object({ day: z.string(), night: z.string() }).nullable(),
-});
-export type FeaturedHome = z.infer<typeof featuredHomeSchema>;
 
 /** Một thành phố đang có nhà bán. */
 /** Một thành phố đang có nhà bán. `photoUrl` là ảnh của nhà mới nhất ở đó. */
@@ -381,7 +388,7 @@ export const MAX_LISTING_PHOTOS = 40;
 export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 
 /** Trang chủ đổi giữa ảnh `day` và ảnh `night` của cùng một căn nhà. */
-export const PHOTO_LIGHTS = ['day', 'night'] as const;
+const PHOTO_LIGHTS = ['day', 'night'] as const;
 const photoLightSchema = z.enum(PHOTO_LIGHTS).nullable();
 export type PhotoLight = z.infer<typeof photoLightSchema>;
 
@@ -421,13 +428,17 @@ export const listingPageSchema = z.object({
 export type ListingPage = z.infer<typeof listingPageSchema>;
 export const listingListResponseSchema = envelope(z.array(listingCardSchema));
 /** Bỏ riêng `filter` thì có `count` nhà. Nhiều nhà trước, không có dòng nào bằng 0. */
+export const listingCountResponseSchema = envelope(z.object({ count: z.number() }));
+/** `null` khi không có ranh giới cho nơi đó. */
+export const listingBoundaryResponseSchema = envelope(
+  z.object({ areas: multiPolygonSchema }).nullable(),
+);
 export const listingRelaxResponseSchema = envelope(
   z.array(z.object({ filter: z.enum(FILTER_NAMES), count: z.number() })),
 );
 export type RelaxedFilter = z.infer<typeof listingRelaxResponseSchema>['data'][number];
 export const listingDetailResponseSchema = envelope(listingDetailSchema);
 /** `data` là `null` khi chưa có nhà nào đang bán. */
-export const featuredHomeResponseSchema = envelope(featuredHomeSchema.nullable());
 /** `meta` đếm mọi nhà và mọi thành phố đang bán, kể cả thành phố không có trong `data`. */
 export const listingAreasResponseSchema = z.object({
   data: z.array(listingAreaSchema),

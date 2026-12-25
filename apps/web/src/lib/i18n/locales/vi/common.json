@@ -18,6 +18,7 @@
     "theme": "Đổi nền sáng hoặc tối",
     "dark": "Nền tối",
     "light": "Nền sáng",
+    "workspace": "Quản lý",
     "accountMenu": "Menu tài khoản",
     "language": "Ngôn ngữ",
     "languageNow": "Ngôn ngữ: {{name}}"
@@ -27,11 +28,7 @@
     "subtitle": "Tìm nhà đang bán trên khắp nước Mỹ.",
     "placeholder": "Thử San Jose hoặc 95112",
     "submit": "Tìm nhà",
-    "night": "Xem nhà ban đêm",
-    "day": "và ban ngày",
-    "dragSun": "Kéo mặt trời ngang qua căn nhà",
-    "sun": "Vị trí mặt trời",
-    "viewHome": "Xem căn nhà này",
+    "submitShort": "Tìm",
     "newest": "Nhà mới nhất",
     "seeAll": "Xem tất cả nhà",
     "seeAllCount_other": "Xem tất cả {{count}} căn nhà",
@@ -41,7 +38,8 @@
     "areas": "Tìm theo khu vực",
     "areaHomes_other": "{{count}} căn, giá từ {{price}}",
     "photoCredits": "Ảnh:",
-    "allAreas_other": "Xem tất cả {{count}} khu vực"
+    "allAreas_other": "Xem tất cả {{count}} khu vực",
+    "agents": "Trò chuyện với agent địa phương"
   },
   "search": {
     "title": "Nhà đang bán",
@@ -57,7 +55,9 @@
     "view": "Kiểu xem",
     "relaxHint": "Bỏ một điều kiện lọc để thấy nhà:",
     "mapArea": "Vùng trên bản đồ",
-    "relax": "Bỏ điều kiện:"
+    "relax": "Bỏ điều kiện:",
+    "hideMap": "Ẩn bản đồ",
+    "showMap": "Hiện bản đồ"
   },
   "filters": {
     "label": "Bộ lọc",
@@ -116,7 +116,8 @@
     "downUsdHint": "Để trống nghĩa là 20% giá nhà. Vay {{years}} năm, lãi suất {{rate}}%.",
     "monthlyUpTo": "Tối đa {{price}}/tháng",
     "monthlyWithDown": "Tối đa {{price}}/tháng, trả trước {{down}}",
-    "show": "Xem nhà"
+    "show": "Xem nhà",
+    "showCount_other": "Xem {{count}} căn nhà"
   },
   "listing": {
     "beds_other": "{{count}} PN",
@@ -131,6 +132,12 @@
     "save": "Lưu nhà",
     "unsave": "Bỏ khỏi nhà đã lưu",
     "photoAlt": "Ảnh của {{address}}",
+    "photosOf": "Ảnh của {{address}}",
+    "tags": {
+      "new": "Mới đăng",
+      "openHouse": "Mở cửa xem nhà",
+      "priceCut": "Giảm giá"
+    },
     "noPhoto": "Chưa có ảnh",
     "monthly": "Khoảng {{price}} mỗi tháng",
     "attribution": "Tin đăng do {{source}} cung cấp.",
@@ -366,9 +373,10 @@
     "filterHomes": "Lọc những căn này",
     "from": "Giá từ",
     "openHouses": "Ngày mở cửa xem nhà",
-    "states": "Đi tới một bang",
+    "states": "Bang",
     "showState_other": "Xem tất cả {{count}} thành phố ở {{state}}",
-    "foldState": "Thu gọn {{state}}"
+    "foldState": "Thu gọn {{state}}",
+    "allStates": "Tất cả bang"
   },
   "footer": {
     "equal": "Cơ hội nhà ở bình đẳng",
@@ -459,11 +467,11 @@
     "scrollZoom": "Giữ Ctrl và cuộn để phóng to, thu nhỏ bản đồ",
     "scrollZoomMac": "Giữ ⌘ và cuộn để phóng to, thu nhỏ bản đồ",
     "touchMove": "Dùng hai ngón tay để di chuyển bản đồ",
-    "cluster": "{{count}} căn nhà ở đây. Phóng to",
     "count_other": "{{count}} căn nhà trong vùng bản đồ này",
-    "limit": "Đang hiện {{count}} căn. Phóng to để xem phần còn lại.",
     "empty": "Không có nhà trong vùng này. Hãy di chuyển hoặc thu nhỏ bản đồ.",
-    "showAll": "Xem nhà ở mọi khu vực"
+    "recenter": "Căn lại bản đồ",
+    "outside": "Tìm cả ngoài {{place}}",
+    "shown": "{{shown}} trên {{total}} căn nhà trên bản đồ"
   },
   "agents": {
     "title": "Đội ngũ agent",
@@ -539,6 +547,8 @@
     "mfaAction": "Cài đặt đăng nhập hai bước",
     "staff": "Nhân viên",
     "work": "Công việc",
+    "closeMenu": "Thu gọn menu",
+    "openMenu": "Mở rộng menu",
     "personal": "Cá nhân",
     "more": "Thêm",
     "short": {
@@ -563,8 +573,6 @@
     "replyHint": "Một nửa được trả lời nhanh hơn, tính {{count}} ngày qua",
     "replyNone": "Hiện ra sau khi bạn đánh dấu đã liên hệ cho một tin mới",
     "weekly": "Khách mới theo tuần",
-    "tooFew": "{{count}} trong 12 tuần qua. Biểu đồ hiện khi có đủ {{min}}, để một tuần vắng không bị hiểu nhầm là xu hướng.",
-    "thisWeek": "Tuần này",
     "asTable": "Xem số liệu",
     "week": "Tuần bắt đầu",
     "workload": "Người mua theo agent",
@@ -588,12 +596,25 @@
     "allTours": "Xem tất cả lịch hẹn",
     "allStaff": "Xem tất cả nhân viên",
     "dueHint": "Đã tới ngày hẹn gọi lại cho họ.",
-    "allDue": "Xem mọi người cần gọi lại"
+    "allDue": "Xem mọi người cần gọi lại",
+    "noneYet": "12 tuần qua chưa có gì. Có người đầu tiên là biểu đồ hiện.",
+    "lastWeeks": "trong {{count}} tuần qua",
+    "newClients": "Khách mới tuần này",
+    "views": "Lượt xem nhà tuần này",
+    "viewsWeekly": "Lượt xem nhà theo tuần",
+    "lastWeek": "Tuần trước: {{value}}",
+    "funnel": {
+      "title": "Khách mua đi tới đâu",
+      "hint": "Khách mua nhắn trong {{count}} ngày qua.",
+      "wrote": "Đã nhắn",
+      "answered": "Đã được trả lời",
+      "toured": "Đã hẹn xem nhà",
+      "bought": "Đã mua"
+    }
   },
   "siteOverview": {
     "homes": "Nhà đang bán",
     "homesHint": "Do nhân viên đăng, không tính nguồn MLS",
-    "accounts": "Tài khoản mới",
     "noMfaHint": "Trang làm việc bị đóng cho tới khi họ bật đăng nhập hai bước.",
     "locked": "Tài khoản bị khóa",
     "lockedHint": "Không đăng nhập được",
@@ -606,7 +627,9 @@
     "noMfa_other": "{{count}} nhân viên chưa làm việc được",
     "noMfaAction": "Xem là ai",
     "noMfaAll": "Xem tất cả {{count}} người",
-    "allBrokerages": "Xem tất cả {{count}} công ty"
+    "allBrokerages": "Xem tất cả {{count}} công ty",
+    "accountsThisWeek": "Tài khoản mới tuần này",
+    "ready": "{{ready}} trên {{count}} nhân viên làm việc được"
   },
   "brokerages": {
     "title": "Công ty môi giới",
@@ -1111,12 +1134,6 @@
     "altHint": "Bếp có đảo bằng đá",
     "position": "Vị trí",
     "first": "1, ảnh bìa",
-    "light": "Chụp lúc",
-    "lights": {
-      "none": "Chưa chọn",
-      "day": "Ban ngày",
-      "night": "Ban đêm"
-    },
     "saved": "Đã lưu ảnh.",
     "saveError": "Không lưu được ảnh. Vui lòng thử lại.",
     "remove": "Xóa",

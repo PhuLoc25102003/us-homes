@@ -14,14 +14,14 @@ interface Props {
   /** Nơi đang xem. `null` (tìm không ra nơi nào) thì giữ nơi vừa xem. */
   active: string | null;
   sizes: string;
-  /** Kích thước và màu của mặt trời khi nơi đó chưa có ảnh. */
+  /** Kích thước, và màu khi nơi đó chưa có ảnh. */
   className?: string;
 }
 
 /**
- * Mặt trời cho thấy một thành phố ban ngày. Đổi nơi thì mặt trời mới lướt ngang, che dần mặt trời cũ.
+ * Ảnh lớn của nơi đang được chỉ tới trong danh sách bên cạnh. Đổi nơi thì ảnh mới hiện dần lên ảnh cũ.
  */
-export function AreaSun({ areas, active, sizes, className }: Props) {
+export function AreaStage({ areas, active, sizes, className }: Props) {
   const { t } = useTranslation();
   // Theo thứ tự xem, nơi đang xem ở cuối. Nơi ngay trước đó nằm dưới để nơi mới che lên.
   const [seen, setSeen] = useState(active ? [active] : []);
@@ -32,16 +32,16 @@ export function AreaSun({ areas, active, sizes, className }: Props) {
   const previous = seen.at(-2);
 
   return (
-    <div className={cn('relative aspect-square overflow-hidden rounded-full', className)}>
+    <div className={cn('relative overflow-hidden rounded-2xl', className)}>
       {areas
         .filter(({ path }) => areas.length <= PRELOAD || seen.includes(path))
         .map(({ path, city, photo }) => (
           <div
             key={path}
             className={cn(
-              'absolute inset-0 rounded-full bg-inherit',
+              'absolute inset-0 rounded-2xl bg-inherit',
               path === current && 'z-20',
-              path === current && previous && 'animate-eclipse',
+              path === current && previous && 'modal-fade',
               path === previous && 'z-10',
               path !== current && path !== previous && 'opacity-0',
             )}

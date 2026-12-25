@@ -2,9 +2,12 @@ import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
 import { createSearchParamsCache } from 'nuqs/server';
 import { Suspense } from 'react';
-import { listingsInfiniteOptions, listingsInMapOptions } from '@/features/listings/queries';
-import { ListingGridSkeleton } from '@/features/listings/components/listing-grid';
-import { SearchResults } from '@/features/listings/components/search-results';
+import {
+  countOptions,
+  listingsInfiniteOptions,
+  listingsInMapOptions,
+} from '@/features/listings/queries';
+import { SearchResults, SearchSkeleton } from '@/features/listings/components/search-results';
 import { searchParsers, toFilters } from '@/features/listings/search-params';
 import { publicApi } from '@/lib/api/server';
 import { requireLocale } from '@/lib/i18n/params';
@@ -36,8 +39,12 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
   const filters = toFilters(state);
   const api = publicApi({ revalidate: 60, tags: ['listings'] });
   const queryClient = getQueryClient();
-  if (state.bbox) await queryClient.prefetchQuery(listingsInMapOptions(filters, state.bbox, api));
-  else await queryClient.prefetchInfiniteQuery(listingsInfiniteOptions(filters, api));
+  await Promise.all([
+    queryClient.prefetchQuery(countOptions(filters, state.bbox, api)),
+    state.bbox
+      ? queryClient.prefetchQuery(listingsInMapOptions(filters, state.bbox, api))
+      : queryClient.prefetchInfiniteQuery(listingsInfiniteOptions(filters, api)),
+  ]);
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <SearchResults />
@@ -53,9 +60,8 @@ export default async function HomesPage({ params, searchParams }: PageProps<'/[l
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="font-display text-city font-light text-balance">{t('search.title')}</h1>
-      <Suspense fallback={<ListingGridSkeleton />}>
+    <div data-full-bleed="wide">
+      <Suspense fallback={<SearchSkeleton title={t('search.title')} />}>
         <Results searchParams={searchParams} />
       </Suspense>
     </div>

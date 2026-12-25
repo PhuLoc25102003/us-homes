@@ -12,6 +12,7 @@ export const Popover = PopoverPrimitive.Root;
 /** Neo bảng vào một phần tử khác nút mở, như ô nhập. */
 export const PopoverAnchor = PopoverPrimitive.Anchor;
 export const PopoverTrigger = PopoverPrimitive.Trigger;
+export const PopoverClose = PopoverPrimitive.Close;
 
 export function PopoverContent({
   className,

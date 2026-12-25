@@ -3,8 +3,9 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { NuqsTestingAdapter, type OnUrlUpdateFunction } from 'nuqs/adapters/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listingKeys } from '../queries';
-import { SearchFilters } from './search-filters';
+import { AppliedFilters, ClearFilters, SearchFilters } from './search-filters';
 
+const original = window.matchMedia('');
 const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
 const open = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 const minPrice = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Min price' });
@@ -25,6 +26,8 @@ function renderFilters(searchParams = '', areas = AREAS) {
     <QueryClientProvider client={client}>
       <NuqsTestingAdapter hasMemory searchParams={searchParams} onUrlUpdate={onUrlUpdate}>
         <SearchFilters />
+        <AppliedFilters />
+        <ClearFilters />
       </NuqsTestingAdapter>
     </QueryClientProvider>,
   );
@@ -34,6 +37,7 @@ function renderFilters(searchParams = '', areas = AREAS) {
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
   vi.useRealTimers();
+  vi.mocked(window.matchMedia).mockReset().mockReturnValue(original);
   onUrlUpdate.mockReset();
 });
 
@@ -66,7 +70,7 @@ describe('SearchFilters', () => {
 
   it('kéo thanh giá theo nấc, nút hiện điều kiện đang lọc', async () => {
     renderFilters('?minPrice=100000');
-    open(/From \$100K/);
+    open(/^Price: ?From \$100K/);
     const [low, high] = screen.getAllByRole('slider');
     expect(low).toHaveAttribute('aria-valuetext', '$100K');
     expect(high).toHaveAttribute('aria-valuetext', 'No max');
@@ -131,14 +135,14 @@ describe('SearchFilters', () => {
     expect(queries().at(-1)).toBe('?zip=95125');
   });
 
-  it('bảng More: năm gõ dở không lọc và không mất chữ, nút đếm điều kiện', async () => {
+  it('năm gõ dở không lọc và không mất chữ, nút Filters đếm điều kiện', async () => {
     renderFilters('?maxHoa=0');
-    open('More 1');
+    open('Filters 1');
     const year = screen.getByRole('textbox', { name: 'Built in or after' });
     type(year, '1990');
     await wait(500);
     expect(queries().at(-1)).toBe('?maxHoa=0&minYear=1990');
-    expect(screen.getByRole('button', { name: 'More 2' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Filters 2', hidden: true })).toBeInTheDocument();
     type(year, '199');
     await wait(500);
     expect(queries().at(-1)).toBe('?maxHoa=0');
@@ -156,11 +160,39 @@ describe('SearchFilters', () => {
     expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
   });
 
-  it('màn hẹp: một nút mở mọi điều kiện, kèm số đang bật', () => {
+  it('bấm nhãn của một điều kiện thì chỉ bỏ điều kiện đó', async () => {
+    renderFilters('?beds=3&minYear=1990');
+    open(/^Remove filter: ?Built 1990 or later/);
+    await wait(100);
+    expect(queries().at(-1)).toBe('?beds=3');
+  });
+
+  it('một nút mở mọi điều kiện, kèm số đang bật', () => {
     renderFilters('?beds=3&minPrice=100000&minYear=1990');
     open('Filters 3');
     const dialog = screen.getByRole('dialog', { name: 'Filters' });
     expect(within(dialog).getByRole('textbox', { name: 'Min price' })).toHaveValue('100000');
     expect(within(dialog).getByRole('button', { name: 'Clear filters' })).toBeInTheDocument();
+  });
+
+  it('màn rộng thì hộp Filters không lặp lại điều kiện đã có nút riêng trên thanh', () => {
+    vi.mocked(window.matchMedia).mockImplementation(
+      (query) => ({ ...original, matches: !query.includes('96rem') }) as MediaQueryList,
+    );
+    renderFilters('?beds=3&minPrice=100000&minYear=1990&maxMonthly=4000');
+    open('Filters 2');
+    const dialog = within(screen.getByRole('dialog', { name: 'Filters' }));
+    expect(dialog.queryByRole('textbox', { name: 'Min price' })).not.toBeInTheDocument();
+    expect(dialog.queryByRole('radio', { name: '3+' })).not.toBeInTheDocument();
+    expect(dialog.getByRole('textbox', { name: /^Most you want to pay/ })).toHaveValue('4000');
+    expect(dialog.getByRole('textbox', { name: 'Built in or after' })).toHaveValue('1990');
+  });
+
+  it('bấm lại ô đang chọn thì bỏ điều kiện đó', async () => {
+    renderFilters('?beds=3&minYear=1990');
+    open('Filters 2');
+    fireEvent.click(screen.getAllByRole('radio', { name: '3+' })[0]!);
+    await wait(100);
+    expect(queries().at(-1)).toBe('?minYear=1990');
   });
 });

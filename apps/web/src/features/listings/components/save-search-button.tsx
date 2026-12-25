@@ -31,7 +31,7 @@ export function SaveSearchButton({ filters }: { filters: SavedSearchFilters }) {
     },
   });
   return (
-    <Button variant="ghost" loading={save.isPending} onClick={() => save.mutate(filters)}>
+    <Button loading={save.isPending} onClick={() => save.mutate(filters)}>
       <Bookmark aria-hidden className="size-4" />
       {t('searches.save')}
     </Button>

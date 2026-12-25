@@ -18,6 +18,7 @@
     "theme": "Magpalit sa maliwanag o madilim",
     "dark": "Madilim",
     "light": "Maliwanag",
+    "workspace": "Pamamahala",
     "accountMenu": "Menu ng iyong account",
     "language": "Wika",
     "languageNow": "Wika: {{name}}"
@@ -27,11 +28,7 @@
     "subtitle": "Maghanap ng mga ibinebentang bahay sa buong United States.",
     "placeholder": "Subukan ang San Jose o 95112",
     "submit": "Maghanap ng bahay",
-    "night": "Tingnan ito sa gabi",
-    "day": "at sa araw",
-    "dragSun": "I-drag ang araw sa tapat ng bahay",
-    "sun": "Posisyon ng araw",
-    "viewHome": "Tingnan ang bahay na ito",
+    "submitShort": "Hanapin",
     "newest": "Mga pinakabagong bahay",
     "seeAll": "Tingnan ang lahat ng bahay",
     "seeAllCount_one": "Tingnan ang {{count}} bahay",
@@ -44,7 +41,8 @@
     "areaHomes_other": "{{count}} bahay mula {{price}}",
     "photoCredits": "Mga larawan:",
     "allAreas_one": "Tingnan ang {{count}} lugar",
-    "allAreas_other": "Tingnan ang lahat ng {{count}} lugar"
+    "allAreas_other": "Tingnan ang lahat ng {{count}} lugar",
+    "agents": "Makipag-usap sa lokal na agent"
   },
   "search": {
     "title": "Mga ibinebentang bahay",
@@ -61,7 +59,9 @@
     "view": "Paraan ng pagtingin",
     "relaxHint": "Mag-alis ng isang filter para makakita ng mga bahay:",
     "mapArea": "Sakop ng mapa",
-    "relax": "Alisin ang filter:"
+    "relax": "Alisin ang filter:",
+    "hideMap": "Itago ang mapa",
+    "showMap": "Ipakita ang mapa"
   },
   "filters": {
     "label": "Mga filter",
@@ -120,7 +120,9 @@
     "downUsdHint": "Kapag blangko, 20% ng presyo. Loan na {{years}} taon sa {{rate}}%.",
     "monthlyUpTo": "Hanggang {{price}}/buwan",
     "monthlyWithDown": "Hanggang {{price}}/buwan, {{down}} ang down",
-    "show": "Ipakita ang mga bahay"
+    "show": "Ipakita ang mga bahay",
+    "showCount_one": "Ipakita ang {{count}} bahay",
+    "showCount_other": "Ipakita ang {{count}} bahay"
   },
   "listing": {
     "beds_one": "{{count}} kuwarto",
@@ -136,6 +138,12 @@
     "save": "I-save ang bahay",
     "unsave": "Alisin sa naka-save",
     "photoAlt": "Larawan ng {{address}}",
+    "photosOf": "Mga litrato ng {{address}}",
+    "tags": {
+      "new": "Bago",
+      "openHouse": "Open house",
+      "priceCut": "Bumaba ang presyo"
+    },
     "noPhoto": "Walang larawan",
     "monthly": "Mga {{price}} kada buwan",
     "attribution": "Listing mula sa {{source}}.",
@@ -376,10 +384,11 @@
     "filterHomes": "I-filter ang mga bahay na ito",
     "from": "Presyo mula",
     "openHouses": "Mga open house",
-    "states": "Pumunta sa isang estado",
+    "states": "Estado",
     "showState_one": "Ipakita ang {{count}} lungsod sa {{state}}",
     "showState_other": "Ipakita ang lahat ng {{count}} lungsod sa {{state}}",
-    "foldState": "Bawasan ang ipinapakita sa {{state}}"
+    "foldState": "Bawasan ang ipinapakita sa {{state}}",
+    "allStates": "Lahat ng estado"
   },
   "footer": {
     "equal": "Pantay na Oportunidad sa Pabahay",
@@ -471,12 +480,12 @@
     "scrollZoom": "Gamitin ang Ctrl + scroll para i-zoom ang mapa",
     "scrollZoomMac": "Gamitin ang ⌘ + scroll para i-zoom ang mapa",
     "touchMove": "Gumamit ng dalawang daliri para igalaw ang mapa",
-    "cluster": "{{count}} bahay dito. Mag-zoom in",
     "count_one": "{{count}} bahay sa bahaging ito ng mapa",
     "count_other": "{{count}} bahay sa bahaging ito ng mapa",
-    "limit": "Ipinapakita ang {{count}} bahay. Mag-zoom in para makita ang iba.",
     "empty": "Walang bahay sa bahaging ito ng mapa. Igalaw ang mapa o mag-zoom out.",
-    "showAll": "Ipakita ang mga bahay sa lahat ng lugar"
+    "recenter": "Igitna ulit ang mapa",
+    "outside": "Maghanap sa labas ng {{place}}",
+    "shown": "{{shown}} sa {{total}} bahay ang nasa mapa"
   },
   "agents": {
     "title": "Mga agent namin",
@@ -555,6 +564,8 @@
     "mfaAction": "I-set up ang two-step login",
     "staff": "Staff",
     "work": "Trabaho",
+    "closeMenu": "Paliitin ang menu",
+    "openMenu": "Palakihin ang menu",
     "personal": "Personal",
     "more": "Iba pa",
     "short": {
@@ -579,8 +590,6 @@
     "replyHint": "Mas mabilis ang sagot sa kalahati, nakaraang {{count}} araw",
     "replyNone": "Lalabas pagkatapos mong markahan ang bagong mensahe na nakontak na",
     "weekly": "Mga bagong kliyente kada linggo",
-    "tooFew": "{{count}} sa nakaraang 12 linggo. Lalabas ang chart kapag umabot sa {{min}}, para hindi mapagkamalang trend ang isang tahimik na linggo.",
-    "thisWeek": "Ngayong linggo",
     "asTable": "Tingnan ang mga numero",
     "week": "Linggong nagsimula sa",
     "workload": "Mga buyer kada agent",
@@ -608,12 +617,25 @@
     "allTours": "Tingnan ang lahat ng tour",
     "allStaff": "Tingnan ang lahat ng staff",
     "dueHint": "Dumating na ang araw ng pagtawag sa kanila.",
-    "allDue": "Tingnan ang lahat ng tatawagan"
+    "allDue": "Tingnan ang lahat ng tatawagan",
+    "noneYet": "Wala pa sa huling 12 linggo. Lalabas ang chart kapag may una na.",
+    "lastWeeks": "sa huling {{count}} linggo",
+    "newClients": "Mga bagong kliyente ngayong linggo",
+    "views": "Mga tumingin sa bahay ngayong linggo",
+    "viewsWeekly": "Mga tumingin sa bahay kada linggo",
+    "lastWeek": "{{value}} noong nakaraang linggo",
+    "funnel": {
+      "title": "Hanggang saan umabot ang mga bumibili",
+      "hint": "Mga bumibiling sumulat sa huling {{count}} araw.",
+      "wrote": "Sumulat",
+      "answered": "Nasagot",
+      "toured": "May oras ng bisita",
+      "bought": "Bumili"
+    }
   },
   "siteOverview": {
     "homes": "Mga ibinebentang bahay",
     "homesHint": "Idinagdag ng staff, hindi kasama ang mga MLS feed",
-    "accounts": "Mga bagong account",
     "noMfaHint": "Mananatiling sarado ang mga work page hanggang i-on nila ang two-step login.",
     "locked": "Mga naka-lock na account",
     "lockedHint": "Hindi makapag-log in",
@@ -627,7 +649,9 @@
     "noMfa_other": "{{count}} staff ang hindi pa makapagtrabaho",
     "noMfaAction": "Tingnan kung sino",
     "noMfaAll": "Tingnan ang lahat ng {{count}} tao",
-    "allBrokerages": "Tingnan ang lahat ng {{count}} brokerage"
+    "allBrokerages": "Tingnan ang lahat ng {{count}} brokerage",
+    "accountsThisWeek": "Mga bagong account ngayong linggo",
+    "ready": "{{ready}} sa {{count}} staff ang puwede nang magtrabaho"
   },
   "brokerages": {
     "title": "Mga brokerage",
@@ -1142,12 +1166,6 @@
     "altHint": "Kusinang may batong isla",
     "position": "Posisyon",
     "first": "1, cover",
-    "light": "Kinunan",
-    "lights": {
-      "none": "Hindi nakatakda",
-      "day": "Sa araw",
-      "night": "Sa gabi"
-    },
     "saved": "Na-save ang mga larawan.",
     "saveError": "Hindi ma-save ang mga larawan. Pakisubukan ulit.",
     "remove": "Burahin",

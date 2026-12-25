@@ -59,19 +59,22 @@ export class UserAdminService {
   async overview(): Promise<{ data: SiteOverview }> {
     const starts = lastWeeks(OVERVIEW_WEEKS);
     const noMfa = { text: '', needsMfa: true };
-    const [homesForSale, lockedCount, noMfaCount, people, created, sizes] = await Promise.all([
-      this.users.countHomesForSale(),
-      this.users.count({ text: '', isLocked: true }),
-      this.users.count(noMfa),
-      this.users.search(noMfa, 0, OVERVIEW_ROWS),
-      this.users.createdByWeek(new Date(starts[0]!)),
-      this.brokerages.sizes({ text: '', page: 1, limit: OVERVIEW_ROWS }),
-    ]);
+    const [homesForSale, lockedCount, staffCount, noMfaCount, people, created, sizes] =
+      await Promise.all([
+        this.users.countHomesForSale(),
+        this.users.count({ text: '', isLocked: true }),
+        this.users.countStaff(),
+        this.users.count(noMfa),
+        this.users.search(noMfa, 0, OVERVIEW_ROWS),
+        this.users.createdByWeek(new Date(starts[0]!)),
+        this.brokerages.sizes({ text: '', page: 1, limit: OVERVIEW_ROWS }),
+      ]);
     const countOf = (start: string, isStaff: boolean) =>
       created.find((row) => row.week === start && row.isStaff === isStaff)?.count ?? 0;
     return ok({
       homesForSale,
       lockedCount,
+      staffCount,
       staffWithoutMfa: {
         count: noMfaCount,
         people: people.map(({ id, displayName, brokerage }) => ({

@@ -180,9 +180,9 @@ function NotesForm({
             <Textarea
               ref={noteBox}
               id={`${id}-note`}
-              rows={3}
+              rows={5}
               maxLength={SAVED_HOME_NOTE_MAX}
-              className="field-sizing-content resize-none wrap-anywhere"
+              className="resize-none overflow-y-auto wrap-anywhere"
               value={text}
               onFocus={({ target }) =>
                 target.setSelectionRange(target.value.length, target.value.length)

@@ -4,12 +4,10 @@ import dynamic from 'next/dynamic';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useLocale } from '@/lib/use-locale';
-import { cn } from '@/lib/utils';
+import { cn, formatNumber } from '@/lib/utils';
 import { FRAME } from './frame';
 import type { Week } from './weekly-bars';
 
-/** Ít hơn chừng này thì cột cao thấp chỉ là ngẫu nhiên, vẽ ra dễ hiểu lầm. */
-const MIN_TOTAL = 10;
 /** Recharts nặng nên tải riêng, và chỉ khi có biểu đồ để vẽ. */
 const WeeklyBars = dynamic(() => import('./weekly-bars'), {
   ssr: false,
@@ -19,17 +17,17 @@ const WeeklyBars = dynamic(() => import('./weekly-bars'), {
 /** Màu theo thứ tự nhóm, không đổi theo số lượng. Cùng thứ tự với `weekly-bars.tsx`. */
 const DOTS = ['bg-chart-1', 'bg-chart-2'] as const;
 
-const totalOf = ({ values }: Week) => values[0] + values[1];
+const totalOf = ({ values }: Week) => values.reduce((sum, value) => sum + value, 0);
 
 interface Props {
   title: string;
-  /** Tên hai nhóm, nhóm đầu nằm dưới. */
-  series: [string, string];
+  /** Tên một hay hai nhóm, nhóm đầu nằm dưới. */
+  series: string[];
   /** Cũ trước. */
   weeks: Week[];
 }
 
-/** Hai nhóm người mới mỗi tuần, cột chồng để thấy cả tổng lẫn từng nhóm. Ít người quá thì không vẽ. */
+/** Số mỗi tuần, có tổng ở đầu. Hai nhóm thì cột chồng để thấy cả tổng lẫn từng nhóm. */
 export function WeeklyChart({ title, series, weeks }: Props) {
   const { t } = useTranslation();
   const locale = useLocale();
@@ -40,25 +38,35 @@ export function WeeklyChart({ title, series, weeks }: Props) {
     );
 
   return (
-    <section className={cn(FRAME, 'p-4 sm:p-5')}>
+    <section className={cn(FRAME, 'flex flex-col p-4 sm:p-6')}>
       <h2 className="text-h2">{title}</h2>
-      {total < MIN_TOTAL ? (
-        <p className="mt-2 max-w-[65ch] text-text-muted">
-          {t('overview.tooFew', { count: total, min: MIN_TOTAL })}
-        </p>
+      {total === 0 ? (
+        <p className="mt-2 max-w-[65ch] text-text-muted">{t('overview.noneYet')}</p>
       ) : (
         <>
-          <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
-            {series.map((name, index) => (
-              <li key={name} className="flex items-center gap-2 text-small">
-                <span aria-hidden className={cn('size-3 rounded-sm', DOTS[index])} />
-                {name}
-              </li>
-            ))}
-          </ul>
+          <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+            <p className="flex flex-wrap items-baseline gap-x-2">
+              <span className="text-h1 font-semibold tracking-tight">{formatNumber(total)}</span>
+              <span className="text-small text-text-muted">
+                {t('overview.lastWeeks', { count: weeks.length })}
+              </span>
+            </p>
+            {series.length > 1 ? (
+              <ul className="flex flex-wrap gap-x-5 gap-y-1">
+                {series.map((name, index) => (
+                  <li key={name} className="flex items-center gap-2 text-small">
+                    <span aria-hidden className={cn('size-3 rounded-sm', DOTS[index])} />
+                    {name}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
           {/* Bảng số bên dưới có đủ các con số cho trình đọc màn hình. */}
-          <div aria-hidden dir="ltr" className="mt-4 h-56">
-            <WeeklyBars series={series} weeks={weeks} formatDay={day} />
+          <div aria-hidden dir="ltr" className="relative mt-4 min-h-56 flex-1">
+            <div className="absolute inset-0">
+              <WeeklyBars series={series} weeks={weeks} formatDay={day} />
+            </div>
           </div>
           <details className="mt-3">
             <summary className="flex min-h-11 w-fit cursor-pointer items-center text-small text-text-muted underline underline-offset-4 hover:text-text">
@@ -83,8 +91,9 @@ export function WeeklyChart({ title, series, weeks }: Props) {
                     <th scope="row" className="py-2 text-start font-normal">
                       {day(week.start)}
                     </th>
-                    <td>{week.values[0]}</td>
-                    <td>{week.values[1]}</td>
+                    {series.map((name, index) => (
+                      <td key={name}>{formatNumber(week.values[index] ?? 0)}</td>
+                    ))}
                   </tr>
                 ))}
               </tbody>

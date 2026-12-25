@@ -1,13 +1,19 @@
+import { cookies } from 'next/headers';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { AccountNav } from '@/features/auth/components/account-nav';
 import { NewCount } from '@/features/leads/components/new-count';
 import { SeedMe } from '@/features/auth/components/seed-me';
-import { isAgent, meOptions } from '@/features/auth/queries';
+import { isMiniValue, NAV_COOKIE } from '@/features/auth/nav-size';
+import { isAgent, isStaff, meOptions } from '@/features/auth/queries';
 import { inboxCountsOptions } from '@/features/leads/queries';
 import { sessionApi } from '@/lib/api/server';
 import { getQueryClient } from '@/lib/query-client';
+import { cn } from '@/lib/utils';
 
-/** Nạp sẵn người dùng để menu có ngay, không nhảy trang. */
+/**
+ * Nạp sẵn người dùng để menu có ngay, không nhảy trang. Nhân viên làm việc với bảng và hộp thư nên khu của họ
+ * dùng hết bề ngang màn hình, menu sát mép; khách thì giữ lề như các trang công khai.
+ */
 export default async function AccountLayout({ children }: LayoutProps<'/[locale]/account'>) {
   // Không đọc được thì để trình duyệt tự hỏi lại, thay vì kết luận là khách.
   const queryClient = getQueryClient();
@@ -17,16 +23,33 @@ export default async function AccountLayout({ children }: LayoutProps<'/[locale]
   // React dựng lại cả trang, mất luôn theme đang chọn.
   const counts = getQueryClient();
   if (user && isAgent(user)) await counts.prefetchQuery(inboxCountsOptions(api));
+  const isNavMini = isMiniValue((await cookies()).get(NAV_COOKIE)?.value);
+  const isWork = user !== null && isStaff(user);
   return (
     <SeedMe user={user}>
       <div
-        data-full-bleed="below-header"
-        className="gutter grid min-h-[70vh] gap-x-16 py-8 content-start lg:py-12 lg:has-data-side-nav:grid-cols-[13rem_minmax(0,1fr)] print:block print:min-h-0 print:p-0"
+        data-full-bleed={isWork ? 'wide' : 'below-header'}
+        className={cn(
+          'grid min-h-[70vh] content-start print:block print:min-h-0 print:p-0',
+          isWork
+            ? 'px-4 py-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:content-stretch lg:overflow-x-clip lg:p-0'
+            : 'gutter gap-x-16 py-8 lg:py-12 lg:has-data-side-nav:grid-cols-[13rem_minmax(0,1fr)]',
+        )}
       >
         <HydrationBoundary state={dehydrate(counts)}>
-          <AccountNav inboxBadge={<NewCount of="all" />} />
+          <AccountNav inboxBadge={<NewCount of="all" />} isMiniAtFirst={isNavMini} />
         </HydrationBoundary>
-        <div className="flex min-w-0 flex-col gap-6 lg:gap-8">{children}</div>
+        <div
+          data-work-area
+          className={cn(
+            'flex min-w-0 flex-col gap-6 lg:gap-8',
+            // Nền kín và nằm trên cột menu, để che phần tên khi menu thu gọn.
+            isWork &&
+              'lg:relative lg:z-1 lg:border-s lg:border-border lg:bg-bg lg:p-8 print:border-0 print:p-0 2xl:px-10',
+          )}
+        >
+          {children}
+        </div>
       </div>
     </SeedMe>
   );

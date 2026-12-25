@@ -18,6 +18,7 @@
     "theme": "Cambiar entre claro y oscuro",
     "dark": "Modo oscuro",
     "light": "Modo claro",
+    "workspace": "Gestión",
     "accountMenu": "Menú de tu cuenta",
     "language": "Idioma",
     "languageNow": "Idioma: {{name}}"
@@ -27,11 +28,7 @@
     "subtitle": "Busca casas en venta en todo Estados Unidos.",
     "placeholder": "Prueba San Jose o 95112",
     "submit": "Buscar casas",
-    "night": "Mírala de noche",
-    "day": "y de día",
-    "dragSun": "Arrastra el sol sobre la casa",
-    "sun": "Posición del sol",
-    "viewHome": "Ver esta casa",
+    "submitShort": "Buscar",
     "newest": "Casas recientes",
     "seeAll": "Ver todas las casas",
     "seeAllCount_one": "Ver {{count}} casa",
@@ -44,7 +41,8 @@
     "areaHomes_other": "{{count}} casas desde {{price}}",
     "photoCredits": "Fotos:",
     "allAreas_one": "Ver {{count}} zona",
-    "allAreas_other": "Ver las {{count}} zonas"
+    "allAreas_other": "Ver las {{count}} zonas",
+    "agents": "Habla con un agente de tu zona"
   },
   "search": {
     "title": "Casas en venta",
@@ -61,7 +59,9 @@
     "view": "Vista",
     "relaxHint": "Quita un filtro para ver casas:",
     "mapArea": "Zona del mapa",
-    "relax": "Quitar filtro:"
+    "relax": "Quitar filtro:",
+    "hideMap": "Ocultar mapa",
+    "showMap": "Mostrar mapa"
   },
   "filters": {
     "label": "Filtros",
@@ -120,7 +120,9 @@
     "downUsdHint": "Vacío significa 20% del precio. Préstamo a {{years}} años al {{rate}}%.",
     "monthlyUpTo": "Hasta {{price}}/mes",
     "monthlyWithDown": "Hasta {{price}}/mes, enganche de {{down}}",
-    "show": "Ver casas"
+    "show": "Ver casas",
+    "showCount_one": "Ver {{count}} casa",
+    "showCount_other": "Ver {{count}} casas"
   },
   "listing": {
     "beds_one": "{{count}} rec.",
@@ -136,6 +138,12 @@
     "save": "Guardar casa",
     "unsave": "Quitar de guardadas",
     "photoAlt": "Foto de {{address}}",
+    "photosOf": "Fotos de {{address}}",
+    "tags": {
+      "new": "Nueva",
+      "openHouse": "Casa abierta",
+      "priceCut": "Bajó de precio"
+    },
     "noPhoto": "Sin foto",
     "monthly": "Unos {{price}} al mes",
     "attribution": "Listado proporcionado por {{source}}.",
@@ -376,10 +384,11 @@
     "filterHomes": "Filtrar estas casas",
     "from": "Precios desde",
     "openHouses": "Casas abiertas",
-    "states": "Ir a un estado",
+    "states": "Estado",
     "showState_one": "Ver {{count}} ciudad de {{state}}",
     "showState_other": "Ver las {{count}} ciudades de {{state}}",
-    "foldState": "Ver menos de {{state}}"
+    "foldState": "Ver menos de {{state}}",
+    "allStates": "Todos los estados"
   },
   "footer": {
     "equal": "Igualdad de oportunidades de vivienda",
@@ -471,12 +480,12 @@
     "scrollZoom": "Usa Ctrl + desplazamiento para hacer zoom en el mapa",
     "scrollZoomMac": "Usa ⌘ + desplazamiento para hacer zoom en el mapa",
     "touchMove": "Usa dos dedos para mover el mapa",
-    "cluster": "{{count}} casas aquí. Acercar",
     "count_one": "{{count}} casa en esta zona del mapa",
     "count_other": "{{count}} casas en esta zona del mapa",
-    "limit": "Se muestran {{count}} casas. Acerca el mapa para ver el resto.",
     "empty": "No hay casas en esta zona del mapa. Mueve el mapa o aléjalo.",
-    "showAll": "Ver casas en todas las zonas"
+    "recenter": "Volver a centrar",
+    "outside": "Buscar fuera de {{place}}",
+    "shown": "{{shown}} de {{total}} casas en el mapa"
   },
   "agents": {
     "title": "Nuestros agentes",
@@ -555,6 +564,8 @@
     "mfaAction": "Configurar el acceso en dos pasos",
     "staff": "Equipo",
     "work": "Trabajo",
+    "closeMenu": "Contraer menú",
+    "openMenu": "Ampliar menú",
     "personal": "Personal",
     "more": "Más",
     "short": {
@@ -579,8 +590,6 @@
     "replyHint": "La mitad se respondió antes, últimos {{count}} días",
     "replyNone": "Aparece cuando marcas un mensaje nuevo como contactado",
     "weekly": "Clientes nuevos por semana",
-    "tooFew": "{{count}} en las últimas 12 semanas. El gráfico aparece cuando haya {{min}}, para que una semana tranquila no parezca una tendencia.",
-    "thisWeek": "Esta semana",
     "asTable": "Ver los números",
     "week": "Semana del",
     "workload": "Compradores por agente",
@@ -608,12 +617,25 @@
     "allTours": "Ver todas las visitas",
     "allStaff": "Ver todo el personal",
     "dueHint": "Ya llegó el día de llamarles.",
-    "allDue": "Ver a todos los que hay que llamar"
+    "allDue": "Ver a todos los que hay que llamar",
+    "noneYet": "Nada en las últimas 12 semanas. El gráfico empieza con el primero.",
+    "lastWeeks": "en las últimas {{count}} semanas",
+    "newClients": "Clientes nuevos esta semana",
+    "views": "Visitas a casas esta semana",
+    "viewsWeekly": "Visitas a casas por semana",
+    "lastWeek": "{{value}} la semana pasada",
+    "funnel": {
+      "title": "Hasta dónde llegaron los compradores",
+      "hint": "Compradores que escribieron en los últimos {{count}} días.",
+      "wrote": "Escribieron",
+      "answered": "Recibieron respuesta",
+      "toured": "Fijaron visita",
+      "bought": "Compraron"
+    }
   },
   "siteOverview": {
     "homes": "Casas en venta",
     "homesHint": "Agregadas por el equipo, sin las del MLS",
-    "accounts": "Cuentas nuevas",
     "noMfaHint": "Las páginas de trabajo siguen cerradas hasta que activen el acceso en dos pasos.",
     "locked": "Cuentas bloqueadas",
     "lockedHint": "No pueden iniciar sesión",
@@ -627,7 +649,9 @@
     "noMfa_other": "{{count}} personas del equipo aún no pueden trabajar",
     "noMfaAction": "Ver quiénes",
     "noMfaAll": "Ver a las {{count}} personas",
-    "allBrokerages": "Ver las {{count}} agencias"
+    "allBrokerages": "Ver las {{count}} agencias",
+    "accountsThisWeek": "Cuentas nuevas esta semana",
+    "ready": "{{ready}} de {{count}} personas del equipo pueden trabajar"
   },
   "brokerages": {
     "title": "Agencias",
@@ -1142,12 +1166,6 @@
     "altHint": "Cocina con isla de piedra",
     "position": "Posición",
     "first": "1, portada",
-    "light": "Tomada",
-    "lights": {
-      "none": "Sin indicar",
-      "day": "De día",
-      "night": "De noche"
-    },
     "saved": "Fotos guardadas.",
     "saveError": "No pudimos guardar las fotos. Inténtalo de nuevo.",
     "remove": "Eliminar",

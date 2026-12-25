@@ -18,6 +18,7 @@
     "theme": "밝은 화면과 어두운 화면 전환",
     "dark": "어두운 화면",
     "light": "밝은 화면",
+    "workspace": "관리",
     "accountMenu": "내 계정 메뉴",
     "language": "언어",
     "languageNow": "언어: {{name}}"
@@ -27,11 +28,7 @@
     "subtitle": "미국 전역에서 판매 중인 집을 검색하세요.",
     "placeholder": "San Jose 또는 95112로 검색해 보세요",
     "submit": "집 검색",
-    "night": "밤의 모습도 보고",
-    "day": "낮의 모습도 보세요",
-    "dragSun": "해를 끌어 집 위로 움직여 보세요",
-    "sun": "해의 위치",
-    "viewHome": "이 집 보기",
+    "submitShort": "검색",
     "newest": "새로 나온 집",
     "seeAll": "모든 집 보기",
     "seeAllCount_other": "집 {{count}}채 모두 보기",
@@ -41,7 +38,8 @@
     "areas": "지역별로 보기",
     "areaHomes_other": "{{count}}채, {{price}}부터",
     "photoCredits": "사진:",
-    "allAreas_other": "지역 {{count}}곳 모두 보기"
+    "allAreas_other": "지역 {{count}}곳 모두 보기",
+    "agents": "지역 에이전트와 상담하세요"
   },
   "search": {
     "title": "판매 중인 집",
@@ -57,7 +55,9 @@
     "view": "보기 방식",
     "relaxHint": "필터를 하나 빼면 집이 표시됩니다:",
     "mapArea": "지도 범위",
-    "relax": "필터 빼기:"
+    "relax": "필터 빼기:",
+    "hideMap": "지도 숨기기",
+    "showMap": "지도 표시"
   },
   "filters": {
     "label": "필터",
@@ -116,7 +116,8 @@
     "downUsdHint": "비워 두면 가격의 20%로 계산합니다. {{years}}년 대출, 금리 {{rate}}%.",
     "monthlyUpTo": "월 최대 {{price}}",
     "monthlyWithDown": "월 최대 {{price}}, 다운페이먼트 {{down}}",
-    "show": "집 보기"
+    "show": "집 보기",
+    "showCount_other": "집 {{count}}채 보기"
   },
   "listing": {
     "beds_other": "침실 {{count}}",
@@ -131,6 +132,12 @@
     "save": "집 저장",
     "unsave": "저장 취소",
     "photoAlt": "{{address}} 사진",
+    "photosOf": "{{address}} 사진",
+    "tags": {
+      "new": "신규",
+      "openHouse": "오픈하우스",
+      "priceCut": "가격 인하"
+    },
     "noPhoto": "사진 없음",
     "monthly": "월 약 {{price}}",
     "attribution": "매물 제공: {{source}}.",
@@ -366,9 +373,10 @@
     "filterHomes": "이 집들 필터링하기",
     "from": "최저 가격",
     "openHouses": "오픈하우스",
-    "states": "주로 바로 가기",
+    "states": "주",
     "showState_other": "{{state}}의 도시 {{count}}곳 모두 보기",
-    "foldState": "{{state}} 접기"
+    "foldState": "{{state}} 접기",
+    "allStates": "모든 주"
   },
   "footer": {
     "equal": "공정 주거 기회",
@@ -459,11 +467,11 @@
     "scrollZoom": "Ctrl + 스크롤로 지도를 확대하거나 축소하세요",
     "scrollZoomMac": "⌘ + 스크롤로 지도를 확대하거나 축소하세요",
     "touchMove": "두 손가락으로 지도를 움직이세요",
-    "cluster": "이곳에 집 {{count}}채. 확대",
     "count_other": "이 지도 범위에 집 {{count}}채",
-    "limit": "집 {{count}}채를 표시 중입니다. 나머지를 보려면 확대하세요.",
     "empty": "이 지도 범위에는 집이 없습니다. 지도를 옮기거나 축소하세요.",
-    "showAll": "모든 지역의 집 보기"
+    "recenter": "지도 다시 맞추기",
+    "outside": "{{place}} 밖에서도 찾기",
+    "shown": "지도에 집 {{total}}채 중 {{shown}}채 표시"
   },
   "agents": {
     "title": "에이전트 소개",
@@ -539,6 +547,8 @@
     "mfaAction": "2단계 로그인 설정",
     "staff": "직원",
     "work": "업무",
+    "closeMenu": "메뉴 접기",
+    "openMenu": "메뉴 펼치기",
     "personal": "개인",
     "more": "더 보기",
     "short": {
@@ -563,8 +573,6 @@
     "replyHint": "최근 {{count}}일 동안 절반은 더 빨리 답변했습니다",
     "replyNone": "새 메시지를 연락 완료로 표시하면 나타납니다",
     "weekly": "주별 신규 고객",
-    "tooFew": "최근 12주 동안 {{count}}명. 한 주가 한산한 것을 추세로 오해하지 않도록 {{min}}명이 되면 차트가 표시됩니다.",
-    "thisWeek": "이번 주",
     "asTable": "숫자 보기",
     "week": "주 시작일",
     "workload": "에이전트별 구매자",
@@ -588,12 +596,25 @@
     "allTours": "모든 방문 일정 보기",
     "allStaff": "모든 직원 보기",
     "dueHint": "다시 연락하기로 한 날이 되었습니다.",
-    "allDue": "다시 연락할 고객 모두 보기"
+    "allDue": "다시 연락할 고객 모두 보기",
+    "noneYet": "최근 12주 동안 아직 없습니다. 첫 건이 생기면 차트가 나타납니다.",
+    "lastWeeks": "최근 {{count}}주",
+    "newClients": "이번 주 신규 고객",
+    "views": "이번 주 매물 조회수",
+    "viewsWeekly": "주별 매물 조회수",
+    "lastWeek": "지난주 {{value}}",
+    "funnel": {
+      "title": "구매자가 어디까지 왔나",
+      "hint": "최근 {{count}}일 동안 문의한 구매자입니다.",
+      "wrote": "문의함",
+      "answered": "답장 받음",
+      "toured": "방문 예약",
+      "bought": "구매함"
+    }
   },
   "siteOverview": {
     "homes": "판매 중인 집",
     "homesHint": "MLS 데이터를 제외하고 직원이 등록한 집",
-    "accounts": "신규 계정",
     "noMfaHint": "2단계 로그인을 켤 때까지 업무 페이지를 열 수 없습니다.",
     "locked": "잠긴 계정",
     "lockedHint": "로그인할 수 없음",
@@ -606,7 +627,9 @@
     "noMfa_other": "직원 {{count}}명이 아직 업무를 볼 수 없습니다",
     "noMfaAction": "누구인지 보기",
     "noMfaAll": "{{count}}명 모두 보기",
-    "allBrokerages": "중개회사 {{count}}곳 모두 보기"
+    "allBrokerages": "중개회사 {{count}}곳 모두 보기",
+    "accountsThisWeek": "이번 주 신규 계정",
+    "ready": "직원 {{count}}명 중 {{ready}}명이 일할 수 있습니다"
   },
   "brokerages": {
     "title": "중개회사",
@@ -1111,12 +1134,6 @@
     "altHint": "석재 아일랜드가 있는 주방",
     "position": "순서",
     "first": "1, 대표 사진",
-    "light": "촬영 시간",
-    "lights": {
-      "none": "설정 안 함",
-      "day": "낮",
-      "night": "밤"
-    },
     "saved": "사진을 저장했습니다.",
     "saveError": "사진을 저장하지 못했습니다. 다시 시도해 주세요.",
     "remove": "삭제",

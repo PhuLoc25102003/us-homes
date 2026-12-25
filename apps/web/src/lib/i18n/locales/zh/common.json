@@ -18,6 +18,7 @@
     "theme": "切换浅色或深色",
     "dark": "深色模式",
     "light": "浅色模式",
+    "workspace": "管理",
     "accountMenu": "你的账户菜单",
     "language": "语言",
     "languageNow": "语言：{{name}}"
@@ -27,11 +28,7 @@
     "subtitle": "搜索全美在售房屋。",
     "placeholder": "试试 San Jose 或 95112",
     "submit": "搜索房屋",
-    "night": "看看它的夜晚",
-    "day": "和白天",
-    "dragSun": "拖动太阳划过房屋",
-    "sun": "太阳位置",
-    "viewHome": "查看这套房屋",
+    "submitShort": "搜索",
     "newest": "最新房屋",
     "seeAll": "查看全部房屋",
     "seeAllCount_other": "查看全部 {{count}} 套房屋",
@@ -41,7 +38,8 @@
     "areas": "按地区浏览",
     "areaHomes_other": "{{count}} 套，{{price}} 起",
     "photoCredits": "照片：",
-    "allAreas_other": "查看全部 {{count}} 个地区"
+    "allAreas_other": "查看全部 {{count}} 个地区",
+    "agents": "联系本地经纪人"
   },
   "search": {
     "title": "在售房屋",
@@ -57,7 +55,9 @@
     "view": "显示方式",
     "relaxHint": "去掉一个筛选条件就能看到房屋：",
     "mapArea": "地图范围",
-    "relax": "去掉筛选条件："
+    "relax": "去掉筛选条件：",
+    "hideMap": "隐藏地图",
+    "showMap": "显示地图"
   },
   "filters": {
     "label": "筛选",
@@ -116,7 +116,8 @@
     "downUsdHint": "留空表示房价的 20%。贷款 {{years}} 年，利率 {{rate}}%。",
     "monthlyUpTo": "每月最高 {{price}}",
     "monthlyWithDown": "每月最高 {{price}}，首付 {{down}}",
-    "show": "查看房源"
+    "show": "查看房源",
+    "showCount_other": "查看 {{count}} 套房屋"
   },
   "listing": {
     "beds_other": "{{count}} 卧",
@@ -131,6 +132,12 @@
     "save": "收藏房屋",
     "unsave": "取消收藏",
     "photoAlt": "{{address}} 的照片",
+    "photosOf": "{{address}} 的照片",
+    "tags": {
+      "new": "新上市",
+      "openHouse": "开放参观",
+      "priceCut": "降价"
+    },
     "noPhoto": "没有照片",
     "monthly": "每月约 {{price}}",
     "attribution": "房源由 {{source}} 提供。",
@@ -366,9 +373,10 @@
     "filterHomes": "筛选这些房屋",
     "from": "起价",
     "openHouses": "开放参观",
-    "states": "跳到某个州",
+    "states": "州",
     "showState_other": "显示 {{state}} 的全部 {{count}} 个城市",
-    "foldState": "收起 {{state}} 的部分城市"
+    "foldState": "收起 {{state}} 的部分城市",
+    "allStates": "全部州"
   },
   "footer": {
     "equal": "住房机会平等",
@@ -459,11 +467,11 @@
     "scrollZoom": "按住 Ctrl 并滚动可缩放地图",
     "scrollZoomMac": "按住 ⌘ 并滚动可缩放地图",
     "touchMove": "用两根手指移动地图",
-    "cluster": "此处有 {{count}} 套房屋。放大",
     "count_other": "此地图范围内有 {{count}} 套房屋",
-    "limit": "正在显示 {{count}} 套房屋。放大可查看其余房屋。",
     "empty": "此地图范围内没有房屋。请移动或缩小地图。",
-    "showAll": "显示所有地区的房屋"
+    "recenter": "重新居中",
+    "outside": "搜索{{place}}以外的地区",
+    "shown": "地图上显示 {{shown}} / {{total}} 套房屋"
   },
   "agents": {
     "title": "我们的经纪人",
@@ -539,6 +547,8 @@
     "mfaAction": "设置两步登录",
     "staff": "员工",
     "work": "工作",
+    "closeMenu": "收起菜单",
+    "openMenu": "展开菜单",
     "personal": "个人",
     "more": "更多",
     "short": {
@@ -563,8 +573,6 @@
     "replyHint": "过去 {{count}} 天，有一半回复得更快",
     "replyNone": "将新留言标记为已联系后显示",
     "weekly": "每周新客户",
-    "tooFew": "过去 12 周有 {{count}} 位。达到 {{min}} 位后会显示图表，以免把冷清的一周误认为趋势。",
-    "thisWeek": "本周",
     "asTable": "查看数字",
     "week": "周起始日",
     "workload": "各经纪人的买家",
@@ -588,12 +596,25 @@
     "allTours": "查看全部看房安排",
     "allStaff": "查看全部员工",
     "dueHint": "已到约定的回访日期。",
-    "allDue": "查看所有要回访的客户"
+    "allDue": "查看所有要回访的客户",
+    "noneYet": "最近 12 周还没有数据。有第一条后就会显示图表。",
+    "lastWeeks": "最近 {{count}} 周",
+    "newClients": "本周新客户",
+    "views": "本周房源浏览量",
+    "viewsWeekly": "每周房源浏览量",
+    "lastWeek": "上周 {{value}}",
+    "funnel": {
+      "title": "买家走到哪一步",
+      "hint": "最近 {{count}} 天内留言的买家。",
+      "wrote": "已留言",
+      "answered": "已收到回复",
+      "toured": "已约看房",
+      "bought": "已购买"
+    }
   },
   "siteOverview": {
     "homes": "在售房屋",
     "homesHint": "由员工添加，不含 MLS 数据源",
-    "accounts": "新账户",
     "noMfaHint": "开启两步登录之前，他们无法打开工作页面。",
     "locked": "已锁定的账户",
     "lockedHint": "无法登录",
@@ -606,7 +627,9 @@
     "noMfa_other": "{{count}} 位员工还不能工作",
     "noMfaAction": "查看是谁",
     "noMfaAll": "查看全部 {{count}} 人",
-    "allBrokerages": "查看全部 {{count}} 家经纪公司"
+    "allBrokerages": "查看全部 {{count}} 家经纪公司",
+    "accountsThisWeek": "本周新账户",
+    "ready": "{{count}} 名员工中有 {{ready}} 名可以工作"
   },
   "brokerages": {
     "title": "经纪公司",
@@ -1111,12 +1134,6 @@
     "altHint": "带石材中岛的厨房",
     "position": "位置",
     "first": "1，封面",
-    "light": "拍摄时间",
-    "lights": {
-      "none": "未设置",
-      "day": "白天",
-      "night": "夜晚"
-    },
     "saved": "照片已保存。",
     "saveError": "无法保存照片。请重试。",
     "remove": "删除",

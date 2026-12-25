@@ -1,5 +1,5 @@
 import type { ListingDetail } from '@homes/shared';
-import { PANEL } from '@/components/common/frame';
+import { SHEET } from '@/components/common/frame';
 import type { Translate } from '@/lib/i18n/server';
 import { formatNumber, formatUsd } from '@/lib/utils';
 
@@ -30,16 +30,16 @@ export function HomeFacts({ listing, t }: { listing: ListingDetail; t: Translate
     ],
   ];
   return (
-    <section aria-labelledby="facts-title" className={PANEL}>
-      <h2 id="facts-title" className="text-h3 font-semibold">
+    <section aria-labelledby="facts-title" className={SHEET}>
+      <h2 id="facts-title" className="font-display text-h1 font-light text-balance">
         {t('facts.title')}
       </h2>
-      <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
+      <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3">
         {facts.map(([name, value]) =>
           value ? (
             <div key={name}>
               <dt className="text-small text-text-muted">{name}</dt>
-              <dd className="font-medium">{value}</dd>
+              <dd className="mt-0.5 text-h3 font-semibold">{value}</dd>
             </div>
           ) : null,
         )}

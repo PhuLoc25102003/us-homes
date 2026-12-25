@@ -13,7 +13,8 @@ const PriceLine = dynamic(() => import('./price-line'), {
 /** Danh sách các lần đổi giá ngay bên dưới có đủ số, nên hình ẩn với trình đọc màn hình. */
 export function PriceChart({ points }: { points: PricePoint[] }) {
   return (
-    <div aria-hidden data-price-chart className="mt-4 h-52">
+    // Trục thời gian luôn chạy từ trái sang phải; theo chiều chữ Ả Rập thì nhãn giá đè lên đường.
+    <div aria-hidden data-price-chart dir="ltr" className="mt-4 h-52">
       <PriceLine points={points} />
     </div>
   );
