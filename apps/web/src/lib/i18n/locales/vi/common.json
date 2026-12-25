@@ -805,7 +805,6 @@
     "save": "Lưu hồ sơ",
     "saved": "Đã lưu hồ sơ.",
     "error": "Không lưu được hồ sơ. Vui lòng thử lại.",
-    "view": "Xem trang Agent",
     "errors": {
       "name": "Nhập tên, tối đa 100 ký tự.",
       "licenseNumber": "Thêm số giấy phép để hiện hồ sơ của bạn.",
@@ -819,7 +818,15 @@
       "saved": "Đã lưu ảnh.",
       "removed": "Đã xóa ảnh.",
       "hint": "JPEG, PNG hoặc WebP, tối đa 15 MB. Khuôn mặt ở giữa ảnh là đẹp nhất."
-    }
+    },
+    "preview": "Khách nhìn thấy",
+    "openPage": "Mở trang công khai của bạn",
+    "unsaved": "Bạn có thay đổi chưa lưu.",
+    "bioLength": "{{used}} trên {{max}} ký tự",
+    "missing": "Còn thiếu",
+    "missingPhoto": "Thêm ảnh",
+    "missingLicense": "Thêm số giấy phép",
+    "missingBio": "Viết vài dòng về bạn"
   },
   "signup": {
     "title": "Đăng ký",
@@ -891,7 +898,11 @@
     "saveName": "Lưu tên",
     "nameSaved": "Đã đổi tên.",
     "nameFailed": "Không đổi được tên. Vui lòng thử lại.",
-    "editInProfile": "Sửa tên ở Hồ sơ công khai"
+    "editInProfile": "Sửa tên ở Hồ sơ công khai",
+    "safety": "An toàn tài khoản",
+    "safetyTip": "Hãy bật đăng nhập hai bước, để người lấy được mật khẩu vẫn không vào được.",
+    "passwordSet": "Đã đặt",
+    "devices": "Thiết bị đang đăng nhập"
   },
   "twoFactor": {
     "title": "Nhập mã",
@@ -1588,7 +1599,8 @@
       "licenseState": "Dùng hai chữ cái, ví dụ CA, hoặc để trống cả số giấy phép."
     },
     "autoAssign": "Tự chia khách mới",
-    "autoAssignHint": "Khách mua mới tới agent của căn nhà. Người đó nghỉ hoặc nhà chưa có agent thì tới agent đang ít khách nhất. Chủ nhà muốn bán cũng vậy."
+    "autoAssignHint": "Khách mua mới tới agent của căn nhà. Người đó nghỉ hoặc nhà chưa có agent thì tới agent đang ít khách nhất. Chủ nhà muốn bán cũng vậy.",
+    "details": "Thông tin công ty"
   },
   "remind": {
     "add": "Đặt ngày gọi lại",

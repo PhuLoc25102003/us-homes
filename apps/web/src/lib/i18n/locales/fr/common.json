@@ -834,7 +834,6 @@
     "save": "Enregistrer le profil",
     "saved": "Profil enregistré.",
     "error": "Impossible d’enregistrer votre profil. Veuillez réessayer.",
-    "view": "Voir Nos agents",
     "errors": {
       "name": "Entrez votre nom, 100 caractères au plus.",
       "licenseNumber": "Ajoutez votre numéro de licence pour afficher votre profil.",
@@ -848,7 +847,15 @@
       "saved": "Photo enregistrée.",
       "removed": "Photo retirée.",
       "hint": "JPEG, PNG ou WebP, 15 Mo au plus. L’idéal est un visage bien centré."
-    }
+    },
+    "preview": "Ce que voient les visiteurs",
+    "openPage": "Ouvrir votre page publique",
+    "unsaved": "Vous avez des modifications non enregistrées.",
+    "bioLength": "{{used}} caractères sur {{max}}",
+    "missing": "Il manque encore",
+    "missingPhoto": "Ajouter une photo",
+    "missingLicense": "Ajouter votre numéro de licence",
+    "missingBio": "Écrire quelques lignes sur vous"
   },
   "signup": {
     "title": "S’inscrire",
@@ -920,7 +927,11 @@
     "saveName": "Enregistrer le nom",
     "nameSaved": "Votre nom a été modifié.",
     "nameFailed": "Impossible de modifier votre nom. Veuillez réessayer.",
-    "editInProfile": "Modifiez votre nom dans Profil public"
+    "editInProfile": "Modifiez votre nom dans Profil public",
+    "safety": "Sécurité du compte",
+    "safetyTip": "Activez la connexion en deux étapes, pour qu’un mot de passe volé ne suffise pas pour entrer.",
+    "passwordSet": "Défini",
+    "devices": "Appareils connectés"
   },
   "twoFactor": {
     "title": "Entrez votre code",
@@ -1631,7 +1642,8 @@
       "licenseState": "Utilisez deux lettres, comme CA, ou laissez aussi le numéro vide."
     },
     "autoAssign": "Répartir les nouveaux clients automatiquement",
-    "autoAssignHint": "Les nouveaux acheteurs vont à l’agent de l’annonce. S’il est absent ou si la maison n’a pas d’agent, ils vont à l’agent qui a le moins de clients ouverts. Les propriétaires lui sont confiés aussi."
+    "autoAssignHint": "Les nouveaux acheteurs vont à l’agent de l’annonce. S’il est absent ou si la maison n’a pas d’agent, ils vont à l’agent qui a le moins de clients ouverts. Les propriétaires lui sont confiés aussi.",
+    "details": "Informations de l’agence"
   },
   "remind": {
     "add": "Fixer un jour de rappel",

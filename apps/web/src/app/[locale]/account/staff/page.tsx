@@ -1,9 +1,11 @@
 import { PageHeading } from '@/components/common/page-heading';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
+import { AsideSplit } from '@/components/common/profile-split';
+import { BrokerageForm } from '@/features/agents/components/brokerage-form';
 import { StaffList } from '@/features/agents/components/staff-list';
 import { StaffInvites } from '@/features/agents/components/staff-invites';
-import { staffInvitesOptions, staffOptions } from '@/features/agents/queries';
+import { brokerageOptions, staffInvitesOptions, staffOptions } from '@/features/agents/queries';
 import { meOptions } from '@/features/auth/queries';
 import { sessionApi } from '@/lib/api/server';
 import { requireLocale } from '@/lib/i18n/params';
@@ -18,6 +20,7 @@ export async function generateMetadata({
   return { title: t('staff.title'), robots: { index: false, follow: false } };
 }
 
+/** Quản lý thấy cả công ty: người và thông tin công ty. Hỗ trợ của trang chỉ xem danh sách người. */
 export default async function StaffPage({ params }: PageProps<'/[locale]/account/staff'>) {
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
@@ -27,14 +30,28 @@ export default async function StaffPage({ params }: PageProps<'/[locale]/account
   const canManage = user?.role === 'BROKER_ADMIN';
   await Promise.all([
     queryClient.prefetchInfiniteQuery(staffOptions(api)),
-    ...(canManage ? [queryClient.prefetchQuery(staffInvitesOptions(api))] : []),
+    ...(canManage
+      ? [
+          queryClient.prefetchQuery(staffInvitesOptions(api)),
+          queryClient.prefetchQuery(brokerageOptions(api)),
+        ]
+      : []),
   ]);
   return (
     <>
-      <PageHeading title={t('staff.title')} intro={t('staff.intro')} />
+      <PageHeading
+        title={t(canManage ? 'brokerage.title' : 'staff.title')}
+        intro={t('staff.intro')}
+      />
       <HydrationBoundary state={dehydrate(queryClient)}>
-        {canManage ? <StaffInvites /> : null}
-        <StaffList canManage={canManage} />
+        {canManage ? (
+          <AsideSplit aside={<BrokerageForm />}>
+            <StaffInvites />
+            <StaffList canManage />
+          </AsideSplit>
+        ) : (
+          <StaffList canManage={false} />
+        )}
       </HydrationBoundary>
     </>
   );

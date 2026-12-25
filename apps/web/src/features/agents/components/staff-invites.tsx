@@ -69,7 +69,10 @@ export function StaffInvites() {
   if (!useStaff().isSuccess) return null;
   return (
     <>
-      <InviteStaff />
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <h2 className="font-display text-h1 font-light">{t('staff.title')}</h2>
+        <InviteStaff />
+      </div>
       {invites.isPending ? (
         <LoadingState label={t('staff.invitesLoading')}>
           <Skeleton className="h-16" />
@@ -83,9 +86,9 @@ export function StaffInvites() {
         </div>
       ) : invites.data.length > 0 ? (
         <section aria-labelledby="staff-invites">
-          <h2 id="staff-invites" className="text-h3 font-semibold">
+          <h3 id="staff-invites" className="text-h3 font-semibold">
             {t('staff.invites')}
-          </h2>
+          </h3>
           <ul className={cn(FRAME, 'mt-3')}>
             {invites.data.map((invite) => (
               <InviteRow key={invite.id} {...invite} />

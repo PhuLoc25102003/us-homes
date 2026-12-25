@@ -82,7 +82,6 @@ export function MonthGrid({ days, today, month, isLoading, onMonth, onPick }: Pr
     <DaysContext value={days}>
       <DayPicker
         showOutsideDays
-        fixedWeeks
         weekStartsOn={0}
         dir={locale === 'ar' ? 'rtl' : 'ltr'}
         className={cn(FRAME, 'transition-opacity', isLoading && 'opacity-60')}

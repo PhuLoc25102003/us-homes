@@ -834,7 +834,6 @@
     "save": "Save profile",
     "saved": "Profile saved.",
     "error": "We could not save your profile. Please try again.",
-    "view": "See Our agents",
     "errors": {
       "name": "Enter your name, up to 100 characters.",
       "licenseNumber": "Add your license number to show your profile.",
@@ -848,7 +847,15 @@
       "saved": "Photo saved.",
       "removed": "Photo removed.",
       "hint": "JPEG, PNG or WebP, up to 15 MB. Your face in the middle works best."
-    }
+    },
+    "preview": "What people see",
+    "openPage": "Open your public page",
+    "unsaved": "You have changes that are not saved.",
+    "bioLength": "{{used}} of {{max}} characters",
+    "missing": "Still missing",
+    "missingPhoto": "Add a photo",
+    "missingLicense": "Add your license number",
+    "missingBio": "Write a few lines about you"
   },
   "signup": {
     "title": "Sign up",
@@ -920,7 +927,11 @@
     "saveName": "Save name",
     "nameSaved": "Your name was changed.",
     "nameFailed": "We could not change your name. Please try again.",
-    "editInProfile": "Change your name in Public profile"
+    "editInProfile": "Change your name in Public profile",
+    "safety": "Account safety",
+    "safetyTip": "Turn on two-step login, so a stolen password is not enough to get in.",
+    "passwordSet": "Set",
+    "devices": "Devices logged in"
   },
   "twoFactor": {
     "title": "Enter your code",
@@ -1631,7 +1642,8 @@
       "licenseState": "Use two letters, like CA, or leave the number empty too."
     },
     "autoAssign": "Share new clients automatically",
-    "autoAssignHint": "New buyers go to the listing agent. If that person is off, or the home has no agent, they go to the agent with the fewest open clients. Home owners go there too."
+    "autoAssignHint": "New buyers go to the listing agent. If that person is off, or the home has no agent, they go to the agent with the fewest open clients. Home owners go there too.",
+    "details": "Brokerage details"
   },
   "remind": {
     "add": "Set a call-back day",

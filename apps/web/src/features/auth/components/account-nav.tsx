@@ -264,10 +264,7 @@ export function AccountNav({
         ]
       : []),
     ...(isManager(user)
-      ? [
-          item(routes.staff, t('account.staff'), t('account.staff'), Users),
-          item(routes.brokerage, t('brokerage.title'), t('brokerage.title'), Building2),
-        ]
+      ? [item(routes.staff, t('brokerage.title'), t('brokerage.title'), Building2)]
       : []),
     ...(isSiteSupport(user)
       ? [

@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { FRAME } from '@/components/common/frame';
+import { PANEL } from '@/components/common/frame';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { AccountError } from '@/components/common/account-error';
@@ -36,11 +36,18 @@ function Form({ brokerage }: { brokerage: OwnBrokerage }) {
   return (
     <form
       noValidate
-      className={cn(FRAME, 'flex max-w-xl flex-col gap-5 p-4 sm:p-6')}
+      aria-labelledby={`${id}-title`}
+      className={cn(PANEL, 'flex flex-col gap-5')}
       onSubmit={form.handleSubmit((values) =>
         save.mutate(values, { onSuccess: () => toast.success(t('brokerage.saved')) }),
       )}
     >
+      <div>
+        <h2 id={`${id}-title`} className="text-h3 font-semibold">
+          {t('brokerage.details')}
+        </h2>
+        <p className="mt-1 text-small text-text-muted">{t('brokerage.intro')}</p>
+      </div>
       {FIELDS.map((name) => (
         <Field key={name}>
           <FieldLabel htmlFor={`${id}-${name}`}>{t(`brokerage.${name}`)}</FieldLabel>
@@ -86,7 +93,7 @@ export function BrokerageForm() {
   if (brokerage.isPending) {
     return (
       <LoadingState label={t('states.loading')}>
-        <Skeleton className="h-72 max-w-xl" />
+        <Skeleton className="h-72" />
       </LoadingState>
     );
   }

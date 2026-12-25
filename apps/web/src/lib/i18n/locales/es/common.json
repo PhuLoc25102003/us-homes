@@ -834,7 +834,6 @@
     "save": "Guardar perfil",
     "saved": "Perfil guardado.",
     "error": "No pudimos guardar tu perfil. Inténtalo de nuevo.",
-    "view": "Ver Nuestros agentes",
     "errors": {
       "name": "Escribe tu nombre, hasta 100 caracteres.",
       "licenseNumber": "Agrega tu número de licencia para mostrar tu perfil.",
@@ -848,7 +847,15 @@
       "saved": "Foto guardada.",
       "removed": "Foto quitada.",
       "hint": "JPEG, PNG o WebP, hasta 15 MB. Queda mejor con la cara en el centro."
-    }
+    },
+    "preview": "Lo que ve la gente",
+    "openPage": "Abrir su página pública",
+    "unsaved": "Tiene cambios sin guardar.",
+    "bioLength": "{{used}} de {{max}} caracteres",
+    "missing": "Todavía falta",
+    "missingPhoto": "Agregar una foto",
+    "missingLicense": "Agregar su número de licencia",
+    "missingBio": "Escribir unas líneas sobre usted"
   },
   "signup": {
     "title": "Crear cuenta",
@@ -920,7 +927,11 @@
     "saveName": "Guardar nombre",
     "nameSaved": "Tu nombre cambió.",
     "nameFailed": "No pudimos cambiar tu nombre. Inténtalo de nuevo.",
-    "editInProfile": "Cambiar tu nombre en Perfil público"
+    "editInProfile": "Cambiar tu nombre en Perfil público",
+    "safety": "Seguridad de la cuenta",
+    "safetyTip": "Active el inicio de sesión en dos pasos, para que una contraseña robada no baste para entrar.",
+    "passwordSet": "Creada",
+    "devices": "Dispositivos conectados"
   },
   "twoFactor": {
     "title": "Escribe tu código",
@@ -1631,7 +1642,8 @@
       "licenseState": "Usa dos letras, como CA, o deja vacío también el número."
     },
     "autoAssign": "Repartir clientes nuevos automáticamente",
-    "autoAssignHint": "Los compradores nuevos van al agente de la casa. Si no está o la casa no tiene agente, van al agente con menos clientes abiertos. Los propietarios también."
+    "autoAssignHint": "Los compradores nuevos van al agente de la casa. Si no está o la casa no tiene agente, van al agente con menos clientes abiertos. Los propietarios también.",
+    "details": "Datos de la agencia"
   },
   "remind": {
     "add": "Poner día para llamar",

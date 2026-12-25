@@ -805,7 +805,6 @@
     "save": "保存资料",
     "saved": "资料已保存。",
     "error": "无法保存你的资料。请重试。",
-    "view": "查看经纪人页面",
     "errors": {
       "name": "请输入姓名，最多 100 个字符。",
       "licenseNumber": "请添加执照号码以显示你的资料。",
@@ -819,7 +818,15 @@
       "saved": "照片已保存。",
       "removed": "照片已删除。",
       "hint": "JPEG、PNG 或 WebP，最大 15 MB。脸部居中效果最好。"
-    }
+    },
+    "preview": "访客看到的样子",
+    "openPage": "打开您的公开页面",
+    "unsaved": "您有尚未保存的更改。",
+    "bioLength": "已用 {{used}} / {{max}} 个字符",
+    "missing": "还缺少",
+    "missingPhoto": "添加照片",
+    "missingLicense": "添加执照号码",
+    "missingBio": "写几句自我介绍"
   },
   "signup": {
     "title": "注册",
@@ -891,7 +898,11 @@
     "saveName": "保存姓名",
     "nameSaved": "姓名已更改。",
     "nameFailed": "无法更改姓名。请重试。",
-    "editInProfile": "在公开资料中修改姓名"
+    "editInProfile": "在公开资料中修改姓名",
+    "safety": "账户安全",
+    "safetyTip": "请开启两步登录，这样即使密码被盗，别人也无法登录。",
+    "passwordSet": "已设置",
+    "devices": "已登录的设备"
   },
   "twoFactor": {
     "title": "输入验证码",
@@ -1588,7 +1599,8 @@
       "licenseState": "请使用两个字母，例如 CA，或将号码也留空。"
     },
     "autoAssign": "自动分配新客户",
-    "autoAssignHint": "新买家会分给房屋的经纪人。如果此人休假或房屋没有经纪人，则分给未完成客户最少的经纪人。业主也按此分配。"
+    "autoAssignHint": "新买家会分给房屋的经纪人。如果此人休假或房屋没有经纪人，则分给未完成客户最少的经纪人。业主也按此分配。",
+    "details": "公司信息"
   },
   "remind": {
     "add": "设置回访日期",

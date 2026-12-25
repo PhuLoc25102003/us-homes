@@ -110,35 +110,37 @@ export function MfaSection() {
         </>
       );
     }
-    return isEnabled ? (
-      <>
-        <p className="font-medium">{t('mfa.on')}</p>
-        <div className="flex flex-wrap gap-3">
-          <Button variant="secondary" onClick={() => setStep('renew')}>
-            {t('mfa.renew')}
-          </Button>
-          <Button variant="secondary" onClick={() => setStep('disable')}>
-            {t('mfa.turnOff')}
-          </Button>
-        </div>
-      </>
-    ) : (
-      <>
-        {isRequired ? <p className="font-medium">{t('mfa.required')}</p> : null}
-        <Button
-          variant={isRequired ? 'primary' : 'secondary'}
-          className="self-start"
-          onClick={() => setStep('enable')}
-        >
-          {t('mfa.turnOn')}
+    if (isEnabled) return <p className="font-medium">{t('mfa.on')}</p>;
+    return isRequired ? <p className="font-medium">{t('mfa.required')}</p> : null;
+  };
+  const action = () => {
+    if (!mfa.data || step !== 'idle') return null;
+    return mfa.data.isEnabled ? (
+      <div className="flex flex-wrap gap-2">
+        <Button variant="secondary" onClick={() => setStep('renew')}>
+          {t('mfa.renew')}
         </Button>
-      </>
+        <Button variant="secondary" onClick={() => setStep('disable')}>
+          {t('mfa.turnOff')}
+        </Button>
+      </div>
+    ) : (
+      <Button
+        variant={mfa.data.isRequired ? 'primary' : 'secondary'}
+        onClick={() => setStep('enable')}
+      >
+        {t('mfa.turnOn')}
+      </Button>
     );
   };
 
   return (
-    <SettingsSection id="two-step-login" title={t('mfa.title')}>
-      <p>{t('mfa.intro')}</p>
+    <SettingsSection
+      id="two-step-login"
+      title={t('mfa.title')}
+      hint={t('mfa.intro')}
+      action={action()}
+    >
       {content()}
     </SettingsSection>
   );
