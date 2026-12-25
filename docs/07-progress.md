@@ -181,6 +181,7 @@ Theo `docs/09-tech-stack.md`.
 - [x] Trang chủ tự gợi ý nhà cho từng khách theo điều họ đã xem, lưu, tìm; khách mới cũng có ngay, không phải chọn gì (mục AA).
 - [x] Tải nhẹ hơn: danh sách dài tự tải khi lướt gần tới, chỉ tải trước trang khi khách trỏ vào link, khách chưa đăng nhập không gọi API nhà đã lưu, ảnh đầu trang tải ngay còn lại tải khi lướt tới.
 - [x] `/areas` từ 1024 px có ảnh thành phố cao gần hết màn hình, đứng yên khi cuộn, có tên và số nhà trên ảnh; danh sách gọn hơn, hết khoảng trống bên trái.
+- [x] Thử tải với 100.000 nhà, thêm index tìm chữ, index giá và index thành phố: chịu gấp khoảng 3 lần số lượt gọi (`docs/02-database.md`).
 - [ ] Xoá cột `ListingPhoto.light` và trường `light` trong API ở lần deploy sau khi trang chủ mới đã chạy.
 - [ ] Nhờ người bản ngữ đọc lại 5 bản dịch mới, nhất là câu đồng ý gọi điện (TCPA), tiền vay và pháp lý, trước khi ra mắt (cần khách).
 - [ ] Hỗ trợ hệ thống tạo công ty mới và mời quản lý đầu tiên, làm khi có công ty thứ hai dùng web.

@@ -80,6 +80,13 @@ Bốn cột `Listing.monthly…Usd` do PostgreSQL tự tính (`GENERATED ALWAYS 
 
 Migration đầu tạo `CREATE EXTENSION postgis` và index GiST trên biểu thức `geography(Point)` từ `latitude/longitude`. Truy vấn theo khung bản đồ (`/listings/map`) dùng `$queryRaw` trong `ListingsRepository` vì Prisma không biết kiểu này. Khung có hơn 1.000 nhà thì so thẳng `longitude`, `latitude`: không bao giờ cắt bớt nhà trước khi lọc, vì sẽ mất nhà khớp bộ lọc.
 
+Thử tải ngày 26/12/2026 với 100.000 nhà, 500.000 ảnh, 30.000 tin nhắn trên một máy: từ khoảng 100 lên 290 lượt mỗi giây sau khi thêm các index dưới đây. Lúc đó API dùng hết một nhân CPU, nên bước tiếp theo là chạy thêm bản API chứ không phải thêm index.
+
+- `Listing_description_idx` (GIN, `pg_trgm`): lọc theo từ trong mô tả. Từ dưới 3 ký tự không dùng được index này.
+- `[status, priceUsd, id]`: xếp theo giá khi chưa chọn nơi.
+- `Listing_active_city_idx`: viết tay trong migration, chỉ gồm nhà đang bán. `activeCities` đếm và lấy căn mới nhất của từng thành phố chỉ bằng index; điều kiện hai bên phải khớp nhau. Prisma có sinh lệnh xoá index này thì bỏ dòng đó.
+- Ô tìm trong khu quản lý (địa chỉ, tên khách) chưa có index chữ: đã giới hạn theo công ty nên với 20.000 nhà vẫn dưới 0,2 giây.
+
 ## Quy tắc migration
 
 - Chỉ thêm. Đổi tên hoặc xoá cột chia hai lần deploy.
