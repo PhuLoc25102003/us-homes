@@ -206,6 +206,25 @@ test('a card shows more photos without leaving the list, and a map tag closes on
   await expect(popup).toHaveCount(0);
 });
 
+test('a page is fetched ahead only when the visitor shows interest in its link', async ({
+  page,
+}) => {
+  await stubTiles(page);
+  const fetched: string[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.searchParams.has('_rsc')) fetched.push(url.pathname);
+  });
+  await page.goto('/homes');
+  const link = page.getByRole('article').first().getByRole('link');
+  await expect(link).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(fetched).toEqual([]);
+  await link.hover();
+  const path = await link.getAttribute('href');
+  await expect.poll(() => new Set(fetched)).toEqual(new Set([path]));
+});
+
 test('map shows a dot for every nearby home and searches the area in view', async ({ page }) => {
   await stubTiles(page);
   await page.goto('/homes?view=map');

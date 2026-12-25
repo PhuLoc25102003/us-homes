@@ -94,7 +94,7 @@ export function AreaHomes({ area, locale, t }: { area: Area; locale: Locale; t: 
             <ListingGrid>
               {listings.map((home, index) => (
                 <li key={home.id}>
-                  <ListingCard listing={home} priority={index < 3} />
+                  <ListingCard listing={home} priority={index === 0} />
                 </li>
               ))}
             </ListingGrid>

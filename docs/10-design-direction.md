@@ -182,7 +182,7 @@ Mỗi danh sách, kể cả danh sách nhỏ, phải trả lời được câu n
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | Tóm tắt, ở Overview hay trang chủ         | Vài dòng quan trọng nhất (`OVERVIEW_ROWS` = 5), tổng số, và link "See all" tới trang đầy đủ. Dùng `ListPanel` |
 | Trang quản lý                             | Tìm, lọc, chia trang: `ListToolbar`, `Pagination`                                                             |
-| Dòng thời gian, tin nhắn, trang công khai | Cursor, nút xem thêm (`MessageList`)                                                                          |
+| Dòng thời gian, tin nhắn, trang công khai | Cursor, tự tải khi lướt gần tới (`LoadMore`, có sẵn trong `MessageList`)                                      |
 | Ô chọn                                    | Quá khoảng 20 lựa chọn thì phải gõ để tìm (`Command`), không bắt cuộn                                         |
 | Biểu đồ                                   | Số cột cố định theo thời gian; quá nhiều nhóm thì gộp phần còn lại                                            |
 
@@ -190,7 +190,10 @@ Mỗi danh sách, kể cả danh sách nhỏ, phải trả lời được câu n
 - Link "See all" mở đúng danh sách đã lọc, tổng số ở hai nơi bằng nhau. Mọi dòng đã hiện thì không có link.
 - API xếp và cắt trong database, không tải hết rồi cắt ở web hay trong service.
 - Test có ca nhiều hơn số dòng được hiện.
+- `LoadMore` tự tải trước khoảng một màn hình (người dùng yêu cầu ngày 25/12/2026). Sau ba lượt, hoặc khi lượt vừa rồi lỗi, thì đợi khách bấm nút: chân trang có link pháp lý nên phải luôn lướt tới được. Đặt nút trong cùng khung cuộn với danh sách, nếu không nó luôn "ở gần" và tải hết một lượt.
 - Không cắt bớt trước khi lọc, và không lặp `while (cursor)` để tải hết nhà hay khách rồi mới vẽ.
+
+Ảnh và link cũng theo cách đó: ảnh lớn nhất ở đầu trang có `priority`, mọi ảnh khác để `next/image` tự tải khi lướt gần tới. `AppLink` chỉ tải trước trang đích khi khách trỏ, chạm hay Tab tới link; tải trước mọi link đang thấy từng tốn 685 KB mỗi lần mở `/areas`.
 
 ### Trang Overview
 

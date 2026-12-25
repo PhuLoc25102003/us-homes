@@ -16,7 +16,8 @@ export function SellLoginHint() {
       {t('mySale.loginHint')}{' '}
       <button
         type="button"
-        className="inline-flex min-h-11 cursor-pointer items-center font-medium text-text underline underline-offset-4"
+        // Vùng bấm cao 44 px mà không đẩy dãn dòng chữ.
+        className="relative cursor-pointer font-medium text-text underline underline-offset-4 after:absolute after:inset-x-0 after:-inset-y-3"
         onClick={() => setPrompt({ mode: 'login', reason: t('mySale.loginReason') })}
       >
         {t('nav.login')}

@@ -14,6 +14,8 @@ interface Props {
   /** Nơi đang xem. `null` (tìm không ra nơi nào) thì giữ nơi vừa xem. */
   active: string | null;
   sizes: string;
+  /** Khung đứng ngay đầu trang: ảnh đầu tiên tải ngay. */
+  isFirstOnPage?: boolean;
   /** Kích thước, và màu khi nơi đó chưa có ảnh. */
   className?: string;
 }
@@ -21,7 +23,7 @@ interface Props {
 /**
  * Ảnh lớn của nơi đang được chỉ tới trong danh sách bên cạnh. Đổi nơi thì ảnh mới hiện dần lên ảnh cũ.
  */
-export function AreaStage({ areas, active, sizes, className }: Props) {
+export function AreaStage({ areas, active, sizes, isFirstOnPage = false, className }: Props) {
   const { t } = useTranslation();
   // Theo thứ tự xem, nơi đang xem ở cuối. Nơi ngay trước đó nằm dưới để nơi mới che lên.
   const [seen, setSeen] = useState(active ? [active] : []);
@@ -52,6 +54,7 @@ export function AreaStage({ areas, active, sizes, className }: Props) {
                 alt={path === current ? t('listing.photoAlt', { address: city }) : ''}
                 fill
                 sizes={sizes}
+                priority={isFirstOnPage && path === current && !previous}
                 className="object-cover"
               />
             ) : (

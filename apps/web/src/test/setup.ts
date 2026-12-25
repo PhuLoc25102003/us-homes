@@ -21,6 +21,19 @@ window.ResizeObserver = class {
   unobserve() {}
   disconnect() {}
 };
+// Không có gì cuộn trong jsdom, nên không báo phần tử nào là đã tới gần.
+window.IntersectionObserver = class {
+  readonly root = null;
+  readonly rootMargin = '';
+  readonly scrollMargin = '';
+  readonly thresholds = [];
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return [];
+  }
+};
 Element.prototype.scrollIntoView = vi.fn();
 
 // Test không ra mạng: request chưa khai báo thì báo lỗi.

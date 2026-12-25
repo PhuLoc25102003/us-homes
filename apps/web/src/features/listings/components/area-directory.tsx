@@ -57,12 +57,13 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
   const active = picked ?? groups[0]?.cities[0]?.path ?? null;
 
   return (
-    <div className="gutter grid gap-x-20 bg-bg lg:grid-cols-2 xl:gap-x-28 dark:bg-surface-muted">
+    <div className="gutter grid gap-x-14 xl:gap-x-20 bg-bg lg:grid-cols-[5fr_7fr] dark:bg-surface-muted">
       <div className="max-lg:hidden">
         {/* Đứng yên khi cuộn danh sách dài. Cao vừa đủ để ít nơi thì cả trang gọn trong một màn hình. */}
         <AreaStage
           areas={items}
           active={active}
+          isFirstOnPage
           // Màn hẹp ẩn khung này nên chỉ cần bản nhỏ nhất.
           sizes="(min-width: 1024px) 40rem, 1px"
           className="sticky top-28 my-10 h-[clamp(20rem,calc(100dvh-22rem),40rem)] bg-surface-muted text-text-muted dark:bg-surface"
@@ -136,11 +137,11 @@ export function AreaDirectory({ areas }: { areas: ListingArea[] }) {
             <section
               key={group.state}
               aria-labelledby={`state-${group.state}`}
-              className="-mt-6 grid border-t border-border-strong/50 first-of-type:mt-0 sm:grid-cols-[7rem_minmax(0,1fr)]"
+              className="-mt-6 grid border-t border-border-strong/50 first-of-type:mt-0 sm:grid-cols-[8.5rem_minmax(0,1fr)]"
             >
               <h2
                 id={`state-${group.state}`}
-                className="scroll-mt-28 pt-4 text-text-muted sm:max-lg:pt-8 lg:pt-5"
+                className="scroll-mt-28 pe-4 pt-4 text-text-muted sm:max-lg:pt-8 lg:pt-5"
               >
                 {group.name}
               </h2>

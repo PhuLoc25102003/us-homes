@@ -4,6 +4,7 @@ import type { AgentSummary } from '@homes/shared';
 import { Search } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { LoadMore } from '@/components/common/load-more';
 import { EmptyState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -33,8 +34,9 @@ export function AgentDirectory({ agents, locale }: { agents: AgentSummary[]; loc
     setArea(next.area ?? area);
     setShown(STEP);
   };
-  const showMore = () => {
-    setShown(shown + STEP);
+  const showMore = () => setShown(shown + STEP);
+  const pressMore = () => {
+    showMore();
     // Đưa bàn phím tới người đầu tiên vừa hiện ra.
     requestAnimationFrame(() => list.current?.querySelectorAll('a')[shown]?.focus());
   };
@@ -96,15 +98,16 @@ export function AgentDirectory({ agents, locale }: { agents: AgentSummary[]; loc
             agents={found}
             nameAs="h2"
             shown={shown}
+            isFirstOnPage
             locale={locale}
             t={(key, options) => t(key, options ?? {})}
           />
         </div>
       )}
       {found.length > shown ? (
-        <Button variant="secondary" className="self-center" onClick={showMore}>
+        <LoadMore isLoading={false} onLoad={showMore} onPress={pressMore}>
           {t('agents.showMore')}
-        </Button>
+        </LoadMore>
       ) : null}
     </div>
   );

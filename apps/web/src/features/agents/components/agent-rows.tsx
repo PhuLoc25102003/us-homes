@@ -13,12 +13,21 @@ interface Props {
   nameAs: 'h2' | 'h3';
   /** Số hàng nhìn thấy. Hàng sau vẫn có trong HTML để máy tìm kiếm đi theo link. */
   shown?: number;
+  /** Danh sách đứng ngay đầu trang: ảnh hàng đầu tải ngay, không đợi như các hàng dưới. */
+  isFirstOnPage?: boolean;
   locale: Locale;
   t: Translate;
 }
 
 /** Mỗi agent một hàng: người, nơi họ bán và ảnh những căn nhà họ đang bán. */
-export function AgentRows({ agents, nameAs: Name, shown = agents.length, locale, t }: Props) {
+export function AgentRows({
+  agents,
+  nameAs: Name,
+  shown = agents.length,
+  isFirstOnPage = false,
+  locale,
+  t,
+}: Props) {
   return (
     <ul className="border-t border-border">
       {agents.map((agent, position) => (
@@ -33,6 +42,7 @@ export function AgentRows({ agents, nameAs: Name, shown = agents.length, locale,
               photoUrl={agent.photoUrl}
               alt={t('agents.photoAlt', { name: agent.name })}
               sizes="(min-width: 1024px) 176px, 88px"
+              priority={isFirstOnPage && position === 0}
               className="aspect-[4/5] self-start rounded-xl font-display text-city font-light"
             />
             <div className="flex min-w-0 flex-col">
@@ -79,6 +89,7 @@ export function AgentRows({ agents, nameAs: Name, shown = agents.length, locale,
                     alt=""
                     fill
                     sizes="(min-width: 1024px) 26vw, 50vw"
+                    priority={isFirstOnPage && position === 0 && index === 0}
                     className="object-cover"
                   />
                 </div>

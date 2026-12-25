@@ -42,6 +42,7 @@ import type {
 import { downloadFile } from '@/lib/download-file';
 import { SEND_ON_LEAVE, browserApi, photoRequest } from '@/lib/api/client';
 import { useLocale } from '@/lib/use-locale';
+import { meOptions } from '@/lib/api/me';
 import { useMe } from '@/lib/use-me';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
 import { assertPhotoFile, releasePreview } from '@/lib/photo-file';
@@ -127,6 +128,7 @@ export function useHomeSearch(filters: ListingFilters, bbox: Bbox | null, hasMap
         sorted && sorted.length > cards
           ? {
               isLoading: false,
+              isError: false,
               load: () => setOpened({ area: areaKey, cards: cards + CARDS_PER_STEP }),
             }
           : null,
@@ -139,7 +141,11 @@ export function useHomeSearch(filters: ListingFilters, bbox: Bbox | null, hasMap
     isStale: list.isPlaceholderData,
     refetch: () => void list.refetch(),
     more: list.hasNextPage
-      ? { isLoading: list.isFetchingNextPage, load: () => void list.fetchNextPage() }
+      ? {
+          isLoading: list.isFetchingNextPage,
+          isError: list.isFetchNextPageError,
+          load: () => void list.fetchNextPage({ cancelRefetch: false }),
+        }
       : null,
   };
 }
@@ -163,7 +169,7 @@ export function useBoundary({ state, city, zip }: ListingFilters, isEnabled: boo
   return data;
 }
 
-/** Nhà tiếp theo của một agent. Chỉ tải khi khách bấm xem thêm. */
+/** Nhà tiếp theo của một agent. Chỉ tải khi khách lướt gần tới hoặc bấm xem thêm. */
 export function useMoreAgentHomes(agentId: string, after: string) {
   return useInfiniteQuery({ ...moreAgentHomesOptions(agentId, after, browserApi), enabled: false });
 }
@@ -177,10 +183,15 @@ export function useSavedHomes() {
   return useQuery({ ...savedHomesOptions(browserApi), retry: false });
 }
 
-/** `select` trả boolean, nên nút chỉ render lại khi trạng thái của chính nhà đó đổi. */
+/**
+ * `select` trả boolean, nên nút chỉ render lại khi trạng thái của chính nhà đó đổi. Khách chưa đăng nhập
+ * thì không gọi API: chắc chắn chưa lưu nhà nào.
+ */
 export function useIsSaved(listingId: string) {
+  const { data: isLoggedIn } = useQuery({ ...meOptions(browserApi), select: Boolean });
   const { data = false } = useQuery({
     ...savedHomesOptions(browserApi),
+    enabled: isLoggedIn === true,
     retry: false,
     select: (homes) => homes.some((home) => home.id === listingId),
   });
@@ -220,16 +231,16 @@ export function useNearbyHomes(areas: ListingArea[]) {
   const me = useMe();
   const hasSeen = seenHomes.useIds().length > 0;
   const hasSearched = recentSearches.useHasAny();
-  const interests = useQuery({
-    ...interestsOptions(me.data?.id ?? null, readLocal, browserApi),
-    enabled: !me.isPending,
-  });
+  // Không đợi biết khách là ai: phần lớn chưa đăng nhập, nên đoán theo máy này rồi hỏi nhà luôn. Hoá ra
+  // có tài khoản thì đọc lại với những gì họ đã lưu.
+  const interests = useQuery(interestsOptions(me.data?.id ?? null, readLocal, browserApi));
   const { area, source } = pickArea();
   const nearby = useQuery(nearbyHomesOptions(area, browserApi));
   return {
-    area,
+    // Chưa biết khách là ai thì chưa nói tên nơi đang đoán, kẻo lát sau đổi sang nơi khác.
+    area: me.isPending && !chosen ? null : area,
     source,
-    isPending: interests.isPending || (area !== null && nearby.isPending),
+    isPending: me.isPending || interests.isPending || (area !== null && nearby.isPending),
     isError: nearby.isError,
     refetch: () => void nearby.refetch(),
     meta: nearby.data?.meta,

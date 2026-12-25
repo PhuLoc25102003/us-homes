@@ -10,6 +10,7 @@ import { List, LocateFixed, Map as MapIcon, X } from 'lucide-react';
 import { useQueryState, useQueryStates } from 'nuqs';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { LoadMore } from '@/components/common/load-more';
 import { ErrorState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
@@ -240,14 +241,13 @@ export function SearchResults() {
           onPoint={setPointedId}
         />
         {search.more ? (
-          <Button
-            variant="secondary"
-            loading={search.more.isLoading}
-            onClick={search.more.load}
-            className="self-center"
+          <LoadMore
+            isLoading={search.more.isLoading}
+            isError={search.more.isError}
+            onLoad={search.more.load}
           >
             {t('search.loadMore')}
-          </Button>
+          </LoadMore>
         ) : null}
       </>
     );

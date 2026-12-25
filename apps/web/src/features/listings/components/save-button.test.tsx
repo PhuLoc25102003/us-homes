@@ -19,6 +19,7 @@ const Prompt = () => <p>{useAuthPrompt().prompt?.reason}</p>;
 let client: QueryClient;
 beforeEach(() => {
   client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+  client.setQueryData(['auth', 'me'], { id: 'me' });
 });
 
 describe('SaveButton', () => {
@@ -42,6 +43,20 @@ describe('SaveButton', () => {
 
     await waitFor(() => expect(renders.a).toBeGreaterThan(before.a));
     expect(renders.b).toBe(before.b);
+  });
+
+  it('khách chưa đăng nhập thì không hỏi máy chủ đã lưu nhà nào', async () => {
+    const asked = vi.fn(() => HttpResponse.json({ error: {} }, { status: 401 }));
+    server.use(http.get(apiUrl('/saved-homes'), asked));
+    client.setQueryData(['auth', 'me'], null);
+    render(
+      <QueryClientProvider client={client}>
+        <SaveButton listing={a} />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByRole('button', { name: 'Save home' })).toBeVisible();
+    expect(client.isFetching()).toBe(0);
+    expect(asked).not.toHaveBeenCalled();
   });
 
   it('rời trang ngay sau khi bấm thì yêu cầu lưu vẫn được gửi xong', async () => {

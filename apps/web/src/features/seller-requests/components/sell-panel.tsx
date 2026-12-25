@@ -25,6 +25,8 @@ export function SellPanel({ titleAs: Title, t, children }: Props) {
           alt=""
           fill
           sizes="(min-width: 1024px) 45vw, 100vw"
+          // Ở `/sell` ảnh này đứng đầu trang; ở trang chủ thì nằm dưới, tải khi lướt tới.
+          priority={Title === 'h1'}
           className="object-cover"
         />
       </div>
