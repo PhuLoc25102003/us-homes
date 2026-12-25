@@ -20,11 +20,13 @@ import {
   usStateSchema,
   bulkListingsSchema,
   createListingSchema,
-  featuredHomeResponseSchema,
   importListingsSchema,
   importResultResponseSchema,
   listingAreasResponseSchema,
+  listingBoundaryQuerySchema,
+  listingBoundaryResponseSchema,
   listingCitiesResponseSchema,
+  listingCountResponseSchema,
   listingCreatedResponseSchema,
   listingDetailResponseSchema,
   listingExportQuerySchema,
@@ -49,6 +51,7 @@ import type {
   BulkListingsInput,
   CreateListingInput,
   ImportListingsInput,
+  ListingBoundaryQuery,
   ListingExportQuery,
   ListingMapQuery,
   ListingRelaxQuery,
@@ -106,21 +109,32 @@ export class ListingsController {
 
   @Public()
   @PublicCache()
+  @Get('count')
+  @ApiOperation({ summary: 'How many homes match the filters' })
+  @ApiZodQuery(listingRelaxQuerySchema)
+  @ApiZodResponse(listingCountResponseSchema)
+  count(@Query(new ZodValidationPipe(listingRelaxQuerySchema)) query: ListingRelaxQuery) {
+    return this.listings.count(query);
+  }
+
+  @Public()
+  @PublicCache()
+  @Get('boundary')
+  @ApiOperation({ summary: 'Outline of a state, city or ZIP code, null when there is none' })
+  @ApiZodQuery(listingBoundaryQuerySchema)
+  @ApiZodResponse(listingBoundaryResponseSchema)
+  boundary(@Query(new ZodValidationPipe(listingBoundaryQuerySchema)) query: ListingBoundaryQuery) {
+    return this.listings.boundary(query);
+  }
+
+  @Public()
+  @PublicCache()
   @Get('relax')
   @ApiOperation({ summary: 'Which single filter to drop to find homes, most homes first' })
   @ApiZodQuery(listingRelaxQuerySchema)
   @ApiZodResponse(listingRelaxResponseSchema)
   relax(@Query(new ZodValidationPipe(listingRelaxQuerySchema)) query: ListingRelaxQuery) {
     return this.listings.relax(query);
-  }
-
-  @Public()
-  @PublicCache()
-  @Get('featured')
-  @ApiOperation({ summary: 'Home shown at the top of the home page' })
-  @ApiZodResponse(featuredHomeResponseSchema)
-  featured() {
-    return this.listings.featured();
   }
 
   @Public()

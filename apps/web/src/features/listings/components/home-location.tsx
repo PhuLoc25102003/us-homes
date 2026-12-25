@@ -4,7 +4,7 @@ import type { ListingCard } from '@homes/shared';
 import { MapPin } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PANEL } from '@/components/common/frame';
+import { SHEET } from '@/components/common/frame';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { ListingMap } from './listing-map';
@@ -38,16 +38,16 @@ export function HomeLocation({ listing, address }: { listing: ListingCard; addre
     <section
       ref={watch}
       aria-labelledby="location-title"
-      className={cn(PANEL, 'flex flex-col gap-3')}
+      className={cn(SHEET, 'flex flex-col gap-3')}
     >
-      <h2 id="location-title" className="text-h3 font-semibold">
+      <h2 id="location-title" className="font-display text-h1 font-light text-balance">
         {t('location.title')}
       </h2>
       <p>{address}</p>
       {map === 'unsupported' ? null : (
-        <div className="h-80 rounded-lg bg-surface-muted">
+        <div className="h-96 rounded-xl bg-surface-muted">
           {map === 'shown' ? (
-            <ListingMap listings={[listing]} bbox={null} className="h-80" />
+            <ListingMap listings={[listing]} bbox={null} className="h-96 rounded-xl border-0" />
           ) : null}
         </div>
       )}

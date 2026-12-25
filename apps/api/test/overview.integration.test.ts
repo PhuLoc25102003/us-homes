@@ -46,7 +46,7 @@ async function company() {
         ...data,
       },
     });
-  return { brokerageId, manager, agent, other, lead };
+  return { brokerageId, listingId, manager, agent, other, lead };
 }
 
 describe('GET /leads/overview', () => {
@@ -114,6 +114,33 @@ describe('GET /leads/overview', () => {
     expect(agents!.count).toBe(OVERVIEW_ROWS + 4);
     expect(agents!.top.map(({ waiting }) => waiting)).toEqual([1, 2, 2, 2, 2]);
     expect(agents!.top[0]!.person).toBeNull();
+  });
+
+  it('khách đi tới đâu và lượt xem nhà: agent chỉ thấy của mình', async () => {
+    const { manager, agent, other, lead, listingId, brokerageId } = await company();
+    const stranger = await company();
+    const toured = { status: 'contacted' as const, tourStartsAt: minutesAgo(DAY) };
+    await lead();
+    await lead(toured);
+    await lead({ status: 'closed', outcome: 'bought', tourStartsAt: minutesAgo(DAY) });
+    await lead({ createdAt: minutesAgo(100 * DAY), status: 'closed', outcome: 'bought' });
+    await lead({ ...toured, assignedAgentId: other.id });
+    const { id: otherHome } = await createListing(app, { brokerageId, agentId: other.id });
+    const day = new Date(isoDay(0));
+    await prisma.listingViewDay.createMany({
+      data: [
+        { listingId, day, count: 4 },
+        { listingId: otherHome, day, count: 3 },
+        { listingId: stranger.listingId, day, count: 50 },
+      ],
+    });
+
+    const mine = await overview(agent.auth);
+    expect(mine.funnel).toEqual({ wrote: 3, answered: 2, toured: 2, bought: 1 });
+    expect(mine.weeks.at(-1)!.views).toBe(4);
+    const all = await overview(manager.auth);
+    expect(all.funnel).toEqual({ wrote: 4, answered: 3, toured: 3, bought: 1 });
+    expect(all.weeks.at(-1)!.views).toBe(7);
   });
 
   it('tuần cũ nhất đứng đầu, tin cũ hơn thì không đếm', async () => {

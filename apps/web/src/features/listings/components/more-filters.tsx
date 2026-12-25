@@ -29,7 +29,7 @@ export function MoreFilters({
   const { t } = useTranslation();
   const id = useId();
   return (
-    <>
+    <div className="grid gap-5 sm:grid-cols-2">
       <ChoicePills
         name={`${id}-openHouse`}
         legend={t('openHouse.filter')}
@@ -74,6 +74,6 @@ export function MoreFilters({
           {t('filters.keywordHint')}
         </p>
       </Field>
-    </>
+    </div>
   );
 }

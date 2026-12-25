@@ -91,7 +91,8 @@ export default async function InboxPage({
               badge: <NewCount of={COUNT_OF[tab]} />,
             }))}
           />
-          {current === 'buyers' ? <InboxActions canDownload={canAssign} /> : null}
+          {/* Thêm khách được ở cả hai tab; file tải về chỉ có người mua. */}
+          <InboxActions canDownload={canAssign && current === 'buyers'} />
         </PageHeading>
         {current === 'buyers' ? (
           <LeadList filter={filter} viewer={viewer}>

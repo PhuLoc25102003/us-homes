@@ -18,16 +18,18 @@ interface AmountFieldProps {
   /** Số hiện khi chưa sửa. */
   start: number;
   onChange: (text: string | undefined) => void;
+  shape?: 'pill';
 }
 
 /** Ô số tiền hoặc phần trăm có sẵn một con số để sửa. */
-export function AmountField({ label, typed, start, onChange }: AmountFieldProps) {
+export function AmountField({ label, typed, start, onChange, shape }: AmountFieldProps) {
   const id = useId();
   return (
     <Field>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Input
         id={id}
+        shape={shape}
         inputMode="decimal"
         autoComplete="off"
         maxLength={12}

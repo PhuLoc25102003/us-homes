@@ -16,7 +16,7 @@ import { useSavedHomes } from '../hooks';
 import { CompareBar, CompareToggle } from './compare-picker';
 import { HomeNotes } from './home-notes';
 import { ListingCard } from './listing-card';
-import { INNER_CARD, ListingGrid, ListingGridSkeleton, ListingWithActions } from './listing-grid';
+import { ListingGrid, ListingGridSkeleton, ListingWithActions } from './listing-grid';
 import { PriceEmailToggle } from './price-email-toggle';
 
 /** `canCompare` theo cờ `compareHomes`. */
@@ -84,7 +84,6 @@ export function SavedHomes({ canCompare }: { canCompare: boolean }) {
             card={
               <ListingCard
                 listing={home}
-                className={INNER_CARD}
                 onPhoto={
                   showCompare ? (
                     <CompareToggle home={home} picked={picked} onChange={setPicked} />

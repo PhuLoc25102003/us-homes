@@ -17,6 +17,17 @@ export function readHomeDraft(userId: string): Draft | null {
   }
 }
 
+const isEmpty = (value: unknown) =>
+  value === undefined || value === null || value === '' || Number.isNaN(value);
+
+/** Có ô nào khác form trống không. Ô chưa gõ có thể là `undefined`, chuỗi rỗng hoặc `NaN`. */
+export function hasTyped(values: Draft, defaults: Draft): boolean {
+  return Object.entries(values).some(([name, value]) => {
+    const initial = defaults[name as keyof Draft];
+    return !(isEmpty(value) && isEmpty(initial)) && value !== initial;
+  });
+}
+
 export function writeHomeDraft(userId: string, draft: Draft): void {
   try {
     localStorage.setItem(keyOf(userId), JSON.stringify(draft));

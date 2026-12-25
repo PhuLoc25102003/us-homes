@@ -3,7 +3,7 @@
 import { SquarePen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
-import { FRAME } from '@/components/common/frame';
+import { SHEET } from '@/components/common/frame';
 import { Button } from '@/components/ui/button';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
@@ -27,8 +27,8 @@ export function ContactPanel({ listingId }: { listingId: string }) {
   });
   if (isGuest || !managed.data) return <ContactAgentForm listingId={listingId} />;
   return (
-    <section className={cn(FRAME, 'flex flex-col gap-3 p-4')}>
-      <h2 className="text-h3 font-semibold">{t('manage.yours')}</h2>
+    <section className={cn(SHEET, 'flex flex-col gap-3 sm:p-6')}>
+      <h2 className="font-display text-h1 font-light text-balance">{t('manage.yours')}</h2>
       <p className="text-text-muted">{t('manage.yoursHint')}</p>
       <Button asChild>
         <AppLink href={toPath(routes.editHome(listingId))}>

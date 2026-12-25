@@ -18,21 +18,22 @@ const apiWith = (routes: Record<string, unknown>) =>
   });
 
 describe('fetchHomePage', () => {
-  it('bỏ căn đã nằm ở đầu trang khỏi danh sách mới nhất, chỉ giữ ba căn', async () => {
+  it('trả nhà mới nhất, khu vực và tổng số nhà', async () => {
     const page = await fetchHomePage(
       apiWith({
-        '/featured': { data: { home: home('b'), photos: null } },
-        '': { data: ['a', 'b', 'c', 'd'].map(home), meta: { nextCursor: null, limit: 4 } },
+        '': { data: ['a', 'b'].map(home), meta: { nextCursor: null, limit: 5 } },
         '/areas': { data: [], meta: { totalHomes: 9, totalAreas: 0 } },
       }),
     );
-    expect(page.newest?.map(({ id }) => id)).toEqual(['a', 'c', 'd']);
+    expect(page.newest?.map(({ id }) => id)).toEqual(['a', 'b']);
     expect(page.totalHomes).toBe(9);
   });
 
   it('một phần lỗi thì phần khác vẫn có dữ liệu', async () => {
-    const page = await fetchHomePage(apiWith({ '/featured': { data: { home: home('a') } } }));
-    expect(page.featured?.home.id).toBe('a');
-    expect(page).toMatchObject({ newest: null, areas: [], totalHomes: null });
+    const page = await fetchHomePage(
+      apiWith({ '': { data: [home('a')], meta: { nextCursor: null, limit: 5 } } }),
+    );
+    expect(page.newest).toHaveLength(1);
+    expect(page).toMatchObject({ areas: [], totalHomes: null });
   });
 });

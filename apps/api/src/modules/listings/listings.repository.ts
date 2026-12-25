@@ -35,11 +35,13 @@ import { upcomingOpenHouses } from './open-houses.repository';
 /** Giảm giá trong từng này ngày thì thẻ nhà có nhãn. */
 const PRICE_CUT_DAYS = 14;
 export const priceCutSince = () => new Date(Date.now() - PRICE_CUT_DAYS * 86_400_000);
+/** Số ảnh gửi kèm mỗi thẻ. Ít thôi: bản đồ trả tới 200 căn một lần. */
+export const CARD_PHOTOS = 5;
 /** Số lần đổi giá hiện ở trang nhà. */
 export const PRICE_HISTORY_LENGTH = 20;
 
 /**
- * Card chỉ lấy đúng trường cần: không mô tả dài, chỉ một ảnh bìa. `priceEvents` là lần đổi đầu tiên
+ * Card chỉ lấy đúng trường cần: không mô tả dài, chỉ vài ảnh đầu. `priceEvents` là lần đổi đầu tiên
  * trong 14 ngày qua, đủ để biết giá trước đó. Là hàm vì mốc 14 ngày tính theo lúc gọi.
  */
 export const cardSelect = () =>
@@ -60,7 +62,7 @@ export const cardSelect = () =>
     hoaMonthlyUsd: true,
     propertyTaxYearlyUsd: true,
     listedAt: true,
-    photos: { select: { url: true }, orderBy: { position: 'asc' }, take: 1 },
+    photos: { select: { url: true }, orderBy: { position: 'asc' }, take: CARD_PHOTOS },
     priceEvents: {
       where: { createdAt: { gt: priceCutSince() } },
       select: { priceUsd: true, previousPriceUsd: true },
@@ -144,14 +146,6 @@ const EDITABLE_SELECT = {
 export type EditableRow = Prisma.ListingGetPayload<{ select: typeof EDITABLE_SELECT }>;
 
 export type DetailRow = Prisma.ListingGetPayload<{ select: ReturnType<typeof detailSelect> }>;
-
-const featuredSelect = () =>
-  ({
-    ...cardSelect(),
-    photos: { select: { url: true, light: true }, orderBy: { position: 'asc' } },
-  }) satisfies Prisma.ListingSelect;
-
-type FeaturedRow = Prisma.ListingGetPayload<{ select: ReturnType<typeof featuredSelect> }>;
 
 /** Nhà khách xem được và đang bán. */
 export const ACTIVE = { status: 'active', deletedAt: null } satisfies Prisma.ListingWhereInput;
@@ -372,6 +366,11 @@ export class ListingsRepository extends BaseRepository {
     });
   }
 
+  async countMatching({ bbox, ...filters }: ListingRelaxQuery): Promise<number> {
+    const inBox = bbox ? await this.insideBbox(bbox) : {};
+    return this.prisma.listing.count({ where: { AND: [filtersToWhere(filters), inBox] } });
+  }
+
   /** Số nhà khi bỏ riêng từng điều kiện trong `names`. */
   async countWithout(
     { bbox, ...filters }: ListingRelaxQuery,
@@ -388,21 +387,6 @@ export class ListingsRepository extends BaseRepository {
         });
         return { filter, count };
       }),
-    );
-  }
-
-  /** Nhà mới nhất có đủ ảnh ngày và đêm; chưa nhà nào có thì lấy nhà mới nhất có ảnh. */
-  async findFeatured(): Promise<FeaturedRow | null> {
-    const newest = (where: Prisma.ListingWhereInput) =>
-      this.prisma.listing.findFirst({
-        where: { ...ACTIVE, ...where },
-        orderBy: ORDER_BY.newest,
-        select: featuredSelect(),
-      });
-    return (
-      (await newest({
-        AND: [{ photos: { some: { light: 'day' } } }, { photos: { some: { light: 'night' } } }],
-      })) ?? newest({ photos: { some: {} } })
     );
   }
 

@@ -15,7 +15,7 @@ Gợi ý khởi đầu (đổi được): web trên Vercel, API trên Render ho�
 - `SITE_BROKERAGE_ID` là `id` của công ty môi giới đứng tên trang; để trống được khi database chỉ có một công ty. Sai thì form bán nhà báo lỗi 503.
 - `SITE_URL` đúng domain thật (canonical, sitemap, hreflang dựa vào đây).
 - `REVALIDATE_SECRET` (từ 32 ký tự) đặt giống nhau ở API và web; `WEB_REVALIDATE_URL` ở API là `https://<web>/api/revalidate`. Thiếu thì trang công khai chỉ cập nhật theo chu kỳ, tối đa 5 phút.
-- `GEOCODER_URL` để mặc định (US Census); máy chủ API cần gọi được ra ngoài.
+- `GEOCODER_URL` và `BOUNDARY_URL` để mặc định (US Census); máy chủ API cần gọi được ra ngoài.
 
 ## Bản demo miễn phí
 

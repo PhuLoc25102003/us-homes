@@ -57,6 +57,10 @@ const envSchema = z.object({
   GEOCODER_URL: z
     .union([z.literal(''), z.url()])
     .default('https://geocoding.geo.census.gov/geocoder/locations/onelineaddress'),
+  /** Dịch vụ ranh giới bang, thành phố, ZIP (US Census TIGERweb, miễn phí). Để trống thì tắt. */
+  BOUNDARY_URL: z
+    .union([z.literal(''), z.url()])
+    .default('https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb'),
   /** Địa chỉ web nhận lệnh làm mới trang công khai, dạng `https://.../api/revalidate`. */
   WEB_REVALIDATE_URL: z.union([z.literal(''), z.url()]).default(''),
   /** Cùng giá trị với biến `REVALIDATE_SECRET` của web. */

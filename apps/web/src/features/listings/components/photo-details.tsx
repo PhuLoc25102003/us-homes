@@ -1,6 +1,6 @@
 'use client';
 
-import { PHOTO_LIGHTS, type ManagedPhoto } from '@homes/shared';
+import { type ManagedPhoto } from '@homes/shared';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import Image from 'next/image';
 import { useId, useRef } from 'react';
@@ -17,7 +17,7 @@ interface Props {
   photo: ManagedPhoto;
   index: number;
   count: number;
-  onChange: (change: Partial<Pick<ManagedPhoto, 'alt' | 'light'>>) => void;
+  onChange: (change: Partial<Pick<ManagedPhoto, 'alt'>>) => void;
   onMove: (to: number) => void;
   /** Mở ảnh khác, để sửa liền nhiều ảnh mà không phải đóng hộp thoại. */
   onShow: (index: number) => void;
@@ -118,7 +118,7 @@ export function PhotoDetails({
                 onBlur={saveAlt}
               />
             </Field>
-            <Field>
+            <Field className="col-span-2">
               <FieldLabel htmlFor={`${id}-position`}>{t('photoEditor.position')}</FieldLabel>
               <Select
                 id={`${id}-position`}
@@ -128,23 +128,6 @@ export function PhotoDetails({
                   value: String(at + 1),
                   label: at === 0 ? t('photoEditor.first') : String(at + 1),
                 }))}
-              />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor={`${id}-light`}>{t('photoEditor.light')}</FieldLabel>
-              <Select
-                id={`${id}-light`}
-                value={photo.light ?? ''}
-                onValueChange={(value) =>
-                  onChange({ light: PHOTO_LIGHTS.find((light) => light === value) ?? null })
-                }
-                options={[
-                  { value: '', label: t('photoEditor.lights.none') },
-                  ...PHOTO_LIGHTS.map((value) => ({
-                    value,
-                    label: t(`photoEditor.lights.${value}`),
-                  })),
-                ]}
               />
             </Field>
             <div className="col-span-2">

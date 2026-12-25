@@ -315,6 +315,12 @@ test('a buyer reads the messages they sent and the answers', async ({ page, requ
   await chat.evaluate((node) => node.scrollTo(0, 0));
   await expect(box).toBeInViewport({ ratio: 1 });
   await expect(open.getByRole('heading', { level: 2 })).toBeInViewport();
+  // Cuộn trang thì khung vẫn giữ chiều cao, và trang dừng ngay sau footer.
+  const height = (await open.boundingBox())!.height;
+  await page.evaluate(() => window.scrollTo({ top: 5000, behavior: 'instant' }));
+  await expect(page.getByRole('contentinfo')).toBeInViewport();
+  expect((await open.boundingBox())!.height).toBe(height);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expectAccessible(page);
   await page.setViewportSize({ width: 360, height: 740 });
 
@@ -878,6 +884,16 @@ test('site support sees homes and staff of every company, but not the clients', 
   await expect(menu.getByRole('link', { name: /Inbox/ })).toHaveCount(0);
   await menu.getByRole('link', { name: 'Overview' }).click();
   await expect(page.getByRole('heading', { name: 'Brokerages' })).toBeVisible();
+  // Thu gọn cột menu: link vẫn dùng được, tải lại trang vẫn nhớ.
+  const column = page.locator('[data-side-nav]');
+  const full = (await column.boundingBox())!.width;
+  await page.getByRole('button', { name: 'Collapse menu' }).click();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Expand menu' })).toBeVisible();
+  expect((await column.boundingBox())!.width).toBeLessThan(full / 2);
+  await expect(menu.getByRole('link', { name: 'Overview' })).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Expand menu' }).click();
   await expect(page.getByRole('link', { name: 'Demo Realty' })).toBeVisible();
   await expectAccessible(page);
   await menu.getByRole('link', { name: 'Brokerages' }).click();
@@ -1456,7 +1472,9 @@ test('an agent sends a client a set of homes, and sees which ones the client lik
   await client.setViewportSize({ width: 360, height: 740 });
   for (const locale of ['', '/tl', '/ar']) {
     await client.goto(link.replace(':3100/', `:3100${locale}/`));
-    await expect(client.getByRole('group')).toHaveCount(2);
+    // Ảnh của mỗi thẻ cũng là một nhóm nút, nên chỉ đếm nhóm có nút trả lời.
+    const answers = client.getByRole('group').filter({ has: client.locator('[aria-pressed]') });
+    await expect(answers).toHaveCount(2);
     expect(await overflow(client)).toBeLessThanOrEqual(0);
   }
 
@@ -1882,7 +1900,7 @@ test('an agent starts with their own homes, and the account menu repeats nothing
   await expect(panel.getByRole('button', { name: 'Log out' })).toBeVisible();
   await page.goto('/');
   await menu.click();
-  await expect(panel.getByRole('link')).toHaveText(['Overview', 'Your account']);
+  await expect(panel.getByRole('link')).toHaveText(['Workspace', 'Your account']);
 });
 
 test('a home owner follows the sale: asks for a price, chats with the agent, sees the numbers', async ({
@@ -1933,6 +1951,7 @@ test('a home owner follows the sale: asks for a price, chats with the agent, see
   await request.getByRole('button', { name: 'Send', exact: true }).click();
   await expect(request.getByRole('listitem').filter({ hasText: answer })).toBeVisible();
   await pick(manager, `Handled by: ${address}`, 'Demo Manager');
+  await expect(manager.getByText(`Demo Manager now handles ${address}`)).toBeVisible();
   await expectAccessible(manager);
 
   // Chủ nhà đang mở trang thì thấy ngay, viết lại, bên kia cũng thấy ngay.

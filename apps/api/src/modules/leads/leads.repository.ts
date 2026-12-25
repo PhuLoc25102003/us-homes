@@ -330,6 +330,33 @@ export class LeadsRepository extends BaseRepository {
     return row?.minutes ?? null;
   }
 
+  /** Khách nhắn từ `from` đi được tới đâu. Mỗi số đếm trên cùng nhóm khách đó. */
+  async funnel(scope: OwnLeadScope, from: Date) {
+    const where = { ...scope, createdAt: { gte: from } };
+    const [wrote, answered, toured, bought] = await Promise.all([
+      this.prisma.lead.count({ where }),
+      this.prisma.lead.count({ where: { ...where, status: { not: 'new' } } }),
+      this.prisma.lead.count({ where: { ...where, tourStartsAt: { not: null } } }),
+      this.prisma.lead.count({ where: { ...where, status: 'closed', outcome: 'bought' } }),
+    ]);
+    return { wrote, answered, toured, bought };
+  }
+
+  /** Lượt xem trang nhà theo tuần: nhà agent đứng tên, hay nhà của cả công ty. */
+  async viewsByWeek(scope: OwnLeadScope, from: Date): Promise<Map<string, number>> {
+    const owner =
+      'brokerageId' in scope
+        ? Prisma.sql`home."brokerageId" = ${scope.brokerageId}`
+        : Prisma.sql`home."agentId" = ${scope.assignedAgentId}`;
+    const rows = await this.prisma.$queryRaw<{ week: string; count: number }[]>`
+      SELECT to_char(date_trunc('week', seen."day"), 'YYYY-MM-DD') AS week, sum(seen."count")::int AS count
+      FROM "ListingViewDay" seen JOIN "Listing" home ON home."id" = seen."listingId"
+      WHERE ${owner} AND home."deletedAt" IS NULL AND seen."day" >= ${from}::date
+      GROUP BY 1
+    `;
+    return new Map(rows.map(({ week, count }) => [week, count]));
+  }
+
   /** Số khách đóng từ `from` theo kết quả, nhiều trước. */
   async results(scope: OwnLeadScope, from: Date) {
     const groups = await this.prisma.lead.groupBy({

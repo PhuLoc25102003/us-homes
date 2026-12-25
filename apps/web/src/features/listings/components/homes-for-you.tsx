@@ -12,7 +12,7 @@ import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { useHomeOffer, useHomeOpinion } from '../hooks';
 import { ListingCard } from './listing-card';
-import { INNER_CARD, ListingGrid, ListingGridSkeleton, ListingWithActions } from './listing-grid';
+import { ListingGrid, ListingGridSkeleton, ListingWithActions } from './listing-grid';
 
 function Opinion({ token, home }: { token: string; home: HomeOffer['homes'][number] }) {
   const { t } = useTranslation();
@@ -84,14 +84,7 @@ export function HomesForYou({ token }: { token: string }) {
           {homes.map((home, index) => (
             <ListingWithActions
               key={home.id}
-              card={
-                <ListingCard
-                  listing={home}
-                  priority={index === 0}
-                  canSave={false}
-                  className={INNER_CARD}
-                />
-              }
+              card={<ListingCard listing={home} priority={index === 0} canSave={false} />}
             >
               <Opinion token={token} home={home} />
             </ListingWithActions>

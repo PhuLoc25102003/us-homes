@@ -43,7 +43,7 @@ export function AreaHomes({ area, locale, t }: { area: Area; locale: Locale; t: 
         )}
       >
         {photo ? (
-          <div className="relative mt-6 aspect-square w-56 overflow-hidden rounded-full sm:w-72 lg:order-last lg:my-12 lg:w-full">
+          <div className="relative mt-6 aspect-square w-56 overflow-hidden rounded-2xl sm:w-72 lg:order-last lg:my-12 lg:w-full">
             <Image
               src={photo.src}
               alt={t('listing.photoAlt', { address: area.cityPlace })}

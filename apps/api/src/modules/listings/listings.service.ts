@@ -10,6 +10,7 @@ import {
   type CreateListingInput,
   type ListingCard,
   type ListingDetail,
+  type ListingBoundaryQuery,
   type ListingExportQuery,
   type ListingMapQuery,
   type ListingRelaxQuery,
@@ -24,6 +25,7 @@ import { cursorPage, ok, pageOf } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError, forbiddenError } from '../../common/errors/app-error';
 import { AuditService } from '../../infrastructure/audit/audit.service';
+import { BoundaryService } from '../../infrastructure/geocoding/boundary.service';
 import {
   type GeoPoint,
   GeocodingService,
@@ -34,6 +36,7 @@ import { WebCacheService } from '../../infrastructure/web-cache/web-cache.servic
 import type { AssigneeRow } from '../brokerages/brokerages.repository';
 import { BrokeragesService, invalidAssignee } from '../brokerages/brokerages.service';
 import {
+  CARD_PHOTOS,
   type CardRow,
   type DetailRow,
   type EditableRow,
@@ -79,6 +82,7 @@ export function toCard(row: CardRow): ListingCard {
     hoaMonthlyUsd: row.hoaMonthlyUsd,
     propertyTaxYearlyUsd: row.propertyTaxYearlyUsd,
     coverPhotoUrl: row.photos[0]?.url ?? null,
+    photoUrls: row.photos.slice(0, CARD_PHOTOS).map(({ url }) => url),
     listedAt: row.listedAt.toISOString(),
     priceCutUsd: priceCut(row),
     nextOpenHouse: openHouse && isOnMarket(row) ? toOpenHouse(openHouse) : null,
@@ -196,6 +200,7 @@ export class ListingsService {
     private readonly listings: ListingsRepository,
     private readonly audit: AuditService,
     private readonly geocoding: GeocodingService,
+    private readonly boundaries: BoundaryService,
     private readonly webCache: WebCacheService,
     private readonly brokerages: BrokeragesService,
     private readonly live: LiveService,
@@ -214,6 +219,15 @@ export class ListingsService {
     return ok((await this.listings.inBbox(query)).map(toCard));
   }
 
+  async count(query: ListingRelaxQuery) {
+    return ok({ count: await this.listings.countMatching(query) });
+  }
+
+  async boundary(place: ListingBoundaryQuery) {
+    const areas = await this.boundaries.find(place);
+    return ok(areas ? { areas } : null);
+  }
+
   /** Bỏ riêng một điều kiện nào thì có nhà. Chỉ tính những điều kiện đang dùng. */
   async relax(query: ListingRelaxQuery) {
     const used = FILTER_NAMES.filter(
@@ -228,16 +242,6 @@ export class ListingsService {
         .sort((a, b) => b.count - a.count)
         .slice(0, MAX_RELAXED),
     );
-  }
-
-  async featured() {
-    const row = await this.listings.findFeatured();
-    if (!row) return ok(null);
-    const urlOf = (light: 'day' | 'night') =>
-      row.photos.find((photo) => photo.light === light)?.url;
-    const day = urlOf('day');
-    const night = urlOf('night');
-    return ok({ home: toCard(row), photos: day && night ? { day, night } : null });
   }
 
   async areas() {

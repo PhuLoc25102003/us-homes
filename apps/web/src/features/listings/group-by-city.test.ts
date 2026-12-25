@@ -16,6 +16,14 @@ it('gom theo thành phố, nhiều nhà trước, giữ thứ tự trong nhóm',
   ]);
 });
 
+it('có danh sách thành phố thì theo thứ tự đó, nơi không có tên xếp cuối', () => {
+  const homes = [home('1', 'Austin', 'TX'), home('2', 'Austin', 'TX'), home('3', 'Reno', 'NV')];
+  const cities = (areas: { city: string; state: string }[]) =>
+    groupByCity(homes, areas).map(({ city }) => city);
+  expect(cities([{ city: 'Reno', state: 'NV' }])).toEqual(['Reno', 'Austin']);
+  expect(cities([])).toEqual(['Austin', 'Reno']);
+});
+
 it('hai thành phố trùng tên ở hai bang là hai nhóm', () => {
   expect(groupByCity([home('1', 'Portland', 'OR'), home('2', 'Portland', 'ME')])).toHaveLength(2);
 });

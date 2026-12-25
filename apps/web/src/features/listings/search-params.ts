@@ -22,8 +22,11 @@ import {
 } from 'nuqs/server';
 import { parsePlace, type Place } from './place';
 
-/** Cách xem kết quả. Chỉ đổi giao diện, không gửi lên API. */
-export const SEARCH_VIEWS = ['list', 'map'] as const;
+/**
+ * Cách xem kết quả. Chỉ đổi giao diện, không gửi lên API. `split`: màn rộng có bản đồ cạnh danh sách, màn
+ * hẹp chỉ có danh sách. `map`: màn hẹp chỉ có bản đồ. `list`: không có bản đồ.
+ */
+export const SEARCH_VIEWS = ['split', 'list', 'map'] as const;
 
 /** Khung bản đồ `west,south,east,north`, làm tròn khoảng 10 m để cache dùng lại được. */
 const parseAsBbox = createParser({
@@ -68,7 +71,7 @@ export const searchParsers = {
   keyword: parseAsKeyword,
   openHouse: parseAsStringLiteral(['weekend']),
   sort: parseAsStringLiteral(LISTING_SORTS).withDefault('newest'),
-  view: parseAsStringLiteral(SEARCH_VIEWS).withDefault('list'),
+  view: parseAsStringLiteral(SEARCH_VIEWS).withDefault('split'),
   bbox: parseAsBbox,
 };
 

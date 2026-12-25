@@ -236,6 +236,8 @@ describe('GET /users/overview', () => {
     expect(data).toMatchObject({
       homesForSale: 2,
       lockedCount: 1,
+      // ADMIN, hai công ty hai người và người chưa bật; người bị khoá hay đã xoá thì không.
+      staffCount: 6,
       staffWithoutMfa: {
         count: 1,
         people: [{ id: unsafe.id, name: 'No Phone', brokerageName: big.name }],

@@ -21,7 +21,7 @@ export function RecentHomes() {
   const homes = useRecentHomes();
   if (homes.length === 0) return null;
   return (
-    <section aria-labelledby="recent-homes" className="gutter pt-16 lg:pt-24">
+    <section aria-labelledby="recent-homes" className="gutter">
       <div className="mb-6 flex flex-wrap items-end lg:mb-8 justify-between gap-x-8 gap-y-2">
         <h2 id="recent-homes" className="font-display text-city font-light text-balance">
           {t('recent.title')}

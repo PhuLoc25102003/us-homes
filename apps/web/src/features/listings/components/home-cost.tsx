@@ -12,7 +12,7 @@ import {
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AmountField, AmountRows, parseAmount } from '@/components/common/amounts';
-import { FRAME } from '@/components/common/frame';
+import { SHEET } from '@/components/common/frame';
 import { Button } from '@/components/ui/button';
 import { cn, formatUsd } from '@/lib/utils';
 import { rememberDownPayment, useDownPayment } from '../down-payment';
@@ -73,6 +73,7 @@ export function HomeCost({ home }: { home: HomeCostFacts }) {
     <AmountField
       key={name}
       label={t(`cost.fields.${name}`)}
+      shape="pill"
       typed={typed[name]}
       start={start[name]}
       onChange={(text) => change(name, text)}
@@ -83,12 +84,9 @@ export function HomeCost({ home }: { home: HomeCostFacts }) {
     parseAmount(typed[name]) !== undefined ? null : t(isListed ? 'cost.listed' : 'cost.estimated');
 
   return (
-    <section
-      aria-labelledby={`${id}-title`}
-      className={cn(FRAME, 'flex flex-col gap-6 p-4 sm:p-6')}
-    >
+    <section aria-labelledby={`${id}-title`} className={cn(SHEET, 'flex flex-col gap-6')}>
       <div>
-        <h2 id={`${id}-title`} className="text-h2 font-semibold">
+        <h2 id={`${id}-title`} className="font-display text-h1 font-light text-balance">
           {t('cost.title')}
         </h2>
         <p className="mt-1 text-text-muted">{t('cost.intro')}</p>
@@ -107,7 +105,7 @@ export function HomeCost({ home }: { home: HomeCostFacts }) {
               <div
                 key={name}
                 className={cn(
-                  'flex flex-col gap-1 rounded-lg p-4',
+                  'flex flex-col gap-1 rounded-xl p-5',
                   name === 'monthly' ? 'bg-primary-soft' : 'bg-surface-muted',
                 )}
               >

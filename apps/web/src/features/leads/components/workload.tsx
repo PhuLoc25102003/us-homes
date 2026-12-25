@@ -7,11 +7,11 @@ import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { cn } from '@/lib/utils';
 
-/** Khách mua đang mở của từng người, ai có nhiều khách chờ nhất đứng đầu. Chỉ quản lý thấy. */
+/** Khách mua đang mở của từng người: đang chờ và đã liên hệ. Ai có nhiều khách chờ nhất đứng đầu. Chỉ quản lý thấy. */
 export function Workload({ count, top }: NonNullable<Overview['agents']>) {
   const { t } = useTranslation();
   const toPath = useLocalePath();
-  const max = Math.max(1, ...top.map(({ waiting }) => waiting));
+  const max = Math.max(1, ...top.map(({ waiting, contacted }) => waiting + contacted));
   return (
     <ListPanel
       title={t('overview.workload')}
@@ -34,11 +34,22 @@ export function Workload({ count, top }: NonNullable<Overview['agents']>) {
             </>
           }
         >
-          <div aria-hidden className="mt-2 h-1.5 rounded-full bg-surface-muted">
-            <div
-              className="h-full rounded-full bg-chart-1"
-              style={{ width: `${(waiting / max) * 100}%` }}
-            />
+          {/* Cùng một thước cho mọi người. Màu vàng là phần đang chờ, số ở trên đã nói rõ từng phần. */}
+          <div aria-hidden className="mt-2 flex h-2.5 gap-0.5">
+            {(
+              [
+                ['bg-chart-2', waiting],
+                ['bg-chart-1', contacted],
+              ] as const
+            ).map(([color, count]) =>
+              count > 0 ? (
+                <div
+                  key={color}
+                  className={cn('h-full rounded-sm', color)}
+                  style={{ width: `${(count / max) * 100}%` }}
+                />
+              ) : null,
+            )}
           </div>
         </PanelRow>
       ))}

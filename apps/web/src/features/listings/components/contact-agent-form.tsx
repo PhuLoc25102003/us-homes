@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { FRAME } from '@/components/common/frame';
+import { SHEET } from '@/components/common/frame';
 import { createLeadSchema, MAX_TOUR_DAYS, TOUR_PARTS, type CreateLeadInput } from '@homes/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useId } from 'react';
@@ -134,7 +134,7 @@ export function ContactAgentForm({ listingId, homes }: Props) {
       id={OPEN_HOUSE_ANCHOR}
       onSubmit={onSubmit}
       noValidate
-      className={cn('flex flex-col gap-3', !homes && [FRAME, 'p-4'])}
+      className={cn('flex flex-col gap-3', !homes && [SHEET, 'sm:p-6'])}
     >
       {homes ? (
         <Field>
@@ -159,21 +159,23 @@ export function ContactAgentForm({ listingId, homes }: Props) {
           <FieldError>{errors.listingId ? t('lead.errors.home') : null}</FieldError>
         </Field>
       ) : (
-        <h2 className="text-h3 font-semibold">{t(isGuest ? 'flyer.guestTitle' : 'lead.title')}</h2>
+        <h2 className="font-display text-h1 font-light text-balance">
+          {t(isGuest ? 'flyer.guestTitle' : 'lead.title')}
+        </h2>
       )}
       <Field>
         <FieldLabel htmlFor={`${id}-name`}>{t('lead.name')}</FieldLabel>
-        <Input autoComplete="name" {...field('name')} />
+        <Input shape="pill" autoComplete="name" {...field('name')} />
         {error('name')}
       </Field>
       <Field>
         <FieldLabel htmlFor={`${id}-email`}>{t('lead.email')}</FieldLabel>
-        <Input type="email" autoComplete="email" {...field('email')} />
+        <Input shape="pill" type="email" autoComplete="email" {...field('email')} />
         {error('email')}
       </Field>
       <Field>
         <FieldLabel htmlFor={`${id}-phone`}>{t('lead.phone')}</FieldLabel>
-        <Input type="tel" autoComplete="tel" {...field('phone')} />
+        <Input shape="pill" type="tel" autoComplete="tel" {...field('phone')} />
         {error('phone')}
       </Field>
       <label className="flex min-h-11 items-center gap-3">
@@ -190,6 +192,7 @@ export function ContactAgentForm({ listingId, homes }: Props) {
           <Field>
             <FieldLabel htmlFor={`${id}-tourDate`}>{t('tour.day')}</FieldLabel>
             <Input
+              shape="pill"
               type="date"
               min={localDay(1)}
               max={localDay(MAX_TOUR_DAYS)}
@@ -209,7 +212,7 @@ export function ContactAgentForm({ listingId, homes }: Props) {
       ) : null}
       <Field>
         <FieldLabel htmlFor={`${id}-message`}>{t('lead.message')}</FieldLabel>
-        <Textarea rows={3} {...field('message')} />
+        <Textarea rows={3} className="rounded-xl px-5 py-3" {...field('message')} />
         {error('message')}
       </Field>
       <div role="group" aria-label={t('ask.title')} className="grid grid-cols-2 gap-2">
@@ -236,7 +239,7 @@ export function ContactAgentForm({ listingId, homes }: Props) {
       <FieldError>{serverMessage}</FieldError>
       <div className="flex flex-col">
         {botCheck}
-        <Button type="submit" loading={isSubmitting}>
+        <Button type="submit" size="lg" loading={isSubmitting}>
           {t('lead.submit')}
         </Button>
       </div>
@@ -256,7 +259,7 @@ function Sent({ id, agentName: name, isMember }: SentProps) {
   const toPath = useLocalePath();
   const { setPrompt } = useAuthPrompt();
   return (
-    <div className="flex flex-col items-start gap-3 rounded-lg border border-border bg-primary-soft p-4">
+    <div className="flex flex-col items-start gap-3 rounded-2xl bg-primary-soft p-6">
       <p role="status" className="text-primary">
         {name ? t('lead.successFrom', { name }) : t('lead.success')}
       </p>

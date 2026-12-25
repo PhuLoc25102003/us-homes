@@ -1,79 +1,74 @@
-'use client';
-
 import type { ListingArea } from '@homes/shared';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import Image from 'next/image';
 import { AppLink } from '@/components/common/app-link';
-import { Button } from '@/components/ui/button';
+import type { Locale } from '@/lib/i18n/config';
+import type { Translate } from '@/lib/i18n/server';
+import { localePath } from '@/lib/locale-path';
 import { routes } from '@/lib/routes';
-import { useLocalePath } from '@/lib/use-locale-path';
 import { cn, formatUsd } from '@/lib/utils';
 import { areaPhoto } from '../area-photos';
-import { AreaSun } from './area-sun';
 import { PhotoCredits } from './photo-credits';
 
-/**
- * Vài thành phố nhiều nhà nhất, còn lại ở trang `/areas`. Nền là ban đêm, thành phố hiện ra ban ngày trong
- * mặt trời. Rê chuột hoặc focus vào tên nào thì mặt trời của nơi đó lướt ngang, che dần nơi trước.
- */
-export function AreaBrowser({ areas, totalAreas }: { areas: ListingArea[]; totalAreas: number }) {
-  const { t } = useTranslation();
-  const toPath = useLocalePath();
-  const [active, setActive] = useState(0);
-  const items = areas.map((area) => ({
-    ...area,
-    path: routes.area(area.state, area.city),
-    photo: areaPhoto(area),
-  }));
+const SHOWN = 4;
 
+/** Số cột trên màn rộng theo số thành phố, để hàng luôn đầy. */
+const COLUMNS: Record<number, string> = {
+  2: 'lg:grid-cols-2',
+  3: 'lg:grid-cols-3',
+  4: 'lg:grid-cols-4',
+};
+
+interface Props {
+  areas: ListingArea[];
+  totalAreas: number;
+  locale: Locale;
+  t: Translate;
+}
+
+/** Vài thành phố nhiều nhà nhất, mỗi nơi một tấm ảnh. Còn lại ở trang `/areas`. */
+export function AreaBrowser({ areas, totalAreas, locale, t }: Props) {
+  const items = areas.slice(0, SHOWN).map((area) => ({ ...area, photo: areaPhoto(area) }));
   return (
-    <section
-      aria-labelledby="areas-title"
-      className="on-brand gutter grid items-center gap-x-20 gap-y-12 py-16 lg:grid-cols-2 lg:py-28 xl:gap-x-28"
-    >
-      <AreaSun
-        areas={items}
-        active={items[active]?.path ?? null}
-        sizes="(min-width: 1024px) 40rem, 100vw"
-        className="bg-brand-border/40 text-brand-muted"
-      />
-      <div className="flex min-w-0 flex-col">
-        <h2 id="areas-title" className="mb-8 font-display text-section font-light lg:mb-12">
+    <section aria-labelledby="areas-title" className="gutter">
+      <div className="mb-8 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+        <h2 id="areas-title" className="font-display text-city font-light text-balance">
           {t('home.areas')}
         </h2>
-        <ul className="border-b border-brand-border/50">
-          {items.map(({ path, city, count, minPriceUsd }, index) => (
-            <li key={path} className="border-t border-brand-border/50">
-              <AppLink
-                href={toPath(path)}
-                onMouseEnter={() => setActive(index)}
-                onFocus={() => setActive(index)}
-                className="flex flex-wrap items-center justify-between gap-x-6 py-5"
-              >
-                <span
-                  className={cn(
-                    'font-display text-city font-light transition-[color,translate] duration-300',
-                    index === active && 'translate-x-2 text-highlight rtl:-translate-x-2',
-                  )}
-                >
-                  {city}
-                </span>
-                <span className="text-brand-muted">
-                  {t('home.areaHomes', { count, price: formatUsd(minPriceUsd) })}
-                </span>
-              </AppLink>
-            </li>
-          ))}
-        </ul>
-        {totalAreas > areas.length ? (
-          <Button asChild variant="highlight" className="mt-8 self-start">
-            <AppLink href={toPath(routes.areas)}>
-              {t('home.allAreas', { count: totalAreas })}
-            </AppLink>
-          </Button>
+        {totalAreas > items.length ? (
+          <AppLink
+            href={localePath(locale, routes.areas)}
+            className="inline-flex min-h-11 items-center font-medium underline underline-offset-6"
+          >
+            {t('home.allAreas', { count: totalAreas })}
+          </AppLink>
         ) : null}
-        <PhotoCredits photos={items.map(({ photo }) => photo)} className="pt-8" />
       </div>
+      <ul className={cn('grid gap-5 sm:grid-cols-2', COLUMNS[items.length])}>
+        {items.map(({ state, city, count, minPriceUsd, photo }) => (
+          <li key={routes.area(state, city)}>
+            <AppLink
+              href={localePath(locale, routes.area(state, city))}
+              className="group/area relative flex h-[clamp(16rem,27vw,25rem)] flex-col justify-end overflow-hidden rounded-xl bg-brand p-5 text-on-scrim"
+            >
+              {photo ? (
+                <Image
+                  src={photo.src}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 40vw, (min-width: 640px) 50vw, 100vw"
+                  className="object-cover transition-transform duration-700 group-hover/area:scale-[1.03]"
+                />
+              ) : null}
+              <span className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-scrim/85 via-scrim/50 to-transparent" />
+              <span className="relative font-display text-h1 font-light break-words">{city}</span>
+              <span className="relative">
+                {t('home.areaHomes', { count, price: formatUsd(minPriceUsd) })}
+              </span>
+            </AppLink>
+          </li>
+        ))}
+      </ul>
+      <PhotoCredits photos={items.map(({ photo }) => photo)} className="pt-4 text-text-muted" />
     </section>
   );
 }

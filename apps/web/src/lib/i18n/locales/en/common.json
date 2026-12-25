@@ -18,6 +18,7 @@
     "theme": "Switch between light and dark",
     "dark": "Dark mode",
     "light": "Light mode",
+    "workspace": "Workspace",
     "accountMenu": "Your account menu",
     "language": "Language",
     "languageNow": "Language: {{name}}"
@@ -27,11 +28,7 @@
     "subtitle": "Search homes for sale across the United States.",
     "placeholder": "Try San Jose or 95112",
     "submit": "Search homes",
-    "night": "See it by night",
-    "day": "and by day",
-    "dragSun": "Drag the sun across the house",
-    "sun": "Sun position",
-    "viewHome": "View this home",
+    "submitShort": "Search",
     "newest": "Newest homes",
     "seeAll": "See all homes",
     "seeAllCount_one": "See {{count}} home",
@@ -44,7 +41,8 @@
     "areaHomes_other": "{{count}} homes from {{price}}",
     "photoCredits": "Photos:",
     "allAreas_one": "See {{count}} area",
-    "allAreas_other": "See all {{count}} areas"
+    "allAreas_other": "See all {{count}} areas",
+    "agents": "Talk to a local agent"
   },
   "search": {
     "title": "Homes for sale",
@@ -61,7 +59,9 @@
     "view": "View",
     "relaxHint": "Remove one filter to see homes:",
     "mapArea": "Map area",
-    "relax": "Remove filter:"
+    "relax": "Remove filter:",
+    "hideMap": "Hide map",
+    "showMap": "Show map"
   },
   "filters": {
     "label": "Filters",
@@ -120,7 +120,9 @@
     "downUsdHint": "Empty means 20% of the price. Loan of {{years}} years at {{rate}}%.",
     "monthlyUpTo": "Up to {{price}}/mo",
     "monthlyWithDown": "Up to {{price}}/mo, {{down}} down",
-    "show": "Show homes"
+    "show": "Show homes",
+    "showCount_one": "Show {{count}} home",
+    "showCount_other": "Show {{count}} homes"
   },
   "listing": {
     "beds_one": "{{count}} bd",
@@ -136,6 +138,12 @@
     "save": "Save home",
     "unsave": "Remove from saved",
     "photoAlt": "Photo of {{address}}",
+    "photosOf": "Photos of {{address}}",
+    "tags": {
+      "new": "New",
+      "openHouse": "Open house",
+      "priceCut": "Price cut"
+    },
     "noPhoto": "No photo",
     "monthly": "About {{price}} a month",
     "attribution": "Listing provided by {{source}}.",
@@ -376,10 +384,11 @@
     "filterHomes": "Filter these homes",
     "from": "Prices from",
     "openHouses": "Open houses",
-    "states": "Jump to a state",
+    "states": "State",
     "showState_one": "Show {{count}} city in {{state}}",
     "showState_other": "Show all {{count}} cities in {{state}}",
-    "foldState": "Show fewer in {{state}}"
+    "foldState": "Show fewer in {{state}}",
+    "allStates": "All states"
   },
   "footer": {
     "equal": "Equal Housing Opportunity",
@@ -471,12 +480,12 @@
     "scrollZoom": "Use Ctrl + scroll to zoom the map",
     "scrollZoomMac": "Use ⌘ + scroll to zoom the map",
     "touchMove": "Use two fingers to move the map",
-    "cluster": "{{count}} homes here. Zoom in",
     "count_one": "{{count}} home in this map area",
     "count_other": "{{count}} homes in this map area",
-    "limit": "Showing {{count}} homes. Zoom in to see the rest.",
     "empty": "No homes in this map area. Move the map or zoom out.",
-    "showAll": "Show homes in every area"
+    "recenter": "Re-center map",
+    "outside": "Search outside {{place}}",
+    "shown": "{{shown}} of {{total}} homes on the map"
   },
   "agents": {
     "title": "Our agents",
@@ -555,6 +564,8 @@
     "mfaAction": "Set up two-step login",
     "staff": "Staff",
     "work": "Work",
+    "closeMenu": "Collapse menu",
+    "openMenu": "Expand menu",
     "personal": "Personal",
     "more": "More",
     "short": {
@@ -579,8 +590,6 @@
     "replyHint": "Half were answered faster, last {{count}} days",
     "replyNone": "Shows after you mark a new message as contacted",
     "weekly": "New clients by week",
-    "tooFew": "{{count}} in the last 12 weeks. The chart appears once there are {{min}}, so a quiet week does not look like a trend.",
-    "thisWeek": "This week",
     "asTable": "See the numbers",
     "week": "Week starting",
     "workload": "Buyers by agent",
@@ -608,12 +617,25 @@
     "allTours": "See every tour",
     "allStaff": "See all staff",
     "dueHint": "Their call-back day has come.",
-    "allDue": "See everyone to call back"
+    "allDue": "See everyone to call back",
+    "noneYet": "Nothing in the last 12 weeks yet. The chart starts with the first one.",
+    "lastWeeks": "in the last {{count}} weeks",
+    "newClients": "New clients this week",
+    "views": "Home views this week",
+    "viewsWeekly": "Home views by week",
+    "lastWeek": "{{value}} last week",
+    "funnel": {
+      "title": "How far buyers got",
+      "hint": "Buyers who wrote in the last {{count}} days.",
+      "wrote": "Wrote to you",
+      "answered": "Got a reply",
+      "toured": "Set a visit",
+      "bought": "Bought"
+    }
   },
   "siteOverview": {
     "homes": "Homes for sale",
     "homesHint": "Added by staff, without MLS feeds",
-    "accounts": "New accounts",
     "noMfaHint": "Work pages stay closed until they turn on two-step login.",
     "locked": "Locked accounts",
     "lockedHint": "Cannot log in",
@@ -627,7 +649,9 @@
     "noMfa_other": "{{count}} people on staff cannot work yet",
     "noMfaAction": "See who",
     "noMfaAll": "See all {{count}} people",
-    "allBrokerages": "See all {{count}} brokerages"
+    "allBrokerages": "See all {{count}} brokerages",
+    "accountsThisWeek": "New accounts this week",
+    "ready": "{{ready}} of {{count}} people on staff can work"
   },
   "brokerages": {
     "title": "Brokerages",
@@ -1142,12 +1166,6 @@
     "altHint": "Kitchen with a stone island",
     "position": "Position",
     "first": "1, cover",
-    "light": "Taken",
-    "lights": {
-      "none": "Not set",
-      "day": "By day",
-      "night": "At night"
-    },
     "saved": "Photos saved.",
     "saveError": "We could not save the photos. Please try again.",
     "remove": "Delete",

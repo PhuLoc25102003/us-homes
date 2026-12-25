@@ -5,8 +5,8 @@ import { FocusBand } from './focus-band';
 const show = (isClear: boolean) => (
   <FocusBand
     headline="Two people are waiting"
-    isClear={isClear}
-    action={{ href: '/inbox', label: 'Answer them' }}
+    action={isClear ? null : { href: '/inbox', label: 'Answer them' }}
+    chart={null}
     facts={[
       { label: 'Buyers', value: 2, href: '/buyers' },
       { label: 'Reply', value: '–' },
