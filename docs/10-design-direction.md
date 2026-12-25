@@ -146,6 +146,8 @@ Nhân viên vào khu làm việc từ mục "Workspace" trong menu tên (tiếng
 - Menu điện thoại: các trang của người đăng nhập nằm chung một khung có tên và icon, cùng thứ tự với bảng trên máy tính. Ngôn ngữ và sáng tối là một hàng dưới cùng, hai đầu.
 - Không dùng icon lấp lánh (`Sparkles`) ở bất cứ đâu: nhìn như web làm bằng AI. Nhà mới đăng dùng `HousePlus`.
 - Trang Activity: mỗi ngày một khung, mỗi dòng nói việc gì, với ai, đổi từ đâu sang đâu, ai làm, lúc mấy giờ. Việc quan trọng có icon màu cảnh báo và bộ lọc riêng. Lượt mở xem dữ liệu nằm riêng, không lẫn vào "All".
+- Trang chi tiết một người dùng `ProfileSplit`: từ `xl`, hồ sơ và nút đứng yên ở cột đầu, nhà và lịch sử ở cột sau. Điện thoại thì mỗi thông tin một dòng.
+- Hàng nút dài hơn màn hình (`ChipFilter`, `TabNav`) dùng `ScrollRow`: đầu nào còn nội dung thì đầu đó có mũi tên. Nút lọc đứng cuối cùng hàng, không rớt xuống dòng dưới.
 - Mọi hộp thoại có nút đóng ở góc (`DialogContent` có sẵn). Bảng lọc dài hơn màn hình nên đầu hộp đứng yên khi cuộn.
 - Tìm nhà trên điện thoại, đang xem bản đồ: bản đồ kín phần dưới thanh lọc, số nhà hoặc câu "không có nhà" nổi ở một chỗ cố định trên bản đồ. Không dựng danh sách ở dưới. Danh sách theo vùng bản đồ mở 24 thẻ mỗi lần.
 - Menu ở ảnh đại diện không lặp lại cột bên trái: trong khu làm việc chỉ có tên và đăng xuất; ở trang công khai, nhân viên có thêm đường vào Overview và tài khoản.

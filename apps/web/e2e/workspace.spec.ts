@@ -612,6 +612,47 @@ test('workspace pages do not scroll sideways, even in long or right-to-left lang
   }
 });
 
+test('on a phone a row of filters shows an arrow where more is hidden', async ({ page }) => {
+  await logIn(page, 'manager@example.com');
+  await expect(page).toHaveURL(/\/account\/homes$/);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/account/activity');
+  const kinds = page.getByRole('group', { name: 'Filter by kind' });
+  const frame = kinds.locator('..');
+  const before = frame.locator('button[aria-hidden]').first();
+  const after = frame.locator('button[aria-hidden]').last();
+  await expect(before).toHaveCSS('opacity', '0');
+  await expect(after).toHaveCSS('opacity', '1');
+  // Nút lọc cùng hàng với các nhóm, không rớt xuống dưới.
+  const [row, filters] = await Promise.all([
+    frame.boundingBox(),
+    page.getByRole('main').getByRole('button', { name: 'Filters' }).boundingBox(),
+  ]);
+  expect(filters!.x).toBeGreaterThan(row!.x + row!.width);
+  expect(Math.abs(filters!.y + filters!.height / 2 - row!.y - row!.height / 2)).toBeLessThan(2);
+  await expect(async () => {
+    await after.click();
+    await expect(before).toHaveCSS('opacity', '1', { timeout: 1000 });
+  }).toPass();
+  await expectAccessible(page);
+  // Mở thẳng vào nhóm cuối thì nhóm đó phải nằm trong tầm mắt, và phía sau không còn gì.
+  await page.goto('/account/activity?type=views');
+  await expect(page.getByRole('button', { name: 'Data views' })).toBeInViewport({ ratio: 1 });
+  await expect(after).toHaveCSS('opacity', '0');
+  for (const path of ['fr/account/inbox', 'es/account/inbox', 'fr/account/activity']) {
+    await page.goto(`/${path}`);
+    // Đủ cả hai nút thì hàng nút mới dài nhất.
+    if (path.endsWith('inbox')) {
+      await expect(page.getByRole('main').getByRole('button', { name: /Excel/ })).toBeVisible();
+    }
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const extra = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(extra, path).toBe(0);
+  }
+});
+
 test('a manager removes two-step login for an agent who lost their phone', async ({ browser }) => {
   const agentPage = await (await browser.newContext()).newPage();
   const managerPage = await (await browser.newContext()).newPage();
@@ -1040,6 +1081,13 @@ test('a manager opens one agent, sees what changed and edits the brokerage', asy
   await page.goto('/account/staff');
   await page.getByRole('link', { name: 'Demo Agent', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Demo Agent' })).toBeVisible();
+  // Màn rộng: hồ sơ nằm cạnh danh sách nhà, không đẩy nó xuống dưới.
+  const [profile, homes] = await Promise.all([
+    page.getByRole('main').locator('dl').first().boundingBox(),
+    page.getByRole('region', { name: 'Homes' }).boundingBox(),
+  ]);
+  expect(homes!.x).toBeGreaterThan(profile!.x + profile!.width);
+  expect(homes!.y).toBeLessThan(profile!.y);
   await expect(page.getByRole('main').getByText('agent@example.com')).toBeVisible();
   await expect(
     page.getByRole('region', { name: 'Homes' }).getByRole('listitem').first(),

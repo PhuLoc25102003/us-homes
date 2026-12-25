@@ -303,8 +303,8 @@ function Days({ items }: { items: Activity[] }) {
   }
   return [...days].map(([day, list]) => (
     <section key={day} className="flex flex-col gap-2">
-      <h3 className="text-small font-semibold">
-        {day === today ? <span className="me-2">{t('priceHistory.today')}</span> : null}
+      <h3 className="flex flex-wrap gap-x-2 text-small font-semibold">
+        {day === today ? <span>{t('priceHistory.today')}</span> : null}
         <span className={cn(day === today && 'font-normal text-text-muted')}>
           {formatFullDay(day, locale)}
         </span>
@@ -366,7 +366,8 @@ export function ActivityList({ people, companies }: { people: Choice[]; companie
   const isFiltered = Boolean(type || days || person || company);
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Màn hẹp: nút lọc đứng cuối hàng, các nhóm vuốt ngang trong phần còn lại. */}
+      <div className="flex items-center gap-2 lg:flex-wrap">
         <ChipFilter
           label={t('activity.filter')}
           value={type}
@@ -376,43 +377,45 @@ export function ActivityList({ people, companies }: { people: Choice[]; companie
             ...ACTIVITY_FILTERS.map((value) => ({ value, label: t(`activity.types.${value}`) })),
           ]}
         />
-        <ListToolbar
-          filters={[
-            {
-              label: t('activity.period'),
-              value: days ? String(days) : '',
-              onChange: (value) =>
-                filter({ days: ACTIVITY_DAYS.find((item) => String(item) === value) ?? null }),
-              options: [
-                { value: '', label: t('activity.anyTime') },
-                ...ACTIVITY_DAYS.map((item) => ({
-                  value: String(item),
-                  label: t('activity.lastDays', { count: item }),
-                })),
-              ],
-            },
-            ...(people.length > 0
-              ? [
-                  {
-                    label: t('activity.person'),
-                    value: person ?? '',
-                    onChange: (value: string) => filter({ person: value || null }),
-                    options: [{ value: '', label: t('users.all') }, ...people],
-                  },
-                ]
-              : []),
-            ...(companies.length > 0
-              ? [
-                  {
-                    label: t('users.brokerage'),
-                    value: company ?? '',
-                    onChange: (value: string) => filter({ company: value || null }),
-                    options: [{ value: '', label: t('users.anyBrokerage') }, ...companies],
-                  },
-                ]
-              : []),
-          ]}
-        />
+        <div className="ms-auto shrink-0 lg:ms-0">
+          <ListToolbar
+            filters={[
+              {
+                label: t('activity.period'),
+                value: days ? String(days) : '',
+                onChange: (value) =>
+                  filter({ days: ACTIVITY_DAYS.find((item) => String(item) === value) ?? null }),
+                options: [
+                  { value: '', label: t('activity.anyTime') },
+                  ...ACTIVITY_DAYS.map((item) => ({
+                    value: String(item),
+                    label: t('activity.lastDays', { count: item }),
+                  })),
+                ],
+              },
+              ...(people.length > 0
+                ? [
+                    {
+                      label: t('activity.person'),
+                      value: person ?? '',
+                      onChange: (value: string) => filter({ person: value || null }),
+                      options: [{ value: '', label: t('users.all') }, ...people],
+                    },
+                  ]
+                : []),
+              ...(companies.length > 0
+                ? [
+                    {
+                      label: t('users.brokerage'),
+                      value: company ?? '',
+                      onChange: (value: string) => filter({ company: value || null }),
+                      options: [{ value: '', label: t('users.anyBrokerage') }, ...companies],
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        </div>
       </div>
       {type === 'views' ? (
         <p className="text-small text-text-muted">{t('activity.viewsHint')}</p>

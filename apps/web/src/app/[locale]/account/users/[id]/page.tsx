@@ -1,5 +1,6 @@
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
+import { ProfileSplit } from '@/components/common/profile-split';
 import { PageHeading } from '@/components/common/page-heading';
 import { sessionApi } from '@/lib/api/server';
 import { requireLocale } from '@/lib/i18n/params';
@@ -45,23 +46,28 @@ export default async function UserPage({ params }: PageProps<'/[locale]/account/
         back={<BackLink href={localePath(locale, routes.users)} label={t('users.back')} />}
       />
       <HydrationBoundary state={dehydrate(queryClient)}>
-        <UserFacts id={id} resetMfa={<ResetMfaButton id={id} name={person?.name ?? ''} />} />
-        {hasHomes ? (
-          <section aria-labelledby="homes-title" className="flex flex-col gap-4">
-            <h2 id="homes-title" className="font-display text-h1 font-light text-balance">
-              {t('users.homes')}
-            </h2>
-            <AgentHomes agentId={id} />
-          </section>
-        ) : null}
-        {person ? (
-          <section aria-labelledby="history-title" className="flex flex-col gap-4">
-            <h2 id="history-title" className="font-display text-h1 font-light text-balance">
-              {t('activity.ofPerson')}
-            </h2>
-            <PersonActivity id={id} />
-          </section>
-        ) : null}
+        <ProfileSplit
+          profile={
+            <UserFacts id={id} resetMfa={<ResetMfaButton id={id} name={person?.name ?? ''} />} />
+          }
+        >
+          {hasHomes ? (
+            <section aria-labelledby="homes-title" className="flex flex-col gap-4">
+              <h2 id="homes-title" className="font-display text-h1 font-light text-balance">
+                {t('users.homes')}
+              </h2>
+              <AgentHomes agentId={id} />
+            </section>
+          ) : null}
+          {person ? (
+            <section aria-labelledby="history-title" className="flex flex-col gap-4">
+              <h2 id="history-title" className="font-display text-h1 font-light text-balance">
+                {t('activity.ofPerson')}
+              </h2>
+              <PersonActivity id={id} />
+            </section>
+          ) : null}
+        </ProfileSplit>
       </HydrationBoundary>
     </>
   );

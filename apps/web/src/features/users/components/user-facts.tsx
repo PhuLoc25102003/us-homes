@@ -36,9 +36,9 @@ export function UserFacts({ id, resetMfa }: Props) {
   }
   const user = query.data;
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 xl:gap-4">
       {user.canEdit ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 max-sm:*:flex-1 xl:*:flex-1">
           <ChangeAccess user={user} />
           <LockAccount name={user.name} isLocked={user.isLocked} setLocked={setLocked} />
           {user.mfaEnabled && user.role !== 'BUYER' ? resetMfa : null}

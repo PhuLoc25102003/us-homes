@@ -803,7 +803,7 @@
     "toursMore": "Afficher plus de visites",
     "toursEmptyTitle": "Aucune visite à venir",
     "toursEmptyHint": "Quand un acheteur demande à visiter une maison, le jour apparaît ici jusqu’à ce que vous fermiez le message.",
-    "download": "Télécharger le fichier Excel",
+    "download": "Télécharger en Excel",
     "downloaded": "Fichier téléchargé. Il contient au plus les {{max}} messages les plus récents.",
     "downloadFailed": "Impossible de créer le fichier. Veuillez réessayer.",
     "due": "À rappeler aujourd’hui",
