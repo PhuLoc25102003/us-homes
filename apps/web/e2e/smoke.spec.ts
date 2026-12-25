@@ -634,10 +634,12 @@ test('a buyer writes a note and compares saved homes', async ({ page }) => {
   await expect(notes.getByLabel('Your note')).toBeFocused();
   // Ghi chú dài thì cuộn bên trong ô, không đẩy phần bên dưới đi.
   const noteBox = notes.getByLabel('Your note');
-  const noteHeight = async () => (await noteBox.boundingBox())!.height;
+  // `offsetHeight` không đổi theo hiệu ứng phóng to lúc hộp thoại mở ra.
+  const noteHeight = () => noteBox.evaluate((box: HTMLElement) => box.offsetHeight);
   const emptyHeight = await noteHeight();
   await noteBox.fill('line\n'.repeat(30));
   expect(await noteHeight()).toBe(emptyHeight);
+  await noteBox.fill('');
   await page.keyboard.type(`Quiet street, small yard ${'x'.repeat(200)}`);
   const mark = (item: string, name: string) =>
     notes.getByRole('group', { name: item }).getByRole('button', { name });

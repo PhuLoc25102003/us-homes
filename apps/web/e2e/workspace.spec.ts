@@ -1472,7 +1472,9 @@ test('an agent sends a client a set of homes, and sees which ones the client lik
   await client.setViewportSize({ width: 360, height: 740 });
   for (const locale of ['', '/tl', '/ar']) {
     await client.goto(link.replace(':3100/', `:3100${locale}/`));
-    await expect(client.getByRole('group')).toHaveCount(2);
+    // Ảnh của mỗi thẻ cũng là một nhóm nút, nên chỉ đếm nhóm có nút trả lời.
+    const answers = client.getByRole('group').filter({ has: client.locator('[aria-pressed]') });
+    await expect(answers).toHaveCount(2);
     expect(await overflow(client)).toBeLessThanOrEqual(0);
   }
 
