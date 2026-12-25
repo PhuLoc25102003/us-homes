@@ -68,7 +68,7 @@ export function WeeklyChart({ title, series, weeks }: Props) {
               <WeeklyBars series={series} weeks={weeks} formatDay={day} />
             </div>
           </div>
-          <details className="mt-3">
+          <details className="fold mt-3">
             <summary className="flex min-h-11 w-fit cursor-pointer items-center text-small text-text-muted underline underline-offset-4 hover:text-text">
               {t('overview.asTable')}
             </summary>

@@ -777,6 +777,8 @@ test('a buyer writes a note and compares saved homes', async ({ page }) => {
   await expect(page).toHaveURL(/by=cost/);
   await page.reload();
   await expect(answer).toContainText('410 S 1st St Unit 12 fits best');
+  // Ảnh còn đang về thì ô chọn xê dịch, bấm sẽ trượt.
+  await settle(page);
   await page.getByRole('checkbox', { name: 'Lower payment' }).uncheck({ force: true });
   await page.getByRole('checkbox', { name: 'More space' }).check({ force: true });
   await expect(answer).toContainText('123 Willow Glen Way fits best');

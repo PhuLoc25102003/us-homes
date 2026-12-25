@@ -105,7 +105,7 @@ function Changes({ changes }: { changes: ActivityChange[] }) {
       {changes.map(({ field, from, to }) => (
         <li key={field} className="text-small break-words">
           {field === 'description' ? (
-            <details>
+            <details className="fold">
               <summary className="inline-flex min-h-11 cursor-pointer items-center underline underline-offset-4">
                 {t('activity.showDescription')}
               </summary>
