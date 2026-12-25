@@ -519,3 +519,27 @@ Người nhận: người mua, và nhân viên ở khu làm việc.
 - [x] Dữ liệu nhiều: danh sách tải dần, bản đồ tối đa 200 căn và nói rõ còn bao nhiêu.
 
 **Không làm:** lớp trường học, tội phạm (Fair Housing); tự vẽ vùng tìm; chọn nhiều loại nhà một lúc; Street View (trả phí).
+
+## AA. Nhà chọn riêng cho từng khách
+
+Người nhận: người mua, kể cả chưa đăng nhập.
+
+**Tiêu chí**
+
+- [x] Mở trang chủ là có nhà gợi ý ngay, không phải chọn hay cho phép gì. Mỗi căn ghi khoảng cách và lý do.
+- [x] Tự học từ việc khách làm: nhà đã lưu, tìm kiếm đã lưu, lần tìm gần đây, nhà đã xem. Từ đó đoán khu vực, giá, số phòng ngủ và loại nhà, nên mỗi người thấy thứ tự khác nhau.
+- [x] Khách mới tinh: bắt đầu ở thành phố nhiều nhà nhất cùng múi giờ với máy, hoặc nhiều nhà nhất nếu không có, và nói rõ như vậy.
+- [x] Ai muốn chỉnh thì bấm "Change area": dùng vị trí, hoặc gõ thành phố hay ZIP. Trình duyệt chỉ hỏi quyền khi bấm nút vị trí.
+- [x] Ít nhà ở gần thì tìm rộng hơn và nói rõ rộng bao nhiêu.
+- [x] Xoá được mọi điều máy nhớ. Vị trí không nằm trên URL, không lưu ở server.
+- [x] Dữ liệu nhiều: server trả tối đa 50 căn gần nhất, trang hiện 8 căn và có link tới mọi nhà ở thành phố đó.
+
+**Kỹ thuật**
+
+- Server tìm theo khoảng cách bằng PostGIS và chỉ biết nơi cần tìm. Trình duyệt chấm điểm trong 50 căn đó: `features/listings/nearby.ts`. Nhà đã lưu nặng 3, mỗi lần tìm nặng 2, nhà đã xem nặng 1. Không phải máy học.
+- Căn khách đã biết xếp sau cùng, nhường chỗ cho căn mới.
+- Sở thích đọc một lần mỗi khi mở trang, để thẻ không đổi chỗ lúc khách vừa bấm lưu.
+- Múi giờ so với `longitude` của từng thành phố trong `/listings/areas`.
+- Quyền riêng tư và Fair Housing: `docs/04-security.md`, mục "Vị trí của khách".
+
+**Không làm:** đoán vị trí từ địa chỉ IP, theo dõi vị trí liên tục, lưu vị trí vào tài khoản.

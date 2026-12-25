@@ -1,10 +1,11 @@
 import { infiniteQueryOptions, queryOptions, skipToken } from '@tanstack/react-query';
-import type { Bbox, ListingBoundaryQuery, ListingFilters } from '@homes/shared';
+import type { Bbox, ListingBoundaryQuery, ListingFilters, NearbyHomesInput } from '@homes/shared';
 import type { ManagedFilter } from './search-params';
 import { accountKey } from '@/lib/api/account-key';
 import { toHttpError } from '@/lib/api/http-error';
 import { orNull } from '@/lib/api/or-null';
 import type { Api } from '@/lib/api/types';
+import type { Interests } from './nearby';
 
 /** Mọi key của listing đi qua đây để invalidate đúng chỗ. */
 export const listingKeys = {
@@ -20,6 +21,9 @@ export const listingKeys = {
   agent: (agentId: string, after: string) => [...listingKeys.all, 'agent', agentId, after] as const,
   areas: () => [...listingKeys.all, 'areas'] as const,
   detail: (id: string) => [...listingKeys.all, 'detail', id] as const,
+  nearby: (near: NearbyHomesInput['near'] | null) => [...listingKeys.all, 'nearby', near] as const,
+  /** Theo từng người, để đăng nhập hay đăng xuất thì gợi ý đổi theo. */
+  interests: (userId: string | null) => [...accountKey, 'interests', userId] as const,
   saved: ['saved-homes'] as const,
   savedSearches: ['saved-searches'] as const,
   priceEmail: ['price-email'] as const,
@@ -82,6 +86,55 @@ export function listingsInMapOptions(
           return data.data;
         }
       : skipToken,
+  });
+}
+
+/** Nhà gần một nơi. POST để vị trí của khách không nằm trên URL. */
+export function nearbyHomesOptions(near: NearbyHomesInput['near'] | null, api: Api) {
+  return queryOptions({
+    queryKey: listingKeys.nearby(near),
+    queryFn: near
+      ? async ({ signal }) => {
+          const { data, error, response } = await api.POST('/api/v1/listings/nearby', {
+            body: { near },
+            signal,
+          });
+          if (!data) throw toHttpError(response.status, error);
+          return data;
+        }
+      : skipToken,
+  });
+}
+
+/**
+ * Nhà đã xem, đã lưu và những lần tìm của người này. Đọc một lần mỗi khi mở trang, để thẻ nhà không
+ * đổi chỗ lúc khách vừa bấm lưu. Phần nào không tải được thì coi như không có.
+ */
+export function interestsOptions(
+  userId: string | null,
+  readLocal: () => { seenIds: string[]; searches: Interests['searches'] },
+  api: Api,
+) {
+  return queryOptions({
+    queryKey: listingKeys.interests(userId),
+    queryFn: async ({ client }): Promise<Interests> => {
+      const { seenIds, searches: recent } = readLocal();
+      const orEmpty = <T>(list: Promise<T[]>) => list.catch((): T[] => []);
+      const [seen, saved, searches] = await Promise.all([
+        Promise.allSettled(
+          seenIds.map((id) => client.ensureQueryData(listingDetailOptions(id, api))),
+        ),
+        userId ? orEmpty(client.ensureQueryData(savedHomesOptions(api))) : [],
+        userId ? orEmpty(client.ensureQueryData(savedSearchesOptions(api))) : [],
+      ]);
+      return {
+        seen: seen.flatMap((home) => (home.status === 'fulfilled' ? [home.value] : [])),
+        saved,
+        searches: [...searches.map(({ filters }) => filters), ...recent],
+      };
+    },
+    staleTime: Infinity,
+    gcTime: 0,
   });
 }
 

@@ -2045,5 +2045,38 @@
     "hint": "Những gì bạn vừa sửa ở trang này sẽ mất.",
     "go": "Rời đi, không lưu",
     "stay": "Sửa tiếp"
+  },
+  "nearby": {
+    "title": "Nhà chọn riêng cho bạn",
+    "basis": "Chúng tôi chọn theo những căn bạn xem, lưu và tìm, không bao giờ theo việc bạn là ai.",
+    "useLocation": "Dùng vị trí của tôi",
+    "privacy": "Trình duyệt sẽ hỏi bạn trước. Vị trí được làm tròn trong khoảng một dặm, chỉ giữ trên máy này và không bao giờ lưu ở máy chủ của chúng tôi.",
+    "denied": "Trình duyệt không chia sẻ vị trí của bạn. Hãy gõ thành phố hoặc ZIP.",
+    "unavailable": "Không tìm được vị trí của bạn. Hãy gõ thành phố hoặc ZIP.",
+    "wholeState": "Cả một bang thì quá rộng. Hãy gõ thành phố hoặc ZIP.",
+    "aroundYou": "Quanh vị trí gần đúng của bạn.",
+    "aroundPlace": "Quanh {{place}}.",
+    "aroundUsual": "Quanh {{place}}, nơi bạn hay xem nhà.",
+    "aroundZone": "Quanh {{place}}, nơi có nhiều nhà trong múi giờ của bạn. Mở xem hoặc lưu căn bạn thích, gợi ý sẽ đổi theo.",
+    "aroundBusy": "Quanh {{place}}, nơi có nhiều nhà nhất. Mở xem hoặc lưu căn bạn thích, gợi ý sẽ đổi theo.",
+    "within": "Nhà trong vòng {{radius}} dặm.",
+    "widerFew": "Trong vòng {{near}} dặm có ít nhà, nên chúng tôi tìm rộng tới {{radius}} dặm.",
+    "widerNone": "Trong vòng {{near}} dặm không có nhà nào, nên chúng tôi tìm rộng tới {{radius}} dặm.",
+    "change": "Đổi khu vực",
+    "forget": "Xóa khu vực và lịch sử của tôi",
+    "seeAll": "Xem mọi nhà ở {{place}}",
+    "emptyTitle": "Không có nhà bán trong vòng {{radius}} dặm",
+    "emptyHint": "Nếu bạn đang ở ngoài nước Mỹ, hãy gõ thành phố bạn muốn mua nhà.",
+    "unknownTitle": "Không tìm thấy {{place}}",
+    "unknownHint": "Kiểm tra lại chính tả hoặc thêm bang, ví dụ Austin, TX.",
+    "away_other": "Cách khoảng {{count}} dặm",
+    "awayFrom_other": "Cách {{place}} khoảng {{count}} dặm",
+    "reasons": {
+      "priceAndBeds": "Giá và số phòng ngủ giống nhà bạn đang tìm",
+      "price": "Giá giống những căn bạn đang tìm",
+      "beds": "Cùng số phòng ngủ với nhà bạn đang tìm",
+      "type": "Đúng loại nhà bạn đang tìm",
+      "close": "Một trong những căn gần nhất"
+    }
   }
 }

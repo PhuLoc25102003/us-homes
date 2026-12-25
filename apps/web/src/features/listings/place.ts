@@ -59,7 +59,7 @@ export interface Place {
   zip: string | null;
 }
 
-const NOWHERE: Place = { city: null, state: null, zip: null };
+export const NOWHERE: Place = { city: null, state: null, zip: null };
 
 function toStateCode(text: string): string | null {
   const code = text.toUpperCase();

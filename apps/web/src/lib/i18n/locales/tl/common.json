@@ -2108,5 +2108,40 @@
     "hint": "Mawawala ang mga binago mo sa page na ito.",
     "go": "Umalis nang hindi nagse-save",
     "stay": "Ituloy ang pag-edit"
+  },
+  "nearby": {
+    "title": "Mga bahay na pinili para sa iyo",
+    "basis": "Pumipili kami batay sa mga bahay na tiningnan, sinave at hinanap mo, hindi kailanman sa kung sino ka.",
+    "useLocation": "Gamitin ang lokasyon ko",
+    "privacy": "Magtatanong muna ang browser mo. Niro-round namin ang lokasyon mo sa loob ng isang milya, itinatago lang sa device na ito at hindi kailanman sine-save sa mga server namin.",
+    "denied": "Hindi ibinahagi ng browser ang lokasyon mo. Maglagay na lang ng lungsod o ZIP code.",
+    "unavailable": "Hindi namin mahanap ang lokasyon mo. Maglagay na lang ng lungsod o ZIP code.",
+    "wholeState": "Masyadong malaki ang buong estado. Maglagay ng lungsod o ZIP code.",
+    "aroundYou": "Malapit sa tinatayang lokasyon mo.",
+    "aroundPlace": "Malapit sa {{place}}.",
+    "aroundUsual": "Malapit sa {{place}}, kung saan ka naghahanap.",
+    "aroundZone": "Malapit sa {{place}}, isang lugar na maraming bahay sa time zone mo. Buksan o i-save ang mga gusto mo at susunod dito ang mga mungkahi.",
+    "aroundBusy": "Malapit sa {{place}}, kung saan pinakamarami ang bahay. Buksan o i-save ang mga gusto mo at susunod dito ang mga mungkahi.",
+    "within": "Mga bahay sa loob ng {{radius}} milya.",
+    "widerFew": "Kaunti lang ang bahay sa loob ng {{near}} milya, kaya naghanap kami hanggang {{radius}} milya.",
+    "widerNone": "Walang bahay sa loob ng {{near}} milya, kaya naghanap kami hanggang {{radius}} milya.",
+    "change": "Palitan ang lugar",
+    "forget": "Burahin ang lugar at history ko",
+    "seeAll": "Tingnan ang lahat ng bahay sa {{place}}",
+    "emptyTitle": "Walang binebentang bahay sa loob ng {{radius}} milya",
+    "emptyHint": "Kung nasa labas ka ng United States, ilagay ang lungsod kung saan mo gustong bumili.",
+    "unknownTitle": "Hindi namin mahanap ang {{place}}",
+    "unknownHint": "Suriin ang baybay o idagdag ang estado, tulad ng Austin, TX.",
+    "away_one": "Mga {{count}} milya ang layo",
+    "away_other": "Mga {{count}} milya ang layo",
+    "awayFrom_one": "Mga {{count}} milya mula sa {{place}}",
+    "awayFrom_other": "Mga {{count}} milya mula sa {{place}}",
+    "reasons": {
+      "priceAndBeds": "Presyo at kuwarto na tulad ng hinahanap mo",
+      "price": "Presyong tulad ng mga bahay na hinahanap mo",
+      "beds": "Kasindami ng kuwarto ng mga bahay na hinahanap mo",
+      "type": "Ang uri ng bahay na hinahanap mo",
+      "close": "Isa sa mga pinakamalapit na bahay"
+    }
   }
 }

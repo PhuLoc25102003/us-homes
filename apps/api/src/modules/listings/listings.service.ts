@@ -6,6 +6,7 @@ import {
   FILTER_FIELDS,
   FILTER_NAMES,
   MIN_LISTINGS_TO_INDEX,
+  NEARBY_RADII_MILES,
   slugify,
   type CreateListingInput,
   type ListingCard,
@@ -17,6 +18,9 @@ import {
   type ListingSearch,
   type ManagedListing,
   type ManagedListingQuery,
+  type NearbyHomes,
+  type NearbyHomesInput,
+  type NearbyPlace,
   type PriceEvent,
   type UpdateListingInput,
 } from '@homes/shared';
@@ -174,6 +178,10 @@ export function notFound(): AppError {
 /** Số thành phố tối đa ở phần "Theo khu vực" của trang chủ. */
 const MAX_AREAS = 6;
 const MAX_SIMILAR = 3;
+/** Đủ để web xếp lại theo gu của khách mà không phải gửi gu đó lên đây. */
+const MAX_NEARBY = 50;
+/** Ít hơn số này thì tìm rộng thêm một bậc. */
+const ENOUGH_NEARBY = 4;
 /** Số gợi ý bỏ điều kiện khi không tìm thấy nhà. */
 const MAX_RELAXED = 3;
 /** Số ZIP tối đa ở trang thành phố. */
@@ -217,6 +225,46 @@ export class ListingsService {
 
   async inBbox(query: ListingMapQuery) {
     return ok((await this.listings.inBbox(query)).map(toCard));
+  }
+
+  /** Tìm từ bán kính nhỏ nhất, nới dần tới khi đủ nhà. */
+  async nearby(near: NearbyHomesInput['near']): Promise<NearbyHomes> {
+    const center = 'latitude' in near ? near : await this.centerOf(near);
+    let radiusMiles: number = NEARBY_RADII_MILES[0];
+    if (!center) return { data: [], meta: { isPlaceFound: false, radiusMiles } };
+    let homes: Awaited<ReturnType<ListingsRepository['near']>> = [];
+    for (radiusMiles of NEARBY_RADII_MILES) {
+      homes = await this.listings.near(center, radiusMiles, MAX_NEARBY);
+      if (homes.length >= ENOUGH_NEARBY) break;
+    }
+    // Nới hết cỡ mà vẫn ít nhà thì nói bán kính vừa đủ chứa những căn đó.
+    const farthest = homes.at(-1)?.miles ?? radiusMiles;
+    return {
+      data: homes.map(({ row, miles }) => ({
+        ...toCard(row),
+        distanceMiles: Math.round(miles * 10) / 10,
+      })),
+      meta: {
+        isPlaceFound: true,
+        radiusMiles: NEARBY_RADII_MILES.find((radius) => radius >= farthest) ?? radiusMiles,
+      },
+    };
+  }
+
+  /** Nơi chưa từng có nhà thì hỏi ranh giới của Census. */
+  private async centerOf(place: NearbyPlace): Promise<GeoPoint | null> {
+    const known = await this.listings.centerOf(place);
+    if (known) return known;
+    const points = (await this.boundaries.find(place))?.flat(2) ?? [];
+    if (points.length === 0) return null;
+    let [west, south, east, north] = [180, 90, -180, -90];
+    for (const [longitude = 0, latitude = 0] of points) {
+      west = Math.min(west, longitude);
+      east = Math.max(east, longitude);
+      south = Math.min(south, latitude);
+      north = Math.max(north, latitude);
+    }
+    return { latitude: (south + north) / 2, longitude: (west + east) / 2 };
   }
 
   async count(query: ListingRelaxQuery) {

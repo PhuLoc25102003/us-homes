@@ -741,6 +741,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/listings/nearby": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Active homes closest to a rough point, a city or a ZIP code */
+        post: operations["ListingsController_nearby"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/listings/count": {
         parameters: {
             query?: never;
@@ -4235,6 +4252,79 @@ export interface operations {
             };
         };
     };
+    ListingsController_nearby: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    near: {
+                        latitude: number;
+                        longitude: number;
+                    } | {
+                        state?: string;
+                        city?: string;
+                        zip?: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            /** @enum {string} */
+                            status: "active" | "pending" | "sold" | "off_market";
+                            /** @enum {string} */
+                            type: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                            priceUsd: number;
+                            beds: number;
+                            baths: number;
+                            sqft: number | null;
+                            addressLine: string;
+                            city: string;
+                            state: string;
+                            postalCode: string;
+                            latitude: number;
+                            longitude: number;
+                            /** @default null */
+                            hoaMonthlyUsd: number | null;
+                            /** @default null */
+                            propertyTaxYearlyUsd: number | null;
+                            coverPhotoUrl: string | null;
+                            /** @default [] */
+                            photoUrls: string[];
+                            listedAt: string;
+                            /** @default null */
+                            priceCutUsd: number | null;
+                            /** @default null */
+                            nextOpenHouse: {
+                                id: string;
+                                startsAt: string;
+                                endsAt: string;
+                                /** @enum {string} */
+                                timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                            } | null;
+                            distanceMiles: number;
+                        }[];
+                        meta: {
+                            isPlaceFound: boolean;
+                            radiusMiles: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
     ListingsController_count: {
         parameters: {
             query?: {
@@ -4367,6 +4457,7 @@ export interface operations {
                             count: number;
                             minPriceUsd: number;
                             photoUrl: string | null;
+                            longitude: number;
                         }[];
                         meta: {
                             totalHomes: number;
@@ -4398,6 +4489,7 @@ export interface operations {
                             count: number;
                             minPriceUsd: number;
                             photoUrl: string | null;
+                            longitude: number;
                         }[];
                     };
                 };
