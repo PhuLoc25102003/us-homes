@@ -850,7 +850,7 @@ test('home search suggests places, and Enter without a choice searches everywher
   page,
 }) => {
   await page.goto('/');
-  const place = page.getByRole('combobox', { name: 'City, state or ZIP' });
+  const place = page.getByRole('search').getByRole('combobox', { name: 'City, state or ZIP' });
   const austin = page.getByRole('option', { name: 'Austin, TX' });
   await expect(async () => {
     await place.fill('');
@@ -1092,7 +1092,10 @@ test.describe('without JavaScript', () => {
 
   test('home search form opens filtered results', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('combobox', { name: 'City, state or ZIP' }).fill('Austin, TX');
+    await page
+      .getByRole('search')
+      .getByRole('combobox', { name: 'City, state or ZIP' })
+      .fill('Austin, TX');
     await page.getByRole('combobox', { name: 'Max price' }).selectOption('750000');
     await page.getByRole('button', { name: 'Search homes' }).click();
     await expect(page).toHaveURL(/\/homes\?city=Austin%2C\+TX&maxPrice=750000&beds=$/);
@@ -1512,4 +1515,180 @@ test('a home can be saved and a city opened from the landing page', async ({ pag
   const areas = page.getByRole('region', { name: 'Browse by area' });
   await areas.getByRole('link', { name: /^Seattle/ }).click();
   await expect(page).toHaveURL(/\/wa\/seattle$/);
+});
+
+test.describe('homes picked for the visitor', () => {
+  // Máy của khách ở miền Đông nước Mỹ; trong dữ liệu mẫu chỉ có Miami cùng múi giờ.
+  test.use({ timezoneId: 'America/New_York' });
+
+  const picksOf = (page: Page) => page.getByRole('region', { name: 'Homes picked for you' });
+  const heightOf = async (page: Page) => (await picksOf(page).boundingBox())!.height;
+  const openArea = (page: Page) =>
+    picksOf(page).getByRole('button', { name: 'Change area' }).click();
+  const useLocation = async (page: Page) => {
+    await openArea(page);
+    await page.getByRole('button', { name: 'Use my location' }).click();
+  };
+  const typePlace = async (page: Page, text: string) => {
+    const place = page.getByRole('dialog').getByRole('combobox', { name: 'City, state or ZIP' });
+    await place.fill(text);
+    await expect(page.getByRole('option').first()).toBeVisible();
+    await place.press('Enter');
+  };
+
+  test('a first visit already shows homes, with nothing to choose', async ({ page }) => {
+    const heights: number[] = [];
+    await page.route('**/listings/nearby', async (route) => {
+      heights.push(await heightOf(page));
+      await route.continue();
+    });
+    await page.goto('/');
+    const picks = picksOf(page);
+    await expect(picks.getByRole('article')).toHaveCount(3);
+    await expect(picks).toContainText('Around Miami, FL, a busy area in your time zone.');
+    await expect(picks.getByRole('article').first()).toContainText(/miles? from Miami/);
+    // Có nhà rồi thì phần bên dưới không bị đẩy đi.
+    expect(await heightOf(page)).toBe(heights[0]);
+    await expectAccessible(page);
+    await picks.getByRole('link', { name: 'See all homes in Miami' }).click();
+    await expect(page).toHaveURL(/\/homes\?state=FL&city=Miami$/);
+  });
+
+  test.describe('outside the United States', () => {
+    test.use({ timezoneId: 'Asia/Ho_Chi_Minh' });
+    test('starts where there are the most homes', async ({ page }) => {
+      await page.goto('/');
+      await expect(picksOf(page)).toContainText('Around Austin, TX, where we have the most homes.');
+      await expect(picksOf(page).getByRole('article')).toHaveCount(3);
+    });
+  });
+
+  test('follows what the visitor searches for, without an account', async ({ page }) => {
+    await page.goto('/homes?state=WA&city=Seattle&beds=2');
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem('homes.searched')))
+      .toContain('Seattle');
+    await page.goto('/');
+    const picks = picksOf(page);
+    await expect(picks).toContainText('Around Seattle, WA, where you have been looking.');
+    await expect(picks.getByRole('article')).toHaveCount(3);
+
+    // Xoá thì máy không còn nhớ gì, và gợi ý quay về lúc mới vào.
+    await openArea(page);
+    await expect(page.getByRole('dialog')).toContainText('never from who you are');
+    await page.getByRole('button', { name: 'Clear my area and history' }).click();
+    await expect(picks).toContainText('Around Miami, FL');
+    expect(await page.evaluate(() => localStorage.getItem('homes.searched'))).toBeNull();
+  });
+
+  test('two visitors with different tastes see different homes first', async ({
+    page,
+    request,
+  }) => {
+    const api = await request.get('http://localhost:4100/api/v1/listings?limit=3&city=San%20Jose');
+    const homes = ((await api.json()) as ListingPage).data;
+    const picks = picksOf(page);
+    const firsts: string[] = [];
+    for (const home of homes.slice(0, 2)) {
+      await page.goto(listingPath(home));
+      await expect
+        .poll(() => page.evaluate(() => localStorage.getItem('homes.seen')))
+        .toContain(home.id);
+      await page.goto('/');
+      await expect(picks).toContainText('Around San Jose, CA, where you have been looking.');
+      await expect(picks.getByRole('article')).toHaveCount(3);
+      // Căn đã xem nhường chỗ cho căn mới.
+      await expect(picks.getByRole('article').last()).toContainText(home.addressLine);
+      firsts.push(await picks.getByRole('article').first().innerText());
+      await page.evaluate(() => localStorage.clear());
+    }
+    expect(firsts[0]).not.toBe(firsts[1]);
+  });
+
+  test('asks for the location only on a press, and keeps it rough and off the URL', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['geolocation']);
+    await context.setGeolocation({ latitude: 30.267153, longitude: -97.743057 });
+    const sent: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/listings/nearby')) sent.push(request.postData() ?? '');
+    });
+    await page.goto('/');
+    const picks = picksOf(page);
+    await expect(picks.getByRole('article')).toHaveCount(3);
+    expect(sent).toEqual(['{"near":{"city":"Miami","state":"FL"}}']);
+
+    await useLocation(page);
+    await expect(picks).toContainText('Around your rough location. Homes within 10 miles.');
+    await expect(picks.getByRole('article').first()).toContainText(/About \d miles? away/);
+    await expect(picks.getByRole('article').first()).toContainText('One of the closest homes');
+    expect(sent.slice(1)).toEqual(['{"near":{"latitude":30.27,"longitude":-97.74}}']);
+    await expect(page).toHaveURL(/3100\/$/);
+
+    // Lần sau mở lại vẫn nhớ, và xoá được.
+    await page.reload();
+    await expect(picks).toContainText('Around your rough location.');
+    await openArea(page);
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Clear my area and history' }).click();
+    await expect(picks).toContainText('Around Miami, FL');
+    expect(await page.evaluate(() => localStorage.getItem('homes.nearby'))).toBeNull();
+  });
+
+  test('a visitor who says no to sharing keeps the picks and can type a place', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/');
+    const picks = picksOf(page);
+    await expect(picks.getByRole('article')).toHaveCount(3);
+    const height = await heightOf(page);
+    await useLocation(page);
+    await expect(page.getByRole('dialog').getByRole('status')).toContainText(
+      'did not share your location',
+    );
+    await expect(picks.getByRole('article')).toHaveCount(3);
+    await expectAccessible(page);
+    await typePlace(page, 'Austin');
+    await expect(picks).toContainText('Around Austin, TX.');
+    await expect(picks.getByRole('article').first()).toContainText('Austin, TX');
+    expect(await heightOf(page)).toBe(height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  });
+
+  test('a location far from every home asks for a city', async ({ page, context }) => {
+    await context.grantPermissions(['geolocation']);
+    await context.setGeolocation({ latitude: 10.7769, longitude: 106.7009 });
+    await page.goto('/');
+    const picks = picksOf(page);
+    await expect(picks.getByRole('article')).toHaveCount(3);
+    await useLocation(page);
+    await expect(picks).toContainText('No homes for sale within 250 miles');
+    await expect(picks).toContainText('If you are outside the United States');
+    await expectAccessible(page);
+    await picks.getByRole('button', { name: 'Clear my area and history' }).click();
+    await expect(picks.getByRole('article').first()).toContainText('Miami, FL');
+  });
+
+  test('a failed request can be tried again', async ({ page }) => {
+    await page.route('**/listings/nearby', (route) => route.fulfill({ status: 500, json: {} }));
+    await page.goto('/');
+    const picks = picksOf(page);
+    await expect(picks.getByRole('alert')).toBeVisible({ timeout: 15_000 });
+    await page.unroute('**/listings/nearby');
+    await picks.getByRole('button', { name: 'Try again' }).click();
+    await expect(picks.getByRole('article')).toHaveCount(3);
+  });
+
+  test('reads right to left in Arabic, in the dark, on a narrow phone', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
+    await page.goto('/ar');
+    const picks = page.getByRole('region', { name: 'منازل مختارة لك' });
+    await expect(picks.getByRole('article')).toHaveCount(3);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+    await expectAccessible(page);
+  });
 });

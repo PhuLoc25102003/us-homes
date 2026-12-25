@@ -2108,5 +2108,40 @@
     "hint": "The changes you made on this page will be lost.",
     "go": "Leave without saving",
     "stay": "Keep editing"
+  },
+  "nearby": {
+    "title": "Homes picked for you",
+    "basis": "We pick from the homes you view, save and search for, never from who you are.",
+    "useLocation": "Use my location",
+    "privacy": "Your browser asks you first. We round your location to within a mile, keep it only on this device and never save it on our servers.",
+    "denied": "Your browser did not share your location. Enter a city or ZIP code instead.",
+    "unavailable": "We could not find your location. Enter a city or ZIP code instead.",
+    "wholeState": "A whole state is too large. Enter a city or ZIP code.",
+    "aroundYou": "Around your rough location.",
+    "aroundPlace": "Around {{place}}.",
+    "aroundUsual": "Around {{place}}, where you have been looking.",
+    "aroundZone": "Around {{place}}, a busy area in your time zone. Open or save homes you like and these picks will follow.",
+    "aroundBusy": "Around {{place}}, where we have the most homes. Open or save homes you like and these picks will follow.",
+    "within": "Homes within {{radius}} miles.",
+    "widerFew": "There are only a few homes within {{near}} miles, so we looked up to {{radius}} miles away.",
+    "widerNone": "There are no homes within {{near}} miles, so we looked up to {{radius}} miles away.",
+    "change": "Change area",
+    "forget": "Clear my area and history",
+    "seeAll": "See all homes in {{place}}",
+    "emptyTitle": "No homes for sale within {{radius}} miles",
+    "emptyHint": "If you are outside the United States, enter the city where you want to buy.",
+    "unknownTitle": "We could not find {{place}}",
+    "unknownHint": "Check the spelling or add the state, like Austin, TX.",
+    "away_one": "About {{count}} mile away",
+    "away_other": "About {{count}} miles away",
+    "awayFrom_one": "About {{count}} mile from {{place}}",
+    "awayFrom_other": "About {{count}} miles from {{place}}",
+    "reasons": {
+      "priceAndBeds": "Price and bedrooms like the homes you look for",
+      "price": "Priced like the homes you look for",
+      "beds": "As many bedrooms as the homes you look for",
+      "type": "The type of home you look for",
+      "close": "One of the closest homes"
+    }
   }
 }

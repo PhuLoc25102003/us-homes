@@ -157,6 +157,17 @@ Turnstile bật khi có `TURNSTILE_SECRET` (API) và `NEXT_PUBLIC_TURNSTILE_SITE
 - Tên, số điện thoại, IP trong tin gửi agent. Tin được tìm theo email **đã xác minh** của tài khoản, nhưng form không cần đăng nhập nên có thể người khác gõ nhầm email.
 - Dữ liệu công việc của agent (nhà, khách hỏi mua): thuộc công ty, có thông tin của người khác.
 
+### Vị trí của khách
+
+Dùng cho phần nhà gợi ý ở trang chủ:
+
+- Không cần vị trí vẫn có gợi ý. Chưa biết gì về khách thì chỉ dùng múi giờ của máy, tính ngay ở trình duyệt; không tra địa chỉ IP.
+- Vị trí chính xác hơn là tuỳ khách: trình duyệt chỉ hỏi quyền khi họ mở "Change area" rồi bấm nút. Từ chối thì gõ thành phố hoặc ZIP.
+- Toạ độ được làm tròn còn 2 số lẻ (khoảng 1 km) trước khi rời máy, API làm tròn lại lần nữa.
+- Gửi bằng `POST /listings/nearby`, nên không có trên URL hay trong log truy cập. API không lưu và không ghi log.
+- Nơi đã chọn (`homes.nearby`), nhà đã xem (`homes.seen`) và 5 nơi tìm gần nhất (`homes.searched`, không giữ từ khoá) chỉ nằm trong `localStorage`. "Clear my area and history" xoá cả ba.
+- Fair Housing: thứ tự chỉ dựa vào khoảng cách, giá, số phòng ngủ, loại nhà, và chính những nhà khách đã xem, đã lưu, đã tìm. Không dùng hay suy đoán đặc điểm nhân khẩu, không dùng số liệu dân cư. Việc xếp theo sở thích chạy ở trình duyệt, server chỉ nhận nơi cần tìm.
+
 ## Theo dõi lỗi (Sentry)
 
 Tắt hoàn toàn khi không có DSN. Khi bật, dữ liệu cá nhân bị chặn ở ba lớp:

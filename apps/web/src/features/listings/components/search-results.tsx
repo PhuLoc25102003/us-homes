@@ -16,7 +16,7 @@ import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useIsWide } from '@/lib/use-is-wide';
 import { cn, formatNumber } from '@/lib/utils';
-import { useBoundary, useHomeCount, useHomeSearch } from '../hooks';
+import { useBoundary, useHomeCount, useHomeSearch, useRememberSearch } from '../hooks';
 import { seenHomes } from '../local-homes';
 import { formatPlace } from '../place';
 import { searchParsers, toFilters, toPlace } from '../search-params';
@@ -172,6 +172,7 @@ export function SearchResults() {
   const search = useHomeSearch(filters, bbox, hasMap);
   const total = useHomeCount(filters, bbox);
   const boundary = useBoundary(filters, hasMap);
+  useRememberSearch(filters);
   const seenIds = seenHomes.useIds();
   const { homes, pins } = search;
   const placeName = formatPlace(toPlace(state));

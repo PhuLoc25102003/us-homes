@@ -2108,5 +2108,40 @@
     "hint": "Les modifications faites sur cette page seront perdues.",
     "go": "Quitter sans enregistrer",
     "stay": "Continuer à modifier"
+  },
+  "nearby": {
+    "title": "Maisons choisies pour vous",
+    "basis": "Nous choisissons selon les maisons que vous consultez, enregistrez et cherchez, jamais selon qui vous êtes.",
+    "useLocation": "Utiliser ma position",
+    "privacy": "Votre navigateur vous demande d’abord. Nous arrondissons votre position à moins d’un mile, la gardons uniquement sur cet appareil et ne l’enregistrons jamais sur nos serveurs.",
+    "denied": "Votre navigateur n’a pas partagé votre position. Saisissez plutôt une ville ou un code ZIP.",
+    "unavailable": "Nous n’avons pas trouvé votre position. Saisissez plutôt une ville ou un code ZIP.",
+    "wholeState": "Un État entier est trop vaste. Saisissez une ville ou un code ZIP.",
+    "aroundYou": "Autour de votre position approximative.",
+    "aroundPlace": "Autour de {{place}}.",
+    "aroundUsual": "Autour de {{place}}, où vous cherchez souvent.",
+    "aroundZone": "Autour de {{place}}, une zone riche en maisons dans votre fuseau horaire. Ouvrez ou enregistrez celles qui vous plaisent et ces suggestions suivront.",
+    "aroundBusy": "Autour de {{place}}, où nous avons le plus de maisons. Ouvrez ou enregistrez celles qui vous plaisent et ces suggestions suivront.",
+    "within": "Maisons à moins de {{radius}} miles.",
+    "widerFew": "Il y a peu de maisons à moins de {{near}} miles, nous avons donc cherché jusqu’à {{radius}} miles.",
+    "widerNone": "Il n’y a aucune maison à moins de {{near}} miles, nous avons donc cherché jusqu’à {{radius}} miles.",
+    "change": "Changer de zone",
+    "forget": "Effacer ma zone et mon historique",
+    "seeAll": "Voir toutes les maisons à {{place}}",
+    "emptyTitle": "Aucune maison à vendre à moins de {{radius}} miles",
+    "emptyHint": "Si vous êtes hors des États-Unis, saisissez la ville où vous voulez acheter.",
+    "unknownTitle": "Nous n’avons pas trouvé {{place}}",
+    "unknownHint": "Vérifiez l’orthographe ou ajoutez l’État, par exemple Austin, TX.",
+    "away_one": "À environ {{count}} mile",
+    "away_other": "À environ {{count}} miles",
+    "awayFrom_one": "À environ {{count}} mile de {{place}}",
+    "awayFrom_other": "À environ {{count}} miles de {{place}}",
+    "reasons": {
+      "priceAndBeds": "Prix et chambres comme les maisons que vous cherchez",
+      "price": "Prix proche des maisons que vous cherchez",
+      "beds": "Autant de chambres que les maisons que vous cherchez",
+      "type": "Le type de maison que vous cherchez",
+      "close": "L’une des maisons les plus proches"
+    }
   }
 }

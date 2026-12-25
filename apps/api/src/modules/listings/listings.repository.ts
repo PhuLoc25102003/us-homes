@@ -21,7 +21,9 @@ import type {
   ListingStatus,
   ManagedListingQuery,
   ManagedSort,
+  NearbyPlace,
   RelaxedFilter,
+  RoughPoint,
   UpdateListingInput,
 } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
@@ -250,6 +252,10 @@ const ORDER_BY: Record<ListingFilters['sort'], Prisma.ListingOrderByWithRelation
 /** Số id tối đa lấy từ truy vấn khung bản đồ trước khi lọc tiếp bằng bộ lọc khác. */
 const BBOX_CANDIDATES = 1000;
 
+const METERS_PER_MILE = 1609.344;
+/** Ít hơn thực tế một chút, để khung tìm luôn chứa trọn hình tròn. */
+const MILES_PER_DEGREE = 68.7;
+
 const LAST: Prisma.ListingOrderByWithRelationInput[] = [{ listedAt: 'desc' }, { id: 'desc' }];
 export const MANAGED_ORDER: Record<ManagedSort, Prisma.ListingOrderByWithRelationInput[]> = {
   newest: LAST,
@@ -366,6 +372,63 @@ export class ListingsRepository extends BaseRepository {
     });
   }
 
+  /**
+   * Nhà đang bán cách `center` tối đa `radiusMiles`, gần nhất trước. Khung chữ nhật dùng index GiST của
+   * `insideBbox`, rồi mới đo khoảng cách thật.
+   */
+  async near(
+    { latitude, longitude }: RoughPoint,
+    radiusMiles: number,
+    limit: number,
+  ): Promise<{ row: CardRow; miles: number }[]> {
+    const tall = radiusMiles / MILES_PER_DEGREE;
+    // Càng gần cực thì một độ kinh càng ngắn.
+    const edge = Math.min(Math.abs(latitude) + tall, 89);
+    const wide = tall / Math.cos((edge * Math.PI) / 180);
+    const found = await this.prisma.$queryRaw<{ id: string; miles: number }[]>`
+      SELECT id, miles FROM (
+        SELECT id, ST_DistanceSphere(
+          ST_SetSRID(ST_MakePoint(longitude, latitude), 4326),
+          ST_SetSRID(ST_MakePoint(${longitude}::float8, ${latitude}::float8), 4326)
+        ) / ${METERS_PER_MILE}::float8 AS miles
+        FROM "Listing"
+        WHERE status = 'active' AND "deletedAt" IS NULL
+          AND ST_SetSRID(ST_MakePoint(longitude, latitude), 4326) && ST_MakeEnvelope(
+            ${longitude - wide}::float8, ${latitude - tall}::float8,
+            ${longitude + wide}::float8, ${latitude + tall}::float8, 4326
+          )
+      ) home
+      WHERE miles <= ${radiusMiles}::float8
+      ORDER BY miles, id
+      LIMIT ${limit}
+    `;
+    const rows = await this.prisma.listing.findMany({
+      where: { ...ACTIVE, id: { in: found.map(({ id }) => id) } },
+      select: cardSelect(),
+    });
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    return found.flatMap(({ id, miles }) => {
+      const row = byId.get(id);
+      return row ? [{ row, miles }] : [];
+    });
+  }
+
+  /**
+   * Điểm giữa của những nhà từng có ở một nơi, kể cả đã bán. Thành phố không kèm bang thì lấy bang có
+   * nhiều nhà nhất, vì trung bình của hai thành phố trùng tên rơi vào giữa đồng.
+   */
+  async centerOf(place: NearbyPlace): Promise<RoughPoint | null> {
+    const [area] = await this.prisma.listing.groupBy({
+      by: ['state'],
+      where: filtersToWhere(place),
+      _avg: { latitude: true, longitude: true },
+      orderBy: [{ _count: { id: 'desc' } }, { state: 'asc' }],
+      take: 1,
+    });
+    const { latitude, longitude } = area?._avg ?? {};
+    return latitude != null && longitude != null ? { latitude, longitude } : null;
+  }
+
   async countMatching({ bbox, ...filters }: ListingRelaxQuery): Promise<number> {
     const inBox = bbox ? await this.insideBbox(bbox) : {};
     return this.prisma.listing.count({ where: { AND: [filtersToWhere(filters), inBox] } });
@@ -398,6 +461,7 @@ export class ListingsRepository extends BaseRepository {
         where: ACTIVE,
         _count: { id: true },
         _min: { priceUsd: true },
+        _avg: { longitude: true },
         orderBy: [{ _count: { id: 'desc' } }, { city: 'asc' }, { state: 'asc' }],
       }),
       // Một câu cho mọi thành phố. Chọn nhà trước rồi mới lấy ảnh, để không phải xếp mọi tấm ảnh.
@@ -417,12 +481,13 @@ export class ListingsRepository extends BaseRepository {
       `,
     ]);
     const photoOf = new Map(photos.map(({ state, city, url }) => [`${state}/${city}`, url]));
-    return groups.map(({ state, city, _count, _min }) => ({
+    return groups.map(({ state, city, _count, _min, _avg }) => ({
       city,
       state,
       count: _count.id,
       minPriceUsd: _min.priceUsd ?? 0,
       photoUrl: photoOf.get(`${state}/${city}`) ?? null,
+      longitude: Math.round(_avg.longitude ?? 0),
     }));
   }
 

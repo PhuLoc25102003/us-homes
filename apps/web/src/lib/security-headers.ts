@@ -67,7 +67,7 @@ export function buildSecurityHeaders(options: SecurityHeaderOptions) {
     { key: 'X-Content-Type-Options', value: 'nosniff' },
     { key: 'X-Frame-Options', value: 'DENY' },
     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-    // Chỉ mở vị trí khi người dùng bấm "gần tôi" (chưa làm), camera và micro không dùng.
+    // Trang chỉ hỏi vị trí khi khách bấm nút ở mục nhà gần khách; camera và micro không dùng.
     { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(self)' },
   ];
   if (!options.isDev) {

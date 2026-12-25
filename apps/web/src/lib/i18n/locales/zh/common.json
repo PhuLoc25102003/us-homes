@@ -2045,5 +2045,38 @@
     "hint": "你在此页所做的更改将会丢失。",
     "go": "不保存并离开",
     "stay": "继续编辑"
+  },
+  "nearby": {
+    "title": "为你挑选的房屋",
+    "basis": "我们只根据你看过、收藏过和搜索过的房屋来推荐，绝不根据你的身份。",
+    "useLocation": "使用我的位置",
+    "privacy": "浏览器会先征求你的同意。我们将位置取整到约一英里以内，只保存在这台设备上，绝不存到我们的服务器。",
+    "denied": "浏览器没有分享你的位置。请改为输入城市或邮编。",
+    "unavailable": "无法找到你的位置。请改为输入城市或邮编。",
+    "wholeState": "整个州的范围太大。请输入城市或邮编。",
+    "aroundYou": "在你的大致位置附近。",
+    "aroundPlace": "在 {{place}} 附近。",
+    "aroundUsual": "在你常看的 {{place}} 附近。",
+    "aroundZone": "在 {{place}} 附近，这是你所在时区房源较多的地区。打开或收藏喜欢的房屋，推荐会随之调整。",
+    "aroundBusy": "在 {{place}} 附近，这里的房源最多。打开或收藏喜欢的房屋，推荐会随之调整。",
+    "within": "{{radius}} 英里以内的房屋。",
+    "widerFew": "{{near}} 英里以内的房屋很少，因此我们扩大到 {{radius}} 英里。",
+    "widerNone": "{{near}} 英里以内没有房屋，因此我们扩大到 {{radius}} 英里。",
+    "change": "更换地区",
+    "forget": "清除我的地区和记录",
+    "seeAll": "查看 {{place}} 的所有房屋",
+    "emptyTitle": "{{radius}} 英里以内没有待售房屋",
+    "emptyHint": "如果你不在美国，请输入你想买房的城市。",
+    "unknownTitle": "找不到 {{place}}",
+    "unknownHint": "请检查拼写，或加上州名，例如 Austin, TX。",
+    "away_other": "约 {{count}} 英里远",
+    "awayFrom_other": "距 {{place}} 约 {{count}} 英里",
+    "reasons": {
+      "priceAndBeds": "价格和卧室数与你在找的房屋相似",
+      "price": "价格与你在找的房屋相近",
+      "beds": "卧室数与你在找的房屋相同",
+      "type": "你在找的房屋类型",
+      "close": "离得最近的房屋之一"
+    }
   }
 }

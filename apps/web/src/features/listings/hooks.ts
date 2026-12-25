@@ -11,9 +11,16 @@ import {
 } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { countedHomes, seenHomes } from './local-homes';
+import {
+  countedHomes,
+  nearbyArea,
+  recentSearches,
+  seenHomes,
+  type NearbyArea,
+} from './local-homes';
+import { pickHomes, startPlace, usualPlace, utcOffsetHours } from './nearby';
 import type { ManagedFilter } from './search-params';
-import { ERROR_CODES, hasVisit } from '@homes/shared';
+import { ERROR_CODES, hasVisit, roughPointSchema } from '@homes/shared';
 import type {
   Bbox,
   BulkListingsInput,
@@ -23,6 +30,7 @@ import type {
   HomeOpinion,
   ImportListingsInput,
   ImportResult,
+  ListingArea,
   ListingCard,
   ListingFilters,
   ManagedPhoto,
@@ -34,12 +42,14 @@ import type {
 import { downloadFile } from '@/lib/download-file';
 import { SEND_ON_LEAVE, browserApi, photoRequest } from '@/lib/api/client';
 import { useLocale } from '@/lib/use-locale';
+import { useMe } from '@/lib/use-me';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
 import { assertPhotoFile, releasePreview } from '@/lib/photo-file';
 import {
   areasOptions,
   boundaryOptions,
   countOptions,
+  interestsOptions,
   listingDetailOptions,
   listingKeys,
   listingsInfiniteOptions,
@@ -47,6 +57,7 @@ import {
   listingsInMapOptions,
   managedListingOptions,
   managedListingsOptions,
+  nearbyHomesOptions,
   savedHomesOptions,
   savedSearchesOptions,
   openHousesOptions,
@@ -184,6 +195,101 @@ export function useRecentHomes(): ListingCard[] {
   return useQueries({
     queries: ids.map((id) => listingDetailOptions(id, browserApi)),
     combine: (results) => results.flatMap(({ data }) => (data ? [data] : [])),
+  });
+}
+
+/** Nhớ lần tìm này trên máy của khách, để trang chủ gợi ý đúng nơi và đúng tầm giá. */
+export function useRememberSearch(filters: ListingFilters) {
+  const text = JSON.stringify(filters);
+  useEffect(() => recentSearches.add(JSON.parse(text)), [text]);
+}
+
+const readLocal = () => ({
+  seenIds: seenHomes.read().slice(0, RECENT_HOMES),
+  searches: recentSearches.read(),
+});
+
+/**
+ * Nhà gợi ý cho riêng khách, không cần họ chọn gì. Nơi tìm lấy theo thứ tự: nơi khách tự chọn, nơi họ
+ * hay xem, rồi thành phố nhiều nhà nhất cùng múi giờ trong `areas`. Việc xếp làm ở trình duyệt: máy chủ
+ * chỉ nhận một nơi, không biết khách thích gì.
+ */
+export function useNearbyHomes(areas: ListingArea[]) {
+  const queryClient = useQueryClient();
+  const chosen = nearbyArea.useArea();
+  const me = useMe();
+  const hasSeen = seenHomes.useIds().length > 0;
+  const hasSearched = recentSearches.useHasAny();
+  const interests = useQuery({
+    ...interestsOptions(me.data?.id ?? null, readLocal, browserApi),
+    enabled: !me.isPending,
+  });
+  const { area, source } = pickArea();
+  const nearby = useQuery(nearbyHomesOptions(area, browserApi));
+  return {
+    area,
+    source,
+    isPending: interests.isPending || (area !== null && nearby.isPending),
+    isError: nearby.isError,
+    refetch: () => void nearby.refetch(),
+    meta: nearby.data?.meta,
+    homes:
+      nearby.data && interests.data
+        ? pickHomes(nearby.data.data, interests.data, nearby.data.meta.radiusMiles)
+        : [],
+    /** Căn gần nhất, để biết khách đang ở thành phố nào. */
+    closest: nearby.data?.data[0],
+    /** Xoá mọi điều máy này nhớ về khách. `undefined` khi không có gì để xoá. */
+    forget:
+      chosen || hasSeen || hasSearched
+        ? () => {
+            nearbyArea.forget();
+            seenHomes.clear();
+            recentSearches.clear();
+            void queryClient.resetQueries({ queryKey: listingKeys.interests(me.data?.id ?? null) });
+          }
+        : undefined,
+  };
+
+  function pickArea(): { area: NearbyArea | null; source: 'chosen' | 'usual' | 'zone' | 'busy' } {
+    if (chosen) return { area: chosen, source: 'chosen' };
+    // Trang tĩnh không biết gì về khách, nên đợi tới lúc chạy ở trình duyệt.
+    if (!interests.data) return { area: null, source: 'busy' };
+    const usual = usualPlace(interests.data);
+    if (usual) return { area: usual, source: 'usual' };
+    const start = startPlace(areas, utcOffsetHours());
+    return { area: start?.place ?? null, source: start?.isInZone ? 'zone' : 'busy' };
+  }
+}
+
+const LOCATE_TIMEOUT_MS = 10_000;
+/** Đứng yên thì dùng lại vị trí máy vừa biết. */
+const LOCATE_MAX_AGE_MS = 10 * 60_000;
+
+/** Hỏi vị trí của trình duyệt. Chỉ gọi khi khách bấm nút. Kết quả đã làm tròn. */
+export function useLocate({
+  onFound,
+  onFailed,
+}: {
+  onFound: (point: NearbyArea) => void;
+  onFailed: (reason: 'denied' | 'unavailable') => void;
+}) {
+  return useMutation({
+    mutationFn: () =>
+      new Promise<GeolocationPosition>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: false,
+          timeout: LOCATE_TIMEOUT_MS,
+          maximumAge: LOCATE_MAX_AGE_MS,
+        });
+      }).then(({ coords: { latitude, longitude } }) =>
+        roughPointSchema.parse({ latitude, longitude }),
+      ),
+    onSuccess: onFound,
+    // Máy không hỗ trợ thì `navigator.geolocation` không có, lỗi không mang `code`.
+    onError: (error: Error | GeolocationPositionError) =>
+      onFailed('code' in error && error.code === 1 ? 'denied' : 'unavailable'),
+    networkMode: 'always',
   });
 }
 

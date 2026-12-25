@@ -2108,5 +2108,40 @@
     "hint": "Se perderán los cambios que hiciste en esta página.",
     "go": "Salir sin guardar",
     "stay": "Seguir editando"
+  },
+  "nearby": {
+    "title": "Casas elegidas para ti",
+    "basis": "Elegimos según las casas que ves, guardas y buscas, nunca según quién eres.",
+    "useLocation": "Usar mi ubicación",
+    "privacy": "Tu navegador te pregunta antes. Redondeamos tu ubicación a menos de una milla, la guardamos solo en este dispositivo y nunca en nuestros servidores.",
+    "denied": "Tu navegador no compartió tu ubicación. Escribe una ciudad o un código ZIP.",
+    "unavailable": "No pudimos encontrar tu ubicación. Escribe una ciudad o un código ZIP.",
+    "wholeState": "Un estado entero es demasiado grande. Escribe una ciudad o un código ZIP.",
+    "aroundYou": "Cerca de tu ubicación aproximada.",
+    "aroundPlace": "Cerca de {{place}}.",
+    "aroundUsual": "Cerca de {{place}}, donde has estado buscando.",
+    "aroundZone": "Cerca de {{place}}, una zona con muchas casas en tu huso horario. Abre o guarda las que te gusten y estas sugerencias cambiarán.",
+    "aroundBusy": "Cerca de {{place}}, donde tenemos más casas. Abre o guarda las que te gusten y estas sugerencias cambiarán.",
+    "within": "Casas a menos de {{radius}} millas.",
+    "widerFew": "Hay pocas casas a menos de {{near}} millas, así que buscamos hasta {{radius}} millas.",
+    "widerNone": "No hay casas a menos de {{near}} millas, así que buscamos hasta {{radius}} millas.",
+    "change": "Cambiar zona",
+    "forget": "Borrar mi zona e historial",
+    "seeAll": "Ver todas las casas en {{place}}",
+    "emptyTitle": "No hay casas en venta a menos de {{radius}} millas",
+    "emptyHint": "Si estás fuera de Estados Unidos, escribe la ciudad donde quieres comprar.",
+    "unknownTitle": "No encontramos {{place}}",
+    "unknownHint": "Revisa cómo está escrito o agrega el estado, por ejemplo Austin, TX.",
+    "away_one": "A {{count}} milla aprox.",
+    "away_other": "A unas {{count}} millas",
+    "awayFrom_one": "A {{count}} milla aprox. de {{place}}",
+    "awayFrom_other": "A unas {{count}} millas de {{place}}",
+    "reasons": {
+      "priceAndBeds": "Precio y habitaciones como las casas que buscas",
+      "price": "Precio parecido al de las casas que buscas",
+      "beds": "Tantas habitaciones como las casas que buscas",
+      "type": "El tipo de casa que buscas",
+      "close": "Una de las casas más cercanas"
+    }
   }
 }

@@ -4,6 +4,7 @@ import { fetchAgents } from '@/features/agents/queries';
 import { AreaBrowser } from '@/features/listings/components/area-browser';
 import { HomeHero } from '@/features/listings/components/home-hero';
 import { HomeSearch } from '@/features/listings/components/home-search';
+import { NearbyHomes } from '@/features/listings/components/nearby-homes';
 import { RecentHomes } from '@/features/listings/components/recent-homes';
 import { NewestHomes } from '@/features/listings/components/newest-homes';
 import { fetchHomePage } from '@/features/listings/queries';
@@ -36,6 +37,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
         <HomeSearch locale={locale} t={t} />
       </HomeHero>
       <div className="flex flex-col gap-22 pt-28 pb-22 lg:gap-34 lg:pt-40 lg:pb-34">
+        <NearbyHomes areas={areas} />
         <RecentHomes />
         <NewestHomes homes={newest} totalHomes={totalHomes} locale={locale} t={t} />
         {/* Một thành phố thì không cần danh sách. */}

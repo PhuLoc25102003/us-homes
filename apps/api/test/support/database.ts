@@ -9,6 +9,9 @@ export async function currentDatabaseName(prisma: PrismaService): Promise<string
   return row.name;
 }
 
+/** Bảng không phải dữ liệu của web: lịch sử migration, và hệ toạ độ mà PostGIS cần để đo khoảng cách. */
+const KEPT_TABLES = ['_prisma_migrations', 'spatial_ref_sys'];
+
 /** Xoá dữ liệu mọi bảng. Từ chối chạy nếu không phải database test. */
 export async function resetDatabase(prisma: PrismaService): Promise<void> {
   const name = await currentDatabaseName(prisma);
@@ -18,7 +21,7 @@ export async function resetDatabase(prisma: PrismaService): Promise<void> {
 
   const tables = await prisma.$queryRaw<{ tablename: string }[]>`
     SELECT tablename FROM pg_tables
-    WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'
+    WHERE schemaname = 'public' AND tablename <> ALL(${KEPT_TABLES})
   `;
   if (tables.length > 0) {
     const list = tables.map(({ tablename }) => `"public"."${tablename}"`).join(', ');
