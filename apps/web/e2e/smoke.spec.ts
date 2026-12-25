@@ -252,8 +252,15 @@ test('the map can be hidden on a computer, and takes the whole screen on a phone
   await page.goto('/homes');
   const map = page.getByRole('region', { name: 'Map of homes' }).first();
   await expect(map).toBeVisible();
+  // Đang cuộn giữa danh sách: đổi số cột xong vẫn thấy đúng căn đang xem.
+  const last = page.locator('article').last();
+  await last.evaluate((card) => card.scrollIntoView({ block: 'center' }));
+  await expect(page.getByRole('button', { name: 'Hide map' })).toBeInViewport();
+  await expect(page.getByRole('combobox', { name: 'Sort' })).toBeInViewport();
   await page.getByRole('button', { name: 'Hide map' }).click();
   await expect(map).toBeHidden();
+  await settle(page);
+  await expect(last).toBeInViewport();
   await page.getByRole('button', { name: 'Show map' }).click();
   await expect(map).toBeVisible();
 

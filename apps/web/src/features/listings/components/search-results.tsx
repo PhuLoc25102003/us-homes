@@ -18,6 +18,7 @@ import { useIsWide } from '@/lib/use-is-wide';
 import { cn, formatNumber } from '@/lib/utils';
 import { useBoundary, useHomeCount, useHomeSearch, useRememberSearch } from '../hooks';
 import { seenHomes } from '../local-homes';
+import { homeMoves, moveMap, moves, useIsMapMoving } from '../map-motion';
 import { formatPlace } from '../place';
 import { searchParsers, toFilters, toPlace } from '../search-params';
 import { EmptySearch } from './empty-search';
@@ -31,13 +32,14 @@ function SortSelect() {
   const id = useId();
   const [sort, setSort] = useQueryState('sort', searchParsers.sort);
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex min-w-0 items-center">
       <label htmlFor={id} className="sr-only">
         {t('filters.sort')}
       </label>
       <Select
         id={id}
         shape="pill"
+        className="min-w-0"
         value={sort}
         onValueChange={(value) => void setSort(value)}
         options={LISTING_SORTS.map((value) => ({ value, label: t(`filters.sorts.${value}`) }))}
@@ -54,8 +56,8 @@ function MapToggle() {
   return (
     <Button
       variant="secondary"
-      className="max-lg:hidden"
-      onClick={() => void setView(isList ? null : 'list')}
+      className="shrink-0 max-lg:hidden"
+      onClick={() => void moveMap(() => void setView(isList ? null : 'list'))}
     >
       <MapIcon aria-hidden className="size-4" />
       {t(isList ? 'search.showMap' : 'search.hideMap')}
@@ -72,10 +74,13 @@ function ViewSwitch() {
   return (
     <Button
       className="fixed bottom-4 left-1/2 z-20 -translate-x-1/2 px-6 shadow-md lg:hidden"
-      onClick={() => {
-        void setView(isMap ? null : 'map');
-        window.scrollTo({ top: 0 });
-      }}
+      {...moves('search-switch')}
+      onClick={() =>
+        void moveMap(() => {
+          void setView(isMap ? null : 'map');
+          window.scrollTo({ top: 0 });
+        })
+      }
     >
       <Icon aria-hidden className="size-5" />
       {t(isMap ? 'search.list' : 'search.map')}
@@ -107,9 +112,18 @@ const BAR =
   'sticky top-17 z-20 flex h-15 items-center gap-2 border-b border-border bg-surface px-4 *:min-w-0 *:first:flex-1 lg:top-19 lg:px-6';
 const SPLIT = 'lg:grid lg:grid-cols-[minmax(0,1fr)_25rem] xl:grid-cols-[minmax(0,1fr)_42rem]';
 const LIST_PANE = 'flex min-w-0 flex-col gap-4 px-4 pt-5 pb-24 lg:px-6 lg:pb-10';
+/** Số nhà, sắp xếp, tắt bật bản đồ. Màn rộng thì dính dưới thanh lọc, cuộn tới đâu cũng bấm được. */
+const TOOLS =
+  'flex flex-wrap items-center justify-between gap-x-4 gap-y-2 lg:sticky lg:top-34 lg:z-10 lg:-mx-6 lg:bg-bg lg:px-6 lg:py-2 lg:-my-2';
 /** Màn rộng: bản đồ bên trái, dính lại khi danh sách cuộn. Màn hẹp: kín phần dưới thanh lọc. */
 const MAP_PANE =
   'h-[calc(100dvh-8rem)] min-h-80 lg:sticky lg:top-34 lg:order-first lg:h-[calc(100dvh-8.5rem)]';
+/**
+ * Bản đồ đang tắt: giữ nguyên cỡ và nằm ngoài dòng chảy của trang, nên bật lại là có ngay. Cỡ mà đổi
+ * thì MapLibre phải vẽ lại.
+ */
+const MAP_AWAY =
+  'invisible fixed start-0 top-32 w-full lg:fixed lg:w-[calc(100%-25rem)] xl:w-[calc(100%-42rem)]';
 const TITLE = 'font-display text-h1 font-light text-balance';
 
 /** Tách riêng để chỉ vào một thẻ thì các thẻ khác không phải vẽ lại. */
@@ -133,6 +147,9 @@ function HomeCards({
         {homes.map((home, index) => (
           <li
             key={home.id}
+            {...homeMoves(home.id)}
+            // Nhận focus thì không nằm khuất dưới hàng dính.
+            className="lg:scroll-mt-32"
             onMouseEnter={() => onPoint(home.id)}
             onMouseLeave={() => onPoint(null)}
             onFocus={() => onPoint(home.id)}
@@ -169,6 +186,7 @@ export function SearchResults() {
   const filters = toFilters(state);
   const isWide = useIsWide();
   const hasMap = isWide ? view !== 'list' : view === 'map';
+  const isMoving = useIsMapMoving();
   const search = useHomeSearch(filters, bbox, hasMap);
   const total = useHomeCount(filters, bbox);
   const boundary = useBoundary(filters, hasMap);
@@ -178,6 +196,9 @@ export function SearchResults() {
   const placeName = formatPlace(toPlace(state));
   /** Căn đang được chỉ tới trong danh sách, để bản đồ làm nổi giá của nó. */
   const [pointedId, setPointedId] = useState<string | null>(null);
+  /** Bản đồ dựng rất nặng: đã mở một lần thì giữ lại, tắt chỉ là ẩn đi. */
+  const [isBuilt, setIsBuilt] = useState(false);
+  if (!isBuilt && hasMap && homes && !isMoving) setIsBuilt(true);
   const isEmpty = homes?.length === 0;
   const count = total ?? homes?.length;
   /**
@@ -234,23 +255,23 @@ export function SearchResults() {
 
   return (
     <>
-      <div className={BAR}>
+      <div className={BAR} {...moves('search-bar')}>
         <SearchFilters />
       </div>
       <div className={view === 'list' ? undefined : SPLIT}>
         {isMapOnly ? <h1 className="sr-only">{t('search.title')}</h1> : null}
         <div className={cn(LIST_PANE, isMapOnly && 'max-lg:hidden')}>
-          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-            <div>
-              <h1 className={TITLE}>{t('search.title')}</h1>
-              <div className="flex min-h-11 items-center">
-                <p className="font-semibold" aria-live="polite">
-                  {countText}
-                </p>
-                <ClearFilters />
-              </div>
+          <h1 {...moves('search-heading')} className={cn(TITLE, '-mb-4 self-start')}>
+            {t('search.title')}
+          </h1>
+          <div className={TOOLS} {...moves('search-tools')}>
+            <div {...moves('search-title')} className="flex min-h-11 items-center">
+              <p className="font-semibold" aria-live="polite">
+                {countText}
+              </p>
+              <ClearFilters />
             </div>
-            <div className="flex items-center gap-2">
+            <div {...moves('search-actions')} className="flex min-w-0 items-center gap-2">
               <SortSelect />
               <MapToggle />
             </div>
@@ -259,14 +280,25 @@ export function SearchResults() {
           <div className="flex flex-col gap-6">{body}</div>
         </div>
         <div
-          className={cn(MAP_PANE, view === 'list' && 'hidden', view === 'split' && 'max-lg:hidden')}
+          {...moves('search-map')}
+          // Có nền để lúc trượt vào, bản đồ chưa tải xong cũng không lộ danh sách phía sau.
+          className={cn(
+            MAP_PANE,
+            'bg-surface-muted',
+            view === 'list' && (isBuilt ? MAP_AWAY : 'hidden'),
+            // Trước khi có JS chưa biết màn rộng hay hẹp, nên phải để CSS chọn.
+            view === 'split' &&
+              (isBuilt
+                ? 'max-lg:invisible max-lg:fixed max-lg:start-0 max-lg:top-32 max-lg:w-full'
+                : 'max-lg:hidden'),
+          )}
         >
-          {hasMap && homes ? (
+          {isBuilt && homes ? (
             <ListingMap
               listings={pins}
               bbox={bbox}
               boundary={boundary}
-              pointedId={pointedId}
+              pointedId={hasMap ? pointedId : null}
               seenIds={seenIds}
               className="h-full rounded-none border-0"
               onMove={(next) => void setState({ bbox: next })}
