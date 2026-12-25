@@ -10,7 +10,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { countedHomes, seenHomes } from './local-homes';
 import type { ManagedFilter } from './search-params';
 import { ERROR_CODES, hasVisit } from '@homes/shared';
@@ -77,6 +77,9 @@ const SORTERS: Record<ListingFilters['sort'], (a: ListingCard, b: ListingCard) =
   price_desc: (a, b) => b.priceUsd - a.priceUsd,
 };
 
+/** Kéo bản đồ có thể ra tới 200 nhà. Dựng hết thẻ có ảnh một lượt thì trang đứng hình. */
+const CARDS_PER_STEP = 24;
+
 /**
  * Kết quả tìm nhà: theo bộ lọc và phân trang, hoặc theo khung bản đồ khi có `bbox`. Đổi điều kiện
  * không làm mất danh sách cũ, chỉ mờ đi trong lúc tải bản mới. `homes` là `undefined` khi chưa có gì.
@@ -97,15 +100,25 @@ export function useHomeSearch(filters: ListingFilters, bbox: Bbox | null, hasMap
     enabled: hasMap && bbox === null,
     placeholderData: keepPreviousData,
   });
+  const [opened, setOpened] = useState({ area: '', cards: CARDS_PER_STEP });
+  const areaKey = JSON.stringify([filters, bbox]);
+  const cards = opened.area === areaKey ? opened.cards : CARDS_PER_STEP;
   const listed = list.data?.pages.flatMap((page) => page.data);
   if (bbox) {
+    const sorted = area.data ? [...area.data].sort(SORTERS[filters.sort]) : listed;
     return {
-      homes: area.data ? [...area.data].sort(SORTERS[filters.sort]) : listed,
+      homes: sorted?.slice(0, cards),
       pins: area.data ?? listed ?? [],
       isError: area.isError,
       isStale: area.isPlaceholderData || area.isPending,
       refetch: () => void area.refetch(),
-      more: null,
+      more:
+        sorted && sorted.length > cards
+          ? {
+              isLoading: false,
+              load: () => setOpened({ area: areaKey, cards: cards + CARDS_PER_STEP }),
+            }
+          : null,
     };
   }
   return {

@@ -1405,6 +1405,7 @@
     "filter": "按类型筛选",
     "all": "全部",
     "types": {
+      "important": "重要",
       "homes": "房屋",
       "people": "员工和角色",
       "clients": "客户",
@@ -1475,8 +1476,21 @@
       "seller_request_listing": "已将发布的房屋关联到卖家"
     },
     "linkedHome": "关联的房屋",
-    "openClient": "打开客户资料",
-    "times_other": "{{count}} 次"
+    "times_other": "{{count}} 次",
+    "period": "时间",
+    "anyTime": "不限时间",
+    "lastDays_other": "最近 {{count}} 天",
+    "person": "人员",
+    "clientOf": "咨询 {{address}} 的客户",
+    "openSeller": "打开卖家的请求",
+    "newStatus": "状态：{{status}}",
+    "noteEdited": "已修改备注",
+    "reminderEdited": "已更改回电日期",
+    "outcomeEdited": "已更改结果",
+    "exported_other": "文件中有 {{count}} 位客户",
+    "viewsHint": "一小时内重复打开同一页面会合并为一行。",
+    "noMatchTitle": "没有符合的记录",
+    "noMatchHint": "请选择更长的时间或清除筛选条件。"
   },
   "assign": {
     "label": "负责人",

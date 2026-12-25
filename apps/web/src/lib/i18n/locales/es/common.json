@@ -1444,6 +1444,7 @@
     "filter": "Filtrar por tipo",
     "all": "Todo",
     "types": {
+      "important": "Importante",
       "homes": "Casas",
       "people": "Personal y funciones",
       "clients": "Clientes",
@@ -1514,9 +1515,24 @@
       "seller_request_listing": "Casa publicada vinculada a un vendedor"
     },
     "linkedHome": "Casa vinculada",
-    "openClient": "Abrir cliente",
     "times_one": "{{count}} veces",
-    "times_other": "{{count}} veces"
+    "times_other": "{{count}} veces",
+    "period": "Tiempo",
+    "anyTime": "Cualquier fecha",
+    "lastDays_one": "Últimas 24 horas",
+    "lastDays_other": "Últimos {{count}} días",
+    "person": "Persona",
+    "clientOf": "Cliente que preguntó por {{address}}",
+    "openSeller": "Abrir la solicitud del vendedor",
+    "newStatus": "Estado: {{status}}",
+    "noteEdited": "nota editada",
+    "reminderEdited": "día de llamada cambiado",
+    "outcomeEdited": "resultado cambiado",
+    "exported_one": "{{count}} cliente en el archivo",
+    "exported_other": "{{count}} clientes en el archivo",
+    "viewsHint": "Abrir la misma pantalla otra vez en una hora se suma a una sola línea.",
+    "noMatchTitle": "Nada coincide",
+    "noMatchHint": "Elija un período más largo o borre los filtros."
   },
   "assign": {
     "label": "A cargo de",

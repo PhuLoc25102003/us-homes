@@ -899,6 +899,16 @@ test('site support sees homes and staff of every company, but not the clients', 
   await menu.getByRole('link', { name: 'Brokerages' }).click();
   await page.getByRole('searchbox', { name: 'Brokerage name' }).fill('demo');
   await expect(page).toHaveURL(/\/account\/brokerages\?text=demo$/);
+  // Trang ngắn trên màn hình cao: cột menu vẫn chạm chân trang.
+  await page.setViewportSize({ width: 1600, height: 1600 });
+  const endOf = async () => {
+    const box = (await column.boundingBox())!;
+    return Math.round(box.y + box.height);
+  };
+  await expect
+    .poll(async () => Math.round((await page.locator('footer').boundingBox())!.y) - (await endOf()))
+    .toBe(0);
+  await page.setViewportSize({ width: 1280, height: 720 });
   await expectAccessible(page);
   await page.getByRole('link', { name: 'Demo Realty' }).click();
   await expect(page).toHaveURL(/\/account\/users\?company=/);
@@ -1037,6 +1047,14 @@ test('a manager opens one agent, sees what changed and edits the brokerage', asy
   await expectAccessible(page);
   await page.goto('/account/activity');
   await expect(page.getByRole('heading', { level: 1, name: 'Activity' })).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Data views' }).click();
+  await expect(page).toHaveURL(/type=views/);
+  await expect(page.getByText('Opening the same screen again')).toBeVisible();
+  await expect(page.getByRole('main').getByText(/^\d+–\d+ of [\d,]+$/)).toBeVisible();
+  await pick(page, 'Person', 'Demo Agent');
+  await pick(page, 'Time', 'Last 7 days');
+  await expect(page).toHaveURL(/type=views&person=.+&days=7/);
   await expectAccessible(page);
   await page.goto('/account/users');
   await expect(page.getByText('You cannot open this page')).toBeVisible();

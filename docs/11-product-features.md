@@ -39,7 +39,7 @@ Chấm điểm: **Lợi ích** là giúp chốt được nhiều giao dịch hơ
 
 ---
 
-Từ đây là spec. Mỗi mục là một đợt, một issue, một PR. Mục nào cũng theo quy tắc trong `CLAUDE.md`: đủ 7 ngôn ngữ, 4 trạng thái, 360 px, sáng và tối, axe sạch, test quyền "B không đọc được của A".
+Từ đây là spec. Mỗi mục là một đợt, một issue, một PR. Mục nào cũng theo quy tắc trong `CLAUDE.md`: đủ 8 ngôn ngữ, 4 trạng thái, 360 px, sáng và tối, axe sạch, test quyền "B không đọc được của A".
 
 ## A. Khách không bị bỏ quên
 
@@ -314,9 +314,9 @@ Khách là một công ty nhỏ hoặc một agent tự làm. Ưu tiên việc �
 | Mọi người        | Quên căn đã xem, thấy lại căn không thích, không biết nhà đã lưu hay khách có gì mới | Cao     | Vừa  | U   |
 | Quản lý          | Agent nghỉ thì khách mới nằm chờ; không biết vì sao khách không mua                  | Cao     | Vừa  | V   |
 
-## P. Bảy ngôn ngữ, nền sáng hiện trước
+## P. Tám ngôn ngữ, nền sáng hiện trước
 
-Ngoài tiếng Anh, sáu thứ tiếng được nói ở nhà nhiều nhất tại Mỹ là Tây Ban Nha, Trung, Tagalog, Việt, Ả Rập, Hàn.
+Ngoài tiếng Anh, bảy thứ tiếng được nói ở nhà nhiều nhất tại Mỹ là Tây Ban Nha, Trung, Tagalog, Việt, Ả Rập, Pháp, Hàn. Tiếng Pháp thêm ngày 25/12/2026; ngày giờ viết kiểu Canada để có tên múi giờ Mỹ.
 
 - Tiếng Anh là mặc định, không tự đổi theo máy. Mỗi ngôn ngữ một URL (`/vi/homes`), có hreflang và sitemap.
 - Nút trên header mở danh sách ngôn ngữ, tên viết bằng chính thứ tiếng đó. Đổi ngôn ngữ giữ trang, bộ lọc và nền sáng hoặc tối.

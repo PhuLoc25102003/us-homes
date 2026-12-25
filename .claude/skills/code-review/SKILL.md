@@ -44,7 +44,7 @@ Kết quả quét chỉ là gợi ý, phải đọc lại ngữ cảnh trước 
 
 **Giao diện**
 
-- Chỉ dùng token trong `docs/05-ui-tokens.md`. Không có chữ cứng trong JSX, đủ key ở cả 7 ngôn ngữ.
+- Chỉ dùng token trong `docs/05-ui-tokens.md`. Không có chữ cứng trong JSX, đủ key ở cả 8 ngôn ngữ.
 - Đủ loading, empty, error, success. Đúng ở light, dark và 360 px.
 - Dùng được bằng bàn phím, focus rõ, vùng bấm tối thiểu 44 px.
 

@@ -17,6 +17,19 @@ import { LogoutDialog } from './logout-dialog';
 
 const ROW =
   'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-md px-3 text-start transition-colors hover:bg-surface-muted';
+const MENU_ROW =
+  'flex min-h-12 w-full cursor-pointer items-center gap-3 px-4 text-start font-medium transition-colors hover:bg-brand-fg/10 aria-[current]:font-semibold';
+
+function Initials({ name }: { name: string }) {
+  return (
+    <span
+      aria-hidden
+      className="grid size-9 shrink-0 place-items-center rounded-full border border-brand-border text-small font-medium"
+    >
+      {initials(name)}
+    </span>
+  );
+}
 
 /**
  * Phần của người đã đăng nhập trên header: nút tên mở ra tài khoản và đăng xuất. Người mua có thêm
@@ -38,6 +51,19 @@ export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean 
   const main = staff
     ? { href: toPath(routes.overview), label: t('nav.workspace') }
     : { href: toPath(routes.savedHomes), label: t('nav.saved') };
+
+  /** Trang của người này, cùng thứ tự ở bảng trên máy tính và menu điện thoại. */
+  const pages = isAtWork
+    ? []
+    : [
+        ...(staff
+          ? [{ ...main, Icon: BriefcaseBusiness }]
+          : [
+              { href: toPath(routes.sentMessages), label: t('sent.title'), Icon: Mail },
+              { href: toPath(routes.sales), label: t('mySale.menu'), Icon: HandCoins },
+            ]),
+        { href: toPath(routes.settings), label: t('account.settings'), Icon: CircleUser },
+      ];
 
   const isAtMain = pathname === main.href;
 
@@ -62,38 +88,36 @@ export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean 
 
   if (inMenu) {
     return (
-      <>
-        {isAtWork ? null : (
-          <Button asChild variant="onBrand" className="border border-brand-border">
-            <AppLink href={main.href} aria-current={isAtMain ? 'page' : undefined}>
-              {main.label}
-            </AppLink>
-          </Button>
-        )}
-        {staff ? null : (
-          <>
-            <Button asChild variant="onBrand" className="border border-brand-border">
-              <AppLink href={toPath(routes.sentMessages)}>{t('sent.title')}</AppLink>
-            </Button>
-            <Button asChild variant="onBrand" className="border border-brand-border">
-              <AppLink href={toPath(routes.sales)}>{t('mySale.menu')}</AppLink>
-            </Button>
-          </>
-        )}
-        {isAtWork ? null : (
-          <Button asChild variant="onBrand" className="border border-brand-border">
-            <AppLink href={toPath(routes.settings)}>{t('account.settings')}</AppLink>
-          </Button>
-        )}
-        <Button
-          variant="onBrand"
-          className="col-span-2 border border-brand-border"
-          onClick={askToLeave}
-        >
-          {t('nav.logout')}
-        </Button>
+      <div className="col-span-2 overflow-hidden rounded-xl bg-brand-fg/10">
+        <div className="flex items-center gap-3 px-4 pt-4 pb-3">
+          <Initials name={user.displayName} />
+          <div className="min-w-0">
+            <p className="truncate font-semibold">{user.displayName}</p>
+            <p className="truncate text-small text-brand-muted">{user.email}</p>
+          </div>
+        </div>
+        <ul className="border-t border-brand-border/40 py-1.5">
+          {(staff ? pages : [{ ...main, Icon: Heart }, ...pages]).map(({ href, label, Icon }) => (
+            <li key={href}>
+              <AppLink
+                href={href}
+                aria-current={pathname === href ? 'page' : undefined}
+                className={MENU_ROW}
+              >
+                <Icon aria-hidden className="size-5 text-brand-muted" />
+                {label}
+              </AppLink>
+            </li>
+          ))}
+          <li>
+            <button type="button" onClick={askToLeave} className={MENU_ROW}>
+              <LogOut aria-hidden className="size-5 text-brand-muted rtl:-scale-x-100" />
+              {t('nav.logout')}
+            </button>
+          </li>
+        </ul>
         {dialog}
-      </>
+      </div>
     );
   }
   return (
@@ -111,12 +135,7 @@ export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean 
       <Popover open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
           <Button ref={trigger} variant="onBrand" size="icon" className="me-4 ms-1">
-            <span
-              aria-hidden
-              className="grid size-9 place-items-center rounded-full border border-brand-border text-small font-medium"
-            >
-              {initials(user.displayName)}
-            </span>
+            <Initials name={user.displayName} />
             <span className="sr-only">{t('nav.accountMenu')}</span>
           </Button>
         </PopoverTrigger>
@@ -132,31 +151,12 @@ export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean 
             <p className="text-small break-all text-text-muted">{user.email}</p>
           </div>
           <div className="pt-2" onClick={() => setIsOpen(false)}>
-            {isAtWork ? null : (
-              <>
-                {staff ? (
-                  <AppLink href={main.href} className={ROW}>
-                    <BriefcaseBusiness aria-hidden className="size-5 text-text-muted" />
-                    {main.label}
-                  </AppLink>
-                ) : (
-                  <>
-                    <AppLink href={toPath(routes.sentMessages)} className={ROW}>
-                      <Mail aria-hidden className="size-5 text-text-muted" />
-                      {t('sent.title')}
-                    </AppLink>
-                    <AppLink href={toPath(routes.sales)} className={ROW}>
-                      <HandCoins aria-hidden className="size-5 text-text-muted" />
-                      {t('mySale.menu')}
-                    </AppLink>
-                  </>
-                )}
-                <AppLink href={toPath(routes.settings)} className={ROW}>
-                  <CircleUser aria-hidden className="size-5 text-text-muted" />
-                  {t('account.settings')}
-                </AppLink>
-              </>
-            )}
+            {pages.map(({ href, label, Icon }) => (
+              <AppLink key={href} href={href} className={ROW}>
+                <Icon aria-hidden className="size-5 text-text-muted" />
+                {label}
+              </AppLink>
+            ))}
             <button type="button" onClick={askToLeave} className={ROW}>
               <LogOut aria-hidden className="size-5 text-text-muted" />
               {t('nav.logout')}

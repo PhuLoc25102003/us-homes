@@ -25,6 +25,7 @@ export function ListingCard({
   monthlyUsd,
   onPhoto,
   canSave = true,
+  growsIntoPage = true,
   photoClassName,
   sizes = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw',
 }: {
@@ -36,6 +37,8 @@ export function ListingCard({
   onPhoto?: ReactNode;
   /** Nút trái tim để lưu nhà. */
   canSave?: boolean;
+  /** Ảnh lớn dần thành ảnh đầu trang chi tiết. Tắt ở danh sách có thể trùng nhà với danh sách khác cùng trang. */
+  growsIntoPage?: boolean;
   /** Đổi chiều cao của ảnh. */
   photoClassName?: string;
   sizes?: string;
@@ -47,6 +50,15 @@ export function ListingCard({
   const place = `${listing.city}, ${listing.state} ${listing.postalCode}`;
   const address = `${listing.addressLine}, ${place}`;
   const photoShape = cn('aspect-[4/3]', photoClassName);
+  const photo = (
+    <CardPhotos
+      photos={photos}
+      address={address}
+      sizes={sizes}
+      priority={priority}
+      className={cn('rounded-xl', photoShape)}
+    />
+  );
 
   return (
     // `h-full`: các thẻ cùng hàng cao bằng nhau dù có dòng mở cửa xem nhà hay không.
@@ -57,15 +69,7 @@ export function ListingCard({
         onFocus={() => prefetch(listing.id)}
         className="flex flex-1 flex-col rounded-xl outline-offset-4"
       >
-        <HomePhotoTransition id={listing.id}>
-          <CardPhotos
-            photos={photos}
-            address={address}
-            sizes={sizes}
-            priority={priority}
-            className={cn('rounded-xl', photoShape)}
-          />
-        </HomePhotoTransition>
+        {growsIntoPage ? <HomePhotoTransition id={listing.id}>{photo}</HomePhotoTransition> : photo}
         <p className="relative -mt-6 ms-3 self-start rounded-full bg-surface px-4 py-1.5 text-h2 font-bold tracking-tight shadow-md transition-colors group-hover/card:bg-highlight group-hover/card:text-highlight-fg">
           {formatUsd(listing.priceUsd)}
         </p>

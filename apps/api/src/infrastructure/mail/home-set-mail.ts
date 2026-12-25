@@ -49,6 +49,13 @@ const WORDS: Record<AppLocale, Words> = {
     button: 'عرض المنازل',
     note: 'لا تحتاج إلى حساب. هذا الرابط لك وحدك.',
   },
+  fr: {
+    subject: (agent) => `${agent} a choisi des maisons pour vous`,
+    body: (agent) =>
+      `${agent} a choisi quelques maisons pour vous. Parcourez-les et dites lesquelles vous plaisent.`,
+    button: 'Voir les maisons',
+    note: 'Vous n’avez pas besoin de compte. Le lien est réservé à vous seul.',
+  },
   ko: {
     subject: (agent) => `${agent} 에이전트가 집을 골라 드렸습니다`,
     body: (agent) =>

@@ -30,7 +30,8 @@ export default async function AccountLayout({ children }: LayoutProps<'/[locale]
       <div
         data-full-bleed={isWork ? 'wide' : 'below-header'}
         className={cn(
-          'grid min-h-[70vh] content-start print:block print:min-h-0 print:p-0',
+          // Cao tới sát chân trang, để cột menu không bị cụt khi trang ngắn trên màn hình cao.
+          'grid min-h-[70vh] flex-1 content-start print:block print:min-h-0 print:p-0',
           isWork
             ? 'px-4 py-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:content-stretch lg:overflow-x-clip lg:p-0'
             : 'gutter gap-x-16 py-8 lg:py-12 lg:has-data-side-nav:grid-cols-[13rem_minmax(0,1fr)]',

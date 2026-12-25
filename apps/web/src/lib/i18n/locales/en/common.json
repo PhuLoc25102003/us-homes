@@ -1444,6 +1444,7 @@
     "filter": "Filter by kind",
     "all": "All",
     "types": {
+      "important": "Important",
       "homes": "Homes",
       "people": "Staff and roles",
       "clients": "Clients",
@@ -1514,9 +1515,24 @@
       "seller_request_listing": "Listed home linked to a seller"
     },
     "linkedHome": "Linked home",
-    "openClient": "Open client",
     "times_one": "{{count}} times",
-    "times_other": "{{count}} times"
+    "times_other": "{{count}} times",
+    "period": "Time",
+    "anyTime": "Any time",
+    "lastDays_one": "Last 24 hours",
+    "lastDays_other": "Last {{count}} days",
+    "person": "Person",
+    "clientOf": "Client who asked about {{address}}",
+    "openSeller": "Open the seller’s request",
+    "newStatus": "Status: {{status}}",
+    "noteEdited": "note edited",
+    "reminderEdited": "call-back day changed",
+    "outcomeEdited": "result changed",
+    "exported_one": "{{count}} client in the file",
+    "exported_other": "{{count}} clients in the file",
+    "viewsHint": "Opening the same screen again within an hour adds to one line.",
+    "noMatchTitle": "Nothing matches",
+    "noMatchHint": "Choose a longer time or clear the filters."
   },
   "assign": {
     "label": "Handled by",

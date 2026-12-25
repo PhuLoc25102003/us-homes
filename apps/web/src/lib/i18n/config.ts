@@ -2,7 +2,7 @@ import { createInstance, type i18n } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
 /** Ngôn ngữ nhiều người ở Mỹ nói nhất. Thứ tự này là thứ tự trong menu chọn. */
-export const LOCALES = ['en', 'es', 'zh', 'tl', 'vi', 'ar', 'ko'] as const;
+export const LOCALES = ['en', 'es', 'zh', 'tl', 'vi', 'ar', 'fr', 'ko'] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'en';
 /** Các ngôn ngữ có tiền tố trong URL, như `/es/homes`. */

@@ -1405,6 +1405,7 @@
     "filter": "Lọc theo loại",
     "all": "Tất cả",
     "types": {
+      "important": "Quan trọng",
       "homes": "Nhà",
       "people": "Nhân viên và vai trò",
       "clients": "Khách",
@@ -1475,8 +1476,21 @@
       "seller_request_listing": "Gắn nhà đã đăng cho người bán"
     },
     "linkedHome": "Nhà đã gắn",
-    "openClient": "Mở hồ sơ khách",
-    "times_other": "{{count}} lần"
+    "times_other": "{{count}} lần",
+    "period": "Thời gian",
+    "anyTime": "Mọi lúc",
+    "lastDays_other": "{{count}} ngày qua",
+    "person": "Người",
+    "clientOf": "Khách hỏi về {{address}}",
+    "openSeller": "Mở yêu cầu của chủ nhà",
+    "newStatus": "Trạng thái: {{status}}",
+    "noteEdited": "đã sửa ghi chú",
+    "reminderEdited": "đã đổi ngày gọi lại",
+    "outcomeEdited": "đã đổi kết quả",
+    "exported_other": "{{count}} khách trong file",
+    "viewsHint": "Mở lại cùng một màn hình trong một giờ thì cộng vào một dòng.",
+    "noMatchTitle": "Không có gì khớp",
+    "noMatchHint": "Hãy chọn thời gian dài hơn hoặc xoá bộ lọc."
   },
   "assign": {
     "label": "Người phụ trách",

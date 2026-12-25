@@ -7,7 +7,7 @@ import {
   type CursorPagination,
 } from '@homes/shared';
 import { z } from 'zod';
-import { newestPage } from '../../common/base/pagination';
+import { newestPage, pageOf } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { ActivityRepository } from './activity.repository';
 
@@ -15,63 +15,71 @@ const SUBJECTS = [
   { entity: 'listing', kind: 'home', names: 'listings' },
   { entity: 'user', kind: 'person', names: 'users' },
   { entity: 'lead', kind: 'client', names: 'clients' },
+  { entity: 'seller-request', kind: 'seller', names: 'sellers' },
 ] as const;
 
-/** Dòng ghi trước khi có giá trị cũ và mới thì không có `changes`. */
-const metaSchema = z.object({ changes: z.array(activityChangeSchema) });
+/** Dòng cũ thiếu phần nào thì bỏ qua phần đó. */
+const metaSchema = z.object({
+  changes: z.array(activityChangeSchema).catch([]),
+  fields: z.array(z.string()).catch([]),
+  status: z.string().nullable().catch(null),
+  count: z.number().nullable().catch(null),
+  times: z.number().catch(1),
+});
+
+type Rows = Awaited<ReturnType<ActivityRepository['ofListing']>>;
 
 @Injectable()
 export class ActivityService {
   constructor(private readonly activity: ActivityRepository) {}
 
   /** ADMIN thấy mọi công ty, quản lý thấy công ty mình. */
-  list(query: ActivityQuery, user: CurrentUserData) {
+  async list(query: ActivityQuery, user: CurrentUserData) {
     const isAdmin = user.role === 'ADMIN';
-    if (!isAdmin && !user.brokerageId) return newestPage<never>([], query.limit);
+    if (!isAdmin && !user.brokerageId) return { data: [], meta: pageOf(query, 0).meta };
+    const brokerageId = isAdmin ? (query.brokerageId ?? null) : user.brokerageId;
+    const { skip, meta } = pageOf(query, await this.activity.count(query, brokerageId));
+    const rows = await this.activity.list(query, brokerageId, skip, query.limit);
     // Chỉ quản lý mở được hồ sơ khách của công ty; ADMIN không đọc dữ liệu khách.
-    return this.page(
-      query,
-      { brokerageId: isAdmin ? null : user.brokerageId },
-      isAdmin ? null : user.brokerageId,
-    );
+    return { data: await this.describe(rows, isAdmin ? null : user.brokerageId), meta };
   }
 
   /** Quyền sửa nhà do `OwnershipGuard` kiểm tra trước. */
-  ofListing(listingId: string, query: CursorPagination) {
-    return this.page(query, { brokerageId: null, listingId });
+  async ofListing(listingId: string, query: CursorPagination) {
+    const page = newestPage(await this.activity.ofListing(listingId, query), query.limit);
+    return { ...page, data: await this.describe(page.data, null) };
   }
 
   /** `clientsOf`: công ty mà người xem mở được hồ sơ khách. `null` thì không kèm đường tới khách. */
-  private async page(
-    query: ActivityQuery,
-    scope: Parameters<ActivityRepository['list']>[1],
-    clientsOf: string | null = null,
-  ) {
-    const page = newestPage(await this.activity.list(query, scope), query.limit);
+  private async describe(rows: Rows, clientsOf: string | null): Promise<Activity[]> {
     const idsOf = (entity: string) =>
-      page.data.flatMap((row) => (row.entity === entity && row.entityId ? [row.entityId] : []));
-    const { users, listings, clients } = await this.activity.findNames(
-      [...page.data.flatMap(({ actorId }) => actorId ?? []), ...idsOf('user')],
+      rows.flatMap((row) => (row.entity === entity && row.entityId ? [row.entityId] : []));
+    const names = await this.activity.findNames(
+      [...rows.flatMap(({ actorId }) => actorId ?? []), ...idsOf('user')],
       idsOf('listing'),
-      clientsOf ? { ids: idsOf('lead'), brokerageId: clientsOf } : null,
+      clientsOf
+        ? { leadIds: idsOf('lead'), sellerIds: idsOf('seller-request'), brokerageId: clientsOf }
+        : null,
     );
     const subjectOf = (entity: string, id: string | null): Activity['subject'] => {
       const source = SUBJECTS.find((item) => item.entity === entity);
-      const found = id && source && { users, listings, clients }[source.names].get(id);
+      const found = id && source && names[source.names].get(id);
       return found ? { id, kind: source.kind, ...found } : null;
     };
-    return {
-      ...page,
-      data: page.data.map(
-        ({ id, action, actorId, entity, entityId, meta, createdAt }): Activity => ({
-          id,
-          action: action as ActivityAction,
-          at: createdAt.toISOString(),
-          actorName: (actorId && users.get(actorId)?.label) || null,
-          subject: subjectOf(entity, entityId),
-          changes: metaSchema.safeParse(meta).data?.changes ?? [],
-        }),
-      ),
-    };
+    return rows.map(({ id, action, actorId, entity, entityId, meta, createdAt }) => {
+      const { changes, fields, status, count, times } = metaSchema.parse(meta ?? {});
+      return {
+        id,
+        action: action as ActivityAction,
+        at: createdAt.toISOString(),
+        actorName: (actorId && names.users.get(actorId)?.label) || null,
+        subject: subjectOf(entity, entityId),
+        changes,
+        edited: fields.filter((field) => field !== 'status'),
+        status: fields.includes('status') ? status : null,
+        count,
+        times,
+      };
+    });
   }
 }

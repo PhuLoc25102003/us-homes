@@ -2469,7 +2469,7 @@ export interface operations {
                     password: string;
                     displayName: string;
                     /** @enum {string} */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                     turnstileToken?: string;
                 };
             };
@@ -2496,7 +2496,7 @@ export interface operations {
                     email: string;
                     password: string;
                     /** @enum {string} */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                 };
             };
         };
@@ -2534,7 +2534,7 @@ export interface operations {
                 "application/json": {
                     email: string;
                     /** @enum {string} */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                     turnstileToken?: string;
                 };
             };
@@ -2655,7 +2655,7 @@ export interface operations {
                 "application/json": {
                     email: string;
                     /** @enum {string} */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                     turnstileToken?: string;
                 };
             };
@@ -2709,7 +2709,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                 };
             };
         };
@@ -2736,7 +2736,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                 };
             };
         };
@@ -3002,7 +3002,7 @@ export interface operations {
     OAuthController_start: {
         parameters: {
             query?: {
-                locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
             };
             header?: never;
             path: {
@@ -3073,7 +3073,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                 };
             };
         };
@@ -3893,9 +3893,11 @@ export interface operations {
     ActivityController_list: {
         parameters: {
             query?: {
-                cursor?: string;
+                page?: number;
                 limit?: number;
-                type?: "homes" | "people" | "clients" | "accounts" | "views";
+                type?: "important" | "homes" | "people" | "clients" | "accounts" | "views";
+                days?: number;
+                brokerageId?: string;
                 personId?: string;
             };
             header?: never;
@@ -3919,7 +3921,7 @@ export interface operations {
                             subject: {
                                 id: string;
                                 /** @enum {string} */
-                                kind: "home" | "person" | "client";
+                                kind: "home" | "person" | "client" | "seller";
                                 label: string;
                                 isDeleted: boolean;
                             } | null;
@@ -3928,10 +3930,15 @@ export interface operations {
                                 from: string | number | null;
                                 to: string | number | null;
                             }[];
+                            edited: string[];
+                            status: string | null;
+                            count: number | null;
+                            times: number;
                         }[];
                         meta: {
-                            nextCursor: string | null;
+                            page: number;
                             limit: number;
+                            total: number;
                         };
                     };
                 };
@@ -3967,7 +3974,7 @@ export interface operations {
                             subject: {
                                 id: string;
                                 /** @enum {string} */
-                                kind: "home" | "person" | "client";
+                                kind: "home" | "person" | "client" | "seller";
                                 label: string;
                                 isDeleted: boolean;
                             } | null;
@@ -3976,6 +3983,10 @@ export interface operations {
                                 from: string | number | null;
                                 to: string | number | null;
                             }[];
+                            edited: string[];
+                            status: string | null;
+                            count: number | null;
+                            times: number;
                         }[];
                         meta: {
                             nextCursor: string | null;
@@ -5547,7 +5558,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                 };
             };
         };
@@ -5986,7 +5997,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                     turnstileToken?: string;
                 };
             };
@@ -6199,7 +6210,7 @@ export interface operations {
     LeadsController_exportFile: {
         parameters: {
             query?: {
-                locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                 format?: "csv" | "xlsx";
             };
             header?: never;
@@ -7069,7 +7080,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                     turnstileToken?: string;
                 };
             };
@@ -7584,7 +7595,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                 };
             };
         };
@@ -8033,7 +8044,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                 };
             };
         };
@@ -8380,7 +8391,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "ko";
+                    locale?: "en" | "es" | "zh" | "tl" | "vi" | "ar" | "fr" | "ko";
                 };
             };
         };

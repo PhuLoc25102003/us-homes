@@ -51,6 +51,16 @@ const WORDS = {
     detail: (price: string, cut: string) => `السعر الآن ${price}، بانخفاض ${cut}`,
     reason: 'تصلك هذه الرسالة لأنك طلبت إبلاغك بانخفاض أسعار منازلك المحفوظة.',
   },
+  fr: {
+    subject: (count: number) =>
+      count === 1
+        ? 'Baisse de prix sur une maison enregistrée'
+        : `Baisse de prix sur ${count} maisons enregistrées`,
+    intro: 'Ces maisons que vous avez enregistrées coûtent maintenant moins cher :',
+    detail: (price: string, cut: string) => `maintenant ${price}, soit ${cut} de moins`,
+    reason:
+      'Vous recevez cet e-mail car vous avez demandé à suivre les baisses de prix de vos maisons enregistrées.',
+  },
   ko: {
     subject: (count: number) =>
       count === 1

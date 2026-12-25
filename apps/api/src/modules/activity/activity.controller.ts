@@ -1,6 +1,11 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { activityPageSchema, activityQuerySchema, cursorPaginationSchema } from '@homes/shared';
+import {
+  activityPageSchema,
+  activityQuerySchema,
+  cursorPaginationSchema,
+  listingHistorySchema,
+} from '@homes/shared';
 import type { ActivityQuery, CursorPagination } from '@homes/shared';
 import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
@@ -35,7 +40,7 @@ export class ActivityController {
   @CheckOwnership('listing')
   @ApiOperation({ summary: 'Changes to a listing the caller may edit' })
   @ApiZodQuery(cursorPaginationSchema)
-  @ApiZodResponse(activityPageSchema)
+  @ApiZodResponse(listingHistorySchema)
   ofListing(
     @Param('id') id: string,
     @Query(new ZodValidationPipe(cursorPaginationSchema)) query: CursorPagination,

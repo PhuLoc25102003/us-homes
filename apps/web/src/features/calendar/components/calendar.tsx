@@ -127,7 +127,7 @@ function MonthAndDay({ agentId, isManager, today }: Props & { today: string }) {
         >
           {day ? (
             <div className="flex flex-col gap-6">
-              <DialogTitle className="font-display text-h1 font-light first-letter:uppercase">
+              <DialogTitle className="pe-8 font-display text-h1 font-light first-letter:uppercase">
                 {formatDay(day, FORMAT_LOCALE[locale])}
               </DialogTitle>
               <DayAgenda {...{ day, today, agentId }} showAgent={isManager} />

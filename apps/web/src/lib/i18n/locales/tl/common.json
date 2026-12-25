@@ -1444,6 +1444,7 @@
     "filter": "I-filter ayon sa uri",
     "all": "Lahat",
     "types": {
+      "important": "Mahalaga",
       "homes": "Mga bahay",
       "people": "Staff at mga role",
       "clients": "Mga kliyente",
@@ -1514,9 +1515,24 @@
       "seller_request_listing": "Naka-list na bahay na ini-link sa seller"
     },
     "linkedHome": "Naka-link na bahay",
-    "openClient": "Buksan ang kliyente",
     "times_one": "{{count}} beses",
-    "times_other": "{{count}} beses"
+    "times_other": "{{count}} beses",
+    "period": "Panahon",
+    "anyTime": "Anumang oras",
+    "lastDays_one": "Huling 24 oras",
+    "lastDays_other": "Huling {{count}} araw",
+    "person": "Tao",
+    "clientOf": "Kliyenteng nagtanong tungkol sa {{address}}",
+    "openSeller": "Buksan ang hiling ng nagbebenta",
+    "newStatus": "Status: {{status}}",
+    "noteEdited": "binago ang tala",
+    "reminderEdited": "binago ang araw ng pagtawag",
+    "outcomeEdited": "binago ang resulta",
+    "exported_one": "{{count}} kliyente sa file",
+    "exported_other": "{{count}} kliyente sa file",
+    "viewsHint": "Ang muling pagbukas ng parehong screen sa loob ng isang oras ay idinadagdag sa iisang linya.",
+    "noMatchTitle": "Walang tumugma",
+    "noMatchHint": "Pumili ng mas mahabang panahon o alisin ang mga filter."
   },
   "assign": {
     "label": "Hawak ni",

@@ -1405,6 +1405,7 @@
     "filter": "종류로 필터링",
     "all": "전체",
     "types": {
+      "important": "중요",
       "homes": "집",
       "people": "직원과 역할",
       "clients": "고객",
@@ -1475,8 +1476,21 @@
       "seller_request_listing": "등록한 집을 판매자에게 연결함"
     },
     "linkedHome": "연결된 집",
-    "openClient": "고객 열기",
-    "times_other": "{{count}}회"
+    "times_other": "{{count}}회",
+    "period": "기간",
+    "anyTime": "전체 기간",
+    "lastDays_other": "최근 {{count}}일",
+    "person": "사람",
+    "clientOf": "{{address}}에 대해 문의한 고객",
+    "openSeller": "판매자 요청 열기",
+    "newStatus": "상태: {{status}}",
+    "noteEdited": "메모 수정됨",
+    "reminderEdited": "다시 전화할 날짜 변경됨",
+    "outcomeEdited": "결과 변경됨",
+    "exported_other": "파일에 고객 {{count}}명",
+    "viewsHint": "한 시간 안에 같은 화면을 다시 열면 한 줄에 합쳐집니다.",
+    "noMatchTitle": "일치하는 항목이 없습니다",
+    "noMatchHint": "기간을 늘리거나 필터를 지우세요."
   },
   "assign": {
     "label": "담당자",

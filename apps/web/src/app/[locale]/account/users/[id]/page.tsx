@@ -9,7 +9,7 @@ import { ResetMfaButton } from '@/features/agents/components/reset-staff-mfa';
 import { UserFacts } from '@/features/users/components/user-facts';
 import { userOptions } from '@/features/users/queries';
 import { BackLink } from '@/components/common/back-link';
-import { ActivityList } from '@/features/activity/components/activity-list';
+import { PersonActivity } from '@/features/activity/components/activity-list';
 import { activityOptions } from '@/features/activity/queries';
 import { AgentHomes } from '@/features/listings/components/managed-listings';
 import { managedListingsOptions } from '@/features/listings/queries';
@@ -35,7 +35,7 @@ export default async function UserPage({ params }: PageProps<'/[locale]/account/
   // Không mở được người này thì phần dưới cũng không có gì để hiện.
   const hasHomes = person?.role === 'AGENT' || person?.role === 'BROKER_ADMIN';
   await Promise.all([
-    person && queryClient.prefetchInfiniteQuery(activityOptions({ personId: id }, api)),
+    person && queryClient.prefetchQuery(activityOptions({ personId: id, page: 1 }, api)),
     hasHomes && queryClient.prefetchQuery(managedListingsOptions(agentHomesFilter(id), api)),
   ]);
   return (
@@ -59,7 +59,7 @@ export default async function UserPage({ params }: PageProps<'/[locale]/account/
             <h2 id="history-title" className="font-display text-h1 font-light text-balance">
               {t('activity.ofPerson')}
             </h2>
-            <ActivityList personId={id} />
+            <PersonActivity id={id} />
           </section>
         ) : null}
       </HydrationBoundary>
