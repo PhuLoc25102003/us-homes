@@ -148,7 +148,14 @@ Turnstile bật khi có `TURNSTILE_SECRET` (API) và `NEXT_PUBLIC_TURNSTILE_SITE
 
 ## Dữ liệu cá nhân
 
-`GET /users/me/messages` cho người mua xem lại tin đã gửi và lời công ty trả lời (đã mail tới chính địa chỉ đó), chỉ với tin gửi lúc đang đăng nhập (`Lead.senderId`), hoặc gửi bằng email mà tài khoản đã xác minh. Cùng điều kiện đó mới viết lại hay trả lời giờ hẹn được. Người khác có thể gõ nhầm email đó vào form, nên không trả tên và số điện thoại; trạng thái và ghi chú là việc nội bộ của công ty, cũng không trả.
+### Cuộc trò chuyện và ảnh khách
+
+- Link `/chat?token=` trong mail là mã ký (JWT, 30 ngày) cho đúng một cuộc: đọc, viết lại, trả lời giờ hẹn, bấm thích nhà. Không trả tên, email, số điện thoại hay ghi chú. Trang có CSP nonce, `no-referrer`, không cho máy tìm kiếm.
+- Ai cũng gõ được email của người khác vào form. Tin gửi lúc chưa đăng nhập bằng email của một tài khoản vẫn vào đúng cuộc, nhưng agent thấy câu nhắc kiểm tra lại người gửi.
+- Ảnh khách có thể lộ chủng tộc, giới tính, tuổi. API chỉ trả ảnh sau khi công ty đã trả lời khách ít nhất một lần, khách có tài khoản và không tắt trong cài đặt. Khách vãng lai không bao giờ có ảnh. Cần luật sư về Fair Housing xem lại trước khi ra mắt.
+- Chỉ nhận ảnh từ `lh3.googleusercontent.com`, tải qua `next/image` nên trình duyệt của agent không gọi thẳng Google.
+
+`GET /users/me/threads` (và `/users/me/messages`) cho người mua xem lại tin đã gửi và lời công ty trả lời (đã mail tới chính địa chỉ đó), chỉ với tin gửi lúc đang đăng nhập (`Lead.senderId`), hoặc gửi bằng email mà tài khoản đã xác minh. Cùng điều kiện đó mới viết lại hay trả lời giờ hẹn được. Người khác có thể gõ nhầm email đó vào form, nên không trả tên và số điện thoại; trạng thái và ghi chú là việc nội bộ của công ty, cũng không trả.
 
 `GET /users/me/export` trả bản sao dữ liệu của chính người đang đăng nhập và ghi `AuditLog`. Không có trong file:
 

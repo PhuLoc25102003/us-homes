@@ -50,6 +50,8 @@ export const sellerRequestSchema = z.object({
   agent: assignedAgentSchema,
   /** Gửi lúc đăng nhập nên nhắn được trên web. Không thì chỉ gọi điện. */
   hasAccount: z.boolean(),
+  /** Chủ nhà có việc mới mà chính người gọi chưa mở xem. */
+  isUnread: z.boolean(),
   ...threadShape,
   ...followUpSchema.shape,
 });
@@ -68,6 +70,7 @@ export const sellerRequestListResponseSchema = z.object({
 /** Phần hay đổi của một yêu cầu đang mở trên màn hình. */
 export const sellerConversationSchema = sellerRequestSchema.pick({
   status: true,
+  isUnread: true,
   home: true,
   replies: true,
   replyCount: true,

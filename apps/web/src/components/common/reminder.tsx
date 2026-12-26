@@ -1,7 +1,7 @@
 'use client';
 
 import type { FollowUp } from '@homes/shared';
-import { BellRing } from 'lucide-react';
+import { BellRing, ChevronDown, Plus } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -13,6 +13,7 @@ import { formatDay } from '@/lib/format-day';
 import type { useFollowUp } from '@/lib/use-follow-up';
 import { useLocale } from '@/lib/use-locale';
 import { cn, localDay } from '@/lib/utils';
+import { WORK_ROW } from './work-row';
 
 interface Props extends Pick<FollowUp, 'remindOn'> {
   about: string;
@@ -39,14 +40,23 @@ export function Reminder({ about, remindOn, followUp }: Props) {
       <PopoverTrigger asChild>
         <Button
           variant="ghost"
-          className={cn('h-auto text-start whitespace-normal', day && 'text-primary')}
+          className={cn(WORK_ROW, day && 'text-text')}
           aria-label={day ? t('remind.setOf', { day, about }) : t('remind.addOf', { about })}
         >
-          <BellRing aria-hidden className="size-5 shrink-0" />
-          {day ? t('remind.set', { day }) : t('remind.add')}
+          <BellRing aria-hidden className={cn('size-5 shrink-0', day && 'text-primary')} />
+          <span className="min-w-0 flex-1">{day ? t('remind.set', { day }) : t('remind.add')}</span>
+          {day ? (
+            <ChevronDown aria-hidden className="size-4 shrink-0" />
+          ) : (
+            <Plus aria-hidden className="size-4 shrink-0" />
+          )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent aria-label={t('remind.addOf', { about })} className="flex flex-col gap-4">
+      <PopoverContent
+        align="end"
+        aria-label={t('remind.addOf', { about })}
+        className="flex flex-col gap-4"
+      >
         <div className="flex flex-wrap gap-2 *:flex-auto">
           <Button variant="secondary" onClick={() => save(localDay(1))}>
             {t('remind.tomorrow')}

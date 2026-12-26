@@ -31,12 +31,13 @@ Tên file kebab-case, tên component PascalCase. Chỉ thêm `'use client'` khi 
 | Hai tới bốn nút ngang vai         | `ActionRow` trong `components/common/action-row.tsx`: một hàng đều nhau, không rớt dòng                                                                       |
 | Hỏi trước khi rời form dở         | `LeaveGuard` trong `components/common/leave-guard.tsx`                                                                                                        |
 | Tóm tắt vài dòng của danh sách    | `ListPanel`, `PanelRow` trong `components/common/list-panel.tsx`                                                                                              |
-| Hộp thư: danh sách và tin đang mở | `MessageSplit` với `MessageRow`, `TeamSection` trong `components/common`                                                                                      |
+| Hộp thư: danh sách và tin đang mở | `MessageSplit` với `MessageRow`, `LastWords`, `TeamSection`, `ChatTurns` trong `components/common`                                                            |
 | Bảng chọn mở từ nút               | `Popover`, `PopoverTrigger`, `PopoverContent`                                                                                                                 |
 | Nút chọn ảnh từ máy               | `PhotoPicker`; gửi bằng `photoRequest()`, lỗi bằng `photoErrorKey()`                                                                                          |
 | Mời khách đăng nhập               | `useAuthPrompt().setPrompt({ mode, reason })` trong `components/common/auth-prompt.tsx`                                                                       |
 | Hộp thoại nhỏ giữa màn hình       | `Dialog`, `DialogContent`, xem `auth-dialog.tsx`                                                                                                              |
 | Hộp thoại phủ kín màn hình        | `Dialog`, `FullScreenDialogContent`, xem `photo-viewer.tsx`                                                                                                   |
+| Công cụ trong ô viết tin          | `ComposerTool` (chỉ biểu tượng) làm con của `MessageComposer`, xem `reply-draft.tsx`                                                                          |
 | Trạng thái, ghi chú của một tin   | `FollowUp` với `useFollowUp`                                                                                                                                  |
 | Thanh kéo một hay hai đầu         | `Slider`                                                                                                                                                      |
 | Ô gõ có gợi ý                     | `Command`, `CommandList`, `CommandItem`; ô nơi chốn: `PlaceSearch`, `HomePlaceField` trong `features/listings/components`                                     |

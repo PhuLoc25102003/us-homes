@@ -1,6 +1,8 @@
 'use client';
 
 import type { AuthUser } from '@homes/shared';
+import Image from 'next/image';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn, initials } from '@/lib/utils';
 
@@ -16,6 +18,30 @@ export function Initials({ name, className }: { name: string; className?: string
     >
       {initials(name)}
     </span>
+  );
+}
+
+/** Ảnh của một người. Chưa có, chưa được xem hoặc tải hỏng thì là chữ cái đầu của tên. */
+export function Avatar({
+  name,
+  photoUrl,
+  className,
+}: {
+  name: string;
+  photoUrl: string | null;
+  className?: string;
+}) {
+  const [brokenUrl, setBrokenUrl] = useState<string | null>(null);
+  if (!photoUrl || photoUrl === brokenUrl) return <Initials name={name} className={className} />;
+  return (
+    <Image
+      src={photoUrl}
+      alt=""
+      width={56}
+      height={56}
+      onError={() => setBrokenUrl(photoUrl)}
+      className={cn('size-10 shrink-0 rounded-full bg-surface-muted object-cover', className)}
+    />
   );
 }
 

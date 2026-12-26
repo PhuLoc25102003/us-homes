@@ -28,17 +28,33 @@ interface Props {
     isPending: boolean;
     isError: boolean;
   };
-  /** Hàng công cụ dưới ô viết. */
+  /** Hàng đầu của khung, như chọn căn nhà đang nói tới. */
+  before?: ReactNode;
+  /** Công cụ dưới chỗ viết, cùng hàng với nút gửi: `ComposerTool`. */
   children?: (draft: Draft) => ReactNode;
 }
 
 /** Ô viết ở đáy cuộc trò chuyện. Gửi hỏng thì chữ vẫn còn. */
-export function MessageComposer({ threadId, label, send, children }: Props) {
+export function MessageComposer({ threadId, label, send, before, children }: Props) {
   const { t } = useTranslation();
   const id = useId();
   const [text, setText] = useDraft(threadId);
   const [isPicking, setIsPicking] = useState(false);
   const append = (more: string) => setText(text.trim() ? `${text.trimEnd()}\n\n${more}` : more);
+  const isWriting = Boolean(text.trim());
+  const submit = send ? (
+    <Button
+      type="submit"
+      size="icon"
+      aria-label={t('sent.send')}
+      title={t('sent.send')}
+      loading={send.isPending}
+      disabled={!isWriting}
+      className="shrink-0 disabled:bg-surface-muted disabled:text-text-muted disabled:opacity-100"
+    >
+      {send.isPending ? null : <Send aria-hidden className="size-5 rtl:-scale-x-100" />}
+    </Button>
+  ) : null;
   return (
     <form
       className="flex flex-col gap-2"
@@ -48,38 +64,47 @@ export function MessageComposer({ threadId, label, send, children }: Props) {
       }}
     >
       <FieldError>{send?.isError ? t('sent.failed') : null}</FieldError>
-      <div className="flex items-end gap-2">
-        <label htmlFor={id} className="sr-only">
-          {label}
-        </label>
-        {/* Cao dần theo chữ, tới một mức thì cuộn bên trong. */}
-        <Textarea
-          id={id}
-          rows={1}
-          maxLength={3000}
-          placeholder={label}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          onKeyDown={(event) => {
-            if (!children || event.key !== '/' || text) return;
-            event.preventDefault();
-            setIsPicking(true);
-          }}
-          className="field-sizing-content max-h-40 resize-none"
-        />
-        {send ? (
-          <Button type="submit" loading={send.isPending} disabled={!text.trim()}>
-            <Send aria-hidden className="size-5 rtl:-scale-x-100" />
-            <span className="max-sm:sr-only">{t('sent.send')}</span>
-          </Button>
+      {/* Một khung cho mọi thứ của lời sắp gửi. Ô viết không có viền riêng, nên khung sáng lên thay nó. */}
+      <div className="rounded-xl border border-border-strong bg-surface p-1.5 -outline-offset-1 outline-focus has-[textarea:focus-visible]:outline-2">
+        {before}
+        <div className="flex items-end gap-1">
+          <label htmlFor={id} className="sr-only">
+            {label}
+          </label>
+          {/* Cao dần theo chữ, tới một mức thì cuộn bên trong. */}
+          <Textarea
+            id={id}
+            rows={1}
+            maxLength={3000}
+            placeholder={label}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+                event.preventDefault();
+                if (isWriting && !send?.isPending) event.currentTarget.form?.requestSubmit();
+                return;
+              }
+              if (!children || event.key !== '/' || text) return;
+              event.preventDefault();
+              setIsPicking(true);
+            }}
+            className="field-sizing-content max-h-40 min-w-0 flex-1 resize-none border-0 bg-transparent px-2.5 outline-none!"
+          />
+          {children ? null : submit}
+        </div>
+        {children ? (
+          <div className="flex items-center gap-1">
+            {children({
+              text,
+              append,
+              picker: { isOpen: isPicking, setIsOpen: setIsPicking },
+              inputId: id,
+            })}
+            {submit ? <span className="ms-auto flex">{submit}</span> : null}
+          </div>
         ) : null}
       </div>
-      {children?.({
-        text,
-        append,
-        picker: { isOpen: isPicking, setIsOpen: setIsPicking },
-        inputId: id,
-      })}
     </form>
   );
 }

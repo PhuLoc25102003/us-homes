@@ -371,7 +371,8 @@
     "placeholder": "Esta página es un marcador. Reemplázala con texto revisado por tu abogado antes de lanzar.",
     "gpc": "Respetamos la señal Global Privacy Control.",
     "gpcOn": "Tu navegador está enviando esta señal.",
-    "gpcOff": "Tu navegador no está enviando esta señal. Algunos navegadores permiten activarla en su configuración de privacidad."
+    "gpcOff": "Tu navegador no está enviando esta señal. Algunos navegadores permiten activarla en su configuración de privacidad.",
+    "photo": "Si inicia sesión con Google, guardamos su foto de perfil. Los agentes solo la ven después de responderle, y puede ocultarla en la configuración de su cuenta."
   },
   "area": {
     "title": "Casas en venta en {{place}}",
@@ -850,9 +851,22 @@
     "emailCopied": "Correo copiado.",
     "emailCopyFailed": "No pudimos copiar el correo. Selecciónalo y cópialo a mano.",
     "newMail": "Hay mensajes nuevos. Verlos",
-    "otherMessages": "Mensajes de {{name}}",
-    "moreFromClient_one": "{{count}} mensaje más",
-    "moreFromClient_other": "{{count}} mensajes más"
+    "hasAccount": "Tiene cuenta",
+    "guest": "Visitante, las respuestas van por correo",
+    "guestNoEmail": "Visitante, sin correo",
+    "samePhone": "Otra persona usó el mismo teléfono. Puede ser el mismo cliente.",
+    "older": "Ver mensajes anteriores",
+    "about": "Sobre {{address}}",
+    "askedAbout": "Preguntó por",
+    "unverified": "Enviado sin iniciar sesión. Confirme que es la persona correcta antes de compartir algo privado.",
+    "answered": "Su equipo:",
+    "unread": "Sin leer",
+    "clientInfo": "Datos del cliente",
+    "hideClientInfo": "Ocultar datos del cliente",
+    "homesAsked_one": "Preguntó por {{count}} casa",
+    "homesAsked_other": "Preguntó por {{count}} casas",
+    "moreHomes_one": "y {{count}} casa más",
+    "moreHomes_other": "y {{count}} casas más"
   },
   "profile": {
     "photoTitle": "Foto",
@@ -963,7 +977,14 @@
     "safety": "Seguridad de la cuenta",
     "safetyTip": "Active el inicio de sesión en dos pasos, para que una contraseña robada no baste para entrar.",
     "passwordSet": "Creada",
-    "devices": "Dispositivos conectados"
+    "devices": "Dispositivos conectados",
+    "photo": "Su foto",
+    "photoHint": "Viene de su cuenta de Google. Un agente solo la ve después de haberle respondido.",
+    "photoHide": "Ocultar mi foto",
+    "photoShow": "Mostrar mi foto",
+    "photoShown": "Los agentes que le han respondido ven esta foto.",
+    "photoHidden": "Los agentes solo ven sus iniciales.",
+    "photoFailed": "No pudimos guardar el cambio. Inténtelo de nuevo."
   },
   "twoFactor": {
     "title": "Escribe tu código",
@@ -1670,7 +1691,7 @@
   },
   "sent": {
     "title": "Tus mensajes",
-    "intro": "Tus conversaciones con agentes y las casas que eligieron para ti. También te enviamos cada respuesta por correo.",
+    "intro": "Sus conversaciones con agentes y las casas que eligieron para usted. Le enviamos por correo las respuestas que no haya leído aquí.",
     "emptyTitle": "Todavía no hay mensajes",
     "emptyHint": "Abre una casa y escribe a su agente con la sesión iniciada. Tu mensaje y las respuestas aparecerán aquí.",
     "tour": "Pediste visitarla el {{day}}, {{part}}",
@@ -1712,7 +1733,6 @@
   },
   "reply": {
     "writeTo": "Escribir respuesta a {{name}}",
-    "hint": "Lo enviamos por correo. Si responden a ese correo, llega a tu propio buzón.",
     "pick": "Texto inicial",
     "hello": "Hola, {{name}}:",
     "sms": "Abrir en mensajes de texto",
@@ -1739,10 +1759,8 @@
       }
     },
     "hintNoEmail": "Este cliente no dejó correo; envíalo desde tu teléfono.",
-    "sentOnSite": "{{name}} puede leerlo en sus mensajes del sitio. El correo no se envió.",
     "cut": "Se muestran las {{shown}} respuestas más recientes de {{total}}",
     "formerStaff": "Antiguo miembro del personal",
-    "more": "Más",
     "moreOf": "Otras formas de responder a {{name}}",
     "saved": {
       "title": "Sus textos guardados",
@@ -1759,13 +1777,15 @@
       "full": "Ya tiene {{max}} textos guardados. Elimine uno primero.",
       "loadFailed": "No pudimos cargar sus textos guardados."
     },
-    "toStart": "Ir al inicio de la conversación"
+    "toStart": "Ir al inicio de la conversación",
+    "about": "Responder sobre",
+    "call": "Llamar",
+    "mailFailed": "El correo no se envió.",
+    "mailRetry": "Reenviar correo"
   },
   "visitTime": {
     "when": "Visita: {{when}}",
-    "set": "Fijar hora de visita",
     "setWith": "Fijar hora de visita con {{name}}",
-    "change": "Cambiar hora de visita",
     "changeWith": "Cambiar hora de visita con {{name}}",
     "hint": "El cliente recibe un enlace para confirmar o pedir otra hora. No necesita una cuenta.",
     "date": "Día",
@@ -1790,7 +1810,9 @@
       "accepted": "Confirmaste esta hora",
       "declined": "Pediste otra hora"
     },
-    "unusual": "Es antes de las 8 a. m. o después de las 8 p. m. Revisa la hora antes de guardar."
+    "unusual": "Es antes de las 8 a. m. o después de las 8 p. m. Revisa la hora antes de guardar.",
+    "otherDay": "Otro día",
+    "otherTime": "Otra hora"
   },
   "client": {
     "add": "Agregar cliente",
@@ -1810,12 +1832,8 @@
       "email": "Escribe un correo completo, como nombre@example.com.",
       "home": "Elige una casa."
     },
-    "profile": "Cliente",
     "missingTitle": "No encontramos a este cliente",
-    "missingHint": "Es posible que ahora lo atienda otra persona. Vuelve a tu bandeja para ver tus clientes.",
-    "messages": "Mensajes, visitas y notas",
-    "messagesHint": "Todo lo que llegó con el mismo correo o número de teléfono.",
-    "open": "Perfil completo del cliente"
+    "missingHint": "Es posible que ahora lo atienda otra persona. Vuelve a tu bandeja para ver tus clientes."
   },
   "myVisit": {
     "title": "Tu visita a la casa",
@@ -1851,7 +1869,6 @@
     "linkTitle": "Casas enviadas",
     "opened": "El cliente ya las vio",
     "notOpened": "El cliente aún no las ha visto",
-    "more": "Ver casas anteriores",
     "count_one": "{{count}} casa",
     "count_other": "{{count}} casas",
     "answers": {
@@ -2336,5 +2353,12 @@
     "required": "Los campos con estrella roja son obligatorios.",
     "problems": "Falta completar:",
     "consent": "Permiso para llamar o escribir"
+  },
+  "chat": {
+    "title": "Su conversación",
+    "invalidHint": "Los enlaces de nuestros correos funcionan durante {{days}} días. Abra el correo más reciente de su agente o inicie sesión para ver sus mensajes.",
+    "logIn": "Iniciar sesión",
+    "keep": "Este enlace privado funciona durante {{days}} días. Cree una cuenta con el mismo correo para conservar esta conversación.",
+    "signUp": "Crear cuenta"
   }
 }

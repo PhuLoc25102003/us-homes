@@ -44,6 +44,16 @@ function matching(text = ''): Prisma.SellerRequestWhereInput {
   };
 }
 
+/** Để biết người này đã mở xem việc mới của chủ nhà chưa. */
+export const readSelect = (userId: string) =>
+  ({
+    hasNews: true,
+    reads: { where: { userId, isCurrent: true }, select: { userId: true } },
+  }) satisfies Prisma.SellerRequestSelect;
+export type ReadRow = Prisma.SellerRequestGetPayload<{
+  select: ReturnType<typeof readSelect> & { status: true };
+}>;
+
 /** Lời nhắn mới nhất, tổng số lời và căn nhà đã đăng. */
 export const SALE_SELECT = {
   replies: {
@@ -79,6 +89,7 @@ export class SellerRequestsRepository extends BaseRepository {
 
   list(
     scope: RequestScope,
+    userId: string,
     { status, agentId, due, cursor, limit, text }: InboxQuery & { text?: string },
   ) {
     return this.prisma.sellerRequest.findMany({
@@ -103,6 +114,7 @@ export class SellerRequestsRepository extends BaseRepository {
         remindOn: true,
         createdAt: true,
         senderId: true,
+        ...readSelect(userId),
         ...SALE_SELECT,
         assignee: { select: { id: true, displayName: true } },
       },
@@ -113,6 +125,34 @@ export class SellerRequestsRepository extends BaseRepository {
     return this.prisma.sellerRequest.count({
       where: { ...scopeWhere(scope), status: 'new' },
     });
+  }
+
+  countUnread(scope: RequestScope, userId: string): Promise<number> {
+    return this.prisma.sellerRequest.count({
+      where: {
+        AND: [
+          scopeWhere(scope),
+          { reads: { none: { userId, isCurrent: true } } },
+          { OR: [{ hasNews: true }, { status: 'new' }] },
+        ],
+      },
+    });
+  }
+
+  /** `false` khi ngoài phạm vi được xem. */
+  async markRead(id: string, scope: RequestScope, userId: string): Promise<boolean> {
+    const request = await this.prisma.sellerRequest.findFirst({
+      where: { AND: [{ id }, scopeWhere(scope)] },
+      select: { id: true },
+    });
+    if (!request) return false;
+    await this.prisma.sellerRequestRead.upsert({
+      where: { userId_requestId: { userId, requestId: id } },
+      create: { userId, requestId: id },
+      update: { readAt: new Date(), isCurrent: true },
+      select: { userId: true },
+    });
+    return true;
   }
 
   countDue(scope: RequestScope): Promise<number> {
@@ -155,7 +195,12 @@ export class SellerRequestsRepository extends BaseRepository {
   async update(id: string, scope: RequestScope, { remindOn, ...data }: UpdateFollowUpInput) {
     const [row] = await this.prisma.sellerRequest.updateManyAndReturn({
       where: { id, ...scopeWhere(scope) },
-      data: { ...data, remindOn: remindOn && new Date(remindOn) },
+      data: {
+        ...data,
+        remindOn: remindOn && new Date(remindOn),
+        // Đã gọi điện hay đã xong thì không còn gì chờ đọc.
+        ...(data.status && data.status !== 'new' && { hasNews: false }),
+      },
       select: { status: true, note: true, remindOn: true },
     });
     return row ? { ...row, remindOn: dayOf(row.remindOn) } : null;

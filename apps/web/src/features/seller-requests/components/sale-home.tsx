@@ -1,11 +1,12 @@
 'use client';
 
 import type { SellerRequest } from '@homes/shared';
-import { House } from 'lucide-react';
+import { House, Link, Unlink } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AppLink } from '@/components/common/app-link';
+import { ComposerTool } from '@/components/common/composer-tool';
 import { HomeField } from '@/components/common/home-field';
 import { Button } from '@/components/ui/button';
 import {
@@ -46,44 +47,16 @@ function PickHome({ id, onLinked }: { id: string; onLinked: () => void }) {
   );
 }
 
-/** Căn nhà đã đăng từ yêu cầu này. Gắn vào thì chủ nhà tự xem được số liệu của nó. */
-export function SaleHome({ id, address, home }: Pick<SellerRequest, 'id' | 'address' | 'home'>) {
+type Sale = Pick<SellerRequest, 'id' | 'address'>;
+
+/** Gắn căn nhà đã đăng vào yêu cầu, để chủ nhà tự xem được số liệu của nó. Đứng trong khung viết. */
+export function LinkHome({ id, address }: Sale) {
   const { t } = useTranslation();
-  const toPath = useLocalePath();
   const [isOpen, setIsOpen] = useState(false);
-  const unlink = useSetSaleHome(id);
-  if (home) {
-    return (
-      <div className="flex flex-wrap items-center gap-x-4">
-        <AppLink
-          href={toPath(routes.editHome(home.id))}
-          className="inline-flex min-h-11 items-center gap-2 underline"
-        >
-          <House aria-hidden className="size-5 shrink-0 text-primary" />
-          {`${home.addressLine}, ${home.city}, ${home.state}`}
-        </AppLink>
-        <Button
-          variant="ghost"
-          loading={unlink.isPending}
-          onClick={() =>
-            unlink.mutate(null, {
-              onSuccess: () => toast.success(t('mySale.unlinked')),
-              onError: () => toast.error(t('mySale.linkFailed')),
-            })
-          }
-        >
-          {t('mySale.unlink')}
-        </Button>
-      </div>
-    );
-  }
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button variant="secondary">
-          <House aria-hidden className="size-5" />
-          {t('mySale.link')}
-        </Button>
+        <ComposerTool icon={Link} name={t('mySale.link')} />
       </DialogTrigger>
       <DialogContent className="max-w-xl">
         <DialogTitle className="font-display text-h1 font-light">{t('mySale.link')}</DialogTitle>
@@ -93,5 +66,41 @@ export function SaleHome({ id, address, home }: Pick<SellerRequest, 'id' | 'addr
         <PickHome id={id} onLinked={() => setIsOpen(false)} />
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Căn nhà đã gắn, và nút bỏ gắn. */
+export function LinkedHome({ id, home }: { id: string; home: NonNullable<SellerRequest['home']> }) {
+  const { t } = useTranslation();
+  const toPath = useLocalePath();
+  const unlink = useSetSaleHome(id);
+  return (
+    <div className="flex items-center gap-1">
+      <AppLink
+        href={toPath(routes.editHome(home.id))}
+        className="inline-flex min-h-11 min-w-0 flex-1 items-center gap-2 underline"
+      >
+        <House aria-hidden className="size-5 shrink-0 text-primary" />
+        <span className="min-w-0 break-words">
+          {`${home.addressLine}, ${home.city}, ${home.state}`}
+        </span>
+      </AppLink>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={t('mySale.unlink')}
+        title={t('mySale.unlink')}
+        className="shrink-0 text-text-muted"
+        loading={unlink.isPending}
+        onClick={() =>
+          unlink.mutate(null, {
+            onSuccess: () => toast.success(t('mySale.unlinked')),
+            onError: () => toast.error(t('mySale.linkFailed')),
+          })
+        }
+      >
+        {unlink.isPending ? null : <Unlink aria-hidden className="size-5" />}
+      </Button>
+    </div>
   );
 }

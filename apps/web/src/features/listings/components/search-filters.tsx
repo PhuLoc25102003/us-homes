@@ -28,7 +28,7 @@ import {
   toPriceRange,
   withoutFilter,
 } from '../search-params';
-import { ChoicePills } from './choice-pills';
+import { ChoicePills } from '@/components/common/choice-pills';
 import { DebouncedInput } from '@/components/common/debounced-input';
 import { MonthlyFilter } from './monthly-filter';
 import { MoreFilters } from './more-filters';

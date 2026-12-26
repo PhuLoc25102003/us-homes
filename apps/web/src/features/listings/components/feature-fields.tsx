@@ -11,7 +11,7 @@ import {
 import { ChevronDown } from 'lucide-react';
 import { useWatch, type UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { PILL } from './choice-pills';
+import { PILL } from '@/components/common/choice-pills';
 
 interface Props {
   form: UseFormReturn<CreateListingFields, unknown, CreateListingInput>;

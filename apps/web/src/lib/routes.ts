@@ -17,6 +17,7 @@ export const routes = {
   joinStaff: '/join',
   homeReport: '/home-report',
   visit: '/visit',
+  chat: '/chat',
   homesForYou: '/homes-for-you',
   twoFactor: '/two-factor',
   account: '/account',
@@ -45,7 +46,8 @@ export const routes = {
   /** Mọi buổi xem nhà sắp tới, gần nhất trước. */
   calendarVisits: (agentId?: string) =>
     `/account/calendar?view=visits${agentId ? `&agent=${encodeURIComponent(agentId)}` : ''}`,
-  client: (id: string) => `/account/inbox/${encodeURIComponent(id)}`,
+  /** Mã của một tin, hoặc của cả cuộc trò chuyện. */
+  client: (id: string) => `/account/inbox?message=${encodeURIComponent(id)}`,
   profile: '/account/profile',
   staff: '/account/staff',
   staffMember: (id: string) => `/account/staff/${encodeURIComponent(id)}`,

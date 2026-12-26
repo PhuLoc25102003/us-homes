@@ -185,6 +185,10 @@ Theo `docs/09-tech-stack.md`.
 - [x] Thử tải với 100.000 nhà, thêm index tìm chữ, index giá và index thành phố: chịu gấp khoảng 3 lần số lượt gọi (`docs/02-database.md`).
 - [x] Lọc nhà theo 16 đặc điểm hay tìm (hồ bơi, sạc xe điện…), chỗ garage, nhà một tầng; dùng được trên bản đồ, tìm kiếm đã lưu và email báo nhà mới. Bảng so sánh thêm garage, số tầng, năm sửa, năm thay mái và đặc điểm chỉ một số căn có.
 - [x] Footer mới; mọi form có sao đỏ ở ô bắt buộc, báo ô còn thiếu và đưa tới đúng ô khi bấm gửi.
+- [x] Hộp thư kiểu trò chuyện: mỗi khách một cuộc dù hỏi mấy căn, ba cột trên màn rộng, ảnh khách sau lần trả lời đầu, khách vãng lai mở cuộc bằng link trong mail, gộp các lời gửi liền nhau thành một mail (mục AB) (#157).
+- [x] Hộp thư: người bán cùng bố cục với người mua, cột thông tin ẩn hiện được, công cụ chỉ có biểu tượng; đã đọc và chưa đọc theo từng người, số và chuông giảm ngay khi mở (#157).
+- [ ] Xoá các route cũ của hộp thư (đánh dấu `deprecated` trong OpenAPI: `GET /leads`, `POST /leads/search`, `GET /leads/:id`, `/leads/:id/conversation`, `GET /users/me/messages` và `…/homes`) ở lần deploy sau.
+- [ ] Fair Housing: luật sư xem lại việc cho agent thấy ảnh khách sau lần trả lời đầu.
 - [ ] Xoá cột `ListingPhoto.light` và trường `light` trong API ở lần deploy sau khi trang chủ mới đã chạy.
 - [ ] Nhờ người bản ngữ đọc lại 5 bản dịch mới, nhất là câu đồng ý gọi điện (TCPA), tiền vay và pháp lý, trước khi ra mắt (cần khách).
 - [ ] Hỗ trợ hệ thống tạo công ty mới và mời quản lý đầu tiên, làm khi có công ty thứ hai dùng web.
