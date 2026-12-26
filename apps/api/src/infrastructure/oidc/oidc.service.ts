@@ -18,11 +18,19 @@ export interface OidcIdentity {
   email: string | null;
   isEmailVerified: boolean;
   name: string | null;
+  /** Chỉ Google có. */
+  photoUrl: string | null;
 }
 
 /** Google trả boolean, Apple có lúc trả chuỗi `"true"`. */
 const isTrue = (claim: unknown) => claim === true || claim === 'true';
 const textOrNull = (claim: unknown) => (typeof claim === 'string' && claim ? claim : null);
+
+/** Web chỉ tải ảnh từ máy chủ ảnh của Google, nên địa chỉ khác thì bỏ. */
+const googlePhoto = (claim: unknown) =>
+  typeof claim === 'string' && claim.startsWith('https://lh3.googleusercontent.com/')
+    ? claim
+    : null;
 
 /** Luồng OpenID Connect với Google và Apple. Kiểm `state`, `nonce`, PKCE là việc của openid-client. */
 @Injectable()
@@ -83,6 +91,7 @@ export class OidcService {
       email: textOrNull(claims.email),
       isEmailVerified: isTrue(claims.email_verified),
       name: textOrNull(claims.name),
+      photoUrl: googlePhoto(claims.picture),
     };
   }
 

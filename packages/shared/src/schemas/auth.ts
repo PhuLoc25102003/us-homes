@@ -105,6 +105,13 @@ export type PasswordLinkInput = z.infer<typeof passwordLinkSchema>;
 export const updateMeSchema = z.object({ displayName: displayNameSchema });
 export type UpdateMeInput = z.infer<typeof updateMeSchema>;
 
+/** Ảnh lấy từ tài khoản Google. Agent đã trả lời khách thì mới thấy, và chỉ khi `isShared`. */
+export const myPhotoSchema = z.object({ url: z.string().nullable(), isShared: z.boolean() });
+export type MyPhoto = z.infer<typeof myPhotoSchema>;
+export const myPhotoResponseSchema = z.object({ data: myPhotoSchema });
+export const sharePhotoSchema = myPhotoSchema.pick({ isShared: true });
+export type SharePhotoInput = z.infer<typeof sharePhotoSchema>;
+
 /** Một nơi đang đăng nhập. Không có token hay IP. */
 export const deviceSchema = z.object({
   id: z.string(),

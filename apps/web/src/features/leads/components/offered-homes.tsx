@@ -1,6 +1,6 @@
 'use client';
 
-import type { HomeOpinion, HomeSet, ReceivedHomes as HomesReceived } from '@homes/shared';
+import type { ClientTurn, HomeOpinion, Turn } from '@homes/shared';
 import { CircleDashed, Heart, X } from 'lucide-react';
 import Image from 'next/image';
 import type { ReactNode } from 'react';
@@ -13,7 +13,14 @@ import { useLocalePath } from '@/lib/use-locale-path';
 import { cn, formatUsd } from '@/lib/utils';
 import { useReceivedOpinion } from '../hooks';
 
+type HomesReceived = Extract<ClientTurn, { kind: 'homes' }>;
+type HomesSent = Extract<Turn, { kind: 'homes' }>;
 type Home = HomesReceived['homes'][number];
+/** Cuộc trò chuyện của khách, kèm mã trong link nếu họ không đăng nhập. */
+export interface Chat {
+  threadId: string;
+  token?: string;
+}
 
 const ANSWERS = {
   liked: { icon: Heart, className: 'font-medium text-primary' },
@@ -90,17 +97,9 @@ function Offer({
   );
 }
 
-function ReceivedHome({
-  messageId,
-  set,
-  home,
-}: {
-  messageId: string;
-  set: HomesReceived;
-  home: Home;
-}) {
+function ReceivedHome({ chat, set, home }: { chat: Chat; set: HomesReceived; home: Home }) {
   const { t } = useTranslation();
-  const opinion = useReceivedOpinion(messageId, set, home.id);
+  const opinion = useReceivedOpinion(chat, set, home.id);
   return (
     <li>
       <HomeSummary home={home} />
@@ -119,7 +118,7 @@ function ReceivedHome({
 }
 
 /** Phía khách: trả lời từng căn ngay ở đây. */
-export function ReceivedHomes({ messageId, set }: { messageId: string; set: HomesReceived }) {
+export function ReceivedHomes({ chat, set }: { chat: Chat; set: HomesReceived }) {
   const { t } = useTranslation();
   return (
     <Offer
@@ -128,14 +127,14 @@ export function ReceivedHomes({ messageId, set }: { messageId: string; set: Home
       hasHomes={set.homes.length > 0}
     >
       {set.homes.map((home) => (
-        <ReceivedHome key={home.id} messageId={messageId} set={set} home={home} />
+        <ReceivedHome key={home.id} chat={chat} set={set} home={home} />
       ))}
     </Offer>
   );
 }
 
 /** Phía nhân viên: khách đã xem chưa, thích căn nào. */
-export function SentHomes({ set: { homes, message, openedAt } }: { set: HomeSet }) {
+export function SentHomes({ set: { homes, message, openedAt } }: { set: HomesSent }) {
   const { t } = useTranslation();
   return (
     <>

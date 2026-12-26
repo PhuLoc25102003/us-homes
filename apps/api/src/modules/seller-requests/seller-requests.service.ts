@@ -18,6 +18,7 @@ import { TurnstileService } from '../../infrastructure/turnstile/turnstile.servi
 import { BrokeragesService } from '../brokerages/brokerages.service';
 import {
   type RequestScope,
+  type ReadRow,
   type SaleRow,
   SellerRequestsRepository,
 } from './seller-requests.repository';
@@ -41,6 +42,9 @@ export const toSale = ({ listing, replies, _count }: SaleRow) => ({
   replies: replies.map(toReply),
   replyCount: _count.replies,
 });
+
+export const isUnread = ({ hasNews, reads, status }: ReadRow) =>
+  reads.length === 0 && (hasNews || status === 'new');
 
 @Injectable()
 export class SellerRequestsService {
@@ -86,7 +90,7 @@ export class SellerRequestsService {
 
   async list(query: InboxQuery | InboxSearch, user: CurrentUserData, ip: string) {
     const scope = scopeOf(user);
-    const rows = scope ? await this.requests.list(scope, query) : [];
+    const rows = scope ? await this.requests.list(scope, user.id, query) : [];
     const page = newestPage(rows, query.limit);
     await this.audit.record({
       actorId: user.id,
@@ -98,20 +102,34 @@ export class SellerRequestsService {
     });
     return {
       ...page,
-      data: page.data.map(({ assignee, senderId, listing, replies, _count, ...row }) => ({
-        ...row,
-        ...toSale({ listing, replies, _count }),
-        hasAccount: senderId !== null,
-        remindOn: dayOf(row.remindOn),
-        createdAt: row.createdAt.toISOString(),
-        agent: assignee && { id: assignee.id, name: assignee.displayName },
-      })),
+      data: page.data.map(
+        ({ assignee, senderId, listing, replies, _count, hasNews, reads, ...row }) => ({
+          ...row,
+          isUnread: isUnread({ hasNews, reads, status: row.status }),
+          ...toSale({ listing, replies, _count }),
+          hasAccount: senderId !== null,
+          remindOn: dayOf(row.remindOn),
+          createdAt: row.createdAt.toISOString(),
+          agent: assignee && { id: assignee.id, name: assignee.displayName },
+        }),
+      ),
     };
   }
 
   async countNew(user: CurrentUserData): Promise<number> {
     const scope = scopeOf(user);
     return scope ? this.requests.countNew(scope) : 0;
+  }
+
+  async countUnread(user: CurrentUserData): Promise<number> {
+    const scope = scopeOf(user);
+    return scope ? this.requests.countUnread(scope, user.id) : 0;
+  }
+
+  /** Người gọi đang nhìn yêu cầu này. Việc xem đã ghi nhật ký lúc mở danh sách. */
+  async markRead(id: string, user: CurrentUserData): Promise<void> {
+    const scope = scopeOf(user);
+    if (!scope || !(await this.requests.markRead(id, scope, user.id))) throw requestNotFound();
   }
 
   async countDue(user: CurrentUserData): Promise<number> {

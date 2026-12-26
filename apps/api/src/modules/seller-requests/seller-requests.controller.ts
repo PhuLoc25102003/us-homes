@@ -132,6 +132,15 @@ export class SellerRequestsController {
     return this.sales.conversation(id, user);
   }
 
+  @Put(':id/read')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'The caller has opened this seller request' })
+  read(@Param('id') id: string, @CurrentUser() user: CurrentUserData): Promise<void> {
+    return this.requests.markRead(id, user);
+  }
+
   /** Khách gửi lúc không đăng nhập thì trả 422: không có nơi nào để họ đọc. */
   @Post(':id/replies')
   @Roles('AGENT', 'BROKER_ADMIN')

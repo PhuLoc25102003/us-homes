@@ -1,5 +1,6 @@
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import { PageHeading } from '@/components/common/page-heading';
 import { TabNav } from '@/components/common/tab-nav';
 import { meOptions } from '@/features/auth/queries';
@@ -14,6 +15,7 @@ import { getT } from '@/lib/i18n/server';
 import { localePath } from '@/lib/locale-path';
 import { getQueryClient } from '@/lib/query-client';
 import { routes } from '@/lib/routes';
+import { isSideHiddenValue, SIDE_COOKIE } from '@/lib/side-panel';
 
 type Props = PageProps<'/[locale]/account/calendar'>;
 
@@ -32,6 +34,7 @@ export default async function CalendarPage({ params, searchParams }: Props) {
   const api = await sessionApi();
   const user = await queryClient.fetchQuery(meOptions(api)).catch(() => null);
   const canAssign = user?.role === 'BROKER_ADMIN';
+  const isInfoHidden = isSideHiddenValue((await cookies()).get(SIDE_COOKIE)?.value);
   await Promise.all([
     canAssign && queryClient.prefetchQuery(assigneesOptions(api)),
     isVisits && queryClient.prefetchInfiniteQuery(toursOptions(agentId, api)),
@@ -60,6 +63,7 @@ export default async function CalendarPage({ params, searchParams }: Props) {
         {isVisits ? (
           <TourList
             agentId={agentId}
+            isInfoHidden={isInfoHidden}
             viewer={{ id: user?.id ?? '', name: user?.displayName ?? '', canAssign }}
           />
         ) : (

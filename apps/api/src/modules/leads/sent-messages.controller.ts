@@ -57,7 +57,7 @@ export class SentMessagesController {
     @Body(new ZodValidationPipe(replyLeadSchema)) dto: ReplyLeadInput,
     @CurrentUser() user: CurrentUserData,
   ) {
-    return this.replies.sendFromClient(id, dto, user.id);
+    return this.replies.sendFromClient(id, dto, { userId: user.id });
   }
 
   @Put(':id/visit')
@@ -70,7 +70,7 @@ export class SentMessagesController {
     @Body(new ZodValidationPipe(answerTourSchema)) dto: AnswerTourInput,
     @CurrentUser() user: CurrentUserData,
   ) {
-    return this.tours.replyAsClient(id, dto, user.id);
+    return this.tours.replyAsClient(id, dto, { userId: user.id });
   }
 }
 
@@ -83,7 +83,8 @@ export class ReceivedHomesController {
 
   @Get()
   @Header('Cache-Control', 'no-store')
-  @ApiOperation({ summary: 'Homes an agent picked for the caller, newest first' })
+  // Web dùng `/users/me/threads`. Xoá ở lần deploy sau.
+  @ApiOperation({ deprecated: true, summary: 'Homes an agent picked for the caller, newest first' })
   @ApiZodQuery(cursorPaginationSchema)
   @ApiZodResponse(receivedHomesPageSchema)
   list(
@@ -104,6 +105,6 @@ export class ReceivedHomesController {
     @Body(new ZodValidationPipe(receivedOpinionSchema)) dto: ReceivedOpinionInput,
     @CurrentUser() user: CurrentUserData,
   ): Promise<void> {
-    return this.sets.setOpinionAsClient({ id, leadId, userId: user.id }, dto);
+    return this.sets.setOpinionAsClient({ id, leadId, client: { userId: user.id } }, dto);
   }
 }

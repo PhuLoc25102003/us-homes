@@ -57,6 +57,29 @@ export class NotificationsRepository extends BaseRepository {
     return new Set(rows.map(({ key }) => key));
   }
 
+  /** Lần gần nhất người này mở từng cuộc: theo mã tin của khách mua, hoặc mã yêu cầu của chủ nhà. */
+  async openedAt(userId: string, leadIds: string[], requestIds: string[]) {
+    const [leads, requests] = await Promise.all([
+      this.prisma.lead.findMany({
+        where: { id: { in: leadIds }, thread: { reads: { some: { userId } } } },
+        select: {
+          id: true,
+          thread: { select: { reads: { where: { userId }, select: { readAt: true } } } },
+        },
+      }),
+      this.prisma.sellerRequestRead.findMany({
+        where: { userId, requestId: { in: requestIds } },
+        select: { requestId: true, readAt: true },
+      }),
+    ]);
+    return new Map([
+      ...leads.flatMap(({ id, thread }) =>
+        (thread?.reads ?? []).map(({ readAt }) => [id, readAt] as const),
+      ),
+      ...requests.map(({ requestId, readAt }) => [requestId, readAt] as const),
+    ]);
+  }
+
   async addReads(userId: string, keys: string[]): Promise<void> {
     await this.prisma.notificationRead.createMany({
       data: keys.map((key) => ({ userId, key })),

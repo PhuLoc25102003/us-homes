@@ -360,7 +360,8 @@
     "placeholder": "此页面为占位内容。上线前请替换为经律师审阅的文本。",
     "gpc": "我们尊重 Global Privacy Control 信号。",
     "gpcOn": "你的浏览器正在发送此信号。",
-    "gpcOff": "你的浏览器没有发送此信号。有些浏览器可在隐私设置中开启。"
+    "gpcOff": "你的浏览器没有发送此信号。有些浏览器可在隐私设置中开启。",
+    "photo": "如果您使用 Google 登录，我们会保存您的头像。经纪人只有在回复您之后才能看到，您可以在账户设置中将其隐藏。"
   },
   "area": {
     "title": "{{place}} 在售房屋",
@@ -822,8 +823,20 @@
     "emailCopied": "邮箱已复制。",
     "emailCopyFailed": "无法复制邮箱。请选中后手动复制。",
     "newMail": "有新消息，点击查看",
-    "otherMessages": "{{name}} 的消息",
-    "moreFromClient_other": "另有 {{count}} 条消息"
+    "hasAccount": "已注册账户",
+    "guest": "访客，回复通过电子邮件发送",
+    "guestNoEmail": "访客，未留电子邮件",
+    "samePhone": "另有人使用了相同的电话号码，可能是同一位客户。",
+    "older": "显示更早的消息",
+    "about": "关于 {{address}}",
+    "askedAbout": "咨询的房屋",
+    "unverified": "此消息在未登录时发送。分享私人信息前，请先确认对方身份。",
+    "answered": "我方：",
+    "unread": "未读",
+    "clientInfo": "客户信息",
+    "hideClientInfo": "隐藏客户信息",
+    "homesAsked_other": "咨询了 {{count}} 套房屋",
+    "moreHomes_other": "另有 {{count}} 套房屋"
   },
   "profile": {
     "photoTitle": "照片",
@@ -934,7 +947,14 @@
     "safety": "账户安全",
     "safetyTip": "请开启两步登录，这样即使密码被盗，别人也无法登录。",
     "passwordSet": "已设置",
-    "devices": "已登录的设备"
+    "devices": "已登录的设备",
+    "photo": "您的照片",
+    "photoHint": "照片来自您的 Google 账户。经纪人只有在回复您之后才能看到。",
+    "photoHide": "隐藏我的照片",
+    "photoShow": "显示我的照片",
+    "photoShown": "已回复您的经纪人可以看到这张照片。",
+    "photoHidden": "经纪人只能看到您姓名的首字母。",
+    "photoFailed": "无法保存更改，请重试。"
   },
   "twoFactor": {
     "title": "输入验证码",
@@ -1628,7 +1648,7 @@
   },
   "sent": {
     "title": "你的留言",
-    "intro": "你与经纪人的对话，以及他们为你挑选的房源。每条回复也会发送到你的邮箱。",
+    "intro": "您与经纪人的对话，以及他们为您挑选的房屋。您未在此阅读的回复会通过电子邮件发送给您。",
     "emptyTitle": "还没有留言",
     "emptyHint": "登录后打开房屋页面并给经纪人留言，你的消息和回复会显示在这里。",
     "tour": "你要求在 {{day}}{{part}}看房",
@@ -1669,7 +1689,6 @@
   },
   "reply": {
     "writeTo": "写回复给 {{name}}",
-    "hint": "我们替你发送邮件。客户回复邮件时，回信会进入你自己的邮箱。",
     "pick": "开头文字",
     "hello": "{{name}}，你好：",
     "sms": "用短信打开",
@@ -1696,10 +1715,8 @@
       }
     },
     "hintNoEmail": "这位客户没有留下邮箱，请用你自己的手机发送。",
-    "sentOnSite": "{{name}} 可以在网站的消息中看到。邮件没有发出。",
     "cut": "显示最新的 {{shown}} 条回复，共 {{total}} 条",
     "formerStaff": "前员工",
-    "more": "更多",
     "moreOf": "回复 {{name}} 的其他方式",
     "saved": {
       "title": "你保存的文字",
@@ -1716,13 +1733,15 @@
       "full": "你已保存 {{max}} 条文字，请先删除一条。",
       "loadFailed": "无法加载你保存的文字。"
     },
-    "toStart": "回到对话开头"
+    "toStart": "回到对话开头",
+    "about": "回复关于",
+    "call": "致电",
+    "mailFailed": "电子邮件未能发出。",
+    "mailRetry": "重新发送邮件"
   },
   "visitTime": {
     "when": "看房时间：{{when}}",
-    "set": "设定看房时间",
     "setWith": "设定看房时间：{{name}}",
-    "change": "更改看房时间",
     "changeWith": "更改看房时间：{{name}}",
     "hint": "客户会收到一个链接，可以确认或要求改时间，无需账户。",
     "date": "日期",
@@ -1747,7 +1766,9 @@
       "accepted": "你已确认此时间",
       "declined": "你要求改时间"
     },
-    "unusual": "这个时间早于上午 8 点或晚于晚上 8 点。保存前请核对时间。"
+    "unusual": "这个时间早于上午 8 点或晚于晚上 8 点。保存前请核对时间。",
+    "otherDay": "其他日期",
+    "otherTime": "其他时间"
   },
   "client": {
     "add": "添加客户",
@@ -1767,12 +1788,8 @@
       "email": "请输入完整邮箱，例如 name@example.com。",
       "home": "请选择一套房子。"
     },
-    "profile": "客户",
     "missingTitle": "找不到这位客户",
-    "missingHint": "该客户可能已转给其他人。请返回收件箱查看你的客户。",
-    "messages": "消息、看房和备注",
-    "messagesHint": "来自同一邮箱或电话号码的所有内容。",
-    "open": "客户完整资料"
+    "missingHint": "该客户可能已转给其他人。请返回收件箱查看你的客户。"
   },
   "myVisit": {
     "title": "你的看房预约",
@@ -1808,7 +1825,6 @@
     "linkTitle": "房源已发送",
     "opened": "客户已看过",
     "notOpened": "客户尚未查看",
-    "more": "显示更早的房源",
     "count_other": "{{count}} 套房源",
     "answers": {
       "liked": "喜欢",
@@ -2271,5 +2287,12 @@
     "required": "带红色星号的为必填项。",
     "problems": "还需填写：",
     "consent": "同意接听来电或短信"
+  },
+  "chat": {
+    "title": "您的对话",
+    "invalidHint": "我们邮件中的链接有效期为 {{days}} 天。请打开经纪人发来的最新邮件，或登录查看您的消息。",
+    "logIn": "登录",
+    "keep": "此私人链接有效期为 {{days}} 天。使用相同的电子邮件注册账户即可保留此对话。",
+    "signUp": "创建账户"
   }
 }

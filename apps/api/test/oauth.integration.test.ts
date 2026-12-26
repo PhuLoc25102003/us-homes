@@ -86,6 +86,15 @@ describe('đăng nhập bằng Google', () => {
     expect(await prisma.user.count()).toBe(1);
   });
 
+  it('giữ ảnh từ máy chủ của Google, lần đăng nhập sau lấy ảnh mới', async () => {
+    const photo = async () => (await prisma.user.findFirstOrThrow()).image;
+    const picture = 'https://lh3.googleusercontent.com/a/jane=s96-c';
+    await signIn('google', { ...JANE, picture });
+    expect(await photo()).toBe(picture);
+    await signIn('google', { ...JANE, picture: 'https://example.com/tracker.png' });
+    expect(await photo()).toBeNull();
+  });
+
   it('gửi state, nonce, PKCE và khoá; cookie chỉ gửi về đường dẫn này', async () => {
     const { url, cookie } = await start('google');
     expect(url.searchParams.get('code_challenge_method')).toBe('S256');

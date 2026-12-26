@@ -31,7 +31,7 @@ import {
   leadExportQuerySchema,
   leadListResponseSchema,
   leadQuerySchema,
-  sentReplyResponseSchema,
+  leadReplyResponseSchema,
   overviewResponseSchema,
   replyLeadSchema,
   setTourSchema,
@@ -99,7 +99,11 @@ export class LeadsController {
   @Get()
   @Roles('AGENT', 'BROKER_ADMIN')
   @ApiCookieAuth()
-  @ApiOperation({ summary: 'Leads assigned to the agent, or the whole brokerage for its admin' })
+  // Web dùng `/leads/threads`. Xoá ở lần deploy sau.
+  @ApiOperation({
+    deprecated: true,
+    summary: 'Leads assigned to the agent, or the whole brokerage for its admin',
+  })
   @ApiZodQuery(leadQuerySchema)
   @ApiZodResponse(leadListResponseSchema)
   list(
@@ -128,7 +132,11 @@ export class LeadsController {
   @HttpCode(HttpStatus.OK)
   @Roles('AGENT', 'BROKER_ADMIN')
   @ApiCookieAuth()
-  @ApiOperation({ summary: 'Find leads by name, email, phone or address, same scope as the list' })
+  // Web dùng `/leads/threads`. Xoá ở lần deploy sau.
+  @ApiOperation({
+    deprecated: true,
+    summary: 'Find leads by name, email, phone or address, same scope as the list',
+  })
   @ApiZodBody(inboxSearchSchema)
   @ApiZodResponse(leadListResponseSchema)
   search(
@@ -192,7 +200,10 @@ export class LeadsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles('BROKER_ADMIN')
   @ApiCookieAuth()
-  @ApiOperation({ summary: 'Give a lead to someone else in the brokerage' })
+  @ApiOperation({
+    summary:
+      'Give a client, with every message in the conversation, to someone else in the brokerage',
+  })
   @ApiZodBody(assignAgentSchema)
   assign(
     @Param('id') id: string,
@@ -221,7 +232,11 @@ export class LeadsController {
   @Get(':id')
   @Roles('AGENT', 'BROKER_ADMIN')
   @ApiCookieAuth()
-  @ApiOperation({ summary: 'Name and contact details of the client who sent a lead' })
+  // Web dùng `/leads/threads`. Xoá ở lần deploy sau.
+  @ApiOperation({
+    deprecated: true,
+    summary: 'Name and contact details of the client who sent a lead',
+  })
   @ApiZodResponse(clientResponseSchema)
   client(
     @Param('id') id: string,
@@ -234,7 +249,11 @@ export class LeadsController {
   @Get(':id/conversation')
   @Roles('AGENT', 'BROKER_ADMIN')
   @ApiCookieAuth()
-  @ApiOperation({ summary: 'Replies, visit and status of a lead that is already open on screen' })
+  // Web dùng `/leads/threads`. Xoá ở lần deploy sau.
+  @ApiOperation({
+    deprecated: true,
+    summary: 'Replies, visit and status of a lead that is already open on screen',
+  })
   @ApiZodResponse(leadConversationResponseSchema)
   conversation(@Param('id') id: string, @CurrentUser() user: CurrentUserData) {
     return this.leads.conversation(id, user);
@@ -272,9 +291,11 @@ export class LeadsController {
   @Post(':id/replies')
   @Roles('AGENT', 'BROKER_ADMIN')
   @ApiCookieAuth()
-  @ApiOperation({ summary: 'Email the client. Their answer goes to the mailbox of the caller' })
+  @ApiOperation({
+    summary: 'Write to the client. Unread messages reach them in one email about a minute later',
+  })
   @ApiZodBody(replyLeadSchema)
-  @ApiZodResponse(sentReplyResponseSchema, 201)
+  @ApiZodResponse(leadReplyResponseSchema, 201)
   reply(
     @Param('id') id: string,
     @Body(new ZodValidationPipe(replyLeadSchema)) dto: ReplyLeadInput,
@@ -282,6 +303,19 @@ export class LeadsController {
     @Req() request: FastifyRequest,
   ) {
     return this.replies.send(id, dto, user, request.ip);
+  }
+
+  @Put(':id/replies/:replyId/mail')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Roles('AGENT', 'BROKER_ADMIN')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Try again to email a message that did not reach the client' })
+  retryMail(
+    @Param('id') id: string,
+    @Param('replyId') replyId: string,
+    @CurrentUser() user: CurrentUserData,
+  ) {
+    return this.replies.retryMail(id, replyId, user);
   }
 
   @Patch(':id')

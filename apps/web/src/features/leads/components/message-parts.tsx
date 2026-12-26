@@ -1,7 +1,8 @@
 'use client';
 
-import type { Lead } from '@homes/shared';
+import type { AskedHome as Home, Lead } from '@homes/shared';
 import { CalendarDays, Copy } from 'lucide-react';
+import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AppLink } from '@/components/common/app-link';
@@ -11,7 +12,7 @@ import { formatClock, formatDay, formatShortDay, formatVisit } from '@/lib/forma
 import { routes } from '@/lib/routes';
 import { useLocale } from '@/lib/use-locale';
 import { useLocalePath } from '@/lib/use-locale-path';
-import { cn } from '@/lib/utils';
+import { cn, formatUsd } from '@/lib/utils';
 
 /**
  * Chép email, và gọi cho khách. Không dùng link `mailto:`: máy chưa gắn ứng dụng mail thì bấm vào không
@@ -45,19 +46,40 @@ export function ContactButtons({ email, phone }: Pick<Lead, 'email' | 'phone'>) 
   );
 }
 
-/** Nhà mà tin nhắn hỏi về. Nhà đã gỡ thì không còn trang để mở. */
-export function MessageHome({ listing }: Pick<Lead, 'listing'>) {
+/** Ảnh, giá và địa chỉ căn nhà khách hỏi, trong một dòng. */
+export function HomeLine({ listing, label }: { listing: Home; label?: string }) {
+  return (
+    <span className="flex min-w-0 items-center gap-3">
+      <span className="relative size-14 shrink-0 overflow-hidden rounded-md bg-surface-muted">
+        {listing.coverPhotoUrl ? (
+          <Image src={listing.coverPhotoUrl} alt="" fill sizes="56px" className="object-cover" />
+        ) : null}
+      </span>
+      <span className="min-w-0">
+        {label ? <span className="block text-tiny text-text-muted">{label}</span> : null}
+        <span className="block text-small font-medium break-words">
+          {`${listing.addressLine}, ${listing.city}`}
+        </span>
+        <span className="block text-small text-text-muted">{formatUsd(listing.priceUsd)}</span>
+      </span>
+    </span>
+  );
+}
+
+/** Nhà mà một câu hỏi nói tới, trong cuộc trò chuyện. Nhà đã gỡ thì không còn trang để mở. */
+export function AskedHome({ listing }: { listing: Home }) {
   const { t } = useTranslation();
   const toPath = useLocalePath();
-  const address = `${listing.addressLine}, ${listing.city}, ${listing.state}`;
-  return listing.isRemoved ? (
-    <p className="text-small text-text-muted">{t('inbox.removedHome', { address })}</p>
-  ) : (
+  if (listing.isRemoved) {
+    const address = `${listing.addressLine}, ${listing.city}`;
+    return <p className="text-small text-text-muted">{t('inbox.removedHome', { address })}</p>;
+  }
+  return (
     <AppLink
       href={toPath(routes.listing(listing))}
-      className="inline-flex min-h-11 items-center self-start text-small underline"
+      className="block rounded-lg border border-border bg-surface p-2 transition-colors hover:border-border-strong"
     >
-      {address}
+      <HomeLine listing={listing} label={t('inbox.askedAbout')} />
     </AppLink>
   );
 }

@@ -371,7 +371,8 @@
     "placeholder": "This page is a placeholder. Replace it with text reviewed by your attorney before launch.",
     "gpc": "We honor the Global Privacy Control signal.",
     "gpcOn": "Your browser is sending this signal.",
-    "gpcOff": "Your browser is not sending this signal. Some browsers let you turn it on in their privacy settings."
+    "gpcOff": "Your browser is not sending this signal. Some browsers let you turn it on in their privacy settings.",
+    "photo": "If you sign in with Google, we keep your profile photo. Agents see it only after they reply to you, and you can hide it in your account settings."
   },
   "area": {
     "title": "Homes for sale in {{place}}",
@@ -850,9 +851,22 @@
     "emailCopied": "Email address copied.",
     "emailCopyFailed": "We could not copy the address. Select it and copy it by hand.",
     "newMail": "New messages. Show them",
-    "otherMessages": "Messages from {{name}}",
-    "moreFromClient_one": "{{count}} more message",
-    "moreFromClient_other": "{{count}} more messages"
+    "hasAccount": "Has an account",
+    "guest": "Guest, answers go by email",
+    "guestNoEmail": "Guest, no email",
+    "samePhone": "Someone else used the same phone number. It may be the same client.",
+    "older": "Show older messages",
+    "about": "About {{address}}",
+    "askedAbout": "Asked about",
+    "unverified": "Sent without logging in, so check that it is really them before you share anything private.",
+    "answered": "Your side:",
+    "unread": "Unread",
+    "clientInfo": "Client info",
+    "hideClientInfo": "Hide client info",
+    "homesAsked_one": "{{count}} home asked about",
+    "homesAsked_other": "{{count}} homes asked about",
+    "moreHomes_one": "and {{count}} more home",
+    "moreHomes_other": "and {{count}} more homes"
   },
   "profile": {
     "photoTitle": "Photo",
@@ -963,7 +977,14 @@
     "safety": "Account safety",
     "safetyTip": "Turn on two-step login, so a stolen password is not enough to get in.",
     "passwordSet": "Set",
-    "devices": "Devices logged in"
+    "devices": "Devices logged in",
+    "photo": "Your photo",
+    "photoHint": "It comes from your Google account. An agent can see it only after they have replied to you.",
+    "photoHide": "Hide my photo",
+    "photoShow": "Show my photo",
+    "photoShown": "Agents who have replied to you see this photo.",
+    "photoHidden": "Agents see only your initials.",
+    "photoFailed": "We could not save the change. Please try again."
   },
   "twoFactor": {
     "title": "Enter your code",
@@ -1670,7 +1691,7 @@
   },
   "sent": {
     "title": "Your messages",
-    "intro": "Your conversations with agents and the homes they picked for you. We email you every answer too.",
+    "intro": "Your conversations with agents and the homes they picked for you. We email you the answers you have not read here.",
     "emptyTitle": "No messages yet",
     "emptyHint": "Open a home and write to its agent while logged in. Your message and the answers appear here.",
     "tour": "You asked to visit on {{day}}, {{part}}",
@@ -1712,8 +1733,7 @@
   },
   "reply": {
     "writeTo": "Write a reply to {{name}}",
-    "hint": "We email this for you. Answers to that email go to your own mailbox.",
-    "pick": "Starting text",
+    "pick": "Templates",
     "hello": "Hi {{name}},",
     "sms": "Open in text messages",
     "copy": "Copy text",
@@ -1739,16 +1759,14 @@
       }
     },
     "hintNoEmail": "This client left no email, so send it from your own phone.",
-    "sentOnSite": "{{name}} can read this in their messages on the site. The email did not go out.",
     "cut": "Showing the newest {{shown}} of {{total}} replies",
     "formerStaff": "Former staff member",
-    "more": "More",
     "moreOf": "More ways to answer {{name}}",
     "saved": {
       "title": "Your saved texts",
       "ready": "Ready-made",
       "add": "Save what you wrote",
-      "done": "Saved. You can find it under Starting text.",
+      "done": "Saved. You can find it under Templates.",
       "addHint": "The client’s name and the address change by themselves next time.",
       "slashHint": "Tip: press / in an empty box to open this list.",
       "empty": "Write a message, then save it here to use it again.",
@@ -1759,13 +1777,15 @@
       "full": "You already have {{max}} saved texts. Delete one first.",
       "loadFailed": "We could not load your saved texts."
     },
-    "toStart": "Go to the start of the conversation"
+    "toStart": "Go to the start of the conversation",
+    "about": "Reply about",
+    "call": "Call",
+    "mailFailed": "The email did not go out.",
+    "mailRetry": "Send email again"
   },
   "visitTime": {
     "when": "Visit: {{when}}",
-    "set": "Set visit time",
     "setWith": "Set visit time with {{name}}",
-    "change": "Change visit time",
     "changeWith": "Change visit time with {{name}}",
     "hint": "The client gets a link to confirm or ask for another time. They do not need an account.",
     "date": "Day",
@@ -1790,7 +1810,9 @@
       "accepted": "You confirmed this time",
       "declined": "You asked for another time"
     },
-    "unusual": "This is before 8 AM or after 8 PM. Check the time before you save."
+    "unusual": "This is before 8 AM or after 8 PM. Check the time before you save.",
+    "otherDay": "Another day",
+    "otherTime": "Another time"
   },
   "client": {
     "add": "Add client",
@@ -1810,12 +1832,8 @@
       "email": "Enter a full email address, like name@example.com.",
       "home": "Choose a home."
     },
-    "profile": "Client",
     "missingTitle": "We could not find this client",
-    "missingHint": "They may have been moved to someone else. Go back to your inbox to see your clients.",
-    "messages": "Messages, visits and notes",
-    "messagesHint": "Everything from the same email address or phone number.",
-    "open": "Full client profile"
+    "missingHint": "They may have been moved to someone else. Go back to your inbox to see your clients."
   },
   "myVisit": {
     "title": "Your home visit",
@@ -1851,7 +1869,6 @@
     "linkTitle": "Homes sent",
     "opened": "The client has seen these",
     "notOpened": "The client has not seen these yet",
-    "more": "Show older homes",
     "count_one": "{{count}} home",
     "count_other": "{{count}} homes",
     "answers": {
@@ -2336,5 +2353,12 @@
     "required": "Fields marked with a red star are required.",
     "problems": "Still to complete:",
     "consent": "Permission to call or text"
+  },
+  "chat": {
+    "title": "Your conversation",
+    "invalidHint": "Links in our emails work for {{days}} days. Open the newest email from your agent, or log in to see your messages.",
+    "logIn": "Log in",
+    "keep": "This private link works for {{days}} days. Create an account with the same email to keep this conversation.",
+    "signUp": "Create account"
   }
 }

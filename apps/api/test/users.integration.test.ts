@@ -181,3 +181,27 @@ describe('tải dữ liệu cá nhân', () => {
     });
   });
 });
+
+describe('ảnh của mình', () => {
+  const PHOTO_URL = '/api/v1/users/me/photo';
+
+  it('khách nhận 401', () => http().get(PHOTO_URL).expect(401));
+
+  it('tắt chia sẻ chỉ đổi tài khoản của mình', async () => {
+    const [ann, bob] = [
+      await createUser(app, { image: 'https://lh3.googleusercontent.com/a/ann' }),
+      await createUser(app, { image: 'https://lh3.googleusercontent.com/a/bob' }),
+    ];
+    const { body } = await http()
+      .put(PHOTO_URL)
+      .set(ann.auth)
+      .send({ isShared: false })
+      .expect(200);
+    expect(body.data).toEqual({ url: 'https://lh3.googleusercontent.com/a/ann', isShared: false });
+    const other = await http().get(PHOTO_URL).set(bob.auth).expect(200);
+    expect(other.body.data).toEqual({
+      url: 'https://lh3.googleusercontent.com/a/bob',
+      isShared: true,
+    });
+  });
+});

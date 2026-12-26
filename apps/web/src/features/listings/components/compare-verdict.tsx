@@ -13,7 +13,7 @@ import {
   type Priority,
   type Verdict,
 } from '../compare';
-import { PILL } from './choice-pills';
+import { PILL } from '@/components/common/choice-pills';
 
 const FACT_ICONS = {
   best: { Icon: Check, className: 'text-primary' },

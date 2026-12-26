@@ -42,6 +42,16 @@ export const formatFullDay = (day: string, locale: Locale) =>
     new Date(day),
   );
 
+/** "Thu, Dec 24, 2026", ngăn giữa các ngày của cuộc trò chuyện. */
+export const formatChatDay = (day: string, locale: Locale) =>
+  new Intl.DateTimeFormat(FORMAT_LOCALE[locale], {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(day));
+
 /** "Dec 24", cho dòng hẹp. */
 export const formatShortDay = (day: string, locale: Locale) =>
   new Intl.DateTimeFormat(FORMAT_LOCALE[locale], {
@@ -49,6 +59,15 @@ export const formatShortDay = (day: string, locale: Locale) =>
     day: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(day));
+
+/** ["Thu", "Dec 24"], hai dòng của một nút chọn ngày. */
+export const formatWeekday = (day: string, locale: Locale) =>
+  [
+    new Intl.DateTimeFormat(FORMAT_LOCALE[locale], { weekday: 'short', timeZone: 'UTC' }).format(
+      new Date(day),
+    ),
+    formatShortDay(day, locale),
+  ] as const;
 
 /** "2:30 PM PST", theo giờ nơi có nhà. */
 export const formatClock = (instant: string, timeZone: string, locale: Locale) =>

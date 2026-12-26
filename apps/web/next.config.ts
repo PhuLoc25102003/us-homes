@@ -41,6 +41,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: 'https', hostname: 'images.unsplash.com' },
       { protocol: 'https', hostname: 'res.cloudinary.com' },
+      // Ảnh tài khoản Google của khách. Trình duyệt chỉ gọi web, không gọi Google.
+      { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
       new URL('/**', photoOrigin),
       ...mlsPhotoHosts.map((hostname) => ({ protocol: 'https' as const, hostname })),
     ],

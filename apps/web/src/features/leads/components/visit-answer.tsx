@@ -55,6 +55,7 @@ interface Props {
 export function VisitAnswer({ visit, reply, inList = false }: Props) {
   const { t } = useTranslation();
   const id = useId();
+  const { startsAt } = visit;
   const [isAsking, setIsAsking] = useState(false);
   const [note, setNote] = useState(visit.replyNote);
   const failed = <FieldError>{reply.isError ? t('myVisit.failed') : null}</FieldError>;
@@ -65,7 +66,10 @@ export function VisitAnswer({ visit, reply, inList = false }: Props) {
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          reply.mutate({ reply: 'declined', note }, { onSuccess: () => setIsAsking(false) });
+          reply.mutate(
+            { reply: 'declined', note, startsAt },
+            { onSuccess: () => setIsAsking(false) },
+          );
         }}
       >
         <Field>
@@ -95,7 +99,7 @@ export function VisitAnswer({ visit, reply, inList = false }: Props) {
     <Button
       size={inList ? 'default' : 'lg'}
       loading={reply.isPending}
-      onClick={() => reply.mutate({ reply: 'accepted', note: '' })}
+      onClick={() => reply.mutate({ reply: 'accepted', note: '', startsAt })}
     >
       {t('myVisit.accept')}
     </Button>

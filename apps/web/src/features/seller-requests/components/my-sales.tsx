@@ -164,7 +164,7 @@ export function MySales() {
         </Button>
       }
     >
-      {(sale) => <Conversation {...sale} noMessage={t('mySale.asked')} isFollowed />}
+      {(sale) => <Conversation {...sale} asked={t('mySale.asked')} />}
     </MessageSplit>
   );
 }

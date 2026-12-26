@@ -1,6 +1,6 @@
 'use client';
 
-import { OVERVIEW_ROWS, type Lead } from '@homes/shared';
+import { OVERVIEW_ROWS, type Lead, type Thread } from '@homes/shared';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccountError } from '@/components/common/account-error';
@@ -12,19 +12,36 @@ import { formatDay, formatVisit } from '@/lib/format-day';
 import { routes } from '@/lib/routes';
 import { useLocale } from '@/lib/use-locale';
 import { useLocalePath } from '@/lib/use-locale-path';
-import { useLeads, useTours } from '../hooks';
+import { useThreads, useTours } from '../hooks';
 
-interface Props {
+interface Client {
+  id: string;
+  name: string;
+  address: string;
+  aside: ReactNode;
+}
+
+interface Props<T extends Lead | Thread> {
   title: string;
   hint: string;
   href: string;
   moreLabel: string;
-  query: ReturnType<typeof useLeads> | ReturnType<typeof useTours>;
-  asideOf: (lead: Lead) => ReactNode;
+  query: Pick<ReturnType<typeof useThreads>, 'isPending' | 'error'> & {
+    data?: { pages: { data: T[] }[] };
+    refetch: () => unknown;
+  };
+  rowOf: (item: T) => Client;
 }
 
 /** Không có ai thì không hiện: dải đầu trang đã nói rõ còn bao nhiêu người chờ. */
-function ClientPanel({ title, hint, href, moreLabel, query, asideOf }: Props) {
+function ClientPanel<T extends Lead | Thread>({
+  title,
+  hint,
+  href,
+  moreLabel,
+  query,
+  rowOf,
+}: Props<T>) {
   const { t } = useTranslation();
   if (query.isPending) {
     return (
@@ -33,23 +50,32 @@ function ClientPanel({ title, hint, href, moreLabel, query, asideOf }: Props) {
       </LoadingState>
     );
   }
-  if (query.isError) {
-    return <AccountError error={query.error} onRetry={() => void query.refetch()} />;
+  if (!query.data) {
+    return (
+      <AccountError
+        error={query.error ?? new Error('No data')}
+        onRetry={() => void query.refetch()}
+      />
+    );
   }
   const clients = query.data.pages[0]?.data ?? [];
   if (clients.length === 0) return null;
   return (
     <ListPanel title={title} hint={hint} more={{ href, label: moreLabel }}>
-      {clients.slice(0, OVERVIEW_ROWS).map((lead) => (
-        <PanelRow key={lead.id} href={href} name={lead.name} aside={asideOf(lead)}>
-          <p className="mt-1 text-small break-words text-text-muted">
-            {`${lead.listing.addressLine}, ${lead.listing.city}`}
-          </p>
-        </PanelRow>
-      ))}
+      {clients
+        .slice(0, OVERVIEW_ROWS)
+        .map(rowOf)
+        .map(({ id, name, address, aside }) => (
+          <PanelRow key={id} href={href} name={name} aside={aside}>
+            <p className="mt-1 text-small break-words text-text-muted">{address}</p>
+          </PanelRow>
+        ))}
     </ListPanel>
   );
 }
+
+/** Các căn khách này hỏi, gọn trong một dòng. */
+const homesOf = ({ leads }: Thread) => leads.map(({ listing }) => listing.addressLine).join(', ');
 
 /** Khách mua chưa được trả lời, mới nhất trước. */
 export function WaitingClients() {
@@ -61,8 +87,12 @@ export function WaitingClients() {
       hint={t('overview.clientsHint')}
       href={`${toPath(routes.inbox)}?status=new`}
       moreLabel={t('overview.allClients')}
-      query={useLeads({ status: 'new' })}
-      asideOf={({ createdAt }) => <LocalTime value={createdAt} dateOnly />}
+      query={useThreads({ status: 'new' })}
+      rowOf={(thread) => ({
+        ...thread,
+        address: homesOf(thread),
+        aside: <LocalTime value={thread.lastAt} dateOnly />,
+      })}
     />
   );
 }
@@ -79,13 +109,16 @@ export function NextTours() {
       href={toPath(routes.calendarVisits())}
       moreLabel={t('overview.allTours')}
       query={useTours(undefined)}
-      asideOf={({ tour, tourDate, tourPart }) =>
-        tour
+      rowOf={({ id, name, listing, tour, tourDate, tourPart }) => ({
+        id,
+        name,
+        address: `${listing.addressLine}, ${listing.city}`,
+        aside: tour
           ? formatVisit(tour, locale)
           : tourDate && tourPart
             ? `${formatDay(tourDate, locale)}, ${t(`tour.parts.${tourPart}`).toLowerCase()}`
-            : null
-      }
+            : null,
+      })}
     />
   );
 }
@@ -101,8 +134,12 @@ export function DueClients() {
       hint={t('overview.dueHint')}
       href={`${toPath(routes.inbox)}?due=today`}
       moreLabel={t('overview.allDue')}
-      query={useLeads({ due: 'today' })}
-      asideOf={({ remindOn }) => (remindOn ? formatDay(remindOn, locale) : null)}
+      query={useThreads({ due: 'today' })}
+      rowOf={(thread) => ({
+        ...thread,
+        address: homesOf(thread),
+        aside: thread.remindOn ? formatDay(thread.remindOn, locale) : null,
+      })}
     />
   );
 }

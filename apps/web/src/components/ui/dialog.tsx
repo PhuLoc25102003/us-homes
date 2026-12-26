@@ -33,7 +33,7 @@ export function DialogContent({
       <DialogPrimitive.Overlay className="modal-fade fixed inset-0 z-40 bg-overlay" />
       <DialogPrimitive.Content
         className={cn(
-          'modal-panel fixed inset-0 z-40 m-auto h-fit max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface px-6 py-8 shadow-md outline-none sm:px-10 sm:py-9',
+          'modal-panel fixed inset-0 z-40 m-auto h-fit max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto overscroll-contain scrollbar-gutter-both rounded-2xl border border-border bg-surface px-6 py-8 shadow-md outline-none sm:px-10 sm:py-9',
           hasClose && '[&>h2]:pe-8',
           className,
         )}
@@ -53,6 +53,40 @@ export function DialogContent({
             </Button>
           </DialogClose>
         ) : null}
+      </DialogPrimitive.Content>
+    </DialogPrimitive.Portal>
+  );
+}
+
+/** Ngăn kéo: điện thoại trượt lên từ đáy, màn rộng trượt vào từ mép cuối. Có sẵn nút đóng. */
+export function SheetContent({
+  children,
+  className,
+  ...props
+}: ComponentProps<typeof DialogPrimitive.Content>) {
+  const { t } = useTranslation();
+  return (
+    <DialogPrimitive.Portal>
+      <DialogPrimitive.Overlay className="modal-fade fixed inset-0 z-40 bg-overlay" />
+      <DialogPrimitive.Content
+        aria-describedby={undefined}
+        className={cn(
+          'sheet-panel fixed inset-x-0 bottom-0 z-40 flex max-h-[88dvh] flex-col overflow-y-auto overscroll-contain scrollbar-gutter-stable rounded-t-2xl bg-surface shadow-md outline-none sm:inset-x-auto sm:inset-y-0 sm:end-0 sm:max-h-none sm:w-full sm:max-w-md sm:rounded-none',
+          className,
+        )}
+        {...props}
+      >
+        {children}
+        <DialogClose asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t('login.close')}
+            className="absolute end-3 top-3"
+          >
+            <X aria-hidden className="size-5" />
+          </Button>
+        </DialogClose>
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   );

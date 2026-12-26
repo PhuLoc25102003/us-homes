@@ -16,7 +16,7 @@ export function NewMail({
   of,
   listsKey,
 }: {
-  of: Extract<keyof InboxCounts, 'leads' | 'sellerRequests'>;
+  of: Extract<keyof InboxCounts, 'unreadLeads' | 'unreadSellerRequests'>;
   /** Các danh sách cần tải lại khi bấm xem. */
   listsKey: QueryKey;
 }) {

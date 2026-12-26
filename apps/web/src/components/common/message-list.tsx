@@ -1,11 +1,13 @@
 'use client';
 
-import { ArrowLeft, ArrowUp } from 'lucide-react';
+import { ArrowLeft, ArrowUp, PanelRightClose, PanelRightOpen } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogTitle, DialogTrigger, SheetContent } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { readSideHidden, rememberSideHidden } from '@/lib/side-panel';
 import { cn } from '@/lib/utils';
 import { AccountError } from './account-error';
 import { FRAME, LIST_ROW } from './frame';
@@ -134,16 +136,26 @@ export function MessageItem({ className, children }: { className?: string; child
 interface SplitProps<T> extends StatesProps<T> {
   /** Ô tìm và bộ lọc, đứng đầu cột danh sách để cuộc trò chuyện có trọn chiều cao. */
   tools?: ReactNode;
-  /** Gom các tin của cùng một người thành một dòng. Trống thì mỗi tin một dòng. */
-  groupBy?: (items: T[]) => T[][];
+  /** Các mã mở được dòng này từ URL, mã đầu là mã sẽ ghi lên URL. Mặc định là `id`. */
+  idsOf?: (item: T) => string[];
+  /** Tin trên URL chưa có trong danh sách thì tải tiếp để tìm. Tắt khi nơi gọi tự lấy tin đó. */
+  looksFurther?: boolean;
   /** Tên của tin đang mở, cho trình đọc màn hình. */
   nameOf: (item: T) => string;
-  /** Vài dòng tóm tắt, nằm trong một nút. `group` là mọi tin của dòng đó. */
-  row: (item: T, group: T[]) => ReactNode;
-  /** Tên và căn nhà của tin đang mở. Đứng yên khi nội dung cuộn. `open` chuyển sang tin khác trong nhóm. */
-  head: (item: T, group: T[], open: (id: string) => void) => ReactNode;
+  /** Vài dòng tóm tắt, nằm trong một nút. */
+  row: (item: T) => ReactNode;
+  /** Tên và căn nhà của tin đang mở. Đứng yên khi nội dung cuộn. */
+  head: (item: T) => ReactNode;
   /** Ô nhập hay hàng nút trả lời. Đứng yên ở đáy khi nội dung cuộn. */
   foot?: (item: T) => ReactNode;
+  /** Thông tin đi kèm: cột thứ ba khi đủ rộng, hẹp hơn thì mở bằng nút ở đầu cuộc trò chuyện. */
+  side?: {
+    label: string;
+    hideLabel: string;
+    /** Người này đã ẩn cột ở lần trước: đọc từ cookie ở server. */
+    isHiddenAtFirst: boolean;
+    content: (item: T) => ReactNode;
+  };
   children: (item: T) => ReactNode;
 }
 
@@ -165,16 +177,11 @@ function trackTop(node: HTMLElement | null) {
   return () => layout.disconnect();
 }
 
-interface BackToStartProps {
-  /** Vạch đo ở đầu nội dung. Là ref để mở một tin không phải vẽ lại cả hộp thư. */
-  top: RefObject<HTMLElement | null>;
-  children: ReactNode;
-}
-
 /**
- * Về đầu cuộc trò chuyện. Chỉ hiện khi đã lướt qua khỏi đầu một đoạn. Đứng ngay trên ô trả lời, `children`.
+ * Về đầu cuộc trò chuyện. Chỉ hiện khi đã lướt qua khỏi đầu một đoạn. Nổi ở mép trên của khung, nên không
+ * che lời mới nhất. `top` là vạch đo ở đầu nội dung.
  */
-function WithBackToStart({ top, children }: BackToStartProps) {
+function BackToStart({ top }: { top: RefObject<HTMLElement | null> }) {
   const { t } = useTranslation();
   const [isFar, setIsFar] = useState(false);
   useEffect(() => {
@@ -192,36 +199,98 @@ function WithBackToStart({ top, children }: BackToStartProps) {
     frame?.scrollTo({ top: 0 });
     frame?.focus({ preventScroll: true });
   };
+  if (!isFar) return null;
   return (
-    <>
-      {isFar ? (
-        <Button
-          variant="secondary"
-          size="icon"
-          aria-label={t('reply.toStart')}
-          onClick={goToStart}
-          className="absolute end-4 -top-14 bg-surface shadow-md sm:end-6"
-        >
-          <ArrowUp aria-hidden className="size-5" />
-        </Button>
+    <div className="relative z-10 h-0">
+      <Button
+        variant="secondary"
+        size="icon"
+        aria-label={t('reply.toStart')}
+        title={t('reply.toStart')}
+        onClick={goToStart}
+        className="absolute inset-x-0 top-3 mx-auto border-border shadow-md"
+      >
+        <ArrowUp aria-hidden className="size-5" />
+      </Button>
+    </div>
+  );
+}
+
+interface PaneProps {
+  label: string;
+  /** Nút quay lại, trên màn hẹp. */
+  back?: ReactNode;
+  head: ReactNode;
+  /** Nút ở cuối hàng đầu. */
+  action?: ReactNode;
+  foot?: ReactNode;
+  className?: string;
+  ref?: Ref<HTMLElement>;
+  children: ReactNode;
+}
+
+/** Khung của một cuộc trò chuyện: đầu và ô trả lời đứng yên, chỉ các lời ở giữa cuộn. */
+export function MessagePane({
+  label,
+  back,
+  head,
+  action,
+  foot,
+  className,
+  ref,
+  children,
+}: PaneProps) {
+  /** Vạch đo ở đầu nội dung. */
+  const top = useRef<HTMLSpanElement>(null);
+  return (
+    <section
+      ref={ref}
+      tabIndex={-1}
+      aria-label={label}
+      className={cn(FRAME, 'flex min-w-0 flex-col outline-none', className)}
+    >
+      <div className="flex items-start gap-2 border-b border-border bg-surface px-4 py-2 sm:px-6">
+        {back}
+        <div className="flex min-h-11 min-w-0 flex-1 flex-col justify-center">{head}</div>
+        {action}
+      </div>
+      {foot ? <BackToStart top={top} /> : null}
+      <div
+        // `relative`: ô ẩn cho trình đọc màn hình phải cuộn cùng khung, không thì nó kéo dài cả trang.
+        // Cuộn được bằng bàn phím cả khi bên trong không có nút nào.
+        role="group"
+        aria-label={label}
+        tabIndex={0}
+        className="relative flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain scrollbar-gutter-stable quiet-scrollbar px-4 py-5 -outline-offset-3 sm:px-6"
+      >
+        <span
+          ref={top}
+          aria-hidden
+          className="pointer-events-none absolute start-0 top-0 h-40 max-h-full w-px"
+        />
+        {children}
+      </div>
+      {foot ? (
+        <div className="border-t border-border bg-surface px-4 py-3 sm:px-6">{foot}</div>
       ) : null}
-      {children}
-    </>
+    </section>
   );
 }
 
 /**
- * Hộp thư hai cột cao cố định: danh sách gọn, và tin đang mở, mỗi bên cuộn riêng. Màn hẹp chỉ hiện một
- * trong hai, tin đang mở vẫn cuộn trong khung nên tên khách và ô trả lời luôn ở đó. Tin đang mở nằm
- * trên URL nên nút Back của trình duyệt quay lại danh sách.
+ * Hộp thư cao cố định: danh sách gọn, tin đang mở, và cột thông tin đi kèm nếu có `side`, mỗi bên cuộn
+ * riêng. Màn hẹp chỉ hiện danh sách hoặc tin đang mở, tin đang mở vẫn cuộn trong khung nên tên khách và ô
+ * trả lời luôn ở đó. Tin đang mở nằm trên URL nên nút Back của trình duyệt quay lại danh sách.
  */
 export function MessageSplit<T extends { id: string }>({
   tools,
-  groupBy = (items) => items.map((item) => [item]),
+  idsOf = ({ id }) => [id],
+  looksFurther = true,
   nameOf,
   row,
   head,
   foot,
+  side,
   children,
   ...states
 }: SplitProps<T>) {
@@ -234,19 +303,19 @@ export function MessageSplit<T extends { id: string }>({
   const [firstId, setFirstId] = useState<string | null>(null);
   const loaded = states.query.data?.pages.flatMap((page) => page.data) ?? [];
   if (loaded[0] && !loaded.some(({ id }) => id === firstId)) setFirstId(loaded[0].id);
+  const isOpen = (item: T) => openId !== null && idsOf(item).includes(openId);
   // Mở từ link trong thông báo mà tin nằm ở trang sau thì tải tiếp tới khi thấy.
   const { hasNextPage, isFetchingNextPage, fetchNextPage, error } = states.query;
   const isBuried =
+    looksFurther &&
     openId !== null &&
     loaded.length > 0 &&
     loaded.length < SEARCH_LIMIT &&
-    !loaded.some(({ id }) => id === openId);
+    !loaded.some(isOpen);
   const shouldLookFurther = isBuried && hasNextPage && !isFetchingNextPage && !error;
   useEffect(() => {
     if (shouldLookFurther) void fetchNextPage();
   }, [shouldLookFurther, fetchNextPage]);
-  /** Vạch đo ở đầu nội dung của tin đang mở. */
-  const top = useRef<HTMLSpanElement>(null);
   /** Nơi nhận focus sau khi bấm: tin vừa mở, hoặc dòng vừa quay lại. */
   const focusOn = useRef<string | null>(null);
   const takeFocus = (key: string) => (node: HTMLElement | null) => {
@@ -254,7 +323,18 @@ export function MessageSplit<T extends { id: string }>({
     focusOn.current = null;
     node.focus();
   };
-  const isOpened = loaded.some(({ id }) => id === openId);
+  const isOpened = loaded.some(isOpen);
+  /** Tin đang mở ngăn thông tin. Mở tin khác thì ngăn đóng lại. */
+  const [sideOf, setSideOf] = useState<string | null>(null);
+  /** Màn rộng: cột thông tin đang ẩn, nhường chỗ cho cuộc trò chuyện. */
+  const [isSideHidden, setIsSideHidden] = useState(() =>
+    typeof document === 'undefined' ? (side?.isHiddenAtFirst ?? false) : readSideHidden(),
+  );
+  const toggleSide = (isHidden: boolean) => {
+    focusOn.current = isHidden ? 'show-side' : 'hide-side';
+    setIsSideHidden(isHidden);
+    rememberSideHidden(isHidden);
+  };
   const frame = useRef<HTMLElement>(null);
   const openFrame = (id: string) => (node: HTMLElement | null) => {
     takeFocus(`open-${id}`)(node);
@@ -265,13 +345,17 @@ export function MessageSplit<T extends { id: string }>({
     if (isOpened) frame.current?.scrollIntoView({ block: 'nearest' });
   }, [isOpened, openId]);
   const open = (id: string) => {
-    focusOn.current = `open-${id}`;
+    setSideOf(null);
+    focusOn.current = `open-${loaded.find((item) => idsOf(item).includes(id))?.id ?? id}`;
     void setOpenId(id, { history: isOpened ? 'replace' : 'push' });
   };
   return (
     <div
       ref={trackTop}
-      className="grid gap-x-6 gap-y-4 xl:h-[max(28rem,calc(100dvh-var(--split-top,12rem)-2rem))] xl:grid-cols-[20rem_minmax(0,1fr)] xl:grid-rows-[auto_minmax(0,1fr)]"
+      className={cn(
+        'grid gap-x-6 gap-y-4 xl:h-[max(28rem,calc(100dvh-var(--split-top,12rem)-2rem))] xl:grid-cols-[20rem_minmax(0,1fr)] xl:grid-rows-[auto_minmax(0,1fr)]',
+        side && !isSideHidden && '2xl:grid-cols-[20rem_minmax(0,1fr)_20rem]',
+      )}
     >
       {tools ? (
         <div
@@ -286,16 +370,13 @@ export function MessageSplit<T extends { id: string }>({
       <ListStates
         {...states}
         stateClassName={
-          tools ? 'xl:col-start-2 xl:row-span-2 xl:row-start-1' : 'xl:col-span-2 xl:row-span-2'
+          tools
+            ? '-col-end-1 xl:col-start-2 xl:row-span-2 xl:row-start-1'
+            : 'col-span-full xl:row-span-2'
         }
       >
         {(items, more) => {
-          const shown =
-            items.find(({ id }) => id === openId) ??
-            items.find(({ id }) => id === firstId) ??
-            items[0]!;
-          const groups = groupBy(items);
-          const group = groups.find((members) => members.includes(shown)) ?? [shown];
+          const shown = items.find(isOpen) ?? items.find(({ id }) => id === firstId) ?? items[0]!;
           return (
             <>
               <div
@@ -306,74 +387,125 @@ export function MessageSplit<T extends { id: string }>({
                 )}
               >
                 {/* Nút xem thêm nằm trong khung cuộn: lướt gần hết danh sách mới tải tiếp. */}
-                <div className={cn(FRAME, 'relative xl:overflow-y-auto xl:overscroll-contain')}>
+                <div
+                  className={cn(
+                    FRAME,
+                    'relative xl:overflow-y-auto xl:overscroll-contain quiet-scrollbar xl:scrollbar-gutter-stable',
+                  )}
+                >
                   <ul>
-                    {groups.map((members) => {
-                      const first = members[0]!;
-                      return (
-                        <li key={first.id} className="border-b border-border last:border-b-0">
-                          <button
-                            type="button"
-                            ref={takeFocus(`row-${first.id}`)}
-                            aria-current={members === group || undefined}
-                            onClick={() => open(first.id)}
-                            className="flex w-full flex-col gap-1 px-4 py-3 text-start -outline-offset-3 transition-colors hover:bg-surface-muted xl:aria-[current]:bg-primary-soft"
-                          >
-                            {row(first, members)}
-                          </button>
-                        </li>
-                      );
-                    })}
+                    {items.map((item) => (
+                      <li key={item.id} className="border-b border-border last:border-b-0">
+                        <button
+                          type="button"
+                          ref={takeFocus(`row-${item.id}`)}
+                          aria-current={item === shown || undefined}
+                          onClick={() => open(idsOf(item)[0] ?? item.id)}
+                          className="flex w-full flex-col gap-1 px-4 py-3 text-start -outline-offset-3 transition-colors hover:bg-surface-muted xl:aria-[current]:bg-primary-soft"
+                        >
+                          {row(item)}
+                        </button>
+                      </li>
+                    ))}
                   </ul>
                   {more ? <div className="flex justify-center p-4">{more}</div> : null}
                 </div>
               </div>
-              <section
+              <MessagePane
                 key={shown.id}
                 ref={openFrame(shown.id)}
-                tabIndex={-1}
-                aria-label={nameOf(shown)}
+                label={nameOf(shown)}
                 className={cn(
-                  FRAME,
-                  'flex min-w-0 flex-col outline-none max-xl:h-[max(26rem,calc(100dvh-6rem-var(--above-bottom-nav,1rem)))] xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:min-h-0',
+                  'max-xl:h-[max(26rem,calc(100dvh-6rem-var(--above-bottom-nav,1rem)))] xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:min-h-0',
                   !isOpened && 'max-xl:hidden',
                 )}
-              >
-                <div className="border-b border-border bg-surface px-4 pt-3 pb-1 sm:px-6">
+                back={
                   <Button
                     variant="ghost"
-                    className="-ms-3 self-start xl:hidden"
+                    size="icon"
+                    aria-label={t('inbox.back')}
+                    className="-ms-3 shrink-0 xl:hidden"
                     onClick={() => {
-                      focusOn.current = `row-${group[0]!.id}`;
+                      focusOn.current = `row-${shown.id}`;
                       void setOpenId(null);
                     }}
                   >
                     <ArrowLeft aria-hidden className="size-5 rtl:rotate-180" />
-                    {t('inbox.back')}
                   </Button>
-                  {head(shown, group, open)}
-                </div>
-                <div
-                  // `relative`: ô ẩn cho trình đọc màn hình phải cuộn cùng khung, không thì nó kéo dài cả trang.
-                  // Cuộn được bằng bàn phím cả khi bên trong không có nút nào.
-                  role="group"
-                  aria-label={nameOf(shown)}
+                }
+                head={head(shown)}
+                action={
+                  side ? (
+                    <>
+                      <Dialog
+                        open={sideOf === shown.id}
+                        onOpenChange={(isOpening) => setSideOf(isOpening ? shown.id : null)}
+                      >
+                        <DialogTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={side.label}
+                            title={side.label}
+                            className="shrink-0 text-text-muted 2xl:hidden"
+                          >
+                            <PanelRightOpen aria-hidden className="size-5 rtl:-scale-x-100" />
+                          </Button>
+                        </DialogTrigger>
+                        <SheetContent className="p-5 sm:p-6">
+                          <DialogTitle className="sr-only">{side.label}</DialogTitle>
+                          {side.content(shown)}
+                        </SheetContent>
+                      </Dialog>
+                      {/* Cùng một nút, nhưng màn rộng thì mở lại cột thay vì mở ngăn. */}
+                      {isSideHidden ? (
+                        <Button
+                          ref={takeFocus('show-side')}
+                          variant="ghost"
+                          size="icon"
+                          aria-label={side.label}
+                          title={side.label}
+                          className="shrink-0 text-text-muted max-2xl:hidden"
+                          onClick={() => toggleSide(false)}
+                        >
+                          <PanelRightOpen aria-hidden className="size-5 rtl:-scale-x-100" />
+                        </Button>
+                      ) : null}
+                    </>
+                  ) : null
+                }
+                foot={foot?.(shown)}
+              >
+                {children(shown)}
+              </MessagePane>
+              {side ? (
+                <section
+                  key={`side-${shown.id}`}
+                  aria-label={side.label}
                   tabIndex={0}
-                  className="relative flex min-h-0 flex-1 flex-col gap-5 px-4 py-5 -outline-offset-3 sm:px-6 overflow-y-auto overscroll-contain"
+                  className={cn(
+                    FRAME,
+                    'relative overflow-y-auto overscroll-contain scrollbar-gutter-stable quiet-scrollbar p-5 -outline-offset-3 max-2xl:hidden 2xl:col-start-3 2xl:row-span-2 2xl:row-start-1 2xl:min-h-0',
+                    // Ẩn chứ không gỡ, để ghi chú đang viết dở còn nguyên.
+                    isSideHidden && 'hidden',
+                  )}
                 >
-                  <span
-                    ref={top}
-                    aria-hidden
-                    className="pointer-events-none absolute start-0 top-0 h-40 max-h-full w-px"
-                  />
-                  {children(shown)}
-                </div>
-                {foot ? (
-                  <div className="relative border-t border-border bg-surface px-4 py-3 sm:px-6">
-                    <WithBackToStart top={top}>{foot(shown)}</WithBackToStart>
-                  </div>
-                ) : null}
-              </section>
+                  {isSideHidden ? null : (
+                    <Button
+                      ref={takeFocus('hide-side')}
+                      variant="ghost"
+                      size="icon"
+                      aria-label={side.hideLabel}
+                      title={side.hideLabel}
+                      className="absolute end-3 top-3 text-text-muted"
+                      onClick={() => toggleSide(true)}
+                    >
+                      <PanelRightClose aria-hidden className="size-5 rtl:-scale-x-100" />
+                    </Button>
+                  )}
+                  {side.content(shown)}
+                </section>
+              ) : null}
             </>
           );
         }}

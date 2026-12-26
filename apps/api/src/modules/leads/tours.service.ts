@@ -26,7 +26,7 @@ import { tryDeliver } from '../../infrastructure/mail/try-deliver';
 import { BrokeragesService } from '../brokerages/brokerages.service';
 import { leadNotFound, linkInvalid, workScopeOf } from './lead-access';
 import { LeadRepliesRepository } from './lead-replies.repository';
-import { LeadsRepository, toTour } from './leads.repository';
+import { LeadsRepository, toTour, type ClientKey } from './leads.repository';
 import { ToursRepository, type TourKey } from './tours.repository';
 
 /** Giờ đã chốt vẫn nằm trong một buổi, để danh sách hẹn xếp chung với tin chưa chốt giờ. */
@@ -135,13 +135,13 @@ export class ToursService {
   }
 
   /** Trả lời từ trang tin nhắn của khách, không cần link. */
-  replyAsClient(id: string, input: AnswerTourInput, userId: string) {
-    return this.answer({ leadId: id, userId }, input);
+  replyAsClient(leadId: string, input: AnswerTourInput, client: ClientKey) {
+    return this.answer({ leadId, client }, input);
   }
 
   private async answer(key: TourKey, input: AnswerTourInput) {
     const before = await this.tours.findInvite(key);
-    if (!before || !(await this.tours.reply(key, input))) throw linkInvalid();
+    if (!before || !(await this.tours.reply(key, before.id, input))) throw linkInvalid();
     const { id: leadId, assignee, brokerageId, listing, tourReply, tourReplyNote } = before;
     // Bấm hai lần thì agent chỉ nhận một mail.
     if (tourReply !== input.reply || tourReplyNote !== input.note) {

@@ -371,7 +371,8 @@
     "placeholder": "Cette page est provisoire. Remplacez-la par un texte relu par votre avocat avant le lancement.",
     "gpc": "Nous respectons le signal Global Privacy Control.",
     "gpcOn": "Votre navigateur envoie ce signal.",
-    "gpcOff": "Votre navigateur n’envoie pas ce signal. Certains navigateurs permettent de l’activer dans leurs réglages de confidentialité."
+    "gpcOff": "Votre navigateur n’envoie pas ce signal. Certains navigateurs permettent de l’activer dans leurs réglages de confidentialité.",
+    "photo": "Si vous vous connectez avec Google, nous conservons votre photo de profil. Les agents ne la voient qu’après vous avoir répondu, et vous pouvez la masquer dans les paramètres de votre compte."
   },
   "area": {
     "title": "Maisons à vendre à {{place}}",
@@ -850,9 +851,22 @@
     "emailCopied": "Adresse e-mail copiée.",
     "emailCopyFailed": "Impossible de copier l’adresse. Sélectionnez-la et copiez-la à la main.",
     "newMail": "Nouveaux messages. Les afficher",
-    "otherMessages": "Messages de {{name}}",
-    "moreFromClient_one": "{{count}} autre message",
-    "moreFromClient_other": "{{count}} autres messages"
+    "hasAccount": "A un compte",
+    "guest": "Visiteur, les réponses partent par courriel",
+    "guestNoEmail": "Visiteur, sans courriel",
+    "samePhone": "Une autre personne a utilisé le même numéro. Il s’agit peut-être du même client.",
+    "older": "Afficher les messages plus anciens",
+    "about": "Au sujet de {{address}}",
+    "askedAbout": "Demande au sujet de",
+    "unverified": "Envoyé sans connexion. Vérifiez qu’il s’agit bien de cette personne avant de partager des renseignements privés.",
+    "answered": "Votre équipe :",
+    "unread": "Non lu",
+    "clientInfo": "Infos du client",
+    "hideClientInfo": "Masquer les infos du client",
+    "homesAsked_one": "{{count}} maison demandée",
+    "homesAsked_other": "{{count}} maisons demandées",
+    "moreHomes_one": "et {{count}} autre maison",
+    "moreHomes_other": "et {{count}} autres maisons"
   },
   "profile": {
     "photoTitle": "Photo",
@@ -963,7 +977,14 @@
     "safety": "Sécurité du compte",
     "safetyTip": "Activez la connexion en deux étapes, pour qu’un mot de passe volé ne suffise pas pour entrer.",
     "passwordSet": "Défini",
-    "devices": "Appareils connectés"
+    "devices": "Appareils connectés",
+    "photo": "Votre photo",
+    "photoHint": "Elle provient de votre compte Google. Un agent ne la voit qu’après vous avoir répondu.",
+    "photoHide": "Masquer ma photo",
+    "photoShow": "Afficher ma photo",
+    "photoShown": "Les agents qui vous ont répondu voient cette photo.",
+    "photoHidden": "Les agents ne voient que vos initiales.",
+    "photoFailed": "Nous n’avons pas pu enregistrer la modification. Veuillez réessayer."
   },
   "twoFactor": {
     "title": "Entrez votre code",
@@ -1670,7 +1691,7 @@
   },
   "sent": {
     "title": "Vos messages",
-    "intro": "Vos conversations avec les agents et les maisons qu’ils ont choisies pour vous. Nous vous envoyons aussi chaque réponse par e-mail.",
+    "intro": "Vos conversations avec les agents et les maisons qu’ils ont choisies pour vous. Nous vous envoyons par courriel les réponses que vous n’avez pas lues ici.",
     "emptyTitle": "Pas encore de message",
     "emptyHint": "Ouvrez une maison et écrivez à son agent en étant connecté. Votre message et les réponses apparaissent ici.",
     "tour": "Vous avez demandé une visite le {{day}}, {{part}}",
@@ -1712,7 +1733,6 @@
   },
   "reply": {
     "writeTo": "Écrire une réponse à {{name}}",
-    "hint": "Nous l’envoyons par e-mail. Les réponses à cet e-mail arrivent dans votre propre boîte.",
     "pick": "Texte de départ",
     "hello": "Bonjour {{name}},",
     "sms": "Ouvrir dans les SMS",
@@ -1739,10 +1759,8 @@
       }
     },
     "hintNoEmail": "Ce client n’a pas laissé d’e-mail : envoyez-le depuis votre téléphone.",
-    "sentOnSite": "{{name}} peut lire ceci dans ses messages sur le site. L’e-mail n’est pas parti.",
     "cut": "Les {{shown}} réponses les plus récentes sur {{total}}",
     "formerStaff": "Ancien membre de l’équipe",
-    "more": "Plus",
     "moreOf": "Autres façons de répondre à {{name}}",
     "saved": {
       "title": "Vos textes enregistrés",
@@ -1759,13 +1777,15 @@
       "full": "Vous avez déjà {{max}} textes enregistrés. Supprimez-en un d’abord.",
       "loadFailed": "Impossible de charger vos textes enregistrés."
     },
-    "toStart": "Aller au début de la conversation"
+    "toStart": "Aller au début de la conversation",
+    "about": "Répondre au sujet de",
+    "call": "Appeler",
+    "mailFailed": "Le courriel n’est pas parti.",
+    "mailRetry": "Renvoyer le courriel"
   },
   "visitTime": {
     "when": "Visite : {{when}}",
-    "set": "Fixer l’heure de visite",
     "setWith": "Fixer l’heure de visite avec {{name}}",
-    "change": "Changer l’heure de visite",
     "changeWith": "Changer l’heure de visite avec {{name}}",
     "hint": "Le client reçoit un lien pour confirmer ou demander un autre horaire. Il n’a pas besoin de compte.",
     "date": "Jour",
@@ -1790,7 +1810,9 @@
       "accepted": "Vous avez confirmé cet horaire",
       "declined": "Vous avez demandé un autre horaire"
     },
-    "unusual": "C’est avant 8 h ou après 20 h. Vérifiez l’heure avant d’enregistrer."
+    "unusual": "C’est avant 8 h ou après 20 h. Vérifiez l’heure avant d’enregistrer.",
+    "otherDay": "Un autre jour",
+    "otherTime": "Une autre heure"
   },
   "client": {
     "add": "Ajouter un client",
@@ -1810,12 +1832,8 @@
       "email": "Entrez une adresse e-mail complète, comme nom@example.com.",
       "home": "Choisissez une maison."
     },
-    "profile": "Client",
     "missingTitle": "Client introuvable",
-    "missingHint": "Il a peut-être été confié à quelqu’un d’autre. Retournez à la boîte de réception pour voir vos clients.",
-    "messages": "Messages, visites et notes",
-    "messagesHint": "Tout ce qui vient de la même adresse e-mail ou du même numéro de téléphone.",
-    "open": "Fiche complète du client"
+    "missingHint": "Il a peut-être été confié à quelqu’un d’autre. Retournez à la boîte de réception pour voir vos clients."
   },
   "myVisit": {
     "title": "Votre visite",
@@ -1851,7 +1869,6 @@
     "linkTitle": "Maisons envoyées",
     "opened": "Le client les a vues",
     "notOpened": "Le client ne les a pas encore vues",
-    "more": "Afficher les maisons plus anciennes",
     "count_one": "{{count}} maison",
     "count_other": "{{count}} maisons",
     "answers": {
@@ -2336,5 +2353,12 @@
     "required": "Les champs marqués d’une étoile rouge sont obligatoires.",
     "problems": "Reste à compléter :",
     "consent": "Accord pour appels ou SMS"
+  },
+  "chat": {
+    "title": "Votre conversation",
+    "invalidHint": "Les liens de nos courriels fonctionnent pendant {{days}} jours. Ouvrez le plus récent courriel de votre agent, ou connectez-vous pour voir vos messages.",
+    "logIn": "Se connecter",
+    "keep": "Ce lien privé fonctionne pendant {{days}} jours. Créez un compte avec le même courriel pour conserver cette conversation.",
+    "signUp": "Créer un compte"
   }
 }

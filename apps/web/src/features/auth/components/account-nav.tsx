@@ -375,7 +375,7 @@ export function AccountNav({
         {/* Luôn rộng 15rem, nằm dưới phần nội dung. Thu gọn là nội dung trượt đè lên phần tên. */}
         <div className="h-full w-60 bg-surface">
           {/* Header cao 76 px. Màn thấp thì menu tự cuộn, không bị cắt mục cuối. */}
-          <div className="sticky top-19 flex max-h-[calc(100dvh-4.75rem)] flex-col gap-6 overflow-x-hidden overflow-y-auto px-3 py-8">
+          <div className="sticky top-19 flex max-h-[calc(100dvh-4.75rem)] flex-col gap-6 overflow-x-hidden overflow-y-auto quiet-scrollbar px-3 py-8">
             {/* Tên vẫn giữ chỗ khi ẩn, để các hình bên dưới không nhảy lên xuống. */}
             <div className="relative min-h-11 shrink-0">
               <div

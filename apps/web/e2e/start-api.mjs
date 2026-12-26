@@ -12,7 +12,8 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
 const port = process.env.E2E_API_PORT ?? '4100';
 const base = process.env.DATABASE_URL ?? 'postgresql://homes:homes@localhost:5432/homes';
 const url = new URL(base);
-url.pathname = '/homes_e2e';
+// Đặt tên khác để chạy trên database trống, như CI, mà không phải xoá dữ liệu của các lần chạy trước.
+url.pathname = `/${process.env.E2E_DATABASE ?? 'homes_e2e'}`;
 const env = {
   ...process.env,
   PORT: port,

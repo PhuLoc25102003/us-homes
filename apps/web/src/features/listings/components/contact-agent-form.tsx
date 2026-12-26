@@ -24,7 +24,7 @@ import { useMe } from '@/lib/use-me';
 import { localDay } from '@/lib/utils';
 import { useCreateLead } from '../hooks';
 import { OPEN_HOUSE_ANCHOR, useIsOpenHouseGuest } from '../open-house-guest';
-import { ChoicePills } from './choice-pills';
+import { ChoicePills } from '@/components/common/choice-pills';
 
 /** Câu người mua hay quên hỏi. Hỏi về căn nhà, không hỏi về khu dân cư (luật Fair Housing). */
 const QUESTIONS = ['available', 'offers', 'repairs', 'reason'] as const;

@@ -2,7 +2,7 @@ import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
 import { PageHeading } from '@/components/common/page-heading';
 import { SentMessages } from '@/features/leads/components/sent-messages';
-import { sentMessagesOptions } from '@/features/leads/queries';
+import { clientThreadsOptions } from '@/features/leads/queries';
 import { sessionApi } from '@/lib/api/server';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
@@ -22,7 +22,7 @@ export default async function SentMessagesPage({
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
   const queryClient = getQueryClient();
-  await queryClient.prefetchInfiniteQuery(sentMessagesOptions(await sessionApi()));
+  await queryClient.prefetchInfiniteQuery(clientThreadsOptions(await sessionApi()));
   return (
     <>
       <PageHeading title={t('sent.title')} intro={t('sent.intro')} />

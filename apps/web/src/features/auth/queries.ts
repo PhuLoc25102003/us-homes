@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import type { AuthUser, Device, MfaStatus, OAuthProvider, Passkey } from '@homes/shared';
+import type { AuthUser, Device, MfaStatus, MyPhoto, OAuthProvider, Passkey } from '@homes/shared';
 import { env } from '@/env';
 import { accountKey } from '@/lib/api/account-key';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
@@ -14,7 +14,19 @@ export const authKeys = {
   mfa: [...accountKey, 'mfa'] as const,
   passkeys: [...accountKey, 'passkeys'] as const,
   devices: [...accountKey, 'devices'] as const,
+  photo: [...accountKey, 'photo'] as const,
 };
+
+export function photoOptions(api: Api) {
+  return queryOptions({
+    queryKey: authKeys.photo,
+    queryFn: async (): Promise<MyPhoto> => {
+      const { data, error, response } = await api.GET('/api/v1/users/me/photo');
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+  });
+}
 
 export function mfaOptions(api: Api) {
   return queryOptions({

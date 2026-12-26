@@ -24,6 +24,7 @@ import { MfaSection } from './mfa-section';
 import { NameForm } from './name-form';
 import { PasskeySection } from './passkey-section';
 import { PasswordSection } from './password-section';
+import { PhotoSection } from './photo-section';
 
 /** Đang đăng nhập bằng tài khoản nào. */
 function Identity({ user }: { user: AuthUser }) {
@@ -94,6 +95,7 @@ export function AccountSettings() {
           </SettingsSection>
         </SettingsPanel>
       )}
+      {me.data.role === 'BUYER' ? <PhotoSection name={me.data.displayName} /> : null}
       <SettingsPanel>
         <PasswordSection email={me.data.email} />
         <MfaSection />

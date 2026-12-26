@@ -21,6 +21,7 @@ export default async function Page({ params }: PageProps<'/[locale]/privacy'>) {
       <h1 className="font-display text-city font-light text-balance">{t('legal.privacy')}</h1>
       <p className="text-text-muted">{t('legal.placeholder')}</p>
       <p>{t('legal.gpc')}</p>
+      <p>{t('legal.photo')}</p>
     </div>
   );
 }

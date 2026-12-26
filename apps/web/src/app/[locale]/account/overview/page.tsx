@@ -5,8 +5,8 @@ import { isManager, isSiteSupport, meOptions } from '@/features/auth/queries';
 import { OverviewPanel } from '@/features/leads/components/overview';
 import {
   inboxCountsOptions,
-  leadsOptions,
   overviewOptions,
+  threadsOptions,
   toursOptions,
 } from '@/features/leads/queries';
 import { PopularHomes } from '@/features/listings/components/popular-homes';
@@ -53,7 +53,7 @@ export default async function OverviewPage({ params }: PageProps<'/[locale]/acco
     // Quản lý xem số của từng người, không cần tên khách.
     ...(agentId
       ? [
-          queryClient.prefetchInfiniteQuery(leadsOptions({ status: 'new' }, api)),
+          queryClient.prefetchInfiniteQuery(threadsOptions({ status: 'new' }, api)),
           queryClient.prefetchInfiniteQuery(toursOptions(undefined, api)),
         ]
       : []),

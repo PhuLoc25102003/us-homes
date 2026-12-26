@@ -3,6 +3,7 @@ import { listingPath, type ListingPage } from '@homes/shared';
 import { expect, test, type Page } from '@playwright/test';
 import { expectAccessible } from './a11y';
 import { codeFromMail, linkFromMail, logIn, logOut, signUp } from './mail';
+import { sidewaysScroll } from './sideways';
 import { totp } from './totp';
 
 /** Kiểu bản đồ rỗng, để test không phụ thuộc máy chủ tile bên ngoài. */
@@ -795,7 +796,7 @@ test('a buyer writes a note and compares saved homes', async ({ page }) => {
     box.scrollLeft = 200;
   });
   expect((await name.boundingBox())?.x).toBe(before?.x);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  expect(await sidewaysScroll(page)).toBe(0);
 
   await table
     .getByRole('button', { name: /^Stop comparing/ })
@@ -1096,10 +1097,7 @@ test.describe('phone', () => {
   ]) {
     test(`${path} does not scroll sideways`, async ({ page }) => {
       await page.goto(path);
-      const extra = await page.evaluate(
-        () => document.documentElement.scrollWidth - window.innerWidth,
-      );
-      expect(extra).toBe(0);
+      expect(await sidewaysScroll(page)).toBe(0);
     });
   }
 
@@ -1685,7 +1683,7 @@ test.describe('homes picked for the visitor', () => {
     await expect(picks).toContainText('Around Austin, TX.');
     await expect(picks.getByRole('article').first()).toContainText('Austin, TX');
     expect(await heightOf(page)).toBe(height);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+    expect(await sidewaysScroll(page)).toBe(0);
   });
 
   test('a location far from every home asks for a city', async ({ page, context }) => {
@@ -1718,7 +1716,7 @@ test.describe('homes picked for the visitor', () => {
     await page.goto('/ar');
     const picks = page.getByRole('region', { name: 'منازل مختارة لك' });
     await expect(picks.getByRole('article')).toHaveCount(3);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+    expect(await sidewaysScroll(page)).toBe(0);
     await expectAccessible(page);
   });
 });

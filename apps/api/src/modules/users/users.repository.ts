@@ -14,6 +14,7 @@ import { olderThan } from '../../common/base/pagination';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { sentByUser, THREAD_SELECT, TOUR_SELECT } from '../leads/leads.repository';
+import { mergeThread } from '../leads/place-lead.repository';
 
 const UNIQUE_VIOLATION = 'P2002';
 
@@ -82,10 +83,16 @@ export async function leaveBrokerage(
     where: { agentId: id, brokerageId },
     data: { agentId: transferToId },
   });
+  const threads = await tx.clientThread.findMany({
+    where: { leads: { some: { assignedAgentId: id, brokerageId } } },
+    select: { id: true },
+  });
   const leads = await tx.lead.updateMany({
     where: { assignedAgentId: id, brokerageId },
     data: { assignedAgentId: transferToId },
   });
+  // Khách từng nói chuyện với cả hai người thì từ nay chỉ còn một cuộc.
+  for (const thread of threads) await mergeThread(tx, thread.id);
   await tx.sellerRequest.updateMany({
     where: { assignedAgentId: id, brokerageId },
     data: { assignedAgentId: transferToId },
@@ -164,6 +171,25 @@ export class UsersRepository extends BaseRepository {
         select: ACCOUNT_SELECT,
       });
       return { account, before: before.displayName };
+    });
+  }
+
+  findPhoto(id: string) {
+    return this.prisma.user.findFirst({
+      where: { id, deletedAt: null },
+      select: { image: true, sharesPhoto: true },
+    });
+  }
+
+  async savePhoto(id: string, image: string | null): Promise<void> {
+    await this.prisma.user.updateMany({ where: { id }, data: { image } });
+  }
+
+  sharePhoto(id: string, sharesPhoto: boolean) {
+    return this.prisma.user.update({
+      where: { id },
+      data: { sharesPhoto },
+      select: { image: true, sharesPhoto: true },
     });
   }
 
@@ -347,6 +373,8 @@ export class UsersRepository extends BaseRepository {
         displayName: true,
         role: true,
         licenseNumber: true,
+        image: true,
+        sharesPhoto: true,
         createdAt: true,
         agentProfile: { select: { photoUrl: true, bio: true, isPublished: true } },
         accounts: {

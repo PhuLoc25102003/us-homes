@@ -10,6 +10,7 @@ import { Command, CommandItem, CommandList } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { fillIn, toReusable, type Subject } from '@/lib/starting-text';
 import { useRemoveSavedReply, useSavedReplies, useSaveReply } from '@/lib/use-saved-replies';
+import { ComposerTool } from './composer-tool';
 import type { Draft } from './message-composer';
 
 interface Props {
@@ -53,10 +54,11 @@ export function StartingTexts({ draft, subject, builtIn = [] }: Props) {
   return (
     <Popover open={picker.isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
-        <Button variant="secondary">
-          <TextQuote aria-hidden className="size-5 rtl:-scale-x-100" />
-          {t('reply.pick')}
-        </Button>
+        <ComposerTool
+          icon={TextQuote}
+          name={t('reply.pick')}
+          className="rtl:[&_svg]:-scale-x-100"
+        />
       </PopoverTrigger>
       <PopoverContent
         aria-label={t('reply.pick')}
@@ -117,7 +119,7 @@ export function StartingTexts({ draft, subject, builtIn = [] }: Props) {
             </CommandList>
           </Command>
         ) : (
-          <ul className="max-h-80 overflow-y-auto p-2">
+          <ul className="max-h-80 overflow-y-auto scrollbar-gutter-stable p-2">
             {own.map(({ id, text: template }) => {
               const filled = fillIn(template, subject);
               return (

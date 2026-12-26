@@ -31,7 +31,7 @@ Chấm điểm: **Lợi ích** là giúp chốt được nhiều giao dịch hơ
 
 - **Ước tính giá tự động kiểu Zestimate:** cần dữ liệu giao dịch phải mua; đoán sai thì mất lòng tin và có rủi ro pháp lý. Form hỏi giá để agent trả lời là đủ.
 - **Điểm trường học, tội phạm, dân cư quanh nhà:** dễ thành "steering", vi phạm Fair Housing. Cần luật sư duyệt trước.
-- **Chat trực tiếp, chatbot:** cần người trực. Gọi, email và hẹn xem nhà trả lời được cùng nhu cầu.
+- **Chatbot, chat cần người trực:** gọi, email và hẹn xem nhà trả lời được cùng nhu cầu. Hộp thư trông như chat (mục AB) nhưng không hứa trả lời ngay: khách không mở web thì vẫn nhận mail.
 - **Duyệt vay, tải giấy tờ tài chính:** phải giữ SSN và số tài khoản, trái quy tắc 15 trong `CLAUDE.md`.
 - **Tour 3D, video:** cần dịch vụ trả phí và nội dung do agent quay. Làm khi có khách yêu cầu.
 - **App điện thoại:** web đã chạy tốt trên điện thoại.
@@ -493,7 +493,7 @@ Người bán gửi form xong thì chỉ biết chờ điện thoại, và công
 
 **Tiêu chí**
 
-- [x] Hộp thư gom tin của cùng một khách (trùng email hoặc số điện thoại) thành một dòng, đổi giữa các tin ngay ở đầu cuộc trò chuyện. Ô trả lời nằm sẵn bên dưới, chữ viết dở được giữ khi mở tin khác rồi quay lại.
+- [x] Hộp thư gom tin của cùng một khách thành một dòng (cách gom hiện nay: mục AB). Ô trả lời nằm sẵn bên dưới, chữ viết dở được giữ khi mở tin khác rồi quay lại.
 - [x] Đã đăng nhập thì form liên hệ có sẵn tên, email; gửi xong có đường tới cuộc trò chuyện. Chưa đăng nhập thì được mời tạo tài khoản.
 - [x] Nhắn được cho agent từ trang của họ, chọn căn muốn hỏi.
 - [x] Khách và chủ nhà nhắn tối đa 20 lời mỗi phút, đủ cho người gõ từng câu ngắn.
@@ -543,3 +543,21 @@ Người nhận: người mua, kể cả chưa đăng nhập.
 - Quyền riêng tư và Fair Housing: `docs/04-security.md`, mục "Vị trí của khách".
 
 **Không làm:** đoán vị trí từ địa chỉ IP, theo dõi vị trí liên tục, lưu vị trí vào tài khoản.
+
+## AB. Hộp thư kiểu trò chuyện
+
+Người nhận: agent, quản lý và người mua.
+
+**Tiêu chí**
+
+- [x] Một khách hỏi nhiều căn của cùng một agent thì là một cuộc trò chuyện, theo thứ tự thời gian, có ngăn ngày. Mỗi câu hỏi kèm ảnh, giá và địa chỉ căn nhà. Trả lời một lần là hết chờ ở mọi căn.
+- [x] Khách hỏi nhà của hai agent thì là hai cuộc. Chuyển khách là chuyển cả cuộc.
+- [x] Cùng tài khoản hoặc cùng email thì gộp. Chỉ trùng số điện thoại thì gợi ý "có thể cùng khách".
+- [x] Cột thông tin: cách liên hệ, từng căn đã hỏi với trạng thái, buổi hẹn, ghi chú và ngày gọi lại. Thay cho trang hồ sơ khách.
+- [x] Khách vãng lai: chữ cái đầu tên, trả lời qua mail; mail có link riêng 30 ngày mở đúng cuộc đó. Khách có tài khoản: ảnh Google sau khi agent trả lời lần đầu, tắt được trong cài đặt.
+- [x] Khách chỉ có số điện thoại và chưa cho nhắn tin: không có ô viết, chỉ có nút gọi.
+- [x] Vài lời gửi liền nhau chỉ thành một mail, sau khoảng một phút. Đã đọc trên web thì không gửi. Mail hỏng thì báo ngay dưới lời đó, gửi lại được.
+- [x] Chốt giờ xem nhà bằng hàng ngày và vài giờ hay dùng, vẫn nhập được giờ khác. Giờ hẹn cần cả hai bên: đổi giờ thì khách phải đồng ý lại.
+- [x] Dữ liệu nhiều: danh sách và lời cũ tải dần, chỗ đang đọc đứng yên khi tải thêm lời cũ.
+
+**Không làm:** chấm trực tuyến, "đã xem" cho lời nhắn, "đang gõ", chat nhóm. Khách trả lời bằng mail thì thư vẫn về hộp mail riêng của agent, web không giữ.

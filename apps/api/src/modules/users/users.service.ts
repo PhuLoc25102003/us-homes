@@ -55,6 +55,17 @@ export class UsersService {
     return ok({ user: toAuthUser(account) });
   }
 
+  async getPhoto({ id }: CurrentUserData) {
+    const user = await this.users.findPhoto(id);
+    if (!user) throw notFound();
+    return ok({ url: user.image, isShared: user.sharesPhoto });
+  }
+
+  async sharePhoto({ id }: CurrentUserData, isShared: boolean) {
+    const user = await this.users.sharePhoto(id, isShared);
+    return ok({ url: user.image, isShared: user.sharesPhoto });
+  }
+
   async sentMessages({ id }: CurrentUserData, query: CursorPagination) {
     const page = newestPage(await this.users.listSentMessages(id, query), query.limit);
     return {

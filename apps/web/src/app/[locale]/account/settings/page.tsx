@@ -2,7 +2,7 @@ import { PageHeading } from '@/components/common/page-heading';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
 import { AccountSettings } from '@/features/auth/components/account-settings';
-import { devicesOptions, mfaOptions, passkeysOptions } from '@/features/auth/queries';
+import { devicesOptions, mfaOptions, passkeysOptions, photoOptions } from '@/features/auth/queries';
 import { sessionApi } from '@/lib/api/server';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
@@ -26,6 +26,7 @@ export default async function SettingsPage({ params }: PageProps<'/[locale]/acco
     queryClient.prefetchQuery(mfaOptions(api)),
     queryClient.prefetchQuery(passkeysOptions(api)),
     queryClient.prefetchQuery(devicesOptions(api)),
+    queryClient.prefetchQuery(photoOptions(api)),
   ]);
   return (
     <>

@@ -1,241 +1,104 @@
 'use client';
 
-import { LEAD_EXPORT_LIMIT, type Lead } from '@homes/shared';
+import { LEAD_EXPORT_LIMIT, type Lead, type Thread } from '@homes/shared';
 import { Download } from 'lucide-react';
-import { useId, useState, type ComponentProps, type ReactNode } from 'react';
+import { parseAsString, useQueryState } from 'nuqs';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { AppLink } from '@/components/common/app-link';
-import { AssignAgent } from '@/components/common/assign-agent';
-import { Conversation } from '@/components/common/conversation';
-import { CoveringNote } from '@/components/common/covering-note';
-import { FollowUp } from '@/components/common/follow-up';
-import { ListToolbar } from '@/components/common/list-toolbar';
-import { MessageItem, MessageList, MessageSplit } from '@/components/common/message-list';
-import { MessageRow, TeamSection } from '@/components/common/message-row';
 import { AccountError } from '@/components/common/account-error';
-import { LoadingState } from '@/components/common/state-views';
+import { ListToolbar } from '@/components/common/list-toolbar';
+import { MessageSplit } from '@/components/common/message-list';
+import { LastWords, MessageRow } from '@/components/common/message-row';
+import { Avatar } from '@/components/common/person';
+import { EmptyState, LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
-import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatShortDay } from '@/lib/format-day';
-import { routes } from '@/lib/routes';
-import { useLocale } from '@/lib/use-locale';
-import { useLocalePath } from '@/lib/use-locale-path';
 import { formatNumber } from '@/lib/utils';
 import {
-  useAssignLead,
   useDownloadLeads,
-  useHomeSets,
-  useLeadFollowUp,
-  useLeads,
+  useReadThread,
+  useThread,
+  useThreads,
   useTours,
+  useTurns,
 } from '../hooks';
 import type { InboxFilter } from '../queries';
 import { AddClient } from './add-client';
-import { ContactButtons, MessageHome, MessageTour, TourLine } from './message-parts';
+import { ClientKind, ClientPanel, type LeadViewer } from './client-panel';
+import { TourLine } from './message-parts';
 import { SentHomes } from './offered-homes';
-import { ReplyDraft } from './reply-draft';
+import { MailFailed, ReplyDraft } from './reply-draft';
+import { Timeline } from './timeline';
+import { VisitCards } from './visit-cards';
 
-function LeadFollowUp({
-  id,
-  name,
-  ...rest
-}: Pick<Lead, 'id' | 'name' | 'status' | 'outcome' | 'note' | 'remindOn'>) {
-  return <FollowUp about={name} {...rest} followUp={useLeadFollowUp(id)} />;
-}
-
-function LeadAgent({ id, name, agent }: Pick<Lead, 'id' | 'name' | 'agent'>) {
-  return <AssignAgent about={name} agent={agent} assign={useAssignLead(id)} />;
-}
-
-export interface LeadViewer {
-  id: string;
-  /** Ký cuối mail trả lời. */
-  name: string;
-  /** Quản lý thấy khách của cả công ty và chuyển được cho người khác. */
-  canAssign: boolean;
-}
-
-/**
- * Tin trùng email hoặc số điện thoại là của cùng một khách, như API hiểu ở trang hồ sơ khách. Nhóm đứng
- * ở chỗ của tin mới nhất.
- */
-export function groupByClient(leads: Lead[]): Lead[][] {
-  const groups: Lead[][] = [];
-  for (const lead of leads) {
-    const { email, phone } = lead;
-    const group = groups.find((members) =>
-      members.some(
-        (member) => (email && member.email === email) || (phone && member.phone === phone),
-      ),
-    );
-    if (group) group.push(lead);
-    else groups.push([lead]);
-  }
-  return groups;
-}
-
-function LeadRow({ lead, group }: { lead: Lead; group: Lead[] }) {
+function ThreadRow({ thread }: { thread: Thread }) {
   const { t } = useTranslation();
-  const { listing, tour, tourDate, tourPart } = lead;
-  // Khách vừa viết thêm thì đó mới là điều cần đọc.
-  const latest = lead.replies[0]?.fromClient ? lead.replies[0].message : null;
-  const message = latest ?? lead.message;
-  // Tin cũ hơn còn chờ trả lời thì cả dòng vẫn là chưa trả lời.
-  const waiting = group.find(({ status }) => status === 'new');
+  const { name, photoUrl, lastAt, last, status, remindOn, isUnread, leads } = thread;
+  const [newest] = leads;
   return (
-    <MessageRow {...lead} status={waiting ? 'new' : lead.status}>
-      <span className="truncate text-small text-text-muted">
-        {`${listing.addressLine}, ${listing.city}`}
-        {group.length > 1 ? `, ${t('inbox.moreFromClient', { count: group.length - 1 })}` : null}
+    <span className="flex gap-3">
+      <Avatar name={name} photoUrl={photoUrl} className="mt-0.5" />
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <MessageRow name={name} createdAt={lastAt} {...{ status, remindOn, isUnread }}>
+          {last.message || last.homes !== null ? (
+            <LastWords
+              text={last.message || t('homeSet.count', { count: last.homes ?? 0 })}
+              fromClient={last.fromClient}
+              isUnread={isUnread}
+            />
+          ) : newest ? (
+            <TourLine {...newest} />
+          ) : null}
+          {newest ? (
+            <span className="truncate text-small text-text-muted">
+              {newest.listing.addressLine}
+              {leads.length > 1
+                ? `, ${t('inbox.moreHomes', { count: leads.length - 1 })}`
+                : `, ${newest.listing.city}`}
+            </span>
+          ) : null}
+        </MessageRow>
       </span>
-      {!latest && (tour || (tourDate && tourPart)) ? (
-        <TourLine {...lead} />
-      ) : message ? (
-        <span dir="auto" className="line-clamp-2 text-small break-words">
-          {message}
-        </span>
-      ) : null}
-    </MessageRow>
+    </span>
   );
 }
 
-/** Lời hai bên, xen các lần gửi nhà. API trả nhà đã gửi của mọi tin cùng khách, ở đây chỉ lấy của tin này. */
-function LeadThread({ lead, isFollowed }: { lead: Lead; isFollowed?: boolean }) {
-  const { t } = useTranslation();
-  const homes = useHomeSets(lead.id);
-  const sets =
-    homes.data?.pages.flatMap(({ data }) => data).filter(({ leadId }) => leadId === lead.id) ?? [];
+function ThreadHead({ thread }: { thread: Thread }) {
   return (
-    <>
-      {homes.hasNextPage ? (
-        <Button
-          variant="secondary"
-          className="self-center"
-          loading={homes.isFetchingNextPage}
-          onClick={() => void homes.fetchNextPage()}
-        >
-          {t('homeSet.more')}
-        </Button>
-      ) : null}
-      <Conversation
-        {...lead}
-        author={lead.name}
-        isFollowed={isFollowed}
-        visit={<MessageTour {...lead} />}
-        extras={sets.map((set) => ({
-          id: set.id,
-          createdAt: set.createdAt,
-          author: lead.agent?.name ?? t('reply.formerStaff'),
-          content: <SentHomes set={set} />,
-        }))}
-      />
-      {homes.isPending ? (
-        <LoadingState label={t('states.loading')}>
-          <Skeleton className="h-28" />
-        </LoadingState>
-      ) : null}
-      {homes.error && !homes.data ? (
-        <AccountError error={homes.error} onRetry={() => void homes.refetch()} />
-      ) : null}
-    </>
-  );
-}
-
-interface LeadPartProps {
-  lead: Lead;
-  viewer: LeadViewer;
-}
-
-interface LeadHeadProps {
-  lead: Lead;
-  group: Lead[];
-  open: (id: string) => void;
-}
-
-function LeadHead({ lead: { id, name, listing }, group, open }: LeadHeadProps) {
-  const { t } = useTranslation();
-  const locale = useLocale();
-  const toPath = useLocalePath();
-  const selectId = useId();
-  return (
-    <div className="flex flex-wrap items-center gap-x-4">
-      <h2 className="min-w-0 flex-auto text-h3 font-semibold break-words">{name}</h2>
-      <AppLink
-        href={toPath(routes.client(id))}
-        className="inline-flex min-h-11 items-center text-small underline"
-      >
-        {t('client.open')}
-      </AppLink>
-      <div className="-mt-2 w-full">
-        <MessageHome listing={listing} />
+    <div className="flex items-center gap-3">
+      <Avatar name={thread.name} photoUrl={thread.photoUrl} className="max-sm:hidden" />
+      <div className="min-w-0">
+        <h2 className="text-h3 font-semibold break-words">{thread.name}</h2>
+        <p className="text-small text-text-muted">
+          <ClientKind thread={thread} />
+        </p>
       </div>
-      {group.length > 1 ? (
-        <div className="w-full pb-2">
-          <label htmlFor={selectId} className="sr-only">
-            {t('inbox.otherMessages', { name })}
-          </label>
-          <Select
-            id={selectId}
-            shape="pill"
-            className="w-full"
-            value={id}
-            options={group.map((lead) => ({
-              value: lead.id,
-              label: `${formatShortDay(lead.createdAt.slice(0, 10), locale)}: ${lead.listing.addressLine}`,
-            }))}
-            onValueChange={open}
-          />
-        </div>
-      ) : null}
     </div>
   );
 }
 
-function LeadTeam({ lead, viewer }: LeadPartProps) {
-  const { id, name, agent, status, outcome, note, remindOn } = lead;
+function ThreadTimeline({ thread }: { thread: Thread }) {
+  const { t } = useTranslation();
+  const query = useTurns(thread.id);
+  useReadThread(thread);
+  const { leads } = thread;
   return (
-    <TeamSection>
-      {viewer.canAssign ? (
-        <LeadAgent id={id} name={name} agent={agent} />
-      ) : agent && agent.id !== viewer.id ? (
-        <CoveringNote name={agent.name} />
-      ) : null}
-      <LeadFollowUp {...{ id, name, status, outcome, note, remindOn }} />
-    </TeamSection>
-  );
-}
-
-/** Hộp thư: tên khách và hàng nút đứng yên, chỉ cuộc trò chuyện cuộn. */
-function LeadSplit({
-  viewer,
-  ...list
-}: { viewer: LeadViewer } & Pick<
-  ComponentProps<typeof MessageSplit<Lead>>,
-  'query' | 'tools' | 'emptyTitle' | 'emptyHint' | 'loadingLabel' | 'moreLabel'
->) {
-  return (
-    <MessageSplit
-      {...list}
-      nameOf={({ name }) => name}
-      groupBy={groupByClient}
-      row={(lead, group) => <LeadRow lead={lead} group={group} />}
-      head={(lead, group, open) => <LeadHead lead={lead} group={group} open={open} />}
-      foot={(lead) => <ReplyDraft lead={lead} sender={viewer.name} />}
+    <Timeline
+      query={query}
+      turns={query.data?.pages.flatMap(({ data }) => data)}
+      client={thread.name}
+      staff={t('reply.formerStaff')}
+      addresses={
+        leads.length > 1
+          ? new Map(leads.map(({ id, listing }) => [id, listing.addressLine]))
+          : undefined
+      }
+      homes={(set) => <SentHomes set={set} />}
+      under={(turn) => (turn.isMailFailed ? <MailFailed threadId={thread.id} turn={turn} /> : null)}
     >
-      {(lead) => (
-        <>
-          <LeadThread lead={lead} isFollowed />
-          {lead.email || lead.phone ? (
-            <div className="flex flex-wrap gap-2 max-sm:*:w-full">
-              <ContactButtons email={lead.email} phone={lead.phone} />
-            </div>
-          ) : null}
-          <LeadTeam lead={lead} viewer={viewer} />
-        </>
-      )}
-    </MessageSplit>
+      <VisitCards leads={leads} />
+    </Timeline>
   );
 }
 
@@ -271,29 +134,75 @@ export function InboxActions({ canDownload }: { canDownload: boolean }) {
   );
 }
 
+/** Thông báo và mail mở bằng mã của một tin; gợi ý trùng số điện thoại mở bằng mã của cuộc. */
+const idsOf = ({ id, leads }: Thread) => [...leads.map((lead) => lead.id), id];
+
+/** Cuộc đang mở theo URL mà không có trong phần đã tải: đứng đầu danh sách. */
+function useOpenedThread(query: ReturnType<typeof useThreads>, isFiltered: boolean) {
+  const [messageId] = useQueryState('message', parseAsString);
+  // Đang lọc hay tìm thì chỉ hiện đúng kết quả.
+  const openId = isFiltered ? null : messageId;
+  const loaded = query.data?.pages.flatMap(({ data }) => data);
+  const isListed = !openId || !loaded || loaded.some((thread) => idsOf(thread).includes(openId));
+  const opened = useThread(isListed ? null : openId);
+  const extra = isListed ? undefined : opened.data;
+  if (!extra || !query.data) return { query, isMissing: !isListed && opened.isMissing };
+  const [first, ...rest] = query.data.pages;
+  // Danh sách tải từ trước còn bản cũ của cuộc này thì chỉ giữ bản vừa lấy.
+  const others = (first?.data ?? []).filter(({ id }) => id !== extra.id);
+  return {
+    query: {
+      ...query,
+      data: { pages: [{ data: [extra, ...others] }, ...rest] },
+    },
+    isMissing: false,
+  };
+}
+
 interface LeadListProps {
   filter: InboxFilter;
   viewer: LeadViewer;
+  /** Cột thông tin khách đang ẩn, theo cookie. */
+  isInfoHidden: boolean;
   /** Ô lọc theo trạng thái và người phụ trách, nằm giữa ô tìm và danh sách. */
   children: ReactNode;
 }
 
-export function LeadList({ filter, viewer, children }: LeadListProps) {
+/** Hộp thư: mỗi khách một cuộc trò chuyện, dù họ hỏi bao nhiêu căn. */
+export function LeadList({ filter, viewer, isInfoHidden, children }: LeadListProps) {
   const { t } = useTranslation();
   const [text, setText] = useState('');
   const isFiltered = Boolean(text || filter.status || filter.agentId || filter.due);
+  const { query, isMissing } = useOpenedThread(useThreads({ ...filter, text }), isFiltered);
   return (
-    <LeadSplit
-      viewer={viewer}
-      query={useLeads({ ...filter, text })}
+    <MessageSplit
+      query={query}
+      idsOf={idsOf}
+      looksFurther={false}
       tools={
         <>
           <ListToolbar
             search={{ label: t('inbox.searchBuyers'), value: text, onCommit: setText }}
           />
           {children}
+          {isMissing ? (
+            <div role="status" className="rounded-lg bg-warning-soft p-4 text-small">
+              <p className="font-medium">{t('client.missingTitle')}</p>
+              <p>{t('client.missingHint')}</p>
+            </div>
+          ) : null}
         </>
       }
+      nameOf={({ name }) => name}
+      row={(thread) => <ThreadRow thread={thread} />}
+      head={(thread) => <ThreadHead thread={thread} />}
+      foot={(thread) => <ReplyDraft thread={thread} sender={viewer.name} />}
+      side={{
+        label: t('inbox.clientInfo'),
+        hideLabel: t('inbox.hideClientInfo'),
+        isHiddenAtFirst: isInfoHidden,
+        content: (thread) => <ClientPanel thread={thread} viewer={viewer} />,
+      }}
       emptyTitle={t(
         filter.due && !text
           ? 'inbox.dueEmptyTitle'
@@ -310,44 +219,104 @@ export function LeadList({ filter, viewer, children }: LeadListProps) {
               ? 'inbox.emptyStatusHint'
               : 'inbox.buyersEmptyHint',
       )}
+    >
+      {(thread) => <ThreadTimeline thread={thread} />}
+    </MessageSplit>
+  );
+}
+
+function TourRow({ lead }: { lead: Lead }) {
+  const { listing } = lead;
+  return (
+    <MessageRow {...lead}>
+      <span className="truncate text-small text-text-muted">
+        {`${listing.addressLine}, ${listing.city}`}
+      </span>
+      <TourLine {...lead} />
+    </MessageRow>
+  );
+}
+
+/** Cuộc trò chuyện của một buổi hẹn. Danh sách buổi hẹn chỉ có tin, nên cuộc phải tải riêng. */
+function WithThread({
+  leadId,
+  fallback = null,
+  children,
+}: {
+  leadId: string;
+  fallback?: ReactNode;
+  children: (thread: Thread) => ReactNode;
+}) {
+  const thread = useThread(leadId);
+  return thread.data ? children(thread.data) : fallback;
+}
+
+function ThreadStates({ leadId }: { leadId: string }) {
+  const { t } = useTranslation();
+  const thread = useThread(leadId);
+  if (thread.isPending) {
+    return (
+      <LoadingState label={t('states.loading')}>
+        <Skeleton className="h-28" />
+      </LoadingState>
+    );
+  }
+  if (thread.isMissing) {
+    return <EmptyState title={t('client.missingTitle')} description={t('client.missingHint')} />;
+  }
+  return (
+    <AccountError
+      error={thread.error ?? new Error('No data')}
+      onRetry={() => void thread.refetch()}
     />
   );
 }
 
 /** Các buổi hẹn từ hôm nay, gần nhất trước. */
-export function TourList({ agentId, viewer }: { agentId?: string; viewer: LeadViewer }) {
+export function TourList({
+  agentId,
+  viewer,
+  isInfoHidden,
+}: { agentId?: string } & Pick<LeadListProps, 'viewer' | 'isInfoHidden'>) {
   const { t } = useTranslation();
   return (
-    <LeadSplit
-      viewer={viewer}
+    <MessageSplit
       query={useTours(agentId)}
+      nameOf={({ name }) => name}
+      row={(lead) => <TourRow lead={lead} />}
+      head={({ id, name }) => (
+        <WithThread
+          leadId={id}
+          fallback={<h2 className="text-h3 font-semibold break-words">{name}</h2>}
+        >
+          {(thread) => <ThreadHead thread={thread} />}
+        </WithThread>
+      )}
+      foot={({ id }) => (
+        <WithThread leadId={id}>
+          {(thread) => <ReplyDraft thread={thread} sender={viewer.name} about={id} />}
+        </WithThread>
+      )}
+      side={{
+        label: t('inbox.clientInfo'),
+        hideLabel: t('inbox.hideClientInfo'),
+        isHiddenAtFirst: isInfoHidden,
+        content: ({ id }) => (
+          <WithThread leadId={id} fallback={<Skeleton className="h-72" />}>
+            {(thread) => <ClientPanel thread={thread} viewer={viewer} />}
+          </WithThread>
+        ),
+      }}
       emptyTitle={t('inbox.toursEmptyTitle')}
       emptyHint={t('inbox.toursEmptyHint')}
       loadingLabel={t('inbox.toursLoading')}
       moreLabel={t('inbox.toursMore')}
-    />
-  );
-}
-
-/** Mọi tin của cùng một khách, mới nhất trước. */
-export function ClientMessages({ id, viewer }: { id: string; viewer: LeadViewer }) {
-  const { t } = useTranslation();
-  return (
-    <MessageList
-      query={useLeads({ sameClientAs: id })}
-      emptyTitle={t('inbox.buyersEmptyTitle')}
-      emptyHint={t('inbox.buyersEmptyHint')}
     >
-      {(lead) => (
-        <MessageItem key={lead.id} className="gap-4">
-          <div>
-            <MessageHome listing={lead.listing} />
-          </div>
-          <LeadThread lead={lead} />
-          <ReplyDraft lead={lead} sender={viewer.name} />
-          <LeadTeam lead={lead} viewer={viewer} />
-        </MessageItem>
+      {({ id }) => (
+        <WithThread leadId={id} fallback={<ThreadStates leadId={id} />}>
+          {(thread) => <ThreadTimeline thread={thread} />}
+        </WithThread>
       )}
-    </MessageList>
+    </MessageSplit>
   );
 }

@@ -3,7 +3,12 @@ import { expect, type Page } from '@playwright/test';
 const MAILPIT = 'http://localhost:8025';
 
 /** Nội dung mail mới nhất gửi tới `email` có tiêu đề này, đọc từ Mailpit. */
-export async function textFromMail(page: Page, email: string, subject: string): Promise<string> {
+export async function textFromMail(
+  page: Page,
+  email: string,
+  subject: string,
+  timeout = 10_000,
+): Promise<string> {
   let text = '';
   await expect(async () => {
     const response = await page.request.get(`${MAILPIT}/view/latest.txt`, {
@@ -11,7 +16,7 @@ export async function textFromMail(page: Page, email: string, subject: string): 
     });
     expect(response.ok()).toBe(true);
     text = await response.text();
-  }).toPass({ timeout: 10_000 });
+  }).toPass({ timeout });
   return text;
 }
 

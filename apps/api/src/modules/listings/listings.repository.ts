@@ -31,6 +31,7 @@ import { BaseRepository } from '../../common/base/base.repository';
 import { contains, wordsOf } from '../../common/base/text-search';
 import { decodeCursor } from '../../common/base/pagination';
 import type { Prisma } from '../../generated/prisma/client';
+import { placeLoose } from '../leads/place-lead.repository';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { weekendIn } from './open-house-times';
 import { upcomingOpenHouses } from './open-houses.repository';
@@ -741,8 +742,10 @@ export class ListingsRepository extends BaseRepository {
               { assignee: { role: { notIn: ['AGENT', 'BROKER_ADMIN'] } } },
             ],
           },
-          data: { brokerageId: to.brokerageId, assignedAgentId: to.id },
+          // Khách của căn này nay có người lo, nên xếp lại vào cuộc trò chuyện của họ với người đó.
+          data: { brokerageId: to.brokerageId, assignedAgentId: to.id, threadId: null },
         });
+        await placeLoose(tx, { listingId: id });
       }
       return { from: before.agent };
     });

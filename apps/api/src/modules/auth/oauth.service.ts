@@ -109,6 +109,8 @@ export class OAuthService {
     const result = await this.signIn(name, { ...identity, name: fullName });
     if ('error' in result) return { url: this.loginUrl(locale, result.error) };
     if (result.account.lockedAt) return { url: this.loginUrl(locale, 'locked') };
+    // Ảnh đổi bên Google thì lần đăng nhập sau có ảnh mới. Apple không gửi ảnh, nên không xoá ảnh cũ.
+    if (name === 'google') await this.users.savePhoto(result.account.id, identity.photoUrl);
     const session = await this.sessions.start(result.account.id, request);
     return {
       url: this.pageUrl(locale, session.userId ? '/account/saved' : '/two-factor'),
