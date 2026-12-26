@@ -117,7 +117,13 @@
     "monthlyUpTo": "월 최대 {{price}}",
     "monthlyWithDown": "월 최대 {{price}}, 다운페이먼트 {{down}}",
     "show": "집 보기",
-    "showCount_other": "집 {{count}}채 보기"
+    "showCount_other": "집 {{count}}채 보기",
+    "features": "꼭 있어야 할 것",
+    "featuresHint": "선택한 항목이 모두 적힌 집만 보여 줍니다.",
+    "minGarage": "차고 자리",
+    "garageMin": "차고 {{number}}대 이상",
+    "oneStory": "단층",
+    "storiesMax": "최대 {{number}}층"
   },
   "listing": {
     "beds_other": "침실 {{count}}",
@@ -379,9 +385,16 @@
     "allStates": "모든 주"
   },
   "footer": {
+    "title": "이제 집으로 돌아갈 시간입니다.",
     "equal": "공정 주거 기회",
     "rights": "모든 권리 보유.",
-    "license": "{{state}} 면허 {{number}}"
+    "license": "{{state}} 면허 {{number}}",
+    "label": "사이트 더 보기",
+    "openHouses": "이번 주말 오픈하우스",
+    "sellYours": "내 집 시세 문의",
+    "account": "내 계정",
+    "settings": "계정 설정",
+    "allAreas": "모든 지역 보기"
   },
   "validation": {
     "required": "필수 항목입니다",
@@ -1380,7 +1393,9 @@
     "bestHint": "각 줄에서 가장 좋은 숫자를 표시합니다.",
     "best": "최고",
     "same": "모든 집이 같음:",
-    "all": "{{count}}개 모두 비교"
+    "all": "{{count}}개 모두 비교",
+    "features": "일부 집에만 있는 것",
+    "has": "있음"
   },
   "users": {
     "title": "사용자",
@@ -1991,7 +2006,11 @@
     "nameBetween": "{{name}} ({{from}}부터 {{to}}까지 휴가)",
     "visits_other": "이 기간에 예정된 방문이 {{count}}건 있습니다",
     "callBacks_other": "이 기간에 걸어야 할 전화가 {{count}}건 있습니다",
-    "formHint": "하루 또는 여러 날을 정할 수 있습니다. 마지막 날이 지나면 자동으로 업무에 복귀합니다."
+    "formHint": "하루 또는 여러 날을 정할 수 있습니다. 마지막 날이 지나면 자동으로 업무에 복귀합니다.",
+    "errors": {
+      "from": "오늘부터의 휴가 첫날을 고르세요.",
+      "until": "첫날과 같거나 그 이후의 마지막 날을 고르세요."
+    }
   },
   "results": {
     "title": "구매자 결과",
@@ -2247,5 +2266,10 @@
       "garage": "차고",
       "other": "기타 방"
     }
+  },
+  "form": {
+    "required": "빨간 별표가 있는 칸은 꼭 입력해야 합니다.",
+    "problems": "아직 입력할 항목:",
+    "consent": "전화·문자 수신 동의"
   }
 }

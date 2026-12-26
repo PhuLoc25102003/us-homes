@@ -26,6 +26,7 @@ import {
   bestIndexes,
   compareParser,
   comparablePriorities,
+  compareFeatures,
   isDifferent,
   MIN_COMPARED,
   monthlyPayment,
@@ -96,6 +97,15 @@ function useRows(homes: ListingDetail[]): Row[] {
     measured(t('compare.beds'), 'high', ({ beds }) => beds, String),
     measured(t('compare.baths'), 'high', ({ baths }) => baths, String),
     measured(t('facts.yearBuilt'), 'high', ({ yearBuilt }) => yearBuilt, String),
+    measured(t('facts.renovated'), 'high', ({ renovatedYear }) => renovatedYear, String),
+    measured(t('facts.roofYear'), 'high', ({ roofYear }) => roofYear, String),
+    measured(t('facts.garage'), 'high', ({ garageSpaces }) => garageSpaces, String),
+    // Một hay hai tầng là tuỳ người, không có bên nào tốt hơn.
+    {
+      name: t('facts.stories'),
+      values: homes.map(({ stories }) => (stories === null ? null : String(stories))),
+      best: [],
+    },
     measured(t('facts.lot'), 'high', ({ lotSqft }) => lotSqft, area),
     measured(t('facts.hoa'), 'low', ({ hoaMonthlyUsd }) => hoaMonthlyUsd, monthly),
     {
@@ -223,6 +233,8 @@ function CompareTable({
   const same = rows.flatMap(({ name, values: [value] }, index) =>
     value && !different.includes(rows[index]!) ? [`${name}: ${value}`] : [],
   );
+  const { shared, some } = compareFeatures(homes);
+  same.push(...shared.map((feature) => t(`features.names.${feature}`)));
   const tint = (home: ListingDetail) => home.id === matchId && 'bg-primary-soft';
   const personal = usePersonalRows(homes.map(({ id }) => mine.get(id)));
   return (
@@ -237,7 +249,10 @@ function CompareTable({
         role="region"
         aria-labelledby={id}
         tabIndex={0}
-        className={cn(FRAME, 'relative overflow-x-auto [&_tbody>tr:last-child>*]:border-b-0')}
+        className={cn(
+          FRAME,
+          'relative overflow-x-auto [&_tbody:last-child>tr:last-child>*]:border-b-0',
+        )}
       >
         <table className="w-full border-separate border-spacing-0">
           <caption id={id} className="sr-only">
@@ -291,6 +306,41 @@ function CompareTable({
                 ))}
               </tr>
             ))}
+          </tbody>
+          {some.length > 0 ? (
+            <tbody>
+              <tr>
+                {/* Chữ dính ở mép khi cuộn ngang; ô thì rộng cả bảng. */}
+                <th
+                  scope="rowgroup"
+                  colSpan={homes.length + 1}
+                  className={cn(CELL, 'bg-surface-muted font-semibold sm:ps-5')}
+                >
+                  <span className="sticky start-3 sm:start-5">{t('compare.features')}</span>
+                </th>
+              </tr>
+              {some.map((feature) => (
+                <tr key={feature}>
+                  <th scope="row" className={NAME_CELL}>
+                    <span className={NAME}>{t(`features.names.${feature}`)}</span>
+                  </th>
+                  {homes.map((home) => (
+                    <td key={home.id} className={cn(VALUE_CELL, tint(home))}>
+                      {home.features.includes(feature) ? (
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-primary">
+                          <Check aria-hidden className="size-4 shrink-0" />
+                          {t('compare.has')}
+                        </span>
+                      ) : (
+                        <span className="text-text-muted">{t('compare.unknown')}</span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          ) : null}
+          <tbody className="empty:hidden">
             {personal.map(({ name, values }) => (
               <tr key={name}>
                 <th scope="row" className={NAME_CELL}>

@@ -63,6 +63,7 @@ function AddOpenHouse({ listingId, state }: { listingId: string; state: string }
             id={`${id}-${name}`}
             type={type}
             {...(type === 'date' ? { min: localDay(0), max: localDay(MAX_OPEN_HOUSE_DAYS) } : {})}
+            required
             invalid={Boolean(errors[name])}
             aria-describedby={errors[name] ? `${id}-${name}-error` : undefined}
             {...form.register(name)}

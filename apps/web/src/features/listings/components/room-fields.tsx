@@ -54,6 +54,7 @@ export function RoomFields({
                   id={`${at}-${name}`}
                   inputMode="decimal"
                   autoComplete="off"
+                  required
                   invalid={Boolean(errors?.[name])}
                   aria-describedby={errors ? `${at}-error` : undefined}
                   {...register(`rooms.${index}.${name}`, { setValueAs: parseNumber })}

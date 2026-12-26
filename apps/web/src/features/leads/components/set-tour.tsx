@@ -116,6 +116,7 @@ function TourForm({ lead, onSaved }: { lead: Lead; onSaved: (sent: Sent) => void
   const field = (name: 'date' | 'time') => ({
     id: `${id}-${name}`,
     type: name,
+    required: true,
     invalid: Boolean(errors[name]),
     'aria-describedby': errors[name] ? `${id}-${name}-error` : undefined,
     ...form.register(name),

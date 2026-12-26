@@ -63,6 +63,7 @@ function QuickEditForm({ listing, onDone }: { listing: ManagedListing; onDone: (
         const priceUsd = parseNumber(price);
         if (!Number.isInteger(priceUsd) || !priceUsd || priceUsd < 1 || priceUsd > MAX_INT) {
           setIsPriceWrong(true);
+          document.getElementById(`${id}-price`)?.focus();
           return;
         }
         save.mutate(
@@ -82,6 +83,7 @@ function QuickEditForm({ listing, onDone }: { listing: ManagedListing; onDone: (
           id={`${id}-price`}
           inputMode="numeric"
           autoComplete="off"
+          required
           invalid={isPriceWrong}
           aria-describedby={isPriceWrong ? `${id}-price-error` : undefined}
           value={price}

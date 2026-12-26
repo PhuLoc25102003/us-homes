@@ -167,6 +167,19 @@ describe('SearchFilters', () => {
     expect(queries().at(-1)).toBe('?beds=3');
   });
 
+  it('mỗi đặc điểm một nhãn, bỏ một thứ thì giữ các thứ còn lại', async () => {
+    renderFilters('?features=fireplace,pool&minGarage=2');
+    open(/^Remove filter: ?Private pool/);
+    await wait(100);
+    expect(queries().at(-1)).toBe('?features=fireplace&minGarage=2');
+    open('Filters 2');
+    const dialog = within(screen.getByRole('dialog', { name: 'Filters' }));
+    expect(dialog.getByRole('checkbox', { name: 'Fireplace' })).toBeChecked();
+    fireEvent.click(dialog.getByRole('checkbox', { name: 'EV charger' }));
+    await wait(100);
+    expect(queries().at(-1)).toBe('?features=fireplace,ev_charger&minGarage=2');
+  });
+
   it('một nút mở mọi điều kiện, kèm số đang bật', () => {
     renderFilters('?beds=3&minPrice=100000&minYear=1990');
     open('Filters 3');
@@ -183,7 +196,7 @@ describe('SearchFilters', () => {
     open('Filters 2');
     const dialog = within(screen.getByRole('dialog', { name: 'Filters' }));
     expect(dialog.queryByRole('textbox', { name: 'Min price' })).not.toBeInTheDocument();
-    expect(dialog.queryByRole('radio', { name: '3+' })).not.toBeInTheDocument();
+    expect(dialog.queryByRole('group', { name: 'Beds' })).not.toBeInTheDocument();
     expect(dialog.getByRole('textbox', { name: /^Most you want to pay/ })).toHaveValue('4000');
     expect(dialog.getByRole('textbox', { name: 'Built in or after' })).toHaveValue('1990');
   });

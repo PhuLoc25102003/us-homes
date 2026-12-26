@@ -122,7 +122,13 @@
     "monthlyWithDown": "Hasta {{price}}/mes, enganche de {{down}}",
     "show": "Ver casas",
     "showCount_one": "Ver {{count}} casa",
-    "showCount_other": "Ver {{count}} casas"
+    "showCount_other": "Ver {{count}} casas",
+    "features": "Debe tener",
+    "featuresHint": "Muestra casas que indican todo lo elegido.",
+    "minGarage": "Lugares en el garaje",
+    "garageMin": "Garaje para {{number}}+ autos",
+    "oneStory": "De una planta",
+    "storiesMax": "Hasta {{number}} plantas"
   },
   "listing": {
     "beds_one": "{{count}} rec.",
@@ -391,9 +397,16 @@
     "allStates": "Todos los estados"
   },
   "footer": {
+    "title": "Es hora de volver a casa.",
     "equal": "Igualdad de oportunidades de vivienda",
     "rights": "Todos los derechos reservados.",
-    "license": "licencia {{state}} {{number}}"
+    "license": "licencia {{state}} {{number}}",
+    "label": "Más en este sitio",
+    "openHouses": "Casas abiertas este fin de semana",
+    "sellYours": "Cuánto vale su casa",
+    "account": "Su cuenta",
+    "settings": "Ajustes de la cuenta",
+    "allAreas": "Ver todas las zonas"
   },
   "validation": {
     "required": "Este campo es obligatorio",
@@ -1419,7 +1432,9 @@
     "bestHint": "marca el mejor número de cada fila.",
     "best": "mejor",
     "same": "Igual en todas las casas:",
-    "all": "Comparar las {{count}}"
+    "all": "Comparar las {{count}}",
+    "features": "Lo que solo algunas tienen",
+    "has": "Sí"
   },
   "users": {
     "title": "Usuarios",
@@ -2051,7 +2066,11 @@
     "visits_other": "Hay {{count}} visitas previstas en estos días",
     "callBacks_one": "Hay {{count}} llamada pendiente en estos días",
     "callBacks_other": "Hay {{count}} llamadas pendientes en estos días",
-    "formHint": "Un día o varios. Después del último día, todo vuelve solo a la normalidad."
+    "formHint": "Un día o varios. Después del último día, todo vuelve solo a la normalidad.",
+    "errors": {
+      "from": "Elija el primer día libre, desde hoy.",
+      "until": "Elija el último día libre, igual o posterior al primero."
+    }
   },
   "results": {
     "title": "Cómo terminaron los compradores",
@@ -2312,5 +2331,10 @@
       "garage": "Garaje",
       "other": "Otro cuarto"
     }
+  },
+  "form": {
+    "required": "Los campos con estrella roja son obligatorios.",
+    "problems": "Falta completar:",
+    "consent": "Permiso para llamar o escribir"
   }
 }

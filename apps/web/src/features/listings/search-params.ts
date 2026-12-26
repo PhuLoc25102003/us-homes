@@ -35,8 +35,11 @@ const parseAsBbox = createParser({
   eq: (a, b) => a.every((degrees, index) => degrees === b[index]),
 });
 
+type NumberFilter =
+  'minSqft' | 'minYear' | 'maxHoa' | 'minGarage' | 'maxStories' | 'maxMonthly' | 'downUsd';
+
 /** Số theo đúng giới hạn của API. Ngoài giới hạn thì coi như không lọc. */
-const parseAsFilter = (field: 'minSqft' | 'minYear' | 'maxHoa' | 'maxMonthly' | 'downUsd') =>
+const parseAsFilter = (field: NumberFilter) =>
   createParser<number>({
     parse: (value) =>
       value ? (listingFiltersSchema.shape[field].safeParse(value).data ?? null) : null,
@@ -45,6 +48,11 @@ const parseAsFilter = (field: 'minSqft' | 'minYear' | 'maxHoa' | 'maxMonthly' | 
 
 const parseAsKeyword = createParser<string>({
   parse: (value) => listingFiltersSchema.shape.keyword.safeParse(value).data ?? null,
+  serialize: String,
+});
+
+const parseAsFeatures = createParser<string>({
+  parse: (value) => listingFiltersSchema.shape.features.safeParse(value).data ?? null,
   serialize: String,
 });
 
@@ -68,6 +76,9 @@ export const searchParsers = {
   minSqft: parseAsFilter('minSqft'),
   minYear: parseAsFilter('minYear'),
   maxHoa: parseAsFilter('maxHoa'),
+  minGarage: parseAsFilter('minGarage'),
+  maxStories: parseAsFilter('maxStories'),
+  features: parseAsFeatures,
   keyword: parseAsKeyword,
   openHouse: parseAsStringLiteral(['weekend']),
   sort: parseAsStringLiteral(LISTING_SORTS).withDefault('newest'),
@@ -134,6 +145,9 @@ export const NO_FILTERS = {
   minSqft: null,
   minYear: null,
   maxHoa: null,
+  minGarage: null,
+  maxStories: null,
+  features: null,
   keyword: null,
   openHouse: null,
   bbox: null,
@@ -161,7 +175,7 @@ export function toPriceRange({ minPrice, maxPrice }: SearchState) {
 /** Đổi state trên URL thành bộ lọc gửi API, bỏ các giá trị rỗng. */
 export function toFilters(state: SearchState): ListingFilters {
   const { type, beds, baths, sort, minSqft, minYear, maxHoa, keyword, openHouse } = state;
-  const { maxMonthly, downUsd } = state;
+  const { maxMonthly, downUsd, minGarage, maxStories, features } = state;
   const { state: usState, city, zip } = toPlace(state);
   const { minPrice, maxPrice } = toPriceRange(state);
   return {
@@ -181,6 +195,9 @@ export function toFilters(state: SearchState): ListingFilters {
     ...(minSqft != null ? { minSqft } : {}),
     ...(minYear != null ? { minYear } : {}),
     ...(maxHoa != null ? { maxHoa } : {}),
+    ...(minGarage != null ? { minGarage } : {}),
+    ...(maxStories != null ? { maxStories } : {}),
+    ...(features ? { features } : {}),
     ...(keyword ? { keyword } : {}),
     ...(openHouse ? { openHouse } : {}),
   };

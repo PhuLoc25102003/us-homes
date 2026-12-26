@@ -10,6 +10,8 @@ import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
 import { useAuthPrompt } from '@/components/common/auth-prompt';
 import { useBotCheck } from '@/components/common/bot-check';
+import { FormProblems, LONG_FORM } from '@/components/common/form-problems';
+import { RequiredNote } from '@/components/common/required-note';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -49,6 +51,7 @@ export function ContactAgentForm({ listingId, homes }: Props) {
   const consentText = t('lead.consentText');
 
   const form = useForm({
+    ...LONG_FORM,
     resolver: zodResolver(createLeadSchema),
     defaultValues: {
       // Chỉ có một căn thì khỏi hỏi.
@@ -74,8 +77,9 @@ export function ContactAgentForm({ listingId, homes }: Props) {
     if (!form.getValues('name')) form.setValue('name', me.displayName);
     if (!form.getValues('email')) form.setValue('email', me.email);
   }, [me, form]);
-  const { errors, isDirty, isSubmitting } = form.formState;
+  const { errors, isDirty, isSubmitting, submitCount } = form.formState;
   const tourPart = useWatch({ control: form.control, name: 'tourPart' });
+  const hasPhone = useWatch({ control: form.control, name: 'phone', compute: Boolean });
   const { botCheck, withBotToken } = useBotCheck(isDirty);
 
   const onSubmit = form.handleSubmit(async (values) => {
@@ -123,6 +127,19 @@ export function ContactAgentForm({ listingId, homes }: Props) {
     </FieldError>
   );
 
+  const labels = {
+    listingId: t('lead.home'),
+    name: t('lead.name'),
+    email: t('lead.email'),
+    phone: t('lead.phone'),
+    tourDate: t('tour.day'),
+    message: t('lead.message'),
+    contactConsent: t('form.consent'),
+  };
+  const problems = (Object.keys(labels) as (keyof typeof labels)[])
+    .filter((name) => errors[name])
+    .map((name) => ({ id: `${id}-${name}`, label: labels[name] }));
+
   const serverMessage = create.isRateLimited
     ? t('lead.tooMany')
     : create.isError
@@ -138,15 +155,18 @@ export function ContactAgentForm({ listingId, homes }: Props) {
     >
       {homes ? (
         <Field>
-          <FieldLabel htmlFor={`${id}-home`}>{t('lead.home')}</FieldLabel>
+          <FieldLabel htmlFor={`${id}-listingId`}>{t('lead.home')}</FieldLabel>
           <Controller
             control={form.control}
             name="listingId"
             render={({ field: home }) => (
               <Select
-                id={`${id}-home`}
+                id={`${id}-listingId`}
                 ref={home.ref}
                 searchable
+                required
+                invalid={Boolean(errors.listingId)}
+                aria-describedby={errors.listingId ? `${id}-listingId-error` : undefined}
                 value={home.value}
                 onValueChange={home.onChange}
                 onBlur={home.onBlur}
@@ -156,21 +176,24 @@ export function ContactAgentForm({ listingId, homes }: Props) {
               />
             )}
           />
-          <FieldError>{errors.listingId ? t('lead.errors.home') : null}</FieldError>
+          <FieldError id={`${id}-listingId-error`}>
+            {errors.listingId ? t('lead.errors.home') : null}
+          </FieldError>
         </Field>
       ) : (
         <h2 className="font-display text-h1 font-light text-balance">
           {t(isGuest ? 'flyer.guestTitle' : 'lead.title')}
         </h2>
       )}
+      <RequiredNote />
       <Field>
         <FieldLabel htmlFor={`${id}-name`}>{t('lead.name')}</FieldLabel>
-        <Input shape="pill" autoComplete="name" {...field('name')} />
+        <Input shape="pill" required autoComplete="name" {...field('name')} />
         {error('name')}
       </Field>
       <Field>
         <FieldLabel htmlFor={`${id}-email`}>{t('lead.email')}</FieldLabel>
-        <Input shape="pill" type="email" autoComplete="email" {...field('email')} />
+        <Input shape="pill" type="email" required autoComplete="email" {...field('email')} />
         {error('email')}
       </Field>
       <Field>
@@ -194,6 +217,7 @@ export function ContactAgentForm({ listingId, homes }: Props) {
             <Input
               shape="pill"
               type="date"
+              required
               min={localDay(1)}
               max={localDay(MAX_TOUR_DAYS)}
               {...field('tourDate')}
@@ -229,13 +253,19 @@ export function ContactAgentForm({ listingId, homes }: Props) {
       </div>
       <label className="flex items-start gap-3 text-small">
         <input
+          id={`${id}-contactConsent`}
           type="checkbox"
           className="mt-0.5 size-5 shrink-0"
+          // Có số điện thoại thì mới cần đồng ý cho gọi.
+          required={hasPhone}
+          aria-invalid={errors.contactConsent ? true : undefined}
+          aria-describedby={errors.contactConsent ? `${id}-contactConsent-error` : undefined}
           {...form.register('contactConsent')}
         />
-        <span>{consentText}</span>
+        <span className={hasPhone ? 'required-mark' : undefined}>{consentText}</span>
       </label>
       {error('contactConsent')}
+      <FormProblems problems={problems} attempts={submitCount} />
       <FieldError>{serverMessage}</FieldError>
       <div className="flex flex-col">
         {botCheck}

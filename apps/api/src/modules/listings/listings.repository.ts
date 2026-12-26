@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
   FILTER_FIELDS,
+  listedFeatures,
   MAX_INT,
   monthlyLimits,
   NOBODY,
@@ -197,6 +198,7 @@ function monthlyWhere(maxMonthly: number, downUsd?: number): Prisma.ListingWhere
 export function filtersToWhere(filters: Partial<ListingFilters>): Prisma.ListingWhereInput {
   const { state, city, zip, minPrice, maxPrice, beds, baths, type, status } = filters;
   const { minSqft, minYear, maxHoa, keyword, openHouse, maxMonthly, downUsd } = filters;
+  const { minGarage, maxStories, features } = filters;
   return {
     deletedAt: null,
     ...(status ? { status } : {}),
@@ -218,6 +220,9 @@ export function filtersToWhere(filters: Partial<ListingFilters>): Prisma.Listing
     // So sánh với NULL luôn sai, nên nhà thiếu diện tích hay năm xây tự bị loại.
     ...(minSqft !== undefined ? { sqft: { gte: minSqft } } : {}),
     ...(minYear !== undefined ? { yearBuilt: { gte: minYear } } : {}),
+    ...(minGarage !== undefined ? { garageSpaces: { gte: minGarage } } : {}),
+    ...(maxStories !== undefined ? { stories: { lte: maxStories } } : {}),
+    ...(features ? { features: { hasEvery: listedFeatures(features) } } : {}),
     ...(maxHoa !== undefined
       ? { OR: [{ hoaMonthlyUsd: null }, { hoaMonthlyUsd: { lte: maxHoa } }] }
       : {}),

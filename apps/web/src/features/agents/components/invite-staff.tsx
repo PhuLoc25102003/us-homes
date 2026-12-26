@@ -51,6 +51,7 @@ function InviteForm({ onDone }: { onDone: () => void }) {
             id={`${id}-email`}
             type="email"
             autoComplete="off"
+            required
             invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? `${id}-email-error` : undefined}
             {...form.register('email')}

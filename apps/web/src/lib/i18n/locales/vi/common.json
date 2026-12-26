@@ -117,7 +117,13 @@
     "monthlyUpTo": "Tối đa {{price}}/tháng",
     "monthlyWithDown": "Tối đa {{price}}/tháng, trả trước {{down}}",
     "show": "Xem nhà",
-    "showCount_other": "Xem {{count}} căn nhà"
+    "showCount_other": "Xem {{count}} căn nhà",
+    "features": "Phải có",
+    "featuresHint": "Chỉ hiện nhà có ghi đủ mọi thứ đã chọn.",
+    "minGarage": "Chỗ xe trong garage",
+    "garageMin": "Garage từ {{number}} xe",
+    "oneStory": "Một tầng",
+    "storiesMax": "Tối đa {{number}} tầng"
   },
   "listing": {
     "beds_other": "{{count}} PN",
@@ -379,9 +385,16 @@
     "allStates": "Tất cả bang"
   },
   "footer": {
+    "title": "Đến lúc về nhà rồi.",
     "equal": "Cơ hội nhà ở bình đẳng",
     "rights": "Bảo lưu mọi quyền.",
-    "license": "Giấy phép {{state}} số {{number}}"
+    "license": "Giấy phép {{state}} số {{number}}",
+    "label": "Thêm trên trang này",
+    "openHouses": "Mở cửa xem nhà cuối tuần",
+    "sellYours": "Hỏi giá nhà của bạn",
+    "account": "Tài khoản",
+    "settings": "Cài đặt tài khoản",
+    "allAreas": "Xem mọi khu vực"
   },
   "validation": {
     "required": "Cần điền ô này",
@@ -1380,7 +1393,9 @@
     "bestHint": "đánh dấu con số tốt nhất ở mỗi dòng.",
     "best": "tốt nhất",
     "same": "Giống nhau ở mọi căn:",
-    "all": "So sánh cả {{count}} căn"
+    "all": "So sánh cả {{count}} căn",
+    "features": "Chỉ một số căn có",
+    "has": "Có"
   },
   "users": {
     "title": "Người dùng",
@@ -1991,7 +2006,11 @@
     "nameBetween": "{{name}} (nghỉ từ {{from}} đến hết {{to}})",
     "visits_other": "{{count}} lịch xem nhà rơi vào những ngày này",
     "callBacks_other": "{{count}} cuộc gọi lại rơi vào những ngày này",
-    "formHint": "Một ngày hay nhiều ngày. Hết ngày cuối thì tự đi làm lại."
+    "formHint": "Một ngày hay nhiều ngày. Hết ngày cuối thì tự đi làm lại.",
+    "errors": {
+      "from": "Chọn ngày bắt đầu nghỉ, từ hôm nay trở đi.",
+      "until": "Chọn ngày nghỉ cuối, không sớm hơn ngày đầu."
+    }
   },
   "results": {
     "title": "Kết quả của khách mua",
@@ -2247,5 +2266,10 @@
       "garage": "Garage",
       "other": "Phòng khác"
     }
+  },
+  "form": {
+    "required": "Ô có dấu sao đỏ là bắt buộc.",
+    "problems": "Còn thiếu hoặc chưa đúng:",
+    "consent": "Đồng ý nhận cuộc gọi, tin nhắn"
   }
 }

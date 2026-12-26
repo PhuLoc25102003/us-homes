@@ -80,6 +80,26 @@ export const FEATURE_GROUPS = Object.keys(HOME_FEATURES) as FeatureGroup[];
 const ALL_FEATURES = Object.values(HOME_FEATURES).flat() as [HomeFeature, ...HomeFeature[]];
 
 export const homeFeatureSchema = z.enum(ALL_FEATURES);
+
+/** Đặc điểm người mua hay tìm, cho bộ lọc và bảng so sánh. Cả danh sách thì quá dài để chọn. */
+export const SEARCH_FEATURES = [
+  'pool',
+  'fenced_yard',
+  'deck',
+  'balcony',
+  'guest_house',
+  'water_view',
+  'fireplace',
+  'home_office',
+  'hardwood',
+  'finished_basement',
+  'laundry_room',
+  'central_air',
+  'solar_panels',
+  'ev_charger',
+  'step_free_entry',
+  'elevator',
+] as const satisfies readonly HomeFeature[];
 /** Bỏ mục trùng, xếp theo thứ tự của danh sách gốc: chọn lại đúng các mục cũ thì không tính là đổi. */
 export const homeFeaturesSchema = z
   .array(homeFeatureSchema)
@@ -89,6 +109,23 @@ export const homeFeaturesSchema = z
 /** Đọc từ database: mục không còn trong danh sách thì bỏ, không làm hỏng cả trang. */
 export const knownFeatures = (stored: readonly string[]): HomeFeature[] =>
   ALL_FEATURES.filter((feature) => stored.includes(feature));
+
+/**
+ * Bộ lọc theo đặc điểm: `pool,ev_charger`. Giữ là chuỗi để URL, query string và tìm kiếm đã lưu dùng
+ * chung một dạng; luôn xếp lại theo danh sách gốc để cùng lựa chọn thì ra cùng một chuỗi.
+ */
+export const featureListSchema = z
+  .string()
+  .max(1000)
+  .refine(
+    (text) => text.split(',').every((code) => homeFeatureSchema.safeParse(code).success),
+    'Unknown feature',
+  )
+  .overwrite((text) => knownFeatures(text.split(',')).join(','));
+
+/** Các đặc điểm trong bộ lọc. Không lọc thì rỗng. */
+export const listedFeatures = (text: string | null | undefined): HomeFeature[] =>
+  knownFeatures(text?.split(',') ?? []);
 
 export const featuresIn = (features: readonly HomeFeature[], group: FeatureGroup): HomeFeature[] =>
   features.filter((feature) => (HOME_FEATURES[group] as readonly HomeFeature[]).includes(feature));

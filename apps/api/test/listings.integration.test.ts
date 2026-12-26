@@ -346,6 +346,31 @@ describe('lọc theo diện tích, năm xây, HOA, từ khoá', () => {
     expect(await found({ maxHoa: 0, bbox: '-122,37,-121,38' }, '/map')).toEqual(['B', 'C']);
   });
 
+  it('garage, số tầng, đặc điểm: phải có đủ, không ghi thì bị loại', async () => {
+    await Promise.all([
+      createListing(app, {
+        addressLine: 'A',
+        garageSpaces: 2,
+        stories: 1,
+        features: ['pool', 'ev_charger'],
+      }),
+      createListing(app, { addressLine: 'B', garageSpaces: 1, stories: 2, features: ['pool'] }),
+      createListing(app, { addressLine: 'C' }),
+    ]);
+    expect(await found({ minGarage: 1 })).toEqual(['A', 'B']);
+    expect(await found({ minGarage: 2 })).toEqual(['A']);
+    expect(await found({ maxStories: 1 })).toEqual(['A']);
+    expect(await found({ features: 'pool' })).toEqual(['A', 'B']);
+    expect(await found({ features: 'pool,ev_charger' })).toEqual(['A']);
+    expect(await found({ features: 'pool', bbox: '-122,37,-121,38' }, '/map')).toEqual(['A', 'B']);
+    await http().get('/api/v1/listings').query({ features: 'near_church' }).expect(400);
+    const { body } = await http()
+      .get('/api/v1/listings/relax')
+      .query({ features: 'pool,elevator' })
+      .expect(200);
+    expect(body.data).toEqual([{ filter: 'features', count: 3 }]);
+  });
+
   it('lọc theo tiền mỗi tháng khớp từng đô với công thức của trang nhà', async () => {
     const facts = [
       { type: 'condo', priceUsd: 400_000, hoaMonthlyUsd: 500, propertyTaxYearlyUsd: null },

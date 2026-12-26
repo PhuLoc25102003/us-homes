@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { assignedAgentSchema } from './agent';
 import { envelope, fileFormatSchema } from './api';
 import {
+  featureListSchema,
   homeFeatureSchema,
   homeFeaturesSchema,
   homeRoomSchema,
@@ -90,6 +91,12 @@ export const listingFiltersSchema = z.object({
   minYear: z.coerce.number().int().min(1600).max(2100).optional(),
   /** Mỗi tháng. Nhà không ghi HOA coi như không có HOA. */
   maxHoa: z.coerce.number().int().min(0).max(MAX_INT).optional(),
+  /** Số xe trong garage. Nhà không ghi garage thì bị loại. */
+  minGarage: z.coerce.number().int().min(1).max(50).optional(),
+  /** Nhà không ghi số tầng thì bị loại. */
+  maxStories: z.coerce.number().int().min(1).max(100).optional(),
+  /** Phải có đủ mọi đặc điểm: `pool,ev_charger`. */
+  features: featureListSchema.optional(),
   /** Tìm trong mô tả, không phân biệt hoa thường. PostgreSQL không nhận ký tự NUL. */
   keyword: z
     .string()
@@ -116,6 +123,9 @@ export const FILTER_FIELDS = {
   sqft: ['minSqft'],
   year: ['minYear'],
   hoa: ['maxHoa'],
+  garage: ['minGarage'],
+  stories: ['maxStories'],
+  features: ['features'],
   keyword: ['keyword'],
   openHouse: ['openHouse'],
 } as const satisfies Record<string, readonly (keyof ListingFilters)[]>;

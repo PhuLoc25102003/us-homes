@@ -22,6 +22,7 @@ export function CodeField({
         autoComplete="one-time-code"
         autoCapitalize="none"
         spellCheck={false}
+        required
         aria-describedby={`${id}-hint`}
         invalid={Boolean(error)}
         {...props}

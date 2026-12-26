@@ -122,7 +122,13 @@
     "monthlyWithDown": "Hanggang {{price}}/buwan, {{down}} ang down",
     "show": "Ipakita ang mga bahay",
     "showCount_one": "Ipakita ang {{count}} bahay",
-    "showCount_other": "Ipakita ang {{count}} bahay"
+    "showCount_other": "Ipakita ang {{count}} bahay",
+    "features": "Dapat mayroon",
+    "featuresHint": "Ipinapakita ang mga bahay na nakalista ang lahat ng pinili.",
+    "minGarage": "Puwesto sa garahe",
+    "garageMin": "Garahe para sa {{number}}+ sasakyan",
+    "oneStory": "Isang palapag",
+    "storiesMax": "Hanggang {{number}} palapag"
   },
   "listing": {
     "beds_one": "{{count}} kuwarto",
@@ -391,9 +397,16 @@
     "allStates": "Lahat ng estado"
   },
   "footer": {
+    "title": "Oras na para umuwi.",
     "equal": "Pantay na Oportunidad sa Pabahay",
     "rights": "Nakalaan ang lahat ng karapatan.",
-    "license": "Lisensya sa {{state}} {{number}}"
+    "license": "Lisensya sa {{state}} {{number}}",
+    "label": "Iba pa sa site na ito",
+    "openHouses": "Open house ngayong weekend",
+    "sellYours": "Alamin ang halaga ng bahay",
+    "account": "Iyong account",
+    "settings": "Mga setting ng account",
+    "allAreas": "Tingnan ang lahat ng lugar"
   },
   "validation": {
     "required": "Kailangan ito",
@@ -1419,7 +1432,9 @@
     "bestHint": "ang tanda ng pinakamagandang numero sa bawat hilera.",
     "best": "pinakamaganda",
     "same": "Pareho sa lahat ng bahay:",
-    "all": "Ihambing ang lahat ng {{count}}"
+    "all": "Ihambing ang lahat ng {{count}}",
+    "features": "Mayroon lang sa ilan",
+    "has": "Mayroon"
   },
   "users": {
     "title": "Mga user",
@@ -2051,7 +2066,11 @@
     "visits_other": "May {{count}} na pagbisita sa mga araw na ito",
     "callBacks_one": "May {{count}} tawag na kailangang gawin sa mga araw na ito",
     "callBacks_other": "May {{count}} na tawag na kailangang gawin sa mga araw na ito",
-    "formHint": "Isang araw o marami. Kusang babalik sa trabaho pagkatapos ng huling araw."
+    "formHint": "Isang araw o marami. Kusang babalik sa trabaho pagkatapos ng huling araw.",
+    "errors": {
+      "from": "Piliin ang unang araw ng pahinga, mula ngayon.",
+      "until": "Piliin ang huling araw ng pahinga, hindi mas maaga sa unang araw."
+    }
   },
   "results": {
     "title": "Kinalabasan ng mga mamimili",
@@ -2312,5 +2331,10 @@
       "garage": "Garahe",
       "other": "Iba pang kuwarto"
     }
+  },
+  "form": {
+    "required": "Kailangang punan ang may pulang bituin.",
+    "problems": "Kailangan pang punan:",
+    "consent": "Pahintulot na tumawag o mag-text"
   }
 }

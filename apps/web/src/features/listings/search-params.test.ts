@@ -13,6 +13,9 @@ const empty: SearchState = {
   minSqft: null,
   minYear: null,
   maxHoa: null,
+  minGarage: null,
+  maxStories: null,
+  features: null,
   maxMonthly: null,
   downUsd: null,
   keyword: null,
@@ -61,6 +64,16 @@ describe('điều kiện thêm', () => {
       expect(searchParsers.minYear.parse(text)).toBeNull();
     for (const text of ['', 'a', 'a'.repeat(51)])
       expect(searchParsers.keyword.parse(text)).toBeNull();
+  });
+
+  it('đặc điểm trên URL luôn cùng một thứ tự, mục lạ thì coi như không lọc', () => {
+    expect(searchParsers.features.parse('pool,fireplace')).toBe('fireplace,pool');
+    expect(searchParsers.features.parse('near_church')).toBeNull();
+    expect(toFilters({ ...empty, features: 'pool', minGarage: 2, maxStories: 1 })).toMatchObject({
+      features: 'pool',
+      minGarage: 2,
+      maxStories: 1,
+    });
   });
 
   it('tiền trả trước chỉ gửi đi khi có mức trả mỗi tháng', () => {

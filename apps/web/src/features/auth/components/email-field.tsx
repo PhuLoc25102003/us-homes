@@ -29,6 +29,7 @@ export function EmailField({ id, invalid, onEdit, ...props }: Props) {
           type="email"
           autoComplete="username"
           readOnly={Boolean(onEdit)}
+          required={!onEdit}
           invalid={invalid}
           aria-describedby={invalid ? `${id}-error` : undefined}
           className={onEdit ? 'truncate bg-surface-muted pe-20' : undefined}

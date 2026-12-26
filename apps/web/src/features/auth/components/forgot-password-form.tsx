@@ -40,6 +40,7 @@ export function ForgotPasswordForm() {
           id={`${id}-email`}
           type="email"
           autoComplete="email"
+          required
           aria-describedby={errors.email ? `${id}-email-error` : undefined}
           invalid={Boolean(errors.email)}
           {...form.register('email')}

@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
 import { useBotCheck } from '@/components/common/bot-check';
+import { FormProblems, LONG_FORM } from '@/components/common/form-problems';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -32,10 +33,11 @@ export function SellerRequestForm({
   const create = useCreateSellerRequest();
   const consentText = t('sell.consentText');
   const form = useForm({
+    ...LONG_FORM,
     resolver: zodResolver(createSellerRequestSchema),
     defaultValues: { address: '', phone: '', contactConsent: false, consentText },
   });
-  const { errors, isDirty, isSubmitting } = form.formState;
+  const { errors, isDirty, isSubmitting, submitCount } = form.formState;
   const { botCheck, withBotToken } = useBotCheck(isDirty);
   const onSubmit = form.handleSubmit(async (values) => {
     try {
@@ -68,10 +70,19 @@ export function SellerRequestForm({
   const field = (name: 'address' | 'phone') => ({
     id: `${id}-${name}`,
     className: PILL,
+    required: true,
     invalid: Boolean(errors[name]),
     'aria-describedby': describedBy(name),
     ...form.register(name),
   });
+  const labels = {
+    address: t('sell.address'),
+    phone: t('sell.phone'),
+    contactConsent: t('form.consent'),
+  };
+  const problems = (Object.keys(labels) as FieldName[])
+    .filter((name) => errors[name])
+    .map((name) => ({ id: `${id}-${name}`, label: labels[name] }));
   const failure = create.isRateLimited ? t('sell.tooMany') : t('sell.error');
 
   return (
@@ -90,16 +101,19 @@ export function SellerRequestForm({
       <div className="flex flex-col gap-1">
         <label className="flex min-h-11 items-start gap-3 text-small">
           <input
+            id={`${id}-contactConsent`}
             type="checkbox"
+            required
             className="mt-0.5 size-5 shrink-0"
             aria-invalid={errors.contactConsent ? true : undefined}
             aria-describedby={describedBy('contactConsent')}
             {...form.register('contactConsent')}
           />
-          <span>{consentText}</span>
+          <span className="required-mark">{consentText}</span>
         </label>
         {error('contactConsent')}
       </div>
+      <FormProblems problems={problems} attempts={submitCount} />
       <FieldError>{create.isError ? failure : null}</FieldError>
       {children}
       <div className="flex flex-col">

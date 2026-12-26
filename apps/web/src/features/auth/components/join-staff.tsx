@@ -47,6 +47,7 @@ function NewAccountForm({ token, accept }: FormProps) {
           shape="pill"
           id={`${id}-name`}
           autoComplete="name"
+          required
           invalid={Boolean(errors.displayName)}
           aria-describedby={errors.displayName ? `${id}-name-error` : undefined}
           {...form.register('displayName')}
@@ -61,6 +62,7 @@ function NewAccountForm({ token, accept }: FormProps) {
           shape="pill"
           id={`${id}-password`}
           autoComplete="new-password"
+          required
           invalid={Boolean(errors.password)}
           aria-describedby={`${id}-password-hint`}
           {...form.register('password')}

@@ -15,7 +15,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { Field, FieldLabel } from '@/components/ui/field';
+import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { formatDay } from '@/lib/format-day';
@@ -52,11 +52,21 @@ function TimeOffForm({ id: staffId, plan, isSaving, onSave }: FormProps) {
   const kept = isSuccess || isListed ? null : plan.cover;
   const chosenId = isListed || kept ? coverId : '';
   const max = localDay(MAX_AWAY_DAYS);
+  const firstEnd = from > today ? from : today;
+  const [isTried, setIsTried] = useState(false);
+  const isFromWrong = from < today || from > max;
+  const isUntilWrong = until < firstEnd || until > max;
   return (
     <form
+      noValidate
       className="mt-6 grid gap-4 sm:grid-cols-2"
       onSubmit={(event) => {
         event.preventDefault();
+        if (isFromWrong || isUntilWrong) {
+          setIsTried(true);
+          document.getElementById(`${id}-${isFromWrong ? 'from' : 'until'}`)?.focus();
+          return;
+        }
         onSave(from, until, chosenId || null);
       }}
     >
@@ -69,8 +79,13 @@ function TimeOffForm({ id: staffId, plan, isSaving, onSave }: FormProps) {
           min={today}
           max={max}
           value={from}
+          invalid={isTried && isFromWrong}
+          aria-describedby={isTried && isFromWrong ? `${id}-from-error` : undefined}
           onChange={(event) => setFrom(event.target.value)}
         />
+        <FieldError id={`${id}-from-error`}>
+          {isTried && isFromWrong ? t('away.errors.from') : null}
+        </FieldError>
       </Field>
       <Field>
         <FieldLabel htmlFor={`${id}-until`}>{t('away.lastDay')}</FieldLabel>
@@ -78,11 +93,16 @@ function TimeOffForm({ id: staffId, plan, isSaving, onSave }: FormProps) {
           id={`${id}-until`}
           type="date"
           required
-          min={from > today ? from : today}
+          min={firstEnd}
           max={max}
           value={until}
+          invalid={isTried && isUntilWrong}
+          aria-describedby={isTried && isUntilWrong ? `${id}-until-error` : undefined}
           onChange={(event) => setUntil(event.target.value)}
         />
+        <FieldError id={`${id}-until-error`}>
+          {isTried && isUntilWrong ? t('away.errors.until') : null}
+        </FieldError>
       </Field>
       <Field className="sm:col-span-2">
         <FieldLabel htmlFor={`${id}-cover`}>{t('away.cover')}</FieldLabel>

@@ -18,6 +18,8 @@ interface Props {
   'aria-describedby'?: string;
   type?: 'search';
   placeholder?: string;
+  required?: boolean;
+  invalid?: boolean;
   className?: string;
 }
 

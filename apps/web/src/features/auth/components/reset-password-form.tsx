@@ -48,6 +48,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
           shape="pill"
           id={`${id}-password`}
           autoComplete="new-password"
+          required
           aria-describedby={`${id}-password-hint`}
           invalid={isInvalid}
           {...form.register('password')}
