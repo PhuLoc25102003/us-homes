@@ -106,6 +106,9 @@
   --color-apple-hover: var(--apple-hover);
   --color-apple-fg: var(--apple-fg);
 
+  /* Trượt quá đích một chút rồi về, cho nút nổi của thanh dưới đáy. */
+  --ease-liquid: cubic-bezier(0.22, 1.2, 0.36, 1);
+
   --radius-*: initial;
   --radius-sm: 4px;
   --radius-md: 8px;
@@ -210,8 +213,9 @@ html {
 /* Thanh dưới đáy của khu tài khoản: phần tử đang focus và thông báo không được nằm dưới nó. */
 @media (width < 64rem) {
   html:has([data-bottom-nav]) {
-    --above-bottom-nav: 5rem;
-    scroll-padding-bottom: 6rem;
+    /* 4rem của thanh, thêm phần nút tròn nhô lên và một khoảng hở. */
+    --above-bottom-nav: calc(6.75rem + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(7.5rem + env(safe-area-inset-bottom));
   }
 }
 
@@ -485,6 +489,32 @@ div.maplibregl-map {
     opacity: 0;
     transform: translateY(-0.75rem);
   }
+}
+
+/*
+ * Kính mờ của thanh dưới đáy. Nền đặc 82%: thấp hơn thì chữ không đủ tương phản khi ảnh nhà hay chân trang
+ * tối cuộn qua bên dưới.
+ */
+@utility glass-bar {
+  background-color: color-mix(in srgb, var(--surface) 82%, transparent);
+  /* Đặc dần về đáy: Chrome không làm mờ phần sát mép màn hình, chữ phía sau lộ thành vệt. */
+  background-image: linear-gradient(
+    to bottom,
+    transparent 25%,
+    color-mix(in srgb, var(--surface) 90%, transparent) 65%
+  );
+  backdrop-filter: blur(24px) saturate(1.8);
+
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--surface);
+    backdrop-filter: none;
+  }
+}
+
+/* Khoét khe lõm bằng mặt nạ rộng 2400px, `--notch-x` là khoảng cách từ giữa thanh. */
+@utility glass-bar-notch {
+  mask: var(--notch-mask) calc(50% + var(--notch-x)) 0 / 2400px 400px no-repeat;
+  transition: mask-position 450ms var(--ease-liquid);
 }
 
 @utility menu-panel {

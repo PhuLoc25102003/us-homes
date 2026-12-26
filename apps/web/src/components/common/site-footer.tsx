@@ -133,7 +133,7 @@ export function SiteFooter({ brokerage, areas, locale, t }: Props) {
     ? t('footer.license', { state: brokerage.licenseState ?? '', number: brokerage.licenseNumber })
     : null;
   return (
-    <footer className="mt-12 p-2 text-small group-has-[[data-full-bleed]]/body:mt-0 group-has-[[data-full-bleed=wide]]/body:border-t group-has-[[data-full-bleed=wide]]/body:border-border group-has-[[data-full-bleed=wide]]/body:bg-surface group-has-[[data-full-bleed=wide]]/body:p-0 max-lg:group-has-[[data-bottom-nav]]/body:pb-20 print:hidden">
+    <footer className="mt-12 p-2 text-small group-has-[[data-full-bleed]]/body:mt-0 group-has-[[data-full-bleed=wide]]/body:border-t group-has-[[data-full-bleed=wide]]/body:border-border group-has-[[data-full-bleed=wide]]/body:bg-surface group-has-[[data-full-bleed=wide]]/body:p-0 max-lg:group-has-[[data-bottom-nav]]/body:pb-(--above-bottom-nav) print:hidden">
       <div className="gutter relative overflow-hidden rounded-2xl bg-brand text-brand-fg [--focus:var(--highlight)] slim-footer:rounded-none slim-footer:bg-transparent slim-footer:text-text slim-footer:[--focus:var(--primary)] group-has-[[data-full-bleed=wide]]/body:px-4 group-has-[[data-full-bleed=wide]]/body:lg:px-6">
         <FooterBody areas={areas} locale={locale} t={t} />
         <div className="relative flex flex-col gap-x-16 gap-y-3 border-t border-brand-border/50 py-6 slim-footer:gap-y-1 slim-footer:border-t-0 slim-footer:py-3 lg:flex-row lg:items-center lg:justify-between">
