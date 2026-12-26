@@ -40,9 +40,11 @@ export function useFollowUp<Change extends object = Partial<LeadFollowUp>>(
   id: string,
   listsKey: QueryKey,
   send: (next: Change) => Promise<void>,
+  /** Cách ghi vào danh sách. Hộp thư có tin nằm trong cuộc trò chuyện nên có cách riêng. */
+  patch: typeof patchItem = patchItem,
 ) {
   const queryClient = useQueryClient();
-  const write = (change: Change) => patchItem(queryClient, listsKey, id, change);
+  const write = (change: Change) => patch(queryClient, listsKey, id, change);
   return useMutation({
     mutationFn: ({ next }: { next: Change; previous: Change }) => send(next),
     onMutate: async ({ next }) => {

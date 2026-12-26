@@ -28,7 +28,7 @@ interface Props {
 
 const BUBBLE = 'max-w-[min(65ch,90%)] rounded-xl px-4 py-3';
 /** Lời của phía người đang xem nằm bên phải, như mọi ứng dụng nhắn tin. */
-const side = (isMine: boolean) =>
+export const bubble = (isMine: boolean) =>
   cn(BUBBLE, isMine ? 'self-end bg-primary-soft' : 'self-start bg-surface-muted');
 
 /** Tin đầu của khách rồi tới lời hai bên, cũ trước. Dùng cho cả hai phía. */
@@ -65,7 +65,7 @@ export function Conversation({
   return (
     // `scroll-mb`: chừa chỗ cho hàng dính ở đáy khung.
     <ol ref={isFollowed ? list : undefined} className="flex scroll-mb-48 flex-col gap-3">
-      <li className={side(isClient)}>
+      <li className={bubble(isClient)}>
         <p className="text-small text-text-muted">
           {author ?? t('sent.you')}, <LocalTime value={createdAt} />
         </p>
@@ -83,7 +83,7 @@ export function Conversation({
         </li>
       ) : null}
       {turns.map((turn) => (
-        <li key={turn.id} className={side(turn.isMine)}>
+        <li key={turn.id} className={bubble(turn.isMine)}>
           <p className="text-small text-text-muted">
             {turn.author}, <LocalTime value={turn.createdAt} />
           </p>

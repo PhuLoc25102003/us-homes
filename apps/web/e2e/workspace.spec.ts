@@ -50,6 +50,10 @@ async function openMessage(page: Page, name: string) {
   return opened;
 }
 
+/** Cột thông tin khách. Chỉ đứng sẵn cạnh cuộc trò chuyện khi màn hình đủ rộng. */
+const WIDE = { width: 1600, height: 900 };
+const clientInfo = (page: Page) => page.getByRole('region', { name: 'Client info' });
+
 const sidewaysScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
@@ -257,6 +261,7 @@ test('a buyer changes their name and password, and logs out another device', asy
 });
 
 test('a buyer reads the messages they sent and the answers', async ({ page, request, browser }) => {
+  const question = `Is the garage included? ${Date.now()}`;
   const home = (await (await request.get('http://localhost:4100/api/v1/listings?limit=1')).json())
     .data[0];
   const created = await request.post('http://localhost:4100/api/v1/leads', {
@@ -264,7 +269,7 @@ test('a buyer reads the messages they sent and the answers', async ({ page, requ
       listingId: home.id,
       name: 'Demo buyer',
       email: 'buyer@example.com',
-      message: 'Is the garage included?',
+      message: question,
     },
   });
   const { data: lead } = (await created.json()) as { data: { id: string } };
@@ -283,7 +288,7 @@ test('a buyer reads the messages they sent and the answers', async ({ page, requ
   await page.getByRole('button', { name: 'Open menu' }).click();
   await page.getByRole('banner').getByRole('link', { name: 'Your messages' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Your messages' })).toBeVisible();
-  // Mỗi tin là một cuộc trò chuyện riêng, vừa có lời mới thì đứng đầu.
+  // Mỗi agent một cuộc trò chuyện, vừa có lời mới thì đứng đầu.
   const row = page
     .locator('#content')
     .getByRole('listitem')
@@ -296,7 +301,7 @@ test('a buyer reads the messages they sent and the answers', async ({ page, requ
   await expect(page).toHaveURL(/message=/);
   // Cột danh sách đang ẩn cũng có các chữ này, nên chỉ tìm trong tin đang mở.
   const open = page.getByRole('region').filter({ has: page.getByRole('heading', { level: 2 }) });
-  await expect(open.getByText('Is the garage included?')).toBeVisible();
+  await expect(open.getByText(question)).toBeVisible();
   await expect(page.getByRole('listitem').filter({ hasText: answer }).first()).toBeVisible();
   expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
   await page.getByRole('button', { name: /^Notifications/ }).click();
@@ -348,12 +353,11 @@ test('a buyer reads the messages they sent and the answers', async ({ page, requ
     headers: { origin: 'http://localhost:3100' },
     data: { listingIds: [home.id], message: 'What do you think?' },
   });
-  await expect(open.getByText('1 home picked for you')).toBeVisible();
-  await expect(open.getByText('What do you think?')).toBeVisible();
-  const like = open.getByRole('button', { name: 'I like it' });
+  await expect(open.getByText('What do you think?').last()).toBeVisible();
+  const like = open.getByRole('button', { name: 'I like it' }).last();
   await like.click();
   await expect(like).toHaveAttribute('aria-pressed', 'true');
-  await expect(manager.getByText('Likes it').first()).toBeVisible();
+  await expect(manager.getByText('Likes it').last()).toBeVisible();
   await expectAccessible(page);
   expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
   await page.getByRole('button', { name: /^Notifications/ }).click();
@@ -483,7 +487,12 @@ test('the inbox shows buyers and sellers, and closes on log out', async ({ page,
   const api = 'http://localhost:4100/api/v1';
   const { data } = await (await request.get(`${api}/listings?limit=1`)).json();
   await request.post(`${api}/leads`, {
-    data: { listingId: data[0].id, name: `Buyer ${stamp}`, email: 'b@example.com', message: 'Hi' },
+    data: {
+      listingId: data[0].id,
+      name: `Buyer ${stamp}`,
+      email: `b-${stamp}@example.com`,
+      message: 'Hi',
+    },
   });
   await request.post(`${api}/leads`, {
     data: {
@@ -506,6 +515,7 @@ test('the inbox shows buyers and sellers, and closes on log out', async ({ page,
   });
 
   await logInAsAgent(page);
+  await page.setViewportSize(WIDE);
   await page.getByRole('link', { name: 'Inbox' }).click();
   await openMessage(page, `Buyer ${stamp}`);
   await expect(page).toHaveURL(/\?message=/);
@@ -554,7 +564,7 @@ test('the inbox shows buyers and sellers, and closes on log out', async ({ page,
   const closed = page.waitForResponse(
     (response) => response.request().method() === 'PATCH' && response.ok(),
   );
-  await visit.getByText('Closed').click();
+  await clientInfo(page).getByText('Closed').click();
   await closed;
   await page.reload();
   await expect(page.getByRole('heading', { level: 1, name: 'Calendar' })).toBeVisible();
@@ -1313,7 +1323,10 @@ test.describe('client follow-up', () => {
     page,
     browser,
   }) => {
-    test.slow();
+    // Mail chờ khoảng một phút mới đi, để gộp các lời gửi liền nhau.
+    test.setTimeout(240_000);
+    await page.setViewportSize(WIDE);
+    const info = clientInfo(page);
     const stamp = Date.now();
     const name = `Caller ${stamp}`;
     const email = `caller-${stamp}@example.com`;
@@ -1332,20 +1345,20 @@ test.describe('client follow-up', () => {
     await dialog.getByText('88 Almaden Ct').click();
     await dialog.getByRole('button', { name: 'Add client' }).click();
     const row = await openMessage(page, name);
-    await expect(row.getByRole('radio', { name: 'Contacted' })).toBeChecked();
+    await expect(info.getByRole('radio', { name: 'Contacted' })).toBeChecked();
 
     // Mẫu trả lời: khách chưa đồng ý nhận tin nhắn nên không có nút nhắn tin.
     const reply = row.getByLabel(`Write a reply to ${name}`);
     const send = row.getByRole('button', { name: 'Send', exact: true });
-    await row.getByRole('button', { name: 'Starting text' }).click();
+    await row.getByRole('button', { name: 'Templates' }).click();
     await page.getByRole('option', { name: 'Offer a visit' }).click();
     await expect(reply).toHaveValue(/88 Almaden Ct[^]*Which days/);
     // Lưu câu của mình: tên khách và địa chỉ đổi theo người đang trả lời. Đang viết thì nối thêm, không xoá.
-    const picker = page.getByRole('dialog', { name: 'Starting text' });
+    const picker = page.getByRole('dialog', { name: 'Templates' });
     await reply.fill(`${name}: parking for 88 Almaden Ct is free ${stamp}`);
-    await row.getByRole('button', { name: 'Starting text' }).click();
+    await row.getByRole('button', { name: 'Templates' }).click();
     await picker.getByRole('button', { name: 'Save what you wrote' }).click();
-    await expect(page.getByText('Saved. You can find it under Starting text.')).toBeVisible();
+    await expect(page.getByText('Saved. You can find it under Templates.')).toBeVisible();
     const { data: savedTexts } = (await (
       await page.request.get('http://localhost:4100/api/v1/saved-replies')
     ).json()) as { data: { text: string }[] };
@@ -1360,10 +1373,10 @@ test.describe('client follow-up', () => {
     await expect(reply).toBeFocused();
     await reply.pressSequentially(' and/or street');
     await expect(reply).toHaveValue(/ and\/or street$/);
-    await row.getByRole('button', { name: 'Starting text' }).click();
+    await row.getByRole('button', { name: 'Templates' }).click();
     await picker.getByRole('option', { name: 'Check in' }).click();
     await expect(reply).toHaveValue(/street\n\nI wanted to check in/);
-    await row.getByRole('button', { name: 'Starting text' }).click();
+    await row.getByRole('button', { name: 'Templates' }).click();
     await picker.getByRole('button', { name: 'Remove texts' }).click();
     await expectAccessible(page);
     await picker
@@ -1380,7 +1393,9 @@ test.describe('client follow-up', () => {
     await send.click();
     await expect(row.getByText('Saturday works.')).toBeVisible();
     await expect(reply).toHaveValue('');
-    expect(await textFromMail(page, email, 'About')).toContain(`See you ${stamp}`);
+    const mail = await textFromMail(page, email, 'About', 100_000);
+    expect(mail).toContain(`See you ${stamp}`);
+    expect(mail).toContain('/chat?token=');
     await page.reload();
     await expect(row.getByText('Saturday works.')).toBeVisible();
 
@@ -1398,7 +1413,7 @@ test.describe('client follow-up', () => {
     await expect(row.getByRole('listitem').first()).toBeInViewport();
     await expect(reply).toBeInViewport();
     await expect(toStart).toHaveCount(0);
-    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.setViewportSize(WIDE);
 
     // Mất mạng thì báo rõ và chữ đã viết còn nguyên.
     const replies = '**/api/v1/leads/*/replies';
@@ -1416,7 +1431,7 @@ test.describe('client follow-up', () => {
     await expect(reply).toHaveValue('Do not lose me');
 
     // Hẹn gọi lại hôm nay thì khách hiện ngay ở mục "Call back today".
-    await row.getByRole('button', { name: `Set a call-back day for ${name}` }).click();
+    await info.getByRole('button', { name: `Set a call-back day for ${name}` }).click();
     await expectAccessible(page);
     const today = await page.getByLabel('Or pick a day').getAttribute('min');
     await page.getByLabel('Or pick a day').fill(today!);
@@ -1431,7 +1446,7 @@ test.describe('client follow-up', () => {
 
     await row.getByRole('button', { name: `Set visit time with ${name}` }).click();
     await expectAccessible(page);
-    await dialog.getByLabel('Time', { exact: true }).fill('14:30');
+    await dialog.getByLabel('Another time').fill('14:30');
     await dialog.getByRole('button', { name: 'Save and make a link' }).click();
     await expect(page.getByText(`We emailed this link to ${email}.`)).toBeVisible();
     const link = await page.getByLabel('Link for the client').inputValue();
@@ -1548,7 +1563,7 @@ test.describe('client follow-up', () => {
     await main.getByRole('button', { name: 'Go to today' }).click();
     await todayCell.click();
     await day.filter({ hasText: name }).getByRole('link', { name }).click();
-    await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
   });
 });
 
@@ -1575,13 +1590,13 @@ test('an agent sends a client a set of homes, and sees which ones the client lik
   await dialog.getByText('88 Almaden Ct').click();
   await dialog.getByRole('button', { name: 'Add client' }).click();
   const opened = await openMessage(page, name);
-  await opened.getByRole('link', { name: 'Full client profile' }).click();
-
-  await expect(page).toHaveURL(/\/account\/inbox\/[a-z0-9]+$/);
-  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
-  await expect(page.getByRole('button', { name: `Copy email ${email}` })).toBeVisible();
-  await expect(page.getByRole('main').getByRole('radio', { name: 'Contacted' })).toBeChecked();
+  // Laptop: thông tin khách nằm trong ngăn kéo.
+  await opened.getByRole('button', { name: 'Client info' }).click();
+  await expect(dialog.getByRole('button', { name: `Copy email ${email}` })).toBeVisible();
+  await expect(dialog.getByRole('radio', { name: 'Contacted' })).toBeChecked();
   await expectAccessible(page);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
 
   await page.getByRole('button', { name: 'Send homes' }).click();
   await dialog.getByRole('button', { name: 'Send homes' }).click();
@@ -1646,7 +1661,7 @@ test('an agent sends a client a set of homes, and sees which ones the client lik
   const back = await linkFromMail(page, 'agent@example.com', 'looked at the homes you sent');
   await page.goto(back);
   await expect(page.getByText('The client has seen these')).toBeVisible();
-  const sent = page.getByRole('region', { name: 'Messages, visits and notes' });
+  const sent = page.getByRole('region', { name });
   await expect(
     sent.getByRole('listitem').filter({ hasText: '123 Willow Glen Way' }).last(),
   ).toContainText('Likes it');
@@ -1877,14 +1892,10 @@ test('an agent prints a flyer, and an open house guest signs in by scanning', as
   await page.getByRole('button', { name: 'Send message' }).click();
   await expect(page.getByRole('status')).toBeVisible();
 
+  await page.setViewportSize(WIDE);
   await page.goto(`/account/inbox?text=${stamp}`);
   await expect(page.getByRole('main')).toContainText('I visited the open house.');
-  await expect(
-    page
-      .getByRole('main')
-      .getByRole('link', { name: /555.*0100/ })
-      .first(),
-  ).toBeVisible();
+  await expect(clientInfo(page).getByRole('link', { name: /555.*0100/ })).toBeVisible();
 });
 
 test('the bell tells a buyer about a price drop, once', async ({ page, browser }) => {
@@ -1974,9 +1985,10 @@ test('a manager shares new clients and marks time off', async ({ page }) => {
       },
     });
     expect(sent.ok()).toBe(true);
+    await page.setViewportSize(WIDE);
     await page.goto('/account/inbox');
-    const lead = await openMessage(page, name);
-    return lead.getByRole('combobox', { name: /^Handled by/ });
+    await openMessage(page, name);
+    return clientInfo(page).getByRole('combobox', { name: /^Handled by/ });
   };
   const handler = await handlerOf(`Shared ${Date.now()}`);
   // Ai ít khách nhất thì nhận, tên nào cũng được miễn là đã có người.
@@ -2010,8 +2022,10 @@ test('a manager shares new clients and marks time off', async ({ page }) => {
 test('a manager records why a buyer left', async ({ page }) => {
   await logInAsManager(page);
   await expect(page).not.toHaveURL(/login/);
+  await page.setViewportSize(WIDE);
   await page.goto('/account/inbox');
-  const lead = page.getByRole('main').getByRole('region');
+  // Khách hỏi nhiều căn thì mỗi căn một phần riêng: làm với căn mới nhất.
+  const lead = clientInfo(page).locator('details').first();
   const outcome = lead.getByRole('combobox', { name: /^What happened with/ });
   // Bấm trước khi trang nạp xong JavaScript thì mất cú bấm nên thử lại.
   await expect(async () => {

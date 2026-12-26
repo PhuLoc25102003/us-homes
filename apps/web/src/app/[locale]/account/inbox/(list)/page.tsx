@@ -9,7 +9,13 @@ import { InboxFilters } from '@/features/leads/components/inbox-filters';
 import { InboxActions, LeadList } from '@/features/leads/components/lead-list';
 import { NewCount } from '@/features/leads/components/new-count';
 import { NewMail } from '@/features/leads/components/new-mail';
-import { inboxCountsOptions, leadKeys, leadsOptions } from '@/features/leads/queries';
+import {
+  inboxCountsOptions,
+  leadKeys,
+  threadOptions,
+  threadsOptions,
+  turnsOptions,
+} from '@/features/leads/queries';
 import { SellerRequestList } from '@/features/seller-requests/components/seller-request-list';
 import { sellerRequestKeys, sellerRequestsOptions } from '@/features/seller-requests/queries';
 import { assigneesOptions } from '@/lib/api/assignees';
@@ -52,10 +58,24 @@ export default async function InboxPage({
   const user = await queryClient.fetchQuery(meOptions(api)).catch(() => null);
   const canAssign = user?.role === 'BROKER_ADMIN';
   const viewer = { id: user?.id ?? '', name: user?.displayName ?? '', canAssign };
+  const messageId = typeof query.message === 'string' && query.message ? query.message : null;
+  /** Danh sách, và lời trong cuộc sẽ hiện ngay: cuộc trên URL, hoặc cuộc đầu tiên. */
+  const prefetchBuyers = async () => {
+    const list = await queryClient
+      .fetchInfiniteQuery(threadsOptions(filter, api))
+      .catch(() => null);
+    const threads = list?.pages[0]?.data ?? [];
+    const opened = messageId
+      ? (threads.find(
+          ({ id, leads }) => id === messageId || leads.some((lead) => lead.id === messageId),
+        ) ?? (await queryClient.fetchQuery(threadOptions(messageId, api)).catch(() => null)))
+      : threads[0];
+    if (opened) await queryClient.prefetchInfiniteQuery(turnsOptions(opened.id, api));
+  };
   await Promise.all([
     ...(canAssign ? [queryClient.prefetchQuery(assigneesOptions(api))] : []),
     queryClient.prefetchQuery(inboxCountsOptions(api)),
-    current === 'buyers' && queryClient.prefetchInfiniteQuery(leadsOptions(filter, api)),
+    current === 'buyers' && prefetchBuyers(),
     current === 'sellers' && queryClient.prefetchInfiniteQuery(sellerRequestsOptions(filter, api)),
   ]);
   const hrefOf = (tab: Tab) => {

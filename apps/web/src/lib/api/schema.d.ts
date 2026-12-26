@@ -466,6 +466,24 @@ export interface paths {
         patch: operations["UsersController_rename"];
         trace?: never;
     };
+    "/api/v1/users/me/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Google photo of the current account and whether agents may see it */
+        get: operations["UsersController_getPhoto"];
+        /** Let agents who have replied see the photo, or stop */
+        put: operations["UsersController_sharePhoto"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/me/messages": {
         parameters: {
             query?: never;
@@ -473,7 +491,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Messages sent to agents from the confirmed email of the caller */
+        /**
+         * Messages sent to agents from the confirmed email of the caller
+         * @deprecated
+         */
         get: operations["UsersController_sentMessages"];
         put?: never;
         post?: never;
@@ -1380,6 +1401,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/leads/threads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One conversation per client, latest activity first */
+        get: operations["ThreadsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/threads/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Find conversations by name, email, phone or address */
+        post: operations["ThreadsController_search"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/threads/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One conversation, by its id or the id of a lead in it */
+        get: operations["ThreadsController_one"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/threads/{id}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What changed in an open conversation. No contact details */
+        get: operations["ThreadsController_changes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/threads/{id}/turns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Questions, messages and sent homes of a conversation, newest first */
+        get: operations["ThreadsController_turns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/leads": {
         parameters: {
             query?: never;
@@ -1387,7 +1493,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Leads assigned to the agent, or the whole brokerage for its admin */
+        /**
+         * Leads assigned to the agent, or the whole brokerage for its admin
+         * @deprecated
+         */
         get: operations["LeadsController_list"];
         put?: never;
         /** Contact the listing agent */
@@ -1424,7 +1533,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Find leads by name, email, phone or address, same scope as the list */
+        /**
+         * Find leads by name, email, phone or address, same scope as the list
+         * @deprecated
+         */
         post: operations["LeadsController_search"];
         delete?: never;
         options?: never;
@@ -1508,7 +1620,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Give a lead to someone else in the brokerage */
+        /** Give a client, with every message in the conversation, to someone else in the brokerage */
         put: operations["LeadsController_assign"];
         post?: never;
         delete?: never;
@@ -1541,7 +1653,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Name and contact details of the client who sent a lead */
+        /**
+         * Name and contact details of the client who sent a lead
+         * @deprecated
+         */
         get: operations["LeadsController_client"];
         put?: never;
         post?: never;
@@ -1559,7 +1674,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Replies, visit and status of a lead that is already open on screen */
+        /**
+         * Replies, visit and status of a lead that is already open on screen
+         * @deprecated
+         */
         get: operations["LeadsController_conversation"];
         put?: never;
         post?: never;
@@ -1596,8 +1714,178 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Email the client. Their answer goes to the mailbox of the caller */
+        /** Write to the client. Unread messages reach them in one email about a minute later */
         post: operations["LeadsController_reply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/{id}/replies/{replyId}/mail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Try again to email a message that did not reach the client */
+        put: operations["LeadsController_retryMail"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/threads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Conversations of the caller with agents, latest activity first */
+        get: operations["ClientThreadsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/threads/{id}/turns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Messages and homes in a conversation of the caller, newest first */
+        get: operations["ClientThreadsController_turns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/threads/{id}/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** The caller is reading this conversation, so no email is needed */
+        put: operations["ClientThreadsController_markSeen"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Conversation behind the link in an email, without an account */
+        post: operations["ChatController_open"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/turns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Messages and homes in that conversation, newest first */
+        post: operations["ChatController_turns"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The client is reading, so no email is needed */
+        post: operations["ChatController_markSeen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write back to the agent */
+        post: operations["ChatController_reply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/visit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept the time of a visit, or ask for another one */
+        post: operations["ChatController_answerVisit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/opinion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Say whether a picked home is liked */
+        post: operations["ChatController_opinion"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1645,7 +1933,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Homes an agent picked for the caller, newest first */
+        /**
+         * Homes an agent picked for the caller, newest first
+         * @deprecated
+         */
         get: operations["ReceivedHomesController_list"];
         put?: never;
         post?: never;
@@ -3353,6 +3644,60 @@ export interface operations {
             };
         };
     };
+    UsersController_getPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            url: string | null;
+                            isShared: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    UsersController_sharePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    isShared: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            url: string | null;
+                            isShared: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
     UsersController_sentMessages: {
         parameters: {
             query?: {
@@ -3441,6 +3786,8 @@ export interface operations {
                                 /** @enum {string} */
                                 role: "BUYER" | "AGENT" | "BROKER_ADMIN" | "ADMIN";
                                 licenseNumber: string | null;
+                                image: string | null;
+                                sharesPhoto: boolean;
                                 createdAt: string;
                             };
                             agentProfile: {
@@ -6115,6 +6462,420 @@ export interface operations {
             };
         };
     };
+    ThreadsController_list: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+                status?: "new" | "contacted" | "closed";
+                agentId?: string;
+                due?: "today";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            hasAccount: boolean;
+                            photoUrl: string | null;
+                            /** @enum {string} */
+                            status: "new" | "contacted" | "closed";
+                            remindOn: string | null;
+                            agent: {
+                                id: string;
+                                name: string;
+                            } | null;
+                            lastAt: string;
+                            last: {
+                                fromClient: boolean;
+                                message: string;
+                                homes: number | null;
+                            };
+                            leads: {
+                                id: string;
+                                email: string | null;
+                                phone: string | null;
+                                contactConsent: boolean;
+                                tourDate: string | null;
+                                tourPart: ("morning" | "afternoon" | "evening") | null;
+                                tour: {
+                                    startsAt: string;
+                                    /** @enum {string} */
+                                    timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                                    /** @enum {string} */
+                                    reply: "waiting" | "accepted" | "declined";
+                                    replyNote: string;
+                                } | null;
+                                createdAt: string;
+                                /** @enum {string} */
+                                status: "new" | "contacted" | "closed";
+                                outcome: ("bought" | "bought_elsewhere" | "price" | "financing" | "stopped_looking" | "no_reply" | "other") | null;
+                                note: string;
+                                remindOn: string | null;
+                                listing: {
+                                    id: string;
+                                    addressLine: string;
+                                    city: string;
+                                    state: string;
+                                    postalCode: string;
+                                    isRemoved: boolean;
+                                    priceUsd: number;
+                                    coverPhotoUrl: string | null;
+                                };
+                            }[];
+                            samePhone: {
+                                id: string;
+                                name: string;
+                            }[];
+                        }[];
+                        meta: {
+                            nextCursor: string | null;
+                            limit: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ThreadsController_search: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    cursor?: string;
+                    /** @default 24 */
+                    limit?: number;
+                    /** @enum {string} */
+                    status?: "new" | "contacted" | "closed";
+                    agentId?: string;
+                    /** @constant */
+                    due?: "today";
+                    text: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            hasAccount: boolean;
+                            photoUrl: string | null;
+                            /** @enum {string} */
+                            status: "new" | "contacted" | "closed";
+                            remindOn: string | null;
+                            agent: {
+                                id: string;
+                                name: string;
+                            } | null;
+                            lastAt: string;
+                            last: {
+                                fromClient: boolean;
+                                message: string;
+                                homes: number | null;
+                            };
+                            leads: {
+                                id: string;
+                                email: string | null;
+                                phone: string | null;
+                                contactConsent: boolean;
+                                tourDate: string | null;
+                                tourPart: ("morning" | "afternoon" | "evening") | null;
+                                tour: {
+                                    startsAt: string;
+                                    /** @enum {string} */
+                                    timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                                    /** @enum {string} */
+                                    reply: "waiting" | "accepted" | "declined";
+                                    replyNote: string;
+                                } | null;
+                                createdAt: string;
+                                /** @enum {string} */
+                                status: "new" | "contacted" | "closed";
+                                outcome: ("bought" | "bought_elsewhere" | "price" | "financing" | "stopped_looking" | "no_reply" | "other") | null;
+                                note: string;
+                                remindOn: string | null;
+                                listing: {
+                                    id: string;
+                                    addressLine: string;
+                                    city: string;
+                                    state: string;
+                                    postalCode: string;
+                                    isRemoved: boolean;
+                                    priceUsd: number;
+                                    coverPhotoUrl: string | null;
+                                };
+                            }[];
+                            samePhone: {
+                                id: string;
+                                name: string;
+                            }[];
+                        }[];
+                        meta: {
+                            nextCursor: string | null;
+                            limit: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ThreadsController_one: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            hasAccount: boolean;
+                            photoUrl: string | null;
+                            /** @enum {string} */
+                            status: "new" | "contacted" | "closed";
+                            remindOn: string | null;
+                            agent: {
+                                id: string;
+                                name: string;
+                            } | null;
+                            lastAt: string;
+                            last: {
+                                fromClient: boolean;
+                                message: string;
+                                homes: number | null;
+                            };
+                            leads: {
+                                id: string;
+                                email: string | null;
+                                phone: string | null;
+                                contactConsent: boolean;
+                                tourDate: string | null;
+                                tourPart: ("morning" | "afternoon" | "evening") | null;
+                                tour: {
+                                    startsAt: string;
+                                    /** @enum {string} */
+                                    timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                                    /** @enum {string} */
+                                    reply: "waiting" | "accepted" | "declined";
+                                    replyNote: string;
+                                } | null;
+                                createdAt: string;
+                                /** @enum {string} */
+                                status: "new" | "contacted" | "closed";
+                                outcome: ("bought" | "bought_elsewhere" | "price" | "financing" | "stopped_looking" | "no_reply" | "other") | null;
+                                note: string;
+                                remindOn: string | null;
+                                listing: {
+                                    id: string;
+                                    addressLine: string;
+                                    city: string;
+                                    state: string;
+                                    postalCode: string;
+                                    isRemoved: boolean;
+                                    priceUsd: number;
+                                    coverPhotoUrl: string | null;
+                                };
+                            }[];
+                            samePhone: {
+                                id: string;
+                                name: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ThreadsController_changes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            hasAccount: boolean;
+                            photoUrl: string | null;
+                            /** @enum {string} */
+                            status: "new" | "contacted" | "closed";
+                            remindOn: string | null;
+                            lastAt: string;
+                            last: {
+                                fromClient: boolean;
+                                message: string;
+                                homes: number | null;
+                            };
+                            leads: {
+                                id: string;
+                                tourDate: string | null;
+                                tourPart: ("morning" | "afternoon" | "evening") | null;
+                                tour: {
+                                    startsAt: string;
+                                    /** @enum {string} */
+                                    timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                                    /** @enum {string} */
+                                    reply: "waiting" | "accepted" | "declined";
+                                    replyNote: string;
+                                } | null;
+                                /** @enum {string} */
+                                status: "new" | "contacted" | "closed";
+                                outcome: ("bought" | "bought_elsewhere" | "price" | "financing" | "stopped_looking" | "no_reply" | "other") | null;
+                                remindOn: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ThreadsController_turns: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: ({
+                            id: string;
+                            leadId: string;
+                            createdAt: string;
+                            message: string;
+                            /** @constant */
+                            kind: "asked";
+                            listing: {
+                                id: string;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                isRemoved: boolean;
+                                priceUsd: number;
+                                coverPhotoUrl: string | null;
+                            };
+                            tourDate: string | null;
+                            tourPart: ("morning" | "afternoon" | "evening") | null;
+                            isUnverified: boolean;
+                        } | {
+                            id: string;
+                            leadId: string;
+                            createdAt: string;
+                            message: string;
+                            /** @constant */
+                            kind: "said";
+                            fromClient: boolean;
+                            senderName: string | null;
+                            isMailFailed: boolean;
+                        } | {
+                            id: string;
+                            leadId: string;
+                            createdAt: string;
+                            message: string;
+                            /** @constant */
+                            kind: "homes";
+                            senderName: string | null;
+                            openedAt: string | null;
+                            homes: {
+                                id: string;
+                                /** @enum {string} */
+                                status: "active" | "pending" | "sold" | "off_market";
+                                /** @enum {string} */
+                                type: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                                priceUsd: number;
+                                beds: number;
+                                baths: number;
+                                sqft: number | null;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                latitude: number;
+                                longitude: number;
+                                /** @default null */
+                                hoaMonthlyUsd: number | null;
+                                /** @default null */
+                                propertyTaxYearlyUsd: number | null;
+                                coverPhotoUrl: string | null;
+                                /** @default [] */
+                                photoUrls: string[];
+                                listedAt: string;
+                                /** @default null */
+                                priceCutUsd: number | null;
+                                /** @default null */
+                                nextOpenHouse: {
+                                    id: string;
+                                    startsAt: string;
+                                    endsAt: string;
+                                    /** @enum {string} */
+                                    timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                                } | null;
+                                opinion: ("liked" | "passed") | null;
+                                isRemoved: boolean;
+                            }[];
+                        })[];
+                        meta: {
+                            nextCursor: string | null;
+                            limit: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
     LeadsController_list: {
         parameters: {
             query?: {
@@ -6851,10 +7612,514 @@ export interface operations {
                             senderName: string | null;
                             message: string;
                             createdAt: string;
-                            emailed: boolean;
                         };
                     };
                 };
+            };
+        };
+    };
+    LeadsController_retryMail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                replyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ClientThreadsController_list: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            agentName: string | null;
+                            brokerageName: string | null;
+                            lastAt: string;
+                            last: {
+                                fromClient: boolean;
+                                message: string;
+                                homes: number | null;
+                            };
+                            leads: {
+                                id: string;
+                                listing: {
+                                    id: string;
+                                    addressLine: string;
+                                    city: string;
+                                    state: string;
+                                    postalCode: string;
+                                    isRemoved: boolean;
+                                    priceUsd: number;
+                                    coverPhotoUrl: string | null;
+                                };
+                                tourDate: string | null;
+                                tourPart: ("morning" | "afternoon" | "evening") | null;
+                                tour: {
+                                    startsAt: string;
+                                    /** @enum {string} */
+                                    timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                                    /** @enum {string} */
+                                    reply: "waiting" | "accepted" | "declined";
+                                    replyNote: string;
+                                } | null;
+                                createdAt: string;
+                            }[];
+                        }[];
+                        meta: {
+                            nextCursor: string | null;
+                            limit: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ClientThreadsController_turns: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: ({
+                            id: string;
+                            leadId: string;
+                            createdAt: string;
+                            message: string;
+                            /** @constant */
+                            kind: "asked";
+                            listing: {
+                                id: string;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                isRemoved: boolean;
+                                priceUsd: number;
+                                coverPhotoUrl: string | null;
+                            };
+                            tourDate: string | null;
+                            tourPart: ("morning" | "afternoon" | "evening") | null;
+                        } | {
+                            id: string;
+                            leadId: string;
+                            createdAt: string;
+                            message: string;
+                            /** @constant */
+                            kind: "said";
+                            fromClient: boolean;
+                            senderName: string | null;
+                        } | {
+                            id: string;
+                            leadId: string;
+                            createdAt: string;
+                            message: string;
+                            /** @constant */
+                            kind: "homes";
+                            senderName: string | null;
+                            homes: {
+                                id: string;
+                                /** @enum {string} */
+                                status: "active" | "pending" | "sold" | "off_market";
+                                /** @enum {string} */
+                                type: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                                priceUsd: number;
+                                beds: number;
+                                baths: number;
+                                sqft: number | null;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                latitude: number;
+                                longitude: number;
+                                /** @default null */
+                                hoaMonthlyUsd: number | null;
+                                /** @default null */
+                                propertyTaxYearlyUsd: number | null;
+                                coverPhotoUrl: string | null;
+                                /** @default [] */
+                                photoUrls: string[];
+                                listedAt: string;
+                                /** @default null */
+                                priceCutUsd: number | null;
+                                /** @default null */
+                                nextOpenHouse: {
+                                    id: string;
+                                    startsAt: string;
+                                    endsAt: string;
+                                    /** @enum {string} */
+                                    timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                                } | null;
+                                opinion: ("liked" | "passed") | null;
+                            }[];
+                        })[];
+                        meta: {
+                            nextCursor: string | null;
+                            limit: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ClientThreadsController_markSeen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            agentName: string | null;
+                            brokerageName: string | null;
+                            lastAt: string;
+                            last: {
+                                fromClient: boolean;
+                                message: string;
+                                homes: number | null;
+                            };
+                            leads: {
+                                id: string;
+                                listing: {
+                                    id: string;
+                                    addressLine: string;
+                                    city: string;
+                                    state: string;
+                                    postalCode: string;
+                                    isRemoved: boolean;
+                                    priceUsd: number;
+                                    coverPhotoUrl: string | null;
+                                };
+                                tourDate: string | null;
+                                tourPart: ("morning" | "afternoon" | "evening") | null;
+                                tour: {
+                                    startsAt: string;
+                                    /** @enum {string} */
+                                    timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                                    /** @enum {string} */
+                                    reply: "waiting" | "accepted" | "declined";
+                                    replyNote: string;
+                                } | null;
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ChatController_turns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    cursor?: string;
+                    /** @default 24 */
+                    limit?: number;
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: ({
+                            id: string;
+                            leadId: string;
+                            createdAt: string;
+                            message: string;
+                            /** @constant */
+                            kind: "asked";
+                            listing: {
+                                id: string;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                isRemoved: boolean;
+                                priceUsd: number;
+                                coverPhotoUrl: string | null;
+                            };
+                            tourDate: string | null;
+                            tourPart: ("morning" | "afternoon" | "evening") | null;
+                        } | {
+                            id: string;
+                            leadId: string;
+                            createdAt: string;
+                            message: string;
+                            /** @constant */
+                            kind: "said";
+                            fromClient: boolean;
+                            senderName: string | null;
+                        } | {
+                            id: string;
+                            leadId: string;
+                            createdAt: string;
+                            message: string;
+                            /** @constant */
+                            kind: "homes";
+                            senderName: string | null;
+                            homes: {
+                                id: string;
+                                /** @enum {string} */
+                                status: "active" | "pending" | "sold" | "off_market";
+                                /** @enum {string} */
+                                type: "single_family" | "condo" | "townhouse" | "multi_family" | "land" | "manufactured";
+                                priceUsd: number;
+                                beds: number;
+                                baths: number;
+                                sqft: number | null;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                latitude: number;
+                                longitude: number;
+                                /** @default null */
+                                hoaMonthlyUsd: number | null;
+                                /** @default null */
+                                propertyTaxYearlyUsd: number | null;
+                                coverPhotoUrl: string | null;
+                                /** @default [] */
+                                photoUrls: string[];
+                                listedAt: string;
+                                /** @default null */
+                                priceCutUsd: number | null;
+                                /** @default null */
+                                nextOpenHouse: {
+                                    id: string;
+                                    startsAt: string;
+                                    endsAt: string;
+                                    /** @enum {string} */
+                                    timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                                } | null;
+                                opinion: ("liked" | "passed") | null;
+                            }[];
+                        })[];
+                        meta: {
+                            nextCursor: string | null;
+                            limit: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ChatController_markSeen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_reply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                    leadId: string;
+                    message: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            fromClient: boolean;
+                            senderName: string | null;
+                            message: string;
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ChatController_answerVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                    leadId: string;
+                    /** Format: date-time */
+                    startsAt?: string;
+                    /** @enum {string} */
+                    reply: "accepted" | "declined";
+                    /** @default  */
+                    note?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            startsAt: string;
+                            /** @enum {string} */
+                            timeZone: "America/New_York" | "America/Chicago" | "America/Denver" | "America/Phoenix" | "America/Los_Angeles" | "America/Anchorage" | "Pacific/Honolulu";
+                            /** @enum {string} */
+                            reply: "waiting" | "accepted" | "declined";
+                            replyNote: string;
+                            listing: {
+                                id: string;
+                                addressLine: string;
+                                city: string;
+                                state: string;
+                                postalCode: string;
+                                isRemoved: boolean;
+                            };
+                            agentName: string | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    ChatController_opinion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                    leadId: string;
+                    setId: string;
+                    listingId: string;
+                    opinion: ("liked" | "passed") | null;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -6905,6 +8170,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** Format: date-time */
+                    startsAt?: string;
                     /** @enum {string} */
                     reply: "accepted" | "declined";
                     /** @default  */
@@ -7092,6 +8359,8 @@ export interface operations {
             content: {
                 "application/json": {
                     token: string;
+                    /** Format: date-time */
+                    startsAt?: string;
                     /** @enum {string} */
                     reply: "accepted" | "declined";
                     /** @default  */

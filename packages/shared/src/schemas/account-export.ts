@@ -19,6 +19,9 @@ export const accountExportSchema = z.object({
     displayName: z.string(),
     role: roleSchema,
     licenseNumber: z.string().nullable(),
+    /** Ảnh từ Google, và có cho agent xem hay không. */
+    image: z.string().nullable(),
+    sharesPhoto: z.boolean(),
     createdAt: z.string(),
   }),
   agentProfile: z

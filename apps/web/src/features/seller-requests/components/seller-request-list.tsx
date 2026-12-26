@@ -77,11 +77,7 @@ function WriteToOwner({ request }: { request: SellerRequest }) {
       label={t('mySale.writeOwner')}
       send={useWriteToOwner(request)}
     >
-      {(draft) => (
-        <div className="flex">
-          <StartingTexts draft={draft} subject={{ name: '', address: request.address }} />
-        </div>
-      )}
+      {(draft) => <StartingTexts draft={draft} subject={{ name: '', address: request.address }} />}
     </MessageComposer>
   );
 }

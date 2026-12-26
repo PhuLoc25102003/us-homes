@@ -360,7 +360,8 @@
     "placeholder": "Trang này là nội dung tạm. Hãy thay bằng văn bản đã được luật sư duyệt trước khi ra mắt.",
     "gpc": "Chúng tôi tôn trọng tín hiệu Global Privacy Control.",
     "gpcOn": "Trình duyệt của bạn đang gửi tín hiệu này.",
-    "gpcOff": "Trình duyệt của bạn không gửi tín hiệu này. Một số trình duyệt cho bật trong phần cài đặt quyền riêng tư."
+    "gpcOff": "Trình duyệt của bạn không gửi tín hiệu này. Một số trình duyệt cho bật trong phần cài đặt quyền riêng tư.",
+    "photo": "Nếu bạn đăng nhập bằng Google, chúng tôi lưu ảnh đại diện của bạn. Môi giới chỉ thấy ảnh sau khi trả lời bạn, và bạn ẩn được ảnh trong phần cài đặt tài khoản."
   },
   "area": {
     "title": "Nhà đang bán ở {{place}}",
@@ -822,8 +823,18 @@
     "emailCopied": "Đã chép địa chỉ email.",
     "emailCopyFailed": "Không chép được địa chỉ. Hãy bôi đen rồi tự chép.",
     "newMail": "Có tin mới. Bấm để xem",
-    "otherMessages": "Các tin của {{name}}",
-    "moreFromClient_other": "thêm {{count}} tin"
+    "hasAccount": "Có tài khoản",
+    "guest": "Khách vãng lai, trả lời qua email",
+    "guestNoEmail": "Khách vãng lai, không có email",
+    "samePhone": "Có người khác dùng cùng số điện thoại. Có thể là cùng một khách.",
+    "older": "Xem lời nhắn cũ hơn",
+    "about": "Về căn {{address}}",
+    "askedAbout": "Hỏi về",
+    "unverified": "Gửi lúc chưa đăng nhập. Hãy chắc đúng là khách này trước khi chia sẻ điều riêng tư.",
+    "answered": "Bên bạn:",
+    "clientInfo": "Thông tin khách",
+    "homesAsked_other": "Đã hỏi {{count}} căn nhà",
+    "moreHomes_other": "và {{count}} căn khác"
   },
   "profile": {
     "photoTitle": "Ảnh",
@@ -934,7 +945,14 @@
     "safety": "An toàn tài khoản",
     "safetyTip": "Hãy bật đăng nhập hai bước, để người lấy được mật khẩu vẫn không vào được.",
     "passwordSet": "Đã đặt",
-    "devices": "Thiết bị đang đăng nhập"
+    "devices": "Thiết bị đang đăng nhập",
+    "photo": "Ảnh của bạn",
+    "photoHint": "Ảnh lấy từ tài khoản Google của bạn. Môi giới chỉ thấy sau khi đã trả lời bạn.",
+    "photoHide": "Ẩn ảnh của tôi",
+    "photoShow": "Cho xem ảnh của tôi",
+    "photoShown": "Môi giới đã trả lời bạn thấy ảnh này.",
+    "photoHidden": "Môi giới chỉ thấy chữ cái đầu của tên bạn.",
+    "photoFailed": "Không lưu được thay đổi. Vui lòng thử lại."
   },
   "twoFactor": {
     "title": "Nhập mã",
@@ -1628,7 +1646,7 @@
   },
   "sent": {
     "title": "Lời nhắn của bạn",
-    "intro": "Các cuộc trò chuyện của bạn với môi giới và những căn họ chọn cho bạn. Mỗi câu trả lời cũng được gửi qua email.",
+    "intro": "Các cuộc trò chuyện của bạn với môi giới và những căn họ chọn cho bạn. Câu trả lời nào bạn chưa đọc ở đây thì chúng tôi gửi qua email.",
     "emptyTitle": "Chưa có lời nhắn nào",
     "emptyHint": "Mở một căn nhà và nhắn cho môi giới khi đang đăng nhập. Tin của bạn và lời trả lời sẽ hiện ở đây.",
     "tour": "Bạn đã xin xem nhà vào {{day}}, {{part}}",
@@ -1668,8 +1686,13 @@
     "clear": "Bỏ nhắc"
   },
   "reply": {
+    "tool": {
+      "text": "Mẫu",
+      "homes": "Gửi nhà",
+      "visit": "Giờ xem"
+    },
     "writeTo": "Soạn trả lời cho {{name}}",
-    "hint": "Web gửi email giúp bạn. Khách trả lời email thì thư về hộp mail của bạn.",
+    "hint": "Nếu khách không đang mở web, chúng tôi gửi email sau khoảng một phút.",
     "pick": "Mẫu có sẵn",
     "hello": "Chào {{name}},",
     "sms": "Mở trong tin nhắn",
@@ -1696,10 +1719,8 @@
       }
     },
     "hintNoEmail": "Khách này không để lại email, bạn gửi từ điện thoại của mình nhé.",
-    "sentOnSite": "{{name}} đọc được lời này trong mục tin nhắn trên web. Email chưa gửi được.",
     "cut": "Đang hiện {{shown}} lời trả lời mới nhất trong {{total}}",
     "formerStaff": "Nhân viên cũ",
-    "more": "Thêm",
     "moreOf": "Cách khác để trả lời {{name}}",
     "saved": {
       "title": "Câu bạn đã lưu",
@@ -1716,13 +1737,15 @@
       "full": "Bạn đã lưu đủ {{max}} câu. Hãy xoá bớt một câu trước.",
       "loadFailed": "Không tải được các câu bạn đã lưu."
     },
-    "toStart": "Về đầu cuộc trò chuyện"
+    "toStart": "Về đầu cuộc trò chuyện",
+    "about": "Trả lời về",
+    "call": "Gọi điện",
+    "mailFailed": "Email chưa gửi được.",
+    "mailRetry": "Gửi lại email"
   },
   "visitTime": {
     "when": "Xem nhà: {{when}}",
-    "set": "Chốt giờ xem nhà",
     "setWith": "Chốt giờ xem nhà với {{name}}",
-    "change": "Đổi giờ xem nhà",
     "changeWith": "Đổi giờ xem nhà với {{name}}",
     "hint": "Khách nhận một link để đồng ý hoặc xin giờ khác, không cần tài khoản.",
     "date": "Ngày",
@@ -1747,7 +1770,9 @@
       "accepted": "Bạn đã đồng ý giờ này",
       "declined": "Bạn đã xin giờ khác"
     },
-    "unusual": "Giờ này trước 8 giờ sáng hoặc sau 8 giờ tối. Hãy xem lại trước khi lưu."
+    "unusual": "Giờ này trước 8 giờ sáng hoặc sau 8 giờ tối. Hãy xem lại trước khi lưu.",
+    "otherDay": "Ngày khác",
+    "otherTime": "Giờ khác"
   },
   "client": {
     "add": "Thêm khách",
@@ -1767,12 +1792,8 @@
       "email": "Nhập đủ địa chỉ email, như name@example.com.",
       "home": "Chọn một căn nhà."
     },
-    "profile": "Khách hàng",
     "missingTitle": "Không tìm thấy khách này",
-    "missingHint": "Có thể khách đã được chuyển cho người khác. Quay lại hộp thư để xem khách của bạn.",
-    "messages": "Tin nhắn, lịch hẹn và ghi chú",
-    "messagesHint": "Mọi thứ gửi từ cùng một email hoặc số điện thoại.",
-    "open": "Hồ sơ đầy đủ"
+    "missingHint": "Có thể khách đã được chuyển cho người khác. Quay lại hộp thư để xem khách của bạn."
   },
   "myVisit": {
     "title": "Lịch xem nhà của bạn",
@@ -1808,7 +1829,6 @@
     "linkTitle": "Đã gửi nhà",
     "opened": "Khách đã xem",
     "notOpened": "Khách chưa xem",
-    "more": "Xem các lần gửi trước",
     "count_other": "{{count}} căn nhà",
     "answers": {
       "liked": "Thích",
@@ -2271,5 +2291,12 @@
     "required": "Ô có dấu sao đỏ là bắt buộc.",
     "problems": "Còn thiếu hoặc chưa đúng:",
     "consent": "Đồng ý nhận cuộc gọi, tin nhắn"
+  },
+  "chat": {
+    "title": "Cuộc trò chuyện của bạn",
+    "invalidHint": "Link trong email dùng được {{days}} ngày. Hãy mở email mới nhất từ môi giới, hoặc đăng nhập để xem lời nhắn.",
+    "logIn": "Đăng nhập",
+    "keep": "Link riêng này dùng được {{days}} ngày. Tạo tài khoản bằng đúng email này để giữ cuộc trò chuyện.",
+    "signUp": "Tạo tài khoản"
   }
 }

@@ -1,10 +1,11 @@
 'use client';
 
 import { MAX_SET_HOMES, type Client, type ManagedListing } from '@homes/shared';
-import { Send, X } from 'lucide-react';
+import { HousePlus, X } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { ComposerTool } from '@/components/common/composer-tool';
 import { DebouncedInput } from '@/components/common/debounced-input';
 import { LinkDialog } from '@/components/common/link-dialog';
 import { Button } from '@/components/ui/button';
@@ -42,10 +43,7 @@ export function SendHomes({ client }: { client: Pick<Client, 'id' | 'name'> }) {
     <>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogTrigger asChild>
-          <Button variant="secondary">
-            <Send aria-hidden className="size-5 rtl:-scale-x-100" />
-            {t('homeSet.send')}
-          </Button>
+          <ComposerTool icon={HousePlus} name={t('homeSet.send')} short={t('reply.tool.homes')} />
         </DialogTrigger>
         <DialogContent className="max-w-3xl">
           <DialogTitle className="font-display text-h1 font-light break-words">

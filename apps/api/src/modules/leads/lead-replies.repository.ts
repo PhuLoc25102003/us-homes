@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { BaseRepository } from '../../common/base/base.repository';
 import { REPLY_SELECT, type ReplyRow } from '../../common/base/replies';
+import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { HANDLER_SELECT } from '../brokerages/brokerages.repository';
-import { sentByUser, type LeadScope } from './leads.repository';
+import { sentByClient, type ClientKey, type LeadScope } from './leads.repository';
+import { claimThread, touchThread } from './place-lead.repository';
 
 @Injectable()
 export class LeadRepliesRepository extends BaseRepository {
@@ -15,34 +17,90 @@ export class LeadRepliesRepository extends BaseRepository {
   findRecipient(id: string, scope: LeadScope) {
     return this.prisma.lead.findFirst({
       where: { AND: [{ id }, scope] },
+      select: { email: true, brokerageId: true },
+    });
+  }
+
+  /** Lời chưa gửi mail, cũ trước. */
+  pendingMails() {
+    return this.prisma.leadReply.findMany({
+      where: { mail: 'pending' },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      take: 500,
       select: {
-        email: true,
-        locale: true,
-        brokerageId: true,
-        listing: { select: { addressLine: true, city: true, state: true } },
+        id: true,
+        leadId: true,
+        message: true,
+        createdAt: true,
+        sender: { select: { displayName: true, email: true } },
+        lead: {
+          select: {
+            id: true,
+            threadId: true,
+            name: true,
+            email: true,
+            locale: true,
+            brokerageId: true,
+            listing: { select: { addressLine: true, city: true, state: true } },
+            thread: { select: { userId: true, clientSeenAt: true } },
+          },
+        },
       },
     });
   }
 
-  findSender(id: string) {
-    return this.prisma.user.findUniqueOrThrow({
-      where: { id },
-      select: { displayName: true, email: true },
+  /** Giữ các lời này cho tiến trình đang chạy. Trả về những lời giữ được. */
+  async claimMails(ids: string[], now: Date): Promise<Set<string>> {
+    if (ids.length === 0) return new Set();
+    const rows = await this.prisma.leadReply.updateManyAndReturn({
+      where: { id: { in: ids }, mail: 'pending' },
+      data: { mail: 'sending', mailedAt: now },
+      select: { id: true },
+    });
+    return new Set(rows.map(({ id }) => id));
+  }
+
+  async finishMails(ids: string[], mail: 'sent' | 'read' | 'failed'): Promise<void> {
+    if (ids.length === 0) return;
+    await this.prisma.leadReply.updateMany({ where: { id: { in: ids } }, data: { mail } });
+  }
+
+  async failStuckMails(before: Date): Promise<void> {
+    await this.prisma.leadReply.updateMany({
+      where: { mail: 'sending', mailedAt: { lt: before } },
+      data: { mail: 'failed' },
     });
   }
 
-  /** Lưu lời đã gửi. Tin đang chờ thành đã liên hệ; tin đã đóng thì vẫn đóng. */
+  /** Gửi lại mail đã hỏng. `false` khi lời này ngoài phạm vi được xem, hoặc không hỏng. */
+  async retryMail(id: string, leadId: string, scope: LeadScope): Promise<boolean> {
+    const { count } = await this.prisma.leadReply.updateMany({
+      where: { id, leadId, mail: 'failed', lead: scope },
+      data: { mail: 'pending', mailedAt: null },
+    });
+    return count > 0;
+  }
+
+  /**
+   * Lưu lời, mail gửi sau. Agent đọc cả cuộc rồi mới trả lời, nên mọi tin đang chờ của khách này đều
+   * thành đã liên hệ; tin đã đóng thì vẫn đóng.
+   */
   async add(leadId: string, senderId: string, message: string): Promise<ReplyRow> {
+    const waiting: Prisma.LeadWhereInput = {
+      OR: [{ id: leadId }, { thread: { leads: { some: { id: leadId } } } }],
+      status: 'new',
+    };
     const [reply] = await this.prisma.$transaction([
-      this.prisma.leadReply.create({ data: { leadId, senderId, message }, select: REPLY_SELECT }),
+      this.prisma.leadReply.create({
+        data: { leadId, senderId, message, mail: 'pending' },
+        select: REPLY_SELECT,
+      }),
       this.prisma.lead.updateMany({
-        where: { id: leadId, status: 'new', firstRepliedAt: null },
+        where: { ...waiting, firstRepliedAt: null },
         data: { firstRepliedAt: new Date() },
       }),
-      this.prisma.lead.updateMany({
-        where: { id: leadId, status: 'new' },
-        data: { status: 'contacted' },
-      }),
+      this.prisma.lead.updateMany({ where: waiting, data: { status: 'contacted' } }),
+      touchThread(this.prisma, leadId),
     ]);
     return reply;
   }
@@ -67,9 +125,9 @@ export class LeadRepliesRepository extends BaseRepository {
     return users.map(({ id }) => id);
   }
 
-  /** Tin do chính người này gửi. `null` khi không phải của họ. */
-  async findSentLead(id: string, userId: string) {
-    const mine = await sentByUser(this.prisma, userId);
+  /** Tin của chính khách này, xem `ClientKey`. `null` khi không phải của họ. */
+  async findSentLead(id: string, client: ClientKey) {
+    const mine = await sentByClient(this.prisma, client);
     return this.prisma.lead.findFirst({
       where: { AND: [{ id }, mine] },
       select: {
@@ -87,17 +145,20 @@ export class LeadRepliesRepository extends BaseRepository {
   }
 
   /** Khách viết thì tin lại chờ công ty trả lời. Tin đã đóng thì vẫn đóng, để giữ kết quả đã ghi. */
-  async addFromClient(leadId: string, senderId: string, message: string): Promise<ReplyRow> {
-    const [reply] = await this.prisma.$transaction([
-      this.prisma.leadReply.create({
+  async addFromClient(leadId: string, client: ClientKey, message: string): Promise<ReplyRow> {
+    const senderId = 'userId' in client ? client.userId : null;
+    return this.prisma.$transaction(async (tx) => {
+      const reply = await tx.leadReply.create({
         data: { leadId, senderId, message, fromClient: true },
         select: REPLY_SELECT,
-      }),
-      this.prisma.lead.updateMany({
+      });
+      await tx.lead.updateMany({
         where: { id: leadId, status: 'contacted' },
         data: { status: 'new' },
-      }),
-    ]);
-    return reply;
+      });
+      await touchThread(tx, leadId);
+      if (senderId) await claimThread(tx, leadId, senderId);
+      return reply;
+    });
   }
 }

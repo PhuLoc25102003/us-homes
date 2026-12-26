@@ -60,6 +60,7 @@ model Brokerage {
   users          User[]
   listings       Listing[]
   leads          Lead[]
+  threads        ClientThread[]
   sellerRequests SellerRequest[]
   staffInvites   StaffInvite[]
 }
@@ -85,8 +86,10 @@ model User {
   email               String    @unique
   /// Chỉ `true` khi chủ hộp thư đã bấm link, hoặc Google, Apple xác nhận.
   emailVerified       Boolean   @default(false)
-  /// Better Auth đòi có cột này. Ảnh công khai của agent ở `AgentProfile.photoUrl`.
+  /// Ảnh Google của người này, lấy lại mỗi lần đăng nhập. Ảnh công khai của agent ở `AgentProfile.photoUrl`.
   image               String?
+  /// Agent đã trả lời thì thấy `image`. Người dùng tắt được.
+  sharesPhoto         Boolean   @default(true)
   /// Không còn dùng, thay bằng `Account.password`. Xoá ở lần deploy sau.
   passwordHash        String?
   displayName         String
@@ -125,6 +128,7 @@ model User {
   searchGroup            SearchGroupMember?
   assignedLeads          Lead[]             @relation("LeadAssignee")
   sentLeads              Lead[]             @relation("LeadSender")
+  threads                ClientThread[]
   assignedSellerRequests SellerRequest[]    @relation("SellerRequestAssignee")
   agentProfile           AgentProfile?
   oauthAccounts          OAuthAccount[]
@@ -541,11 +545,14 @@ model Lead {
   /// Ngày cần gọi lại.
   remindOn        DateTime?    @db.Date
   createdAt       DateTime     @default(now())
+  /// Cuộc trò chuyện chứa tin này. Trống với tin vừa vào mà chưa xếp, xem `placeLead`.
+  threadId        String?
 
-  listing   Listing     @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  brokerage Brokerage?  @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
-  sender    User?       @relation("LeadSender", fields: [senderId], references: [id], onDelete: SetNull)
-  assignee  User?       @relation("LeadAssignee", fields: [assignedAgentId], references: [id], onDelete: SetNull)
+  thread    ClientThread? @relation(fields: [threadId], references: [id], onDelete: SetNull)
+  listing   Listing       @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  brokerage Brokerage?    @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
+  sender    User?         @relation("LeadSender", fields: [senderId], references: [id], onDelete: SetNull)
+  assignee  User?         @relation("LeadAssignee", fields: [assignedAgentId], references: [id], onDelete: SetNull)
   homeSets  HomeSet[]
   replies   LeadReply[]
 
@@ -555,24 +562,64 @@ model Lead {
   @@index([senderId])
   @@index([email])
   @@index([phone])
+  @@index([threadId, createdAt])
+}
+
+/// Mọi tin của một khách với một agent, dù hỏi bao nhiêu căn. Ai lo thì xem ở `Lead.assignedAgentId`: mọi
+/// tin trong một cuộc luôn cùng agent và cùng công ty.
+model ClientThread {
+  id           String    @id @default(cuid())
+  brokerageId  String?
+  /// Tài khoản của khách. Trống khi khách chưa từng đăng nhập lúc gửi hay viết lại.
+  userId       String?
+  /// Email đã xác minh của tài khoản, hoặc email khách vãng lai gõ vào form.
+  email        String?
+  /// Lúc có lời, nhà gửi hay câu trả lời giờ hẹn gần nhất, để xếp hộp thư.
+  lastAt       DateTime
+  /// Lần gần nhất khách mở cuộc này trên web. Lời cũ hơn mốc này thì không cần gửi mail.
+  clientSeenAt DateTime?
+  createdAt    DateTime  @default(now())
+
+  brokerage Brokerage? @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
+  user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  leads     Lead[]
+
+  @@index([lastAt, id])
+  @@index([brokerageId])
+  @@index([userId])
+  @@index([email])
+}
+
+/// Mail của một lời nhân viên viết. `read` là khách đã đọc trên web nên không gửi nữa.
+enum ReplyMail {
+  pending
+  sending
+  sent
+  read
+  failed
 }
 
 /// Lời trao đổi sau tin đầu: mail nhân viên gửi từ hộp thư, và lời khách viết lại trên web. Ai xem được `Lead` thì xem được.
 model LeadReply {
-  id         String   @id @default(cuid())
+  id         String     @id @default(cuid())
   leadId     String
   /// Trống khi tài khoản người gửi không còn.
   senderId   String?
   /// Khách viết từ trang tin nhắn của họ. `false` là nhân viên gửi.
-  fromClient Boolean  @default(false)
+  fromClient Boolean    @default(false)
   message    String
-  createdAt  DateTime @default(now())
+  /// Trống với lời khách viết và lời có trước cột này.
+  mail       ReplyMail?
+  /// Lúc bắt đầu gửi. Tiến trình dừng giữa chừng thì dựa vào đây để báo gửi hỏng.
+  mailedAt   DateTime?
+  createdAt  DateTime   @default(now())
 
   lead   Lead  @relation(fields: [leadId], references: [id], onDelete: Cascade)
   sender User? @relation(fields: [senderId], references: [id], onDelete: SetNull)
 
   @@index([leadId, createdAt])
   @@index([senderId])
+  @@index([mail])
 }
 
 /// Thông báo người này đã đọc. `key` là loại, mã và lúc xảy ra của việc, do module `notifications` đặt.

@@ -252,6 +252,8 @@ export const tourSetResponseSchema = envelope(
 );
 
 export const answerTourSchema = z.object({
+  /** Giờ khách đang nhìn. Agent vừa đổi giờ thì câu trả lời này không tính cho giờ mới. */
+  startsAt: z.iso.datetime().optional(),
   reply: tourReplySchema.exclude(['waiting']),
   note: z.string().trim().max(500).default(''),
 });
@@ -274,10 +276,6 @@ export const leadReplySchema = z.object({
 });
 export type LeadReply = z.infer<typeof leadReplySchema>;
 export const leadReplyResponseSchema = envelope(leadReplySchema);
-/** `emailed` là `false` khi mail không đi được; lời vẫn lưu vì khách có tài khoản, đọc được trên web. */
-export const sentReplySchema = leadReplySchema.extend({ emailed: z.boolean() });
-export type SentReply = z.infer<typeof sentReplySchema>;
-export const sentReplyResponseSchema = envelope(sentReplySchema);
 
 export const leadSchema = z.object({
   id: z.string(),

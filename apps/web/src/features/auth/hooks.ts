@@ -30,6 +30,7 @@ import {
   devicesOptions,
   mfaOptions,
   passkeysOptions,
+  photoOptions,
   staffInviteOfferOptions,
 } from './queries';
 
@@ -337,6 +338,24 @@ export function useRename() {
       // Hồ sơ công khai, danh sách nhân viên cũng có tên này.
       void queryClient.invalidateQueries({ queryKey: accountKey });
     },
+  });
+}
+
+export function usePhoto() {
+  return useQuery(photoOptions(browserApi));
+}
+
+export function useSharePhoto() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (isShared: boolean) => {
+      const { data, error, response } = await browserApi.PUT('/api/v1/users/me/photo', {
+        body: { isShared },
+      });
+      if (!data) throw toHttpError(response.status, error);
+      return data.data;
+    },
+    onSuccess: (photo) => queryClient.setQueryData(authKeys.photo, photo),
   });
 }
 

@@ -1,13 +1,15 @@
-import { Body, Controller, Get, Header, Ip, Patch, Query } from '@nestjs/common';
+import { Body, Controller, Get, Header, Ip, Patch, Put, Query } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   accountExportResponseSchema,
   cursorPaginationSchema,
   meResponseSchema,
+  myPhotoResponseSchema,
   sentMessagePageSchema,
+  sharePhotoSchema,
   updateMeSchema,
 } from '@homes/shared';
-import type { CursorPagination, UpdateMeInput } from '@homes/shared';
+import type { CursorPagination, SharePhotoInput, UpdateMeInput } from '@homes/shared';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
 import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
@@ -41,9 +43,31 @@ export class UsersController {
     return this.users.rename(user, displayName, ip);
   }
 
+  @Get('me/photo')
+  @ApiOperation({ summary: 'Google photo of the current account and whether agents may see it' })
+  @ApiZodResponse(myPhotoResponseSchema)
+  getPhoto(@CurrentUser() user: CurrentUserData) {
+    return this.users.getPhoto(user);
+  }
+
+  @Put('me/photo')
+  @ApiOperation({ summary: 'Let agents who have replied see the photo, or stop' })
+  @ApiZodBody(sharePhotoSchema)
+  @ApiZodResponse(myPhotoResponseSchema)
+  sharePhoto(
+    @Body(new ZodValidationPipe(sharePhotoSchema)) { isShared }: SharePhotoInput,
+    @CurrentUser() user: CurrentUserData,
+  ) {
+    return this.users.sharePhoto(user, isShared);
+  }
+
   @Get('me/messages')
   @Header('Cache-Control', 'no-store')
-  @ApiOperation({ summary: 'Messages sent to agents from the confirmed email of the caller' })
+  // Web dùng `/users/me/threads`. Xoá ở lần deploy sau.
+  @ApiOperation({
+    deprecated: true,
+    summary: 'Messages sent to agents from the confirmed email of the caller',
+  })
   @ApiZodQuery(cursorPaginationSchema)
   @ApiZodResponse(sentMessagePageSchema)
   sentMessages(

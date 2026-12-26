@@ -58,6 +58,40 @@ export function DialogContent({
   );
 }
 
+/** Ngăn kéo: điện thoại trượt lên từ đáy, màn rộng trượt vào từ mép cuối. Có sẵn nút đóng. */
+export function SheetContent({
+  children,
+  className,
+  ...props
+}: ComponentProps<typeof DialogPrimitive.Content>) {
+  const { t } = useTranslation();
+  return (
+    <DialogPrimitive.Portal>
+      <DialogPrimitive.Overlay className="modal-fade fixed inset-0 z-40 bg-overlay" />
+      <DialogPrimitive.Content
+        aria-describedby={undefined}
+        className={cn(
+          'sheet-panel fixed inset-x-0 bottom-0 z-40 flex max-h-[88dvh] flex-col overflow-y-auto overscroll-contain rounded-t-2xl bg-surface shadow-md outline-none sm:inset-x-auto sm:inset-y-0 sm:end-0 sm:max-h-none sm:w-full sm:max-w-md sm:rounded-none',
+          className,
+        )}
+        {...props}
+      >
+        {children}
+        <DialogClose asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t('login.close')}
+            className="absolute end-3 top-3"
+          >
+            <X aria-hidden className="size-5" />
+          </Button>
+        </DialogClose>
+      </DialogPrimitive.Content>
+    </DialogPrimitive.Portal>
+  );
+}
+
 /** Phủ kín màn hình. */
 
 export function FullScreenDialogContent({

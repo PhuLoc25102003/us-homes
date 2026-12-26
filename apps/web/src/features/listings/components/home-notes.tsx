@@ -32,7 +32,7 @@ import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { cn } from '@/lib/utils';
 import { useSaveNote, useSaveVisit } from '../hooks';
-import { ChoicePills } from './choice-pills';
+import { ChoicePills } from '@/components/common/choice-pills';
 
 const GROUPS = ['outside', 'inside', 'systems'] as const satisfies (keyof typeof VISIT_GROUPS)[];
 const RATINGS = Array.from({ length: MAX_RATING }, (_, index) => index + 1);

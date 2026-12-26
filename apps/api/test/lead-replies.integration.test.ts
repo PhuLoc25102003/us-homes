@@ -2,7 +2,7 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { Lead } from '@homes/shared';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MailService, type Mail } from '../src/infrastructure/mail/mail.service';
+import type { Mail } from '../src/infrastructure/mail/mail.service';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { createTestApp } from './support/app';
 import { resetDatabase } from './support/database';
@@ -47,18 +47,12 @@ const reply = (user: User, id: string, message = 'Yes, <b>it is</b>.\nSee you!')
 const inboxOf = async (user: User) =>
   ((await http().get('/api/v1/leads').set(user.auth).expect(200)).body as { data: Lead[] }).data;
 
-it('gửi mail cho khách, trả lời thì về agent, rồi lưu cạnh tin', async () => {
+it('lưu ngay cạnh tin, tính là đã trả lời và ghi nhật ký không kèm nội dung', async () => {
   const { agent, manager, id } = await setup();
   const { body } = await reply(agent, id).expect(201);
-  expect(body.data).toMatchObject({ emailed: true });
-  expect(outbox).toHaveLength(1);
-  expect(outbox[0]).toMatchObject({
-    to: 'jane@example.com',
-    replyTo: { name: 'Ann Agent', address: agent.email },
-  });
-  expect(outbox[0]!.subject).toMatch(/^Sobre /);
-  expect(outbox[0]!.text).toContain('Yes, <b>it is</b>.\nSee you!');
-  expect(outbox[0]!.html).toContain('&lt;b>it is');
+  expect(body.data).toMatchObject({ fromClient: false, senderName: 'Ann Agent' });
+  // Mail gộp và gửi sau, xem `threads.integration.test.ts`.
+  expect(outbox).toHaveLength(0);
   const [lead] = await inboxOf(manager);
   expect(lead).toMatchObject({ status: 'contacted', replyCount: 1 });
   expect(lead!.replies).toMatchObject([{ senderName: 'Ann Agent' }]);
@@ -66,31 +60,6 @@ it('gửi mail cho khách, trả lời thì về agent, rồi lưu cạnh tin', 
   const log = await prisma.auditLog.findFirstOrThrow({ where: { action: 'lead.reply' } });
   expect(log).toMatchObject({ actorId: agent.id, entityId: id });
   expect(JSON.stringify(log)).not.toContain('See you');
-});
-
-it('máy chủ mail hỏng thì báo lỗi, không lưu và tin vẫn chờ trả lời', async () => {
-  const { agent, id } = await setup();
-  vi.spyOn(app.get(MailService), 'deliver').mockRejectedValueOnce(new Error('down'));
-  const { body } = await reply(agent, id).expect(502);
-  expect(body).toMatchObject({ error: { code: 'MAIL_FAILED' } });
-  expect(await inboxOf(agent)).toMatchObject([{ status: 'new', replies: [] }]);
-});
-
-it('mail hỏng mà khách có tài khoản thì vẫn lưu, khách đọc được trên web', async () => {
-  const { agent, id } = await setup();
-  const down = () =>
-    vi.spyOn(app.get(MailService), 'deliver').mockRejectedValueOnce(new Error('down'));
-  // Email chưa xác minh thì chưa chắc là khách: vẫn báo lỗi.
-  const jane = await createUser(app, { email: 'jane@example.com' });
-  down();
-  await reply(agent, id).expect(502);
-  await prisma.user.update({ where: { id: jane.id }, data: { emailVerified: true } });
-  down();
-  const { body } = await reply(agent, id, 'Yes.').expect(201);
-  expect(body.data).toMatchObject({ message: 'Yes.', emailed: false });
-  expect(await inboxOf(agent)).toMatchObject([{ status: 'contacted', replyCount: 1 }]);
-  const mine = await http().get('/api/v1/users/me/messages').set(jane.auth).expect(200);
-  expect(mine.body.data).toMatchObject([{ replies: [{ message: 'Yes.' }] }]);
 });
 
 it('khách không có email thì 422, tin đã đóng thì vẫn đóng, lời trống thì 400', async () => {

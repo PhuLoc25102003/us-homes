@@ -108,10 +108,11 @@ export function useMySales() {
 
 type Thread = Pick<MySale, 'id' | 'replies' | 'replyCount'>;
 /** Tin sau khi thêm lời vừa gửi. */
-const withReply = ({ replies, replyCount }: Thread, reply: LeadReply) => ({
-  replies: [reply, ...replies].slice(0, LEAD_REPLIES),
-  replyCount: replyCount + 1,
-});
+const withReply = ({ replies, replyCount }: Thread, reply: LeadReply) =>
+  // Tin báo tức thời có thể đã kéo lời này về trước khi lần gửi trả lời.
+  replies.some(({ id }) => id === reply.id)
+    ? { replies, replyCount }
+    : { replies: [reply, ...replies].slice(0, LEAD_REPLIES), replyCount: replyCount + 1 };
 
 /** Chủ nhà viết cho agent. */
 export function useWriteAsOwner(sale: MySale) {

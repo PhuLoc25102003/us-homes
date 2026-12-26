@@ -6,10 +6,18 @@ import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { HANDLER_SELECT } from '../brokerages/brokerages.repository';
 import { ACTIVE, cardSelect } from '../listings/listings.repository';
-import { sameClient, sentByUser, type ClientContact, type LeadScope } from './leads.repository';
+import {
+  sameClient,
+  sentByClient,
+  sentByUser,
+  type ClientContact,
+  type ClientKey,
+  type LeadScope,
+} from './leads.repository';
+import { touchThread } from './place-lead.repository';
 
-/** Tìm bộ nhà bằng mã trong link, hoặc bằng tin do chính người đang đăng nhập gửi. */
-export type HomeSetKey = { tokenHash: string } | { id: string; leadId: string; userId: string };
+/** Tìm bộ nhà bằng mã trong link, hoặc bằng tin của chính khách này. */
+export type HomeSetKey = { tokenHash: string } | { id: string; leadId: string; client: ClientKey };
 
 /** Link còn hạn. Tin đã đóng là khách đã mua hoặc thôi tìm. */
 const openLink = (tokenHash: string) =>
@@ -51,30 +59,34 @@ export class HomeSetsRepository extends BaseRepository {
     });
   }
 
-  create(
+  async create(
     leadId: string,
     { listingIds, message }: CreateHomeSetInput,
     { tokenHash, expiresAt }: { tokenHash: string; expiresAt: Date },
   ) {
-    return this.prisma.homeSet.create({
-      data: {
-        leadId,
-        message,
-        tokenHash,
-        expiresAt,
-        homes: { create: listingIds.map((listingId, position) => ({ listingId, position })) },
-      },
-      select: {
-        lead: {
-          select: {
-            email: true,
-            locale: true,
-            assignee: { select: { displayName: true } },
-            brokerage: { select: { name: true } },
+    const [set] = await this.prisma.$transaction([
+      this.prisma.homeSet.create({
+        data: {
+          leadId,
+          message,
+          tokenHash,
+          expiresAt,
+          homes: { create: listingIds.map((listingId, position) => ({ listingId, position })) },
+        },
+        select: {
+          lead: {
+            select: {
+              email: true,
+              locale: true,
+              assignee: { select: { displayName: true } },
+              brokerage: { select: { name: true } },
+            },
           },
         },
-      },
-    });
+      }),
+      touchThread(this.prisma, leadId),
+    ]);
+    return set;
   }
 
   /** Mọi bộ nhà đã gửi cho khách này, mới nhất trước. */
@@ -132,12 +144,20 @@ export class HomeSetsRepository extends BaseRepository {
     });
   }
 
+  /** Mọi nhà đã gửi trong một cuộc trò chuyện, chỉ của những tin khớp `mine`. */
+  async markOpenedIn(threadId: string, mine: Prisma.LeadWhereInput): Promise<void> {
+    await this.prisma.homeSet.updateMany({
+      where: { lead: { AND: [mine], threadId }, openedAt: null },
+      data: { openedAt: new Date() },
+    });
+  }
+
   /** Khách đã đăng nhập thì không cần link còn hạn. */
   private async whereOf(key: HomeSetKey): Promise<Prisma.HomeSetWhereInput> {
     if ('tokenHash' in key) return openLink(key.tokenHash);
     return {
       id: key.id,
-      lead: { AND: [{ id: key.leadId }, await sentByUser(this.prisma, key.userId)] },
+      lead: { AND: [{ id: key.leadId }, await sentByClient(this.prisma, key.client)] },
     };
   }
 
@@ -157,6 +177,7 @@ export class HomeSetsRepository extends BaseRepository {
       where: { id: set.id, answeredAt: null },
       data: { answeredAt: new Date() },
     });
+    if (first.count > 0) await touchThread(this.prisma, set.lead.id);
     return { lead: set.lead, isFirst: first.count > 0 };
   }
 }

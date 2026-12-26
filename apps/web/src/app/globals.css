@@ -387,6 +387,33 @@ div.maplibregl-map {
   }
 }
 
+/* Ngăn kéo: từ đáy trên điện thoại, từ mép cuối (theo chiều đọc) trên màn rộng. */
+@keyframes sheet-in {
+  from {
+    transform: translate(var(--sheet-x, 0), var(--sheet-y, 100%));
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    transform: translate(var(--sheet-x, 0), var(--sheet-y, 100%));
+  }
+}
+
+@utility sheet-panel {
+  animation: sheet-in 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  &[data-state='closed'] {
+    animation: sheet-out 160ms ease-in forwards;
+  }
+  @media (width >= 40rem) {
+    --sheet-x: 100%;
+    --sheet-y: 0;
+    &:dir(rtl) {
+      --sheet-x: -100%;
+    }
+  }
+}
+
 /* Bảng mở ra từ nút: lớn dần từ phía nút bấm, đóng nhanh hơn mở. Chỉ đổi opacity và transform nên nhẹ. */
 @keyframes panel-in {
   from {

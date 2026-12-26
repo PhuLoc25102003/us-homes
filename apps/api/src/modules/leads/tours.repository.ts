@@ -4,7 +4,8 @@ import { BaseRepository } from '../../common/base/base.repository';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { HANDLER_SELECT } from '../brokerages/brokerages.repository';
-import { sentByUser, TOUR_SELECT, type LeadScope } from './leads.repository';
+import { sentByClient, TOUR_SELECT, type ClientKey, type LeadScope } from './leads.repository';
+import { touchThread } from './place-lead.repository';
 
 const INVITE_SELECT = {
   ...TOUR_SELECT,
@@ -16,8 +17,8 @@ const INVITE_SELECT = {
   },
 } satisfies Prisma.LeadSelect;
 
-/** Tìm buổi hẹn bằng mã trong link, hoặc bằng tin do chính người đang đăng nhập gửi. */
-export type TourKey = { tokenHash: string } | { leadId: string; userId: string };
+/** Tìm buổi hẹn bằng mã trong link, hoặc bằng tin của chính khách này. */
+export type TourKey = { tokenHash: string } | { leadId: string; client: ClientKey };
 
 /** Link chạy tới giờ hẹn. Tin đã đóng hay nhà đã gỡ thì buổi hẹn không còn. */
 const openInvite = (which: Prisma.LeadWhereInput): Prisma.LeadWhereInput => ({
@@ -49,6 +50,7 @@ export class ToursRepository extends BaseRepository {
       data: { ...tour, tourReply: 'waiting', tourReplyNote: '' },
     });
     if (count === 0) return null;
+    await touchThread(this.prisma, id);
     return this.prisma.lead.findUnique({
       where: { id },
       select: {
@@ -65,7 +67,7 @@ export class ToursRepository extends BaseRepository {
     return openInvite(
       'tokenHash' in key
         ? { tourTokenHash: key.tokenHash }
-        : { AND: [{ id: key.leadId }, await sentByUser(this.prisma, key.userId)] },
+        : { AND: [{ id: key.leadId }, await sentByClient(this.prisma, key.client)] },
     );
   }
 
@@ -73,11 +75,17 @@ export class ToursRepository extends BaseRepository {
     return this.prisma.lead.findFirst({ where: await this.whereOf(key), select: INVITE_SELECT });
   }
 
-  async reply(key: TourKey, { reply, note }: AnswerTourInput): Promise<boolean> {
+  /** `false` khi buổi hẹn không còn, hoặc giờ đã khác giờ khách nhìn thấy. */
+  async reply(
+    key: TourKey,
+    id: string,
+    { reply, note, startsAt }: AnswerTourInput,
+  ): Promise<boolean> {
     const { count } = await this.prisma.lead.updateMany({
-      where: await this.whereOf(key),
+      where: { AND: [await this.whereOf(key), startsAt ? { tourStartsAt: startsAt } : {}] },
       data: { tourReply: reply, tourReplyNote: note, tourRepliedAt: new Date() },
     });
+    if (count > 0) await touchThread(this.prisma, id);
     return count > 0;
   }
 }

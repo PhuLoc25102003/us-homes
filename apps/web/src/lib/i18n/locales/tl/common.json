@@ -371,7 +371,8 @@
     "placeholder": "Pansamantala lang ang pahinang ito. Palitan ito ng tekstong nasuri ng abogado mo bago ilunsad.",
     "gpc": "Iginagalang namin ang signal na Global Privacy Control.",
     "gpcOn": "Ipinapadala ng browser mo ang signal na ito.",
-    "gpcOff": "Hindi ipinapadala ng browser mo ang signal na ito. Puwede itong i-on sa privacy settings ng ilang browser."
+    "gpcOff": "Hindi ipinapadala ng browser mo ang signal na ito. Puwede itong i-on sa privacy settings ng ilang browser.",
+    "photo": "Kung nag-sign in ka gamit ang Google, itinatago namin ang iyong profile photo. Makikita lang ito ng mga ahente kapag nakasagot na sila sa iyo, at puwede mo itong itago sa settings ng iyong account."
   },
   "area": {
     "title": "Mga ibinebentang bahay sa {{place}}",
@@ -850,9 +851,20 @@
     "emailCopied": "Nakopya ang email address.",
     "emailCopyFailed": "Hindi namin makopya ang address. Piliin ito at kopyahin nang mano-mano.",
     "newMail": "May mga bagong mensahe. Ipakita",
-    "otherMessages": "Mga mensahe ni {{name}}",
-    "moreFromClient_one": "{{count}} pang mensahe",
-    "moreFromClient_other": "{{count}} pang mensahe"
+    "hasAccount": "May account",
+    "guest": "Bisita, sa email ipinapadala ang mga sagot",
+    "guestNoEmail": "Bisita, walang email",
+    "samePhone": "May ibang gumamit ng parehong numero ng telepono. Baka iisang kliyente lang.",
+    "older": "Ipakita ang mas lumang mensahe",
+    "about": "Tungkol sa {{address}}",
+    "askedAbout": "Nagtanong tungkol sa",
+    "unverified": "Ipinadala nang hindi naka-log in. Tiyakin munang siya nga ito bago magbahagi ng pribadong bagay.",
+    "answered": "Panig ninyo:",
+    "clientInfo": "Impormasyon ng kliyente",
+    "homesAsked_one": "{{count}} bahay na tinanong",
+    "homesAsked_other": "{{count}} bahay na tinanong",
+    "moreHomes_one": "at {{count}} pang bahay",
+    "moreHomes_other": "at {{count}} pang bahay"
   },
   "profile": {
     "photoTitle": "Larawan",
@@ -963,7 +975,14 @@
     "safety": "Kaligtasan ng account",
     "safetyTip": "I-on ang two-step login, para hindi sapat ang nanakaw na password para makapasok.",
     "passwordSet": "Nakatakda",
-    "devices": "Mga device na naka-log in"
+    "devices": "Mga device na naka-log in",
+    "photo": "Ang iyong larawan",
+    "photoHint": "Galing ito sa iyong Google account. Makikita lang ito ng ahente kapag nakasagot na siya sa iyo.",
+    "photoHide": "Itago ang larawan ko",
+    "photoShow": "Ipakita ang larawan ko",
+    "photoShown": "Nakikita ng mga ahenteng sumagot sa iyo ang larawang ito.",
+    "photoHidden": "Mga inisyal mo lang ang nakikita ng mga ahente.",
+    "photoFailed": "Hindi namin na-save ang pagbabago. Pakisubukang muli."
   },
   "twoFactor": {
     "title": "Ilagay ang code mo",
@@ -1670,7 +1689,7 @@
   },
   "sent": {
     "title": "Mga mensahe mo",
-    "intro": "Ang mga usapan mo sa mga agent at ang mga bahay na pinili nila para sa iyo. Ini-email din namin sa iyo ang bawat sagot.",
+    "intro": "Ang mga usapan mo sa mga ahente at ang mga bahay na pinili nila para sa iyo. Ie-email namin ang mga sagot na hindi mo pa nababasa rito.",
     "emptyTitle": "Wala pang mensahe",
     "emptyHint": "Magbukas ng bahay at sumulat sa agent nito habang naka-log in. Dito lalabas ang mensahe mo at ang mga sagot.",
     "tour": "Humiling kang bumisita sa {{day}}, {{part}}",
@@ -1711,8 +1730,13 @@
     "clear": "Alisin ang paalala"
   },
   "reply": {
+    "tool": {
+      "text": "Teksto",
+      "homes": "Mga bahay",
+      "visit": "Pagbisita"
+    },
     "writeTo": "Sumulat ng sagot kay {{name}}",
-    "hint": "Ipapadala namin ito sa email. Ang sagot sa email ay darating sa sarili mong mailbox.",
+    "hint": "Kung wala siya sa site, ie-email namin ito sa loob ng mga isang minuto.",
     "pick": "Panimulang teksto",
     "hello": "Hi {{name}},",
     "sms": "Buksan sa text messages",
@@ -1739,10 +1763,8 @@
       }
     },
     "hintNoEmail": "Walang iniwang email ang kliyenteng ito, kaya ipadala mula sa sarili mong telepono.",
-    "sentOnSite": "Mababasa ito ni {{name}} sa mga mensahe niya sa site. Hindi naipadala ang email.",
     "cut": "Ipinapakita ang pinakabagong {{shown}} sa {{total}} sagot",
     "formerStaff": "Dating kawani",
-    "more": "Iba pa",
     "moreOf": "Iba pang paraan para sagutin si {{name}}",
     "saved": {
       "title": "Mga naka-save mong teksto",
@@ -1759,13 +1781,15 @@
       "full": "Mayroon ka nang {{max}} naka-save na teksto. Magbura muna ng isa.",
       "loadFailed": "Hindi namin ma-load ang mga naka-save mong teksto."
     },
-    "toStart": "Pumunta sa simula ng usapan"
+    "toStart": "Pumunta sa simula ng usapan",
+    "about": "Sagot tungkol sa",
+    "call": "Tawagan",
+    "mailFailed": "Hindi naipadala ang email.",
+    "mailRetry": "Ipadala muli ang email"
   },
   "visitTime": {
     "when": "Pagbisita: {{when}}",
-    "set": "Itakda ang oras ng pagbisita",
     "setWith": "Itakda ang oras ng pagbisita ni {{name}}",
-    "change": "Baguhin ang oras ng pagbisita",
     "changeWith": "Baguhin ang oras ng pagbisita ni {{name}}",
     "hint": "Makakakuha ang kliyente ng link para kumpirmahin o humiling ng ibang oras. Hindi kailangan ng account.",
     "date": "Araw",
@@ -1790,7 +1814,9 @@
       "accepted": "Kinumpirma mo ang oras na ito",
       "declined": "Humiling ka ng ibang oras"
     },
-    "unusual": "Bago mag-8 AM o lampas 8 PM ito. Tingnan muna ang oras bago i-save."
+    "unusual": "Bago mag-8 AM o lampas 8 PM ito. Tingnan muna ang oras bago i-save.",
+    "otherDay": "Ibang araw",
+    "otherTime": "Ibang oras"
   },
   "client": {
     "add": "Magdagdag ng kliyente",
@@ -1810,12 +1836,8 @@
       "email": "Maglagay ng buong email, tulad ng name@example.com.",
       "home": "Pumili ng bahay."
     },
-    "profile": "Kliyente",
     "missingTitle": "Hindi namin mahanap ang kliyenteng ito",
-    "missingHint": "Maaaring inilipat na siya sa iba. Bumalik sa inbox para makita ang mga kliyente mo.",
-    "messages": "Mga mensahe, pagbisita at tala",
-    "messagesHint": "Lahat ng galing sa parehong email o numero ng telepono.",
-    "open": "Buong profile ng kliyente"
+    "missingHint": "Maaaring inilipat na siya sa iba. Bumalik sa inbox para makita ang mga kliyente mo."
   },
   "myVisit": {
     "title": "Ang pagbisita mo sa bahay",
@@ -1851,7 +1873,6 @@
     "linkTitle": "Naipadala ang mga bahay",
     "opened": "Nakita na ito ng kliyente",
     "notOpened": "Hindi pa ito nakikita ng kliyente",
-    "more": "Ipakita ang mas lumang mga bahay",
     "count_one": "{{count}} bahay",
     "count_other": "{{count}} na bahay",
     "answers": {
@@ -2336,5 +2357,12 @@
     "required": "Kailangang punan ang may pulang bituin.",
     "problems": "Kailangan pang punan:",
     "consent": "Pahintulot na tumawag o mag-text"
+  },
+  "chat": {
+    "title": "Ang iyong usapan",
+    "invalidHint": "Gumagana ang mga link sa aming email nang {{days}} araw. Buksan ang pinakabagong email mula sa iyong ahente, o mag-log in para makita ang iyong mga mensahe.",
+    "logIn": "Mag-log in",
+    "keep": "Gumagana ang pribadong link na ito nang {{days}} araw. Gumawa ng account gamit ang parehong email para mapanatili ang usapang ito.",
+    "signUp": "Gumawa ng account"
   }
 }

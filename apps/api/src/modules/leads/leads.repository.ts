@@ -17,6 +17,7 @@ import {
 import { Prisma } from '../../generated/prisma/client';
 import { HANDLER_SELECT } from '../brokerages/brokerages.repository';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { mergeThread, placeLead } from './place-lead.repository';
 
 /** Buổi khách muốn đến và giờ đã chốt. */
 export const TOUR_SELECT = {
@@ -65,6 +66,18 @@ export async function sentByUser(
   });
   return sentBy(userId, user?.email ?? null);
 }
+
+/**
+ * Khách đang dùng web: đã đăng nhập, hoặc cầm link trong mail gửi tới `email`. Người cầm link chỉ thấy
+ * những tin gửi bằng đúng email đó, trong đúng cuộc trò chuyện đó.
+ */
+export type ClientKey = { userId: string } | { threadId: string; email: string };
+
+export const sentByClient = async (
+  prisma: PrismaService,
+  client: ClientKey,
+): Promise<Prisma.LeadWhereInput> =>
+  'userId' in client ? sentByUser(prisma, client.userId) : client;
 
 /** Các lời trả lời mới nhất của một tin, và tổng số lời. */
 export const THREAD_SELECT = {
@@ -138,7 +151,7 @@ export const sameClient = ({ id, email, phone }: ClientContact) =>
   }) satisfies Prisma.LeadWhereInput;
 
 /** Mọi từ phải có trong tên, email hay địa chỉ nhà, hoặc cả dòng là một phần số điện thoại. */
-function matching(text = ''): Prisma.LeadWhereInput {
+export function matching(text = ''): Prisma.LeadWhereInput {
   const words = wordsOf(text);
   if (words.length === 0) return {};
   const digits = phoneDigits(text);
@@ -200,7 +213,11 @@ export class LeadsRepository extends BaseRepository {
   }
 
   create(data: Prisma.LeadUncheckedCreateInput): Promise<{ id: string }> {
-    return this.prisma.lead.create({ data, select: { id: true } });
+    return this.prisma.$transaction(async (tx) => {
+      const lead = await tx.lead.create({ data, select: { id: true } });
+      await placeLead(tx, lead.id);
+      return lead;
+    });
   }
 
   /** Nhà còn trong danh sách mà nhân viên này thấy ở trang quản lý. */
@@ -390,20 +407,28 @@ export class LeadsRepository extends BaseRepository {
     }));
   }
 
-  /** Chỉ trong công ty `brokerageId`. `null` khi công ty không có lead này. */
+  /**
+   * Chuyển cả cuộc trò chuyện chứa tin này, để khách không phải nói chuyện với hai người. Chỉ trong công
+   * ty `brokerageId`. `null` khi công ty không có lead này.
+   */
   async assign(id: string, brokerageId: string, agentId: string) {
     const lead = await this.prisma.lead.findFirst({
       where: { id, brokerageId },
       select: {
+        threadId: true,
         tourDate: true,
         assignee: { select: { id: true, displayName: true } },
         listing: { select: { addressLine: true, city: true, state: true } },
       },
     });
     if (!lead) return null;
-    await this.prisma.lead.updateMany({
-      where: { id, brokerageId },
-      data: { assignedAgentId: agentId },
+    const { threadId } = lead;
+    await this.prisma.$transaction(async (tx) => {
+      await tx.lead.updateMany({
+        where: { brokerageId, ...(threadId ? { threadId } : { id }) },
+        data: { assignedAgentId: agentId },
+      });
+      if (threadId) await mergeThread(tx, threadId);
     });
     return lead;
   }

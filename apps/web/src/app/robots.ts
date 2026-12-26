@@ -15,6 +15,7 @@ const PRIVATE_PATHS = [
   '/join',
   '/home-report',
   '/visit',
+  '/chat',
   '/homes-for-you',
 ];
 

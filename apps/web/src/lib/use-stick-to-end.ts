@@ -6,7 +6,7 @@ const NEAR_PX = 120;
 const END_GAP_PX = 20;
 
 /** Khung tự cuộn chứa `node`, hoặc `null` khi cả trang cuộn, như trên màn hẹp. */
-function scrollerOf(node: HTMLElement): HTMLElement | null {
+export function scrollerOf(node: HTMLElement): HTMLElement | null {
   for (let at = node.parentElement; at && at !== document.body; at = at.parentElement) {
     const { overflowY } = getComputedStyle(at);
     if (overflowY === 'auto' || overflowY === 'scroll') return at;
