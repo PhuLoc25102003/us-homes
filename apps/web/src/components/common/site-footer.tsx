@@ -16,8 +16,8 @@ interface Props {
   t: Translate;
 }
 
-/** Bóng một dãy nhà, không rõ riêng căn nào để khách khỏi tưởng đang được bán. Nguồn: docs/design/assets/CREDITS.md. */
-const PHOTO = '/images/demo/houses-dusk.jpg';
+/** Ảnh mẫu, thay bằng ảnh thật của khách trước khi lên production để khách khỏi tưởng căn này đang bán. Nguồn: docs/design/assets/CREDITS.md. */
+const PHOTO = '/images/demo/house-dusk.jpg';
 
 const LEGAL = [
   [routes.privacy, 'legal.privacy'],
@@ -77,7 +77,7 @@ function columnsOf({ areas, t }: Pick<Props, 'areas' | 't'>): Column[] {
   ];
 }
 
-/** Dãy nhà lúc lên đèn, mặt đất tối dần thành nền của chân trang, rồi tới các cột link. */
+/** Ngôi nhà lúc lên đèn, bãi cỏ tối dần thành nền của chân trang, rồi tới các cột link. */
 function FooterBody({ areas, locale, t }: Omit<Props, 'brokerage'>) {
   return (
     <div className="slim-footer:hidden">
@@ -88,7 +88,7 @@ function FooterBody({ areas, locale, t }: Omit<Props, 'brokerage'>) {
           fill
           // Ảnh ngang phủ khung cao trên màn dọc: tải theo chiều cao, nếu không sẽ mờ.
           sizes="(min-width: 640px) 100vw, 26rem"
-          className="object-cover object-[22%_50%]"
+          className="object-cover object-[66%_62%]"
         />
         <div className="absolute inset-0 bg-linear-to-b from-brand/0 from-45% via-brand/70 via-78% to-brand to-97%" />
       </div>

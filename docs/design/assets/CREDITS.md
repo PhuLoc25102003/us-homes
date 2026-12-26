@@ -12,6 +12,6 @@ Chỉ dùng cho bản mẫu. Thay bằng ảnh thật của khách trước khi 
 
 Ảnh tải thẳng từ Unsplash (Unsplash License): đầu trang chủ `photo-1618221195710-dd6b41faaea6` (`home-hero.tsx`), phần bán nhà `photo-1600210492486-724fe5c67fb0` (`sell-panel.tsx`).
 
-Chân trang (`site-footer.tsx`) dùng `photo-1613062724629-fbfe491c25fb` (Unsplash License), đã cắt và làm sáng, chép về `apps/web/public/images/demo/houses-dusk.jpg`.
+Chân trang (`site-footer.tsx`) dùng `photo-1600585154340-be6161a56a0c` (Unsplash License), đã chỉnh màu sang chạng vạng, chép về `apps/web/public/images/demo/house-dusk.jpg`.
 
 Ảnh của các thành phố khác trong `area-photos.ts` và ảnh nhà của `prisma:seed:more` lấy thẳng từ Unsplash (giấy phép Unsplash, không bắt buộc ghi tên); mã ảnh nằm ngay trong code.
