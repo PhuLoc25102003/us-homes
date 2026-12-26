@@ -176,8 +176,8 @@ Không để nút rớt xuống dòng dưới rồi nằm lẻ một mình: ngư
 - Hai tới bốn nút ngang vai: `ActionRow` chia đều một hàng, màn hẹp thì chữ nằm dưới icon.
 - Nút chính đi một mình thì rộng hết hàng; đi cùng nút phụ thì chia đôi hàng.
 - Bộ lọc của hộp thư xếp lưới hai cột, thẳng mép với danh sách bên dưới.
-- Hộp thư kiểu trò chuyện (người dùng duyệt ngày 26/12/2026): từ 1536 px có cột thứ ba là thông tin khách; hẹp hơn thì mở bằng nút ở đầu cuộc trò chuyện, trượt vào từ mép cuối, điện thoại trượt lên từ đáy (`SheetContent`). Không có chấm trực tuyến, "đã xem", "đang gõ" hay trợ lý AI.
-- Ô trả lời là một khung: căn đang nói tới, chỗ viết, rồi một hàng công cụ (`ComposerTool`) và nút gửi tròn. Đang viết thì công cụ chỉ còn icon, nhường chỗ cho câu nhắc. Việc nên làm lúc này được tô nền, như khách đã xin xem nhà mà chưa có giờ. Ctrl hoặc Cmd + Enter để gửi.
+- Hộp thư kiểu trò chuyện (người dùng duyệt ngày 26/12/2026): từ 1536 px có cột thứ ba là thông tin khách, ẩn hiện được và nhớ bằng cookie (`lib/side-panel.ts`), giống nhau ở khách mua, chủ nhà và buổi hẹn; hẹp hơn thì mở bằng nút ở đầu cuộc trò chuyện, trượt vào từ mép cuối, điện thoại trượt lên từ đáy (`SheetContent`). Dòng chưa đọc có chữ đậm, ngày màu xanh và một chấm; dòng đã đọc chữ thường. Số trên menu và tab là số cuộc chưa đọc, mở ra là giảm ngay (`lib/use-read-on-open.ts`); cuộc tự hiện ở màn rộng mà chưa bấm thì chưa tính. Không có chấm trực tuyến, "đã xem", "đang gõ" hay trợ lý AI.
+- Ô trả lời là một khung: căn đang nói tới, chỗ viết, rồi một hàng công cụ (`ComposerTool`) và nút gửi tròn. Công cụ và nút ẩn hiện cột thông tin chỉ có biểu tượng, cùng một kiểu, không kèm chữ hay câu giải thích (người dùng chọn ngày 26/12/2026); tên hiện khi trỏ chuột và cho trình đọc màn hình. Ctrl hoặc Cmd + Enter để gửi.
 - Ghi chú và ngày gọi lại (`FollowUp`): mỗi việc một hàng trọn vẹn trong khung, có dấu cộng khi chưa có, nên chữ dài không rớt dòng.
 - Nút về đầu cuộc trò chuyện nổi ở mép trên, không che lời mới nhất.
 - Hộp thư từ 1280 px cao cố định vừa cửa sổ, không đổi theo số tin hay lúc cuộn trang; danh sách và cuộc trò chuyện cuộn riêng.

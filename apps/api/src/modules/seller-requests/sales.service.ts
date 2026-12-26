@@ -18,7 +18,7 @@ import { MailService } from '../../infrastructure/mail/mail.service';
 import { BrokeragesService } from '../brokerages/brokerages.service';
 import { HomeReportsService } from '../listings/home-reports.service';
 import { SalesRepository } from './sales.repository';
-import { requestNotFound, scopeOf, toSale, toSaleHome } from './seller-requests.service';
+import { isUnread, requestNotFound, scopeOf, toSale, toSaleHome } from './seller-requests.service';
 
 /** Việc bán nhà sau khi đã gửi yêu cầu, từ phía chủ nhà và từ phía công ty. */
 @Injectable()
@@ -77,7 +77,7 @@ export class SalesService {
 
   private async find(id: string, user: CurrentUserData) {
     const scope = scopeOf(user);
-    const sale = scope && (await this.sales.find(id, scope));
+    const sale = scope && (await this.sales.find(id, scope, user.id));
     if (!sale) throw requestNotFound();
     return { scope, sale };
   }
@@ -85,7 +85,11 @@ export class SalesService {
   /** Người gọi đang mở đúng yêu cầu này và đã được ghi nhật ký lúc mở, nên không ghi lần nữa. */
   async conversation(id: string, user: CurrentUserData) {
     const { sale } = await this.find(id, user);
-    return ok<SellerConversation>({ status: sale.status, ...toSale(sale) });
+    return ok<SellerConversation>({
+      status: sale.status,
+      isUnread: isUnread(sale),
+      ...toSale(sale),
+    });
   }
 
   async reply(id: string, { message }: ReplyLeadInput, user: CurrentUserData, ip: string) {

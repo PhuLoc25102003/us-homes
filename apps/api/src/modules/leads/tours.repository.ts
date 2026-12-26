@@ -5,7 +5,7 @@ import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { HANDLER_SELECT } from '../brokerages/brokerages.repository';
 import { sentByClient, TOUR_SELECT, type ClientKey, type LeadScope } from './leads.repository';
-import { touchThread } from './place-lead.repository';
+import { clientActed, touchThread } from './place-lead.repository';
 
 const INVITE_SELECT = {
   ...TOUR_SELECT,
@@ -85,7 +85,7 @@ export class ToursRepository extends BaseRepository {
       where: { AND: [await this.whereOf(key), startsAt ? { tourStartsAt: startsAt } : {}] },
       data: { tourReply: reply, tourReplyNote: note, tourRepliedAt: new Date() },
     });
-    if (count > 0) await touchThread(this.prisma, id);
+    if (count > 0) await clientActed(this.prisma, id);
     return count > 0;
   }
 }

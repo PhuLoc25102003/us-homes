@@ -57,7 +57,6 @@ export function StartingTexts({ draft, subject, builtIn = [] }: Props) {
         <ComposerTool
           icon={TextQuote}
           name={t('reply.pick')}
-          short={t('reply.tool.text')}
           className="rtl:[&_svg]:-scale-x-100"
         />
       </PopoverTrigger>
@@ -120,7 +119,7 @@ export function StartingTexts({ draft, subject, builtIn = [] }: Props) {
             </CommandList>
           </Command>
         ) : (
-          <ul className="max-h-80 overflow-y-auto p-2">
+          <ul className="max-h-80 overflow-y-auto scrollbar-gutter-stable p-2">
             {own.map(({ id, text: template }) => {
               const filled = fillIn(template, subject);
               return (

@@ -32,6 +32,7 @@ import { toReply } from '../../common/base/replies';
 import { leadsTable } from './leads-csv';
 import { leadNotFound, scopeOf, workScopeOf } from './lead-access';
 import { LeadsRepository, toTour } from './leads.repository';
+import { ThreadsRepository } from './threads.repository';
 
 type ListingOwner = NonNullable<Awaited<ReturnType<LeadsRepository['findListingOwner']>>>;
 
@@ -63,6 +64,7 @@ const toLead = (lead: LeadRow) => {
 export class LeadsService {
   constructor(
     private readonly leads: LeadsRepository,
+    private readonly threads: ThreadsRepository,
     private readonly audit: AuditService,
     private readonly turnstile: TurnstileService,
     private readonly brokerages: BrokeragesService,
@@ -208,13 +210,23 @@ export class LeadsService {
 
   async counts(user: CurrentUserData) {
     const scope = workScopeOf(user);
-    const [leads, sellerRequests, dueLeads, dueSellerRequests] = await Promise.all([
-      this.leads.countNew(scope),
-      this.sellerRequests.countNew(user),
-      this.leads.countDue(scope),
-      this.sellerRequests.countDue(user),
-    ]);
-    return ok({ leads, sellerRequests, dueLeads, dueSellerRequests });
+    const [leads, sellerRequests, unreadLeads, unreadSellerRequests, dueLeads, dueSellerRequests] =
+      await Promise.all([
+        this.leads.countNew(scope),
+        this.sellerRequests.countNew(user),
+        this.threads.countUnread(scope, user.id),
+        this.sellerRequests.countUnread(user),
+        this.leads.countDue(scope),
+        this.sellerRequests.countDue(user),
+      ]);
+    return ok({
+      leads,
+      sellerRequests,
+      unreadLeads,
+      unreadSellerRequests,
+      dueLeads,
+      dueSellerRequests,
+    });
   }
 
   async overview(user: CurrentUserData) {

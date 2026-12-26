@@ -1,6 +1,7 @@
 import { leadStatusSchema } from '@homes/shared';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { PageHeading } from '@/components/common/page-heading';
 import { TabNav } from '@/components/common/tab-nav';
@@ -25,6 +26,7 @@ import { getT } from '@/lib/i18n/server';
 import { localePath } from '@/lib/locale-path';
 import { getQueryClient } from '@/lib/query-client';
 import { routes } from '@/lib/routes';
+import { isSideHiddenValue, SIDE_COOKIE } from '@/lib/side-panel';
 
 export async function generateMetadata({
   params,
@@ -36,7 +38,7 @@ export async function generateMetadata({
 
 const TABS = ['buyers', 'sellers'] as const;
 type Tab = (typeof TABS)[number];
-const COUNT_OF = { buyers: 'leads', sellers: 'sellerRequests' } as const;
+const COUNT_OF = { buyers: 'unreadLeads', sellers: 'unreadSellerRequests' } as const;
 
 /** Chỉ tải danh sách đang mở, vì mỗi lần đọc thông tin khách đều ghi nhật ký. */
 export default async function InboxPage({
@@ -57,6 +59,7 @@ export default async function InboxPage({
   const api = await sessionApi();
   const user = await queryClient.fetchQuery(meOptions(api)).catch(() => null);
   const canAssign = user?.role === 'BROKER_ADMIN';
+  const isInfoHidden = isSideHiddenValue((await cookies()).get(SIDE_COOKIE)?.value);
   const viewer = { id: user?.id ?? '', name: user?.displayName ?? '', canAssign };
   const messageId = typeof query.message === 'string' && query.message ? query.message : null;
   /** Danh sách, và lời trong cuộc sẽ hiện ngay: cuộc trên URL, hoặc cuộc đầu tiên. */
@@ -115,12 +118,12 @@ export default async function InboxPage({
           <InboxActions canDownload={canAssign && current === 'buyers'} />
         </PageHeading>
         {current === 'buyers' ? (
-          <LeadList filter={filter} viewer={viewer}>
+          <LeadList filter={filter} viewer={viewer} isInfoHidden={isInfoHidden}>
             {filters}
           </LeadList>
         ) : null}
         {current === 'sellers' ? (
-          <SellerRequestList filter={filter} viewer={viewer}>
+          <SellerRequestList filter={filter} viewer={viewer} isInfoHidden={isInfoHidden}>
             {filters}
           </SellerRequestList>
         ) : null}

@@ -91,7 +91,7 @@ export function ClientPanel({ thread, viewer }: Props) {
   const phones = unique(leads.map(({ phone }) => phone));
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center gap-3 pe-12 2xl:pe-0">
+      <div className="flex items-center gap-3 pe-12">
         <Avatar name={name} photoUrl={photoUrl} className="size-14 text-body" />
         <div className="min-w-0">
           <p className="text-h3 font-semibold break-words">{name}</p>

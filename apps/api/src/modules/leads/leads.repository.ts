@@ -459,6 +459,11 @@ export class LeadsRepository extends BaseRepository {
         data: { ...data, remindOn: remindOn && new Date(remindOn) },
         select: { status: true, outcome: true, note: true, remindOn: true },
       }),
+      // Đã gọi điện hay đã xong với khách thì không còn gì chờ đọc, dù không trả lời trên web.
+      this.prisma.clientThread.updateMany({
+        where: { leads: { some: { AND: [{ id: isReply ? id : '' }, scope] } } },
+        data: { hasNews: false },
+      }),
     ]);
     return row ? { ...row, remindOn: dayOf(row.remindOn) } : null;
   }

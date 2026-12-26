@@ -57,8 +57,7 @@ export function MessageComposer({ threadId, label, send, before, children }: Pro
   ) : null;
   return (
     <form
-      data-writing={isWriting || undefined}
-      className="group/composer flex flex-col gap-2"
+      className="flex flex-col gap-2"
       onSubmit={(event) => {
         event.preventDefault();
         send?.mutate(text.trim(), { onSuccess: () => setText('') });
@@ -66,7 +65,7 @@ export function MessageComposer({ threadId, label, send, before, children }: Pro
     >
       <FieldError>{send?.isError ? t('sent.failed') : null}</FieldError>
       {/* Một khung cho mọi thứ của lời sắp gửi. Ô viết không có viền riêng, nên khung sáng lên thay nó. */}
-      <div className="@container rounded-xl border border-border-strong bg-surface p-1.5 -outline-offset-1 outline-focus has-[textarea:focus-visible]:outline-2">
+      <div className="rounded-xl border border-border-strong bg-surface p-1.5 -outline-offset-1 outline-focus has-[textarea:focus-visible]:outline-2">
         {before}
         <div className="flex items-end gap-1">
           <label htmlFor={id} className="sr-only">

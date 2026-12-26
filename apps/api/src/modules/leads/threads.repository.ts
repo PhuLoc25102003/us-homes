@@ -69,10 +69,12 @@ const THREAD_LEAD_SELECT = {
 } satisfies Prisma.LeadSelect;
 
 /** Luôn kèm lại phạm vi: dù cuộc trò chuyện có tin lạc vào thì cũng không ai đọc được tin ngoài quyền. */
-const threadSelect = (scope: LeadScope) =>
+const threadSelect = (scope: LeadScope, userId: string) =>
   ({
     id: true,
     lastAt: true,
+    hasNews: true,
+    reads: { where: { userId, isCurrent: true }, select: { userId: true } },
     user: { select: { image: true, sharesPhoto: true, deletedAt: true } },
     leads: { where: scope, orderBy: NEWEST, take: MAX_LEADS, select: THREAD_LEAD_SELECT },
   }) satisfies Prisma.ClientThreadSelect;
@@ -115,6 +117,12 @@ function withStatus(status: InboxQuery['status']): Prisma.ClientThreadWhereInput
   return {};
 }
 
+/** Có việc mới mà người này chưa mở xem từ lúc đó. */
+const unreadBy = (userId: string, scope: LeadScope): Prisma.ClientThreadWhereInput => ({
+  reads: { none: { userId, isCurrent: true } },
+  OR: [{ hasNews: true }, { leads: { some: { AND: [scope, { status: 'new' }] } } }],
+});
+
 const LATEST_FIRST = [
   { lastAt: 'desc' },
   { id: 'desc' },
@@ -129,6 +137,7 @@ export class ThreadsRepository extends BaseRepository {
   /** Khách vừa có việc mới thì đứng trước. */
   list(
     scope: LeadScope,
+    userId: string,
     { status, agentId, due, cursor, limit, text }: InboxQuery & { text?: string },
   ) {
     return this.prisma.clientThread.findMany({
@@ -147,18 +156,40 @@ export class ThreadsRepository extends BaseRepository {
       },
       orderBy: LATEST_FIRST,
       take: limit + 1,
-      select: threadSelect(scope),
+      select: threadSelect(scope, userId),
     });
   }
 
   /** Tìm bằng mã của cuộc trò chuyện hoặc của một tin trong đó. `null` khi ngoài phạm vi được xem. */
-  find(id: string, scope: LeadScope) {
+  find(id: string, scope: LeadScope, userId: string) {
     return this.prisma.clientThread.findFirst({
       where: {
         AND: [{ leads: { some: scope } }, { OR: [{ id }, { leads: { some: { id } } }] }],
       },
-      select: threadSelect(scope),
+      select: threadSelect(scope, userId),
     });
+  }
+
+  countUnread(scope: LeadScope, userId: string): Promise<number> {
+    return this.prisma.clientThread.count({
+      where: { AND: [{ leads: { some: scope } }, unreadBy(userId, scope)] },
+    });
+  }
+
+  /** `false` khi ngoài phạm vi được xem. */
+  async markRead(id: string, scope: LeadScope, userId: string): Promise<boolean> {
+    const thread = await this.prisma.clientThread.findFirst({
+      where: { id, leads: { some: scope } },
+      select: { id: true },
+    });
+    if (!thread) return false;
+    await this.prisma.threadRead.upsert({
+      where: { userId_threadId: { userId, threadId: id } },
+      create: { userId, threadId: id },
+      update: { readAt: new Date(), isCurrent: true },
+      select: { userId: true },
+    });
+    return true;
   }
 
   /** Các cuộc trò chuyện khác có khách dùng một trong những số này. */

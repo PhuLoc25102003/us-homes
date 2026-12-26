@@ -860,7 +860,9 @@
     "askedAbout": "Preguntó por",
     "unverified": "Enviado sin iniciar sesión. Confirme que es la persona correcta antes de compartir algo privado.",
     "answered": "Su equipo:",
+    "unread": "Sin leer",
     "clientInfo": "Datos del cliente",
+    "hideClientInfo": "Ocultar datos del cliente",
     "homesAsked_one": "Preguntó por {{count}} casa",
     "homesAsked_other": "Preguntó por {{count}} casas",
     "moreHomes_one": "y {{count}} casa más",
@@ -1730,13 +1732,7 @@
     "clear": "Quitar recordatorio"
   },
   "reply": {
-    "tool": {
-      "text": "Texto",
-      "homes": "Casas",
-      "visit": "Visita"
-    },
     "writeTo": "Escribir respuesta a {{name}}",
-    "hint": "Si no está en el sitio, se lo enviamos por correo en un minuto más o menos.",
     "pick": "Texto inicial",
     "hello": "Hola, {{name}}:",
     "sms": "Abrir en mensajes de texto",

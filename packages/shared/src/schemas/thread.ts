@@ -59,6 +59,8 @@ export const threadSchema = z.object({
   agent: assignedAgentSchema,
   lastAt: z.string(),
   last: lastTurnSchema,
+  /** Khách có việc mới mà chính người gọi chưa mở xem. */
+  isUnread: z.boolean(),
   /** Mới nhất trước. */
   leads: z.array(threadLeadSchema),
   /** Khách khác trùng số điện thoại. Có thể là người nhà nên không gộp, chỉ gợi ý. */
@@ -79,6 +81,7 @@ export const threadChangesSchema = threadSchema
     remindOn: true,
     lastAt: true,
     last: true,
+    isUnread: true,
   })
   .extend({
     leads: z.array(

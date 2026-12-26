@@ -129,6 +129,8 @@ model User {
   assignedLeads          Lead[]             @relation("LeadAssignee")
   sentLeads              Lead[]             @relation("LeadSender")
   threads                ClientThread[]
+  threadReads            ThreadRead[]
+  sellerRequestReads     SellerRequestRead[]
   assignedSellerRequests SellerRequest[]    @relation("SellerRequestAssignee")
   agentProfile           AgentProfile?
   oauthAccounts          OAuthAccount[]
@@ -578,16 +580,34 @@ model ClientThread {
   lastAt       DateTime
   /// Lần gần nhất khách mở cuộc này trên web. Lời cũ hơn mốc này thì không cần gửi mail.
   clientSeenAt DateTime?
+  /// Khách vừa viết, trả lời giờ hẹn hay chọn nhà, và công ty chưa đáp lại. Tin `new` thì tự nó đã là việc mới.
+  hasNews      Boolean   @default(false)
   createdAt    DateTime  @default(now())
 
   brokerage Brokerage? @relation(fields: [brokerageId], references: [id], onDelete: SetNull)
   user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
   leads     Lead[]
+  reads     ThreadRead[]
 
   @@index([lastAt, id])
   @@index([brokerageId])
   @@index([userId])
   @@index([email])
+}
+
+/// Nhân viên này đã mở cuộc trò chuyện. Theo từng người: quản lý đọc thì agent vẫn thấy là chưa đọc.
+model ThreadRead {
+  userId    String
+  threadId  String
+  readAt    DateTime @default(now())
+  /// `false` khi khách có việc mới sau lần đọc này.
+  isCurrent Boolean  @default(true)
+
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  thread ClientThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@id([userId, threadId])
+  @@index([threadId])
 }
 
 /// Mail của một lời nhân viên viết. `read` là khách đã đọc trên web nên không gửi nữa.
@@ -724,17 +744,34 @@ model SellerRequest {
   locale          String?
   /// Căn nhà đã đăng từ yêu cầu này, do nhân viên gắn. Người gửi xem được số liệu của nó.
   listingId       String?
+  /// Chủ nhà vừa viết mà công ty chưa đáp lại, như `ClientThread.hasNews`.
+  hasNews         Boolean    @default(false)
 
   brokerage Brokerage     @relation(fields: [brokerageId], references: [id], onDelete: Restrict)
   assignee  User?         @relation("SellerRequestAssignee", fields: [assignedAgentId], references: [id], onDelete: SetNull)
   sender    User?         @relation("SellerRequestSender", fields: [senderId], references: [id], onDelete: SetNull)
   listing   Listing?      @relation(fields: [listingId], references: [id], onDelete: SetNull)
   replies   SellerReply[]
+  reads     SellerRequestRead[]
 
   @@index([brokerageId, createdAt])
   @@index([assignedAgentId, createdAt])
   @@index([senderId, createdAt])
   @@index([listingId])
+}
+
+/// Như `ThreadRead`, cho yêu cầu của chủ nhà.
+model SellerRequestRead {
+  userId    String
+  requestId String
+  readAt    DateTime @default(now())
+  isCurrent Boolean  @default(true)
+
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  request SellerRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@id([userId, requestId])
+  @@index([requestId])
 }
 
 /// Lời trao đổi trên web giữa chủ nhà và công ty, sau khi gửi yêu cầu bán.

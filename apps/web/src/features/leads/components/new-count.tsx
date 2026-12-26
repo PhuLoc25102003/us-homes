@@ -12,12 +12,12 @@ interface Props {
   className?: string;
 }
 
-/** Số tin mới. Không có tin, hoặc không đọc được, thì không hiện gì. */
+/** Số cuộc trò chuyện chưa đọc, hoặc số người tới ngày gọi lại. Không có tin, hoặc không đọc được, thì không hiện gì. */
 export function NewCount({ of, className }: Props) {
   const { t } = useTranslation();
   const { data } = useInboxCounts();
   if (!data) return null;
-  const count = of === 'all' ? data.leads + data.sellerRequests : data[of];
+  const count = of === 'all' ? data.unreadLeads + data.unreadSellerRequests : data[of];
   if (count === 0) return null;
   return (
     <span

@@ -99,7 +99,7 @@ export function HomeNotes({ home }: { home: SavedHome }) {
       <DialogContent
         hasClose={false}
         // Đầu và chân đứng yên, chỉ phần giữa cuộn.
-        className="flex max-w-2xl flex-col overflow-hidden p-0 sm:p-0 lg:max-w-6xl"
+        className="flex max-w-2xl flex-col overflow-hidden scrollbar-gutter-auto p-0 sm:p-0 lg:max-w-6xl"
         onOpenAutoFocus={(event) => {
           // Có bàn phím thật thì gõ được ngay. Điện thoại thì để yên, không bật bàn phím che mất hộp.
           if (!window.matchMedia('(pointer: fine)').matches) return;
@@ -172,7 +172,7 @@ function NotesForm({
           </Button>
         </DialogClose>
       </div>
-      <div className="flex min-h-0 flex-col gap-6 overflow-y-auto overscroll-contain px-5 pt-2 pb-6 sm:px-8">
+      <div className="flex min-h-0 flex-col gap-6 overflow-y-auto overscroll-contain scrollbar-gutter-stable px-5 pt-2 pb-6 sm:px-8">
         <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[1fr_auto]">
           <div className="flex min-w-0 flex-col gap-1.5">
             <label htmlFor={`${id}-note`} className="text-h3 font-semibold">

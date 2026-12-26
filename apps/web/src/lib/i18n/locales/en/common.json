@@ -860,7 +860,9 @@
     "askedAbout": "Asked about",
     "unverified": "Sent without logging in, so check that it is really them before you share anything private.",
     "answered": "Your side:",
+    "unread": "Unread",
     "clientInfo": "Client info",
+    "hideClientInfo": "Hide client info",
     "homesAsked_one": "{{count}} home asked about",
     "homesAsked_other": "{{count}} homes asked about",
     "moreHomes_one": "and {{count}} more home",
@@ -1730,13 +1732,7 @@
     "clear": "Remove reminder"
   },
   "reply": {
-    "tool": {
-      "text": "Templates",
-      "homes": "Homes",
-      "visit": "Visit"
-    },
     "writeTo": "Write a reply to {{name}}",
-    "hint": "If they are not on the site, we email this in about a minute.",
     "pick": "Templates",
     "hello": "Hi {{name}},",
     "sms": "Open in text messages",

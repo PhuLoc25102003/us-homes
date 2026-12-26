@@ -7,6 +7,7 @@ import {
   Ip,
   Param,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -76,6 +77,13 @@ export class ThreadsController {
   @ApiZodResponse(threadChangesResponseSchema)
   changes(@Param('id') id: string, @CurrentUser() user: CurrentUserData) {
     return this.threads.changes(id, user);
+  }
+
+  @Put(':id/read')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'The caller has opened this conversation' })
+  read(@Param('id') id: string, @CurrentUser() user: CurrentUserData): Promise<void> {
+    return this.threads.markRead(id, user);
   }
 
   @Get(':id/turns')

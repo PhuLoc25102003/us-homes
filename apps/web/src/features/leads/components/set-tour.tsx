@@ -46,17 +46,14 @@ export function SetTour({ lead, name }: { lead: ThreadLead; name: string }) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [sent, setSent] = useState<Sent | null>(null);
-  const { email, tour, tourDate, listing } = lead;
+  const { email, tour, listing } = lead;
   return (
     <>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogTrigger asChild>
-          {/* Khách đã xin xem nhà mà chưa có giờ: việc đang chờ agent. */}
           <ComposerTool
             icon={CalendarClock}
             name={t(tour ? 'visitTime.changeWith' : 'visitTime.setWith', { name })}
-            short={t('reply.tool.visit')}
-            isSuggested={Boolean(tourDate) && !tour}
           />
         </DialogTrigger>
         <DialogContent>

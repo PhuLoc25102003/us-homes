@@ -832,7 +832,9 @@
     "askedAbout": "咨询的房屋",
     "unverified": "此消息在未登录时发送。分享私人信息前，请先确认对方身份。",
     "answered": "我方：",
+    "unread": "未读",
     "clientInfo": "客户信息",
+    "hideClientInfo": "隐藏客户信息",
     "homesAsked_other": "咨询了 {{count}} 套房屋",
     "moreHomes_other": "另有 {{count}} 套房屋"
   },
@@ -1686,13 +1688,7 @@
     "clear": "取消提醒"
   },
   "reply": {
-    "tool": {
-      "text": "文字",
-      "homes": "房源",
-      "visit": "看房"
-    },
     "writeTo": "写回复给 {{name}}",
-    "hint": "如果对方不在网站上，我们会在大约一分钟后通过电子邮件发送。",
     "pick": "开头文字",
     "hello": "{{name}}，你好：",
     "sms": "用短信打开",

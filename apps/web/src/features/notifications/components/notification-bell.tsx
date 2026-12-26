@@ -222,7 +222,9 @@ export function NotificationBell() {
   const markSeen = useMarkSeen();
   const [isOpen, setIsOpen] = useState(false);
   const [seenUpTo, setSeenUpTo] = useState('');
-  const count = (news.data ?? []).filter(({ isNew, at }) => isNew && at > seenUpTo).length;
+  const count = (news.data ?? []).filter(
+    ({ isNew, isRead, at }) => isNew && !isRead && at > seenUpTo,
+  ).length;
 
   const toggle = (open: boolean) => {
     setIsOpen(open);
@@ -281,7 +283,7 @@ export function NotificationBell() {
       <PopoverContent
         align="end"
         aria-label={t('notifications.title')}
-        className="z-40 max-h-[min(32rem,var(--radix-popover-content-available-height))] w-108 p-0"
+        className="z-40 max-h-[min(32rem,var(--radix-popover-content-available-height))] w-108 scrollbar-gutter-stable p-0"
       >
         <h2 className="sticky top-0 z-10 border-b border-border bg-surface px-4 py-3 font-semibold">
           {t('notifications.title')}

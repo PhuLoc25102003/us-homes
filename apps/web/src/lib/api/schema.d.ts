@@ -1469,6 +1469,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/leads/threads/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** The caller has opened this conversation */
+        put: operations["ThreadsController_read"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/leads/threads/{id}/turns": {
         parameters: {
             query?: never;
@@ -2128,6 +2145,23 @@ export interface paths {
         /** Replies and status of a seller request already open on screen */
         get: operations["SellerRequestsController_conversation"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/seller-requests/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** The caller has opened this seller request */
+        put: operations["SellerRequestsController_read"];
         post?: never;
         delete?: never;
         options?: never;
@@ -6501,6 +6535,7 @@ export interface operations {
                                 message: string;
                                 homes: number | null;
                             };
+                            isUnread: boolean;
                             leads: {
                                 id: string;
                                 email: string | null;
@@ -6594,6 +6629,7 @@ export interface operations {
                                 message: string;
                                 homes: number | null;
                             };
+                            isUnread: boolean;
                             leads: {
                                 id: string;
                                 email: string | null;
@@ -6675,6 +6711,7 @@ export interface operations {
                                 message: string;
                                 homes: number | null;
                             };
+                            isUnread: boolean;
                             leads: {
                                 id: string;
                                 email: string | null;
@@ -6747,6 +6784,7 @@ export interface operations {
                                 message: string;
                                 homes: number | null;
                             };
+                            isUnread: boolean;
                             leads: {
                                 id: string;
                                 tourDate: string | null;
@@ -6767,6 +6805,25 @@ export interface operations {
                         };
                     };
                 };
+            };
+        };
+    };
+    ThreadsController_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -7229,6 +7286,8 @@ export interface operations {
                         data: {
                             leads: number;
                             sellerRequests: number;
+                            unreadLeads: number;
+                            unreadSellerRequests: number;
                             dueLeads: number;
                             dueSellerRequests: number;
                         };
@@ -8592,6 +8651,7 @@ export interface operations {
                                 name: string;
                             } | null;
                             hasAccount: boolean;
+                            isUnread: boolean;
                             home: {
                                 id: string;
                                 addressLine: string;
@@ -8702,6 +8762,7 @@ export interface operations {
                                 name: string;
                             } | null;
                             hasAccount: boolean;
+                            isUnread: boolean;
                             home: {
                                 id: string;
                                 addressLine: string;
@@ -8779,6 +8840,7 @@ export interface operations {
                         data: {
                             /** @enum {string} */
                             status: "new" | "contacted" | "closed";
+                            isUnread: boolean;
                             home: {
                                 id: string;
                                 addressLine: string;
@@ -8800,6 +8862,25 @@ export interface operations {
                         };
                     };
                 };
+            };
+        };
+    };
+    SellerRequestsController_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

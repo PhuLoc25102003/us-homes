@@ -2,38 +2,20 @@
 
 import type { ClientTurn, Turn } from '@homes/shared';
 import { ShieldQuestionMark } from 'lucide-react';
-import { useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccountError } from '@/components/common/account-error';
-import { bubble } from '@/components/common/conversation';
-import { LocalTime } from '@/components/common/local-time';
+import { ChatText, ChatTurns } from '@/components/common/chat-turns';
 import { LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { dayOfDate, formatChatDay } from '@/lib/format-day';
-import { useLocale } from '@/lib/use-locale';
-import { scrollerOf, useStickToEnd } from '@/lib/use-stick-to-end';
-import { cn } from '@/lib/utils';
+import { scrollerOf } from '@/lib/use-stick-to-end';
 import type { useClientTurns, useTurns } from '../hooks';
 import { AskedHome, MessageTour } from './message-parts';
 
 type AnyTurn = Turn | ClientTurn;
 type Said<T extends AnyTurn> = Extract<T, { kind: 'said' }>;
 type Homes<T extends AnyTurn> = Extract<T, { kind: 'homes' }>;
-
-/** Hai lời của cùng một người cách nhau chưa tới mức này thì nằm liền nhau, tên và giờ ghi một lần. */
-const GROUP_MS = 10 * 60_000;
-
-const subscribe = () => () => {};
-/** Ngày theo giờ của người xem. Server không biết múi giờ nên lúc đầu chia theo UTC. */
-function useDayOf() {
-  const isUtc = useSyncExternalStore(
-    subscribe,
-    () => false,
-    () => true,
-  );
-  return (instant: string) => (isUtc ? instant.slice(0, 10) : dayOfDate(new Date(instant)));
-}
 
 /** Bấm xem lời cũ hơn thì chỗ đang đọc đứng yên, không nhảy theo phần vừa chèn vào phía trên. */
 function useKeepPlace(oldestId: string | undefined) {
@@ -109,13 +91,9 @@ function Turns<T extends AnyTurn>({
   children,
 }: Props<T> & { turns: T[] }) {
   const { t } = useTranslation();
-  const locale = useLocale();
-  const dayOf = useDayOf();
   const isStaff = client !== undefined;
   const isFromClient = (turn: AnyTurn) =>
     turn.kind === 'asked' || (turn.kind === 'said' && turn.fromClient);
-  const own = turns.find((turn) => isFromClient(turn) !== isStaff);
-  const list = useStickToEnd<HTMLOListElement>(own?.id);
   const { button, keep } = useKeepPlace(turns.at(-1)?.id);
   const ordered = [...turns].reverse();
   const nameOf = (turn: AnyTurn) => {
@@ -139,58 +117,26 @@ function Turns<T extends AnyTurn>({
           {t('inbox.older')}
         </Button>
       ) : null}
-      {/* `mt-auto`: ít lời thì nằm sát ô viết, như mọi ứng dụng nhắn tin. */}
-      <ol ref={list} className="mt-auto flex scroll-mb-48 flex-col">
-        {ordered.flatMap((turn, index) => {
-          const before = ordered[index - 1];
-          const day = dayOf(turn.createdAt);
-          const isNewDay = !before || dayOf(before.createdAt) !== day;
-          const isMine = isFromClient(turn) !== isStaff;
-          const about =
-            turn.kind !== 'asked' && before?.leadId !== turn.leadId
+      <ChatTurns
+        turns={ordered.map((turn, index) => {
+          const address =
+            turn.kind !== 'asked' && ordered[index - 1]?.leadId !== turn.leadId
               ? addresses?.get(turn.leadId)
               : undefined;
-          const isContinued =
-            !isNewDay &&
-            !about &&
-            before.kind === 'said' &&
-            turn.kind === 'said' &&
-            nameOf(before) === nameOf(turn) &&
-            isFromClient(before) === isFromClient(turn) &&
-            Date.parse(turn.createdAt) - Date.parse(before.createdAt) < GROUP_MS;
-          return [
-            isNewDay ? (
-              <li
-                key={day}
-                className={cn(
-                  'self-center rounded-full bg-surface-muted px-3 py-1 text-tiny text-text-muted',
-                  index > 0 && 'mt-5',
-                )}
-              >
-                {formatChatDay(day, locale)}
-              </li>
-            ) : null,
-            <li
-              key={turn.id}
-              className={cn('flex flex-col', isMine && 'items-end', isContinued ? 'mt-1' : 'mt-4')}
-            >
-              {isContinued ? null : (
-                <p className="mb-1 max-w-full text-tiny break-words text-text-muted">
-                  {nameOf(turn)}, <LocalTime value={turn.createdAt} timeOnly />
-                  {about ? (
-                    <span className="block">{t('inbox.about', { address: about })}</span>
-                  ) : null}
-                </p>
-              )}
-              <div className={cn(bubble(isMine), 'min-w-0', turn.kind !== 'said' && 'w-md')}>
-                <TurnBody turn={turn} isStaff={isStaff} homes={homes} />
-              </div>
-              {turn.kind === 'said' ? under?.(turn as Said<T>) : null}
-            </li>,
-          ];
+          return {
+            id: turn.id,
+            createdAt: turn.createdAt,
+            author: nameOf(turn),
+            isMine: isFromClient(turn) !== isStaff,
+            isCard: turn.kind !== 'said',
+            about: address && t('inbox.about', { address }),
+            content: <TurnBody turn={turn} isStaff={isStaff} homes={homes} />,
+            under: turn.kind === 'said' ? under?.(turn as Said<T>) : null,
+          };
         })}
+      >
         {children}
-      </ol>
+      </ChatTurns>
     </>
   );
 }
@@ -202,11 +148,7 @@ function TurnBody<T extends AnyTurn>({
 }: { turn: T; isStaff: boolean } & Pick<Props<T>, 'homes'>) {
   const { t } = useTranslation();
   if (turn.kind === 'homes') return homes(turn as Homes<T>);
-  const message = turn.message ? (
-    <p dir="auto" className="break-words whitespace-pre-line">
-      {turn.message}
-    </p>
-  ) : null;
+  const message = turn.message ? <ChatText>{turn.message}</ChatText> : null;
   if (turn.kind === 'said') return message;
   return (
     <div className="flex flex-col gap-3">

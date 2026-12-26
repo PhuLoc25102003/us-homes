@@ -4,6 +4,7 @@ import { listingPath, type ListingCard } from '@homes/shared';
 import { expect, test, type Cookie, type Page } from '@playwright/test';
 import { expectAccessible } from './a11y';
 import { linkFromMail, logIn as fillLogIn, logOut, signUp, textFromMail } from './mail';
+import { sidewaysScroll } from './sideways';
 import { totp } from './totp';
 
 /** Khu quản lý của agent: đăng nhập thật, API thật, database `homes_e2e`. */
@@ -53,9 +54,6 @@ async function openMessage(page: Page, name: string) {
 /** Cột thông tin khách. Chỉ đứng sẵn cạnh cuộc trò chuyện khi màn hình đủ rộng. */
 const WIDE = { width: 1600, height: 900 };
 const clientInfo = (page: Page) => page.getByRole('region', { name: 'Client info' });
-
-const sidewaysScroll = (page: Page) =>
-  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 test('on a phone every account page is one tap away in the bottom bar', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
@@ -522,6 +520,17 @@ test('the inbox shows buyers and sellers, and closes on log out', async ({ page,
   await expect(page.getByRole('heading', { name: `Buyer ${stamp}` })).toBeVisible();
   await expectAccessible(page);
 
+  // Cột thông tin khách ẩn được, và lần sau mở lại vẫn ẩn.
+  await page.getByRole('button', { name: 'Hide client info' }).click();
+  await expect(clientInfo(page)).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Client info' })).toBeFocused();
+  await page.reload();
+  await expect(clientInfo(page)).toBeHidden();
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Client info' }).click({ timeout: 1000 });
+    await expect(clientInfo(page)).toBeVisible({ timeout: 2000 });
+  }).toPass();
+
   const status = page.getByRole('group', { name: `Status of Buyer ${stamp}` });
   const saved = page.waitForResponse(
     (response) => response.request().method() === 'PATCH' && response.ok(),
@@ -654,9 +663,7 @@ test('workspace pages do not scroll sideways, even in long or right-to-left lang
     ]) {
       await page.goto(`/${locale}/account/${path}`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      const extra = await page.evaluate(
-        () => document.documentElement.scrollWidth - window.innerWidth,
-      );
+      const extra = await sidewaysScroll(page);
       expect(extra, `${locale} ${path} at ${width}px`).toBe(0);
     }
   }
@@ -696,9 +703,7 @@ test('on a phone a row of filters shows an arrow where more is hidden', async ({
       await expect(page.getByRole('main').getByRole('button', { name: /Excel/ })).toBeVisible();
     }
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    const extra = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    );
+    const extra = await sidewaysScroll(page);
     expect(extra, path).toBe(0);
   }
 });
@@ -1222,16 +1227,28 @@ test('a manager hands over a home and a request; an agent takes a request and gi
   };
   await openRequests(agent);
   await openMessage(agent, address);
+  // Máy nhỏ cũng thấy ngay nút nhận, không phải mở cột thông tin.
   await agent.getByRole('button', { name: `Take this request: ${address}` }).click();
+  await agent.getByRole('button', { name: 'Client info' }).click();
   await expect(agent.getByText('This request is yours.')).toBeVisible();
   await expectAccessible(agent);
   await agent.getByRole('button', { name: `Give it back: ${address}` }).click();
+  await expect(agent.getByText('The request is open to the whole team again.')).toBeVisible();
+  await agent.keyboard.press('Escape');
   await expect(agent.getByRole('button', { name: `Take this request: ${address}` })).toBeVisible();
 
+  await manager.setViewportSize(WIDE);
   await logInAsManager(manager);
   await expect(manager).toHaveURL(/\/account\/homes$/);
   await openRequests(manager);
+  // Agent đã mở, nhưng quản lý thì chưa. Bấm vào mới là đã đọc, và tải lại vẫn thế.
+  const row = manager.getByRole('main').getByRole('button').filter({ hasText: address });
+  await expect(row).toContainText('Unread');
   await openMessage(manager, address);
+  await expect(row).not.toContainText('Unread');
+  await manager.reload();
+  await expect(row).toBeVisible();
+  await expect(row).not.toContainText('Unread');
   await pick(manager, `Handled by: ${address}`, 'Demo Manager');
   await expect(manager.getByText(`Demo Manager now handles ${address}.`)).toBeVisible();
   await expectAccessible(manager);
@@ -1302,11 +1319,7 @@ test('an agent sends the owner a private report, then stops sharing it', async (
   await expect(owner.getByRole('main')).not.toContainText(`${stamp}`);
   await expectAccessible(owner);
   await owner.setViewportSize({ width: 360, height: 740 });
-  const overflow = () =>
-    owner.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-  expect(await overflow()).toBeLessThanOrEqual(0);
+  expect(await sidewaysScroll(owner)).toBe(0);
 
   await panel.getByRole('button', { name: 'Stop sharing' }).click();
   await expect(panel.getByRole('button', { name: 'Make a link' })).toBeVisible();
@@ -1484,11 +1497,7 @@ test.describe('client follow-up', () => {
     for (const locale of ['', '/tl', '/ar']) {
       await client.goto(link.replace(':3100/', `:3100${locale}/`));
       await expect(client.getByRole('main').getByRole('heading', { level: 2 })).toBeVisible();
-      expect(
-        await client.evaluate(
-          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        ),
-      ).toBeLessThanOrEqual(0);
+      expect(await sidewaysScroll(client)).toBe(0);
     }
     await linkFromMail(page, 'agent@example.com', 'Visit confirmed');
     await page.reload();
@@ -2115,7 +2124,7 @@ test('a home owner follows the sale: asks for a price, chats with the agent, see
   await expectAccessible(page);
 
   // Quản lý nhận chuông, trả lời ngay trên web rồi gắn căn nhà đã đăng.
-  const manager = await (await browser.newContext()).newPage();
+  const manager = await (await browser.newContext({ viewport: WIDE })).newPage();
   await logInAsManager(manager);
   await expect(manager).toHaveURL(/\/account\/homes$/);
   await manager.getByRole('button', { name: /^Notifications/ }).click();
@@ -2148,7 +2157,9 @@ test('a home owner follows the sale: asks for a price, chats with the agent, see
   await dialog.getByRole('radio').check();
   await expectAccessible(manager);
   await dialog.getByRole('button', { name: 'Link the listed home' }).click();
-  await expect(request.getByRole('link', { name: new RegExp(home.addressLine) })).toBeVisible();
+  await expect(
+    clientInfo(manager).getByRole('link', { name: new RegExp(home.addressLine) }),
+  ).toBeVisible();
 
   // Một người lạ mở trang nhà hai lần chỉ tính một lượt xem.
   const visitor = await (await browser.newContext()).newPage();

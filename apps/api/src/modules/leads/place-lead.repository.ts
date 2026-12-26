@@ -64,6 +64,7 @@ export async function placeLead(db: Db, id: string): Promise<void> {
       email: true,
       phone: true,
       createdAt: true,
+      status: true,
       tourRepliedAt: true,
       sender: SENDER,
       replies: { orderBy: { createdAt: 'desc' }, take: 1, select: { createdAt: true } },
@@ -98,6 +99,7 @@ export async function placeLead(db: Db, id: string): Promise<void> {
         select: { id: true },
       });
   await db.lead.update({ where: { id }, data: { threadId: thread.id }, select: { id: true } });
+  if (lead.status === 'new') await markUnread(db, thread.id);
 }
 
 /** Xếp những tin khớp `where` mà chưa thuộc cuộc nào, cũ trước. */
@@ -121,6 +123,8 @@ export async function mergeThread(db: Db, id: string): Promise<void> {
       email: true,
       lastAt: true,
       clientSeenAt: true,
+      hasNews: true,
+      _count: { select: { leads: { where: { status: 'new' } } } },
       leads: {
         orderBy: { createdAt: 'desc' },
         take: 1,
@@ -130,7 +134,7 @@ export async function mergeThread(db: Db, id: string): Promise<void> {
   });
   const [lead] = thread?.leads ?? [];
   if (!thread || !lead) return;
-  const { userId, email, lastAt, clientSeenAt } = thread;
+  const { userId, email, lastAt, clientSeenAt, hasNews } = thread;
   const { assignedAgentId, brokerageId, name, phone } = lead;
   const owner = { assignedAgentId, brokerageId };
   await lockOwner(db, owner);
@@ -146,6 +150,7 @@ export async function mergeThread(db: Db, id: string): Promise<void> {
       userId: match.userId ?? userId,
       email: match.email ?? email,
       lastAt: lastAt > match.lastAt ? lastAt : match.lastAt,
+      hasNews: hasNews || match.hasNews,
       // Mốc sớm hơn: thà gửi thừa một mail còn hơn để khách không biết có lời mới.
       clientSeenAt:
         clientSeenAt && match.clientSeenAt && clientSeenAt < match.clientSeenAt
@@ -154,6 +159,8 @@ export async function mergeThread(db: Db, id: string): Promise<void> {
     },
     select: { id: true },
   });
+  // Việc chưa đọc đi theo sang cuộc này, dù người nhận đã đọc hết phần cũ của nó.
+  if (hasNews || thread._count.leads > 0) await markUnread(db, match.id);
   await db.clientThread.delete({ where: { id }, select: { id: true } });
 }
 
@@ -172,9 +179,23 @@ export async function claimThread(db: Db, leadId: string, userId: string): Promi
   await mergeThread(db, thread.id);
 }
 
-/** Có lời hay việc mới: đưa cuộc trò chuyện lên đầu hộp thư. */
+/** Ai cũng phải mở lại mới tính là đã đọc. */
+const markUnread = (db: Db, threadId: string) =>
+  db.threadRead.updateMany({ where: { threadId }, data: { isCurrent: false } });
+
+/** Công ty vừa đáp lại: cuộc lên đầu hộp thư, và không còn việc gì chờ đọc. */
 export const touchThread = (db: Db, leadId: string) =>
   db.clientThread.updateMany({
     where: { leads: { some: { id: leadId } } },
-    data: { lastAt: new Date() },
+    data: { lastAt: new Date(), hasNews: false },
   });
+
+/** Khách vừa viết, trả lời giờ hẹn hay chọn nhà: cuộc lên đầu hộp thư và thành chưa đọc. */
+export async function clientActed(db: Db, leadId: string): Promise<void> {
+  const threads = await db.clientThread.updateManyAndReturn({
+    where: { leads: { some: { id: leadId } } },
+    data: { lastAt: new Date(), hasNews: true },
+    select: { id: true },
+  });
+  for (const { id } of threads) await markUnread(db, id);
+}

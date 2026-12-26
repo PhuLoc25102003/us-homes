@@ -324,11 +324,12 @@ describe('theo dõi lead', () => {
     const outsider = await createUser(app, { role: 'BROKER_ADMIN', brokerageId: two.id });
     expect(await handledBy(agent.id, outsider.auth)).toEqual([]);
 
-    const noneDue = { dueLeads: 0, dueSellerRequests: 0 };
+    // Tin ghi thẳng vào database nên chưa thuộc cuộc trò chuyện nào.
+    const rest = { unreadLeads: 0, unreadSellerRequests: 1, dueLeads: 0, dueSellerRequests: 0 };
     const counts = async (auth: Record<string, string>) =>
       (await http().get('/api/v1/leads/counts').set(auth).expect(200)).body.data;
-    expect(await counts(agent.auth)).toEqual({ leads: 1, sellerRequests: 1, ...noneDue });
-    expect(await counts(manager.auth)).toEqual({ leads: 2, sellerRequests: 1, ...noneDue });
+    expect(await counts(agent.auth)).toEqual({ leads: 1, sellerRequests: 1, ...rest });
+    expect(await counts(manager.auth)).toEqual({ leads: 2, sellerRequests: 1, ...rest });
     await http()
       .get('/api/v1/leads/counts')
       .set((await createUser(app)).auth)

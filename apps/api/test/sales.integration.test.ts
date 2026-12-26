@@ -180,6 +180,38 @@ describe('nhắn tin', () => {
   });
 });
 
+describe('đã đọc và chưa đọc', () => {
+  const unread = async ({ auth }: User) =>
+    (await http().get('/api/v1/leads/counts').set(auth).expect(200)).body.data
+      .unreadSellerRequests as number;
+  const read = (user: User, id: string) => http().put(`${REQUESTS}/${id}/read`).set(user.auth);
+
+  it('mở là đã đọc, chủ nhà viết thêm thì chưa đọc lại, trả lời xong thì hết', async () => {
+    const { agent, owner, id } = await setUp();
+    expect(await unread(agent)).toBe(1);
+    expect(await requestsOf(agent)).toMatchObject([{ isUnread: true }]);
+    await read(agent, id).expect(204);
+    expect(await unread(agent)).toBe(0);
+    expect(await requestsOf(agent)).toMatchObject([{ isUnread: false, status: 'new' }]);
+    expect(await newsOf(agent)).toMatchObject([{ kind: 'seller_request', isRead: true }]);
+
+    await http().post(`${MINE}/${id}/replies`).set(owner.auth).send({ message: 'Hi' }).expect(201);
+    expect(await unread(agent)).toBe(1);
+    const { body } = await http().get(`${REQUESTS}/${id}/conversation`).set(agent.auth).expect(200);
+    expect(body.data.isUnread).toBe(true);
+    await answer(agent, id).expect(201);
+    expect(await unread(agent)).toBe(0);
+  });
+
+  it('người không phụ trách không đánh dấu được', async () => {
+    const { brokerageId, owner, id } = await setUp();
+    const colleague = await createUser(app, { role: 'AGENT', brokerageId });
+    await read(colleague, id).expect(404);
+    await read(owner, id).expect(403);
+    expect(await prisma.sellerRequestRead.count()).toBe(0);
+  });
+});
+
 describe('căn nhà đang bán', () => {
   it('agent gắn nhà của mình thì chủ nhà xem được số liệu, bỏ gắn thì hết', async () => {
     const { brokerageId, agent, owner, id } = await setUp();

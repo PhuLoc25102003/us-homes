@@ -50,8 +50,22 @@ export function patchLead(
   changeItems(queryClient, listsKey, leadId, (item) => {
     if (!isThread(item)) return { ...item, ...change };
     const leads = item.leads.map((lead) => (lead.id === leadId ? { ...lead, ...rest } : lead));
-    return { ...item, ...(agent !== undefined && { agent }), leads, ...threadState(leads) };
+    const state = threadState(leads);
+    return {
+      ...item,
+      ...(agent !== undefined && { agent }),
+      leads,
+      ...state,
+      // Đổi trạng thái là đã lo xong việc mới, như ở API.
+      isUnread: item.isUnread && !('status' in rest && state.status !== 'new'),
+    };
   });
+}
+
+export function markThreadRead(queryClient: QueryClient, listsKey: QueryKey, leadId: string) {
+  changeItems(queryClient, listsKey, leadId, (item) =>
+    isThread(item) ? { ...item, isUnread: false } : item,
+  );
 }
 
 /** Ghi phần vừa đổi vào cuộc đang mở. Tin mới chưa có trong danh sách thì đợi tải lại cả danh sách. */

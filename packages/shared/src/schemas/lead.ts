@@ -102,6 +102,9 @@ export const inboxCountsSchema = z.object({
   /** Tin chưa ai trả lời. */
   leads: z.number(),
   sellerRequests: z.number(),
+  /** Cuộc trò chuyện có việc mới mà chính người gọi chưa mở xem. */
+  unreadLeads: z.number(),
+  unreadSellerRequests: z.number(),
   /** Đã tới ngày gọi lại. */
   dueLeads: z.number(),
   dueSellerRequests: z.number(),

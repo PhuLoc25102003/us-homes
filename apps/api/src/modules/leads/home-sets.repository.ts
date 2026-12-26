@@ -14,7 +14,7 @@ import {
   type ClientKey,
   type LeadScope,
 } from './leads.repository';
-import { touchThread } from './place-lead.repository';
+import { clientActed, touchThread } from './place-lead.repository';
 
 /** Tìm bộ nhà bằng mã trong link, hoặc bằng tin của chính khách này. */
 export type HomeSetKey = { tokenHash: string } | { id: string; leadId: string; client: ClientKey };
@@ -177,7 +177,7 @@ export class HomeSetsRepository extends BaseRepository {
       where: { id: set.id, answeredAt: null },
       data: { answeredAt: new Date() },
     });
-    if (first.count > 0) await touchThread(this.prisma, set.lead.id);
+    if (first.count > 0) await clientActed(this.prisma, set.lead.id);
     return { lead: set.lead, isFirst: first.count > 0 };
   }
 }

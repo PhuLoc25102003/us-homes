@@ -832,7 +832,9 @@
     "askedAbout": "Hỏi về",
     "unverified": "Gửi lúc chưa đăng nhập. Hãy chắc đúng là khách này trước khi chia sẻ điều riêng tư.",
     "answered": "Bên bạn:",
+    "unread": "Chưa đọc",
     "clientInfo": "Thông tin khách",
+    "hideClientInfo": "Ẩn thông tin khách",
     "homesAsked_other": "Đã hỏi {{count}} căn nhà",
     "moreHomes_other": "và {{count}} căn khác"
   },
@@ -1686,13 +1688,7 @@
     "clear": "Bỏ nhắc"
   },
   "reply": {
-    "tool": {
-      "text": "Mẫu",
-      "homes": "Gửi nhà",
-      "visit": "Giờ xem"
-    },
     "writeTo": "Soạn trả lời cho {{name}}",
-    "hint": "Nếu khách không đang mở web, chúng tôi gửi email sau khoảng một phút.",
     "pick": "Mẫu có sẵn",
     "hello": "Chào {{name}},",
     "sms": "Mở trong tin nhắn",

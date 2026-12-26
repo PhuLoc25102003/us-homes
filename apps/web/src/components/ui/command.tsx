@@ -9,7 +9,10 @@ export const Command = CommandPrimitive;
 
 export function CommandList({ className, ...props }: ComponentProps<typeof CommandPrimitive.List>) {
   return (
-    <CommandPrimitive.List className={cn('max-h-80 overflow-y-auto p-2', className)} {...props} />
+    <CommandPrimitive.List
+      className={cn('max-h-80 overflow-y-auto scrollbar-gutter-stable p-2', className)}
+      {...props}
+    />
   );
 }
 

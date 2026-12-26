@@ -18,7 +18,8 @@ import {
 import { onThreadChanged, useRefreshMs } from '@/lib/api/live';
 import { useLocale } from '@/lib/use-locale';
 import { patchItem, useFollowUp } from '@/lib/use-follow-up';
-import { inboxCountsKey } from '@/lib/api/account-key';
+import { useReadOnOpen } from '@/lib/use-read-on-open';
+import { inboxCountsKey, notificationsKey } from '@/lib/api/account-key';
 import { SEND_ON_LEAVE, browserApi } from '@/lib/api/client';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
 import {
@@ -55,6 +56,26 @@ function useLiveRequests() {
 export function useSellerRequests(filter: InboxFilter) {
   useLiveRequests();
   return useInfiniteQuery(sellerRequestsOptions(filter, browserApi));
+}
+
+/** Người đang xem vừa mở yêu cầu này: dòng hết đậm, số chưa đọc và chuông giảm theo. */
+export function useReadRequest({ id, isUnread }: SellerRequest) {
+  const queryClient = useQueryClient();
+  const { mutate } = useMutation({
+    mutationFn: async () => {
+      const { error, response } = await browserApi.PUT('/api/v1/seller-requests/{id}/read', {
+        ...SEND_ON_LEAVE,
+        params: { path: { id } },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => {
+      patchItem(queryClient, sellerRequestKeys.lists, id, { isUnread: false });
+      void queryClient.invalidateQueries({ queryKey: notificationsKey });
+      return queryClient.invalidateQueries({ queryKey: inboxCountsKey });
+    },
+  });
+  useReadOnOpen([id], isUnread, mutate);
 }
 
 export function useSellerRequestFollowUp(id: string) {
@@ -147,6 +168,7 @@ export function useWriteToOwner(request: SellerRequest) {
       patchItem(queryClient, sellerRequestKeys.lists, request.id, {
         ...withReply(request, reply),
         ...(request.status === 'new' && { status: 'contacted' }),
+        isUnread: false,
       });
       return queryClient.invalidateQueries({ queryKey: inboxCountsKey });
     },

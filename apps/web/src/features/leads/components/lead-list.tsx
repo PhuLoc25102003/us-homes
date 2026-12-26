@@ -1,7 +1,7 @@
 'use client';
 
 import { LEAD_EXPORT_LIMIT, type Lead, type Thread } from '@homes/shared';
-import { Download, Reply } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,13 +9,20 @@ import { toast } from 'sonner';
 import { AccountError } from '@/components/common/account-error';
 import { ListToolbar } from '@/components/common/list-toolbar';
 import { MessageSplit } from '@/components/common/message-list';
-import { MessageRow } from '@/components/common/message-row';
+import { LastWords, MessageRow } from '@/components/common/message-row';
 import { Avatar } from '@/components/common/person';
 import { EmptyState, LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatNumber } from '@/lib/utils';
-import { useDownloadLeads, useThread, useThreads, useTours, useTurns } from '../hooks';
+import {
+  useDownloadLeads,
+  useReadThread,
+  useThread,
+  useThreads,
+  useTours,
+  useTurns,
+} from '../hooks';
 import type { InboxFilter } from '../queries';
 import { AddClient } from './add-client';
 import { ClientKind, ClientPanel, type LeadViewer } from './client-panel';
@@ -27,25 +34,19 @@ import { VisitCards } from './visit-cards';
 
 function ThreadRow({ thread }: { thread: Thread }) {
   const { t } = useTranslation();
-  const { name, photoUrl, lastAt, last, status, remindOn, leads } = thread;
+  const { name, photoUrl, lastAt, last, status, remindOn, isUnread, leads } = thread;
   const [newest] = leads;
   return (
     <span className="flex gap-3">
       <Avatar name={name} photoUrl={photoUrl} className="mt-0.5" />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <MessageRow name={name} createdAt={lastAt} status={status} remindOn={remindOn}>
+        <MessageRow name={name} createdAt={lastAt} {...{ status, remindOn, isUnread }}>
           {last.message || last.homes !== null ? (
-            <span className="flex min-w-0 items-baseline gap-1 text-small">
-              {last.fromClient ? null : (
-                <>
-                  <Reply aria-hidden className="size-4 shrink-0 self-center text-text-muted" />
-                  <span className="sr-only">{t('inbox.answered')}</span>
-                </>
-              )}
-              <span dir="auto" className="truncate">
-                {last.message || t('homeSet.count', { count: last.homes ?? 0 })}
-              </span>
-            </span>
+            <LastWords
+              text={last.message || t('homeSet.count', { count: last.homes ?? 0 })}
+              fromClient={last.fromClient}
+              isUnread={isUnread}
+            />
           ) : newest ? (
             <TourLine {...newest} />
           ) : null}
@@ -80,6 +81,7 @@ function ThreadHead({ thread }: { thread: Thread }) {
 function ThreadTimeline({ thread }: { thread: Thread }) {
   const { t } = useTranslation();
   const query = useTurns(thread.id);
+  useReadThread(thread);
   const { leads } = thread;
   return (
     <Timeline
@@ -160,12 +162,14 @@ function useOpenedThread(query: ReturnType<typeof useThreads>, isFiltered: boole
 interface LeadListProps {
   filter: InboxFilter;
   viewer: LeadViewer;
+  /** Cột thông tin khách đang ẩn, theo cookie. */
+  isInfoHidden: boolean;
   /** Ô lọc theo trạng thái và người phụ trách, nằm giữa ô tìm và danh sách. */
   children: ReactNode;
 }
 
 /** Hộp thư: mỗi khách một cuộc trò chuyện, dù họ hỏi bao nhiêu căn. */
-export function LeadList({ filter, viewer, children }: LeadListProps) {
+export function LeadList({ filter, viewer, isInfoHidden, children }: LeadListProps) {
   const { t } = useTranslation();
   const [text, setText] = useState('');
   const isFiltered = Boolean(text || filter.status || filter.agentId || filter.due);
@@ -195,6 +199,8 @@ export function LeadList({ filter, viewer, children }: LeadListProps) {
       foot={(thread) => <ReplyDraft thread={thread} sender={viewer.name} />}
       side={{
         label: t('inbox.clientInfo'),
+        hideLabel: t('inbox.hideClientInfo'),
+        isHiddenAtFirst: isInfoHidden,
         content: (thread) => <ClientPanel thread={thread} viewer={viewer} />,
       }}
       emptyTitle={t(
@@ -267,7 +273,11 @@ function ThreadStates({ leadId }: { leadId: string }) {
 }
 
 /** Các buổi hẹn từ hôm nay, gần nhất trước. */
-export function TourList({ agentId, viewer }: { agentId?: string; viewer: LeadViewer }) {
+export function TourList({
+  agentId,
+  viewer,
+  isInfoHidden,
+}: { agentId?: string } & Pick<LeadListProps, 'viewer' | 'isInfoHidden'>) {
   const { t } = useTranslation();
   return (
     <MessageSplit
@@ -289,6 +299,8 @@ export function TourList({ agentId, viewer }: { agentId?: string; viewer: LeadVi
       )}
       side={{
         label: t('inbox.clientInfo'),
+        hideLabel: t('inbox.hideClientInfo'),
+        isHiddenAtFirst: isInfoHidden,
         content: ({ id }) => (
           <WithThread leadId={id} fallback={<Skeleton className="h-72" />}>
             {(thread) => <ClientPanel thread={thread} viewer={viewer} />}

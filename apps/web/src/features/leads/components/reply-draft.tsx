@@ -54,7 +54,7 @@ export function ReplyDraft({ thread, sender, about: aboutId }: Props) {
       <div className="flex flex-col gap-2">
         <AboutHome {...about} />
         <p className="text-small text-text-muted">{t('reply.noTexts')}</p>
-        <div className="@container flex items-center gap-1">
+        <div className="flex items-center gap-1">
           {phone ? (
             <Button asChild>
               <a href={`tel:${phone}`}>
@@ -103,12 +103,6 @@ export function ReplyDraft({ thread, sender, about: aboutId }: Props) {
           {extras}
           {canText ? <OtherWays lead={lead} name={name} text={draft.text} /> : null}
           {!canText && draft.text.trim() ? <CopyTool text={draft.text} /> : null}
-          {/* Chỉ cần biết khi sắp gửi, và lúc đó công cụ đã thu lại nên vừa chỗ. */}
-          {email ? (
-            <p className="hidden min-w-0 flex-1 px-1 text-tiny leading-tight text-text-muted @min-[26rem]:group-data-writing/composer:block">
-              {t('reply.hint')}
-            </p>
-          ) : null}
         </>
       )}
     </MessageComposer>

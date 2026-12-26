@@ -1,12 +1,13 @@
 'use client';
 
-import { ArrowLeft, ArrowUp, UserRound } from 'lucide-react';
+import { ArrowLeft, ArrowUp, PanelRightClose, PanelRightOpen } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
 import { useEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogTitle, DialogTrigger, SheetContent } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { readSideHidden, rememberSideHidden } from '@/lib/side-panel';
 import { cn } from '@/lib/utils';
 import { AccountError } from './account-error';
 import { FRAME, LIST_ROW } from './frame';
@@ -148,7 +149,13 @@ interface SplitProps<T> extends StatesProps<T> {
   /** Ô nhập hay hàng nút trả lời. Đứng yên ở đáy khi nội dung cuộn. */
   foot?: (item: T) => ReactNode;
   /** Thông tin đi kèm: cột thứ ba khi đủ rộng, hẹp hơn thì mở bằng nút ở đầu cuộc trò chuyện. */
-  side?: { label: string; content: (item: T) => ReactNode };
+  side?: {
+    label: string;
+    hideLabel: string;
+    /** Người này đã ẩn cột ở lần trước: đọc từ cookie ở server. */
+    isHiddenAtFirst: boolean;
+    content: (item: T) => ReactNode;
+  };
   children: (item: T) => ReactNode;
 }
 
@@ -254,7 +261,7 @@ export function MessagePane({
         role="group"
         aria-label={label}
         tabIndex={0}
-        className="relative flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-4 py-5 -outline-offset-3 sm:px-6"
+        className="relative flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain scrollbar-gutter-stable quiet-scrollbar px-4 py-5 -outline-offset-3 sm:px-6"
       >
         <span
           ref={top}
@@ -319,6 +326,15 @@ export function MessageSplit<T extends { id: string }>({
   const isOpened = loaded.some(isOpen);
   /** Tin đang mở ngăn thông tin. Mở tin khác thì ngăn đóng lại. */
   const [sideOf, setSideOf] = useState<string | null>(null);
+  /** Màn rộng: cột thông tin đang ẩn, nhường chỗ cho cuộc trò chuyện. */
+  const [isSideHidden, setIsSideHidden] = useState(() =>
+    typeof document === 'undefined' ? (side?.isHiddenAtFirst ?? false) : readSideHidden(),
+  );
+  const toggleSide = (isHidden: boolean) => {
+    focusOn.current = isHidden ? 'show-side' : 'hide-side';
+    setIsSideHidden(isHidden);
+    rememberSideHidden(isHidden);
+  };
   const frame = useRef<HTMLElement>(null);
   const openFrame = (id: string) => (node: HTMLElement | null) => {
     takeFocus(`open-${id}`)(node);
@@ -338,7 +354,7 @@ export function MessageSplit<T extends { id: string }>({
       ref={trackTop}
       className={cn(
         'grid gap-x-6 gap-y-4 xl:h-[max(28rem,calc(100dvh-var(--split-top,12rem)-2rem))] xl:grid-cols-[20rem_minmax(0,1fr)] xl:grid-rows-[auto_minmax(0,1fr)]',
-        side && '2xl:grid-cols-[20rem_minmax(0,1fr)_22rem]',
+        side && !isSideHidden && '2xl:grid-cols-[20rem_minmax(0,1fr)_20rem]',
       )}
     >
       {tools ? (
@@ -371,7 +387,12 @@ export function MessageSplit<T extends { id: string }>({
                 )}
               >
                 {/* Nút xem thêm nằm trong khung cuộn: lướt gần hết danh sách mới tải tiếp. */}
-                <div className={cn(FRAME, 'relative xl:overflow-y-auto xl:overscroll-contain')}>
+                <div
+                  className={cn(
+                    FRAME,
+                    'relative xl:overflow-y-auto xl:overscroll-contain quiet-scrollbar xl:scrollbar-gutter-stable',
+                  )}
+                >
                   <ul>
                     {items.map((item) => (
                       <li key={item.id} className="border-b border-border last:border-b-0">
@@ -415,24 +436,42 @@ export function MessageSplit<T extends { id: string }>({
                 head={head(shown)}
                 action={
                   side ? (
-                    <Dialog
-                      open={sideOf === shown.id}
-                      onOpenChange={(isOpening) => setSideOf(isOpening ? shown.id : null)}
-                    >
-                      <DialogTrigger asChild>
+                    <>
+                      <Dialog
+                        open={sideOf === shown.id}
+                        onOpenChange={(isOpening) => setSideOf(isOpening ? shown.id : null)}
+                      >
+                        <DialogTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={side.label}
+                            title={side.label}
+                            className="shrink-0 text-text-muted 2xl:hidden"
+                          >
+                            <PanelRightOpen aria-hidden className="size-5 rtl:-scale-x-100" />
+                          </Button>
+                        </DialogTrigger>
+                        <SheetContent className="p-5 sm:p-6">
+                          <DialogTitle className="sr-only">{side.label}</DialogTitle>
+                          {side.content(shown)}
+                        </SheetContent>
+                      </Dialog>
+                      {/* Cùng một nút, nhưng màn rộng thì mở lại cột thay vì mở ngăn. */}
+                      {isSideHidden ? (
                         <Button
-                          variant="secondary"
-                          className="shrink-0 max-sm:size-11 max-sm:p-0 2xl:hidden"
+                          ref={takeFocus('show-side')}
+                          variant="ghost"
+                          size="icon"
+                          aria-label={side.label}
+                          title={side.label}
+                          className="shrink-0 text-text-muted max-2xl:hidden"
+                          onClick={() => toggleSide(false)}
                         >
-                          <UserRound aria-hidden className="size-5" />
-                          <span className="max-sm:sr-only">{side.label}</span>
+                          <PanelRightOpen aria-hidden className="size-5 rtl:-scale-x-100" />
                         </Button>
-                      </DialogTrigger>
-                      <SheetContent className="p-5 sm:p-6">
-                        <DialogTitle className="sr-only">{side.label}</DialogTitle>
-                        {side.content(shown)}
-                      </SheetContent>
-                    </Dialog>
+                      ) : null}
+                    </>
                   ) : null
                 }
                 foot={foot?.(shown)}
@@ -446,9 +485,24 @@ export function MessageSplit<T extends { id: string }>({
                   tabIndex={0}
                   className={cn(
                     FRAME,
-                    'relative overflow-y-auto overscroll-contain p-5 -outline-offset-3 max-2xl:hidden 2xl:col-start-3 2xl:row-span-2 2xl:row-start-1 2xl:min-h-0',
+                    'relative overflow-y-auto overscroll-contain scrollbar-gutter-stable quiet-scrollbar p-5 -outline-offset-3 max-2xl:hidden 2xl:col-start-3 2xl:row-span-2 2xl:row-start-1 2xl:min-h-0',
+                    // Ẩn chứ không gỡ, để ghi chú đang viết dở còn nguyên.
+                    isSideHidden && 'hidden',
                   )}
                 >
+                  {isSideHidden ? null : (
+                    <Button
+                      ref={takeFocus('hide-side')}
+                      variant="ghost"
+                      size="icon"
+                      aria-label={side.hideLabel}
+                      title={side.hideLabel}
+                      className="absolute end-3 top-3 text-text-muted"
+                      onClick={() => toggleSide(true)}
+                    >
+                      <PanelRightClose aria-hidden className="size-5 rtl:-scale-x-100" />
+                    </Button>
+                  )}
                   {side.content(shown)}
                 </section>
               ) : null}

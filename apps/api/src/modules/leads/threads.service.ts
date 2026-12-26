@@ -68,7 +68,7 @@ function toThread(
   row: ThreadRow,
   sharing: { threadId: string | null; phone: string | null; name: string }[],
 ): Thread {
-  const { id, lastAt, user, leads } = row;
+  const { id, lastAt, user, leads, hasNews, reads } = row;
   const [newest] = leads;
   if (!newest) throw new Error(`Thread ${id} has no leads`);
   const phones = new Set(leads.map(({ phone }) => phone).filter((phone) => phone !== null));
@@ -86,6 +86,7 @@ function toThread(
     agent: newest.assignee && { id: newest.assignee.id, name: newest.assignee.displayName },
     lastAt: lastAt.toISOString(),
     last: lastTurnOf(leads),
+    isUnread: reads.length === 0 && (hasNews || leads.some(({ status }) => status === 'new')),
     leads: leads.map((lead) => ({
       id: lead.id,
       email: lead.email,
@@ -210,7 +211,7 @@ export class ThreadsService {
 
   async list(query: InboxQuery & Partial<InboxSearch>, user: CurrentUserData, ip: string) {
     const scope = workScopeOf(user);
-    const page = cursorPage(await this.threads.list(scope, query), query.limit, byLastAt);
+    const page = cursorPage(await this.threads.list(scope, user.id, query), query.limit, byLastAt);
     await this.audit.record({
       actorId: user.id,
       brokerageId: user.brokerageId,
@@ -224,7 +225,7 @@ export class ThreadsService {
 
   async one(id: string, user: CurrentUserData, ip: string) {
     const scope = workScopeOf(user);
-    const row = await this.threads.find(id, scope);
+    const row = await this.threads.find(id, scope, user.id);
     if (!row) throw leadNotFound();
     await this.audit.record({
       actorId: user.id,
@@ -240,9 +241,12 @@ export class ThreadsService {
 
   /** Không ghi nhật ký: chỉ có phần đổi được của cuộc đang mở, không có thông tin liên hệ. */
   async changes(id: string, user: CurrentUserData) {
-    const row = await this.threads.find(id, workScopeOf(user));
+    const row = await this.threads.find(id, workScopeOf(user), user.id);
     if (!row) throw leadNotFound();
-    const { hasAccount, photoUrl, status, remindOn, lastAt, last, leads } = toThread(row, []);
+    const { hasAccount, photoUrl, status, remindOn, lastAt, last, isUnread, leads } = toThread(
+      row,
+      [],
+    );
     return ok({
       id: row.id,
       hasAccount,
@@ -251,6 +255,7 @@ export class ThreadsService {
       remindOn,
       lastAt,
       last,
+      isUnread,
       leads: leads.map(({ id, tourDate, tourPart, tour, status, outcome, remindOn }) => ({
         id,
         tourDate,
@@ -261,6 +266,11 @@ export class ThreadsService {
         remindOn,
       })),
     } satisfies ThreadChanges);
+  }
+
+  /** Người gọi đang nhìn cuộc này. Việc xem khách đã ghi nhật ký lúc mở danh sách. */
+  async markRead(id: string, user: CurrentUserData): Promise<void> {
+    if (!(await this.threads.markRead(id, workScopeOf(user), user.id))) throw leadNotFound();
   }
 
   /** Dòng thời gian của một cuộc đã mở từ danh sách, nơi đã ghi nhật ký. */

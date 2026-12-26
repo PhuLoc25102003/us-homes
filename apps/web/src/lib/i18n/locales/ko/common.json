@@ -832,7 +832,9 @@
     "askedAbout": "문의한 집",
     "unverified": "로그인하지 않고 보낸 메시지입니다. 개인 정보를 공유하기 전에 본인인지 확인하세요.",
     "answered": "우리 측:",
+    "unread": "읽지 않음",
     "clientInfo": "고객 정보",
+    "hideClientInfo": "고객 정보 숨기기",
     "homesAsked_other": "문의한 집 {{count}}채",
     "moreHomes_other": "외 {{count}}채"
   },
@@ -1686,13 +1688,7 @@
     "clear": "알림 삭제"
   },
   "reply": {
-    "tool": {
-      "text": "문구",
-      "homes": "집",
-      "visit": "방문"
-    },
     "writeTo": "답장 쓰기: {{name}}",
-    "hint": "상대방이 사이트에 없으면 약 1분 후 이메일로 보냅니다.",
     "pick": "시작 문구",
     "hello": "{{name}} 님, 안녕하세요.",
     "sms": "문자 메시지에서 열기",

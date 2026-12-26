@@ -288,6 +288,100 @@ describe('ai xem được', () => {
   });
 });
 
+describe('đã đọc và chưa đọc', () => {
+  const countsOf = async (user: User) =>
+    (
+      (await http().get('/api/v1/leads/counts').set(user.auth).expect(200)).body as {
+        data: { leads: number; unreadLeads: number };
+      }
+    ).data;
+  const read = (user: User, id: string) =>
+    http().put(`/api/v1/leads/threads/${id}/read`).set(user.auth);
+  const writeBack = (user: User, id: string) =>
+    http().post(`/api/v1/users/me/messages/${id}/replies`).set(user.auth).send({ message: 'Hm?' });
+  const newsOf = async (user: User) =>
+    (
+      (await http().get('/api/v1/notifications').set(user.auth).expect(200)).body as {
+        data: { kind: string; isRead: boolean }[];
+      }
+    ).data;
+
+  it('mở là đã đọc với riêng người mở, khách viết thêm thì chưa đọc lại', async () => {
+    const { agent, manager, homeOf } = await setUp();
+    const jane = await createUser(app, { email: 'jane@example.com', emailVerified: true });
+    const lead = await ask((await homeOf(agent)).id, {}, jane);
+    // Hai tin của một khách là một cuộc, nên số chưa đọc là 1.
+    await ask((await homeOf(agent)).id, {}, jane);
+    const [thread] = await inbox(agent);
+    expect(thread!.isUnread).toBe(true);
+    expect(await countsOf(agent)).toMatchObject({ leads: 2, unreadLeads: 1 });
+    expect((await newsOf(agent)).every(({ isRead }) => !isRead)).toBe(true);
+
+    await read(agent, thread!.id).expect(204);
+    await read(agent, thread!.id).expect(204);
+    // Đã đọc nhưng vẫn còn nợ câu trả lời.
+    expect(await countsOf(agent)).toMatchObject({ leads: 2, unreadLeads: 0 });
+    expect(await inbox(agent)).toMatchObject([{ isUnread: false, status: 'new' }]);
+    expect((await newsOf(agent)).every(({ isRead }) => isRead)).toBe(true);
+    expect(await inbox(manager)).toMatchObject([{ isUnread: true }]);
+    expect((await countsOf(manager)).unreadLeads).toBe(1);
+
+    await writeBack(jane, lead).expect(201);
+    expect((await countsOf(agent)).unreadLeads).toBe(1);
+    expect(await newsOf(agent)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ kind: 'client_reply', isRead: false }),
+        expect.objectContaining({ kind: 'new_client', isRead: true }),
+      ]),
+    );
+    // Agent trả lời xong thì quản lý cũng không còn gì phải đọc.
+    await reply(agent, lead).expect(201);
+    expect((await countsOf(agent)).unreadLeads).toBe(0);
+    expect((await countsOf(manager)).unreadLeads).toBe(0);
+  });
+
+  it('khách viết vào tin đã đóng vẫn báo chưa đọc', async () => {
+    const { agent, homeOf } = await setUp();
+    const jane = await createUser(app, { email: 'jane@example.com', emailVerified: true });
+    const lead = await ask((await homeOf(agent)).id, {}, jane);
+    const close = () =>
+      http().patch(`/api/v1/leads/${lead}`).set(agent.auth).send({ status: 'closed' }).expect(200);
+    await close();
+    expect((await countsOf(agent)).unreadLeads).toBe(0);
+    await writeBack(jane, lead).expect(201);
+    expect(await inbox(agent)).toMatchObject([{ isUnread: true, status: 'closed' }]);
+    expect(await countsOf(agent)).toMatchObject({ leads: 0, unreadLeads: 1 });
+    await close();
+    expect((await countsOf(agent)).unreadLeads).toBe(0);
+  });
+
+  it('khách được chuyển sang cuộc đã đọc của người nhận thì cuộc đó thành chưa đọc', async () => {
+    const { agent, colleague, manager, homeOf } = await setUp();
+    await ask((await homeOf(colleague)).id);
+    await read(colleague, (await inbox(colleague))[0]!.id).expect(204);
+    const moved = await ask((await homeOf(agent)).id);
+    await http()
+      .put(`/api/v1/leads/${moved}/agent`)
+      .set(manager.auth)
+      .send({ agentId: colleague.id })
+      .expect(204);
+    expect(await inbox(colleague)).toMatchObject([{ isUnread: true }]);
+  });
+
+  it('không đánh dấu được cuộc của người khác', async () => {
+    const { agent, colleague, homeOf } = await setUp();
+    await ask((await homeOf(agent)).id);
+    const [thread] = await inbox(agent);
+    await read(colleague, thread!.id).expect(404);
+    const other = await createBrokerage(app);
+    const outsider = await createUser(app, { role: 'BROKER_ADMIN', brokerageId: other.id });
+    await read(outsider, thread!.id).expect(404);
+    const buyer = await createUser(app);
+    await read(buyer, thread!.id).expect(403);
+    expect(await prisma.threadRead.count()).toBe(0);
+  });
+});
+
 describe('ảnh khách', () => {
   const PHOTO = 'https://lh3.googleusercontent.com/a/jane';
   it('chỉ hiện sau khi agent trả lời, khách tắt được, khách vãng lai không bao giờ có', async () => {

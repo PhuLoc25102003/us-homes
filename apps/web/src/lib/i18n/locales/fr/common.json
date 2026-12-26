@@ -860,7 +860,9 @@
     "askedAbout": "Demande au sujet de",
     "unverified": "Envoyé sans connexion. Vérifiez qu’il s’agit bien de cette personne avant de partager des renseignements privés.",
     "answered": "Votre équipe :",
+    "unread": "Non lu",
     "clientInfo": "Infos du client",
+    "hideClientInfo": "Masquer les infos du client",
     "homesAsked_one": "{{count}} maison demandée",
     "homesAsked_other": "{{count}} maisons demandées",
     "moreHomes_one": "et {{count}} autre maison",
@@ -1730,13 +1732,7 @@
     "clear": "Supprimer le rappel"
   },
   "reply": {
-    "tool": {
-      "text": "Texte",
-      "homes": "Maisons",
-      "visit": "Visite"
-    },
     "writeTo": "Écrire une réponse à {{name}}",
-    "hint": "Si la personne n’est pas sur le site, nous l’envoyons par courriel dans environ une minute.",
     "pick": "Texte de départ",
     "hello": "Bonjour {{name}},",
     "sms": "Ouvrir dans les SMS",

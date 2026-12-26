@@ -860,7 +860,9 @@
     "askedAbout": "Nagtanong tungkol sa",
     "unverified": "Ipinadala nang hindi naka-log in. Tiyakin munang siya nga ito bago magbahagi ng pribadong bagay.",
     "answered": "Panig ninyo:",
+    "unread": "Hindi pa nababasa",
     "clientInfo": "Impormasyon ng kliyente",
+    "hideClientInfo": "Itago ang impormasyon ng kliyente",
     "homesAsked_one": "{{count}} bahay na tinanong",
     "homesAsked_other": "{{count}} bahay na tinanong",
     "moreHomes_one": "at {{count}} pang bahay",
@@ -1730,13 +1732,7 @@
     "clear": "Alisin ang paalala"
   },
   "reply": {
-    "tool": {
-      "text": "Teksto",
-      "homes": "Mga bahay",
-      "visit": "Pagbisita"
-    },
     "writeTo": "Sumulat ng sagot kay {{name}}",
-    "hint": "Kung wala siya sa site, ie-email namin ito sa loob ng mga isang minuto.",
     "pick": "Panimulang teksto",
     "hello": "Hi {{name}},",
     "sms": "Buksan sa text messages",

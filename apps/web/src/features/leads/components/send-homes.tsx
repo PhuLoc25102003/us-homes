@@ -43,7 +43,7 @@ export function SendHomes({ client }: { client: Pick<Client, 'id' | 'name'> }) {
     <>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogTrigger asChild>
-          <ComposerTool icon={HousePlus} name={t('homeSet.send')} short={t('reply.tool.homes')} />
+          <ComposerTool icon={HousePlus} name={t('homeSet.send')} />
         </DialogTrigger>
         <DialogContent className="max-w-3xl">
           <DialogTitle className="font-display text-h1 font-light break-words">

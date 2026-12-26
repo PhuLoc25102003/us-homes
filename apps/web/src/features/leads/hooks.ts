@@ -19,16 +19,18 @@ import type {
   HomeOpinion,
   LeadReply,
   SetTourInput,
+  Thread,
   Turn,
 } from '@homes/shared';
-import { inboxCountsKey } from '@/lib/api/account-key';
+import { inboxCountsKey, notificationsKey } from '@/lib/api/account-key';
 import { SEND_ON_LEAVE, browserApi } from '@/lib/api/client';
 import { HttpError, toHttpError } from '@/lib/api/http-error';
 import { onThreadChanged, useRefreshMs } from '@/lib/api/live';
 import { downloadFile } from '@/lib/download-file';
 import { useLocale } from '@/lib/use-locale';
 import { useFollowUp } from '@/lib/use-follow-up';
-import { holdsLead, mergeThread, patchLead, type InboxCache } from './patch-lead';
+import { useReadOnOpen } from '@/lib/use-read-on-open';
+import { holdsLead, markThreadRead, mergeThread, patchLead, type InboxCache } from './patch-lead';
 import {
   chatOptions,
   clientKeys,
@@ -99,6 +101,26 @@ export function useThreads(filter: InboxFilter) {
 export function useThread(id: string | null) {
   const thread = useQuery({ ...threadOptions(id ?? '', browserApi), enabled: id !== null });
   return { ...thread, isMissing: isStatus(thread.error, 404) } as const;
+}
+
+/** Người đang xem vừa mở cuộc này: dòng hết đậm, số chưa đọc và chuông giảm theo. */
+export function useReadThread({ id, leads, isUnread }: Thread) {
+  const queryClient = useQueryClient();
+  const { mutate } = useMutation({
+    mutationFn: async () => {
+      const { error, response } = await browserApi.PUT('/api/v1/leads/threads/{id}/read', {
+        ...SEND_ON_LEAVE,
+        params: { path: { id } },
+      });
+      if (!response.ok) throw toHttpError(response.status, error);
+    },
+    onSuccess: () => {
+      markThreadRead(queryClient, leadKeys.lists, leads[0]?.id ?? '');
+      void queryClient.invalidateQueries({ queryKey: notificationsKey });
+      return queryClient.invalidateQueries({ queryKey: inboxCountsKey });
+    },
+  });
+  useReadOnOpen([id, ...leads.map((lead) => lead.id)], isUnread, mutate);
 }
 
 export function useTurns(threadId: string) {

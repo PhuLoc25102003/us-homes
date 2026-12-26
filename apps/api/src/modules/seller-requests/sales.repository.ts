@@ -5,7 +5,12 @@ import { olderThan } from '../../common/base/pagination';
 import { REPLY_SELECT, type ReplyRow } from '../../common/base/replies';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { HANDLER_SELECT } from '../brokerages/brokerages.repository';
-import { SALE_SELECT, scopeWhere, type RequestScope } from './seller-requests.repository';
+import {
+  readSelect,
+  SALE_SELECT,
+  scopeWhere,
+  type RequestScope,
+} from './seller-requests.repository';
 
 /** Việc bán nhà sau khi đã gửi yêu cầu: lời hai bên và căn nhà đã đăng. */
 @Injectable()
@@ -50,7 +55,7 @@ export class SalesRepository extends BaseRepository {
   }
 
   /** `null` khi ngoài phạm vi được xem. */
-  find(id: string, scope: RequestScope) {
+  find(id: string, scope: RequestScope, userId: string) {
     return this.prisma.sellerRequest.findFirst({
       where: { AND: [{ id }, scopeWhere(scope)] },
       select: {
@@ -58,6 +63,7 @@ export class SalesRepository extends BaseRepository {
         address: true,
         locale: true,
         sender: { select: { id: true, email: true, emailVerified: true, deletedAt: true } },
+        ...readSelect(userId),
         ...SALE_SELECT,
       },
     });
@@ -85,6 +91,15 @@ export class SalesRepository extends BaseRepository {
       this.prisma.sellerRequest.updateMany({
         where: { id: requestId, status: fromClient ? 'contacted' : 'new' },
         data: { status: fromClient ? 'new' : 'contacted' },
+      }),
+      this.prisma.sellerRequest.updateMany({
+        where: { id: requestId },
+        data: { hasNews: fromClient },
+      }),
+      // Chủ nhà viết thì ai cũng phải mở lại mới tính là đã đọc.
+      this.prisma.sellerRequestRead.updateMany({
+        where: { requestId: fromClient ? requestId : '' },
+        data: { isCurrent: false },
       }),
     ]);
     return reply;

@@ -5,7 +5,7 @@ import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { HANDLER_SELECT } from '../brokerages/brokerages.repository';
 import { sentByClient, type ClientKey, type LeadScope } from './leads.repository';
-import { claimThread, touchThread } from './place-lead.repository';
+import { claimThread, clientActed, touchThread } from './place-lead.repository';
 
 @Injectable()
 export class LeadRepliesRepository extends BaseRepository {
@@ -156,7 +156,7 @@ export class LeadRepliesRepository extends BaseRepository {
         where: { id: leadId, status: 'contacted' },
         data: { status: 'new' },
       });
-      await touchThread(tx, leadId);
+      await clientActed(tx, leadId);
       if (senderId) await claimThread(tx, leadId, senderId);
       return reply;
     });

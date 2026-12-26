@@ -82,12 +82,25 @@ export class NotificationsService {
     ])
       .sort((a, b) => b.at.getTime() - a.at.getTime())
       .slice(0, MAX_NOTIFICATIONS);
-    const read = await this.notifications.readKeys(user.id, news.map(keyOf));
+    const [read, openedAt] = await Promise.all([
+      this.notifications.readKeys(user.id, news.map(keyOf)),
+      this.notifications.openedAt(
+        user.id,
+        news.flatMap((item) => ('leadId' in item ? item.leadId : [])),
+        news.flatMap((item) => ('requestId' in item ? item.requestId : [])),
+      ),
+    ]);
+    /** Đã mở cuộc trò chuyện sau việc này thì khỏi bấm lại trong chuông. */
+    const isOpened = (item: News) => {
+      const id = 'leadId' in item ? item.leadId : 'requestId' in item ? item.requestId : '';
+      const at = openedAt.get(id);
+      return at !== undefined && at >= item.at;
+    };
     return ok(
       news.map((item) => ({
         ...item,
         key: keyOf(item),
-        isRead: read.has(keyOf(item)),
+        isRead: read.has(keyOf(item)) || isOpened(item),
         at: item.at.toISOString(),
         isNew: seenAt === null || item.at > seenAt,
       })),
