@@ -37,6 +37,7 @@ export function MfaPasswordForm({
           <PasswordInput
             id={id}
             autoComplete="current-password"
+            required
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             invalid={Boolean(error)}

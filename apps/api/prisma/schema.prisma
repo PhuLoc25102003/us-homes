@@ -311,6 +311,8 @@ model Listing {
   @@index([postalCode, status])
   @@index([status, listedAt, id])
   @@index([status, priceUsd, id])
+  /// Lọc theo đặc điểm (`hasEvery`).
+  @@index([features], type: Gin)
   /// Tìm từ trong mô tả (`ILIKE`). Index `Listing_active_city_idx` viết tay trong migration.
   @@index([description(ops: raw("gin_trgm_ops"))], type: Gin)
   @@index([status, monthlyDefaultDownUsd])

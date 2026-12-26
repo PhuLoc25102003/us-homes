@@ -281,7 +281,7 @@ test('a buyer reads the messages they sent and the answers', async ({ page, requ
   await logIn(page, 'buyer@example.com');
   await expect(page).toHaveURL(/\/account\/saved$/);
   await page.getByRole('button', { name: 'Open menu' }).click();
-  await page.getByRole('link', { name: 'Your messages' }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Your messages' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Your messages' })).toBeVisible();
   // Mỗi tin là một cuộc trò chuyện riêng, vừa có lời mới thì đứng đầu.
   const row = page
@@ -376,6 +376,12 @@ test('an agent adds, edits and removes a home and the public site follows', asyn
   await page.getByRole('link', { name: 'Add a home' }).click();
   await page.getByRole('button', { name: 'Add home' }).click();
   await expect(page.getByText('Enter a price in whole dollars.')).toBeVisible();
+  // Thiếu gì thì liệt kê cạnh nút gửi, con trỏ tới ô đầu tiên; bấm tên ô thì tới ô đó.
+  await expect(page.getByLabel('Price ($)')).toBeFocused();
+  const missing = page.getByRole('group', { name: 'Still to complete:' });
+  await missing.getByRole('button', { name: 'Bathrooms' }).click();
+  await expect(page.getByLabel('Bathrooms')).toBeFocused();
+  await expect(page.getByLabel('Bathrooms')).toBeInViewport();
 
   await page.getByLabel('Price ($)').fill('$1,234,000');
   await page.getByLabel('Street address and unit').fill(street);
@@ -1439,7 +1445,9 @@ test.describe('client follow-up', () => {
     const response = await client.goto(link);
     expect(response?.headers()['content-security-policy']).toContain("'nonce-");
     expect(response?.headers()['cache-control']).toContain('no-store');
-    await expect(client.getByRole('heading', { level: 2 })).toContainText('2:30 PM');
+    await expect(client.getByRole('main').getByRole('heading', { level: 2 })).toContainText(
+      '2:30 PM',
+    );
     await expect(client.getByRole('main')).not.toContainText(name);
     await expectAccessible(client);
     await client.getByRole('button', { name: 'Ask for another time' }).click();
@@ -1460,7 +1468,7 @@ test.describe('client follow-up', () => {
     await expectAccessible(client);
     for (const locale of ['', '/tl', '/ar']) {
       await client.goto(link.replace(':3100/', `:3100${locale}/`));
-      await expect(client.getByRole('heading', { level: 2 })).toBeVisible();
+      await expect(client.getByRole('main').getByRole('heading', { level: 2 })).toBeVisible();
       expect(
         await client.evaluate(
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -2149,7 +2157,8 @@ test('a home owner follows the sale: asks for a price, chats with the agent, see
 
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
-  await page.getByRole('link', { name: 'Homes you are selling' }).click();
+  // Chân trang cũng có link này.
+  await page.getByRole('main').getByRole('link', { name: 'Homes you are selling' }).click();
   await expect(sale.getByLabel('Your message', { exact: true })).toBeVisible();
   expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
   await expectAccessible(page);

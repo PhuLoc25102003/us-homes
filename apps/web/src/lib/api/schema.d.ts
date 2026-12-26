@@ -3548,6 +3548,9 @@ export interface operations {
                                     minSqft?: number;
                                     minYear?: number;
                                     maxHoa?: number;
+                                    minGarage?: number;
+                                    maxStories?: number;
+                                    features?: string;
                                     keyword?: string;
                                     /** @enum {string} */
                                     openHouse?: "weekend";
@@ -4065,6 +4068,9 @@ export interface operations {
                 minSqft?: number;
                 minYear?: number;
                 maxHoa?: number;
+                minGarage?: number;
+                maxStories?: number;
+                features?: string;
                 keyword?: string;
                 openHouse?: "weekend";
                 status?: "active" | "pending" | "sold" | "off_market";
@@ -4206,6 +4212,9 @@ export interface operations {
                 minSqft?: number;
                 minYear?: number;
                 maxHoa?: number;
+                minGarage?: number;
+                maxStories?: number;
+                features?: string;
                 keyword?: string;
                 openHouse?: "weekend";
                 status?: "active" | "pending" | "sold" | "off_market";
@@ -4353,6 +4362,9 @@ export interface operations {
                 minSqft?: number;
                 minYear?: number;
                 maxHoa?: number;
+                minGarage?: number;
+                maxStories?: number;
+                features?: string;
                 keyword?: string;
                 openHouse?: "weekend";
                 status?: "active" | "pending" | "sold" | "off_market";
@@ -4421,6 +4433,9 @@ export interface operations {
                 minSqft?: number;
                 minYear?: number;
                 maxHoa?: number;
+                minGarage?: number;
+                maxStories?: number;
+                features?: string;
                 keyword?: string;
                 openHouse?: "weekend";
                 status?: "active" | "pending" | "sold" | "off_market";
@@ -4440,7 +4455,7 @@ export interface operations {
                     "application/json": {
                         data: {
                             /** @enum {string} */
-                            filter: "place" | "price" | "monthly" | "beds" | "baths" | "type" | "sqft" | "year" | "hoa" | "keyword" | "openHouse";
+                            filter: "place" | "price" | "monthly" | "beds" | "baths" | "type" | "sqft" | "year" | "hoa" | "garage" | "stories" | "features" | "keyword" | "openHouse";
                             count: number;
                         }[];
                     };
@@ -8591,6 +8606,9 @@ export interface operations {
                                 minSqft?: number;
                                 minYear?: number;
                                 maxHoa?: number;
+                                minGarage?: number;
+                                maxStories?: number;
+                                features?: string;
                                 keyword?: string;
                                 /** @enum {string} */
                                 openHouse?: "weekend";
@@ -8629,6 +8647,9 @@ export interface operations {
                         minSqft?: number;
                         minYear?: number;
                         maxHoa?: number;
+                        minGarage?: number;
+                        maxStories?: number;
+                        features?: string;
                         keyword?: string;
                         /** @enum {string} */
                         openHouse?: "weekend";

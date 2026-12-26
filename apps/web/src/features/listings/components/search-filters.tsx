@@ -1,6 +1,6 @@
 'use client';
 
-import { PROPERTY_TYPES, type FilterName } from '@homes/shared';
+import { listedFeatures, PROPERTY_TYPES, type FilterName } from '@homes/shared';
 import { ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import { useQueryStates } from 'nuqs';
 import { useId, type ReactNode } from 'react';
@@ -22,6 +22,7 @@ import { useHomeCount } from '../hooks';
 import {
   NO_FILTERS,
   searchParsers,
+  type SearchState,
   toFilters,
   toPlace,
   toPriceRange,
@@ -85,22 +86,43 @@ export function ClearFilters({ hasMapReset = false }: { hasMapReset?: boolean })
   );
 }
 
+interface Chip {
+  key: string;
+  label: string;
+  className?: string;
+  /** Phần URL đổi khi bỏ nhãn này. */
+  off: Partial<SearchState>;
+}
+
 /** Điều kiện đang bật, mỗi điều kiện một nhãn, bấm vào là bỏ. */
 export function AppliedFilters() {
   const { t } = useTranslation();
   const [state, setState] = useQueryStates(searchParsers);
   const { place: _place, ...labels } = describeEach(t, toFilters(state));
-  const applied = Object.entries(labels).filter(([, label]) => label) as [FilterName, string][];
+  const picked = listedFeatures(state.features);
+  const applied = (Object.entries(labels) as [FilterName, string | null][]).flatMap(
+    ([filter, label]): Chip[] => {
+      if (!label) return [];
+      if (filter !== 'features')
+        return [{ key: filter, label, className: CHIP_CLASS[filter], off: withoutFilter(filter) }];
+      // Mỗi đặc điểm một nhãn, để bỏ một thứ không mất các thứ còn lại.
+      return picked.map((feature) => ({
+        key: feature,
+        label: t(`features.names.${feature}`),
+        off: { features: picked.filter((other) => other !== feature).join(',') || null },
+      }));
+    },
+  );
   if (applied.length === 0) return null;
   return (
     // Trên màn rộng có thể mọi nhãn đều ẩn: khi đó cả hàng không chiếm chỗ.
     <div className="flex flex-wrap items-center gap-2 lg:not-has-[>:not([class*='lg:hidden'])]:hidden">
-      {applied.map(([filter, label]) => (
+      {applied.map(({ key, label, className, off }) => (
         <Button
-          key={filter}
+          key={key}
           variant="secondary"
-          className={cn('gap-1.5 bg-primary-soft text-small', CHIP_CLASS[filter])}
-          onClick={() => void setState(withoutFilter(filter))}
+          className={cn('gap-1.5 bg-primary-soft text-small', className)}
+          onClick={() => void setState(off)}
         >
           <span>
             <span className="sr-only">{t('search.relax')} </span>
@@ -157,9 +179,12 @@ export function SearchFilters() {
   const is2xl = useIsWide('2xl');
   const [state, setState] = useQueryStates(searchParsers);
   const { beds, baths, type, bbox, minSqft, minYear, maxHoa, keyword, openHouse } = state;
-  const moreCount = [minSqft, minYear, maxHoa, keyword, openHouse].filter(
-    (value) => value !== null,
-  ).length;
+  const { minGarage, maxStories, features } = state;
+  const moreCount =
+    listedFeatures(features).length +
+    [minSqft, minYear, maxHoa, minGarage, maxStories, keyword, openHouse].filter(
+      (value) => value !== null,
+    ).length;
   const { minPrice, maxPrice } = toPriceRange(state);
   const place = toPlace(state);
   const { maxMonthly, downUsd } = state;
@@ -324,7 +349,16 @@ export function SearchFilters() {
             className="not-nth-[2]:border-t not-nth-[2]:border-border not-nth-[2]:pt-6"
           >
             <MoreFilters
-              value={{ minSqft, minYear, maxHoa, keyword, openHouse }}
+              value={{
+                minSqft,
+                minYear,
+                maxHoa,
+                minGarage,
+                maxStories,
+                features,
+                keyword,
+                openHouse,
+              }}
               onChange={(next) => void setState(next)}
             />
           </section>

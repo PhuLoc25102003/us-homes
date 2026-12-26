@@ -3,6 +3,9 @@
 /* Trình duyệt tắt JavaScript. */
 @custom-variant no-script (@media (scripting: none));
 
+/* Trang dùng hết bề ngang và trang đăng nhập: chân trang chỉ còn một hàng. */
+@custom-variant slim-footer (body:has([data-full-bleed=wide], [data-slim-footer]) &);
+
 @custom-variant dark {
   &:where([data-theme='dark'] *) {
     @slot;
@@ -400,6 +403,17 @@ div.maplibregl-map {
   &[data-state='closed'] {
     animation: panel-out 120ms ease-in forwards;
     pointer-events: none;
+  }
+}
+
+/* Sao đỏ sau nhãn của ô bắt buộc. Trình đọc màn hình đã nghe "required" từ chính ô nên bỏ qua dấu này. */
+@utility required-mark {
+  &::after {
+    content: '*';
+    content: '*' / '';
+    margin-inline-start: 0.2em;
+    font-weight: 600;
+    color: var(--danger);
   }
 }
 

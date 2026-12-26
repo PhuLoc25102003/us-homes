@@ -40,6 +40,7 @@ export function ChangePasswordForm({ onClose }: { onClose: () => void }) {
         <PasswordInput
           id={`${id}-current`}
           autoComplete="current-password"
+          required
           invalid={Boolean(errors.currentPassword)}
           aria-describedby={errors.currentPassword ? `${id}-current-error` : undefined}
           {...form.register('currentPassword')}
@@ -53,6 +54,7 @@ export function ChangePasswordForm({ onClose }: { onClose: () => void }) {
         <PasswordInput
           id={`${id}-new`}
           autoComplete="new-password"
+          required
           invalid={Boolean(errors.newPassword)}
           aria-describedby={`${id}-new-hint`}
           {...form.register('newPassword')}

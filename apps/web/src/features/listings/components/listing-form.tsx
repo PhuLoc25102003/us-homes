@@ -19,7 +19,9 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AppLink } from '@/components/common/app-link';
 import { FRAME } from '@/components/common/frame';
+import { FormProblems, LONG_FORM } from '@/components/common/form-problems';
 import { LeaveGuard } from '@/components/common/leave-guard';
+import { RequiredNote } from '@/components/common/required-note';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -68,6 +70,41 @@ type NumberName =
   | 'latitude'
   | 'longitude';
 
+/** Mọi ô có thể sai, theo thứ tự trên màn hình. */
+const ORDER = [
+  'priceUsd',
+  'addressLine',
+  'city',
+  'state',
+  'postalCode',
+  'latitude',
+  'longitude',
+  'beds',
+  'baths',
+  'sqft',
+  'lotSqft',
+  'yearBuilt',
+  'renovatedYear',
+  'roofYear',
+  'stories',
+  'garageSpaces',
+  'hoaMonthlyUsd',
+  'propertyTaxYearlyUsd',
+  'description',
+] as const satisfies (TextName | NumberName | 'description')[];
+/** Ô còn lại để trống được. Toạ độ chỉ hiện khi không tự tìm ra địa chỉ, lúc đó thì phải có. */
+const REQUIRED = new Set<string>([
+  'priceUsd',
+  'addressLine',
+  'city',
+  'state',
+  'postalCode',
+  'latitude',
+  'longitude',
+  'beds',
+  'baths',
+]);
+
 type FormControl = Control<CreateListingFields, unknown, CreateListingInput>;
 
 /** Nhắc, không chặn: cụm từ có thể hợp lệ tuỳ ngữ cảnh. Tách riêng để gõ phím chỉ render phần này. */
@@ -112,6 +149,7 @@ export function ListingForm({ home, agentChoice, copyOf, draft, onCreated }: Pro
   const [listState] = useQueryStates(managedParsers);
   const listHref = serializeManaged(toPath(routes.manageHomes), listState);
   const form = useForm<CreateListingFields, unknown, CreateListingInput>({
+    ...LONG_FORM,
     resolver: zodResolver(createListingSchema),
     defaultValues: {
       ...NEW_HOME,
@@ -124,7 +162,7 @@ export function ListingForm({ home, agentChoice, copyOf, draft, onCreated }: Pro
     values: home ? toFormValues(home) : undefined,
     resetOptions: { keepDirtyValues: true },
   });
-  const { errors, isDirty } = form.formState;
+  const { errors, isDirty, submitCount } = form.formState;
   const { isNotLocated } = save;
 
   const people = useAssignees({ enabled: Boolean(agentChoice) }).data ?? [];
@@ -140,8 +178,18 @@ export function ListingForm({ home, agentChoice, copyOf, draft, onCreated }: Pro
     }),
   );
 
+  const problems = [
+    ...(errors.agentId ? [{ id: `${id}-agent`, label: t('assign.homeAgent') }] : []),
+    ...ORDER.filter((name) => errors[name]).map((name) => ({
+      id: `${id}-${name}`,
+      label: t(`manage.fields.${name}`),
+    })),
+    ...(errors.rooms ? [{ id: `${id}-rooms`, label: t('manage.sections.rooms') }] : []),
+  ];
+
   const control = (name: TextName | NumberName | 'description') => ({
     id: `${id}-${name}`,
+    required: REQUIRED.has(name),
     invalid: Boolean(errors[name]),
     'aria-describedby': errors[name] ? `${id}-${name}-error` : undefined,
   });
@@ -177,6 +225,7 @@ export function ListingForm({ home, agentChoice, copyOf, draft, onCreated }: Pro
           {t('draft.copied', { address: copyOf.addressLine })}
         </p>
       ) : null}
+      <RequiredNote />
       {agentChoice ? (
         <fieldset className={SECTION}>
           <legend className={LEGEND}>{t('assign.homeTitle')}</legend>
@@ -286,20 +335,23 @@ export function ListingForm({ home, agentChoice, copyOf, draft, onCreated }: Pro
         <FeatureFields form={form} />
       </fieldset>
 
-      <fieldset className={SECTION}>
+      <fieldset id={`${id}-rooms`} className={SECTION}>
         <legend className={LEGEND}>{t('manage.sections.rooms')}</legend>
         <RoomFields form={form} />
       </fieldset>
 
       <FieldError>{save.isError && !isNotLocated ? t('manage.saveError') : null}</FieldError>
       {/* Form dài hơn màn hình, nên nút lưu dính ở đáy. */}
-      <div className="sticky bottom-(--above-bottom-nav,1rem) z-5 flex gap-2 rounded-lg border border-border-strong bg-surface p-2 shadow-md max-sm:*:min-w-0 max-sm:*:flex-auto max-sm:*:whitespace-normal">
-        <Button type="submit" loading={save.isPending || save.isSuccess}>
-          {t(home ? 'manage.save' : 'manage.publish')}
-        </Button>
-        <Button asChild variant="ghost">
-          <AppLink href={listHref}>{t('manage.cancel')}</AppLink>
-        </Button>
+      <div className="sticky bottom-(--above-bottom-nav,1rem) z-5 rounded-lg border border-border-strong bg-surface p-2 shadow-md">
+        <FormProblems problems={problems} attempts={submitCount} isOneRow />
+        <div className="flex gap-2 max-sm:*:min-w-0 max-sm:*:flex-auto max-sm:*:whitespace-normal">
+          <Button type="submit" loading={save.isPending || save.isSuccess}>
+            {t(home ? 'manage.save' : 'manage.publish')}
+          </Button>
+          <Button asChild variant="ghost">
+            <AppLink href={listHref}>{t('manage.cancel')}</AppLink>
+          </Button>
+        </div>
       </div>
     </form>
   );

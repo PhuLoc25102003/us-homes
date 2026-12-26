@@ -39,6 +39,7 @@ export function NameForm({ user }: { user: AuthUser }) {
         <Input
           id={id}
           autoComplete="name"
+          required
           invalid={Boolean(errors.displayName)}
           aria-describedby={error ? `${id}-error` : undefined}
           {...form.register('displayName')}

@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  featureListSchema,
   featuresIn,
   HOME_FEATURES,
   homeFeaturesSchema,
   homeRoomSchema,
   knownFeatures,
+  listedFeatures,
 } from './home-features';
 
 describe('đặc điểm nhà', () => {
@@ -24,6 +26,19 @@ describe('đặc điểm nhà', () => {
 
   it('lấy đúng mục của một nhóm', () => {
     expect(featuresIn(['fireplace', 'pool', 'deck'], 'outdoors')).toEqual(['pool', 'deck']);
+  });
+});
+
+describe('lọc theo đặc điểm', () => {
+  it('cùng lựa chọn thì ra cùng một chuỗi, mục lạ thì từ chối', () => {
+    expect(featureListSchema.parse('pool,fireplace,pool')).toBe('fireplace,pool');
+    for (const text of ['', 'near_church', 'pool,', 'pool;deck'])
+      expect(featureListSchema.safeParse(text).success).toBe(false);
+  });
+
+  it('không lọc thì rỗng', () => {
+    expect(listedFeatures(undefined)).toEqual([]);
+    expect(listedFeatures('ev_charger,pool')).toEqual(['ev_charger', 'pool']);
   });
 });
 

@@ -65,7 +65,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
           >
             {children}
           </main>
-          <SiteFooter brokerage={brokerage} locale={locale} t={t} />
+          <SiteFooter brokerage={brokerage} areas={areas ?? []} locale={locale} t={t} />
           <AuthDialog providers={providers} />
         </Providers>
       </body>

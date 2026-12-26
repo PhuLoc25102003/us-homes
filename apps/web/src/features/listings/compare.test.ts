@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   bestIndexes,
   comparablePriorities,
+  compareFeatures,
   compareParser,
   isDifferent,
   monthlyPayment,
@@ -15,6 +16,15 @@ describe('so sánh nhà', () => {
     expect(compareParser.parse('a,,../b,<i>,c,d,e,f')).toEqual(['a', 'c', 'd', 'e']);
     expect(serializeCompared('/x', { homes: ['a', 'b'] })).toBe('/x?homes=a,b');
     expect(serializeCompared('/x', { homes: [] })).toBe('/x');
+  });
+
+  it('tách đặc điểm căn nào cũng có với đặc điểm chỉ một số căn có, bỏ thứ ít người tìm', () => {
+    expect(
+      compareFeatures([
+        { features: ['fireplace', 'carpet', 'pool'] },
+        { features: ['fireplace', 'carpet'] },
+      ]),
+    ).toEqual({ shared: ['fireplace'], some: ['pool'] });
   });
 
   it('khác nhau khi có hai giá trị, kể cả khi một nhà không ghi', () => {

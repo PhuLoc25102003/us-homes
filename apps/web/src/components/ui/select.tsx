@@ -38,6 +38,9 @@ interface Props<Value extends string> {
   name?: string;
   /** Tên đọc được của `select` lúc tắt JS. Bắt buộc khi có `name`. */
   label?: string;
+  required?: boolean;
+  invalid?: boolean;
+  'aria-describedby'?: string;
 }
 
 /** Danh sách chọn một, dùng chung toàn web. Phím mũi tên, gõ chữ để tìm và Esc do Radix lo. */
@@ -53,6 +56,9 @@ export function Select<Value extends string>({
   searchable = false,
   name,
   label,
+  required,
+  invalid,
+  'aria-describedby': describedBy,
 }: Props<Value>) {
   const { i18n } = useTranslation();
   const [picked, setPicked] = useState(options[0]?.value);
@@ -66,8 +72,14 @@ export function Select<Value extends string>({
   const look = cn(
     'min-h-11 items-center justify-between gap-2 border border-border-strong bg-surface py-2 text-body whitespace-nowrap text-text',
     SHAPES[shape],
+    invalid && 'border-danger',
     className,
   );
+  const state = {
+    'aria-required': required || undefined,
+    'aria-invalid': invalid || undefined,
+    'aria-describedby': describedBy,
+  };
 
   if (searchable && options.length > SEARCH_FROM) {
     return (
@@ -79,6 +91,7 @@ export function Select<Value extends string>({
         onPick={(next) => onPick(toItem(next))}
         onBlur={onBlur}
         className={look}
+        {...state}
       />
     );
   }
@@ -90,6 +103,7 @@ export function Select<Value extends string>({
           ref={ref}
           id={id}
           onBlur={onBlur}
+          {...state}
           className={cn('group/select flex cursor-pointer', look, name && 'no-script:hidden')}
         >
           {/* Ghi chữ ở đây để HTML từ server đã có sẵn, không chờ JS. */}

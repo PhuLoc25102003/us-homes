@@ -1,4 +1,4 @@
-import type { AppLocale, SavedSearchFilters } from '@homes/shared';
+import { listedFeatures, type AppLocale, type SavedSearchFilters } from '@homes/shared';
 import { digestMail, type DigestFooter } from './digest-mail';
 import type { Mail } from './mail.service';
 import { usd } from './usd';
@@ -19,6 +19,9 @@ interface Words {
   year: (year: number) => string;
   hoa: (price: string) => string;
   noHoa: string;
+  garage: (count: number) => string;
+  stories: (count: number) => string;
+  features: (count: number) => string;
   openHouse: string;
   types: Record<PropertyType, string>;
   reason: string;
@@ -39,6 +42,9 @@ const WORDS: Record<AppLocale, Words> = {
     year: (year) => `Built ${year} or later`,
     hoa: (price) => `HOA up to ${price}/mo`,
     noHoa: 'No HOA fee',
+    garage: (count) => `${count}+ garage spaces`,
+    stories: (count) => (count === 1 ? 'Single story' : `Up to ${count} stories`),
+    features: (count) => (count === 1 ? '1 chosen feature' : `${count} chosen features`),
     openHouse: 'Open house this weekend',
     types: {
       single_family: 'House',
@@ -64,6 +70,10 @@ const WORDS: Record<AppLocale, Words> = {
     year: (year) => `Construida en ${year} o después`,
     hoa: (price) => `HOA hasta ${price}/mes`,
     noHoa: 'Sin cuota de HOA',
+    garage: (count) => `Garaje para ${count}+ autos`,
+    stories: (count) => (count === 1 ? 'De una planta' : `Hasta ${count} plantas`),
+    features: (count) =>
+      count === 1 ? '1 característica elegida' : `${count} características elegidas`,
     openHouse: 'Casa abierta este fin de semana',
     types: {
       single_family: 'Casa',
@@ -89,6 +99,9 @@ const WORDS: Record<AppLocale, Words> = {
     year: (year) => `${year} 年或以后建造`,
     hoa: (price) => `HOA 每月最高 ${price}`,
     noHoa: '无 HOA 费',
+    garage: (count) => `${count}+ 个车库车位`,
+    stories: (count) => (count === 1 ? '单层' : `最多 ${count} 层`),
+    features: (count) => `${count} 项所选特点`,
     openHouse: '本周末开放参观',
     types: {
       single_family: '独栋房屋',
@@ -114,6 +127,9 @@ const WORDS: Record<AppLocale, Words> = {
     year: (year) => `Itinayo noong ${year} o mas bago`,
     hoa: (price) => `HOA hanggang ${price}/buwan`,
     noHoa: 'Walang HOA fee',
+    garage: (count) => `Garahe para sa ${count}+ sasakyan`,
+    stories: (count) => (count === 1 ? 'Isang palapag' : `Hanggang ${count} palapag`),
+    features: (count) => `${count} napiling katangian`,
     openHouse: 'Open house ngayong weekend',
     types: {
       single_family: 'Bahay',
@@ -140,6 +156,9 @@ const WORDS: Record<AppLocale, Words> = {
     year: (year) => `Xây từ ${year} trở đi`,
     hoa: (price) => `HOA tối đa ${price}/tháng`,
     noHoa: 'Không có phí HOA',
+    garage: (count) => `Garage từ ${count} xe`,
+    stories: (count) => (count === 1 ? 'Một tầng' : `Tối đa ${count} tầng`),
+    features: (count) => `${count} đặc điểm đã chọn`,
     openHouse: 'Mở cửa xem nhà cuối tuần này',
     types: {
       single_family: 'Nhà riêng',
@@ -165,6 +184,9 @@ const WORDS: Record<AppLocale, Words> = {
     year: (year) => `بُني عام ${year} أو بعده`,
     hoa: (price) => `HOA حتى ${price} شهرياً`,
     noHoa: 'بلا رسوم HOA',
+    garage: (count) => `مرآب يتسع لـ ${count}+ سيارة`,
+    stories: (count) => (count === 1 ? 'طابق واحد' : `عدد الطوابق حتى ${count}`),
+    features: (count) => `المزايا المختارة: ${count}`,
     openHouse: 'زيارة مفتوحة في عطلة نهاية هذا الأسبوع',
     types: {
       single_family: 'منزل مستقل',
@@ -191,6 +213,9 @@ const WORDS: Record<AppLocale, Words> = {
     year: (year) => `Construite en ${year} ou après`,
     hoa: (price) => `HOA jusqu’à ${price}/mois`,
     noHoa: 'Sans charges HOA',
+    garage: (count) => `Garage pour ${count}+ voitures`,
+    stories: (count) => (count === 1 ? 'De plain-pied' : `Jusqu’à ${count} étages`),
+    features: (count) => (count === 1 ? '1 critère choisi' : `${count} critères choisis`),
     openHouse: 'Visite libre ce week-end',
     types: {
       single_family: 'Maison individuelle',
@@ -216,6 +241,9 @@ const WORDS: Record<AppLocale, Words> = {
     year: (year) => `${year}년 이후 건축`,
     hoa: (price) => `HOA 월 최대 ${price}`,
     noHoa: 'HOA 관리비 없음',
+    garage: (count) => `차고 ${count}대 이상`,
+    stories: (count) => (count === 1 ? '단층' : `최대 ${count}층`),
+    features: (count) => `선택한 특징 ${count}개`,
     openHouse: '이번 주말 오픈하우스',
     types: {
       single_family: '단독주택',
@@ -241,7 +269,7 @@ function describePrice({ minPrice, maxPrice }: SavedSearchFilters, words: Words)
 function describeSearch(filters: SavedSearchFilters, words: Words): string {
   const { city, state, zip, beds, baths, type, minSqft, minYear, maxHoa, keyword, openHouse } =
     filters;
-  const { maxMonthly } = filters;
+  const { maxMonthly, minGarage, maxStories, features } = filters;
   return [
     zip ?? ([city, state].filter(Boolean).join(', ') || words.anywhere),
     describePrice(filters, words),
@@ -252,6 +280,9 @@ function describeSearch(filters: SavedSearchFilters, words: Words): string {
     minSqft ? words.sqft(minSqft.toLocaleString('en-US')) : null,
     minYear ? words.year(minYear) : null,
     maxHoa === undefined ? null : maxHoa ? words.hoa(usd.format(maxHoa)) : words.noHoa,
+    minGarage ? words.garage(minGarage) : null,
+    maxStories ? words.stories(maxStories) : null,
+    features ? words.features(listedFeatures(features).length) : null,
     keyword ? `“${keyword}”` : null,
     openHouse ? words.openHouse : null,
   ]

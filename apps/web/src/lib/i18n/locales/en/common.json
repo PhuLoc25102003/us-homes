@@ -122,7 +122,13 @@
     "monthlyWithDown": "Up to {{price}}/mo, {{down}} down",
     "show": "Show homes",
     "showCount_one": "Show {{count}} home",
-    "showCount_other": "Show {{count}} homes"
+    "showCount_other": "Show {{count}} homes",
+    "features": "Must have",
+    "featuresHint": "Shows homes that list every choice.",
+    "minGarage": "Garage spaces",
+    "garageMin": "{{number}}+ car garage",
+    "oneStory": "Single story",
+    "storiesMax": "Up to {{number}} stories"
   },
   "listing": {
     "beds_one": "{{count}} bd",
@@ -391,9 +397,16 @@
     "allStates": "All states"
   },
   "footer": {
+    "title": "Time to come home.",
     "equal": "Equal Housing Opportunity",
     "rights": "All rights reserved.",
-    "license": "{{state}} license {{number}}"
+    "license": "{{state}} license {{number}}",
+    "label": "More on this site",
+    "openHouses": "Open houses this weekend",
+    "sellYours": "Ask what your home is worth",
+    "account": "Your account",
+    "settings": "Account settings",
+    "allAreas": "See every area"
   },
   "validation": {
     "required": "This field is required",
@@ -1419,7 +1432,9 @@
     "bestHint": "marks the best number in each row.",
     "best": "best",
     "same": "Same in every home:",
-    "all": "Compare all {{count}}"
+    "all": "Compare all {{count}}",
+    "features": "What only some of them have",
+    "has": "Yes"
   },
   "users": {
     "title": "Users",
@@ -2051,7 +2066,11 @@
     "visits_other": "{{count}} visits are planned on these days",
     "callBacks_one": "{{count}} call is due on these days",
     "callBacks_other": "{{count}} calls are due on these days",
-    "formHint": "One day or many. Work starts again by itself after the last day."
+    "formHint": "One day or many. Work starts again by itself after the last day.",
+    "errors": {
+      "from": "Choose the first day off, from today on.",
+      "until": "Choose the last day off, on or after the first day."
+    }
   },
   "results": {
     "title": "How buyers ended up",
@@ -2312,5 +2331,10 @@
       "garage": "Garage",
       "other": "Other room"
     }
+  },
+  "form": {
+    "required": "Fields marked with a red star are required.",
+    "problems": "Still to complete:",
+    "consent": "Permission to call or text"
   }
 }

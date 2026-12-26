@@ -108,6 +108,7 @@ export function SignupForm({ isContinuing, providers }: Props) {
                   shape="pill"
                   id={`${id}-displayName`}
                   autoComplete="name"
+                  required
                   invalid={Boolean(errors.displayName)}
                   aria-describedby={errors.displayName ? `${id}-displayName-error` : undefined}
                   {...form.register('displayName')}
@@ -122,6 +123,7 @@ export function SignupForm({ isContinuing, providers }: Props) {
                   shape="pill"
                   id={`${id}-password`}
                   autoComplete="new-password"
+                  required
                   invalid={Boolean(errors.password)}
                   aria-describedby={`${id}-password-hint`}
                   {...form.register('password')}
