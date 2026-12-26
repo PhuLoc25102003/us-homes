@@ -53,3 +53,12 @@ it('từ 4 bang thì có ô chọn bang, chọn rồi thì hiện đủ thành p
   await user.click(screen.getByRole('option', { name: 'Texas' }));
   expect(cityLinks()).toHaveLength(9);
 });
+
+it('ảnh lớn mở đầu bằng nơi nhiều nhà nhất, chỉ tới nơi nào thì đổi sang nơi đó', async () => {
+  const user = userEvent.setup();
+  render(<AreaDirectory areas={[...cities('CA', 3), ...cities('TX', 9)]} />);
+  const stage = document.querySelector('[data-area-stage]');
+  expect(stage).toHaveTextContent('TX city I');
+  await user.hover(screen.getByRole('link', { name: /CA city B/ }));
+  expect(stage).toHaveTextContent('CA city B');
+});

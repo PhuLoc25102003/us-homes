@@ -31,6 +31,8 @@ const pickPlace = async (page: Page, text: string) => {
     await expect(page.getByRole('option').first()).toBeVisible({ timeout: 500 });
   }).toPass();
   await place.press('Enter');
+  // Bảng gợi ý mờ dần rồi mới gỡ; số nhà trong đó trùng chữ với kết quả.
+  await expect(page.getByRole('option')).toHaveCount(0);
 };
 
 /** Smoke test: các trang công khai render được và không có lỗi truy cập nghiêm trọng (axe). */
@@ -206,6 +208,25 @@ test('a card shows more photos without leaving the list, and a map tag closes on
   await expect(popup).toHaveCount(0);
 });
 
+test('a page is fetched ahead only when the visitor shows interest in its link', async ({
+  page,
+}) => {
+  await stubTiles(page);
+  const fetched: string[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.searchParams.has('_rsc')) fetched.push(url.pathname);
+  });
+  await page.goto('/homes');
+  const link = page.getByRole('article').first().getByRole('link');
+  await expect(link).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(fetched).toEqual([]);
+  await link.hover();
+  const path = await link.getAttribute('href');
+  await expect.poll(() => new Set(fetched)).toEqual(new Set([path]));
+});
+
 test('map shows a dot for every nearby home and searches the area in view', async ({ page }) => {
   await stubTiles(page);
   await page.goto('/homes?view=map');
@@ -252,8 +273,15 @@ test('the map can be hidden on a computer, and takes the whole screen on a phone
   await page.goto('/homes');
   const map = page.getByRole('region', { name: 'Map of homes' }).first();
   await expect(map).toBeVisible();
+  // Đang cuộn giữa danh sách: đổi số cột xong vẫn thấy đúng căn đang xem.
+  const last = page.locator('article').last();
+  await last.evaluate((card) => card.scrollIntoView({ block: 'center' }));
+  await expect(page.getByRole('button', { name: 'Hide map' })).toBeInViewport();
+  await expect(page.getByRole('combobox', { name: 'Sort' })).toBeInViewport();
   await page.getByRole('button', { name: 'Hide map' }).click();
   await expect(map).toBeHidden();
+  await settle(page);
+  await expect(last).toBeInViewport();
   await page.getByRole('button', { name: 'Show map' }).click();
   await expect(map).toBeVisible();
 
@@ -751,6 +779,8 @@ test('a buyer writes a note and compares saved homes', async ({ page }) => {
   await expect(page).toHaveURL(/by=cost/);
   await page.reload();
   await expect(answer).toContainText('410 S 1st St Unit 12 fits best');
+  // Ảnh còn đang về thì ô chọn xê dịch, bấm sẽ trượt.
+  await settle(page);
   await page.getByRole('checkbox', { name: 'Lower payment' }).uncheck({ force: true });
   await page.getByRole('checkbox', { name: 'More space' }).check({ force: true });
   await expect(answer).toContainText('123 Willow Glen Way fits best');

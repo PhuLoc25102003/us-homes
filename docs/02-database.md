@@ -62,6 +62,8 @@ Không còn dùng, xoá ở lần deploy sau: `RefreshSession`, `OAuthAccount`, 
 
 Bốn cột `Listing.monthly…Usd` do PostgreSQL tự tính (`GENERATED ALWAYS AS … STORED`), để lọc nhà theo tiền trả mỗi tháng; Prisma chỉ đọc, không ghi. Công thức giống `packages/shared/src/lib/mortgage.ts`. Đổi `DEFAULT_LOAN` hoặc `COST_RATES` thì thêm migration xoá và tạo lại các cột; test ở `listings.integration.test.ts` so hai bên và báo nếu quên.
 
+Thông tin chi tiết của nhà: `stories`, `garageSpaces`, `renovatedYear`, `roofYear` là số, trống nghĩa là tin đăng chưa ghi. `Listing.features` là danh sách mã trong `HOME_FEATURES` (`packages/shared/src/schemas/home-features.ts`); bỏ hay đổi tên một mã thì nhà cũ tự mất mục đó lúc đọc, không hỏng trang. `Listing.rooms` là JSON theo `homeRoomSchema`: loại phòng, tầng (`0` là tầng hầm), hai cạnh tính bằng foot. Chỉ mô tả căn nhà, không thêm mục nào về khu dân cư hay người nên ở đó (luật Fair Housing).
+
 `ListingSync` là tiến độ lấy nhà của một nguồn MLS, mỗi nguồn một dòng. `modifiedSince` là mốc đã nhập tới, lưu sau mỗi trang dữ liệu. `lockedBy`, `lockedUntil` là khoá để chỉ một máy chủ chạy, tự hết hạn sau 10 phút nếu máy đó chết. Muốn đọc lại toàn bộ nguồn thì đặt `modifiedSince` về trống.
 
 `Lead.tourStartsAt` và `tourTimeZone` là giờ xem nhà agent đã chốt; có giờ thì `tourDate`, `tourPart` luôn khớp với nó. `tourReply` (`waiting`, `accepted`, `declined`) và `tourReplyNote` là câu trả lời của khách. `tourTokenHash` là SHA-256 của mã trong link gửi khách, đổi giờ thì mã cũ hết dùng.
@@ -79,6 +81,13 @@ Bốn cột `Listing.monthly…Usd` do PostgreSQL tự tính (`GENERATED ALWAYS 
 ## PostGIS
 
 Migration đầu tạo `CREATE EXTENSION postgis` và index GiST trên biểu thức `geography(Point)` từ `latitude/longitude`. Truy vấn theo khung bản đồ (`/listings/map`) dùng `$queryRaw` trong `ListingsRepository` vì Prisma không biết kiểu này. Khung có hơn 1.000 nhà thì so thẳng `longitude`, `latitude`: không bao giờ cắt bớt nhà trước khi lọc, vì sẽ mất nhà khớp bộ lọc.
+
+Thử tải ngày 26/12/2026 với 100.000 nhà, 500.000 ảnh, 30.000 tin nhắn trên một máy: từ khoảng 100 lên 290 lượt mỗi giây sau khi thêm các index dưới đây. Lúc đó API dùng hết một nhân CPU, nên bước tiếp theo là chạy thêm bản API chứ không phải thêm index.
+
+- `Listing_description_idx` (GIN, `pg_trgm`): lọc theo từ trong mô tả. Từ dưới 3 ký tự không dùng được index này.
+- `[status, priceUsd, id]`: xếp theo giá khi chưa chọn nơi.
+- `Listing_active_city_idx`: viết tay trong migration, chỉ gồm nhà đang bán. `activeCities` đếm và lấy căn mới nhất của từng thành phố chỉ bằng index; điều kiện hai bên phải khớp nhau. Prisma có sinh lệnh xoá index này thì bỏ dòng đó.
+- Ô tìm trong khu quản lý (địa chỉ, tên khách) chưa có index chữ: đã giới hạn theo công ty nên với 20.000 nhà vẫn dưới 0,2 giây.
 
 ## Quy tắc migration
 

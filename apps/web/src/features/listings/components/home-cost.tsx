@@ -173,8 +173,8 @@ export function HomeCost({ home }: { home: HomeCostFacts }) {
         >
           {t(isOpen ? 'cost.less' : 'cost.more')}
         </Button>
-        <div id={`${id}-more`} hidden={!isOpen} className="mt-4">
-          <div className="grid gap-4 sm:grid-cols-2">{MORE_FIELDS.map(field)}</div>
+        <div id={`${id}-more`} hidden={!isOpen} className="fold-body">
+          <div className="grid gap-4 pt-4 sm:grid-cols-2">{MORE_FIELDS.map(field)}</div>
         </div>
       </div>
       <p className="text-small text-text-muted">{t('cost.disclaimer')}</p>

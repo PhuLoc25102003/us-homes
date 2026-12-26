@@ -109,7 +109,7 @@ export function LocaleMenu() {
   const locale = useLocale();
   const name = NAME[locale];
   return (
-    <details className="group/locale w-full">
+    <details className="group/locale fold w-full">
       <summary
         aria-label={t('nav.languageNow', { name })}
         className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-md px-4 font-medium [&::-webkit-details-marker]:hidden"

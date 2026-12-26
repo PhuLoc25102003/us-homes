@@ -1,6 +1,12 @@
 import { z } from 'zod';
 import { assignedAgentSchema } from './agent';
 import { envelope, fileFormatSchema } from './api';
+import {
+  homeFeatureSchema,
+  homeFeaturesSchema,
+  homeRoomSchema,
+  homeRoomsSchema,
+} from './home-features';
 import { openHouseSchema } from './open-house';
 import {
   cursorMetaSchema,
@@ -197,6 +203,16 @@ export const listingDetailSchema = listingCardSchema.extend({
   description: z.string(),
   lotSqft: z.number().nullable(),
   yearBuilt: z.number().nullable(),
+  /** Số tầng trong căn nhà. */
+  stories: z.number().nullable().default(null),
+  /** Số xe đậu được trong garage. */
+  garageSpaces: z.number().nullable().default(null),
+  /** Năm sửa lớn gần nhất. */
+  renovatedYear: z.number().nullable().default(null),
+  /** Năm thay mái. */
+  roofYear: z.number().nullable().default(null),
+  features: z.array(homeFeatureSchema).default([]),
+  rooms: z.array(homeRoomSchema).default([]),
   photos: z.array(listingPhotoSchema),
   /** Mới nhất trước. */
   priceHistory: z.array(priceEventSchema).default([]),
@@ -299,6 +315,8 @@ export type NearbyHomes = z.infer<typeof nearbyHomesResponseSchema>;
 
 const wholeNumber = (min: number) => z.number().int().min(min).max(MAX_INT);
 
+const year = z.number().int().min(1600).max(2100);
+
 const listingFieldsSchema = z.object({
   status: listingStatusSchema.optional(),
   type: propertyTypeSchema,
@@ -307,7 +325,13 @@ const listingFieldsSchema = z.object({
   baths: z.number().min(0).max(50),
   sqft: wholeNumber(1).optional(),
   lotSqft: wholeNumber(1).optional(),
-  yearBuilt: z.number().int().min(1600).max(2100).optional(),
+  yearBuilt: year.optional(),
+  stories: z.number().int().min(1).max(100).optional(),
+  garageSpaces: z.number().int().min(0).max(50).optional(),
+  renovatedYear: year.optional(),
+  roofYear: year.optional(),
+  features: homeFeaturesSchema.optional(),
+  rooms: homeRoomsSchema.optional(),
   hoaMonthlyUsd: wholeNumber(0).optional(),
   propertyTaxYearlyUsd: wholeNumber(0).optional(),
   addressLine: z.string().trim().min(1).max(200),
@@ -344,7 +368,11 @@ export const updateListingSchema = listingFieldsSchema
   .extend({
     sqft: wholeNumber(1).nullish(),
     lotSqft: wholeNumber(1).nullish(),
-    yearBuilt: listingFieldsSchema.shape.yearBuilt.nullable(),
+    yearBuilt: year.nullish(),
+    stories: listingFieldsSchema.shape.stories.nullable(),
+    garageSpaces: listingFieldsSchema.shape.garageSpaces.nullable(),
+    renovatedYear: year.nullish(),
+    roofYear: year.nullish(),
     hoaMonthlyUsd: wholeNumber(0).nullish(),
     propertyTaxYearlyUsd: wholeNumber(0).nullish(),
   })

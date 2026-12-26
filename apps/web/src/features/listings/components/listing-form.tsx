@@ -32,7 +32,9 @@ import { cn } from '@/lib/utils';
 import { useSaveListing } from '../hooks';
 import { managedParsers, serializeManaged } from '../search-params';
 import { AgentPicker } from './agent-picker';
+import { FeatureFields } from './feature-fields';
 import { HomeDraft } from './home-draft';
+import { RoomFields } from './room-fields';
 import { parseNumber, toCopyValues, toFormValues, toUpdate } from '../listing-form-values';
 
 const NEW_HOME = {
@@ -45,7 +47,7 @@ const NEW_HOME = {
   description: '',
 } as const;
 
-const SECTION = cn(FRAME, 'grid gap-4 p-4 sm:p-6 @sm:grid-cols-2 @xl:grid-cols-3');
+const SECTION = cn(FRAME, 'grid min-w-0 gap-4 p-4 sm:p-6 @sm:grid-cols-2 @xl:grid-cols-3');
 /** `float` đưa tiêu đề vào trong khung; mặc định trình duyệt vẽ nó đè lên viền trên. */
 const LEGEND = 'float-start text-h3 font-semibold col-span-full';
 
@@ -57,6 +59,10 @@ type NumberName =
   | 'sqft'
   | 'lotSqft'
   | 'yearBuilt'
+  | 'stories'
+  | 'garageSpaces'
+  | 'renovatedYear'
+  | 'roofYear'
   | 'hoaMonthlyUsd'
   | 'propertyTaxYearlyUsd'
   | 'latitude'
@@ -109,6 +115,8 @@ export function ListingForm({ home, agentChoice, copyOf, draft, onCreated }: Pro
     resolver: zodResolver(createListingSchema),
     defaultValues: {
       ...NEW_HOME,
+      features: [],
+      rooms: [],
       ...(copyOf ? toCopyValues(copyOf) : {}),
       ...(agentChoice ? { agentId: copyOf?.assignedAgent?.id ?? agentChoice.defaultId } : {}),
     },
@@ -258,6 +266,10 @@ export function ListingForm({ home, agentChoice, copyOf, draft, onCreated }: Pro
         {number('sqft')}
         {number('lotSqft')}
         {number('yearBuilt')}
+        {number('renovatedYear')}
+        {number('roofYear')}
+        {number('stories')}
+        {number('garageSpaces')}
         {number('hoaMonthlyUsd')}
         {number('propertyTaxYearlyUsd')}
         <div className="col-span-full">
@@ -267,6 +279,16 @@ export function ListingForm({ home, agentChoice, copyOf, draft, onCreated }: Pro
           )}
           <FairHousingNotice control={form.control} />
         </div>
+      </fieldset>
+
+      <fieldset className={SECTION}>
+        <legend className={LEGEND}>{t('manage.sections.features')}</legend>
+        <FeatureFields form={form} />
+      </fieldset>
+
+      <fieldset className={SECTION}>
+        <legend className={LEGEND}>{t('manage.sections.rooms')}</legend>
+        <RoomFields form={form} />
       </fieldset>
 
       <FieldError>{save.isError && !isNotLocated ? t('manage.saveError') : null}</FieldError>

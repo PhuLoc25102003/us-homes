@@ -5,10 +5,13 @@ import {
   ERROR_CODES,
   FILTER_FIELDS,
   FILTER_NAMES,
+  homeRoomsSchema,
+  knownFeatures,
   MIN_LISTINGS_TO_INDEX,
   NEARBY_RADII_MILES,
   slugify,
   type CreateListingInput,
+  type HomeRoom,
   type ListingCard,
   type ListingDetail,
   type ListingBoundaryQuery,
@@ -119,6 +122,9 @@ function toPublicAgent(agent: DetailRow['agent'], siteId?: string): ListingDetai
   return { id, displayName, licenseNumber, photoUrl: agentProfile.photoUrl };
 }
 
+/** Dữ liệu cũ hay sai dạng thì coi như chưa ghi phòng nào. */
+const roomsOf = (stored: unknown): HomeRoom[] => homeRoomsSchema.catch([]).parse(stored);
+
 function toDetail(row: DetailRow, siteId?: string): ListingDetail {
   const since = priceCutSince();
   const recent = row.priceEvents.filter(({ createdAt }) => createdAt > since);
@@ -128,6 +134,12 @@ function toDetail(row: DetailRow, siteId?: string): ListingDetail {
     description: row.description,
     lotSqft: row.lotSqft,
     yearBuilt: row.yearBuilt,
+    stories: row.stories,
+    garageSpaces: row.garageSpaces,
+    renovatedYear: row.renovatedYear,
+    roofYear: row.roofYear,
+    features: knownFeatures(row.features),
+    rooms: roomsOf(row.rooms),
     photos: row.photos,
     attribution: {
       source: row.source,
@@ -192,10 +204,40 @@ const SITEMAP_PAGE_SIZE = 2000;
 /** Lấy dư ở mỗi phía giá để còn chọn nhà cùng loại. */
 const SIMILAR_CANDIDATES = 12;
 
+/** Phần của `items` không có trong `others`. Đếm từng mục: nhà có thể có hai phòng y hệt nhau. */
+function without(items: readonly string[], others: readonly string[]): string[] {
+  const left = [...others];
+  return items.filter((item) => {
+    const at = left.indexOf(item);
+    if (at >= 0) left.splice(at, 1);
+    return at < 0;
+  });
+}
+
+/** Chỉ ghi mục bị bỏ và mục mới thêm: ghi cả danh sách thì không ai thấy đã đổi gì. */
+function listChange(
+  field: 'features' | 'rooms',
+  before: EditableRow,
+  input: UpdateListingInput,
+): ActivityChange[] {
+  if (input[field] === undefined) return [];
+  const textOf = ({ kind, level, widthFt, lengthFt }: HomeRoom) =>
+    `${kind}:${level}:${widthFt}x${lengthFt}`;
+  const [from, to] =
+    field === 'features'
+      ? [before.features, input.features ?? []]
+      : [roomsOf(before.rooms).map(textOf), (input.rooms ?? []).map(textOf)];
+  const removed = without(from, to);
+  const added = without(to, from);
+  if (removed.length + added.length === 0) return [];
+  return [{ field, from: removed.join(',') || null, to: added.join(',') || null }];
+}
+
 /** Trường nào thật sự đổi, kèm giá trị cũ và mới. Form gửi mọi trường, kể cả trường giữ nguyên. */
 function changesOf(before: EditableRow, input: UpdateListingInput): ActivityChange[] {
   const fields = Object.keys(input) as (keyof UpdateListingInput)[];
   return fields.flatMap((field) => {
+    if (field === 'features' || field === 'rooms') return listChange(field, before, input);
     const to = input[field];
     const from = before[field];
     return to === undefined || to === from ? [] : [{ field, from, to }];

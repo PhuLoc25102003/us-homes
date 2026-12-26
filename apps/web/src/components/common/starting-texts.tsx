@@ -60,7 +60,8 @@ export function StartingTexts({ draft, subject, builtIn = [] }: Props) {
       </PopoverTrigger>
       <PopoverContent
         aria-label={t('reply.pick')}
-        className="flex w-96 flex-col p-0"
+        // Đóng ngay, không mờ dần: gõ `/` mở lại liền thì Radix mới đưa focus vào danh sách.
+        className="flex w-96 flex-col p-0 data-[state=closed]:animate-none"
         // Mũi tên và Enter chạy ngay khi mở, mà điện thoại không bật bàn phím.
         onOpenAutoFocus={(event) => {
           const list =

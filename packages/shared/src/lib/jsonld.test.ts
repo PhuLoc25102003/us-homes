@@ -24,6 +24,12 @@ const listing: ListingDetail = {
   description: 'Bright corner house.',
   lotSqft: null,
   yearBuilt: 1998,
+  stories: null,
+  garageSpaces: null,
+  renovatedYear: null,
+  roofYear: null,
+  features: ['pool', 'hoa_water'],
+  rooms: [],
   hoaMonthlyUsd: null,
   propertyTaxYearlyUsd: null,
   photos: [{ url: 'https://cdn.example.com/1.jpg', alt: 'Front', width: 1600, height: 1067 }],
@@ -41,6 +47,12 @@ interface ListingLd {
 }
 
 describe('buildListingJsonLd', () => {
+  it('kể đặc điểm của nhà', () => {
+    expect(buildListingJsonLd(listing, 'https://example.com/x')).toMatchObject({
+      about: { amenityFeature: [{ name: 'pool', value: true }, { name: 'HOA covers water' }] },
+    });
+  });
+
   it('có loại, giá USD, địa chỉ, toạ độ và còn hàng', () => {
     const ld = buildListingJsonLd(listing, 'https://example.com/homes/x') as unknown as ListingLd;
     expect(ld['@type']).toBe('RealEstateListing');

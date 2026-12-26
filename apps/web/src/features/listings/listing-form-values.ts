@@ -5,6 +5,10 @@ const CLEARABLE = [
   'sqft',
   'lotSqft',
   'yearBuilt',
+  'stories',
+  'garageSpaces',
+  'renovatedYear',
+  'roofYear',
   'hoaMonthlyUsd',
   'propertyTaxYearlyUsd',
 ] as const;
@@ -33,6 +37,12 @@ export function toFormValues(home: ListingDetail) {
     sqft: home.sqft ?? undefined,
     lotSqft: home.lotSqft ?? undefined,
     yearBuilt: home.yearBuilt ?? undefined,
+    stories: home.stories ?? undefined,
+    garageSpaces: home.garageSpaces ?? undefined,
+    renovatedYear: home.renovatedYear ?? undefined,
+    roofYear: home.roofYear ?? undefined,
+    features: home.features,
+    rooms: home.rooms,
     hoaMonthlyUsd: home.hoaMonthlyUsd ?? undefined,
     propertyTaxYearlyUsd: home.propertyTaxYearlyUsd ?? undefined,
   };

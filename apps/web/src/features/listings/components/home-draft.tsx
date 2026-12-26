@@ -6,7 +6,13 @@ import type { UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useDebouncedCallback } from 'use-debounce';
 import { Button } from '@/components/ui/button';
-import { clearHomeDraft, hasTyped, readHomeDraft, writeHomeDraft } from '../home-draft';
+import {
+  clearHomeDraft,
+  hasTyped,
+  readHomeDraft,
+  writeHomeDraft,
+  type DraftDefaults,
+} from '../home-draft';
 
 const SAVE_AFTER_MS = 400;
 
@@ -24,7 +30,7 @@ export function HomeDraft({ form, userId, isSaved, onStartOver }: Props) {
   const { t } = useTranslation();
   const [isRestored, setIsRestored] = useState(false);
   const save = useDebouncedCallback(
-    (values: Partial<CreateListingFields>, defaults: Partial<CreateListingFields>) => {
+    (values: Partial<CreateListingFields>, defaults: DraftDefaults) => {
       // Form trống vẫn có lúc bị báo là đã sửa; giữ lại thì lần sau hiện "bản nháp" rỗng.
       if (hasTyped(values, defaults)) writeHomeDraft(userId, values);
       else clearHomeDraft(userId);
