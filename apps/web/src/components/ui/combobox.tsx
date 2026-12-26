@@ -23,6 +23,9 @@ interface Props<Value extends string> {
   onBlur?: () => void;
   ref?: Ref<HTMLButtonElement>;
   className?: string;
+  'aria-required'?: boolean;
+  'aria-invalid'?: boolean;
+  'aria-describedby'?: string;
 }
 
 /** Danh sách chọn một có ô gõ để tìm. Không dùng thẳng: đặt `searchable` cho `Select`. */
@@ -34,6 +37,7 @@ export function Combobox<Value extends string>({
   onBlur,
   ref,
   className,
+  ...state
 }: Props<Value>) {
   const { t } = useTranslation();
   const listId = useId();
@@ -55,6 +59,7 @@ export function Combobox<Value extends string>({
         aria-haspopup="listbox"
         aria-controls={isOpen ? listId : undefined}
         onBlur={onBlur}
+        {...state}
         className={cn('group/select flex cursor-pointer', className)}
       >
         <span className="truncate">{options.find((option) => option.value === value)?.label}</span>

@@ -6,20 +6,32 @@ import { Button } from '@/components/ui/button';
 import { FieldError } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useClientHomes } from '@/lib/use-client-homes';
+import { cn } from '@/lib/utils';
 import { DebouncedInput } from './debounced-input';
 
 interface HomeFieldProps {
+  /** `id` của ô gõ địa chỉ. */
+  id?: string;
   /** Đang chọn nhà nào. */
   label: string;
   value: string;
   onChange: (listingId: string) => void;
   error?: string | null;
+  required?: boolean;
 }
 
 /** Gõ địa chỉ rồi chọn trong năm nhà khớp nhất: công ty có vài nghìn nhà vẫn nhanh như vài nhà. */
-export function HomeField({ label, value, onChange, error = null }: HomeFieldProps) {
+export function HomeField({
+  id: ownId,
+  label,
+  value,
+  onChange,
+  error = null,
+  required = false,
+}: HomeFieldProps) {
   const { t } = useTranslation();
-  const id = useId();
+  const newId = useId();
+  const id = ownId ?? newId;
   const [text, setText] = useState('');
   const homes = useClientHomes(text);
   return (
@@ -27,7 +39,9 @@ export function HomeField({ label, value, onChange, error = null }: HomeFieldPro
       className="flex min-w-0 flex-col gap-2"
       aria-describedby={error ? `${id}-error` : undefined}
     >
-      <legend className="mb-1 text-small font-medium">{label}</legend>
+      <legend className={cn('mb-1 text-small font-medium', required && 'required-mark')}>
+        {label}
+      </legend>
       <label htmlFor={id} className="sr-only">
         {t('client.homeSearch')}
       </label>
@@ -35,6 +49,9 @@ export function HomeField({ label, value, onChange, error = null }: HomeFieldPro
         id={id}
         type="search"
         placeholder={t('client.homeSearch')}
+        required={required}
+        invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
         value={text}
         onCommit={(next) => {
           setText(next);

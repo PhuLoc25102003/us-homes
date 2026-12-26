@@ -120,6 +120,7 @@ export function LoginForm({ isContinuing, providers }: Props) {
                 shape="pill"
                 id={`${id}-password`}
                 autoComplete="current-password"
+                required
                 aria-describedby={errors.password ? `${id}-password-error` : undefined}
                 invalid={Boolean(errors.password)}
                 {...form.register('password')}

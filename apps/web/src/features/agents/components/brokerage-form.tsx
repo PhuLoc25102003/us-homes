@@ -9,6 +9,7 @@ import { PANEL } from '@/components/common/frame';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { AccountError } from '@/components/common/account-error';
+import { RequiredNote } from '@/components/common/required-note';
 import { LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
@@ -47,6 +48,7 @@ function Form({ brokerage }: { brokerage: OwnBrokerage }) {
           {t('brokerage.details')}
         </h2>
         <p className="mt-1 text-small text-text-muted">{t('brokerage.intro')}</p>
+        <RequiredNote className="mt-1" />
       </div>
       {FIELDS.map((name) => (
         <Field key={name}>
@@ -54,6 +56,7 @@ function Form({ brokerage }: { brokerage: OwnBrokerage }) {
           <Input
             id={`${id}-${name}`}
             autoComplete={name === 'name' ? 'organization' : 'off'}
+            required={name === 'name'}
             maxLength={name === 'licenseState' ? 2 : undefined}
             invalid={Boolean(errors[name])}
             aria-describedby={errors[name] ? `${id}-${name}-error` : undefined}

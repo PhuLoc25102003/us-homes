@@ -52,6 +52,16 @@ describe('saved-searches', () => {
     expect(await list(user.auth)).toMatchObject([{ id, newCount: 1 }]);
   });
 
+  it('lưu được đặc điểm, thứ tự chọn khác nhau là một tìm kiếm', async () => {
+    const user = await createUser(app);
+    const id = await save(user.auth, { features: 'pool,fireplace', minGarage: 2 });
+    expect(await save(user.auth, { features: 'fireplace,pool', minGarage: 2 })).toBe(id);
+    const home = { listedAt: future(), garageSpaces: 2 };
+    await createListing(app, { ...home, features: ['fireplace', 'pool'] });
+    await createListing(app, { ...home, features: ['pool'] });
+    expect(await list(user.auth)).toMatchObject([{ id, newCount: 1 }]);
+  });
+
   it('chỉ đếm nhà đang bán khớp bộ lọc và đăng sau lần xem cuối', async () => {
     const user = await createUser(app);
     await createListing(app, { listedAt: new Date('2026-01-01') });

@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 import { AccountError } from '@/components/common/account-error';
 import { LeaveGuard } from '@/components/common/leave-guard';
 import { AsideSplit } from '@/components/common/profile-split';
+import { RequiredNote } from '@/components/common/required-note';
 import { SettingsPanel, SettingsSection } from '@/components/common/settings-section';
 import { LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
@@ -41,9 +42,9 @@ function ProfileEditor({ profile, children }: { profile: Profile; children: Reac
     resetOptions: { keepDirtyValues: true },
   });
   const { errors, isDirty } = form.formState;
-  const [name, licenseNumber, bio] = useWatch({
+  const [name, licenseNumber, bio, isPublished] = useWatch({
     control: form.control,
-    name: ['name', 'licenseNumber', 'bio'],
+    name: ['name', 'licenseNumber', 'bio', 'isPublished'],
   });
 
   const onSubmit = form.handleSubmit((values) =>
@@ -82,14 +83,15 @@ function ProfileEditor({ profile, children }: { profile: Profile; children: Reac
         <SettingsSection id="profile-details" title={t('profile.detailsTitle')}>
           <LeaveGuard isDirty={isDirty} />
           <form onSubmit={onSubmit} noValidate className="grid gap-5 sm:grid-cols-2">
+            <RequiredNote className="sm:col-span-2" />
             <Field>
               <FieldLabel htmlFor={`${id}-name`}>{t('profile.name')}</FieldLabel>
-              <Input autoComplete="name" {...control('name')} />
+              <Input required autoComplete="name" {...control('name')} />
               {error('name')}
             </Field>
             <Field>
               <FieldLabel htmlFor={`${id}-licenseNumber`}>{t('profile.licenseNumber')}</FieldLabel>
-              <Input autoComplete="off" {...control('licenseNumber')} />
+              <Input required={isPublished} autoComplete="off" {...control('licenseNumber')} />
               {error('licenseNumber')}
             </Field>
             <Field className="sm:col-span-2">

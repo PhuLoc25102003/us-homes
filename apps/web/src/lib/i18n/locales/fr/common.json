@@ -122,7 +122,13 @@
     "monthlyWithDown": "Jusqu’à {{price}}/mois, {{down}} d’apport",
     "show": "Voir les maisons",
     "showCount_one": "Voir {{count}} maison",
-    "showCount_other": "Voir {{count}} maisons"
+    "showCount_other": "Voir {{count}} maisons",
+    "features": "Indispensable",
+    "featuresHint": "Affiche les maisons qui mentionnent tous vos choix.",
+    "minGarage": "Places de garage",
+    "garageMin": "Garage {{number}}+ voitures",
+    "oneStory": "De plain-pied",
+    "storiesMax": "Jusqu’à {{number}} étages"
   },
   "listing": {
     "beds_one": "{{count}} ch.",
@@ -391,9 +397,16 @@
     "allStates": "Tous les États"
   },
   "footer": {
+    "title": "Il est temps de rentrer chez soi.",
     "equal": "Égalité d’accès au logement",
     "rights": "Tous droits réservés.",
-    "license": "Licence {{state}} {{number}}"
+    "license": "Licence {{state}} {{number}}",
+    "label": "Plus sur ce site",
+    "openHouses": "Visites libres ce week-end",
+    "sellYours": "Estimer votre maison",
+    "account": "Votre compte",
+    "settings": "Paramètres du compte",
+    "allAreas": "Voir tous les secteurs"
   },
   "validation": {
     "required": "Ce champ est obligatoire",
@@ -1419,7 +1432,9 @@
     "bestHint": "signale le meilleur chiffre de chaque ligne.",
     "best": "meilleur",
     "same": "Identique pour toutes les maisons :",
-    "all": "Comparer les {{count}}"
+    "all": "Comparer les {{count}}",
+    "features": "Ce que seules certaines ont",
+    "has": "Oui"
   },
   "users": {
     "title": "Utilisateurs",
@@ -2051,7 +2066,11 @@
     "visits_other": "{{count}} visites sont prévues ces jours-là",
     "callBacks_one": "{{count}} appel est prévu ces jours-là",
     "callBacks_other": "{{count}} appels sont prévus ces jours-là",
-    "formHint": "Un jour ou plusieurs. Le travail reprend tout seul après le dernier jour."
+    "formHint": "Un jour ou plusieurs. Le travail reprend tout seul après le dernier jour.",
+    "errors": {
+      "from": "Choisissez le premier jour d’absence, à partir d’aujourd’hui.",
+      "until": "Choisissez le dernier jour d’absence, au plus tôt le premier jour."
+    }
   },
   "results": {
     "title": "Ce que sont devenus les acheteurs",
@@ -2312,5 +2331,10 @@
       "garage": "Garage",
       "other": "Autre pièce"
     }
+  },
+  "form": {
+    "required": "Les champs marqués d’une étoile rouge sont obligatoires.",
+    "problems": "Reste à compléter :",
+    "consent": "Accord pour appels ou SMS"
   }
 }

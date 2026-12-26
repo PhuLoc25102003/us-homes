@@ -183,6 +183,8 @@ Theo `docs/09-tech-stack.md`.
 - [x] Tải nhẹ hơn: danh sách dài tự tải khi lướt gần tới, chỉ tải trước trang khi khách trỏ vào link, khách chưa đăng nhập không gọi API nhà đã lưu, ảnh đầu trang tải ngay còn lại tải khi lướt tới.
 - [x] `/areas` từ 1024 px có ảnh thành phố cao gần hết màn hình, đứng yên khi cuộn, có tên và số nhà trên ảnh; danh sách gọn hơn, hết khoảng trống bên trái.
 - [x] Thử tải với 100.000 nhà, thêm index tìm chữ, index giá và index thành phố: chịu gấp khoảng 3 lần số lượt gọi (`docs/02-database.md`).
+- [x] Lọc nhà theo 16 đặc điểm hay tìm (hồ bơi, sạc xe điện…), chỗ garage, nhà một tầng; dùng được trên bản đồ, tìm kiếm đã lưu và email báo nhà mới. Bảng so sánh thêm garage, số tầng, năm sửa, năm thay mái và đặc điểm chỉ một số căn có.
+- [x] Footer mới; mọi form có sao đỏ ở ô bắt buộc, báo ô còn thiếu và đưa tới đúng ô khi bấm gửi.
 - [ ] Xoá cột `ListingPhoto.light` và trường `light` trong API ở lần deploy sau khi trang chủ mới đã chạy.
 - [ ] Nhờ người bản ngữ đọc lại 5 bản dịch mới, nhất là câu đồng ý gọi điện (TCPA), tiền vay và pháp lý, trước khi ra mắt (cần khách).
 - [ ] Hỗ trợ hệ thống tạo công ty mới và mời quản lý đầu tiên, làm khi có công ty thứ hai dùng web.

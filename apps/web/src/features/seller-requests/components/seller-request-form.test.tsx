@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -42,6 +42,27 @@ describe('SellerRequestForm', () => {
     await userEvent.click(screen.getByRole('button'));
     expect(await screen.findAllByRole('alert')).toHaveLength(3);
     expect(sent).toEqual([]);
+    // Con trỏ tới ô thiếu đầu tiên; điền xong thì ô đó rời danh sách còn thiếu.
+    const [address, phone] = screen.getAllByRole('textbox');
+    expect(address).toHaveFocus();
+    const missing = within(screen.getByRole('group', { name: 'Still to complete:' }));
+    await userEvent.type(address!, '12 Main St, San Jose, CA');
+    expect(missing.queryByRole('button', { name: /^Home address/ })).not.toBeInTheDocument();
+    await userEvent.click(missing.getByRole('button', { name: 'Phone number' }));
+    expect(phone).toHaveFocus();
+  });
+
+  it('rời ô bắt buộc mà để trống thì báo ngay, chưa cần bấm gửi', async () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <SellerRequestForm />
+      </QueryClientProvider>,
+    );
+    expect(screen.getAllByRole('textbox')[0]).toBeRequired();
+    await userEvent.click(screen.getAllByRole('textbox')[0]!);
+    await userEvent.tab();
+    expect(await screen.findAllByRole('alert')).toHaveLength(1);
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
   });
 
   it('gửi đúng câu đồng ý đang hiển thị, rồi báo đã nhận', async () => {

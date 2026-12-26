@@ -86,7 +86,7 @@ Nền trắng, lề 64px ở 1440px; màn rộng hơn thì nội dung giữ 1312
 5. **Theo khu vực:** tối đa bốn thành phố nhiều nhà nhất, mỗi nơi một ảnh có tên, số nhà và giá thấp nhất; nhiều hơn thì có link sang `/areas`. Chỉ có một thành phố thì ẩn. Ảnh khai báo ở `features/listings/area-photos.ts`, chưa có thì dùng ảnh nhà mới nhất ở đó.
 6. **Bán nhà:** ảnh phòng khách có nắng một bên, form một bên, đặt thẳng trên nền. `/sell` dùng cùng phần này.
 7. **Agent:** tối đa ba người trên một hàng, chân dung bo góc, tên và nơi họ bán. Chưa có hồ sơ nào được đăng thì ẩn.
-8. **Footer:** nền sáng, một đường kẻ mảnh phía trên; tên công ty có giấy phép, số giấy phép, Equal Housing Opportunity.
+8. **Footer:** trang mở bằng ảnh ban ngày thì khép lại bằng ảnh một ngôi nhà hiện đại lúc lên đèn: tấm bo 28px cách mép màn hình 8px, bãi cỏ trong ảnh tối dần thành nền `brand`. Người dùng chọn ngày 26/12/2026: chạng vạng, cửa sổ sáng đèn, nhà đẹp và hiện đại; đã chê ảnh trời mây và dãy nhà gỗ kiểu cũ. Không dùng ảnh do AI tạo. Một câu `font-display text-city` nằm trên phần tối, rồi bốn cột link: Mua, Khu vực (4 nơi nhiều nhà nhất kèm số nhà), Bán, Tài khoản. Hàng cuối: tên công ty có giấy phép, số giấy phép, Equal Housing Opportunity bằng chữ, link pháp lý. Không vẽ biểu tượng ngôi nhà, không đặt mạng xã hội hay link tải app khi chưa có thật (người dùng chê bản nền xám có biểu tượng là đơn điệu, ngày 26/12/2026). Trang đăng nhập (`data-slim-footer`) và trang dùng hết bề ngang chỉ có hàng cuối, viết bằng biến thể `slim-footer:`.
 
 Phần tính tiền trả hằng tháng chuyển sang trang chi tiết nhà.
 
@@ -160,6 +160,7 @@ Nhân viên vào khu làm việc từ mục "Workspace" trong menu tên (tiếng
 - Menu ở ảnh đại diện không lặp lại cột bên trái: trong khu làm việc chỉ có tên và đăng xuất; ở trang công khai, nhân viên có thêm đường vào Overview và tài khoản.
 - Danh sách nhà của agent: địa chỉ trước, giá sau, vì agent tìm theo địa chỉ. Trang tìm nhà của khách thì giá trước.
 - Hai danh sách của cùng một trang (khách mua, chủ nhà) dùng công tắc `TabNav`.
+- Thiếu ô bắt buộc: rời ô mà để trống là báo ngay dưới ô, điền đúng thì lỗi tự mất. Bấm gửi thì con trỏ tới ô thiếu đầu tiên. Form dài (`LONG_FORM`, `FormProblems`) có thêm danh sách ô còn thiếu cạnh nút gửi, bấm tên ô là tới ô đó. Không khoá nút gửi để báo thiếu.
 - Form dài đang sửa dở: thanh lưu dính ở đáy, và bấm link rời trang thì hỏi trước (`LeaveGuard`).
 - Thiết bị đang đăng nhập chỉ hiện 3 dòng, bấm mới thấy hết và cuộn trong khung.
 - Trang cài đặt gom các phần gần nhau vào một `SettingsPanel`, mỗi phần là một `SettingsSection` có nút nằm cùng hàng với tên. Đầu trang dùng `PageHeading`.

@@ -65,6 +65,7 @@ function AccessForm({ user, onDone }: { user: UserDetail; onDone: () => void }) 
             <FieldLabel htmlFor={`${id}-brokerage`}>{t('users.brokerage')}</FieldLabel>
             <Select
               id={`${id}-brokerage`}
+              required
               searchable
               value={brokerageId ?? ''}
               onValueChange={setPicked}

@@ -35,6 +35,7 @@ export function AddNote({ day }: { day: string }) {
         <Input
           id={`${id}-text`}
           maxLength={300}
+          required
           invalid={isEmpty}
           aria-describedby={isEmpty ? `${id}-error` : undefined}
           {...form.register('text')}

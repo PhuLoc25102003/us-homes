@@ -1,4 +1,10 @@
-import { estimateHomeCost, type HomeCostFacts, type ListingDetail } from '@homes/shared';
+import {
+  estimateHomeCost,
+  SEARCH_FEATURES,
+  type HomeCostFacts,
+  type HomeFeature,
+  type ListingDetail,
+} from '@homes/shared';
 import { createParser, createSerializer, parseAsArrayOf, parseAsStringLiteral } from 'nuqs/server';
 
 export const MIN_COMPARED = 2;
@@ -22,6 +28,21 @@ export const monthlyPayment = (home: HomeCostFacts) => estimateHomeCost(home).mo
 
 /** So bằng chữ khách nhìn thấy: hai số làm tròn ra giống nhau thì không in đậm. */
 export const isDifferent = (values: (string | null)[]) => new Set(values).size > 1;
+
+/**
+ * Đặc điểm người mua hay tìm: `shared` là căn nào cũng có, `some` là chỉ một số căn có. Không căn nào ghi
+ * thì không nêu.
+ */
+export function compareFeatures(homes: Pick<ListingDetail, 'features'>[]) {
+  const shared: HomeFeature[] = [];
+  const some: HomeFeature[] = [];
+  for (const feature of SEARCH_FEATURES) {
+    const count = homes.filter(({ features }) => features.includes(feature)).length;
+    if (count === homes.length) shared.push(feature);
+    else if (count > 0) some.push(feature);
+  }
+  return { shared, some };
+}
 
 type Better = 'low' | 'high';
 

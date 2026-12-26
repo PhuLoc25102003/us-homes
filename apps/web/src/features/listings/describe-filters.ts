@@ -1,4 +1,4 @@
-import type { FilterName, SavedSearchFilters } from '@homes/shared';
+import { listedFeatures, type FilterName, type SavedSearchFilters } from '@homes/shared';
 import type { TFunction } from 'i18next';
 import { formatNumber, formatUsd, formatUsdShort } from '@/lib/utils';
 import { formatPlace } from './place';
@@ -52,6 +52,7 @@ export function describeEach(
 ): Record<FilterName, string | null> {
   const { city = null, state = null, zip = null, type } = filters;
   const { beds, baths, minSqft, minYear, maxHoa, keyword, openHouse } = filters;
+  const { minGarage, maxStories, features } = filters;
   return {
     place: formatPlace({ city, state, zip }),
     price: describePrice(t, filters),
@@ -67,6 +68,16 @@ export function describeEach(
         : maxHoa
           ? t('filters.hoaMax', { price: formatUsd(maxHoa) })
           : t('filters.hoaNone'),
+    garage: minGarage ? t('filters.garageMin', { number: minGarage }) : null,
+    stories: maxStories
+      ? maxStories === 1
+        ? t('filters.oneStory')
+        : t('filters.storiesMax', { number: maxStories })
+      : null,
+    features:
+      listedFeatures(features)
+        .map((feature) => t(`features.names.${feature}`))
+        .join(' · ') || null,
     keyword: keyword ? t('filters.keywordText', { keyword }) : null,
     openHouse: openHouse ? t('openHouse.weekend') : null,
   };

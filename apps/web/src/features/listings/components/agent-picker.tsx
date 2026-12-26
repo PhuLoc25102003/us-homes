@@ -53,6 +53,9 @@ export function AgentPicker({ id, people, value, onChange, error, ref }: Props) 
           searchable
           ref={ref}
           value={value}
+          required
+          invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-agent-error` : undefined}
           onValueChange={onChange}
           options={[
             ...(agent ? [] : [{ value: '', label: t('assign.choose') }]),
@@ -61,7 +64,7 @@ export function AgentPicker({ id, people, value, onChange, error, ref }: Props) 
               .map((person) => ({ value: person.id, label: labelOf(person) })),
           ]}
         />
-        <FieldError>{error}</FieldError>
+        <FieldError id={`${id}-agent-error`}>{error}</FieldError>
       </Field>
     </>
   );

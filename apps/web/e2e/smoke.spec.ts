@@ -254,7 +254,7 @@ test('map shows a dot for every nearby home and searches the area in view', asyn
   await pickPlace(page, 'Austin');
   await expect(page).toHaveURL(/city=Austin/);
   await expect(page).not.toHaveURL(/bbox=/);
-  await expect(page.getByText('3 homes', { exact: true })).toBeVisible();
+  await expect(page.getByRole('main').getByText('3 homes', { exact: true })).toBeVisible();
 
   // Phóng bản đồ thì vẫn chỉ tìm trong thành phố, tới khi khách chọn tìm rộng hơn.
   await map.getByRole('button', { name: 'Zoom in', exact: true }).click();
@@ -263,7 +263,7 @@ test('map shows a dot for every nearby home and searches the area in view', asyn
   await expect(page).not.toHaveURL(/city=/);
   await map.getByRole('button', { name: 'Re-center map' }).click();
   await expect(page).not.toHaveURL(/bbox=/);
-  await expect(page.getByText('12 homes', { exact: true })).toBeVisible();
+  await expect(page.getByRole('main').getByText('12 homes', { exact: true })).toBeVisible();
 });
 
 test('the map can be hidden on a computer, and takes the whole screen on a phone', async ({
@@ -350,7 +350,7 @@ test('filters show what is applied, pass axe when open and can be cleared', asyn
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: /^Price: Up to \$/ })).toBeFocused();
   await page.getByRole('button', { name: 'Clear filters' }).click();
-  await expect(page.getByText('12 homes', { exact: true })).toBeVisible();
+  await expect(page.getByRole('main').getByText('12 homes', { exact: true })).toBeVisible();
 });
 
 test('on a phone one button opens every filter', async ({ page }) => {
@@ -566,7 +566,7 @@ const saveResponse = (page: Page) =>
 test('a buyer saves a search, opens it again and removes it', async ({ page }) => {
   const saveSearch = page.getByRole('button', { name: 'Save search' });
   await page.goto('/homes');
-  await expect(page.getByText('12 homes', { exact: true })).toBeVisible();
+  await expect(page.getByRole('main').getByText('12 homes', { exact: true })).toBeVisible();
   await expect(saveSearch).toHaveCount(0);
   await page.goto('/homes?city=Austin&state=TX&beds=2');
   await saveSearch.click();
@@ -906,7 +906,7 @@ test('home search suggests places, and Enter without a choice searches everywher
   await austin.click();
   await page.getByRole('button', { name: 'Search homes' }).click();
   await expect(page).toHaveURL(/\/homes\?city=Austin%2C\+TX&maxPrice=&beds=$/);
-  await expect(page.getByText('3 homes', { exact: true })).toBeVisible();
+  await expect(page.getByRole('main').getByText('3 homes', { exact: true })).toBeVisible();
 });
 
 test('the place field on the search page is one box you type in', async ({ page }) => {
@@ -934,7 +934,7 @@ test('the place field on the search page is one box you type in', async ({ page 
   await expect(place).toHaveValue('Miami, FL');
   await page.getByRole('button', { name: 'Clear place' }).click();
   await expect(page).not.toHaveURL(/city=/);
-  await expect(page.getByText('12 homes', { exact: true })).toBeVisible();
+  await expect(page.getByRole('main').getByText('12 homes', { exact: true })).toBeVisible();
 });
 
 test('select lists open in place, work by keyboard and pass axe', async ({ page }) => {

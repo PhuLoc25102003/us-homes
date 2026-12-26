@@ -7,7 +7,9 @@ import { useId, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { FormProblems, LONG_FORM } from '@/components/common/form-problems';
 import { HomeField } from '@/components/common/home-field';
+import { RequiredNote } from '@/components/common/required-note';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -56,11 +58,23 @@ function ClientForm({ onAdded }: { onAdded: () => void }) {
   const id = useId();
   const add = useAddClient();
   const form = useForm({
+    ...LONG_FORM,
     resolver: zodResolver(addClientSchema),
     defaultValues: { listingId: '', name: '', note: '' },
   });
-  const { errors } = form.formState;
-  const listingId = useWatch({ control: form.control, name: 'listingId' });
+  const { errors, submitCount } = form.formState;
+  const [listingId, phone, email] = useWatch({
+    control: form.control,
+    name: ['listingId', 'phone', 'email'],
+  });
+  // Có số điện thoại hoặc email là đủ, nên có cái này thì cái kia thôi bắt buộc.
+  const isRequired = { name: true, phone: !email, email: !phone };
+  const problems = (['name', 'phone', 'email', 'listingId'] as const)
+    .filter((name) => errors[name])
+    .map((name) => ({
+      id: `${id}-${name}`,
+      label: t(name === 'listingId' ? 'client.home' : `client.${name}`),
+    }));
   const onSubmit = form.handleSubmit((values) =>
     add.mutate(values, {
       onSuccess: () => {
@@ -71,6 +85,7 @@ function ClientForm({ onAdded }: { onAdded: () => void }) {
   );
   return (
     <form noValidate onSubmit={onSubmit} className="mt-6 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+      <RequiredNote className="sm:col-span-2" />
       <div className="flex min-w-0 flex-col gap-4">
         {CONTACT.map(({ name, type }) => (
           <Field key={name}>
@@ -79,6 +94,7 @@ function ClientForm({ onAdded }: { onAdded: () => void }) {
               id={`${id}-${name}`}
               type={type}
               autoComplete="off"
+              required={isRequired[name]}
               invalid={Boolean(errors[name])}
               aria-describedby={errors[name] ? `${id}-${name}-error` : undefined}
               {...form.register(name, name === 'name' ? undefined : { setValueAs: orUndefined })}
@@ -90,6 +106,8 @@ function ClientForm({ onAdded }: { onAdded: () => void }) {
         ))}
       </div>
       <HomeField
+        id={`${id}-listingId`}
+        required
         label={t('client.home')}
         value={listingId}
         onChange={(next) =>
@@ -102,6 +120,7 @@ function ClientForm({ onAdded }: { onAdded: () => void }) {
         <Textarea id={`${id}-note`} rows={3} maxLength={1000} {...form.register('note')} />
       </Field>
       <div className="flex flex-col gap-2 sm:col-span-2 sm:items-end">
+        <FormProblems problems={problems} attempts={submitCount} />
         <FieldError>{add.isError ? t('client.failed') : null}</FieldError>
         <Button type="submit" loading={add.isPending}>
           {t('client.add')}

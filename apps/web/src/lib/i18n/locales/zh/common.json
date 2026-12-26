@@ -117,7 +117,13 @@
     "monthlyUpTo": "每月最高 {{price}}",
     "monthlyWithDown": "每月最高 {{price}}，首付 {{down}}",
     "show": "查看房源",
-    "showCount_other": "查看 {{count}} 套房屋"
+    "showCount_other": "查看 {{count}} 套房屋",
+    "features": "必须具备",
+    "featuresHint": "只显示注明了全部所选项的房源。",
+    "minGarage": "车库车位",
+    "garageMin": "{{number}}+ 个车库车位",
+    "oneStory": "单层",
+    "storiesMax": "最多 {{number}} 层"
   },
   "listing": {
     "beds_other": "{{count}} 卧",
@@ -379,9 +385,16 @@
     "allStates": "全部州"
   },
   "footer": {
+    "title": "该回家了。",
     "equal": "住房机会平等",
     "rights": "保留所有权利。",
-    "license": "{{state}} 执照 {{number}}"
+    "license": "{{state}} 执照 {{number}}",
+    "label": "更多网站内容",
+    "openHouses": "本周末开放参观",
+    "sellYours": "询问您的房屋估价",
+    "account": "您的账户",
+    "settings": "账户设置",
+    "allAreas": "查看所有地区"
   },
   "validation": {
     "required": "此项为必填",
@@ -1380,7 +1393,9 @@
     "bestHint": "标出每行中最好的数字。",
     "best": "最佳",
     "same": "每套房屋都相同：",
-    "all": "比较全部 {{count}} 套"
+    "all": "比较全部 {{count}} 套",
+    "features": "仅部分房源具备",
+    "has": "有"
   },
   "users": {
     "title": "用户",
@@ -1991,7 +2006,11 @@
     "nameBetween": "{{name}}（休假：{{from}}至{{to}}）",
     "visits_other": "这几天已安排 {{count}} 次看房",
     "callBacks_other": "这几天需要回 {{count}} 个电话",
-    "formHint": "可以是一天或多天。最后一天过后会自动恢复上班。"
+    "formHint": "可以是一天或多天。最后一天过后会自动恢复上班。",
+    "errors": {
+      "from": "请选择休假第一天，不早于今天。",
+      "until": "请选择休假最后一天，不早于第一天。"
+    }
   },
   "results": {
     "title": "买家的结果",
@@ -2247,5 +2266,10 @@
       "garage": "车库",
       "other": "其他房间"
     }
+  },
+  "form": {
+    "required": "带红色星号的为必填项。",
+    "problems": "还需填写：",
+    "consent": "同意接听来电或短信"
   }
 }

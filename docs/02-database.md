@@ -87,6 +87,7 @@ Thử tải ngày 26/12/2026 với 100.000 nhà, 500.000 ảnh, 30.000 tin nhắ
 - `Listing_description_idx` (GIN, `pg_trgm`): lọc theo từ trong mô tả. Từ dưới 3 ký tự không dùng được index này.
 - `[status, priceUsd, id]`: xếp theo giá khi chưa chọn nơi.
 - `Listing_active_city_idx`: viết tay trong migration, chỉ gồm nhà đang bán. `activeCities` đếm và lấy căn mới nhất của từng thành phố chỉ bằng index; điều kiện hai bên phải khớp nhau. Prisma có sinh lệnh xoá index này thì bỏ dòng đó.
+- `Listing_features_idx` (GIN): lọc nhà có đủ mọi đặc điểm đã chọn (`hasEvery`).
 - Ô tìm trong khu quản lý (địa chỉ, tên khách) chưa có index chữ: đã giới hạn theo công ty nên với 20.000 nhà vẫn dưới 0,2 giây.
 
 ## Quy tắc migration
