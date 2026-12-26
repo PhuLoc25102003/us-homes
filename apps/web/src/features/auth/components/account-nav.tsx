@@ -18,7 +18,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
@@ -48,8 +48,7 @@ interface Item {
 const BAR_SLOTS = 5;
 
 const ROW = 'flex min-h-11 items-center gap-3 rounded-md px-3 transition-colors';
-const SLOT =
-  'flex min-h-14 w-full flex-col items-center justify-center gap-1 px-1 text-tiny transition-colors';
+const SLOT = 'flex h-16 w-full flex-col items-center gap-1.5 px-1 pt-3 text-tiny transition-colors';
 
 const SLIDE = { duration: 260, easing: 'cubic-bezier(0.2, 0, 0, 1)' };
 
@@ -137,6 +136,75 @@ function SideLink({ href, label, Icon, isCurrent, badge, isMini }: Item & { isMi
   );
 }
 
+/**
+ * Mép trên của thanh dưới đáy: khe lõm ở giữa là cung tròn bán kính 34 px cùng tâm với nút 52 px, nên khe hở
+ * quanh nút đều 8 px. Hình rộng 2400 px để trượt tới đâu cũng phủ hết màn hình.
+ */
+const NOTCH_EDGE = 'M0 1H1148C1158 1 1167 2 1169 7A34 34 0 0 0 1231 7C1233 2 1242 1 1252 1H2400';
+
+const NOTCH_MASK = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="400"><path d="${NOTCH_EDGE}V400H0Z"/></svg>`,
+)}")`;
+
+const NOTCH_SLIDE =
+  'translate-x-(--notch-x) transition-transform duration-450 ease-liquid motion-reduce:transition-none';
+
+/**
+ * Nền kính của thanh, và nút tròn nổi trong khe lõm. Đổi trang thì nút, hình trong nút và khe cùng trượt sang.
+ * Tấm kính giữ đúng bề ngang màn hình, chỉ mặt nạ trượt: phần tử quá rộng thì trình duyệt bỏ làm mờ nền.
+ */
+function NotchedBar({
+  index,
+  count,
+  Icon,
+  badge,
+}: {
+  index: number;
+  count: number;
+  Icon: LucideIcon;
+  badge?: ReactNode;
+}) {
+  const { i18n } = useTranslation();
+  if (index < 0) return <div className="glass-bar absolute inset-0 border-t border-border" />;
+  const fromCenter = ((index + 0.5) / count - 0.5) * (i18n.dir() === 'rtl' ? -1 : 1);
+  const style = {
+    // Các ô chia đều bề ngang của thanh, tối đa 36rem như `max-w-xl` ở danh sách.
+    '--notch-x': `calc(${fromCenter} * min(100cqw, 36rem))`,
+    '--notch-mask': NOTCH_MASK,
+  } as CSSProperties;
+  return (
+    <div aria-hidden className="pointer-events-none" style={style}>
+      {/* Lấn xuống 1 px: màn hình có tỉ lệ điểm ảnh lẻ hở một vệt ở đáy. */}
+      <div className="absolute inset-0 -bottom-px overflow-hidden">
+        <div className="glass-bar glass-bar-notch absolute inset-0" />
+        <svg
+          className={cn(
+            'absolute top-0 left-[calc(50%-1200px)] h-16 w-[2400px] max-w-none fill-none stroke-border-strong/50',
+            NOTCH_SLIDE,
+          )}
+        >
+          <path d={NOTCH_EDGE} />
+        </svg>
+      </div>
+      <div
+        className={cn(
+          'absolute -top-8.5 left-[calc(50%-1.625rem)] grid size-13 place-items-center rounded-full bg-primary text-primary-fg shadow-md',
+          NOTCH_SLIDE,
+        )}
+      >
+        <Icon className="size-6" />
+        {/* Số cùng màu với nút: đẩy ra mép và viền theo nền để không chìm vào nhau. */}
+        {badge ? (
+          <span className="absolute -top-0.5 start-8.5 flex rounded-full ring-2 ring-surface">
+            {badge}
+          </span>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** Hình của mục đang mở nằm trong nút tròn nên ở đây chỉ giữ chỗ. Số tin vẫn đọc được bằng trình đọc màn hình. */
 function SlotContent({
   Icon,
   label,
@@ -145,9 +213,9 @@ function SlotContent({
 }: Pick<Item, 'Icon' | 'isCurrent' | 'label' | 'badge'>) {
   return (
     <>
-      <span className={cn('relative rounded-full px-4 py-1', isCurrent && 'bg-primary-soft')}>
-        <Icon aria-hidden className="size-5" />
-        {badge ? <span className="absolute -top-1 start-7">{badge}</span> : null}
+      <span className={cn('relative', isCurrent && 'opacity-0')}>
+        <Icon aria-hidden className="size-6" />
+        {badge ? <span className="absolute -top-2 start-3.5">{badge}</span> : null}
       </span>
       <span className="max-w-full truncate">{label}</span>
     </>
@@ -164,13 +232,20 @@ function BottomBar({ items }: { items: Item[] }) {
   const shown = items.length > BAR_SLOTS ? items.slice(0, BAR_SLOTS - 1) : items;
   const rest = items.slice(shown.length);
   const isRestCurrent = rest.some((item) => item.isCurrent);
+  const index = isRestCurrent ? shown.length : shown.findIndex((item) => item.isCurrent);
   return (
     <nav
       data-bottom-nav
       aria-label={t('account.nav')}
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
+      className="@container fixed inset-x-0 bottom-0 z-10 lg:hidden print:hidden"
     >
-      <ul className="mx-auto flex max-w-xl">
+      <NotchedBar
+        index={index}
+        count={shown.length + (rest.length > 0 ? 1 : 0)}
+        Icon={shown[index]?.Icon ?? Ellipsis}
+        badge={shown[index]?.badge}
+      />
+      <ul className="relative mx-auto flex max-w-xl pb-[env(safe-area-inset-bottom)]">
         {shown.map(({ href, short, Icon, isCurrent, badge }) => (
           <li key={href} className="min-w-0 flex-1">
             <AppLink
@@ -190,6 +265,8 @@ function BottomBar({ items }: { items: Item[] }) {
               </PopoverTrigger>
               <PopoverContent
                 align="end"
+                // Nút tròn nhô lên khỏi thanh khi đang ở một trang trong bảng này.
+                sideOffset={isRestCurrent ? 40 : 8}
                 className="w-64 p-2"
                 aria-label={t('account.more')}
                 onClick={() => setIsOpen(false)}
