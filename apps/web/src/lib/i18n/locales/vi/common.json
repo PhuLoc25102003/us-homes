@@ -21,7 +21,8 @@
     "workspace": "Quản lý",
     "accountMenu": "Menu tài khoản",
     "language": "Ngôn ngữ",
-    "languageNow": "Ngôn ngữ: {{name}}"
+    "languageNow": "Ngôn ngữ: {{name}}",
+    "viewSite": "Xem trang web"
   },
   "home": {
     "title": "Tìm căn nhà bạn sẽ yêu thích",
@@ -29,6 +30,9 @@
     "placeholder": "Thử San Jose hoặc 95112",
     "submit": "Tìm nhà",
     "submitShort": "Tìm",
+    "openHome": "Xem căn nhà này",
+    "showHome": "Hiện {{address}}, {{price}}",
+    "showFirst": "Về ảnh đầu tiên",
     "newest": "Nhà mới nhất",
     "seeAll": "Xem tất cả nhà",
     "seeAllCount_other": "Xem tất cả {{count}} căn nhà",
@@ -39,6 +43,7 @@
     "areaHomes_other": "{{count}} căn, giá từ {{price}}",
     "photoCredits": "Ảnh:",
     "allAreas_other": "Xem tất cả {{count}} khu vực",
+    "agentCities_other": "{{cities}} và {{count}} thành phố khác",
     "agents": "Trò chuyện với agent địa phương"
   },
   "search": {
@@ -520,6 +525,7 @@
     "title": "Nhà bạn bán được bao nhiêu?",
     "intro": "Hãy gửi địa chỉ. Agent sẽ xem các căn vừa bán gần đó rồi gọi cho bạn để báo khoảng giá.",
     "address": "Địa chỉ nhà, gồm thành phố và bang",
+    "addressExample": "12 Main St, San Jose, CA",
     "phone": "Số điện thoại",
     "consentText": "Tôi đồng ý được gọi điện hoặc nhắn tin về việc bán căn nhà này. Có thể mất phí tin nhắn và dữ liệu.",
     "submit": "Xin báo giá",
@@ -590,7 +596,6 @@
     "asTable": "Xem số liệu",
     "week": "Tuần bắt đầu",
     "workload": "Người mua theo agent",
-    "workloadHint": "Chỉ tính tin đang mở. Chọn một tên để xem.",
     "unassigned": "Chưa giao ai",
     "waiting_other": "{{count}} đang chờ",
     "contacted_other": "{{count}} đã liên hệ",
@@ -603,8 +608,6 @@
     "teamWaiting_other": "{{count}} người đang chờ nhóm của bạn",
     "openInbox": "Trả lời họ",
     "clients": "Người mua cần trả lời",
-    "clientsHint": "Mới nhất trước.",
-    "allClients": "Xem trong hộp thư",
     "nextTours": "Lịch dẫn khách sắp tới",
     "nextToursHint": "Gần nhất trước.",
     "allTours": "Xem tất cả lịch hẹn",
@@ -624,7 +627,8 @@
       "answered": "Đã được trả lời",
       "toured": "Đã hẹn xem nhà",
       "bought": "Đã mua"
-    }
+    },
+    "waited": "Chờ {{time}}"
   },
   "siteOverview": {
     "homes": "Nhà đang bán",
@@ -634,13 +638,11 @@
     "lockedHint": "Không đăng nhập được",
     "weekly": "Tài khoản mới theo tuần",
     "noMfaTitle": "Hãy nhắc những người này",
-    "noMfaList": "Chưa bật đăng nhập hai bước.",
     "noMfaNone": "Mọi nhân viên đã bật đăng nhập hai bước.",
     "brokeragesHint": "Nhiều nhà đang bán nhất xếp trước. Chọn một công ty để xem người của họ.",
     "noMfa_zero": "Mọi nhân viên đều làm việc được",
     "noMfa_other": "{{count}} nhân viên chưa làm việc được",
     "noMfaAction": "Xem là ai",
-    "noMfaAll": "Xem tất cả {{count}} người",
     "allBrokerages": "Xem tất cả {{count}} công ty",
     "accountsThisWeek": "Tài khoản mới tuần này",
     "ready": "{{ready}} trên {{count}} nhân viên làm việc được"
@@ -768,7 +770,11 @@
     "room": "Phòng",
     "roomLevel": "Tầng",
     "roomLength": "Dài (ft)",
-    "roomWidth": "Rộng (ft)"
+    "roomWidth": "Rộng (ft)",
+    "colHome": "Nhà",
+    "colMessages": "Lời nhắn",
+    "colSaves": "Lượt lưu",
+    "colPrice": "Giá và trạng thái"
   },
   "inbox": {
     "title": "Hộp thư",
@@ -1865,7 +1871,7 @@
   },
   "needs": {
     "label": "Cần xem lại",
-    "any": "Kiểm tra: tắt",
+    "any": "Mọi tình trạng",
     "photos": "Thiếu ảnh",
     "details": "Thiếu thông tin",
     "quiet": "30 ngày không có tin nhắn",
@@ -2264,11 +2270,11 @@
   },
   "rooms": {
     "title": "Kích thước từng phòng",
-    "intro": "Mọi phòng vẽ cùng một tỉ lệ.",
+    "intro": "Mọi phòng vẽ cùng một tỉ lệ. Mỗi ô vuông nhỏ là một foot vuông.",
     "size": "{{length}} × {{width}} ft",
     "level": "Tầng {{number}}",
     "basement": "Tầng hầm",
-    "note": "Số đo lấy từ tin đăng và có thể đã làm tròn. Hãy đo lại trước khi mua đồ nội thất.",
+    "note": "Đồ đạc chỉ để dễ hình dung kích thước, không bán kèm nhà. Cửa ra vào và cửa sổ không được vẽ. Số đo lấy từ tin đăng và có thể đã làm tròn. Hãy đo lại trước khi mua đồ nội thất.",
     "kinds": {
       "living_room": "Phòng khách",
       "family_room": "Phòng sinh hoạt chung",

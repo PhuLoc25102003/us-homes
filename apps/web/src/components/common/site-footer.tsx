@@ -26,7 +26,7 @@ const LEGAL = [
 ] as const;
 
 /** Đủ một cột; còn lại xem ở `/areas`. */
-const CITIES = 4;
+const CITIES = 2;
 
 const LINK =
   'inline-flex min-h-11 items-center gap-2 py-1.5 leading-snug underline-offset-4 hover:underline';
@@ -77,27 +77,34 @@ function columnsOf({ areas, t }: Pick<Props, 'areas' | 't'>): Column[] {
   ];
 }
 
-/** Ngôi nhà lúc lên đèn, bãi cỏ tối dần thành nền của chân trang, rồi tới các cột link. */
+/**
+ * Thấp và gọn: link nằm trên nền tối, ngôi nhà ở một bên tan dần vào nền. Khách cuộn tới đâu thì đèn trong nhà sáng
+ * lên tới đó (`lights-on`).
+ */
 function FooterBody({ areas, locale, t }: Omit<Props, 'brokerage'>) {
   return (
     <div className="slim-footer:hidden">
-      <div className="absolute inset-x-0 top-0 h-[clamp(17rem,36vw,32rem)]">
+      <div
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-52 lg:inset-y-0 lg:start-auto lg:h-auto lg:w-[48%]"
+      >
         <Image
           src={PHOTO}
           alt=""
           fill
-          // Ảnh ngang phủ khung cao trên màn dọc: tải theo chiều cao, nếu không sẽ mờ.
-          sizes="(min-width: 640px) 100vw, 26rem"
-          className="object-cover object-[66%_62%]"
+          sizes="(min-width: 1024px) 48vw, 100vw"
+          className="object-cover object-[60%_68%] rtl:-scale-x-100"
         />
-        <div className="absolute inset-0 bg-linear-to-b from-brand/0 from-45% via-brand/70 via-78% to-brand to-97%" />
+        <div className="lights-on absolute inset-0 bg-brand opacity-0" />
+        <div className="absolute inset-0 bg-linear-to-t from-brand to-brand/0 to-60% lg:to-45%" />
+        <div className="absolute inset-0 bg-linear-to-r from-brand from-15% to-brand/0 to-65% max-lg:hidden rtl:bg-linear-to-l" />
       </div>
-      <p className="relative max-w-[16ch] pt-[clamp(13.5rem,30.5vw,27rem)] font-display text-city font-light text-balance lg:max-w-none">
+      <p className="relative pt-38 font-display text-city font-light text-balance lg:pt-10">
         {t('footer.title')}
       </p>
       <nav
         aria-label={t('footer.label')}
-        className="relative grid grid-cols-2 gap-x-6 gap-y-8 pt-8 pb-10 lg:flex lg:justify-between lg:gap-x-12 lg:pt-10 lg:pb-12"
+        className="relative grid grid-cols-2 gap-x-6 gap-y-5 pt-5 pb-5 sm:grid-cols-4 lg:flex lg:gap-x-12 xl:gap-x-16"
       >
         {columnsOf({ areas, t }).map(({ title, links }) => (
           <div key={title}>
@@ -134,9 +141,9 @@ export function SiteFooter({ brokerage, areas, locale, t }: Props) {
     : null;
   return (
     <footer className="mt-12 p-2 text-small group-has-[[data-full-bleed]]/body:mt-0 group-has-[[data-full-bleed=wide]]/body:border-t group-has-[[data-full-bleed=wide]]/body:border-border group-has-[[data-full-bleed=wide]]/body:bg-surface group-has-[[data-full-bleed=wide]]/body:p-0 max-lg:group-has-[[data-bottom-nav]]/body:pb-(--above-bottom-nav) print:hidden">
-      <div className="gutter relative overflow-hidden rounded-2xl bg-brand text-brand-fg [--focus:var(--highlight)] slim-footer:rounded-none slim-footer:bg-transparent slim-footer:text-text slim-footer:[--focus:var(--primary)] group-has-[[data-full-bleed=wide]]/body:px-4 group-has-[[data-full-bleed=wide]]/body:lg:px-6">
+      <div className="gutter relative overflow-clip rounded-2xl bg-brand text-brand-fg [--focus:var(--highlight)] slim-footer:rounded-none slim-footer:bg-transparent slim-footer:text-text slim-footer:[--focus:var(--primary)] group-has-[[data-full-bleed=wide]]/body:px-4 group-has-[[data-full-bleed=wide]]/body:lg:px-6">
         <FooterBody areas={areas} locale={locale} t={t} />
-        <div className="relative flex flex-col gap-x-16 gap-y-3 border-t border-brand-border/50 py-6 slim-footer:gap-y-1 slim-footer:border-t-0 slim-footer:py-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative flex flex-col gap-x-16 gap-y-3 border-t border-brand-border/50 py-4 slim-footer:gap-y-1 slim-footer:border-t-0 slim-footer:py-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
             {brokerage ? (
               <p className="font-medium [unicode-bidi:isolate]">

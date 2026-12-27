@@ -1,6 +1,6 @@
 import type { ListingCard, NearbyHome } from '@homes/shared';
 import { describe, expect, it } from 'vitest';
-import { pickHomes, startPlace, usualPlace, type Interests } from './nearby';
+import { pickHomes, startPlace, usualPlace, type Interests, withoutRepeats } from './nearby';
 
 const NOTHING: Interests = { saved: [], seen: [], searches: [] };
 const card = (values: Partial<NearbyHome>) =>
@@ -109,5 +109,13 @@ describe('pickHomes', () => {
   it('chỉ hiện vài căn dù quanh đó có rất nhiều', () => {
     const homes = Array.from({ length: 50 }, (_, index) => card({ id: `h${index}` }));
     expect(pickHomes(homes, NOTHING, 10)).toHaveLength(8);
+  });
+});
+
+describe('withoutRepeats', () => {
+  const picks = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ home: { id } }));
+  it('bỏ nhà đã có ở phần bên dưới, trừ khi còn quá ít', () => {
+    expect(withoutRepeats(picks, ['b']).map(({ home }) => home.id)).toEqual(['a', 'c', 'd', 'e']);
+    expect(withoutRepeats(picks, ['a', 'b'])).toEqual(picks);
   });
 });

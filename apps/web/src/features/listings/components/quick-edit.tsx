@@ -30,9 +30,9 @@ export function QuickEdit({ listing }: { listing: ManagedListing }) {
       <PopoverTrigger asChild>
         <Button
           variant="ghost"
-          className="relative -mx-2 h-auto flex-wrap justify-start gap-x-2 gap-y-1 rounded-md px-2 text-start xl:flex-col xl:items-start"
+          className="relative -mx-2 h-auto flex-wrap justify-start gap-x-2 gap-y-1 rounded-md px-2 text-start @5xl:flex-nowrap"
         >
-          <span className="inline-flex items-center gap-1 text-h3 font-semibold tracking-tight">
+          <span className="inline-flex items-center gap-1 text-h3 font-semibold tracking-tight @5xl:min-w-30 @5xl:text-body">
             {formatUsd(listing.priceUsd)}
             <ChevronDown aria-hidden className="size-4 text-text-muted" />
           </span>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import {
   Bar,
   BarChart,
@@ -27,19 +28,55 @@ interface Props {
   series: string[];
   weeks: Week[];
   formatDay: (day: string) => string;
+  /**
+   * Cỡ khung nếu đã biết. Recharts khỏi tự đo khung rồi vẽ lại, và khỏi đo từng nhãn: mỗi lần đo một nhãn, trình
+   * duyệt phải xếp lại cả trang.
+   */
+  size?: { width: number; height: number };
+}
+
+/** Cỡ chữ 12px: một chữ rộng không quá chừng này, kể cả chữ Hàn và chữ Trung. */
+const LETTER = 8;
+const LABEL_GAP = 16;
+
+/** Tuần nào có nhãn: thưa vừa đủ để nhãn không chạm nhau, và luôn có tuần mới nhất. */
+function labelsFor(weeks: Week[], formatDay: Props['formatDay'], width: number) {
+  const slot = width / weeks.length;
+  const label = LETTER * Math.max(...weeks.map(({ start }) => formatDay(start).length));
+  const step = Math.max(1, Math.ceil((label + LABEL_GAP) / slot));
+  return {
+    ticks: weeks
+      .filter((_, index) => (weeks.length - 1 - index) % step === 0)
+      .map(({ start }) => start),
+    /** Nhãn cuối rộng hơn cột của nó thì chừa chỗ bên phải. */
+    right: Math.max(4, (label - slot) / 2),
+  };
 }
 
 /** Phần dùng Recharts của `WeeklyChart`. Không import thẳng: tải bằng `next/dynamic`. */
-export default function WeeklyBars({ series, weeks, formatDay }: Props) {
+export default function WeeklyBars({ series, weeks, formatDay, size }: Props) {
   // `width="auto"` của Recharts đôi khi đo trước khi có chữ, làm số bị cắt mất.
   const max = Math.max(...weeks.map(({ values }) => values.reduce((sum, value) => sum + value, 0)));
   const axisWidth = 16 + 8 * formatNumber(max).length;
+  const [width, setWidth] = useState(size?.width);
+  const labels = width ? labelsFor(weeks, formatDay, width - axisWidth) : null;
   return (
-    <ResponsiveContainer width="100%" height="100%">
-      <BarChart data={weeks} accessibilityLayer={false} margin={{ top: 8, right: 4, left: 0 }}>
+    <ResponsiveContainer
+      width="100%"
+      height="100%"
+      initialDimension={size}
+      onResize={size ? setWidth : undefined}
+    >
+      <BarChart
+        data={weeks}
+        accessibilityLayer={false}
+        margin={{ top: 8, right: labels?.right ?? 4, left: 0 }}
+      >
         <CartesianGrid vertical={false} stroke="var(--border)" />
         <XAxis
           dataKey="start"
+          ticks={labels?.ticks}
+          interval={labels ? 0 : undefined}
           tickFormatter={formatDay}
           tick={TICK}
           tickLine={false}
@@ -50,6 +87,7 @@ export default function WeeklyBars({ series, weeks, formatDay }: Props) {
           width={axisWidth}
           allowDecimals={false}
           tickCount={4}
+          interval={labels ? 0 : undefined}
           tickFormatter={formatNumber}
           tick={TICK}
           tickLine={false}

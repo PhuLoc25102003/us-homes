@@ -21,7 +21,8 @@
     "workspace": "Workspace",
     "accountMenu": "Your account menu",
     "language": "Language",
-    "languageNow": "Language: {{name}}"
+    "languageNow": "Language: {{name}}",
+    "viewSite": "View website"
   },
   "home": {
     "title": "Find a home you will love",
@@ -29,6 +30,9 @@
     "placeholder": "Try San Jose or 95112",
     "submit": "Search homes",
     "submitShort": "Search",
+    "openHome": "See this home",
+    "showHome": "Show {{address}}, {{price}}",
+    "showFirst": "Back to the first photo",
     "newest": "Newest homes",
     "seeAll": "See all homes",
     "seeAllCount_one": "See {{count}} home",
@@ -42,6 +46,8 @@
     "photoCredits": "Photos:",
     "allAreas_one": "See {{count}} area",
     "allAreas_other": "See all {{count}} areas",
+    "agentCities_one": "{{cities}} and {{count}} more city",
+    "agentCities_other": "{{cities}} and {{count}} more cities",
     "agents": "Talk to a local agent"
   },
   "search": {
@@ -537,6 +543,7 @@
     "title": "What could your home sell for?",
     "intro": "Send the address. An agent checks recent sales nearby and calls you with a price range.",
     "address": "Home address with city and state",
+    "addressExample": "12 Main St, San Jose, CA",
     "phone": "Phone number",
     "consentText": "I agree to be contacted by call or text about selling this home. Message and data rates may apply.",
     "submit": "Request a price",
@@ -607,7 +614,6 @@
     "asTable": "See the numbers",
     "week": "Week starting",
     "workload": "Buyers by agent",
-    "workloadHint": "Open messages only. Choose a name to see them.",
     "unassigned": "Nobody yet",
     "waiting_one": "{{count}} waiting",
     "waiting_other": "{{count}} waiting",
@@ -624,8 +630,6 @@
     "teamWaiting_other": "{{count}} people are waiting for your team",
     "openInbox": "Answer them",
     "clients": "Buyers to answer",
-    "clientsHint": "Newest first.",
-    "allClients": "See them in your inbox",
     "nextTours": "Your next tours",
     "nextToursHint": "Soonest first.",
     "allTours": "See every tour",
@@ -645,7 +649,8 @@
       "answered": "Got a reply",
       "toured": "Set a visit",
       "bought": "Bought"
-    }
+    },
+    "waited": "Waiting {{time}}"
   },
   "siteOverview": {
     "homes": "Homes for sale",
@@ -655,14 +660,12 @@
     "lockedHint": "Cannot log in",
     "weekly": "New accounts by week",
     "noMfaTitle": "Remind these people",
-    "noMfaList": "No two-step login yet.",
     "noMfaNone": "Everyone on staff has two-step login on.",
     "brokeragesHint": "Most homes for sale first. Choose one to see its people.",
     "noMfa_zero": "Everyone on staff can work",
     "noMfa_one": "{{count}} person on staff cannot work yet",
     "noMfa_other": "{{count}} people on staff cannot work yet",
     "noMfaAction": "See who",
-    "noMfaAll": "See all {{count}} people",
     "allBrokerages": "See all {{count}} brokerages",
     "accountsThisWeek": "New accounts this week",
     "ready": "{{ready}} of {{count}} people on staff can work"
@@ -794,7 +797,11 @@
     "room": "Room",
     "roomLevel": "Level",
     "roomLength": "Length (ft)",
-    "roomWidth": "Width (ft)"
+    "roomWidth": "Width (ft)",
+    "colHome": "Home",
+    "colMessages": "Messages",
+    "colSaves": "Saves",
+    "colPrice": "Price and status"
   },
   "inbox": {
     "title": "Inbox",
@@ -1917,7 +1924,7 @@
   },
   "needs": {
     "label": "Needs work",
-    "any": "Check: off",
+    "any": "Any condition",
     "photos": "Missing photos",
     "details": "Missing details",
     "quiet": "No messages in 30 days",
@@ -2330,11 +2337,11 @@
   },
   "rooms": {
     "title": "Room sizes",
-    "intro": "Every room is drawn to the same scale.",
+    "intro": "Every room is drawn to the same scale. Each small square is one square foot.",
     "size": "{{length}} × {{width}} ft",
     "level": "Level {{number}}",
     "basement": "Basement",
-    "note": "Sizes come from the listing and may be rounded. Measure before you buy furniture.",
+    "note": "The furniture only shows scale and is not included. Doors and windows are not drawn. Sizes come from the listing and may be rounded, so measure before you buy furniture.",
     "kinds": {
       "living_room": "Living room",
       "family_room": "Family room",

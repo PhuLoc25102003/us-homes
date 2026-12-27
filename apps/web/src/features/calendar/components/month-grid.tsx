@@ -53,7 +53,7 @@ function DayCell({ children, 'aria-label': label, ...props }: DayButtonProps) {
 
 const Chevron = ({ orientation }: { orientation?: string }) => {
   const Icon = orientation === 'left' ? ChevronLeft : ChevronRight;
-  return <Icon aria-hidden className="size-5 rtl:rotate-180" />;
+  return <Icon aria-hidden className="size-5" />;
 };
 
 const NAV_BUTTON =

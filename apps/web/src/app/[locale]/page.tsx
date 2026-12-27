@@ -7,12 +7,14 @@ import { HomeSearch } from '@/features/listings/components/home-search';
 import { NearbyHomes } from '@/features/listings/components/nearby-homes';
 import { RecentHomes } from '@/features/listings/components/recent-homes';
 import { NewestHomes } from '@/features/listings/components/newest-homes';
+import { pickOpening } from '@/features/listings/opening';
 import { fetchHomePage } from '@/features/listings/queries';
 import { SellLoginHint } from '@/features/auth/components/sell-login-hint';
 import { SellPanel } from '@/features/seller-requests/components/sell-panel';
 import { publicApi } from '@/lib/api/server';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
+import { localePath } from '@/lib/locale-path';
 import { routes } from '@/lib/routes';
 import { alternatesFor } from '@/lib/seo';
 
@@ -27,19 +29,23 @@ export async function generateMetadata({ params }: PageProps<'/[locale]'>): Prom
 export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const locale = await requireLocale(params);
   const { t } = await getT(locale);
-  const [{ newest, areas, totalAreas, totalHomes }, agents] = await Promise.all([
+  const [{ newest, more, areas, totalAreas, totalHomes }, agents] = await Promise.all([
     fetchHomePage(publicApi({ revalidate, tags: ['listings'] })),
     fetchAgents(publicApi({ revalidate, tags: ['agents', 'listings'] })),
   ]);
+  const opening = pickOpening(more, newest ?? [], (home) =>
+    localePath(locale, routes.listing(home)),
+  );
   return (
     <>
-      <HomeHero t={t}>
+      <HomeHero homes={opening} locale={locale} t={t}>
         <HomeSearch locale={locale} t={t} />
       </HomeHero>
-      <div className="flex flex-col gap-22 pt-28 pb-22 lg:gap-34 lg:pt-40 lg:pb-34">
-        <NearbyHomes areas={areas} />
-        <RecentHomes />
+      <div className="flex flex-col gap-22 pt-12 pb-22 lg:gap-34 lg:pt-20 lg:pb-34">
+        <NearbyHomes areas={areas} below={newest?.map(({ id }) => id) ?? []} />
         <NewestHomes homes={newest} totalHomes={totalHomes} locale={locale} t={t} />
+        {/* Nằm dưới: xem một căn rồi bấm Back thì mục này mới hiện ra, không được đẩy hai mục trên. */}
+        <RecentHomes />
         {/* Một thành phố thì không cần danh sách. */}
         {areas.length > 1 ? (
           <AreaBrowser areas={areas} totalAreas={totalAreas} locale={locale} t={t} />

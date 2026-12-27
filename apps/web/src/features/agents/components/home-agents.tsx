@@ -7,6 +7,18 @@ import { routes } from '@/lib/routes';
 import { AgentPortrait } from './agent-portrait';
 
 const SHOWN = 3;
+/** Quá số này thì chỉ nêu vài nơi đầu rồi ghi còn bao nhiêu. */
+const ALL_CITIES = 3;
+const FIRST_CITIES = 2;
+
+function citiesOf({ areas }: AgentSummary, t: Translate) {
+  const cities = areas.map(({ city }) => city);
+  if (cities.length <= ALL_CITIES) return cities.join(', ');
+  return t('home.agentCities', {
+    cities: cities.slice(0, FIRST_CITIES).join(', '),
+    count: cities.length - FIRST_CITIES,
+  });
+}
 
 /** Phần agent ở trang chủ. Chưa có hồ sơ nào hoặc không tải được thì ẩn cả phần. */
 export function HomeAgents({
@@ -55,9 +67,7 @@ export function HomeAgents({
                 </AppLink>
               </h3>
               {agent.areas.length > 0 ? (
-                <p className="line-clamp-2 text-text-muted">
-                  {agent.areas.map(({ city }) => city).join(', ')}
-                </p>
+                <p className="text-balance text-text-muted">{citiesOf(agent, t)}</p>
               ) : null}
             </div>
           </li>

@@ -6,6 +6,9 @@
 /* Trang dùng hết bề ngang và trang đăng nhập: chân trang chỉ còn một hàng. */
 @custom-variant slim-footer (body:has([data-full-bleed=wide], [data-slim-footer]) &);
 
+/* Khu làm việc của nhân viên: thanh trên sáng và thấp, tiêu đề vừa phải. */
+@custom-variant at-work (body:has([data-workspace]) &);
+
 @custom-variant dark {
   &:where([data-theme='dark'] *) {
     @slot;
@@ -131,6 +134,10 @@
   --text-city: clamp(2rem, 3.9vw, 3.5rem);
   --text-city--line-height: 1.1;
   --text-city--letter-spacing: -0.035em;
+  /* Tiêu đề trang trong khu làm việc: cỡ gần như cố định, nhường chỗ cho việc. */
+  --text-work: clamp(1.75rem, 1.6rem + 0.5vw, 2rem);
+  --text-work--line-height: 1.2;
+  --text-work--letter-spacing: -0.02em;
   --text-price: clamp(1.75rem, 3.05vw, 2.75rem);
   --text-price--line-height: 1.1;
   --text-price--letter-spacing: -0.045em;
@@ -152,18 +159,26 @@
   --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
 }
 
-/* Schibsted thiếu dấu tiếng Việt; hai font của web không có chữ Trung, Hàn, Ả Rập nên dùng font của máy. */
+/* Schibsted thiếu dấu tiếng Việt; hai font của web không có chữ Trung, Hàn, Ả Rập nên dùng font của máy.
+   Tên thành phố và tên web cỡ rất lớn chỉ có chữ Latin nên vẫn dùng thẳng `--font-newsreader`. */
 html:lang(vi) {
   --font-schibsted: var(--font-hanken);
 }
 
 html:is(:lang(zh), :lang(ko), :lang(ar)) {
-  --font-newsreader: var(--font-schibsted), system-ui, sans-serif;
+  --font-display: var(--font-schibsted), system-ui, sans-serif;
 }
 
 /* Chữ có dấu trên và dưới cần dòng cao hơn, không thì hai dòng chạm nhau. */
 html:is(:lang(vi), :lang(ar)) :is(.text-hero, .text-section) {
   line-height: 1.2;
+}
+
+/* Câu tiếng Việt dài hơn: nhỏ lại để tiêu đề đầu trang vẫn nằm gọn một dòng trên mảng tường trống. */
+html:lang(vi) {
+  .text-hero {
+    font-size: clamp(2.5rem, 5.6vw, 5.25rem);
+  }
 }
 
 /* Tiếng Hàn xuống dòng theo từ, không cắt giữa từ. */
@@ -203,6 +218,11 @@ html:lang(ar) * {
 html body[data-scroll-locked] {
   overflow: visible !important;
   margin-right: 0 !important;
+}
+
+/* Lề của phần tràn viền. Dùng thẳng khi hàng vuốt ngang chạy ra tới mép màn hình: `px-(--gutter)`. */
+:root {
+  --gutter: max(clamp(1rem, 4.45vw, 4rem), calc(50% - 41rem));
 }
 
 /* Header luôn dính ở trên: link tới một phần của trang phải chừa chỗ cho nó. */
@@ -290,8 +310,11 @@ body {
   line-height: 1.55;
 }
 
-/* Trang mở đầu bằng ảnh bo góc: nền trắng hẳn. Giao diện tối giữ nền chung để thanh tìm nhà vẫn nổi. */
-:root:not([data-theme='dark']) body:has([data-full-bleed='inset']) {
+/*
+ * Trang mở đầu bằng ảnh bo góc: nền trắng hẳn. Trang nhà xếp nội dung trong các ô trắng (`data-sheets`) nên giữ
+ * nền chung; giao diện tối cũng vậy, để thanh trắng ở mép ảnh vẫn nổi.
+ */
+:root:not([data-theme='dark']) body:has([data-full-bleed='inset']:not([data-sheets])) {
   background: var(--surface);
 }
 
@@ -310,7 +333,7 @@ body {
 
 /* Lề trang tràn viền: 64px ở 1440px, co theo màn hình, nội dung không rộng quá 1312px. */
 @utility gutter {
-  padding-inline: max(clamp(1rem, 4.45vw, 4rem), calc(50% - 41rem));
+  padding-inline: var(--gutter);
 }
 
 /* Mảng tối thương hiệu. Đổi luôn màu viền focus để thấy rõ trên nền tối. */
@@ -320,6 +343,24 @@ body {
   --scrollbar-active: var(--highlight);
   background-color: var(--brand);
   color: var(--brand-fg);
+}
+
+/*
+ * Thanh trên của khu làm việc: cùng một header nhưng theo màu nền của giao diện, kể cả menu điện thoại mở từ
+ * nó. Mảng tối chỉ dành cho việc cần làm ngay ở Overview.
+ */
+@utility header-at-work {
+  --brand: var(--surface);
+  --brand-fg: var(--text);
+  --brand-muted: var(--text-muted);
+  --brand-border: var(--border-strong);
+  border-bottom: 1px solid var(--border);
+  &,
+  & .on-brand {
+    --focus: var(--primary);
+    --scrollbar: var(--border-strong);
+    --scrollbar-active: var(--primary);
+  }
 }
 
 :focus-visible {
@@ -343,6 +384,8 @@ body {
   z-index: 50;
   height: 3px;
   background: var(--primary);
+  /* Viền sáng để thanh vẫn thấy rõ khi nằm trên ảnh tối. */
+  outline: 1px solid var(--surface);
   transform-origin: left;
   animation: route-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) 150ms both;
 }
@@ -398,6 +441,121 @@ div.maplibregl-map {
   to {
     clip-path: inset(-20% 0);
     transform: none;
+  }
+}
+
+/* Ảnh rời khung nhỏ, nở ra phủ cả tấm lớn. Hai biến do `photo-layers.ts` đo lúc bấm. */
+@keyframes photo-window {
+  from {
+    clip-path: var(--frame);
+  }
+  to {
+    clip-path: inset(0 round var(--radius-2xl));
+  }
+}
+
+@keyframes photo-grows {
+  from {
+    transform: var(--photo);
+  }
+}
+
+@utility photo-opens {
+  animation: photo-window 760ms cubic-bezier(0.5, 0, 0.1, 1) both;
+  & > img {
+    animation: photo-grows 760ms cubic-bezier(0.5, 0, 0.1, 1);
+  }
+}
+
+/*
+ * Dải thành phố ở trang chủ (`area-skyline.tsx`). Ảnh mới mở ra từ ngay trên tên của nó trong thanh trắng, rồi
+ * tên lớn mọc lên từ sau các toà nhà. Chỉ đổi vùng cắt và vị trí nên trang không phải xếp lại.
+ */
+@keyframes area-opens {
+  from {
+    clip-path: inset(
+      0 calc(100% - 100% / var(--count) * (var(--index) + 1)) 0
+        calc(100% / var(--count) * var(--index)) round var(--radius-2xl)
+    );
+  }
+  to {
+    clip-path: inset(0 round var(--radius-2xl));
+  }
+}
+
+@keyframes area-opens-rtl {
+  from {
+    clip-path: inset(
+      0 calc(100% / var(--count) * var(--index)) 0
+        calc(100% - 100% / var(--count) * (var(--index) + 1)) round var(--radius-2xl)
+    );
+  }
+  to {
+    clip-path: inset(0 round var(--radius-2xl));
+  }
+}
+
+@utility area-opens {
+  animation: area-opens 800ms cubic-bezier(0.6, 0, 0.1, 1);
+
+  &:dir(rtl) {
+    animation-name: area-opens-rtl;
+  }
+}
+
+/* Ảnh cũ đã bị che kín thì ẩn hẳn, để không lộ ra lúc ảnh mới bay sang trang thành phố. */
+@keyframes area-covered {
+  to {
+    visibility: hidden;
+  }
+}
+
+@utility area-covered {
+  animation: area-covered 1ms 850ms forwards;
+}
+
+@keyframes area-name {
+  from {
+    opacity: 0;
+    transform: translateY(55%);
+  }
+}
+
+@utility area-name {
+  animation: area-name 1100ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+}
+
+/* Đèn trong ngôi nhà ở chân trang sáng dần theo tay cuộn: lớp tối phủ trên ảnh mỏng dần. Chưa có `view()` thì đèn sáng sẵn. */
+@utility lights-on {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: lights-on linear both;
+      animation-timeline: view();
+      animation-range: entry 45% entry 100%;
+    }
+  }
+}
+
+@keyframes lights-on {
+  from {
+    opacity: 0.85;
+  }
+}
+
+/* Lần đầu cuộn tới: tên nhô lên theo tay cuộn. Trình duyệt chưa có `view()` thì tên đứng sẵn ở chỗ của nó. */
+@utility area-rises {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: area-rises linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+  }
+}
+
+@keyframes area-rises {
+  from {
+    transform: translateY(20%);
   }
 }
 
@@ -721,19 +879,75 @@ div.maplibregl-map {
   animation: theme-open 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 
-/* Không tách header thành lớp riêng: nó sẽ nằm đè lên menu điện thoại đang mở. */
-[data-theme-changing] header {
+/* Không tách header và chữ đầu trang thành lớp riêng: chúng sẽ nằm đè lên menu điện thoại đang mở. */
+[data-theme-changing] :is(header, .stage-words, .stage-bar) {
   view-transition-name: none;
 }
 
 /* Header đứng yên, nằm trên trang cũ và trang mới khi sang trang. */
 ::view-transition-group(site-header) {
-  z-index: 3;
+  z-index: 5;
 }
 
+/* Trang mới được vẽ sau nên sẽ che ảnh đang bay, nếu không đưa ảnh lên trên. */
 ::view-transition-group(.home-photo) {
+  z-index: 1;
+}
+
+::view-transition-group(.home-photo),
+::view-transition-group(.home-price) {
   animation-duration: 480ms;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Hai đầu cắt ảnh khác nhau: phủ kín khung theo giữa ảnh thì hai bản trùng khít, không thấy bóng đôi. */
+::view-transition-image-pair(.home-photo) {
+  overflow: clip;
+  border-radius: var(--radius-xl);
+}
+
+::view-transition-old(.home-photo),
+::view-transition-new(.home-photo) {
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/*
+ * Chữ và thanh trắng của đầu trang mở bằng ảnh (`stage.tsx`). Tách riêng để không bị ảnh đang bay che mất: đi
+ * thì tan trước, tới thì hiện khi ảnh gần vào chỗ. Hai trang đều có đầu trang kiểu này thì chữ khác nhau, nên
+ * không biến chữ này thành chữ kia: chữ cũ mất ngay, chữ mới hiện tại chỗ của nó.
+ */
+@utility stage-words {
+  view-transition-name: stage-words;
+  view-transition-class: stage;
+}
+
+@utility stage-bar {
+  view-transition-name: stage-bar;
+  view-transition-class: stage;
+}
+
+::view-transition-group(.stage) {
+  z-index: 3;
+  animation: none;
+}
+
+::view-transition-old(.stage) {
+  display: none;
+}
+
+::view-transition-old(.stage):only-child {
+  display: block;
+  animation: page-out 140ms ease-in both;
+}
+
+::view-transition-new(.stage) {
+  animation: page-in 420ms cubic-bezier(0.16, 1, 0.3, 1) 220ms both;
+}
+
+/* Giá nằm trên ảnh và trên thanh trắng suốt đường đi. */
+::view-transition-group(.home-price) {
+  z-index: 4;
 }
 
 /*

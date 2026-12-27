@@ -21,7 +21,8 @@
     "workspace": "Pamamahala",
     "accountMenu": "Menu ng iyong account",
     "language": "Wika",
-    "languageNow": "Wika: {{name}}"
+    "languageNow": "Wika: {{name}}",
+    "viewSite": "Tingnan ang website"
   },
   "home": {
     "title": "Hanapin ang bahay na mamahalin mo",
@@ -29,6 +30,9 @@
     "placeholder": "Subukan ang San Jose o 95112",
     "submit": "Maghanap ng bahay",
     "submitShort": "Hanapin",
+    "openHome": "Tingnan ang bahay na ito",
+    "showHome": "Ipakita ang {{address}}, {{price}}",
+    "showFirst": "Bumalik sa unang larawan",
     "newest": "Mga pinakabagong bahay",
     "seeAll": "Tingnan ang lahat ng bahay",
     "seeAllCount_one": "Tingnan ang {{count}} bahay",
@@ -42,6 +46,8 @@
     "photoCredits": "Mga larawan:",
     "allAreas_one": "Tingnan ang {{count}} lugar",
     "allAreas_other": "Tingnan ang lahat ng {{count}} lugar",
+    "agentCities_one": "{{cities}} at {{count}} pang lungsod",
+    "agentCities_other": "{{cities}} at {{count}} pang lungsod",
     "agents": "Makipag-usap sa lokal na agent"
   },
   "search": {
@@ -537,6 +543,7 @@
     "title": "Magkano kaya maibebenta ang bahay mo?",
     "intro": "Ipadala ang address. Titingnan ng agent ang mga kamakailang benta sa malapit at tatawagan ka para sabihin ang tantiyang presyo.",
     "address": "Address ng bahay kasama ang lungsod at estado",
+    "addressExample": "12 Main St, San Jose, CA",
     "phone": "Numero ng telepono",
     "consentText": "Pumapayag akong matawagan o ma-text tungkol sa pagbebenta ng bahay na ito. Maaaring may bayad sa mensahe at data.",
     "submit": "Humingi ng presyo",
@@ -607,7 +614,6 @@
     "asTable": "Tingnan ang mga numero",
     "week": "Linggong nagsimula sa",
     "workload": "Mga buyer kada agent",
-    "workloadHint": "Mga bukas na mensahe lang. Pumili ng pangalan para makita ang mga ito.",
     "unassigned": "Wala pa",
     "waiting_one": "{{count}} naghihintay",
     "waiting_other": "{{count}} naghihintay",
@@ -624,8 +630,6 @@
     "teamWaiting_other": "{{count}} tao ang naghihintay sa team mo",
     "openInbox": "Sagutin sila",
     "clients": "Mga buyer na sasagutin",
-    "clientsHint": "Pinakabago muna.",
-    "allClients": "Tingnan sila sa inbox mo",
     "nextTours": "Mga susunod mong tour",
     "nextToursHint": "Pinakamalapit na petsa muna.",
     "allTours": "Tingnan ang lahat ng tour",
@@ -645,7 +649,8 @@
       "answered": "Nasagot",
       "toured": "May oras ng bisita",
       "bought": "Bumili"
-    }
+    },
+    "waited": "Naghihintay nang {{time}}"
   },
   "siteOverview": {
     "homes": "Mga ibinebentang bahay",
@@ -655,14 +660,12 @@
     "lockedHint": "Hindi makapag-log in",
     "weekly": "Mga bagong account kada linggo",
     "noMfaTitle": "Paalalahanan ang mga taong ito",
-    "noMfaList": "Wala pang two-step login.",
     "noMfaNone": "Naka-on ang two-step login ng lahat ng staff.",
     "brokeragesHint": "Pinakamaraming ibinebentang bahay muna. Pumili ng isa para makita ang mga tao nito.",
     "noMfa_zero": "Makakapagtrabaho ang lahat ng staff",
     "noMfa_one": "{{count}} staff ang hindi pa makapagtrabaho",
     "noMfa_other": "{{count}} staff ang hindi pa makapagtrabaho",
     "noMfaAction": "Tingnan kung sino",
-    "noMfaAll": "Tingnan ang lahat ng {{count}} tao",
     "allBrokerages": "Tingnan ang lahat ng {{count}} brokerage",
     "accountsThisWeek": "Mga bagong account ngayong linggo",
     "ready": "{{ready}} sa {{count}} staff ang puwede nang magtrabaho"
@@ -794,7 +797,11 @@
     "room": "Kuwarto",
     "roomLevel": "Palapag",
     "roomLength": "Haba (ft)",
-    "roomWidth": "Lapad (ft)"
+    "roomWidth": "Lapad (ft)",
+    "colHome": "Bahay",
+    "colMessages": "Mensahe",
+    "colSaves": "Save",
+    "colPrice": "Presyo at status"
   },
   "inbox": {
     "title": "Inbox",
@@ -1917,7 +1924,7 @@
   },
   "needs": {
     "label": "Kailangang ayusin",
-    "any": "Suri: wala",
+    "any": "Anumang kalagayan",
     "photos": "Walang litrato",
     "details": "Kulang ang detalye",
     "quiet": "Walang mensahe sa 30 araw",
@@ -2330,11 +2337,11 @@
   },
   "rooms": {
     "title": "Sukat ng mga kuwarto",
-    "intro": "Iisa ang iskala ng pagguhit sa bawat kuwarto.",
+    "intro": "Iisa ang iskala ng pagguhit sa bawat kuwarto. Isang talampakang parisukat ang bawat maliit na kahon.",
     "size": "{{length}} × {{width}} ft",
     "level": "Palapag {{number}}",
     "basement": "Basement",
-    "note": "Galing sa listing ang mga sukat at maaaring naka-round. Sukatin muna bago bumili ng muwebles.",
+    "note": "Pang-iskala lang ang mga muwebles at hindi kasama sa bahay. Hindi iginuhit ang mga pinto at bintana. Galing sa listing ang mga sukat at maaaring naka-round. Sukatin muna bago bumili ng muwebles.",
     "kinds": {
       "living_room": "Sala",
       "family_room": "Family room",

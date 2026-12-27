@@ -21,7 +21,8 @@
     "workspace": "管理",
     "accountMenu": "你的账户菜单",
     "language": "语言",
-    "languageNow": "语言：{{name}}"
+    "languageNow": "语言：{{name}}",
+    "viewSite": "查看网站"
   },
   "home": {
     "title": "找到你会爱上的家",
@@ -29,6 +30,9 @@
     "placeholder": "试试 San Jose 或 95112",
     "submit": "搜索房屋",
     "submitShort": "搜索",
+    "openHome": "查看此房屋",
+    "showHome": "显示 {{address}},{{price}}",
+    "showFirst": "返回第一张照片",
     "newest": "最新房屋",
     "seeAll": "查看全部房屋",
     "seeAllCount_other": "查看全部 {{count}} 套房屋",
@@ -39,6 +43,7 @@
     "areaHomes_other": "{{count}} 套，{{price}} 起",
     "photoCredits": "照片：",
     "allAreas_other": "查看全部 {{count}} 个地区",
+    "agentCities_other": "{{cities}} 及另外 {{count}} 个城市",
     "agents": "联系本地经纪人"
   },
   "search": {
@@ -520,6 +525,7 @@
     "title": "你的房屋能卖多少钱？",
     "intro": "把地址发给我们。经纪人会查看附近近期的成交情况，并打电话告诉你价格范围。",
     "address": "房屋地址，包括城市和州",
+    "addressExample": "12 Main St, San Jose, CA",
     "phone": "电话号码",
     "consentText": "我同意就出售这套房屋接受电话或短信联系。可能会产生短信和流量费用。",
     "submit": "索取估价",
@@ -590,7 +596,6 @@
     "asTable": "查看数字",
     "week": "周起始日",
     "workload": "各经纪人的买家",
-    "workloadHint": "仅计算未关闭的留言。选择姓名即可查看。",
     "unassigned": "暂无负责人",
     "waiting_other": "{{count}} 位等待中",
     "contacted_other": "{{count}} 位已联系",
@@ -603,8 +608,6 @@
     "teamWaiting_other": "{{count}} 人在等你的团队回复",
     "openInbox": "回复他们",
     "clients": "待回复的买家",
-    "clientsHint": "最新的在前。",
-    "allClients": "在收件箱中查看",
     "nextTours": "你接下来的看房安排",
     "nextToursHint": "最近的在前。",
     "allTours": "查看全部看房安排",
@@ -624,7 +627,8 @@
       "answered": "已收到回复",
       "toured": "已约看房",
       "bought": "已购买"
-    }
+    },
+    "waited": "已等 {{time}}"
   },
   "siteOverview": {
     "homes": "在售房屋",
@@ -634,13 +638,11 @@
     "lockedHint": "无法登录",
     "weekly": "每周新账户",
     "noMfaTitle": "提醒这些人",
-    "noMfaList": "尚未开启两步登录。",
     "noMfaNone": "所有员工都已开启两步登录。",
     "brokeragesHint": "在售房屋最多的在前。选择一家即可查看其人员。",
     "noMfa_zero": "所有员工都可以工作",
     "noMfa_other": "{{count}} 位员工还不能工作",
     "noMfaAction": "查看是谁",
-    "noMfaAll": "查看全部 {{count}} 人",
     "allBrokerages": "查看全部 {{count}} 家经纪公司",
     "accountsThisWeek": "本周新账户",
     "ready": "{{count}} 名员工中有 {{ready}} 名可以工作"
@@ -768,7 +770,11 @@
     "room": "房间",
     "roomLevel": "楼层",
     "roomLength": "长（英尺）",
-    "roomWidth": "宽（英尺）"
+    "roomWidth": "宽（英尺）",
+    "colHome": "房源",
+    "colMessages": "留言",
+    "colSaves": "收藏",
+    "colPrice": "价格和状态"
   },
   "inbox": {
     "title": "收件箱",
@@ -1865,7 +1871,7 @@
   },
   "needs": {
     "label": "待完善",
-    "any": "检查：关",
+    "any": "不限完善度",
     "photos": "缺少照片",
     "details": "信息不全",
     "quiet": "30 天无留言",
@@ -2264,11 +2270,11 @@
   },
   "rooms": {
     "title": "房间尺寸",
-    "intro": "所有房间按同一比例绘制。",
+    "intro": "所有房间按同一比例绘制，每个小方格为一平方英尺。",
     "size": "{{length}} × {{width}} 英尺",
     "level": "第 {{number}} 层",
     "basement": "地下室",
-    "note": "尺寸来自房源信息，可能经过取整。购买家具前请实地测量。",
+    "note": "家具仅用于展示比例，不随房出售，图中未画门窗。尺寸来自房源信息，可能经过取整。购买家具前请实地测量。",
     "kinds": {
       "living_room": "客厅",
       "family_room": "家庭活动室",

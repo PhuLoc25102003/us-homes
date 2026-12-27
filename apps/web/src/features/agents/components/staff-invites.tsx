@@ -70,7 +70,7 @@ export function StaffInvites() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <h2 className="font-display text-h1 font-light">{t('staff.title')}</h2>
+        <h2 className="font-display text-h2 font-light">{t('staff.title')}</h2>
         <InviteStaff />
       </div>
       {invites.isPending ? (
