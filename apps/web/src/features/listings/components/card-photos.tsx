@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Image from 'next/image';
-import { useRef, useState, type TouchEvent } from 'react';
+import { useRef, useState, type ComponentProps, type TouchEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 
@@ -63,18 +63,19 @@ export function CardPhotos({
   sizes,
   priority = false,
   className,
-}: {
+  ...props
+}: ComponentProps<'div'> & {
   photos: Photos;
   address: string;
   /** Mô tả của ảnh đang xem. Trống thì nói theo địa chỉ. */
   alt?: string;
   sizes: string;
   priority?: boolean;
-  className?: string;
 }) {
   const { t } = useTranslation();
   return (
     <div
+      {...props}
       {...swipe}
       className={cn('relative touch-pan-y overflow-hidden bg-surface-muted', className)}
     >

@@ -30,20 +30,27 @@ export function useHomeLink() {
 }
 
 /**
- * Nối ảnh của cùng một nhà giữa hai trang: bấm thẻ thì ảnh lớn dần thành ảnh đầu trang nhà. Hai chỗ cùng
- * tên trong một trang thì trình duyệt bỏ cả chuyển cảnh, nên thẻ chỉ mang tên khi vừa được bấm (`isOn`).
+ * Nối ảnh và giá của cùng một nhà giữa hai trang: bấm thẻ thì ảnh lớn dần thành ảnh đầu trang nhà, nhãn giá
+ * đi theo. Hai chỗ cùng tên trong một trang thì trình duyệt bỏ cả chuyển cảnh, nên thẻ chỉ mang tên khi vừa
+ * được bấm (`isOn`). Chiều ngược lại, lúc bấm Back: `photo-return.ts`.
  */
-export function HomePhotoTransition({
+export function HomeTransition({
+  part,
   id,
   isOn = true,
   children,
 }: {
+  part: 'photo' | 'price';
   id: string;
   isOn?: boolean;
   children: ReactNode;
 }) {
   return (
-    <ViewTransition name={isOn ? `home-photo-${id}` : undefined} share="home-photo" default="none">
+    <ViewTransition
+      name={isOn ? `home-${part}-${id}` : undefined}
+      share={`home-${part}`}
+      default="none"
+    >
       {children}
     </ViewTransition>
   );

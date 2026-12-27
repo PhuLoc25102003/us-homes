@@ -4,11 +4,12 @@ import type { ListingPhoto } from '@homes/shared';
 import { Images } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import { useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { returnPhoto, watchBack } from '../photo-return';
 import { CardPhotos, useCardPhotos } from './card-photos';
-import { HomePhotoTransition } from './home-photo-transition';
+import { HomeTransition } from './home-transition';
 import { PhotoArrow } from './photo-arrow';
 
 /** Chỉ tải khi khách mở xem ảnh. */
@@ -25,10 +26,20 @@ export function PhotoGallery({ listingId, photos, address }: Props) {
   const { t } = useTranslation();
   const [opened, setOpened] = useState<number | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const slides = useCardPhotos({ photoUrls: photos.map(({ url }) => url), coverPhotoUrl: null });
   const { index, go, wake } = slides;
   const count = photos.length;
   const cover = photos[index];
+  useLayoutEffect(() => {
+    const element = frame.current;
+    const stop = watchBack();
+    return () => {
+      stop();
+      // Lúc này ảnh vẫn còn trong trang nên đo được chỗ của nó.
+      if (element) returnPhoto(listingId, element);
+    };
+  }, [listingId]);
   if (!cover) return null;
 
   const open = (position: number, button: HTMLButtonElement) => {
@@ -63,8 +74,11 @@ export function PhotoGallery({ listingId, photos, address }: Props) {
 
   return (
     <div {...wake} className="relative grid gap-2 sm:grid-cols-3">
-      <HomePhotoTransition id={listingId}>
-        <div className="relative aspect-[3/2] overflow-hidden rounded-xl sm:col-span-2 sm:row-span-2">
+      <HomeTransition part="photo" id={listingId}>
+        <div
+          ref={frame}
+          className="relative aspect-[3/2] overflow-hidden rounded-xl sm:col-span-2 sm:row-span-2"
+        >
           {count > 1 ? (
             <>
               {opens(index, big)}
@@ -78,7 +92,7 @@ export function PhotoGallery({ listingId, photos, address }: Props) {
             big
           )}
         </div>
-      </HomePhotoTransition>
+      </HomeTransition>
       {next.map((position, slot) => (
         <div
           key={slot}

@@ -350,6 +350,8 @@ body {
   z-index: 50;
   height: 3px;
   background: var(--primary);
+  /* Viền sáng để thanh vẫn thấy rõ khi nằm trên ảnh tối. */
+  outline: 1px solid var(--surface);
   transform-origin: left;
   animation: route-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) 150ms both;
 }
@@ -761,9 +763,27 @@ div.maplibregl-map {
   z-index: 3;
 }
 
-::view-transition-group(.home-photo) {
+::view-transition-group(.home-photo),
+::view-transition-group(.home-price) {
   animation-duration: 480ms;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Hai đầu cắt ảnh khác nhau: phủ kín khung theo giữa ảnh thì hai bản trùng khít, không thấy bóng đôi. */
+::view-transition-image-pair(.home-photo) {
+  overflow: clip;
+  border-radius: var(--radius-xl);
+}
+
+::view-transition-old(.home-photo),
+::view-transition-new(.home-photo) {
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* Nhãn giá nằm trên ảnh suốt đường đi. */
+::view-transition-group(.home-price) {
+  z-index: 1;
 }
 
 /*

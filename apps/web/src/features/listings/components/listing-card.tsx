@@ -8,10 +8,11 @@ import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { cn, formatUsd } from '@/lib/utils';
 import { usePrefetchListing } from '../hooks';
+import { homePhoto } from '../photo-return';
 import { CardPhotos, PhotoSteps, useCardPhotos } from './card-photos';
-import { HomePhotoTransition, useHomeLink } from './home-photo-transition';
 import { HomeSpecs } from './home-specs';
 import { HomeTags } from './home-tags';
+import { HomeTransition, useHomeLink } from './home-transition';
 import { NextOpenHouse } from './open-houses';
 import { SaveButton } from './save-button';
 
@@ -53,6 +54,7 @@ export function ListingCard({
   const photoShape = cn('aspect-[4/3]', photoClassName);
   const photo = (
     <CardPhotos
+      {...homePhoto(listing.id)}
       photos={photos}
       address={address}
       sizes={sizes}
@@ -71,12 +73,14 @@ export function ListingCard({
         onNavigate={link.onNavigate}
         className="flex flex-1 flex-col rounded-xl outline-offset-4"
       >
-        <HomePhotoTransition id={listing.id} isOn={link.isOpened}>
+        <HomeTransition part="photo" id={listing.id} isOn={link.isOpened}>
           {photo}
-        </HomePhotoTransition>
-        <p className="relative -mt-6 ms-3 self-start rounded-full bg-surface px-4 py-1.5 text-h2 font-bold tracking-tight shadow-md transition-colors group-hover/card:bg-highlight group-hover/card:text-highlight-fg">
-          {formatUsd(listing.priceUsd)}
-        </p>
+        </HomeTransition>
+        <HomeTransition part="price" id={listing.id} isOn={link.isOpened}>
+          <p className="relative -mt-6 ms-3 self-start rounded-full bg-surface px-4 py-1.5 text-h2 font-bold tracking-tight shadow-md transition-colors group-hover/card:bg-highlight group-hover/card:text-highlight-fg">
+            {formatUsd(listing.priceUsd)}
+          </p>
+        </HomeTransition>
         <div className="flex flex-col gap-2 px-1 pt-3 pb-2">
           {monthlyUsd === undefined ? null : (
             <p className="font-medium text-primary">

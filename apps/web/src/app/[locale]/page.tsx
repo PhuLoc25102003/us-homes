@@ -43,8 +43,9 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
       </HomeHero>
       <div className="flex flex-col gap-22 pt-12 pb-22 lg:gap-34 lg:pt-20 lg:pb-34">
         <NearbyHomes areas={areas} />
-        <RecentHomes />
         <NewestHomes homes={newest} totalHomes={totalHomes} locale={locale} t={t} />
+        {/* Nằm dưới: xem một căn rồi bấm Back thì mục này mới hiện ra, không được đẩy hai mục trên. */}
+        <RecentHomes />
         {/* Một thành phố thì không cần danh sách. */}
         {areas.length > 1 ? (
           <AreaBrowser areas={areas} totalAreas={totalAreas} locale={locale} t={t} />

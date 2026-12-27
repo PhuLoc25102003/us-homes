@@ -915,6 +915,34 @@ test.describe('home page', () => {
   });
 });
 
+test('the photo flies back to its card after pressing Back', async ({ page }) => {
+  await page.goto('/');
+  const card = page.getByRole('region', { name: 'Newest homes' }).getByRole('article').first();
+  // Trỏ trước để Playwright cuộn xong rồi mới đo.
+  await card.getByRole('link').hover();
+  const before = await card.boundingBox();
+  await card.getByRole('link').click();
+  await expect(page).toHaveURL(/\/homes\/\w+/);
+  await settle(page);
+
+  // Bản sao của ảnh sống dưới nửa giây, nên ghi lại lúc nó xuất hiện.
+  await page.evaluate(() => {
+    new MutationObserver((changes) => {
+      for (const { addedNodes } of changes) {
+        const isPane = [...addedNodes].some(
+          (node) => node instanceof HTMLElement && node.style.clipPath.startsWith('inset('),
+        );
+        if (isPane) document.documentElement.dataset.flew = '';
+      }
+    }).observe(document.body, { childList: true });
+  });
+  await page.goBack();
+  await expect(page.locator('html[data-flew]')).toBeAttached();
+  await expect(page.locator('body > [style*="clip-path"]')).toHaveCount(0);
+  await expect(card.locator('[data-home-photo]')).toHaveCSS('opacity', '1');
+  expect(Math.abs((await card.boundingBox())!.y - before!.y)).toBeLessThan(4);
+});
+
 test('home search suggests places, and Enter without a choice searches everywhere', async ({
   page,
 }) => {
@@ -938,13 +966,13 @@ test('home search suggests places, and Enter without a choice searches everywher
   await expect(page.getByRole('option').first()).toBeVisible();
   await page.keyboard.press('Escape');
   await place.press('Enter');
-  await expect(page).toHaveURL(/\/homes\?city=&maxPrice=&beds=$/);
+  await expect(page).toHaveURL(/\/homes$/);
 
   await page.goto('/');
   await place.click();
   await austin.click();
   await page.getByRole('button', { name: 'Search homes' }).click();
-  await expect(page).toHaveURL(/\/homes\?city=Austin%2C\+TX&maxPrice=&beds=$/);
+  await expect(page).toHaveURL(/\/homes\?city=Austin%2C\+TX$/);
   await expect(page.getByRole('main').getByText('3 homes', { exact: true })).toBeVisible();
 });
 
@@ -991,13 +1019,15 @@ test('select lists open in place, work by keyboard and pass axe', async ({ page 
   await expect(price).toHaveText('$750,000');
   await expect(price).toBeFocused();
   await page.getByRole('button', { name: 'Search homes' }).click();
-  await expect(page).toHaveURL(/\/homes\?city=&maxPrice=750000&beds=$/);
+  await expect(page).toHaveURL(/\/homes\?maxPrice=750000$/);
 
   const sort = page.getByRole('combobox', { name: 'Sort' });
   // Mở danh sách thì phần còn lại ẩn với trình đọc màn hình, nên tìm tiêu đề bằng CSS.
   const title = page.locator('h1');
   // Khung chờ cũng có tiêu đề; đợi trang thật thay nó.
+  await expect(page.getByRole('main').getByRole('article').first()).toBeVisible();
   await expect(title).toHaveCount(1);
+  await settle(page);
   const before = await title.boundingBox();
   await sort.click();
   await expect(page.getByRole('option', { selected: true })).toBeVisible();

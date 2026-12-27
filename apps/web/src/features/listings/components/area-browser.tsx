@@ -7,6 +7,7 @@ import { localePath } from '@/lib/locale-path';
 import { routes } from '@/lib/routes';
 import { cn, formatUsd } from '@/lib/utils';
 import { areaPhoto } from '../area-photos';
+import { AreaPhotoTransition } from './area-photo-transition';
 import { PhotoCredits } from './photo-credits';
 
 const SHOWN = 4;
@@ -16,6 +17,13 @@ const COLUMNS: Record<number, string> = {
   2: 'lg:grid-cols-2',
   3: 'lg:grid-cols-3',
   4: 'lg:grid-cols-4',
+};
+
+/** Ảnh ngang phủ ô đứng nên tải rộng hơn bề ngang của ô. */
+const SIZES: Record<number, string> = {
+  2: '(min-width: 640px) 50vw, 100vw',
+  3: '(min-width: 1024px) 40vw, (min-width: 640px) 50vw, 100vw',
+  4: '(min-width: 1024px) 34vw, (min-width: 640px) 50vw, 100vw',
 };
 
 interface Props {
@@ -51,13 +59,17 @@ export function AreaBrowser({ areas, totalAreas, locale, t }: Props) {
               className="group/area relative flex h-[clamp(16rem,27vw,25rem)] flex-col justify-end overflow-hidden rounded-xl bg-brand p-5 text-on-scrim"
             >
               {photo ? (
-                <Image
-                  src={photo.src}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1024px) 40vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-700 group-hover/area:scale-[1.03]"
-                />
+                <AreaPhotoTransition area={{ state, city }}>
+                  <span className="absolute inset-0 overflow-hidden rounded-xl">
+                    <Image
+                      src={photo.src}
+                      alt=""
+                      fill
+                      sizes={SIZES[items.length] ?? SIZES[2]}
+                      className="object-cover transition-transform duration-700 group-hover/area:scale-[1.03]"
+                    />
+                  </span>
+                </AreaPhotoTransition>
               ) : null}
               <span className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-scrim/85 via-scrim/50 to-transparent" />
               <span className="relative font-display text-h1 font-light break-words">{city}</span>

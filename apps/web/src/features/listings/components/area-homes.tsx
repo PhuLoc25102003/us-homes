@@ -11,6 +11,7 @@ import { cn, formatUsd } from '@/lib/utils';
 import { areaPhoto } from '../area-photos';
 import type { Area } from '../queries';
 import { serializeSearch } from '../search-params';
+import { AreaPhotoTransition } from './area-photo-transition';
 import { ListingCard } from './listing-card';
 import { ListingGrid } from './listing-grid';
 import { PhotoCredits } from './photo-credits';
@@ -43,16 +44,18 @@ export function AreaHomes({ area, locale, t }: { area: Area; locale: Locale; t: 
         )}
       >
         {photo ? (
-          <div className="relative mt-6 aspect-square w-56 overflow-hidden rounded-2xl sm:w-72 lg:order-last lg:my-12 lg:w-full">
-            <Image
-              src={photo.src}
-              alt={t('listing.photoAlt', { address: area.cityPlace })}
-              fill
-              priority
-              sizes="(min-width: 1024px) 30rem, 18rem"
-              className="object-cover"
-            />
-          </div>
+          <AreaPhotoTransition area={{ state, city }}>
+            <div className="relative mt-6 aspect-square w-56 overflow-hidden rounded-2xl sm:w-72 lg:order-last lg:my-12 lg:w-full">
+              <Image
+                src={photo.src}
+                alt={t('listing.photoAlt', { address: area.cityPlace })}
+                fill
+                priority
+                sizes="(min-width: 1024px) 30rem, 18rem"
+                className="object-cover"
+              />
+            </div>
+          </AreaPhotoTransition>
         ) : null}
         <div className="flex min-w-0 flex-col items-start gap-6 self-stretch pt-4 pb-10 lg:gap-8 lg:pt-8 lg:pb-14">
           <AppLink
@@ -155,17 +158,19 @@ function OtherAreas({ areas, locale, t }: { areas: Area['others']; locale: Local
                 href={localePath(locale, routes.area(area.state, area.city))}
                 className="group/area flex items-center gap-4 sm:flex-col sm:items-stretch sm:gap-3"
               >
-                <span className="relative aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-lg bg-surface-muted sm:aspect-[3/2] sm:w-full">
-                  {photo ? (
-                    <Image
-                      src={photo.src}
-                      alt=""
-                      fill
-                      sizes="(min-width: 640px) 33vw, 112px"
-                      className="object-cover"
-                    />
-                  ) : null}
-                </span>
+                <AreaPhotoTransition area={area}>
+                  <span className="relative aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-lg bg-surface-muted sm:aspect-[3/2] sm:w-full">
+                    {photo ? (
+                      <Image
+                        src={photo.src}
+                        alt=""
+                        fill
+                        sizes="(min-width: 640px) 33vw, 112px"
+                        className="object-cover"
+                      />
+                    ) : null}
+                  </span>
+                </AreaPhotoTransition>
                 <span className="min-w-0">
                   <span className="block font-display text-h1 font-light break-words underline-offset-4 group-hover/area:underline">
                     {area.city}

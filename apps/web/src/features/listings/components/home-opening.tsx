@@ -1,19 +1,22 @@
 'use client';
 
 import Image, { getImageProps } from 'next/image';
-import { useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
 import { Button } from '@/components/ui/button';
 import { cn, formatUsd, formatUsdShort } from '@/lib/utils';
 import type { OpeningHome } from '../opening';
-import { HomePhotoTransition, useHomeLink } from './home-photo-transition';
+import { homePhoto } from '../photo-return';
+import { HomeTransition, useHomeLink } from './home-transition';
 
 /** Ảnh ngang phủ khung cao: màn dọc phải tải theo chiều cao, nếu không sẽ mờ. */
 const STAGE_SIZES = '(min-width: 1024px) 100vw, 60rem';
 const FRAME_SIZES = '8rem';
 /** Mạng chậm thì mở luôn, không bắt khách đợi ảnh lớn. */
 const PATIENCE_MS = 900;
+/** Tiêu đề và các khung chỉ trồi lên lần đầu; quay lại trang chủ thì đứng yên. */
+let hasRisen = false;
 
 /** Bức treo ở đầu trang: một căn nhà, hoặc `null` là ảnh phòng khách lúc mới mở trang. */
 type Picture = OpeningHome | null;
@@ -68,11 +71,16 @@ function loadStage(src: string) {
 export function HomeOpening({ homes, photoUrl }: { homes: OpeningHome[]; photoUrl: string }) {
   const { t } = useTranslation();
   const link = useHomeLink();
+  const [rise] = useState(() => (hasRisen ? undefined : 'rise-in'));
   const stage = useRef<HTMLDivElement>(null);
   /** Lần bấm mới nhất: ảnh của lần trước tải xong muộn thì bỏ qua. */
   const turn = useRef(0);
   const [layers, setLayers] = useState<Layer[]>([{ key: 0, picture: null }]);
   const [frames, setFrames] = useState<Picture[]>(homes);
+
+  useEffect(() => {
+    hasRisen = true;
+  }, []);
 
   const shown = layers.at(-1)?.picture ?? null;
   const urlOf = (picture: Picture) => picture?.photoUrl ?? photoUrl;
@@ -115,9 +123,9 @@ export function HomeOpening({ homes, photoUrl }: { homes: OpeningHome[]; photoUr
           );
           const isTop = index === layers.length - 1;
           return picture && isTop ? (
-            <HomePhotoTransition key={key} id={picture.id} isOn={link.isOpened}>
+            <HomeTransition key={key} part="photo" id={picture.id} isOn={link.isOpened}>
               {image}
-            </HomePhotoTransition>
+            </HomeTransition>
           ) : (
             <div key={key} className="contents">
               {image}
@@ -136,7 +144,8 @@ export function HomeOpening({ homes, photoUrl }: { homes: OpeningHome[]; photoUr
 
       <h1
         className={cn(
-          'rise-in relative px-5 pt-22 text-center font-display text-hero font-light text-balance text-on-scrim lg:px-32 lg:pt-30',
+          rise,
+          'relative px-5 pt-22 text-center font-display text-hero font-light text-balance text-on-scrim lg:px-32 lg:pt-30',
           shown && 'sr-only',
         )}
       >
@@ -170,8 +179,9 @@ export function HomeOpening({ homes, photoUrl }: { homes: OpeningHome[]; photoUr
           className="no-script:hidden pointer-events-none absolute inset-x-5 bottom-15 flex justify-center gap-2.5 [--focus:var(--highlight)] *:pointer-events-auto lg:inset-x-0 lg:bottom-22 lg:-mx-2 lg:flex-col lg:items-end lg:gap-3 lg:gutter"
         >
           {frames.map((picture, slot) => (
-            <li key={slot} className="rise-in w-full max-w-20 lg:w-24 lg:max-w-none xl:w-28">
+            <li key={slot} className={cn(rise, 'w-full max-w-20 lg:w-24 lg:max-w-none xl:w-28')}>
               <button
+                {...(picture && homePhoto(picture.id))}
                 type="button"
                 aria-label={
                   picture

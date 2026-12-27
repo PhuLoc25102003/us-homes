@@ -20,6 +20,7 @@ import { HomeLocation } from '@/features/listings/components/home-location';
 import { HomeNav } from '@/features/listings/components/home-nav';
 import { HomeNumbers } from '@/features/listings/components/home-numbers';
 import { HomeRooms } from '@/features/listings/components/home-rooms';
+import { HomeTransition } from '@/features/listings/components/home-transition';
 import { PhotoGallery } from '@/features/listings/components/photo-gallery';
 import { ShareButton } from '@/features/listings/components/share-button';
 import { OpenHouses } from '@/features/listings/components/open-houses';
@@ -153,14 +154,16 @@ export default async function ListingPage({ params }: Props) {
         <div className="flex min-w-0 flex-col gap-6">
           <header className="flex flex-col items-start">
             {/* Giá vắt trên mép ảnh, cùng kiểu với thẻ nhà. */}
-            <p
-              className={cn(
-                'relative z-1 rounded-full bg-surface px-5 py-2 text-h1 font-bold tracking-tight shadow-md sm:px-7 sm:py-3',
-                listing.photos.length > 0 && '-mt-13 ms-3 sm:-mt-15 sm:ms-6',
-              )}
-            >
-              {formatUsd(listing.priceUsd)}
-            </p>
+            <HomeTransition part="price" id={listing.id}>
+              <p
+                className={cn(
+                  'relative z-1 rounded-full bg-surface px-5 py-2 text-h1 font-bold tracking-tight shadow-md sm:px-7 sm:py-3',
+                  listing.photos.length > 0 && '-mt-13 ms-3 sm:-mt-15 sm:ms-6',
+                )}
+              >
+                {formatUsd(listing.priceUsd)}
+              </p>
+            </HomeTransition>
             <div className="mt-5 flex w-full items-start justify-between gap-4 sm:mt-6">
               <h1 className="min-w-0">
                 <span className="block font-display text-city font-light text-balance">
