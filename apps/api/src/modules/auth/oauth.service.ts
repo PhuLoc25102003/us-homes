@@ -119,8 +119,8 @@ export class OAuthService {
   }
 
   /**
-   * Email có tài khoản nhưng chưa xác minh thì không tự nối: người khác có thể đã đăng ký trước để
-   * chờ chủ thật đăng nhập vào.
+   * Email có tài khoản nhưng chưa xác minh thì không nối thẳng: người khác có thể đã đăng ký trước để
+   * chờ chủ thật đăng nhập vào. Chủ thật nhận lại tài khoản, mật khẩu cũ bị xoá.
    */
   private async signIn(provider: OAuthProvider, identity: OidcIdentity): Promise<SignInResult> {
     const { subject, isEmailVerified } = identity;
@@ -135,6 +135,8 @@ export class OAuthService {
 
     const displayName =
       displayNameSchema.safeParse(identity.name).data ?? email.slice(0, email.indexOf('@'));
+    const claimed = await this.users.claimUnverified({ email, displayName }, provider, subject);
+    if (claimed) return { account: claimed };
     const created = await this.users.createWithOAuth({ email, displayName }, provider, subject);
     return created ? { account: created } : { error: 'email_in_use' };
   }
