@@ -20,18 +20,34 @@ function photosOf(home: HomePhotos): string[] {
   return home.coverPhotoUrl ? [home.coverPhotoUrl] : [];
 }
 
-/** Ảnh đang xem của một thẻ, hay của ảnh lớn ở trang nhà. Đặt `wake` lên khung ngoài: chỉ tải ảnh kế tiếp khi khách để ý tới nhà đó. */
+/** Vuốt ngang để sang ảnh khác, đúng chiều đọc của trang. */
+export function useSwipe(go: (step: 1 | -1) => void) {
+  const touchX = useRef<number | null>(null);
+  return {
+    onTouchStart: ({ touches }: TouchEvent) => {
+      touchX.current = touches[0]?.clientX ?? null;
+    },
+    onTouchEnd: ({ changedTouches, currentTarget }: TouchEvent) => {
+      const moved = (changedTouches[0]?.clientX ?? 0) - (touchX.current ?? 0);
+      if (touchX.current === null || Math.abs(moved) < SWIPE_PX) return;
+      const isRtl = getComputedStyle(currentTarget).direction === 'rtl';
+      go(moved < 0 === isRtl ? -1 : 1);
+    },
+  };
+}
+
+/** Ảnh đang xem của một thẻ. Đặt `wake` lên khung ngoài: chỉ tải ảnh kế tiếp khi khách để ý tới nhà đó. */
 export function useCardPhotos(home: HomePhotos) {
   const photos = photosOf(home);
   const [index, setIndex] = useState(0);
   const [isAwake, setIsAwake] = useState(false);
-  const touchX = useRef<number | null>(null);
   const count = photos.length;
   const wake = () => setIsAwake(true);
   const go = (step: 1 | -1) => {
     wake();
-    setIndex((index + step + count) % count);
+    if (count > 1) setIndex((index + step + count) % count);
   };
+  const swipe = useSwipe(go);
   return {
     photos,
     index,
@@ -40,15 +56,10 @@ export function useCardPhotos(home: HomePhotos) {
     go,
     wake: { onPointerEnter: wake, onFocus: wake },
     swipe: {
-      onTouchStart: ({ touches }: TouchEvent) => {
+      ...swipe,
+      onTouchStart: (event: TouchEvent) => {
         wake();
-        touchX.current = touches[0]?.clientX ?? null;
-      },
-      onTouchEnd: ({ changedTouches, currentTarget }: TouchEvent) => {
-        const moved = (changedTouches[0]?.clientX ?? 0) - (touchX.current ?? 0);
-        if (touchX.current === null || count < 2 || Math.abs(moved) < SWIPE_PX) return;
-        const isRtl = getComputedStyle(currentTarget).direction === 'rtl';
-        go(moved < 0 === isRtl ? -1 : 1);
+        swipe.onTouchStart(event);
       },
     },
   };
@@ -113,7 +124,7 @@ export function PhotoSteps({
   address,
   className,
 }: {
-  photos: Photos;
+  photos: Pick<Photos, 'index' | 'go'> & { photos: { length: number } };
   address: string;
   className?: string;
 }) {

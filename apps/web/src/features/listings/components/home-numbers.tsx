@@ -1,39 +1,53 @@
 import type { ListingDetail } from '@homes/shared';
+import { Button } from '@/components/ui/button';
 import type { Translate } from '@/lib/i18n/server';
-import { formatNumber } from '@/lib/utils';
+import { formatNumber, formatUsd } from '@/lib/utils';
+import { HomeTransition } from './home-transition';
+import { PriceCut } from './price-cut';
+import { StageFact } from './stage';
 
-/** Các con số chính của căn nhà, trên dải nền thương hiệu ngay dưới địa chỉ. Số nào thiếu thì bỏ. Cột đủ rộng mới xếp một hàng. */
-export function HomeNumbers({ listing, t }: { listing: ListingDetail; t: Translate }) {
+const SHOWN = 4;
+
+/** Các con số khách hỏi đầu tiên, số nào thiếu thì con số sau lên thay. */
+function numbersOf(listing: ListingDetail, t: Translate) {
   const { type, beds, baths, sqft, lotSqft, yearBuilt, stories, garageSpaces } = listing;
   const isLand = type === 'land';
-  const numbers: [string, string | null][] = [
-    [t('compare.beds'), isLand ? null : String(beds)],
-    [t('compare.baths'), isLand ? null : String(baths)],
+  const numbers: [string, number | string | null][] = [
+    [t('compare.beds'), isLand ? null : beds],
+    [t('compare.baths'), isLand ? null : baths],
     [t('manage.fields.sqft'), sqft ? formatNumber(sqft) : null],
-    // Đất và nhà không ghi garage vẫn có số để lấp dải này.
-    [
-      t('manage.fields.lotSqft'),
-      lotSqft && (isLand || !garageSpaces) ? formatNumber(lotSqft) : null,
-    ],
-    [t('facts.garage'), garageSpaces ? String(garageSpaces) : null],
-    [t('facts.stories'), stories ? String(stories) : null],
-    [t('facts.yearBuilt'), yearBuilt ? String(yearBuilt) : null],
+    // Năm không có dấu phẩy ngăn hàng nghìn.
+    [t('facts.yearBuilt'), yearBuilt],
+    [t('manage.fields.lotSqft'), lotSqft ? formatNumber(lotSqft) : null],
+    [t('facts.garage'), garageSpaces],
+    [t('facts.stories'), stories],
   ];
+  return numbers.filter(([, value]) => value !== null && value !== '').slice(0, SHOWN);
+}
+
+/** Thanh trắng đè mép ảnh đầu trang: giá, vài con số chính và lối tới form liên hệ. */
+export function HomeNumbers({ listing, t }: { listing: ListingDetail; t: Translate }) {
   return (
-    <div className="@container w-full">
-      <dl className="on-brand grid w-full grid-cols-3 gap-x-4 gap-y-6 rounded-2xl bg-brand px-5 py-6 text-brand-fg sm:px-8 @min-[46rem]:auto-cols-auto @min-[46rem]:grid-flow-col @min-[46rem]:grid-cols-none @min-[46rem]:gap-0 @min-[46rem]:px-3 @min-[46rem]:py-7">
-        {numbers.map(([name, value]) =>
-          value ? (
-            <div
-              key={name}
-              className="flex min-w-0 flex-col-reverse justify-end gap-1 border-brand-border/50 @min-[46rem]:px-5 @min-[46rem]:not-first:border-s"
-            >
-              <dt className="text-small text-brand-muted">{name}</dt>
-              <dd className="font-display text-price font-light">{value}</dd>
-            </div>
-          ) : null,
-        )}
+    <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:gap-8 xl:gap-10">
+      <div>
+        <HomeTransition part="price" id={listing.id}>
+          <p className="w-fit text-price font-bold tracking-tight text-text">
+            {formatUsd(listing.priceUsd)}
+          </p>
+        </HomeTransition>
+        <PriceCut amount={listing.priceCutUsd} />
+      </div>
+      <dl className="grid grid-cols-2 gap-x-8 gap-y-4 sm:flex sm:justify-between lg:gap-x-6 xl:gap-x-10">
+        {numbersOf(listing, t).map(([label, value]) => (
+          <StageFact key={label} label={label}>
+            {value}
+          </StageFact>
+        ))}
       </dl>
+      {/* Màn hẹp đã có nút dính ở đáy. */}
+      <Button asChild className="min-h-15 px-6 font-semibold max-lg:hidden">
+        <a href="#contact">{t('contact.title')}</a>
+      </Button>
     </div>
   );
 }

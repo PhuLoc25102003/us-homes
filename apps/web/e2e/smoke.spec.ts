@@ -1440,6 +1440,14 @@ test('all photos open full screen, move with the keyboard and return focus', asy
   await page.getByRole('main').getByRole('button', { name: 'Next photo' }).first().click();
   await expect(page.getByText(/^2 of \d+$/).first()).toBeAttached();
   await page.getByRole('main').getByRole('button', { name: 'Previous photo' }).first().click();
+  await expect(page.getByText(/^1 of \d+$/).first()).toBeAttached();
+  // Bấm một khung nhỏ thì ảnh đó phủ đầu trang, địa chỉ lui đi để thấy trọn ảnh.
+  const frames = page.getByRole('list', { name: /^Photos of / });
+  await frames.getByRole('button', { name: /^Photo 3 of / }).click();
+  await expect(page.getByText(/^3 of \d+$/).first()).toBeAttached();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('opacity', '0');
+  await frames.getByRole('button', { name: /^Photo 1 of / }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('opacity', '1');
   await open.click();
   const viewer = page.getByRole('dialog');
   await expect(viewer.getByText(/^1 of \d+$/)).toBeVisible();
@@ -1609,7 +1617,14 @@ test('a home can be saved and a city opened from the landing page', async ({ pag
   await expect(page.getByRole('dialog')).toBeHidden();
 
   const areas = page.getByRole('region', { name: 'Browse by area' });
-  await areas.getByRole('link', { name: /^Seattle/ }).click();
+  const seattle = areas.getByRole('link', { name: /^Seattle/ });
+  // Rê tới một nơi thì ảnh nơi đó mở ra phủ cả dải, không chỉ ô của nó.
+  await seattle.hover();
+  await expect(areas.locator('[data-area-photo="/wa/seattle"]')).toHaveCSS(
+    'clip-path',
+    /^inset\(0px 4px round/,
+  );
+  await seattle.click();
   await expect(page).toHaveURL(/\/wa\/seattle$/);
 });
 

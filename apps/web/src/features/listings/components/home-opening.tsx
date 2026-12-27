@@ -1,67 +1,24 @@
 'use client';
 
-import Image, { getImageProps } from 'next/image';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import Image from 'next/image';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
 import { Button } from '@/components/ui/button';
 import { cn, formatUsd, formatUsdShort } from '@/lib/utils';
 import type { OpeningHome } from '../opening';
+import { usePhotoLayers } from '../photo-layers';
 import { homePhoto } from '../photo-return';
 import { HomeTransition, useHomeLink } from './home-transition';
 
 /** Ảnh ngang phủ khung cao: màn dọc phải tải theo chiều cao, nếu không sẽ mờ. */
 const STAGE_SIZES = '(min-width: 1024px) 100vw, 60rem';
 const FRAME_SIZES = '8rem';
-/** Mạng chậm thì mở luôn, không bắt khách đợi ảnh lớn. */
-const PATIENCE_MS = 900;
 /** Tiêu đề và các khung chỉ trồi lên lần đầu; quay lại trang chủ thì đứng yên. */
 let hasRisen = false;
 
 /** Bức treo ở đầu trang: một căn nhà, hoặc `null` là ảnh phòng khách lúc mới mở trang. */
 type Picture = OpeningHome | null;
-
-interface Layer {
-  key: number;
-  picture: Picture;
-  /** Chỗ của khung ảnh lúc bấm, để ảnh nở ra từ đó. Tấm đầu tiên không có. */
-  from?: CSSProperties;
-}
-
-/** Đo khung vừa bấm so với ảnh lớn: vùng nhìn thấy và tỉ lệ ảnh lúc bắt đầu nở. */
-function openFrom(stage: HTMLElement, frame: HTMLElement): CSSProperties {
-  const outer = stage.getBoundingClientRect();
-  const inner = frame.getBoundingClientRect();
-  const photo = frame.querySelector('img');
-  const [width, height] = [photo?.naturalWidth || 3, photo?.naturalHeight || 2];
-  // Hai ảnh đều `object-cover` và căn giữa, nên chỉ cần thu theo tỉ lệ này là trùng khít.
-  const cover = (box: DOMRect) => Math.max(box.width / width, box.height / height);
-  const edges = [
-    inner.top - outer.top,
-    outer.right - inner.right,
-    outer.bottom - inner.bottom,
-    inner.left - outer.left,
-  ];
-  const x = inner.left + inner.width / 2 - outer.left - outer.width / 2;
-  const y = inner.top + inner.height / 2 - outer.top - outer.height / 2;
-  return {
-    '--frame': `inset(${edges.map((edge) => `${edge}px`).join(' ')} round var(--radius-lg))`,
-    '--photo': `translate(${x}px, ${y}px) scale(${cover(inner) / cover(outer)})`,
-  } as CSSProperties;
-}
-
-const stageImage = (src: string) =>
-  getImageProps({ src, alt: '', fill: true, sizes: STAGE_SIZES }).props;
-
-/** Tải và giải nén sẵn ảnh lớn, để lúc nở ra không có khoảng trống. */
-function loadStage(src: string) {
-  const { srcSet, sizes, src: fallback } = stageImage(src);
-  const image = new window.Image();
-  image.sizes = sizes ?? '';
-  image.srcset = srcSet ?? '';
-  image.src = fallback;
-  return image.decode().catch(() => undefined);
-}
 
 /**
  * Ảnh đầu trang chủ và các khung nhỏ bên cạnh, mỗi khung là một căn đang bán. Bấm một khung thì ảnh rời
@@ -72,41 +29,29 @@ export function HomeOpening({ homes, photoUrl }: { homes: OpeningHome[]; photoUr
   const { t } = useTranslation();
   const link = useHomeLink();
   const [rise] = useState(() => (hasRisen ? undefined : 'rise-in'));
-  const stage = useRef<HTMLDivElement>(null);
-  /** Lần bấm mới nhất: ảnh của lần trước tải xong muộn thì bỏ qua. */
-  const turn = useRef(0);
-  const [layers, setLayers] = useState<Layer[]>([{ key: 0, picture: null }]);
+  const urlOf = (picture: Picture) => picture?.photoUrl ?? photoUrl;
+  const { stage, layers, load, show } = usePhotoLayers<Picture>(null, urlOf, STAGE_SIZES);
   const [frames, setFrames] = useState<Picture[]>(homes);
 
   useEffect(() => {
     hasRisen = true;
   }, []);
 
-  const shown = layers.at(-1)?.picture ?? null;
-  const urlOf = (picture: Picture) => picture?.photoUrl ?? photoUrl;
+  const shown = layers.at(-1)?.item ?? null;
 
   const open = async (slot: number, frame: HTMLElement) => {
     const picture = frames[slot];
     if (picture === undefined) return;
-    turn.current += 1;
-    const key = turn.current;
-    await Promise.race([
-      loadStage(urlOf(picture)),
-      new Promise((resolve) => setTimeout(resolve, PATIENCE_MS)),
-    ]);
-    if (key !== turn.current || !stage.current) return;
-    const from = openFrom(stage.current, frame);
-    // Tấm ngay trước nằm lại bên dưới cho tới khi tấm mới phủ kín.
-    setLayers([...layers.slice(-1), { key, picture, from }]);
-    setFrames(frames.with(slot, shown));
+    if (await show(picture, frame)) setFrames(frames.with(slot, shown));
   };
 
   return (
     <>
       <div ref={stage} className="absolute inset-0 overflow-hidden rounded-2xl bg-brand">
-        {layers.map(({ key, picture, from }, index) => {
+        {layers.map(({ key, item: picture, from }, index) => {
           const image = (
             <div
+              {...(picture && homePhoto(picture.id))}
               style={from}
               className={cn('absolute inset-0 overflow-hidden rounded-2xl', from && 'photo-opens')}
             >
@@ -192,8 +137,8 @@ export function HomeOpening({ homes, photoUrl }: { homes: OpeningHome[]; photoUr
                       })
                     : t('home.showFirst')
                 }
-                onPointerEnter={() => void loadStage(urlOf(picture))}
-                onFocus={() => void loadStage(urlOf(picture))}
+                onPointerEnter={() => void load(picture)}
+                onFocus={() => void load(picture)}
                 onClick={(event) => void open(slot, event.currentTarget)}
                 className="group/frame relative block aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-lg shadow-md ring-2 ring-on-scrim transition-[scale] duration-200 hover:scale-105"
               >
