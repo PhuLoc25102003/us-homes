@@ -107,6 +107,15 @@ export async function leaveBrokerage(
   return { listings: listings.count, leads: leads.count };
 }
 
+/** Đóng mọi phiên và bỏ mọi cách đăng nhập, khi tài khoản có thể do người khác tạo trước. */
+export async function dropLogins(tx: Prisma.TransactionClient, userId: string): Promise<void> {
+  const mine = { where: { userId } };
+  await tx.session.deleteMany(mine);
+  await tx.account.deleteMany(mine);
+  await tx.passkey.deleteMany(mine);
+  await tx.twoFactor.deleteMany(mine);
+}
+
 interface Access {
   role: UserSearch['role'];
   brokerageName: string | null;
@@ -517,6 +526,31 @@ export class UsersRepository extends BaseRepository {
       select: { id: true },
     });
     return user;
+  }
+
+  /**
+   * Google, Apple vừa xác nhận đây là chủ hộp thư, còn người đăng ký trước thì chưa: giao tài khoản
+   * cho chủ hộp thư, đặt lại tên và bỏ mọi cách vào cũ. Trả `null` nếu không có tài khoản như vậy.
+   */
+  claimUnverified(
+    { email, displayName }: Pick<AuthUser, 'email' | 'displayName'>,
+    provider: OAuthProvider,
+    subject: string,
+  ): Promise<Account | null> {
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.user.updateMany({
+        where: { email, deletedAt: null, emailVerified: false, role: 'BUYER' },
+        data: { displayName, emailVerified: true, mfaEnabled: false },
+      });
+      if (count === 0) return null;
+      const user = await tx.user.findUniqueOrThrow({ where: { email }, select: ACCOUNT_SELECT });
+      await dropLogins(tx, user.id);
+      await tx.account.create({
+        data: { userId: user.id, providerId: provider, accountId: subject },
+        select: { id: true },
+      });
+      return user;
+    });
   }
 
   /** Trả `null` nếu email đã có tài khoản. */

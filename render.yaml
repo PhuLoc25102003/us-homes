@@ -28,12 +28,13 @@ services:
         sync: false
       - key: API_PUBLIC_URL
         sync: false
-      # Chỉ cho demo: tài khoản mẫu vào được ngay, và không gửi mail ra ngoài.
+      # Chỉ cho demo: tài khoản mẫu vào được ngay.
       - key: STAFF_MFA_REQUIRED
         value: 'false'
+      # Nhập tay trong Render, nếu không thì mỗi lần đồng bộ blueprint sẽ ghi đè khoá thật.
       - key: SMTP_URL
-        value: smtp://localhost:1025
+        sync: false
       - key: MAIL_FROM
-        value: Homes <no-reply@localhost>
+        sync: false
       - key: FEATURE_FLAGS
         value: compareHomes

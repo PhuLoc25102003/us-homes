@@ -108,8 +108,38 @@ describe('đăng nhập bằng Google', () => {
     expect(oidc.tokenRequests.at(-1)?.get('code_verifier')).toBeTruthy();
   });
 
-  it('không nối vào tài khoản có cùng email nhưng chưa xác minh', async () => {
-    const owner = await createUser(app, { email: 'jane@example.com' });
+  it('tài khoản chưa xác minh về tay chủ email, người đăng ký trước mất mọi cách vào', async () => {
+    const squatter = await createUser(app, {
+      email: 'jane@example.com',
+      displayName: 'Not Jane',
+      mfaEnabled: true,
+    });
+    await prisma.account.create({
+      data: {
+        userId: squatter.id,
+        providerId: 'credential',
+        accountId: squatter.id,
+        password: 'old-hash',
+      },
+    });
+
+    const response = await signIn('google', JANE);
+    expect(locationOf(response)).toBe(`${WEB}/account/saved`);
+    expect(await prisma.user.findMany()).toMatchObject([
+      { id: squatter.id, displayName: 'Jane Doe', emailVerified: true, mfaEnabled: false },
+    ]);
+    expect(await prisma.account.findMany()).toMatchObject([
+      { userId: squatter.id, providerId: 'google', accountId: 'sub-1' },
+    ]);
+    await http().get('/api/v1/users/me').set('cookie', squatter.auth.cookie).expect(401);
+    await http().get('/api/v1/users/me').set('cookie', accessOf(response)!).expect(200);
+  });
+
+  it.each([
+    ['của nhân viên', { role: 'AGENT' as const }],
+    ['đã xoá', { deletedAt: new Date() }],
+  ])('không nhận lại tài khoản chưa xác minh %s', async (_name, data) => {
+    const owner = await createUser(app, { email: 'jane@example.com', ...data });
     const response = await signIn('google', JANE, { query: '?locale=es' });
     expect(locationOf(response)).toBe(`${WEB}/es/login?error=email_in_use`);
     expect(accessOf(response)).toBeUndefined();
