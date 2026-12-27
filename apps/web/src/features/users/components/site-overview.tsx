@@ -45,6 +45,7 @@ export function SiteOverviewPanel() {
         }}
         chart={
           <WeeklyChart
+            isLazy
             title={t('siteOverview.weekly')}
             series={[t('inbox.buyers'), t('account.staff')]}
             weeks={weeks.map(({ start, buyers, staff }) => ({ start, values: [buyers, staff] }))}

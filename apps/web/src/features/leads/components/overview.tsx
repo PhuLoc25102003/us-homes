@@ -68,6 +68,7 @@ export function OverviewPanel({ homes }: { homes: ReactNode }) {
         ]}
         chart={
           <WeeklyChart
+            isLazy
             title={t('overview.weekly')}
             series={[t('inbox.buyers'), t('inbox.sellers')]}
             weeks={weeks.map(({ start, buyers, sellers }) => ({
@@ -118,6 +119,7 @@ export function OverviewPanel({ homes }: { homes: ReactNode }) {
           <>
             <Funnel funnel={funnel} />
             <WeeklyChart
+              isLazy
               title={t('overview.viewsWeekly')}
               series={[t('report.views')]}
               weeks={weeks.map(({ start, views }) => ({ start, values: [views] }))}
