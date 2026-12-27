@@ -3,6 +3,7 @@ import type { AcceptStaffInviteInput, StaffRole } from '@homes/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { dropLogins } from '../users/users.repository';
 
 const INVITE_SELECT = {
   id: true,
@@ -112,13 +113,7 @@ export class StaffInvitesRepository extends BaseRepository {
         return { status: 'accepted', userId: user.id, ...job };
       }
       if (!account) return { status: 'needs-account' };
-      if (user) {
-        const mine = { where: { userId: user.id } };
-        await tx.session.deleteMany(mine);
-        await tx.account.deleteMany(mine);
-        await tx.passkey.deleteMany(mine);
-        await tx.twoFactor.deleteMany(mine);
-      }
+      if (user) await dropLogins(tx, user.id);
       const data = {
         ...job,
         displayName: account.displayName,

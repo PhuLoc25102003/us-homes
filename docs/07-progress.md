@@ -102,6 +102,7 @@ Theo `docs/09-tech-stack.md`.
 - [x] Turnstile widget ở form liên hệ, form bán nhà và đăng ký (#28).
 - [ ] Lấy khoá Turnstile thật theo `docs/08-deploy.md` (cần khách).
 - [x] Quên mật khẩu, xác minh email (#36).
+- [x] Google vào được tài khoản chưa xác minh email: chủ hộp thư nhận lại, mật khẩu cũ bị xoá.
 - [ ] Tạo tài khoản Resend và tên miền gửi mail theo `docs/08-deploy.md` (cần khách).
 - [x] CCPA: trang "Do Not Sell or Share" đọc Global Privacy Control (#44).
 - [x] Fair Housing: nhắc khi mô tả listing có từ ngữ dễ phân biệt, không chặn lưu (#20).

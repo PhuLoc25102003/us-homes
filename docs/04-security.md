@@ -116,7 +116,7 @@ Mã 6 số, dùng một lần, sống 10 phút, sai 3 lần thì huỷ, mã mớ
 
 - Nhận người dùng theo `subject`, không theo email.
 - Email phải được Google hoặc Apple xác minh.
-- Email đã có tài khoản **đã xác minh** thì nối vào tài khoản đó. Chưa xác minh thì không nối: người khác có thể đã đăng ký trước để chờ chủ thật. Chủ thật dùng quên mật khẩu để lấy lại.
+- Email đã có tài khoản **đã xác minh** thì nối vào tài khoản đó. Chưa xác minh thì người khác có thể đã đăng ký trước để chờ chủ thật, nên chủ thật nhận lại tài khoản: đặt lại tên, email thành đã xác minh, xoá mật khẩu, passkey, hai lớp và mọi phiên cũ. Muốn có mật khẩu lại thì dùng quên mật khẩu. Chỉ áp dụng cho `BUYER`; tài khoản nhân viên chưa xác minh hoặc đã xoá thì báo `email_in_use`.
 - Tài khoản tạo theo cách này luôn là `BUYER`.
 
 ### WebSocket báo tin mới

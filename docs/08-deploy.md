@@ -23,19 +23,19 @@ Gợi ý khởi đầu (đổi được): web trên Vercel, API trên Render ho�
 
 Địa chỉ `vercel.app` và `onrender.com` là hai trang khác nhau nên cookie phiên không đi qua được. Vì vậy web khai báo API nằm ở chính địa chỉ của web, và `next.config.ts` chuyển tiếp `/api/v1` sang Render (`lib/api-rewrite.ts`). Chỉ chuyển tiếp khi `NEXT_PUBLIC_API_URL` trùng origin với `SITE_URL` và có `API_INTERNAL_URL`.
 
-1. Render: New, Blueprint, chọn repo. `render.yaml` tạo database, API, khoá phiên và nạp dữ liệu mẫu (`prisma:seed:more`, cùng bộ nhà với máy local; chỉ thêm, không xoá). Hai ô được hỏi, `CORS_ORIGINS` và `API_PUBLIC_URL`, đều là địa chỉ web sẽ dùng, như `https://<tên>.vercel.app`, không có `/` ở cuối.
+1. Render: New, Blueprint, chọn repo. `render.yaml` tạo database, API, khoá phiên và nạp dữ liệu mẫu (`prisma:seed:more`, cùng bộ nhà với máy local; chỉ thêm, không xoá). Các ô được hỏi: `CORS_ORIGINS` và `API_PUBLIC_URL` đều là địa chỉ web sẽ dùng, như `https://<tên>.vercel.app`, không có `/` ở cuối; `SMTP_URL` và `MAIL_FROM` xem mục "Gửi mail", chưa có thì nhập `smtp://localhost:1025` và `Homes <no-reply@localhost>` (API chạy nhưng không mail nào tới nơi).
 2. Vercel: Root Directory `apps/web`, đặt `SITE_URL` và `NEXT_PUBLIC_API_URL` là địa chỉ web đó, `API_INTERNAL_URL` là địa chỉ `onrender.com` của API. Deploy sau khi API đã chạy.
 3. Địa chỉ web khác với dự tính thì sửa cả hai nơi rồi deploy lại.
 
 Rewrite không chở được WebSocket, nên trình duyệt mở đường báo tin mới thẳng tới `API_INTERNAL_URL`; `next.config.ts` tự điền, không cần thêm biến. Nơi khác muốn đổi địa chỉ này thì đặt `NEXT_PUBLIC_LIVE_URL`. Proxy đứng trước API phải cho WebSocket đi qua ở `/api/v1/live`.
 
-Giới hạn: API ngủ sau 15 phút không có ai dùng và mất khoảng một phút để dậy; database miễn phí hết hạn sau 30 ngày; không gửi mail nên khách không tự đăng ký được, dùng tài khoản mẫu trong `apps/api/prisma/seed.ts`; không tải ảnh lên được. Mật khẩu mẫu ai có mã nguồn cũng biết, nên không nhập dữ liệu thật của khách.
+Giới hạn: API ngủ sau 15 phút không có ai dùng và mất khoảng một phút để dậy; database miễn phí hết hạn sau 30 ngày; chưa đặt `SMTP_URL` thật thì không mail nào tới nơi, khách chỉ vào được bằng Google hoặc tài khoản mẫu trong `apps/api/prisma/seed.ts`; không tải ảnh lên được. Mật khẩu mẫu ai có mã nguồn cũng biết, nên không nhập dữ liệu thật của khách.
 
 ## Gửi mail (Resend)
 
 1. Tạo tài khoản ở [Resend](https://resend.com), thêm tên miền và đặt các bản ghi DNS họ đưa (SPF, DKIM).
 2. Tạo API key chỉ có quyền gửi.
-3. Đặt `SMTP_URL=smtps://resend:<API key>@smtp.resend.com:2465` và `MAIL_FROM=Homes <no-reply@<tên miền>>`. Cổng 2465 dùng được cả khi máy chủ chặn 465 và 587.
+3. Đặt `SMTP_URL=smtps://resend:<API key>@smtp.resend.com:2465` và `MAIL_FROM=Homes <no-reply@<tên miền>>`. Phải dùng cổng 2465: Render Free chặn 25, 465 và 587. Sửa ở API (Render, Environment), không phải ở Vercel. Chưa có tên miền thì `MAIL_FROM=Homes <onboarding@resend.dev>`, nhưng Resend chỉ cho gửi tới đúng email của tài khoản Resend.
 
 4. Đặt `MAIL_POSTAL_ADDRESS` là tên và địa chỉ bưu điện của công ty để bật email báo nhà mới và giảm giá. Để trống thì tính năng tắt và web không hiện nút.
 
