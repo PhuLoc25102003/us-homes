@@ -12,7 +12,7 @@ import { homePhoto } from '../photo-return';
 import { HomeTransition, useHomeLink } from './home-transition';
 
 /** Ảnh ngang phủ khung cao: màn dọc phải tải theo chiều cao, nếu không sẽ mờ. */
-const STAGE_SIZES = '(min-width: 1024px) 100vw, 60rem';
+const STAGE_SIZES = '(min-width: 1024px) 100vw, 37.5rem';
 const FRAME_SIZES = '8rem';
 /** Tiêu đề và các khung chỉ trồi lên lần đầu; quay lại trang chủ thì đứng yên. */
 let hasRisen = false;
@@ -60,6 +60,7 @@ export function HomeOpening({ homes, photoUrl }: { homes: OpeningHome[]; photoUr
                 alt=""
                 fill
                 priority={key === 0}
+                fetchPriority={key === 0 ? 'high' : undefined}
                 decoding={key === 0 ? undefined : 'sync'}
                 sizes={STAGE_SIZES}
                 className="object-cover"

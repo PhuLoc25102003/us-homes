@@ -467,6 +467,8 @@ div.maplibregl-map {
   & > img {
     transform: translateX(calc(var(--middle) - var(--at) * 100%));
     transition: transform var(--opening);
+    /* Giữ sẵn lớp ảnh trên card đồ hoạ: không có thì lần mở đầu tiên khựng hơn 100 ms. */
+    will-change: transform;
   }
 
   ul:has(li:hover, :focus-visible) li:not(:hover, :has(:focus-visible)) & {

@@ -13,13 +13,11 @@ import { returnPhoto, watchBack } from '../photo-return';
 import { PhotoSteps, useSwipe } from './card-photos';
 import { HomeTransition } from './home-transition';
 import { PhotoUnderlay } from './photo-underlay';
-import { Stage } from './stage';
+import { Stage, STAGE_SIZES } from './stage';
 
 /** Chỉ tải khi khách mở xem ảnh. */
 const PhotoViewer = dynamic(() => import('./photo-viewer'), { ssr: false });
 
-/** Ảnh ngang phủ khung cao: màn dọc phải tải theo chiều cao, nếu không sẽ mờ. */
-const SIZES = '(min-width: 1024px) 100vw, 37rem';
 const FRAMES = 4;
 
 interface Props {
@@ -54,7 +52,7 @@ export function HomeStage({ listingId, photos, address, children, bar }: Props) 
   const { stage, layers, load, show } = usePhotoLayers(
     0,
     (position) => photos[position]?.url ?? '',
-    SIZES,
+    STAGE_SIZES,
   );
 
   const goTo = (position: number, frame?: HTMLElement) => {
@@ -111,8 +109,9 @@ export function HomeStage({ listingId, photos, address, children, bar }: Props) 
                   // Chỉ ảnh đang xem có mô tả: `returnPhoto` cũng dựa vào đó.
                   alt={order === layers.length - 1 ? altOf(item) : ''}
                   fill
-                  sizes={SIZES}
+                  sizes={STAGE_SIZES}
                   priority={key === 0}
+                  fetchPriority={key === 0 ? 'high' : undefined}
                   decoding={key === 0 ? undefined : 'sync'}
                   className="object-cover"
                 />

@@ -14,6 +14,13 @@ interface Props {
   className?: string;
 }
 
+/**
+ * Cỡ ảnh phủ tấm. Khung dọc của điện thoại cắt ảnh ngang nên phải tải theo chiều cao, nếu không sẽ mờ; nhưng ảnh
+ * nằm dưới lớp phủ tối, không cần đủ từng điểm ảnh. Next chỉ báo tải sớm (`priority`), nên ảnh này phải kèm
+ * `fetchPriority="high"`, không thì nó đợi sau JavaScript.
+ */
+export const STAGE_SIZES = '(min-width: 1024px) 100vw, 33rem';
+
 const SHADE = 'absolute inset-0 -z-1 rounded-2xl bg-linear-to-b transition-opacity duration-500';
 
 /**

@@ -15,7 +15,7 @@ import { ListingCard } from './listing-card';
 import { ListingGrid } from './listing-grid';
 import { PhotoCredits } from './photo-credits';
 import { PhotoUnderlay } from './photo-underlay';
-import { Stage, StageFact } from './stage';
+import { Stage, STAGE_SIZES, StageFact } from './stage';
 
 /** Nội dung trang khu vực, dùng chung cho trang thành phố và trang ZIP. */
 export function AreaHomes({ area, locale, t }: { area: Area; locale: Locale; t: Translate }) {
@@ -54,7 +54,8 @@ export function AreaHomes({ area, locale, t }: { area: Area; locale: Locale; t: 
                   alt={t('listing.photoAlt', { address: area.cityPlace })}
                   fill
                   priority
-                  sizes="(min-width: 1024px) 100vw, 45rem"
+                  fetchPriority="high"
+                  sizes={STAGE_SIZES}
                   style={photoPosition(photo)}
                   className="object-cover"
                 />
@@ -106,9 +107,9 @@ export function AreaHomes({ area, locale, t }: { area: Area; locale: Locale; t: 
         {listings.length > 0 ? (
           <div className="flex flex-col gap-6">
             <ListingGrid>
-              {listings.map((home, index) => (
+              {listings.map((home) => (
                 <li key={home.id}>
-                  <ListingCard listing={home} priority={index === 0} />
+                  <ListingCard listing={home} />
                 </li>
               ))}
             </ListingGrid>
