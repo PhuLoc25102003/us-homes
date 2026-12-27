@@ -302,8 +302,11 @@ body {
   line-height: 1.55;
 }
 
-/* Trang mở đầu bằng ảnh bo góc: nền trắng hẳn. Giao diện tối giữ nền chung để thanh tìm nhà vẫn nổi. */
-:root:not([data-theme='dark']) body:has([data-full-bleed='inset']) {
+/*
+ * Trang mở đầu bằng ảnh bo góc: nền trắng hẳn. Trang nhà xếp nội dung trong các ô trắng (`data-sheets`) nên giữ
+ * nền chung; giao diện tối cũng vậy, để thanh trắng ở mép ảnh vẫn nổi.
+ */
+:root:not([data-theme='dark']) body:has([data-full-bleed='inset']:not([data-sheets])) {
   background: var(--surface);
 }
 
@@ -415,7 +418,7 @@ div.maplibregl-map {
   }
 }
 
-/* Ảnh rời khung nhỏ, nở ra phủ cả tấm lớn. Hai biến do `home-opening.tsx` đo lúc bấm. */
+/* Ảnh rời khung nhỏ, nở ra phủ cả tấm lớn. Hai biến do `photo-layers.ts` đo lúc bấm. */
 @keyframes photo-window {
   from {
     clip-path: var(--frame);
@@ -435,6 +438,65 @@ div.maplibregl-map {
   animation: photo-window 760ms cubic-bezier(0.5, 0, 0.1, 1) both;
   & > img {
     animation: photo-grows 760ms cubic-bezier(0.5, 0, 0.1, 1);
+  }
+}
+
+/*
+ * Dải khu vực ở trang chủ (`area-browser.tsx`). Mỗi ảnh rộng bằng cả dải nhưng lúc thường chỉ mở một ô đứng;
+ * rê tới thì ô mở ra phủ cả dải. Chỉ đổi vùng cắt và vị trí nên trang không phải xếp lại. Từ ô này sang ô
+ * khác: ảnh cũ nằm yên bên dưới (`steps` hạ nó xuống một tầng ngay) cho tới khi ảnh mới che kín.
+ */
+@utility area-window {
+  --slat: calc(100% / var(--count));
+  --before: calc(var(--slat) * var(--index) + 0.25rem);
+  --after: calc(100% - var(--slat) * (var(--index) + 1) + 0.25rem);
+  --middle: calc(var(--slat) * (var(--index) + 0.5));
+  --opening: 850ms cubic-bezier(0.6, 0, 0.1, 1);
+  z-index: 1;
+  border-radius: 0;
+  clip-path: inset(0 var(--after) 0 var(--before) round var(--radius-2xl));
+  transition:
+    clip-path var(--opening),
+    z-index 1700ms steps(2, jump-start);
+
+  &:dir(rtl) {
+    --middle: calc(100% - var(--slat) * (var(--index) + 0.5));
+    clip-path: inset(0 var(--before) 0 var(--after) round var(--radius-2xl));
+  }
+
+  & > img {
+    transform: translateX(calc(var(--middle) - var(--at) * 100%));
+    transition: transform var(--opening);
+  }
+
+  ul:has(li:hover, :focus-visible) li:not(:hover, :has(:focus-visible)) & {
+    transition:
+      clip-path 0s 850ms,
+      z-index 1700ms steps(2, jump-start);
+
+    & > img {
+      transition: transform 0s 850ms;
+    }
+  }
+
+  li:is(:hover, :has(:focus-visible)) & {
+    z-index: 3;
+    clip-path: inset(0 0.25rem round var(--radius-2xl));
+    transition: clip-path var(--opening);
+
+    & > img {
+      transform: none;
+      transition: transform var(--opening);
+    }
+  }
+}
+
+/* Tên các nơi khác lùi lại khi một nơi đang mở. */
+@utility area-words {
+  transition: opacity 400ms ease-out;
+
+  ul:has(li:hover, :focus-visible) li:not(:hover, :has(:focus-visible)) & {
+    opacity: 0.7;
   }
 }
 
@@ -758,14 +820,19 @@ div.maplibregl-map {
   animation: theme-open 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 
-/* Không tách header thành lớp riêng: nó sẽ nằm đè lên menu điện thoại đang mở. */
-[data-theme-changing] header {
+/* Không tách header và chữ đầu trang thành lớp riêng: chúng sẽ nằm đè lên menu điện thoại đang mở. */
+[data-theme-changing] :is(header, .stage-words, .stage-bar) {
   view-transition-name: none;
 }
 
 /* Header đứng yên, nằm trên trang cũ và trang mới khi sang trang. */
 ::view-transition-group(site-header) {
-  z-index: 3;
+  z-index: 5;
+}
+
+/* Trang mới được vẽ sau nên sẽ che ảnh đang bay, nếu không đưa ảnh lên trên. */
+::view-transition-group(.home-photo) {
+  z-index: 1;
 }
 
 ::view-transition-group(.home-photo),
@@ -786,9 +853,42 @@ div.maplibregl-map {
   object-fit: cover;
 }
 
-/* Nhãn giá nằm trên ảnh suốt đường đi. */
+/*
+ * Chữ và thanh trắng của đầu trang mở bằng ảnh (`stage.tsx`). Tách riêng để không bị ảnh đang bay che mất: đi
+ * thì tan trước, tới thì hiện khi ảnh gần vào chỗ. Hai trang đều có đầu trang kiểu này thì chữ khác nhau, nên
+ * không biến chữ này thành chữ kia: chữ cũ mất ngay, chữ mới hiện tại chỗ của nó.
+ */
+@utility stage-words {
+  view-transition-name: stage-words;
+  view-transition-class: stage;
+}
+
+@utility stage-bar {
+  view-transition-name: stage-bar;
+  view-transition-class: stage;
+}
+
+::view-transition-group(.stage) {
+  z-index: 3;
+  animation: none;
+}
+
+::view-transition-old(.stage) {
+  display: none;
+}
+
+::view-transition-old(.stage):only-child {
+  display: block;
+  animation: page-out 140ms ease-in both;
+}
+
+::view-transition-new(.stage) {
+  animation: page-in 420ms cubic-bezier(0.16, 1, 0.3, 1) 220ms both;
+}
+
+/* Giá nằm trên ảnh và trên thanh trắng suốt đường đi. */
 ::view-transition-group(.home-price) {
-  z-index: 1;
+  z-index: 4;
 }
 
 /*

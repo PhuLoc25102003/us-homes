@@ -14,4 +14,6 @@ Chỉ dùng cho bản mẫu. Thay bằng ảnh thật của khách trước khi 
 
 Chân trang (`site-footer.tsx`) dùng `photo-1600585154340-be6161a56a0c` (Unsplash License), đã chỉnh màu sang chạng vạng, chép về `apps/web/public/images/demo/house-dusk.jpg`.
 
+Từ ngày 27/12/2026 bốn thành phố đầu trong `area-photos.ts` (San Jose, Austin, Seattle, Miami) cũng dùng ảnh rộng lấy thẳng từ Unsplash, vì ảnh mở ra phủ hết bề ngang trang; bốn ảnh cũ `apps/web/public/images/areas/` không còn dùng.
+
 Ảnh của các thành phố khác trong `area-photos.ts` và ảnh nhà của `prisma:seed:more` lấy thẳng từ Unsplash (giấy phép Unsplash, không bắt buộc ghi tên); mã ảnh nằm ngay trong code.

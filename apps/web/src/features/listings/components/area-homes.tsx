@@ -1,20 +1,21 @@
 import { ChevronLeft } from 'lucide-react';
 import Image from 'next/image';
 import { AppLink } from '@/components/common/app-link';
-import { Fact } from '@/components/common/fact';
 import { Button } from '@/components/ui/button';
 import type { Locale } from '@/lib/i18n/config';
 import type { Translate } from '@/lib/i18n/server';
 import { localePath } from '@/lib/locale-path';
 import { routes } from '@/lib/routes';
-import { cn, formatUsd } from '@/lib/utils';
-import { areaPhoto } from '../area-photos';
+import { formatUsd } from '@/lib/utils';
+import { areaPhoto, photoPosition } from '../area-photos';
 import type { Area } from '../queries';
 import { serializeSearch } from '../search-params';
 import { AreaPhotoTransition } from './area-photo-transition';
 import { ListingCard } from './listing-card';
 import { ListingGrid } from './listing-grid';
 import { PhotoCredits } from './photo-credits';
+import { PhotoUnderlay } from './photo-underlay';
+import { Stage, StageFact } from './stage';
 
 /** Nội dung trang khu vực, dùng chung cho trang thành phố và trang ZIP. */
 export function AreaHomes({ area, locale, t }: { area: Area; locale: Locale; t: Translate }) {
@@ -36,62 +37,72 @@ export function AreaHomes({ area, locale, t }: { area: Area; locale: Locale; t: 
   const openHouses = listings.filter(({ nextOpenHouse }) => nextOpenHouse).length;
 
   return (
-    <div data-full-bleed="below-header" className="pb-16 lg:pb-24">
-      <header
-        className={cn(
-          'on-brand gutter',
-          photo && 'grid items-center gap-x-20 lg:grid-cols-[1fr_minmax(0,30rem)]',
-        )}
-      >
-        {photo ? (
-          <AreaPhotoTransition area={{ state, city }}>
-            <div className="relative mt-6 aspect-square w-56 overflow-hidden rounded-2xl sm:w-72 lg:order-last lg:my-12 lg:w-full">
-              <Image
-                src={photo.src}
-                alt={t('listing.photoAlt', { address: area.cityPlace })}
-                fill
-                priority
-                sizes="(min-width: 1024px) 30rem, 18rem"
-                className="object-cover"
-              />
+    <div data-full-bleed="inset" className="pb-16 lg:pb-24">
+      <Stage
+        className={photo ? 'min-h-[30rem] lg:min-h-[clamp(32rem,min(46vw,100svh-8rem),44rem)]' : ''}
+        photo={
+          photo ? (
+            <AreaPhotoTransition area={{ state, city }}>
+              <div className="absolute inset-0 overflow-hidden rounded-2xl bg-brand">
+                <PhotoUnderlay
+                  of="area"
+                  id={routes.area(state, city)}
+                  position={photoPosition(photo).objectPosition}
+                />
+                <Image
+                  src={photo.src}
+                  alt={t('listing.photoAlt', { address: area.cityPlace })}
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 100vw, 45rem"
+                  style={photoPosition(photo)}
+                  className="object-cover"
+                />
+              </div>
+            </AreaPhotoTransition>
+          ) : null
+        }
+        bar={
+          total > 0 ? (
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:gap-10">
+              <dl className="grid grid-cols-[1fr_auto_1fr] gap-x-5 text-text sm:flex sm:justify-between sm:gap-x-10 sm:whitespace-nowrap">
+                <StageFact label={t('agents.homesLabel')}>{total}</StageFact>
+                {lowest === null ? null : (
+                  <StageFact label={t('area.from')}>{formatUsd(lowest)}</StageFact>
+                )}
+                {openHouses > 0 ? (
+                  <StageFact label={t('area.openHouses')}>{openHouses}</StageFact>
+                ) : null}
+              </dl>
+              <div className="flex gap-2 max-lg:*:flex-1 max-sm:flex-col-reverse">
+                <Button asChild variant="ghost" className="lg:min-h-15">
+                  <AppLink href={searchPath}>{t('area.filterHomes')}</AppLink>
+                </Button>
+                <Button asChild className="px-6 font-semibold lg:min-h-15">
+                  <AppLink href={mapPath}>{t('area.map')}</AppLink>
+                </Button>
+              </div>
             </div>
-          </AreaPhotoTransition>
-        ) : null}
-        <div className="flex min-w-0 flex-col items-start gap-6 self-stretch pt-4 pb-10 lg:gap-8 lg:pt-8 lg:pb-14">
+          ) : null
+        }
+      >
+        <div className="max-lg:px-5 lg:-mx-2 lg:gutter">
           <AppLink
             href={localePath(locale, zip ? routes.area(state, city) : routes.areas)}
-            className="-ms-1 inline-flex min-h-11 items-center gap-1 text-brand-muted hover:text-brand-fg"
+            className="-ms-1 inline-flex min-h-11 items-center gap-1 hover:underline hover:underline-offset-4"
           >
             <ChevronLeft aria-hidden className="size-5" />
             {zip ? t('area.wholeCity', { place: area.cityPlace }) : t('area.allTitle')}
           </AppLink>
-          <h1 className="font-display text-city font-light text-balance break-words lg:mt-auto">
-            {t('area.title', { place: area.place })}
-          </h1>
-          {total > 0 ? (
-            <>
-              <dl className="flex w-full flex-wrap gap-x-10 gap-y-4 border-t border-brand-border pt-4">
-                <Fact label={t('agents.homesLabel')}>{total}</Fact>
-                {lowest === null ? null : <Fact label={t('area.from')}>{formatUsd(lowest)}</Fact>}
-                {openHouses > 0 ? <Fact label={t('area.openHouses')}>{openHouses}</Fact> : null}
-              </dl>
-              <div className="flex flex-wrap gap-3 max-sm:*:w-full">
-                <Button asChild variant="highlight">
-                  <AppLink href={mapPath}>{t('area.map')}</AppLink>
-                </Button>
-                <Button asChild variant="onBrand">
-                  <AppLink href={searchPath}>{t('area.filterHomes')}</AppLink>
-                </Button>
-              </div>
-            </>
-          ) : (
-            <p className="text-brand-muted">{t('search.emptyHint')}</p>
-          )}
-          <PhotoCredits photos={[photo]} />
         </div>
-      </header>
+        <h1 className="mt-3 px-5 text-center font-display text-section font-light text-balance break-words lg:mt-2 lg:px-24">
+          {t('area.title', { place: area.place })}
+        </h1>
+        {total > 0 ? null : <p className="mt-4 px-5 text-center">{t('search.emptyHint')}</p>}
+      </Stage>
+      <PhotoCredits photos={[photo]} className="gutter pt-4 text-text-muted" />
 
-      <div className="gutter mt-10 flex flex-col gap-12 lg:mt-16 lg:gap-20">
+      <div className="gutter mt-12 flex flex-col gap-12 lg:mt-16 lg:gap-20">
         {listings.length > 0 ? (
           <div className="flex flex-col gap-6">
             <ListingGrid>
@@ -159,13 +170,17 @@ function OtherAreas({ areas, locale, t }: { areas: Area['others']; locale: Local
                 className="group/area flex items-center gap-4 sm:flex-col sm:items-stretch sm:gap-3"
               >
                 <AreaPhotoTransition area={area}>
-                  <span className="relative aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-lg bg-surface-muted sm:aspect-[3/2] sm:w-full">
+                  <span
+                    data-area-photo={routes.area(area.state, area.city)}
+                    className="relative aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-lg bg-surface-muted sm:aspect-[3/2] sm:w-full"
+                  >
                     {photo ? (
                       <Image
                         src={photo.src}
                         alt=""
                         fill
                         sizes="(min-width: 640px) 33vw, 112px"
+                        style={photoPosition(photo)}
                         className="object-cover"
                       />
                     ) : null}

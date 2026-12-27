@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn, formatUsd } from '@/lib/utils';
-import type { AreaPhoto } from '../area-photos';
+import { photoPosition, type AreaPhoto } from '../area-photos';
 
 /** Tới chừng này nơi thì tải sẵn mọi ảnh; nhiều hơn chỉ tải ảnh của nơi đã xem, vì có thể có vài trăm. */
 const PRELOAD = 6;
@@ -63,6 +63,7 @@ export function AreaStage({ areas, active, sizes, className }: Props) {
                 sizes={sizes}
                 // Ảnh đầu tiên đứng ngay đầu trang nên tải trước mọi thứ khác.
                 priority={path === current && !previous}
+                style={photoPosition(photo)}
                 className="object-cover"
               />
             ) : null}
