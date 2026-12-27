@@ -102,7 +102,7 @@ export function FullScreenDialogContent({
     <DialogPrimitive.Portal>
       <DialogPrimitive.Content
         aria-describedby={undefined}
-        className={cn('on-brand fixed inset-0 z-40 flex flex-col', className)}
+        className={cn('modal-fade fixed inset-0 z-40 flex flex-col bg-bg text-text', className)}
         {...props}
       />
     </DialogPrimitive.Portal>

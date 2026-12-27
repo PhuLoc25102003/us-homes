@@ -21,7 +21,8 @@
     "workspace": "Espace de travail",
     "accountMenu": "Menu de votre compte",
     "language": "Langue",
-    "languageNow": "Langue : {{name}}"
+    "languageNow": "Langue : {{name}}",
+    "viewSite": "Voir le site"
   },
   "home": {
     "title": "Trouvez la maison qui vous plaira",
@@ -29,6 +30,9 @@
     "placeholder": "Essayez San Jose ou 95112",
     "submit": "Chercher des maisons",
     "submitShort": "Chercher",
+    "openHome": "Voir cette maison",
+    "showHome": "Afficher {{address}}, {{price}}",
+    "showFirst": "Revenir à la première photo",
     "newest": "Dernières maisons",
     "seeAll": "Voir toutes les maisons",
     "seeAllCount_one": "Voir {{count}} maison",
@@ -42,6 +46,8 @@
     "photoCredits": "Photos :",
     "allAreas_one": "Voir {{count}} secteur",
     "allAreas_other": "Voir les {{count}} secteurs",
+    "agentCities_one": "{{cities}} et {{count}} autre ville",
+    "agentCities_other": "{{cities}} et {{count}} autres villes",
     "agents": "Parlez à un agent du secteur"
   },
   "search": {
@@ -537,6 +543,7 @@
     "title": "À quel prix pourriez-vous vendre ?",
     "intro": "Envoyez l’adresse. Un agent étudie les ventes récentes du quartier et vous appelle avec une fourchette de prix.",
     "address": "Adresse de la maison, avec ville et État",
+    "addressExample": "12 Main St, San Jose, CA",
     "phone": "Numéro de téléphone",
     "consentText": "J’accepte d’être contacté par appel ou SMS au sujet de la vente de cette maison. Des frais de messages et de données peuvent s’appliquer.",
     "submit": "Demander un prix",
@@ -607,7 +614,6 @@
     "asTable": "Voir les chiffres",
     "week": "Semaine du",
     "workload": "Acheteurs par agent",
-    "workloadHint": "Messages ouverts seulement. Choisissez un nom pour les voir.",
     "unassigned": "Personne encore",
     "waiting_one": "{{count}} en attente",
     "waiting_other": "{{count}} en attente",
@@ -624,8 +630,6 @@
     "teamWaiting_other": "{{count}} personnes attendent votre équipe",
     "openInbox": "Leur répondre",
     "clients": "Acheteurs à qui répondre",
-    "clientsHint": "Les plus récents d’abord.",
-    "allClients": "Les voir dans la boîte de réception",
     "nextTours": "Vos prochaines visites",
     "nextToursHint": "Les plus proches d’abord.",
     "allTours": "Voir toutes les visites",
@@ -645,7 +649,8 @@
       "answered": "Ont reçu une réponse",
       "toured": "Ont fixé une visite",
       "bought": "Ont acheté"
-    }
+    },
+    "waited": "Attend depuis {{time}}"
   },
   "siteOverview": {
     "homes": "Maisons à vendre",
@@ -655,14 +660,12 @@
     "lockedHint": "Connexion impossible",
     "weekly": "Nouveaux comptes par semaine",
     "noMfaTitle": "Personnes à relancer",
-    "noMfaList": "Pas encore de connexion en deux étapes.",
     "noMfaNone": "Toute l’équipe a activé la connexion en deux étapes.",
     "brokeragesHint": "Les agences avec le plus de maisons à vendre d’abord. Choisissez-en une pour voir ses membres.",
     "noMfa_zero": "Toute l’équipe peut travailler",
     "noMfa_one": "{{count}} membre de l’équipe ne peut pas encore travailler",
     "noMfa_other": "{{count}} membres de l’équipe ne peuvent pas encore travailler",
     "noMfaAction": "Voir qui",
-    "noMfaAll": "Voir les {{count}} personnes",
     "allBrokerages": "Voir les {{count}} agences",
     "accountsThisWeek": "Nouveaux comptes cette semaine",
     "ready": "{{ready}} membres sur {{count}} peuvent travailler"
@@ -794,7 +797,11 @@
     "room": "Pièce",
     "roomLevel": "Niveau",
     "roomLength": "Longueur (pi)",
-    "roomWidth": "Largeur (pi)"
+    "roomWidth": "Largeur (pi)",
+    "colHome": "Maison",
+    "colMessages": "Messages",
+    "colSaves": "Favoris",
+    "colPrice": "Prix et statut"
   },
   "inbox": {
     "title": "Boîte de réception",
@@ -1917,7 +1924,7 @@
   },
   "needs": {
     "label": "À compléter",
-    "any": "Contrôle : désactivé",
+    "any": "Toutes les fiches",
     "photos": "Photos manquantes",
     "details": "Détails manquants",
     "quiet": "Aucun message en 30 jours",
@@ -2330,11 +2337,11 @@
   },
   "rooms": {
     "title": "Taille des pièces",
-    "intro": "Toutes les pièces sont à la même échelle.",
+    "intro": "Toutes les pièces sont à la même échelle. Chaque petit carreau représente un pied carré.",
     "size": "{{length}} × {{width}} pi",
     "level": "Niveau {{number}}",
     "basement": "Sous-sol",
-    "note": "Les mesures viennent de l’annonce et peuvent être arrondies. Mesurez avant d’acheter des meubles.",
+    "note": "Les meubles donnent seulement une idée de la taille et ne sont pas inclus. Les portes et les fenêtres ne sont pas dessinées. Les mesures viennent de l’annonce et peuvent être arrondies. Mesurez avant d’acheter des meubles.",
     "kinds": {
       "living_room": "Salon",
       "family_room": "Séjour",

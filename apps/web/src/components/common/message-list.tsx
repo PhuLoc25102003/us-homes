@@ -331,7 +331,6 @@ export function MessageSplit<T extends { id: string }>({
     typeof document === 'undefined' ? (side?.isHiddenAtFirst ?? false) : readSideHidden(),
   );
   const toggleSide = (isHidden: boolean) => {
-    focusOn.current = isHidden ? 'show-side' : 'hide-side';
     setIsSideHidden(isHidden);
     rememberSideHidden(isHidden);
   };
@@ -354,7 +353,12 @@ export function MessageSplit<T extends { id: string }>({
       ref={trackTop}
       className={cn(
         'grid gap-x-6 gap-y-4 xl:h-[max(28rem,calc(100dvh-var(--split-top,12rem)-2rem))] xl:grid-cols-[20rem_minmax(0,1fr)] xl:grid-rows-[auto_minmax(0,1fr)]',
-        side && !isSideHidden && '2xl:grid-cols-[20rem_minmax(0,1fr)_20rem]',
+        // Cột thứ ba khép về 0 chứ không bỏ hẳn, để bề ngang trượt mượt; lề âm nuốt khoảng hở còn lại.
+        side && '2xl:transition-[grid-template-columns,margin] 2xl:duration-400 2xl:ease-out',
+        side &&
+          (isSideHidden
+            ? '2xl:-me-6 2xl:grid-cols-[20rem_minmax(0,1fr)_0rem]'
+            : '2xl:grid-cols-[20rem_minmax(0,1fr)_20rem]'),
       )}
     >
       {tools ? (
@@ -457,20 +461,31 @@ export function MessageSplit<T extends { id: string }>({
                           {side.content(shown)}
                         </SheetContent>
                       </Dialog>
-                      {/* Cùng một nút, nhưng màn rộng thì mở lại cột thay vì mở ngăn. */}
-                      {isSideHidden ? (
-                        <Button
-                          ref={takeFocus('show-side')}
-                          variant="ghost"
-                          size="icon"
-                          aria-label={side.label}
-                          title={side.label}
-                          className="shrink-0 text-text-muted max-2xl:hidden"
-                          onClick={() => toggleSide(false)}
-                        >
-                          <PanelRightOpen aria-hidden className="size-5 rtl:-scale-x-100" />
-                        </Button>
-                      ) : null}
+                      {/* Màn rộng: cùng một nút vừa mở vừa đóng cột bên cạnh, không đặt đè lên thẻ khách. */}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={isSideHidden ? side.label : side.hideLabel}
+                        title={isSideHidden ? side.label : side.hideLabel}
+                        aria-expanded={!isSideHidden}
+                        className="shrink-0 text-text-muted max-2xl:hidden"
+                        onClick={() => toggleSide(!isSideHidden)}
+                      >
+                        <span aria-hidden className="grid *:[grid-area:1/1] rtl:-scale-x-100">
+                          <PanelRightOpen
+                            className={cn(
+                              'size-5 transition-opacity duration-300',
+                              !isSideHidden && 'opacity-0',
+                            )}
+                          />
+                          <PanelRightClose
+                            className={cn(
+                              'size-5 transition-opacity duration-300',
+                              isSideHidden && 'opacity-0',
+                            )}
+                          />
+                        </span>
+                      </Button>
                     </>
                   ) : null
                 }
@@ -486,23 +501,12 @@ export function MessageSplit<T extends { id: string }>({
                   className={cn(
                     FRAME,
                     'relative overflow-y-auto overscroll-contain scrollbar-gutter-stable quiet-scrollbar p-5 -outline-offset-3 max-2xl:hidden 2xl:col-start-3 2xl:row-span-2 2xl:row-start-1 2xl:min-h-0',
+                    // Giữ nguyên bề ngang và ghim vào mép cuối, nên chữ trong cột không xô lúc trượt.
+                    'w-80 justify-self-end transition-[opacity,translate,visibility] duration-400 ease-out',
                     // Ẩn chứ không gỡ, để ghi chú đang viết dở còn nguyên.
-                    isSideHidden && 'hidden',
+                    isSideHidden && 'invisible translate-x-8 opacity-0 rtl:-translate-x-8',
                   )}
                 >
-                  {isSideHidden ? null : (
-                    <Button
-                      ref={takeFocus('hide-side')}
-                      variant="ghost"
-                      size="icon"
-                      aria-label={side.hideLabel}
-                      title={side.hideLabel}
-                      className="absolute end-3 top-3 text-text-muted"
-                      onClick={() => toggleSide(true)}
-                    >
-                      <PanelRightClose aria-hidden className="size-5 rtl:-scale-x-100" />
-                    </Button>
-                  )}
                   {side.content(shown)}
                 </section>
               ) : null}

@@ -40,7 +40,7 @@ export default async function SavedPage({ params }: PageProps<'/[locale]/account
       <HydrationBoundary state={dehydrate(queryClient)}>
         <SavedHomes canCompare={canCompare} />
         <section aria-labelledby="saved-searches" className="mt-6 flex flex-col gap-2">
-          <h2 id="saved-searches" className="font-display text-h1 font-light">
+          <h2 id="saved-searches" className="font-display text-h1 font-light at-work:text-h2">
             {t('searches.title')}
           </h2>
           <SavedSearches />

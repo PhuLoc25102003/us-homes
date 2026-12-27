@@ -1,22 +1,14 @@
 import type { ListingArea } from '@homes/shared';
-import Image from 'next/image';
 import { AppLink } from '@/components/common/app-link';
 import type { Locale } from '@/lib/i18n/config';
 import type { Translate } from '@/lib/i18n/server';
 import { localePath } from '@/lib/locale-path';
 import { routes } from '@/lib/routes';
-import { cn, formatUsd } from '@/lib/utils';
 import { areaPhoto } from '../area-photos';
+import { AreaSkyline } from './area-skyline';
 import { PhotoCredits } from './photo-credits';
 
 const SHOWN = 4;
-
-/** Số cột trên màn rộng theo số thành phố, để hàng luôn đầy. */
-const COLUMNS: Record<number, string> = {
-  2: 'lg:grid-cols-2',
-  3: 'lg:grid-cols-3',
-  4: 'lg:grid-cols-4',
-};
 
 interface Props {
   areas: ListingArea[];
@@ -25,12 +17,12 @@ interface Props {
   t: Translate;
 }
 
-/** Vài thành phố nhiều nhà nhất, mỗi nơi một tấm ảnh. Còn lại ở trang `/areas`. */
+/** Vài thành phố nhiều nhà nhất (`AreaSkyline`), còn lại ở trang `/areas`. */
 export function AreaBrowser({ areas, totalAreas, locale, t }: Props) {
   const items = areas.slice(0, SHOWN).map((area) => ({ ...area, photo: areaPhoto(area) }));
   return (
-    <section aria-labelledby="areas-title" className="gutter">
-      <div className="mb-8 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+    <section aria-labelledby="areas-title">
+      <div className="gutter mb-8 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
         <h2 id="areas-title" className="font-display text-city font-light text-balance">
           {t('home.areas')}
         </h2>
@@ -43,32 +35,11 @@ export function AreaBrowser({ areas, totalAreas, locale, t }: Props) {
           </AppLink>
         ) : null}
       </div>
-      <ul className={cn('grid gap-5 sm:grid-cols-2', COLUMNS[items.length])}>
-        {items.map(({ state, city, count, minPriceUsd, photo }) => (
-          <li key={routes.area(state, city)}>
-            <AppLink
-              href={localePath(locale, routes.area(state, city))}
-              className="group/area relative flex h-[clamp(16rem,27vw,25rem)] flex-col justify-end overflow-hidden rounded-xl bg-brand p-5 text-on-scrim"
-            >
-              {photo ? (
-                <Image
-                  src={photo.src}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1024px) 40vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-700 group-hover/area:scale-[1.03]"
-                />
-              ) : null}
-              <span className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-scrim/85 via-scrim/50 to-transparent" />
-              <span className="relative font-display text-h1 font-light break-words">{city}</span>
-              <span className="relative">
-                {t('home.areaHomes', { count, price: formatUsd(minPriceUsd) })}
-              </span>
-            </AppLink>
-          </li>
-        ))}
-      </ul>
-      <PhotoCredits photos={items.map(({ photo }) => photo)} className="pt-4 text-text-muted" />
+      <AreaSkyline areas={items} />
+      <PhotoCredits
+        photos={items.map(({ photo }) => photo)}
+        className="gutter pt-4 text-text-muted"
+      />
     </section>
   );
 }

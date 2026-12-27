@@ -36,54 +36,50 @@ export function NewestHomes({ homes, totalHomes, locale, t }: Props) {
   );
 }
 
-const WIDE = 'lg:col-span-4';
-const NARROW = 'lg:col-span-2';
-
-/** Bề rộng từng ô trên lưới sáu cột, theo số nhà, để hàng nào cũng đầy. */
-const LAYOUTS: Record<number, string[]> = {
-  1: ['lg:col-span-6'],
-  2: [WIDE, NARROW],
-  3: [NARROW, NARROW, NARROW],
-  4: [WIDE, NARROW, NARROW, WIDE],
-  5: [WIDE, NARROW, NARROW, NARROW, NARROW],
+/** Các căn sau căn đầu, trên màn rộng: một hàng đầy, bốn căn thì bốn cột. */
+const COLUMNS: Record<number, string> = {
+  1: 'lg:grid-cols-1',
+  2: 'lg:grid-cols-2',
+  3: 'lg:grid-cols-3',
 };
 
+/** Căn mới nhất một ảnh rộng hết trang, các căn còn lại một hàng bên dưới. Điện thoại vuốt ngang hàng đó. */
 function Homes({ homes, t }: Pick<Props, 'homes' | 't'>) {
   if (!homes) {
     return <ErrorState title={t('search.errorTitle')} description={t('home.errorHint')} />;
   }
-  if (homes.length === 0) {
+  const [lead, ...rest] = homes;
+  if (!lead) {
     return <EmptyState title={t('home.emptyTitle')} description={t('home.emptyHint')} />;
   }
-  const layout = LAYOUTS[homes.length];
   return (
-    <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-6 lg:gap-y-13">
-      {homes.map((home, index) => (
-        <li
-          key={home.id}
+    <div className="flex flex-col gap-8 lg:gap-13">
+      <HomeCard
+        listing={lead}
+        photoClassName="sm:aspect-auto sm:h-[clamp(22rem,44vw,40rem)]"
+        sizes="(min-width: 1440px) 82rem, 92vw"
+      />
+      {rest.length > 0 ? (
+        <ul
           className={cn(
-            'min-w-0',
-            // Hai cột mà số nhà lẻ: căn đầu chiếm cả hàng.
-            index === 0 && homes.length % 2 === 1 && 'sm:max-lg:col-span-2',
-            layout?.[index],
+            'grid gap-x-6 gap-y-10 sm:grid-cols-2',
+            COLUMNS[rest.length] ?? 'lg:grid-cols-4',
+            'max-sm:-mx-(--gutter) max-sm:flex max-sm:snap-x max-sm:scroll-px-(--gutter) max-sm:gap-5 max-sm:overflow-x-auto max-sm:px-(--gutter) max-sm:py-1 max-sm:[scrollbar-width:none]',
           )}
         >
-          {/* Năm nhà thì ba căn cuối là hàng nhỏ. */}
-          <HomeItem home={home} isLead={homes.length < 5 || index < 2} />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function HomeItem({ home, isLead }: { home: ListingCard; isLead: boolean }) {
-  return isLead ? (
-    <HomeCard
-      listing={home}
-      photoClassName="lg:aspect-auto lg:h-[clamp(23.75rem,39vw,36.25rem)]"
-      sizes="(min-width: 1024px) 60vw, 100vw"
-    />
-  ) : (
-    <HomeCard listing={home} />
+          {rest.map((home) => (
+            <li
+              key={home.id}
+              className="min-w-0 max-sm:w-[min(20rem,80vw)] max-sm:shrink-0 max-sm:snap-start"
+            >
+              <HomeCard
+                listing={home}
+                sizes={`(min-width: 1024px) ${Math.ceil(100 / rest.length)}vw, (min-width: 640px) 50vw, 80vw`}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
   );
 }

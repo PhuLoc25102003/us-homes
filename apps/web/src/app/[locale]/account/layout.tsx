@@ -29,11 +29,12 @@ export default async function AccountLayout({ children }: LayoutProps<'/[locale]
     <SeedMe user={user}>
       <div
         data-full-bleed={isWork ? 'wide' : 'below-header'}
+        data-workspace={isWork ? '' : undefined}
         className={cn(
           // Cao tới sát chân trang, để cột menu không bị cụt khi trang ngắn trên màn hình cao.
           'grid min-h-[70vh] flex-1 content-start print:block print:min-h-0 print:p-0',
           isWork
-            ? 'px-4 py-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:content-stretch lg:overflow-x-clip lg:p-0'
+            ? 'px-4 py-5 lg:grid-cols-[auto_minmax(0,1fr)] lg:content-stretch lg:overflow-x-clip lg:p-0'
             : 'gutter gap-x-16 py-8 lg:py-12 lg:has-data-side-nav:grid-cols-[13rem_minmax(0,1fr)]',
         )}
       >
@@ -43,10 +44,11 @@ export default async function AccountLayout({ children }: LayoutProps<'/[locale]
         <div
           data-work-area
           className={cn(
-            'flex min-w-0 flex-col gap-6 lg:gap-8',
+            'flex min-w-0 flex-col gap-6',
             // Nền kín và nằm trên cột menu, để che phần tên khi menu thu gọn.
-            isWork &&
-              'lg:relative lg:z-1 lg:border-s lg:border-border lg:bg-bg lg:p-8 print:border-0 print:p-0 2xl:px-10',
+            isWork
+              ? 'lg:relative lg:z-1 lg:border-s lg:border-border lg:bg-bg lg:px-8 lg:py-6 print:border-0 print:p-0 2xl:px-10'
+              : 'lg:gap-8',
           )}
         >
           {children}

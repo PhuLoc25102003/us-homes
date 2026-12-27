@@ -823,6 +823,44 @@ test.describe('home page', () => {
     await expect.poll(async () => (await request.get('/')).headers()['x-nextjs-cache']).toBe('HIT');
   });
 
+  test('a framed home opens at the top of the page, swaps back, and leads to its page', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const frames = page
+      .getByRole('list', { name: 'Homes for sale' })
+      .getByRole('button', { name: /^Show / });
+    const first = page.getByRole('button', { name: 'Back to the first photo' });
+    const link = page.getByRole('link', { name: 'See this home' });
+    const count = await frames.count();
+    expect(count).toBeGreaterThan(1);
+    const name = (await frames.first().getAttribute('aria-label'))!;
+    // Bấm trước khi JS gắn xong thì không có tác dụng.
+    await expect(async () => {
+      await frames.first().press('Enter');
+      await expect(link).toBeVisible({ timeout: 1500 });
+    }).toPass();
+    // Ảnh phòng khách về nằm trong khung vừa bấm, và con trỏ bàn phím vẫn ở đó.
+    await expect(first).toBeFocused();
+    await expect(frames).toHaveCount(count - 1);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await settle(page);
+    const { violations } = await new AxeBuilder({ page }).include('main').analyze();
+    expect(
+      violations.filter((v) => /serious|critical/.test(v.impact ?? '')).map((v) => v.id),
+    ).toEqual([]);
+
+    await first.press('Enter');
+    await expect(link).toBeHidden();
+    await expect(frames.first()).toHaveAttribute('aria-label', name);
+
+    await frames.first().click();
+    await link.click();
+    await expect(page).toHaveURL(/\/homes\/\w+/);
+    const street = name.replace('Show ', '').split(',')[0]!;
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(street);
+  });
+
   test('shows the agents and the licensed brokerage', async ({ page }) => {
     await page.goto('/');
     const agents = page.getByRole('region', { name: 'Talk to a local agent' });
@@ -877,6 +915,45 @@ test.describe('home page', () => {
   });
 });
 
+test('the photo flies back to its card after pressing Back', async ({ page }) => {
+  await page.goto('/');
+  const card = page.getByRole('region', { name: 'Newest homes' }).getByRole('article').first();
+  // Trỏ trước để Playwright cuộn xong rồi mới đo.
+  await card.getByRole('link').hover();
+  const before = await card.boundingBox();
+  await card.getByRole('link').click();
+  await expect(page).toHaveURL(/\/homes\/\w+/);
+  await settle(page);
+
+  // Ảnh lớn chưa tải xong thì không có gì để bay về; máy CI tải chậm hơn.
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [...document.querySelectorAll<HTMLImageElement>('main img:not([alt=""])')].some(
+          (image) => image.naturalWidth > 0 && image.getBoundingClientRect().top < 100,
+        ),
+      ),
+    )
+    .toBe(true);
+
+  // Bản sao của ảnh sống dưới nửa giây, nên ghi lại lúc nó xuất hiện.
+  await page.evaluate(() => {
+    new MutationObserver((changes) => {
+      for (const { addedNodes } of changes) {
+        const isPane = [...addedNodes].some(
+          (node) => node instanceof HTMLElement && node.style.clipPath.startsWith('inset('),
+        );
+        if (isPane) document.documentElement.dataset.flew = '';
+      }
+    }).observe(document.body, { childList: true });
+  });
+  await page.goBack();
+  await expect(page.locator('html[data-flew]')).toBeAttached();
+  await expect(page.locator('body > [style*="clip-path"]')).toHaveCount(0);
+  await expect(card.locator('[data-home-photo]')).toHaveCSS('opacity', '1');
+  expect(Math.abs((await card.boundingBox())!.y - before!.y)).toBeLessThan(4);
+});
+
 test('home search suggests places, and Enter without a choice searches everywhere', async ({
   page,
 }) => {
@@ -900,13 +977,13 @@ test('home search suggests places, and Enter without a choice searches everywher
   await expect(page.getByRole('option').first()).toBeVisible();
   await page.keyboard.press('Escape');
   await place.press('Enter');
-  await expect(page).toHaveURL(/\/homes\?city=&maxPrice=&beds=$/);
+  await expect(page).toHaveURL(/\/homes$/);
 
   await page.goto('/');
   await place.click();
   await austin.click();
   await page.getByRole('button', { name: 'Search homes' }).click();
-  await expect(page).toHaveURL(/\/homes\?city=Austin%2C\+TX&maxPrice=&beds=$/);
+  await expect(page).toHaveURL(/\/homes\?city=Austin%2C\+TX$/);
   await expect(page.getByRole('main').getByText('3 homes', { exact: true })).toBeVisible();
 });
 
@@ -953,13 +1030,15 @@ test('select lists open in place, work by keyboard and pass axe', async ({ page 
   await expect(price).toHaveText('$750,000');
   await expect(price).toBeFocused();
   await page.getByRole('button', { name: 'Search homes' }).click();
-  await expect(page).toHaveURL(/\/homes\?city=&maxPrice=750000&beds=$/);
+  await expect(page).toHaveURL(/\/homes\?maxPrice=750000$/);
 
   const sort = page.getByRole('combobox', { name: 'Sort' });
   // Mở danh sách thì phần còn lại ẩn với trình đọc màn hình, nên tìm tiêu đề bằng CSS.
   const title = page.locator('h1');
   // Khung chờ cũng có tiêu đề; đợi trang thật thay nó.
+  await expect(page.getByRole('main').getByRole('article').first()).toBeVisible();
   await expect(title).toHaveCount(1);
+  await settle(page);
   const before = await title.boundingBox();
   await sort.click();
   await expect(page.getByRole('option', { selected: true })).toBeVisible();
@@ -1344,6 +1423,12 @@ test('every city with homes is listed by state and opens its own page', async ({
   await expect(page).toHaveURL(/\/areas$/);
   await expect(page.getByRole('heading', { level: 2, name: 'Texas' })).toBeVisible();
   await expectAccessible(page);
+  // Rê tới nơi nào thì ảnh lớn đổi sang nơi đó.
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: /^Miami/ })
+    .hover();
+  await expect(page.locator('[data-area-stage] [data-area-photo="/fl/miami"]')).toBeVisible();
   await page
     .getByRole('main')
     .getByRole('link', { name: /^Austin/ })
@@ -1372,6 +1457,14 @@ test('all photos open full screen, move with the keyboard and return focus', asy
   await page.getByRole('main').getByRole('button', { name: 'Next photo' }).first().click();
   await expect(page.getByText(/^2 of \d+$/).first()).toBeAttached();
   await page.getByRole('main').getByRole('button', { name: 'Previous photo' }).first().click();
+  await expect(page.getByText(/^1 of \d+$/).first()).toBeAttached();
+  // Bấm một khung nhỏ thì ảnh đó phủ đầu trang, địa chỉ lui đi để thấy trọn ảnh.
+  const frames = page.getByRole('list', { name: /^Photos of / });
+  await frames.getByRole('button', { name: /^Photo 3 of / }).click();
+  await expect(page.getByText(/^3 of \d+$/).first()).toBeAttached();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('opacity', '0');
+  await frames.getByRole('button', { name: /^Photo 1 of / }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('opacity', '1');
   await open.click();
   const viewer = page.getByRole('dialog');
   await expect(viewer.getByText(/^1 of \d+$/)).toBeVisible();
@@ -1380,6 +1473,16 @@ test('all photos open full screen, move with the keyboard and return focus', asy
   await expect(viewer.getByText(/^2 of \d+$/)).toBeVisible();
   await viewer.getByRole('button', { name: 'Previous photo' }).click();
   await expect(viewer.getByText(/^1 of \d+$/)).toBeVisible();
+  // Bấm một ảnh trong lưới thì nhảy tới ảnh đó; mũi tên ở ảnh đầu quay về ảnh cuối.
+  await viewer.getByRole('listitem').nth(2).getByRole('button').click();
+  await expect(viewer.getByText(/^3 of \d+$/)).toBeVisible();
+  await viewer.getByRole('listitem').first().getByRole('button').click();
+  await expect(viewer.getByText(/^1 of \d+$/)).toBeVisible();
+  await viewer.getByRole('button', { name: 'Previous photo' }).click();
+  await expect(viewer.getByRole('listitem').last().getByRole('button')).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
   await page.keyboard.press('Escape');
   await expect(viewer).toHaveCount(0);
   await expect(open).toBeFocused();
@@ -1541,7 +1644,15 @@ test('a home can be saved and a city opened from the landing page', async ({ pag
   await expect(page.getByRole('dialog')).toBeHidden();
 
   const areas = page.getByRole('region', { name: 'Browse by area' });
-  await areas.getByRole('link', { name: /^Seattle/ }).click();
+  const seattle = areas.getByRole('link', { name: /^Seattle/ });
+  // Rê tới một nơi thì ảnh nơi đó mở ra phủ cả dải; chưa rê tới thì ảnh chưa tải.
+  const photo = areas.locator('[data-area-photo="/wa/seattle"]');
+  await expect(photo).toBeHidden();
+  await seattle.hover();
+  await expect(photo).toBeVisible();
+  // Đưa chuột lên ảnh thì vẫn là nơi đó, và bấm vào ảnh cũng mở nơi đó.
+  await expect(photo).toHaveCSS('z-index', '3');
+  await seattle.click();
   await expect(page).toHaveURL(/\/wa\/seattle$/);
 });
 

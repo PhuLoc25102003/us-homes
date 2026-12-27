@@ -68,6 +68,7 @@ export function OverviewPanel({ homes }: { homes: ReactNode }) {
         ]}
         chart={
           <WeeklyChart
+            isLazy
             title={t('overview.weekly')}
             series={[t('inbox.buyers'), t('inbox.sellers')]}
             weeks={weeks.map(({ start, buyers, sellers }) => ({
@@ -102,20 +103,15 @@ export function OverviewPanel({ homes }: { homes: ReactNode }) {
                 : t('overview.replyHint', { count: REPLY_TIME_DAYS }),
           },
         ]}
-      />
+      >
+        {agents ? <Workload {...agents} /> : <WaitingClients />}
+      </FocusBand>
       {/* Phần trống không hiện. */}
       <OverviewColumns
         lists={
           <>
             {dueLeads > 0 ? <DueClients /> : null}
-            {agents ? (
-              <Workload {...agents} />
-            ) : (
-              <>
-                <WaitingClients />
-                <NextTours />
-              </>
-            )}
+            {agents ? null : <NextTours />}
             {homes}
           </>
         }
@@ -123,6 +119,7 @@ export function OverviewPanel({ homes }: { homes: ReactNode }) {
           <>
             <Funnel funnel={funnel} />
             <WeeklyChart
+              isLazy
               title={t('overview.viewsWeekly')}
               series={[t('report.views')]}
               weeks={weeks.map(({ start, views }) => ({ start, values: [views] }))}

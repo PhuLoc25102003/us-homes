@@ -1,14 +1,15 @@
 'use client';
 
 import { OVERVIEW_ROWS, type Lead, type Thread } from '@homes/shared';
-import type { ReactNode } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccountError } from '@/components/common/account-error';
+import { FocusList, FocusRow } from '@/components/common/focus-band';
 import { ListPanel, PanelRow } from '@/components/common/list-panel';
-import { LocalTime } from '@/components/common/local-time';
 import { LoadingState } from '@/components/common/state-views';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDay, formatVisit } from '@/lib/format-day';
+import { formatDuration } from '@/lib/format-duration';
 import { routes } from '@/lib/routes';
 import { useLocale } from '@/lib/use-locale';
 import { useLocalePath } from '@/lib/use-locale-path';
@@ -77,23 +78,51 @@ function ClientPanel<T extends Lead | Thread>({
 /** Các căn khách này hỏi, gọn trong một dòng. */
 const homesOf = ({ leads }: Thread) => leads.map(({ listing }) => listing.addressLine).join(', ');
 
-/** Khách mua chưa được trả lời, mới nhất trước. */
+/** Khối đầu trang đứng cạnh biểu đồ, nên chỉ vừa chừng này người. */
+const WAITING_ROWS = 3;
+
+const MINUTE = 60_000;
+const everyMinute = (onChange: () => void) => {
+  const timer = setInterval(onChange, MINUTE);
+  return () => clearInterval(timer);
+};
+
+/** Đã chờ bao lâu. Giờ ở server và ở máy người xem lệch nhau, nên chỉ tính ở trình duyệt. */
+function Waited({ since }: { since: string }) {
+  const { t } = useTranslation();
+  const locale = useLocale();
+  const time = useSyncExternalStore(
+    everyMinute,
+    () => formatDuration((Date.now() - new Date(since).getTime()) / MINUTE, locale),
+    () => null,
+  );
+  return time ? t('overview.waited', { time }) : null;
+}
+
+/**
+ * Khách mua chưa được trả lời, mới nhất trước, trong khối tối đầu trang của agent. Không đọc được thì để trống:
+ * câu mở đầu và nút ở ngay đó vẫn dẫn tới đúng danh sách.
+ */
 export function WaitingClients() {
   const { t } = useTranslation();
   const toPath = useLocalePath();
+  const query = useThreads({ status: 'new' });
+  if (query.isPending) return <Skeleton className="mt-5 h-40 w-full bg-brand-fg/10" />;
+  const clients = query.data?.pages[0]?.data ?? [];
+  if (clients.length === 0) return null;
   return (
-    <ClientPanel
-      title={t('overview.clients')}
-      hint={t('overview.clientsHint')}
-      href={`${toPath(routes.inbox)}?status=new`}
-      moreLabel={t('overview.allClients')}
-      query={useThreads({ status: 'new' })}
-      rowOf={(thread) => ({
-        ...thread,
-        address: homesOf(thread),
-        aside: <LocalTime value={thread.lastAt} dateOnly />,
-      })}
-    />
+    <FocusList title={t('overview.clients')}>
+      {clients.slice(0, WAITING_ROWS).map((thread) => (
+        <FocusRow
+          key={thread.id}
+          href={`${toPath(routes.inbox)}?status=new&message=${encodeURIComponent(thread.id)}`}
+          name={thread.name}
+          aside={<Waited since={thread.lastAt} />}
+        >
+          <p className="truncate text-small text-brand-muted">{homesOf(thread)}</p>
+        </FocusRow>
+      ))}
+    </FocusList>
   );
 }
 

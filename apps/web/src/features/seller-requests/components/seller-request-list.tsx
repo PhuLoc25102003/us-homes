@@ -178,7 +178,7 @@ function OwnerPanel({ request, viewer }: { request: SellerRequest; viewer: Viewe
   const { id, address, phone, hasAccount, home, agent, status, note, remindOn } = request;
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center gap-3 pe-12">
+      <div className="flex items-center gap-3 pe-12 2xl:pe-0">
         <HomeMark className="size-14" iconClass="size-6" />
         <div className="min-w-0">
           <p className="text-h3 font-semibold break-words">{address}</p>

@@ -22,7 +22,7 @@ import { AreaPicker } from './area-picker';
 import { ListingCard } from './listing-card';
 
 /** Đủ cho hàng thẻ nhà cao nhất. Trạng thái nào cũng cao bằng nhau nên không đẩy phần bên dưới. */
-const HEIGHT = 'min-h-[42rem] sm:min-h-[38.5rem]';
+const HEIGHT = 'min-h-[43rem] sm:min-h-[40.5rem] lg:min-h-[39.5rem]';
 const CARD = 'w-[min(20rem,80vw)] shrink-0';
 const [NEAR_MILES] = NEARBY_RADII_MILES;
 
@@ -53,11 +53,18 @@ const cityOf = (area: NearbyArea) => ('latitude' in area ? null : (area.city ?? 
  * Nhà gợi ý cho riêng từng người, có sẵn ngay khi mở trang và không bắt khách chọn gì. Muốn chỉnh thì có
  * nút đổi khu vực. Trang chủ là trang tĩnh nên phần này tải ở trình duyệt.
  */
-export function NearbyHomes({ areas }: { areas: ListingArea[] }) {
+export function NearbyHomes({
+  areas,
+  below,
+}: {
+  areas: ListingArea[];
+  /** Nhà ở phần ngay bên dưới, để hai phần không lặp nhau. */
+  below: string[];
+}) {
   const { t } = useTranslation();
   const toPath = useLocalePath();
   const { area, source, isPending, isError, refetch, meta, homes, closest, forget } =
-    useNearbyHomes(areas);
+    useNearbyHomes(areas, below);
   const title = useRef<HTMLHeadingElement>(null);
   const place = area && nameOf(area);
   const isStart = source === 'zone' || source === 'busy';
@@ -74,9 +81,9 @@ export function NearbyHomes({ areas }: { areas: ListingArea[] }) {
   return (
     <section
       aria-labelledby="nearby-title"
-      className={cn('gutter flex flex-col gap-y-6 lg:gap-y-8', HEIGHT)}
+      className={cn('-mb-4 flex flex-col gap-y-6 lg:-mb-6 lg:gap-y-8', HEIGHT)}
     >
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+      <div className="gutter flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
         <div className="min-w-0">
           <h2
             id="nearby-title"
@@ -100,7 +107,7 @@ export function NearbyHomes({ areas }: { areas: ListingArea[] }) {
           </Button>
         ) : null}
       </div>
-      {body()}
+      {isPending || !area || isError || isEmpty ? <div className="gutter">{body()}</div> : body()}
     </section>
   );
 
@@ -127,18 +134,16 @@ export function NearbyHomes({ areas }: { areas: ListingArea[] }) {
     }
     return (
       <ScrollRow
+        // Hàng thẻ chạy ra tới mép màn hình, căn đầu thẳng với tiêu đề.
         frameClassName="rounded-none"
-        // Nền trang chủ: trắng ở giao diện sáng, nền chung ở giao diện tối.
-        edgeClassName="from-surface dark:from-bg"
-        className="scroll-px-1 rounded-none"
+        discClassName="top-26"
+        className="scroll-px-(--gutter) rounded-none px-(--gutter)"
       >
         <ul className="flex gap-5">
           {homes.map(({ home, reason }) => (
             <li key={home.id} className={CARD}>
-              {/* Căn này có thể cũng nằm trong danh sách nhà mới nhất ngay bên dưới. */}
               <ListingCard
                 listing={home}
-                growsIntoPage={false}
                 sizes="20rem"
                 note={
                   <Why
@@ -245,7 +250,7 @@ function ChangeArea({ onForget }: { onForget?: () => void }) {
 function RowSkeleton({ label }: { label: string }) {
   return (
     <LoadingState label={label}>
-      <ul aria-hidden className="flex gap-5 overflow-hidden p-1">
+      <ul aria-hidden className="flex gap-5 overflow-hidden py-1">
         {[1, 2, 3, 4].map((key) => (
           <li key={key} className={CARD}>
             <Skeleton className="aspect-[4/3] rounded-xl" />

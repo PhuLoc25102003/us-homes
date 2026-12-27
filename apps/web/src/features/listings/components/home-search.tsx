@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import type { Locale } from '@/lib/i18n/config';
 import type { Translate } from '@/lib/i18n/server';
 import { localePath } from '@/lib/locale-path';
 import { routes } from '@/lib/routes';
 import { cn, formatUsd } from '@/lib/utils';
+import { HomeSearchForm } from './home-search-form';
 import { HomePlaceField } from './place-search';
 
 const MAX_PRICES = [500_000, 750_000, 1_000_000, 1_500_000, 2_000_000, 3_000_000];
@@ -30,13 +30,17 @@ function Segment({ id, label, children }: { id: string; label: string; children:
   );
 }
 
-/** Form HTML thường (GET) tới trang tìm kiếm: chạy cả khi chưa có JS. Tên ô khớp `searchParsers`. */
+/** Thanh tìm nhà ở trang chủ. Tên ô khớp `searchParsers`. */
 export function HomeSearch({ locale, t }: { locale: Locale; t: Translate }) {
   return (
-    <form
+    <HomeSearchForm
       action={localePath(locale, routes.homes)}
-      role="search"
-      className="flex items-center gap-0.5 rounded-full bg-surface p-2 text-text shadow-md"
+      submit={
+        <>
+          <span className="md:hidden">{t('home.submitShort')}</span>
+          <span className="max-md:hidden">{t('home.submit')}</span>
+        </>
+      }
     >
       <div className="min-w-0 flex-1 md:flex-[1.7]">
         <HomePlaceField labelClassName={LABEL} inputClassName={FIELD} />
@@ -65,10 +69,6 @@ export function HomeSearch({ locale, t }: { locale: Locale; t: Translate }) {
           ]}
         />
       </Segment>
-      <Button type="submit" className="min-h-15 shrink-0 px-5 font-semibold lg:px-7">
-        <span className="md:hidden">{t('home.submitShort')}</span>
-        <span className="max-md:hidden">{t('home.submit')}</span>
-      </Button>
-    </form>
+    </HomeSearchForm>
   );
 }

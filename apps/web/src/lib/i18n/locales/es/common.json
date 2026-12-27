@@ -21,7 +21,8 @@
     "workspace": "Gestión",
     "accountMenu": "Menú de tu cuenta",
     "language": "Idioma",
-    "languageNow": "Idioma: {{name}}"
+    "languageNow": "Idioma: {{name}}",
+    "viewSite": "Ver el sitio"
   },
   "home": {
     "title": "Encuentra la casa que te encantará",
@@ -29,6 +30,9 @@
     "placeholder": "Prueba San Jose o 95112",
     "submit": "Buscar casas",
     "submitShort": "Buscar",
+    "openHome": "Ver esta casa",
+    "showHome": "Mostrar {{address}}, {{price}}",
+    "showFirst": "Volver a la primera foto",
     "newest": "Casas recientes",
     "seeAll": "Ver todas las casas",
     "seeAllCount_one": "Ver {{count}} casa",
@@ -42,6 +46,8 @@
     "photoCredits": "Fotos:",
     "allAreas_one": "Ver {{count}} zona",
     "allAreas_other": "Ver las {{count}} zonas",
+    "agentCities_one": "{{cities}} y {{count}} ciudad más",
+    "agentCities_other": "{{cities}} y {{count}} ciudades más",
     "agents": "Habla con un agente de tu zona"
   },
   "search": {
@@ -537,6 +543,7 @@
     "title": "¿En cuánto se vendería tu casa?",
     "intro": "Envía la dirección. Un agente revisa las ventas recientes cercanas y te llama con un rango de precio.",
     "address": "Dirección de la casa con ciudad y estado",
+    "addressExample": "12 Main St, San Jose, CA",
     "phone": "Número de teléfono",
     "consentText": "Acepto que me contacten por llamada o mensaje de texto sobre la venta de esta casa. Pueden aplicarse tarifas de mensajes y datos.",
     "submit": "Pedir un precio",
@@ -607,7 +614,6 @@
     "asTable": "Ver los números",
     "week": "Semana del",
     "workload": "Compradores por agente",
-    "workloadHint": "Solo mensajes abiertos. Elige un nombre para verlos.",
     "unassigned": "Nadie todavía",
     "waiting_one": "{{count}} en espera",
     "waiting_other": "{{count}} en espera",
@@ -624,8 +630,6 @@
     "teamWaiting_other": "{{count}} personas esperan a tu equipo",
     "openInbox": "Responder",
     "clients": "Compradores por responder",
-    "clientsHint": "Primero los más recientes.",
-    "allClients": "Verlos en tu bandeja",
     "nextTours": "Tus próximas visitas",
     "nextToursHint": "Primero las más cercanas.",
     "allTours": "Ver todas las visitas",
@@ -645,7 +649,8 @@
       "answered": "Recibieron respuesta",
       "toured": "Fijaron visita",
       "bought": "Compraron"
-    }
+    },
+    "waited": "Espera: {{time}}"
   },
   "siteOverview": {
     "homes": "Casas en venta",
@@ -655,14 +660,12 @@
     "lockedHint": "No pueden iniciar sesión",
     "weekly": "Cuentas nuevas por semana",
     "noMfaTitle": "Recuérdaselo a estas personas",
-    "noMfaList": "Aún sin acceso en dos pasos.",
     "noMfaNone": "Todo el equipo tiene activado el acceso en dos pasos.",
     "brokeragesHint": "Primero las que tienen más casas en venta. Elige una para ver a su gente.",
     "noMfa_zero": "Todo el equipo puede trabajar",
     "noMfa_one": "{{count}} persona del equipo aún no puede trabajar",
     "noMfa_other": "{{count}} personas del equipo aún no pueden trabajar",
     "noMfaAction": "Ver quiénes",
-    "noMfaAll": "Ver a las {{count}} personas",
     "allBrokerages": "Ver las {{count}} agencias",
     "accountsThisWeek": "Cuentas nuevas esta semana",
     "ready": "{{ready}} de {{count}} personas del equipo pueden trabajar"
@@ -794,7 +797,11 @@
     "room": "Cuarto",
     "roomLevel": "Nivel",
     "roomLength": "Largo (ft)",
-    "roomWidth": "Ancho (ft)"
+    "roomWidth": "Ancho (ft)",
+    "colHome": "Casa",
+    "colMessages": "Mensajes",
+    "colSaves": "Guardadas",
+    "colPrice": "Precio y estado"
   },
   "inbox": {
     "title": "Mensajes",
@@ -1917,7 +1924,7 @@
   },
   "needs": {
     "label": "Por mejorar",
-    "any": "Revisión: ninguna",
+    "any": "Con o sin pendientes",
     "photos": "Sin fotos",
     "details": "Faltan datos",
     "quiet": "Sin mensajes en 30 días",
@@ -2330,11 +2337,11 @@
   },
   "rooms": {
     "title": "Tamaño de los cuartos",
-    "intro": "Todos los cuartos están dibujados a la misma escala.",
+    "intro": "Todos los cuartos están dibujados a la misma escala. Cada cuadrito es un pie cuadrado.",
     "size": "{{length}} × {{width}} ft",
     "level": "Nivel {{number}}",
     "basement": "Sótano",
-    "note": "Las medidas vienen del anuncio y pueden estar redondeadas. Mida antes de comprar muebles.",
+    "note": "Los muebles solo dan una idea del tamaño y no están incluidos. No se dibujan puertas ni ventanas. Las medidas vienen del anuncio y pueden estar redondeadas. Mida antes de comprar muebles.",
     "kinds": {
       "living_room": "Sala",
       "family_room": "Sala familiar",
