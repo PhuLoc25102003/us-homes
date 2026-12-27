@@ -81,10 +81,10 @@ export function AreaSkyline({ areas }: Props) {
                     aria-hidden
                     data-area-photo={routes.area(state, city)}
                     className={cn(
-                      'absolute inset-0 overflow-hidden rounded-xl bg-brand text-on-scrim lg:inset-x-2 lg:bottom-auto lg:h-(--stage) lg:rounded-2xl',
+                      'absolute inset-0 overflow-clip rounded-xl bg-brand text-on-scrim lg:inset-x-2 lg:bottom-auto lg:h-(--stage) lg:rounded-2xl',
                       isActive && 'lg:z-3',
                       isActive && previous !== null && 'lg:area-opens',
-                      index === previous && 'lg:z-2',
+                      index === previous && 'lg:area-covered lg:z-2',
                       !isActive && index !== previous && 'lg:invisible',
                       !isActive && !isAwake && 'lg:hidden',
                     )}

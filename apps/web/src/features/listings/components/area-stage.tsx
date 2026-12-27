@@ -60,7 +60,7 @@ export function AreaStage({ areas, active, className }: Props) {
                   'absolute inset-0 overflow-hidden rounded-2xl bg-brand',
                   isCurrent && 'z-3',
                   isCurrent && previous && 'area-opens',
-                  path === previous && 'z-2',
+                  path === previous && 'area-covered z-2',
                   !isCurrent && path !== previous && 'opacity-0',
                 )}
               >
