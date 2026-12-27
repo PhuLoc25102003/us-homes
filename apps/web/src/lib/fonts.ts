@@ -17,5 +17,11 @@ const hanken = Hanken_Grotesk({
   preload: false,
 });
 
+/**
+ * Đặt lên phần tử chỉ có chữ Latin, như tên thành phố Mỹ, để dùng Newsreader cả ở trang tiếng Trung, Hàn, Ả Rập
+ * (`font-(family-name:--font-newsreader)`).
+ */
+export const latinDisplay = newsreader.variable;
+
 /** Next tải font lúc build và tự phục vụ, nên CSP giữ `font-src 'self'`. */
 export const fontVariables = `${newsreader.variable} ${schibsted.variable} ${hanken.variable}`;

@@ -467,63 +467,66 @@ div.maplibregl-map {
 }
 
 /*
- * Dải khu vực ở trang chủ (`area-browser.tsx`). Mỗi ảnh rộng bằng cả dải nhưng lúc thường chỉ mở một ô đứng;
- * rê tới thì ô mở ra phủ cả dải. Chỉ đổi vùng cắt và vị trí nên trang không phải xếp lại. Từ ô này sang ô
- * khác: ảnh cũ nằm yên bên dưới (`steps` hạ nó xuống một tầng ngay) cho tới khi ảnh mới che kín.
+ * Dải thành phố ở trang chủ (`area-skyline.tsx`). Ảnh mới mở ra từ ngay trên tên của nó trong thanh trắng, rồi
+ * tên lớn mọc lên từ sau các toà nhà. Chỉ đổi vùng cắt và vị trí nên trang không phải xếp lại.
  */
-@utility area-window {
-  --slat: calc(100% / var(--count));
-  --before: calc(var(--slat) * var(--index) + 0.25rem);
-  --after: calc(100% - var(--slat) * (var(--index) + 1) + 0.25rem);
-  --middle: calc(var(--slat) * (var(--index) + 0.5));
-  --opening: 850ms cubic-bezier(0.6, 0, 0.1, 1);
-  z-index: 1;
-  border-radius: 0;
-  clip-path: inset(0 var(--after) 0 var(--before) round var(--radius-2xl));
-  transition:
-    clip-path var(--opening),
-    z-index 1700ms steps(2, jump-start);
+@keyframes area-opens {
+  from {
+    clip-path: inset(
+      0 calc(100% - 100% / var(--count) * (var(--index) + 1)) 0
+        calc(100% / var(--count) * var(--index)) round var(--radius-2xl)
+    );
+  }
+  to {
+    clip-path: inset(0 round var(--radius-2xl));
+  }
+}
+
+@keyframes area-opens-rtl {
+  from {
+    clip-path: inset(
+      0 calc(100% / var(--count) * var(--index)) 0
+        calc(100% - 100% / var(--count) * (var(--index) + 1)) round var(--radius-2xl)
+    );
+  }
+  to {
+    clip-path: inset(0 round var(--radius-2xl));
+  }
+}
+
+@utility area-opens {
+  animation: area-opens 800ms cubic-bezier(0.6, 0, 0.1, 1);
 
   &:dir(rtl) {
-    --middle: calc(100% - var(--slat) * (var(--index) + 0.5));
-    clip-path: inset(0 var(--before) 0 var(--after) round var(--radius-2xl));
+    animation-name: area-opens-rtl;
   }
+}
 
-  & > img {
-    transform: translateX(calc(var(--middle) - var(--at) * 100%));
-    transition: transform var(--opening);
-    /* Giữ sẵn lớp ảnh trên card đồ hoạ: không có thì lần mở đầu tiên khựng hơn 100 ms. */
-    will-change: transform;
+@keyframes area-name {
+  from {
+    opacity: 0;
+    transform: translateY(55%);
   }
+}
 
-  ul:has(li:hover, :focus-visible) li:not(:hover, :has(:focus-visible)) & {
-    transition:
-      clip-path 0s 850ms,
-      z-index 1700ms steps(2, jump-start);
+@utility area-name {
+  animation: area-name 1100ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+}
 
-    & > img {
-      transition: transform 0s 850ms;
-    }
-  }
-
-  li:is(:hover, :has(:focus-visible)) & {
-    z-index: 3;
-    clip-path: inset(0 0.25rem round var(--radius-2xl));
-    transition: clip-path var(--opening);
-
-    & > img {
-      transform: none;
-      transition: transform var(--opening);
+/* Lần đầu cuộn tới: tên nhô lên theo tay cuộn. Trình duyệt chưa có `view()` thì tên đứng sẵn ở chỗ của nó. */
+@utility area-rises {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: area-rises linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
     }
   }
 }
 
-/* Tên các nơi khác lùi lại khi một nơi đang mở. */
-@utility area-words {
-  transition: opacity 400ms ease-out;
-
-  ul:has(li:hover, :focus-visible) li:not(:hover, :has(:focus-visible)) & {
-    opacity: 0.7;
+@keyframes area-rises {
+  from {
+    transform: translateY(45%);
   }
 }
 

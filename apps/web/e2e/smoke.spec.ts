@@ -1628,12 +1628,13 @@ test('a home can be saved and a city opened from the landing page', async ({ pag
 
   const areas = page.getByRole('region', { name: 'Browse by area' });
   const seattle = areas.getByRole('link', { name: /^Seattle/ });
-  // Rê tới một nơi thì ảnh nơi đó mở ra phủ cả dải, không chỉ ô của nó.
+  // Rê tới một nơi thì ảnh nơi đó mở ra phủ cả dải; chưa rê tới thì ảnh chưa tải.
+  const photo = areas.locator('[data-area-photo="/wa/seattle"]');
+  await expect(photo).toBeHidden();
   await seattle.hover();
-  await expect(areas.locator('[data-area-photo="/wa/seattle"]')).toHaveCSS(
-    'clip-path',
-    /^inset\(0px 4px round/,
-  );
+  await expect(photo).toBeVisible();
+  // Đưa chuột lên ảnh thì vẫn là nơi đó, và bấm vào ảnh cũng mở nơi đó.
+  await expect(photo).toHaveCSS('z-index', '3');
   await seattle.click();
   await expect(page).toHaveURL(/\/wa\/seattle$/);
 });

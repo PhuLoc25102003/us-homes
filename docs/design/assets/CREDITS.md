@@ -16,4 +16,6 @@ Chân trang (`site-footer.tsx`) dùng `photo-1600585154340-be6161a56a0c` (Unspla
 
 Từ ngày 27/12/2026 bốn thành phố đầu trong `area-photos.ts` (San Jose, Austin, Seattle, Miami) cũng dùng ảnh rộng lấy thẳng từ Unsplash, vì ảnh mở ra phủ hết bề ngang trang; bốn ảnh cũ `apps/web/public/images/areas/` không còn dùng.
 
+`apps/web/public/images/skylines/*.webp` là lớp che (chỉ có kênh trong suốt) tự làm từ chính các ảnh thành phố ở trên: phần trời bị khoét đi để tên thành phố nằm sau các toà nhà (`area-skyline.tsx`).
+
 Ảnh của các thành phố khác trong `area-photos.ts` và ảnh nhà của `prisma:seed:more` lấy thẳng từ Unsplash (giấy phép Unsplash, không bắt buộc ghi tên); mã ảnh nằm ngay trong code.
