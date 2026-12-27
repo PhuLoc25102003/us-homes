@@ -2336,11 +2336,11 @@
   },
   "rooms": {
     "title": "Tamaño de los cuartos",
-    "intro": "Todos los cuartos están dibujados a la misma escala.",
+    "intro": "Todos los cuartos están dibujados a la misma escala. Cada cuadrito es un pie cuadrado.",
     "size": "{{length}} × {{width}} ft",
     "level": "Nivel {{number}}",
     "basement": "Sótano",
-    "note": "Las medidas vienen del anuncio y pueden estar redondeadas. Mida antes de comprar muebles.",
+    "note": "Los muebles solo dan una idea del tamaño y no están incluidos. No se dibujan puertas ni ventanas. Las medidas vienen del anuncio y pueden estar redondeadas. Mida antes de comprar muebles.",
     "kinds": {
       "living_room": "Sala",
       "family_room": "Sala familiar",

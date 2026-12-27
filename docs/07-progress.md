@@ -189,6 +189,7 @@ Theo `docs/09-tech-stack.md`.
 - [x] Hộp thư kiểu trò chuyện: mỗi khách một cuộc dù hỏi mấy căn, ba cột trên màn rộng, ảnh khách sau lần trả lời đầu, khách vãng lai mở cuộc bằng link trong mail, gộp các lời gửi liền nhau thành một mail (mục AB) (#157).
 - [x] Hộp thư: người bán cùng bố cục với người mua, cột thông tin ẩn hiện được, công cụ chỉ có biểu tượng; đã đọc và chưa đọc theo từng người, số và chuông giảm ngay khi mở (#157).
 - [x] Trang chủ làm lại: khung ảnh nhà đang bán ở đầu trang, bấm là ảnh nở ra phủ đầu trang; ảnh nối liền giữa các trang và thu về đúng thẻ khi bấm Back; căn mới nhất làm điểm nhấn, điện thoại ngắn hơn một phần tư.
+- [x] Trang nhà và trang thành phố mở bằng ảnh phủ đầu trang như trang chủ; khu vực ở trang chủ là bốn ô ảnh mở ra khi rê tới; số đo phòng thành bản vẽ có đồ đạc đúng tỉ lệ.
 - [ ] Xoá các route cũ của hộp thư (đánh dấu `deprecated` trong OpenAPI: `GET /leads`, `POST /leads/search`, `GET /leads/:id`, `/leads/:id/conversation`, `GET /users/me/messages` và `…/homes`) ở lần deploy sau.
 - [ ] Fair Housing: luật sư xem lại việc cho agent thấy ảnh khách sau lần trả lời đầu.
 - [ ] Xoá cột `ListingPhoto.light` và trường `light` trong API ở lần deploy sau khi trang chủ mới đã chạy.

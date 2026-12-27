@@ -113,7 +113,7 @@ Bên dưới là giới thiệu kèm tối đa sáu điểm nổi bật, bảng 
 
 - Điểm nổi bật rút ra từ dữ liệu theo thứ tự trong `home-details.ts`, mỗi điểm một icon nói đúng thứ đó. Thứ nhà nào cũng có (tủ lạnh, thảm) không tính.
 - `HomeFacts` là bảng kẻ mảnh: tên nhóm một bên, thông tin một bên. Không chia mỗi nhóm một khung. Thông tin quan trọng chưa ghi (sưởi, mái, chỗ đậu xe, HOA) gom vào một dòng cuối kèm link hỏi agent, không ghi "không rõ" ở từng mục.
-- `HomeRooms` vẽ các phòng cùng một tỉ lệ để thấy ngay phòng nào rộng hơn. Chưa có số đo thì ẩn cả phần.
+- `HomeRooms` vẽ các phòng như bản vẽ kiến trúc, cùng một tỉ lệ, nền kẻ ô mỗi ô một foot. Đồ đạc cỡ phổ biến ở Mỹ để thấy phòng đặt vừa giường nào, bàn mấy ghế; chỉ vẽ khi đặt vừa và còn lối đi (`room-plan.ts`). Không vẽ cửa, không ghép phòng thành mặt bằng vì tin đăng không có dữ liệu đó, và luôn ghi rõ đồ đạc không bán kèm. Đảo bếp chỉ vẽ khi tin đăng có. Chưa có số đo thì ẩn cả phần.
 - Màn hai cột: dưới form là mục lục dính (`HomeNav`), tự tô mục đang đọc bằng CSS (`spy`), để cột phải không trống khi cuộn.
 - Form của agent: gần trăm đặc điểm chia nhóm gập lại, mỗi dòng ghi luôn những gì đã chọn.
 

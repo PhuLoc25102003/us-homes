@@ -2269,11 +2269,11 @@
   },
   "rooms": {
     "title": "Kích thước từng phòng",
-    "intro": "Mọi phòng vẽ cùng một tỉ lệ.",
+    "intro": "Mọi phòng vẽ cùng một tỉ lệ. Mỗi ô vuông nhỏ là một foot vuông.",
     "size": "{{length}} × {{width}} ft",
     "level": "Tầng {{number}}",
     "basement": "Tầng hầm",
-    "note": "Số đo lấy từ tin đăng và có thể đã làm tròn. Hãy đo lại trước khi mua đồ nội thất.",
+    "note": "Đồ đạc chỉ để dễ hình dung kích thước, không bán kèm nhà. Cửa ra vào và cửa sổ không được vẽ. Số đo lấy từ tin đăng và có thể đã làm tròn. Hãy đo lại trước khi mua đồ nội thất.",
     "kinds": {
       "living_room": "Phòng khách",
       "family_room": "Phòng sinh hoạt chung",

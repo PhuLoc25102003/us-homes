@@ -2336,11 +2336,11 @@
   },
   "rooms": {
     "title": "Sukat ng mga kuwarto",
-    "intro": "Iisa ang iskala ng pagguhit sa bawat kuwarto.",
+    "intro": "Iisa ang iskala ng pagguhit sa bawat kuwarto. Isang talampakang parisukat ang bawat maliit na kahon.",
     "size": "{{length}} × {{width}} ft",
     "level": "Palapag {{number}}",
     "basement": "Basement",
-    "note": "Galing sa listing ang mga sukat at maaaring naka-round. Sukatin muna bago bumili ng muwebles.",
+    "note": "Pang-iskala lang ang mga muwebles at hindi kasama sa bahay. Hindi iginuhit ang mga pinto at bintana. Galing sa listing ang mga sukat at maaaring naka-round. Sukatin muna bago bumili ng muwebles.",
     "kinds": {
       "living_room": "Sala",
       "family_room": "Family room",

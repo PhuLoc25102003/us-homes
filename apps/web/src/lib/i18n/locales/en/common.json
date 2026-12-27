@@ -2336,11 +2336,11 @@
   },
   "rooms": {
     "title": "Room sizes",
-    "intro": "Every room is drawn to the same scale.",
+    "intro": "Every room is drawn to the same scale. Each small square is one square foot.",
     "size": "{{length}} × {{width}} ft",
     "level": "Level {{number}}",
     "basement": "Basement",
-    "note": "Sizes come from the listing and may be rounded. Measure before you buy furniture.",
+    "note": "The furniture only shows scale and is not included. Doors and windows are not drawn. Sizes come from the listing and may be rounded, so measure before you buy furniture.",
     "kinds": {
       "living_room": "Living room",
       "family_room": "Family room",

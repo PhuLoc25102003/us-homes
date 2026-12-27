@@ -2336,11 +2336,11 @@
   },
   "rooms": {
     "title": "Taille des pièces",
-    "intro": "Toutes les pièces sont à la même échelle.",
+    "intro": "Toutes les pièces sont à la même échelle. Chaque petit carreau représente un pied carré.",
     "size": "{{length}} × {{width}} pi",
     "level": "Niveau {{number}}",
     "basement": "Sous-sol",
-    "note": "Les mesures viennent de l’annonce et peuvent être arrondies. Mesurez avant d’acheter des meubles.",
+    "note": "Les meubles donnent seulement une idée de la taille et ne sont pas inclus. Les portes et les fenêtres ne sont pas dessinées. Les mesures viennent de l’annonce et peuvent être arrondies. Mesurez avant d’acheter des meubles.",
     "kinds": {
       "living_room": "Salon",
       "family_room": "Séjour",
