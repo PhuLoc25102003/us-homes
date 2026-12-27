@@ -33,8 +33,7 @@ export function RecentHomes() {
       <ListingGrid>
         {homes.map((home) => (
           <li key={home.id}>
-            {/* Nhà vừa xem có thể cũng là nhà mới nhất ngay bên dưới. */}
-            <ListingCard listing={home} growsIntoPage={false} />
+            <ListingCard listing={home} />
           </li>
         ))}
       </ListingGrid>

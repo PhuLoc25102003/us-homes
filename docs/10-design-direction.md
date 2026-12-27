@@ -79,7 +79,7 @@ Không bật `tabular-nums` cho giá: font này làm dấu phẩy giãn ra.
 
 Nền trắng, lề 64px ở 1440px; màn rộng hơn thì nội dung giữ 1312px và nằm giữa. Ảnh lớn bo 28px, ảnh trong lưới bo 16px. Nút và ô nhập dáng viên thuốc.
 
-1. **Đầu trang:** ảnh phòng khách cách mép màn hình 8px, header trong suốt nằm trên ảnh, tiêu đề ở giữa trên mảng tường trống. Đang là ảnh mẫu.
+1. **Đầu trang:** ảnh phòng khách cách mép màn hình 8px, header trong suốt nằm trên ảnh, tiêu đề ở giữa trên mảng tường trống. Đang là ảnh mẫu. Bên cạnh là bốn khung ảnh nhỏ, mỗi khung một căn đang bán (`HomeOpening`): cột dọc thẳng mép với menu trên màn rộng, một hàng trên thanh tìm ở màn hẹp. Bấm một khung thì ảnh rời khung, nở ra phủ cả đầu trang, tiêu đề đổi thành tên đường kèm giá và nút "See this home"; bức đang treo về nằm vào khung đó, bấm lại là như cũ. Nhà trong khung không trùng ảnh nhau, ưu tiên khác thành phố và chưa có ở phần nhà mới nhất (`opening.ts`); không đủ hai căn thì ẩn các khung. Ảnh cao theo màn hình (`100svh`) để thanh tìm nhà và link hỏi giá bán nhà luôn ở màn hình đầu tiên.
 2. **Tìm nhà:** thanh trắng đè mép dưới của ảnh, có nơi chốn, giá, phòng ngủ. Màn hẹp chỉ còn nơi chốn. Là form GET, chạy khi chưa có JS.
 3. **Nhà chọn riêng cho bạn:** một hàng thẻ nhà vuốt ngang, có sẵn ngay khi mở trang, không bắt khách chọn gì. Câu dưới tiêu đề nói vì sao là nơi này; mỗi thẻ ghi khoảng cách và lý do. Vị trí và ô gõ nơi chốn nằm trong nút phụ "Change area". Mọi trạng thái giữ cùng một chiều cao để phần bên dưới không nhảy.
 4. **Nhà mới nhất:** năm căn; hàng đầu một ảnh rộng và một ảnh đứng cao bằng nhau, hàng sau ba ảnh. Ít nhà hơn thì lưới tự chia lại cho đầy hàng. Giá đậm, thông số cùng hàng, địa chỉ xám; nút trái tim trên ảnh. Không có khung.
@@ -246,7 +246,7 @@ Lựa chọn trong bộ lọc: bấm lại ô đang chọn là bỏ chọn.
 ## Quy tắc
 
 - Không dùng khung cửa vòm hay ảnh hình tròn để trang trí.
-- Chuyển động phải trả lời một việc người dùng làm (rê, bấm, điền, sang trang). Tự chạy thì mỗi trang chỉ một lần khi mở: tiêu đề trang chủ trồi lên. Không có hiệu ứng theo tay cuộn.
+- Chuyển động phải trả lời một việc người dùng làm (rê, bấm, điền, sang trang). Tự chạy thì mỗi trang chỉ một lần khi mở: tiêu đề trang chủ trồi lên cùng các khung ảnh. Không có hiệu ứng theo tay cuộn.
 - Không ẩn nội dung để chờ chuyển động. Người dùng chọn giảm chuyển động thấy đủ trang ngay.
 - Không bịa đánh giá của khách, số nhà đã bán hay giải thưởng. Chưa có dữ liệu thật thì ẩn phần đó.
 - Tiêu đề nói rõ nội dung. Nút là động từ và đối tượng: "Search homes", "Request a price".

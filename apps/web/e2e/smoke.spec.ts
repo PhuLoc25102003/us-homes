@@ -823,6 +823,44 @@ test.describe('home page', () => {
     await expect.poll(async () => (await request.get('/')).headers()['x-nextjs-cache']).toBe('HIT');
   });
 
+  test('a framed home opens at the top of the page, swaps back, and leads to its page', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const frames = page
+      .getByRole('list', { name: 'Homes for sale' })
+      .getByRole('button', { name: /^Show / });
+    const first = page.getByRole('button', { name: 'Back to the first photo' });
+    const link = page.getByRole('link', { name: 'See this home' });
+    const count = await frames.count();
+    expect(count).toBeGreaterThan(1);
+    const name = (await frames.first().getAttribute('aria-label'))!;
+    // Bấm trước khi JS gắn xong thì không có tác dụng.
+    await expect(async () => {
+      await frames.first().press('Enter');
+      await expect(link).toBeVisible({ timeout: 1500 });
+    }).toPass();
+    // Ảnh phòng khách về nằm trong khung vừa bấm, và con trỏ bàn phím vẫn ở đó.
+    await expect(first).toBeFocused();
+    await expect(frames).toHaveCount(count - 1);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await settle(page);
+    const { violations } = await new AxeBuilder({ page }).include('main').analyze();
+    expect(
+      violations.filter((v) => /serious|critical/.test(v.impact ?? '')).map((v) => v.id),
+    ).toEqual([]);
+
+    await first.press('Enter');
+    await expect(link).toBeHidden();
+    await expect(frames.first()).toHaveAttribute('aria-label', name);
+
+    await frames.first().click();
+    await link.click();
+    await expect(page).toHaveURL(/\/homes\/\w+/);
+    const street = name.replace('Show ', '').split(',')[0]!;
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(street);
+  });
+
   test('shows the agents and the licensed brokerage', async ({ page }) => {
     await page.goto('/');
     const agents = page.getByRole('region', { name: 'Talk to a local agent' });

@@ -9,7 +9,7 @@ import { useLocalePath } from '@/lib/use-locale-path';
 import { cn, formatUsd } from '@/lib/utils';
 import { usePrefetchListing } from '../hooks';
 import { CardPhotos, PhotoSteps, useCardPhotos } from './card-photos';
-import { HomePhotoTransition } from './home-photo-transition';
+import { HomePhotoTransition, useHomeLink } from './home-photo-transition';
 import { HomeSpecs } from './home-specs';
 import { HomeTags } from './home-tags';
 import { NextOpenHouse } from './open-houses';
@@ -26,7 +26,6 @@ export function ListingCard({
   note,
   onPhoto,
   canSave = true,
-  growsIntoPage = true,
   photoClassName,
   sizes = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw',
 }: {
@@ -40,8 +39,6 @@ export function ListingCard({
   onPhoto?: ReactNode;
   /** Nút trái tim để lưu nhà. */
   canSave?: boolean;
-  /** Ảnh lớn dần thành ảnh đầu trang chi tiết. Tắt ở danh sách có thể trùng nhà với danh sách khác cùng trang. */
-  growsIntoPage?: boolean;
   /** Đổi chiều cao của ảnh. */
   photoClassName?: string;
   sizes?: string;
@@ -50,6 +47,7 @@ export function ListingCard({
   const toPath = useLocalePath();
   const prefetch = usePrefetchListing();
   const photos = useCardPhotos(listing);
+  const link = useHomeLink();
   const place = `${listing.city}, ${listing.state} ${listing.postalCode}`;
   const address = `${listing.addressLine}, ${place}`;
   const photoShape = cn('aspect-[4/3]', photoClassName);
@@ -70,9 +68,12 @@ export function ListingCard({
         href={toPath(routes.listing(listing))}
         onMouseEnter={() => prefetch(listing.id)}
         onFocus={() => prefetch(listing.id)}
+        onNavigate={link.onNavigate}
         className="flex flex-1 flex-col rounded-xl outline-offset-4"
       >
-        {growsIntoPage ? <HomePhotoTransition id={listing.id}>{photo}</HomePhotoTransition> : photo}
+        <HomePhotoTransition id={listing.id} isOn={link.isOpened}>
+          {photo}
+        </HomePhotoTransition>
         <p className="relative -mt-6 ms-3 self-start rounded-full bg-surface px-4 py-1.5 text-h2 font-bold tracking-tight shadow-md transition-colors group-hover/card:bg-highlight group-hover/card:text-highlight-fg">
           {formatUsd(listing.priceUsd)}
         </p>

@@ -135,10 +135,8 @@ export function NearbyHomes({ areas }: { areas: ListingArea[] }) {
         <ul className="flex gap-5">
           {homes.map(({ home, reason }) => (
             <li key={home.id} className={CARD}>
-              {/* Căn này có thể cũng nằm trong danh sách nhà mới nhất ngay bên dưới. */}
               <ListingCard
                 listing={home}
-                growsIntoPage={false}
                 sizes="20rem"
                 note={
                   <Why
