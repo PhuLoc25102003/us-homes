@@ -132,7 +132,7 @@ export function PhotoSteps({
         onClick={() => go(-1)}
         className={STEP}
       >
-        <ChevronLeft aria-hidden className="size-5 rtl:rotate-180" />
+        <ChevronLeft aria-hidden className="size-5" />
       </button>
       <span
         aria-live="polite"
@@ -144,7 +144,7 @@ export function PhotoSteps({
         </span>
       </span>
       <button type="button" aria-label={t('photos.next')} onClick={() => go(1)} className={STEP}>
-        <ChevronRight aria-hidden className="size-5 rtl:rotate-180" />
+        <ChevronRight aria-hidden className="size-5" />
       </button>
     </div>
   );

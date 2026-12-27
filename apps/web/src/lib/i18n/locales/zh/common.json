@@ -42,6 +42,7 @@
     "areaHomes_other": "{{count}} 套，{{price}} 起",
     "photoCredits": "照片：",
     "allAreas_other": "查看全部 {{count}} 个地区",
+    "agentCities_other": "{{cities}} 及另外 {{count}} 个城市",
     "agents": "联系本地经纪人"
   },
   "search": {
@@ -523,6 +524,7 @@
     "title": "你的房屋能卖多少钱？",
     "intro": "把地址发给我们。经纪人会查看附近近期的成交情况，并打电话告诉你价格范围。",
     "address": "房屋地址，包括城市和州",
+    "addressExample": "12 Main St, San Jose, CA",
     "phone": "电话号码",
     "consentText": "我同意就出售这套房屋接受电话或短信联系。可能会产生短信和流量费用。",
     "submit": "索取估价",

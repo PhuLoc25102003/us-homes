@@ -187,3 +187,12 @@ export function pickHomes(
     .slice(0, MAX_PICKS)
     .map(({ home, reason }) => ({ home, reason }));
 }
+
+/** Còn ít hơn mức này thì hàng gợi ý trông trống, thà lặp lại. */
+const FEWEST_PICKS = 4;
+
+/** Bỏ những căn đã có ở phần ngay bên dưới, trừ khi bỏ đi thì còn quá ít. */
+export function withoutRepeats<T extends { home: { id: string } }>(picks: T[], below: string[]) {
+  const fresh = picks.filter(({ home }) => !below.includes(home.id));
+  return fresh.length < FEWEST_PICKS ? picks : fresh;
+}

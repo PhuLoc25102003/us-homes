@@ -12,18 +12,31 @@ const STEP = 0.7;
 const EDGE =
   'absolute inset-y-0 flex w-11 cursor-pointer items-center text-text transition-opacity duration-200';
 
+/** Màn cảm ứng vuốt thẳng trên ảnh, không cần nút. */
+const DISC =
+  'absolute grid size-12 cursor-pointer place-items-center rounded-full bg-surface text-text shadow-md transition-opacity duration-200 hover:bg-surface-muted pointer-coarse:hidden';
+
 interface Props extends ComponentProps<'div'> {
   /** Khung ngoài: nền, viền, bo góc. */
   frameClassName: string;
   /** Màu mờ dần ở hai đầu, trùng nền của khung, như `from-surface`. */
-  edgeClassName: string;
+  edgeClassName?: string;
+  /** Hàng ảnh: mũi tên là nút tròn nổi trên ảnh, nội dung chạy tới mép thay vì mờ dần. Truyền vị trí, như `top-26`. */
+  discClassName?: string;
 }
 
 /**
  * Hàng nút dài hơn màn hình thì vuốt ngang. Đầu nào còn nội dung thì đầu đó có mũi tên, bấm được bằng
  * chuột hay ngón tay. Bàn phím và trình đọc màn hình đi thẳng tới từng nút nên không cần mũi tên.
  */
-export function ScrollRow({ frameClassName, edgeClassName, className, children, ...props }: Props) {
+export function ScrollRow({
+  frameClassName,
+  edgeClassName,
+  discClassName,
+  className,
+  children,
+  ...props
+}: Props) {
   const row = useRef<HTMLDivElement>(null);
   const [hasBefore, setHasBefore] = useState(false);
   const [hasAfter, setHasAfter] = useState(false);
@@ -85,13 +98,17 @@ export function ScrollRow({ frameClassName, edgeClassName, className, children, 
         tabIndex={-1}
         onClick={() => move(-1)}
         className={cn(
-          EDGE,
-          'start-0 justify-start bg-linear-to-r from-60% ps-2 rtl:bg-linear-to-l',
-          edgeClassName,
+          discClassName
+            ? [DISC, 'start-4', discClassName]
+            : [
+                EDGE,
+                'start-0 justify-start bg-linear-to-r from-60% ps-2 rtl:bg-linear-to-l',
+                edgeClassName,
+              ],
           !hasBefore && 'pointer-events-none opacity-0',
         )}
       >
-        <ChevronLeft className="size-5 rtl:rotate-180" />
+        <ChevronLeft className="size-5" />
       </button>
       <button
         type="button"
@@ -99,13 +116,17 @@ export function ScrollRow({ frameClassName, edgeClassName, className, children, 
         tabIndex={-1}
         onClick={() => move(1)}
         className={cn(
-          EDGE,
-          'end-0 justify-end bg-linear-to-l from-60% pe-2 rtl:bg-linear-to-r',
-          edgeClassName,
+          discClassName
+            ? [DISC, 'end-4', discClassName]
+            : [
+                EDGE,
+                'end-0 justify-end bg-linear-to-l from-60% pe-2 rtl:bg-linear-to-r',
+                edgeClassName,
+              ],
           !hasAfter && 'pointer-events-none opacity-0',
         )}
       >
-        <ChevronRight className="size-5 rtl:rotate-180" />
+        <ChevronRight className="size-5" />
       </button>
     </div>
   );

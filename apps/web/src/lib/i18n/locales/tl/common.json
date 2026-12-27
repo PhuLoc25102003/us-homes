@@ -45,6 +45,8 @@
     "photoCredits": "Mga larawan:",
     "allAreas_one": "Tingnan ang {{count}} lugar",
     "allAreas_other": "Tingnan ang lahat ng {{count}} lugar",
+    "agentCities_one": "{{cities}} at {{count}} pang lungsod",
+    "agentCities_other": "{{cities}} at {{count}} pang lungsod",
     "agents": "Makipag-usap sa lokal na agent"
   },
   "search": {
@@ -540,6 +542,7 @@
     "title": "Magkano kaya maibebenta ang bahay mo?",
     "intro": "Ipadala ang address. Titingnan ng agent ang mga kamakailang benta sa malapit at tatawagan ka para sabihin ang tantiyang presyo.",
     "address": "Address ng bahay kasama ang lungsod at estado",
+    "addressExample": "12 Main St, San Jose, CA",
     "phone": "Numero ng telepono",
     "consentText": "Pumapayag akong matawagan o ma-text tungkol sa pagbebenta ng bahay na ito. Maaaring may bayad sa mensahe at data.",
     "submit": "Humingi ng presyo",

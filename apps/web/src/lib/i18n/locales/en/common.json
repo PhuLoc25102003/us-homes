@@ -45,6 +45,8 @@
     "photoCredits": "Photos:",
     "allAreas_one": "See {{count}} area",
     "allAreas_other": "See all {{count}} areas",
+    "agentCities_one": "{{cities}} and {{count}} more city",
+    "agentCities_other": "{{cities}} and {{count}} more cities",
     "agents": "Talk to a local agent"
   },
   "search": {
@@ -540,6 +542,7 @@
     "title": "What could your home sell for?",
     "intro": "Send the address. An agent checks recent sales nearby and calls you with a price range.",
     "address": "Home address with city and state",
+    "addressExample": "12 Main St, San Jose, CA",
     "phone": "Phone number",
     "consentText": "I agree to be contacted by call or text about selling this home. Message and data rates may apply.",
     "submit": "Request a price",

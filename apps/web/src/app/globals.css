@@ -212,6 +212,11 @@ html body[data-scroll-locked] {
   margin-right: 0 !important;
 }
 
+/* Lề của phần tràn viền. Dùng thẳng khi hàng vuốt ngang chạy ra tới mép màn hình: `px-(--gutter)`. */
+:root {
+  --gutter: max(clamp(1rem, 4.45vw, 4rem), calc(50% - 41rem));
+}
+
 /* Header luôn dính ở trên: link tới một phần của trang phải chừa chỗ cho nó. */
 html {
   scroll-padding-top: 6rem;
@@ -317,7 +322,7 @@ body {
 
 /* Lề trang tràn viền: 64px ở 1440px, co theo màn hình, nội dung không rộng quá 1312px. */
 @utility gutter {
-  padding-inline: max(clamp(1rem, 4.45vw, 4rem), calc(50% - 41rem));
+  padding-inline: var(--gutter);
 }
 
 /* Mảng tối thương hiệu. Đổi luôn màu viền focus để thấy rõ trên nền tối. */

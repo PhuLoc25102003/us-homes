@@ -90,7 +90,11 @@ export function SellerRequestForm({
     <form method="post" onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
       <Field>
         <FieldLabel htmlFor={`${id}-address`}>{t('sell.address')}</FieldLabel>
-        <Input autoComplete="address-line1" {...field('address')} />
+        <Input
+          autoComplete="address-line1"
+          placeholder={t('sell.addressExample')}
+          {...field('address')}
+        />
         {error('address')}
       </Field>
       <Field>

@@ -21,9 +21,9 @@ const COLUMNS: Record<number, string> = {
 
 /** Ảnh ngang phủ ô đứng nên tải rộng hơn bề ngang của ô. */
 const SIZES: Record<number, string> = {
-  2: '(min-width: 640px) 50vw, 100vw',
-  3: '(min-width: 1024px) 40vw, (min-width: 640px) 50vw, 100vw',
-  4: '(min-width: 1024px) 34vw, (min-width: 640px) 50vw, 100vw',
+  2: '(min-width: 640px) 50vw, 75vw',
+  3: '(min-width: 1024px) 40vw, (min-width: 640px) 50vw, 75vw',
+  4: '(min-width: 1024px) 34vw, (min-width: 640px) 50vw, 75vw',
 };
 
 interface Props {
@@ -51,12 +51,12 @@ export function AreaBrowser({ areas, totalAreas, locale, t }: Props) {
           </AppLink>
         ) : null}
       </div>
-      <ul className={cn('grid gap-5 sm:grid-cols-2', COLUMNS[items.length])}>
+      <ul className={cn('grid grid-cols-2 gap-3 sm:gap-5', COLUMNS[items.length])}>
         {items.map(({ state, city, count, minPriceUsd, photo }) => (
           <li key={routes.area(state, city)}>
             <AppLink
               href={localePath(locale, routes.area(state, city))}
-              className="group/area relative flex h-[clamp(16rem,27vw,25rem)] flex-col justify-end overflow-hidden rounded-xl bg-brand p-5 text-on-scrim"
+              className="group/area relative flex h-[clamp(13rem,27vw,25rem)] flex-col justify-end overflow-hidden rounded-xl bg-brand p-4 sm:p-5 text-on-scrim"
             >
               {photo ? (
                 <AreaPhotoTransition area={{ state, city }}>

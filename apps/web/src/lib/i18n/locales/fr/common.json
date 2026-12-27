@@ -45,6 +45,8 @@
     "photoCredits": "Photos :",
     "allAreas_one": "Voir {{count}} secteur",
     "allAreas_other": "Voir les {{count}} secteurs",
+    "agentCities_one": "{{cities}} et {{count}} autre ville",
+    "agentCities_other": "{{cities}} et {{count}} autres villes",
     "agents": "Parlez à un agent du secteur"
   },
   "search": {
@@ -540,6 +542,7 @@
     "title": "À quel prix pourriez-vous vendre ?",
     "intro": "Envoyez l’adresse. Un agent étudie les ventes récentes du quartier et vous appelle avec une fourchette de prix.",
     "address": "Adresse de la maison, avec ville et État",
+    "addressExample": "12 Main St, San Jose, CA",
     "phone": "Numéro de téléphone",
     "consentText": "J’accepte d’être contacté par appel ou SMS au sujet de la vente de cette maison. Des frais de messages et de données peuvent s’appliquer.",
     "submit": "Demander un prix",

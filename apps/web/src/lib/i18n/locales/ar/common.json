@@ -57,6 +57,12 @@
     "allAreas_few": "عرض كل المناطق ({{count}})",
     "allAreas_many": "عرض كل المناطق ({{count}})",
     "allAreas_other": "عرض كل المناطق ({{count}})",
+    "agentCities_zero": "{{cities}} و{{count}} مدينة أخرى",
+    "agentCities_one": "{{cities}} ومدينة أخرى",
+    "agentCities_two": "{{cities}} ومدينتان أخريان",
+    "agentCities_few": "{{cities}} و{{count}} مدن أخرى",
+    "agentCities_many": "{{cities}} و{{count}} مدينة أخرى",
+    "agentCities_other": "{{cities}} و{{count}} مدينة أخرى",
     "agents": "تحدث إلى وكيل محلي"
   },
   "search": {
@@ -608,6 +614,7 @@
     "title": "بكم يمكن أن يُباع منزلك؟",
     "intro": "أرسل العنوان. يراجع أحد الوكلاء المبيعات الأخيرة القريبة ويتصل بك ليخبرك بنطاق السعر.",
     "address": "عنوان المنزل مع المدينة والولاية",
+    "addressExample": "\u206612 Main St, San Jose, CA\u2069",
     "phone": "رقم الهاتف",
     "consentText": "أوافق على التواصل معي بالاتصال أو الرسائل النصية بشأن بيع هذا المنزل. قد تُطبق رسوم الرسائل والبيانات.",
     "submit": "طلب تقدير السعر",

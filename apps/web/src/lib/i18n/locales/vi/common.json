@@ -42,6 +42,7 @@
     "areaHomes_other": "{{count}} căn, giá từ {{price}}",
     "photoCredits": "Ảnh:",
     "allAreas_other": "Xem tất cả {{count}} khu vực",
+    "agentCities_other": "{{cities}} và {{count}} thành phố khác",
     "agents": "Trò chuyện với agent địa phương"
   },
   "search": {
@@ -523,6 +524,7 @@
     "title": "Nhà bạn bán được bao nhiêu?",
     "intro": "Hãy gửi địa chỉ. Agent sẽ xem các căn vừa bán gần đó rồi gọi cho bạn để báo khoảng giá.",
     "address": "Địa chỉ nhà, gồm thành phố và bang",
+    "addressExample": "12 Main St, San Jose, CA",
     "phone": "Số điện thoại",
     "consentText": "Tôi đồng ý được gọi điện hoặc nhắn tin về việc bán căn nhà này. Có thể mất phí tin nhắn và dữ liệu.",
     "submit": "Xin báo giá",

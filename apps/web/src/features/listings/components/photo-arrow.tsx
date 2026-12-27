@@ -30,7 +30,7 @@ export function PhotoArrow({
         to === 'next' ? 'end-3' : 'start-3',
       )}
     >
-      <Icon aria-hidden className="size-5 rtl:rotate-180" />
+      <Icon aria-hidden className="size-5" />
     </Button>
   );
 }

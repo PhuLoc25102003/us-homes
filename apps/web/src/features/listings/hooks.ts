@@ -18,7 +18,7 @@ import {
   seenHomes,
   type NearbyArea,
 } from './local-homes';
-import { pickHomes, startPlace, usualPlace, utcOffsetHours } from './nearby';
+import { pickHomes, startPlace, usualPlace, utcOffsetHours, withoutRepeats } from './nearby';
 import type { ManagedFilter } from './search-params';
 import { ERROR_CODES, hasVisit, roughPointSchema } from '@homes/shared';
 import type {
@@ -225,7 +225,7 @@ const readLocal = () => ({
  * hay xem, rồi thành phố nhiều nhà nhất cùng múi giờ trong `areas`. Việc xếp làm ở trình duyệt: máy chủ
  * chỉ nhận một nơi, không biết khách thích gì.
  */
-export function useNearbyHomes(areas: ListingArea[]) {
+export function useNearbyHomes(areas: ListingArea[], below: string[] = []) {
   const queryClient = useQueryClient();
   const chosen = nearbyArea.useArea();
   const me = useMe();
@@ -246,7 +246,10 @@ export function useNearbyHomes(areas: ListingArea[]) {
     meta: nearby.data?.meta,
     homes:
       nearby.data && interests.data
-        ? pickHomes(nearby.data.data, interests.data, nearby.data.meta.radiusMiles)
+        ? withoutRepeats(
+            pickHomes(nearby.data.data, interests.data, nearby.data.meta.radiusMiles),
+            below,
+          )
         : [],
     /** Căn gần nhất, để biết khách đang ở thành phố nào. */
     closest: nearby.data?.data[0],
