@@ -925,6 +925,17 @@ test('the photo flies back to its card after pressing Back', async ({ page }) =>
   await expect(page).toHaveURL(/\/homes\/\w+/);
   await settle(page);
 
+  // Ảnh lớn chưa tải xong thì không có gì để bay về; máy CI tải chậm hơn.
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [...document.querySelectorAll<HTMLImageElement>('main img:not([alt=""])')].some(
+          (image) => image.naturalWidth > 0 && image.getBoundingClientRect().top < 100,
+        ),
+      ),
+    )
+    .toBe(true);
+
   // Bản sao của ảnh sống dưới nửa giây, nên ghi lại lúc nó xuất hiện.
   await page.evaluate(() => {
     new MutationObserver((changes) => {
