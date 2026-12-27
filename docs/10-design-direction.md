@@ -210,7 +210,7 @@ Mỗi danh sách, kể cả danh sách nhỏ, phải trả lời được câu n
 
 ### Trang Overview
 
-Mỗi vai trò có một câu hỏi, và câu trả lời nằm trong khối xanh đậm đầu trang (`FocusBand`): agent "ai đang chờ mình", quản lý "đội mình có theo kịp không", hỗ trợ hệ thống "ai chưa làm việc được". Khối đó chỉ chứa việc phải làm ngay: câu nói, một nút, và câu đó gồm những phần nào (người mua, chủ nhà) hoặc đã xong bao nhiêu. Biểu đồ chính của vai trò đứng ngay bên cạnh, không để ở cuối trang. Con số để theo dõi nằm ở hàng dưới, kèm số tuần trước để biết tăng hay giảm. Không lặp một con số ở hai chỗ. Không xếp bốn ô số bằng nhau ở đầu trang: người dùng chê không biết nhìn vào đâu.
+Mỗi vai trò có một câu hỏi, và câu trả lời nằm trong khối xanh đậm đầu trang (`FocusBand`): agent "ai đang chờ mình", quản lý "đội mình có theo kịp không", hỗ trợ hệ thống "ai chưa làm việc được". Khối đó chỉ chứa việc phải làm ngay: câu nói, đó là những ai (`FocusList`: agent thấy ba khách chờ gần nhất và đã chờ bao lâu, quản lý thấy bốn người nhiều khách chờ nhất, hỗ trợ thấy bốn người chưa bật xác thực), một nút, và câu đó gồm những phần nào (người mua, chủ nhà) hoặc đã xong bao nhiêu. Bấm một tên là mở đúng cuộc trò chuyện hay danh sách của người đó. Danh sách đã nằm trong khối này thì không lặp lại ở dưới. Biểu đồ chính của vai trò đứng ngay bên cạnh, không để ở cuối trang. Con số để theo dõi nằm ở hàng dưới, kèm số tuần trước để biết tăng hay giảm. Không lặp một con số ở hai chỗ. Không xếp bốn ô số bằng nhau ở đầu trang: người dùng chê không biết nhìn vào đâu.
 
 Phần dưới chia 5/7 thẳng mép với đầu trang (`OverviewColumns`): danh sách việc bên hẹp, biểu đồ bên rộng. Phần không có gì để xem thì ẩn hẳn.
 

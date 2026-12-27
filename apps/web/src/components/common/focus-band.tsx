@@ -38,6 +38,8 @@ interface Props {
   /** Việc cần làm ngay, nói thành câu. */
   headline: string;
   hint?: string;
+  /** Vài người đang chờ nhất (`FocusList`), để biết ngay là ai mà không phải mở trang khác. */
+  children?: ReactNode;
   /** Trống khi không còn việc gì để mở. */
   action?: { href: string; label: string } | null;
   /** Câu trên gồm những phần nào, ví dụ người mua và chủ nhà. */
@@ -63,11 +65,18 @@ function FactCell({
   const content = (
     <>
       <span className={muted}>{label}</span>
-      <span className="text-h1 font-semibold tracking-tight">{value}</span>
+      <span className={cn('font-semibold tracking-tight', isOnBrand ? 'text-h3' : 'text-h2')}>
+        {value}
+      </span>
       {hint ? <span className={muted}>{hint}</span> : null}
     </>
   );
-  const box = cn('flex h-full flex-col gap-1', className);
+  // Trên nền tối chỉ là phần phụ của câu mở đầu, nên gọn trong một dòng.
+  const box = cn(
+    'flex h-full',
+    isOnBrand ? 'min-h-13 items-center justify-between gap-3' : 'flex-col gap-0.5',
+    className,
+  );
   return href ? (
     <AppLink
       href={href}
@@ -84,22 +93,82 @@ function FactCell({
   );
 }
 
+interface FocusListProps {
+  title: string;
+  more?: { href: string; label: string } | null;
+  children: ReactNode;
+}
+
+/** Danh sách ngắn trong khối tối: tên ai, và một con số hay thời gian ở cuối dòng. */
+export function FocusList({ title, more, children }: FocusListProps) {
+  return (
+    <div className="mt-5 w-full">
+      <h3 className="text-small text-brand-muted">{title}</h3>
+      <ul className="mt-1 divide-y divide-brand-border/40 border-y border-brand-border/40">
+        {children}
+      </ul>
+      {more ? (
+        <AppLink
+          href={more.href}
+          className="inline-flex min-h-11 items-center text-small font-medium underline-offset-4 hover:underline"
+        >
+          {more.label}
+        </AppLink>
+      ) : null}
+    </div>
+  );
+}
+
+interface FocusRowProps {
+  href: string;
+  name: string;
+  aside?: ReactNode;
+  children?: ReactNode;
+}
+
+export function FocusRow({ href, name, aside, children }: FocusRowProps) {
+  return (
+    <li className="relative py-2.5 transition-colors hover:bg-brand-fg/5">
+      <div className="flex items-baseline justify-between gap-4">
+        <AppLink
+          href={href}
+          // Cả dòng là vùng bấm.
+          className="min-w-0 truncate font-medium underline-offset-4 before:absolute before:inset-0 hover:underline"
+        >
+          {name}
+        </AppLink>
+        {aside ? <span className="shrink-0 text-small text-brand-muted">{aside}</span> : null}
+      </div>
+      {children}
+    </li>
+  );
+}
+
 /**
- * Đầu trang Overview: việc quan trọng nhất nói thành câu trên nền tối, biểu đồ chính ngay bên cạnh, rồi một
+ * Đầu trang Overview: việc quan trọng nhất nói thành câu trên nền tối, kèm vài người đang chờ, biểu đồ chính ngay bên cạnh, rồi một
  * hàng số để theo dõi.
  */
-export function FocusBand({ headline, hint, action, parts, progress, facts, chart }: Props) {
+export function FocusBand({
+  headline,
+  hint,
+  children,
+  action,
+  parts,
+  progress,
+  facts,
+  chart,
+}: Props) {
   return (
     <>
       <div className="grid gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <section className="on-brand flex flex-col overflow-clip rounded-2xl">
-          <div className="flex flex-1 flex-col items-start p-5 sm:p-8">
-            <h2 className="max-w-[18ch] font-display text-city font-light text-balance">
+          <div className="flex flex-1 flex-col items-start p-5 sm:p-6">
+            <h2 className="max-w-[22ch] font-display text-h1 font-light text-balance">
               {headline}
             </h2>
-            {hint ? <p className="mt-3 max-w-[50ch] text-brand-muted">{hint}</p> : null}
+            {hint ? <p className="mt-2 max-w-[50ch] text-small text-brand-muted">{hint}</p> : null}
             {progress ? (
-              <div className="mt-6 w-full max-w-md">
+              <div className="mt-5 w-full">
                 <p className="text-small">{progress.label}</p>
                 <div aria-hidden className="mt-2 h-2 rounded-full bg-brand-fg/15">
                   <div
@@ -109,9 +178,10 @@ export function FocusBand({ headline, hint, action, parts, progress, facts, char
                 </div>
               </div>
             ) : null}
+            {children}
             {action ? (
-              <div className="mt-auto pt-6 max-sm:w-full">
-                <Button asChild variant="highlight" size="lg" className="max-sm:w-full">
+              <div className="mt-auto pt-5 max-sm:w-full">
+                <Button asChild variant="highlight" className="px-6 max-sm:w-full">
                   <AppLink href={action.href}>{action.label}</AppLink>
                 </Button>
               </div>
@@ -121,7 +191,7 @@ export function FocusBand({ headline, hint, action, parts, progress, facts, char
             <ul className="grid grid-cols-2 border-t border-brand-border/40">
               {parts.map((part) => (
                 <li key={part.label} className="border-brand-border/40 even:border-s">
-                  <FactCell {...part} isOnBrand className="px-5 py-4 sm:px-8" />
+                  <FactCell {...part} isOnBrand className="px-5 sm:px-6" />
                 </li>
               ))}
             </ul>

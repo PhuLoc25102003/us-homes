@@ -614,7 +614,6 @@
     "asTable": "Voir les chiffres",
     "week": "Semaine du",
     "workload": "Acheteurs par agent",
-    "workloadHint": "Messages ouverts seulement. Choisissez un nom pour les voir.",
     "unassigned": "Personne encore",
     "waiting_one": "{{count}} en attente",
     "waiting_other": "{{count}} en attente",
@@ -631,8 +630,6 @@
     "teamWaiting_other": "{{count}} personnes attendent votre équipe",
     "openInbox": "Leur répondre",
     "clients": "Acheteurs à qui répondre",
-    "clientsHint": "Les plus récents d’abord.",
-    "allClients": "Les voir dans la boîte de réception",
     "nextTours": "Vos prochaines visites",
     "nextToursHint": "Les plus proches d’abord.",
     "allTours": "Voir toutes les visites",
@@ -652,7 +649,8 @@
       "answered": "Ont reçu une réponse",
       "toured": "Ont fixé une visite",
       "bought": "Ont acheté"
-    }
+    },
+    "waited": "Attend depuis {{time}}"
   },
   "siteOverview": {
     "homes": "Maisons à vendre",
@@ -662,14 +660,12 @@
     "lockedHint": "Connexion impossible",
     "weekly": "Nouveaux comptes par semaine",
     "noMfaTitle": "Personnes à relancer",
-    "noMfaList": "Pas encore de connexion en deux étapes.",
     "noMfaNone": "Toute l’équipe a activé la connexion en deux étapes.",
     "brokeragesHint": "Les agences avec le plus de maisons à vendre d’abord. Choisissez-en une pour voir ses membres.",
     "noMfa_zero": "Toute l’équipe peut travailler",
     "noMfa_one": "{{count}} membre de l’équipe ne peut pas encore travailler",
     "noMfa_other": "{{count}} membres de l’équipe ne peuvent pas encore travailler",
     "noMfaAction": "Voir qui",
-    "noMfaAll": "Voir les {{count}} personnes",
     "allBrokerages": "Voir les {{count}} agences",
     "accountsThisWeek": "Nouveaux comptes cette semaine",
     "ready": "{{ready}} membres sur {{count}} peuvent travailler"

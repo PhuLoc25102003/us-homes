@@ -16,8 +16,8 @@ export function ListPanel({ title, hint, more, children }: PanelProps) {
   return (
     <section className={FRAME}>
       <div className="p-4 sm:px-5">
-        <h2 className="text-h2">{title}</h2>
-        <p className="mt-1 text-small text-text-muted">{hint}</p>
+        <h2 className="text-h3 font-semibold">{title}</h2>
+        <p className="mt-0.5 text-small text-text-muted">{hint}</p>
       </div>
       <ul className="border-t border-border empty:hidden">{children}</ul>
       {more ? (

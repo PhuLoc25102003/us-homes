@@ -3,6 +3,7 @@
 import { FUNNEL_DAYS, type Overview } from '@homes/shared';
 import { useTranslation } from 'react-i18next';
 import { PANEL } from '@/components/common/frame';
+import { cn } from '@/lib/utils';
 
 const STEPS = ['wrote', 'answered', 'toured', 'bought'] as const;
 
@@ -12,8 +13,8 @@ export function Funnel({ funnel }: Pick<Overview, 'funnel'>) {
   if (funnel.wrote === 0) return null;
   const percent = new Intl.NumberFormat(i18n.language, { style: 'percent' });
   return (
-    <section className={PANEL}>
-      <h2 className="text-h2">{t('overview.funnel.title')}</h2>
+    <section className={cn(PANEL, 'sm:p-5')}>
+      <h2 className="text-h3 font-semibold">{t('overview.funnel.title')}</h2>
       <p className="mt-1 text-small text-text-muted">
         {t('overview.funnel.hint', { count: FUNNEL_DAYS })}
       </p>

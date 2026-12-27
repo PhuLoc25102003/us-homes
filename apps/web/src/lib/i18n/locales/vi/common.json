@@ -596,7 +596,6 @@
     "asTable": "Xem số liệu",
     "week": "Tuần bắt đầu",
     "workload": "Người mua theo agent",
-    "workloadHint": "Chỉ tính tin đang mở. Chọn một tên để xem.",
     "unassigned": "Chưa giao ai",
     "waiting_other": "{{count}} đang chờ",
     "contacted_other": "{{count}} đã liên hệ",
@@ -609,8 +608,6 @@
     "teamWaiting_other": "{{count}} người đang chờ nhóm của bạn",
     "openInbox": "Trả lời họ",
     "clients": "Người mua cần trả lời",
-    "clientsHint": "Mới nhất trước.",
-    "allClients": "Xem trong hộp thư",
     "nextTours": "Lịch dẫn khách sắp tới",
     "nextToursHint": "Gần nhất trước.",
     "allTours": "Xem tất cả lịch hẹn",
@@ -630,7 +627,8 @@
       "answered": "Đã được trả lời",
       "toured": "Đã hẹn xem nhà",
       "bought": "Đã mua"
-    }
+    },
+    "waited": "Chờ {{time}}"
   },
   "siteOverview": {
     "homes": "Nhà đang bán",
@@ -640,13 +638,11 @@
     "lockedHint": "Không đăng nhập được",
     "weekly": "Tài khoản mới theo tuần",
     "noMfaTitle": "Hãy nhắc những người này",
-    "noMfaList": "Chưa bật đăng nhập hai bước.",
     "noMfaNone": "Mọi nhân viên đã bật đăng nhập hai bước.",
     "brokeragesHint": "Nhiều nhà đang bán nhất xếp trước. Chọn một công ty để xem người của họ.",
     "noMfa_zero": "Mọi nhân viên đều làm việc được",
     "noMfa_other": "{{count}} nhân viên chưa làm việc được",
     "noMfaAction": "Xem là ai",
-    "noMfaAll": "Xem tất cả {{count}} người",
     "allBrokerages": "Xem tất cả {{count}} công ty",
     "accountsThisWeek": "Tài khoản mới tuần này",
     "ready": "{{ready}} trên {{count}} nhân viên làm việc được"

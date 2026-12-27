@@ -102,20 +102,15 @@ export function OverviewPanel({ homes }: { homes: ReactNode }) {
                 : t('overview.replyHint', { count: REPLY_TIME_DAYS }),
           },
         ]}
-      />
+      >
+        {agents ? <Workload {...agents} /> : <WaitingClients />}
+      </FocusBand>
       {/* Phần trống không hiện. */}
       <OverviewColumns
         lists={
           <>
             {dueLeads > 0 ? <DueClients /> : null}
-            {agents ? (
-              <Workload {...agents} />
-            ) : (
-              <>
-                <WaitingClients />
-                <NextTours />
-              </>
-            )}
+            {agents ? null : <NextTours />}
             {homes}
           </>
         }

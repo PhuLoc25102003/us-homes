@@ -614,7 +614,6 @@
     "asTable": "See the numbers",
     "week": "Week starting",
     "workload": "Buyers by agent",
-    "workloadHint": "Open messages only. Choose a name to see them.",
     "unassigned": "Nobody yet",
     "waiting_one": "{{count}} waiting",
     "waiting_other": "{{count}} waiting",
@@ -631,8 +630,6 @@
     "teamWaiting_other": "{{count}} people are waiting for your team",
     "openInbox": "Answer them",
     "clients": "Buyers to answer",
-    "clientsHint": "Newest first.",
-    "allClients": "See them in your inbox",
     "nextTours": "Your next tours",
     "nextToursHint": "Soonest first.",
     "allTours": "See every tour",
@@ -652,7 +649,8 @@
       "answered": "Got a reply",
       "toured": "Set a visit",
       "bought": "Bought"
-    }
+    },
+    "waited": "Waiting {{time}}"
   },
   "siteOverview": {
     "homes": "Homes for sale",
@@ -662,14 +660,12 @@
     "lockedHint": "Cannot log in",
     "weekly": "New accounts by week",
     "noMfaTitle": "Remind these people",
-    "noMfaList": "No two-step login yet.",
     "noMfaNone": "Everyone on staff has two-step login on.",
     "brokeragesHint": "Most homes for sale first. Choose one to see its people.",
     "noMfa_zero": "Everyone on staff can work",
     "noMfa_one": "{{count}} person on staff cannot work yet",
     "noMfa_other": "{{count}} people on staff cannot work yet",
     "noMfaAction": "See who",
-    "noMfaAll": "See all {{count}} people",
     "allBrokerages": "See all {{count}} brokerages",
     "accountsThisWeek": "New accounts this week",
     "ready": "{{ready}} of {{count}} people on staff can work"

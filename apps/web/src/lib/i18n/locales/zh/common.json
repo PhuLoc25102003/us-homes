@@ -596,7 +596,6 @@
     "asTable": "查看数字",
     "week": "周起始日",
     "workload": "各经纪人的买家",
-    "workloadHint": "仅计算未关闭的留言。选择姓名即可查看。",
     "unassigned": "暂无负责人",
     "waiting_other": "{{count}} 位等待中",
     "contacted_other": "{{count}} 位已联系",
@@ -609,8 +608,6 @@
     "teamWaiting_other": "{{count}} 人在等你的团队回复",
     "openInbox": "回复他们",
     "clients": "待回复的买家",
-    "clientsHint": "最新的在前。",
-    "allClients": "在收件箱中查看",
     "nextTours": "你接下来的看房安排",
     "nextToursHint": "最近的在前。",
     "allTours": "查看全部看房安排",
@@ -630,7 +627,8 @@
       "answered": "已收到回复",
       "toured": "已约看房",
       "bought": "已购买"
-    }
+    },
+    "waited": "已等 {{time}}"
   },
   "siteOverview": {
     "homes": "在售房屋",
@@ -640,13 +638,11 @@
     "lockedHint": "无法登录",
     "weekly": "每周新账户",
     "noMfaTitle": "提醒这些人",
-    "noMfaList": "尚未开启两步登录。",
     "noMfaNone": "所有员工都已开启两步登录。",
     "brokeragesHint": "在售房屋最多的在前。选择一家即可查看其人员。",
     "noMfa_zero": "所有员工都可以工作",
     "noMfa_other": "{{count}} 位员工还不能工作",
     "noMfaAction": "查看是谁",
-    "noMfaAll": "查看全部 {{count}} 人",
     "allBrokerages": "查看全部 {{count}} 家经纪公司",
     "accountsThisWeek": "本周新账户",
     "ready": "{{count}} 名员工中有 {{ready}} 名可以工作"

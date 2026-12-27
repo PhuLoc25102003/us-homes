@@ -38,15 +38,15 @@ export function WeeklyChart({ title, series, weeks }: Props) {
     );
 
   return (
-    <section className={cn(FRAME, 'flex flex-col p-4 sm:p-6')}>
-      <h2 className="text-h2">{title}</h2>
+    <section className={cn(FRAME, 'flex flex-col p-4 sm:p-5')}>
+      <h2 className="text-h3 font-semibold">{title}</h2>
       {total === 0 ? (
         <p className="mt-2 max-w-[65ch] text-text-muted">{t('overview.noneYet')}</p>
       ) : (
         <>
           <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
             <p className="flex flex-wrap items-baseline gap-x-2">
-              <span className="text-h1 font-semibold tracking-tight">{formatNumber(total)}</span>
+              <span className="text-h2 font-semibold tracking-tight">{formatNumber(total)}</span>
               <span className="text-small text-text-muted">
                 {t('overview.lastWeeks', { count: weeks.length })}
               </span>

@@ -2,13 +2,16 @@
 
 import { useTranslation } from 'react-i18next';
 import { AccountError } from '@/components/common/account-error';
-import { FocusBand, OverviewColumns, OverviewSkeleton } from '@/components/common/focus-band';
+import { FocusBand, FocusList, FocusRow, OverviewSkeleton } from '@/components/common/focus-band';
 import { ListPanel, PanelRow } from '@/components/common/list-panel';
 import { WeeklyChart } from '@/components/common/weekly-chart';
 import { routes } from '@/lib/routes';
 import { formatNumber } from '@/lib/utils';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { useSiteOverview } from '../hooks';
+
+/** Khối đầu trang đứng cạnh biểu đồ, nên chỉ vừa chừng này người. */
+const SHOWN = 4;
 
 /** Tình trạng của cả trang, cho ADMIN: tài khoản, an toàn và quy mô từng công ty. Không có gì về khách. */
 export function SiteOverviewPanel() {
@@ -69,59 +72,48 @@ export function SiteOverviewPanel() {
           },
           { label: t('brokerages.title'), value: brokerages.count, href: brokeragesHref },
         ]}
-      />
-      <OverviewColumns
-        lists={
-          <ListPanel
-            title={t('siteOverview.noMfaTitle')}
-            hint={t(count === 0 ? 'siteOverview.noMfaNone' : 'siteOverview.noMfaList')}
-            more={
-              count > people.length
-                ? { href: noMfaHref, label: t('siteOverview.noMfaAll', { count }) }
-                : null
-            }
-          >
-            {people.map(({ id, name, brokerageName }) => (
-              <PanelRow
+      >
+        {count > 0 ? (
+          <FocusList title={t('siteOverview.noMfaTitle')}>
+            {people.slice(0, SHOWN).map(({ id, name, brokerageName }) => (
+              <FocusRow
                 key={id}
                 href={toPath(routes.user(id))}
                 name={name}
                 aside={brokerageName ?? t('users.none')}
               />
             ))}
-          </ListPanel>
+          </FocusList>
+        ) : null}
+      </FocusBand>
+      <ListPanel
+        title={t('brokerages.title')}
+        hint={t('siteOverview.brokeragesHint')}
+        more={
+          brokerages.count > brokerages.top.length
+            ? {
+                href: brokeragesHref,
+                label: t('siteOverview.allBrokerages', { count: brokerages.count }),
+              }
+            : null
         }
-        charts={
-          <ListPanel
-            title={t('brokerages.title')}
-            hint={t('siteOverview.brokeragesHint')}
-            more={
-              brokerages.count > brokerages.top.length
-                ? {
-                    href: brokeragesHref,
-                    label: t('siteOverview.allBrokerages', { count: brokerages.count }),
-                  }
-                : null
-            }
+      >
+        {brokerages.top.map(({ id, name, staff, homesForSale: homes }) => (
+          <PanelRow
+            key={id}
+            href={`${users}?company=${encodeURIComponent(id)}`}
+            name={name}
+            aside={`${t('brokerages.homes', { count: homes })} · ${t('brokerages.people', { count: staff })}`}
           >
-            {brokerages.top.map(({ id, name, staff, homesForSale: homes }) => (
-              <PanelRow
-                key={id}
-                href={`${users}?company=${encodeURIComponent(id)}`}
-                name={name}
-                aside={`${t('brokerages.homes', { count: homes })} · ${t('brokerages.people', { count: staff })}`}
-              >
-                <div aria-hidden className="mt-2 h-2.5">
-                  <div
-                    className="h-full rounded-sm bg-chart-1"
-                    style={{ width: `${(homes / maxHomes) * 100}%` }}
-                  />
-                </div>
-              </PanelRow>
-            ))}
-          </ListPanel>
-        }
-      />
+            <div aria-hidden className="mt-2 h-2.5">
+              <div
+                className="h-full rounded-sm bg-chart-1"
+                style={{ width: `${(homes / maxHomes) * 100}%` }}
+              />
+            </div>
+          </PanelRow>
+        ))}
+      </ListPanel>
     </div>
   );
 }

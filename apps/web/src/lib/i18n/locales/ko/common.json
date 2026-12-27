@@ -596,7 +596,6 @@
     "asTable": "숫자 보기",
     "week": "주 시작일",
     "workload": "에이전트별 구매자",
-    "workloadHint": "진행 중인 메시지만 표시합니다. 이름을 선택하면 볼 수 있습니다.",
     "unassigned": "담당자 없음",
     "waiting_other": "{{count}}명 대기 중",
     "contacted_other": "{{count}}명 연락 완료",
@@ -609,8 +608,6 @@
     "teamWaiting_other": "{{count}}명이 팀의 답변을 기다리고 있습니다",
     "openInbox": "답변하기",
     "clients": "답변할 구매자",
-    "clientsHint": "최신순입니다.",
-    "allClients": "받은 메시지에서 보기",
     "nextTours": "다음 방문 일정",
     "nextToursHint": "가까운 날짜순입니다.",
     "allTours": "모든 방문 일정 보기",
@@ -630,7 +627,8 @@
       "answered": "답장 받음",
       "toured": "방문 예약",
       "bought": "구매함"
-    }
+    },
+    "waited": "{{time}} 대기 중"
   },
   "siteOverview": {
     "homes": "판매 중인 집",
@@ -640,13 +638,11 @@
     "lockedHint": "로그인할 수 없음",
     "weekly": "주별 신규 계정",
     "noMfaTitle": "이분들에게 알려 주세요",
-    "noMfaList": "아직 2단계 로그인을 켜지 않았습니다.",
     "noMfaNone": "모든 직원이 2단계 로그인을 켰습니다.",
     "brokeragesHint": "판매 중인 집이 많은 순입니다. 회사를 선택하면 구성원을 볼 수 있습니다.",
     "noMfa_zero": "모든 직원이 업무를 볼 수 있습니다",
     "noMfa_other": "직원 {{count}}명이 아직 업무를 볼 수 없습니다",
     "noMfaAction": "누구인지 보기",
-    "noMfaAll": "{{count}}명 모두 보기",
     "allBrokerages": "중개회사 {{count}}곳 모두 보기",
     "accountsThisWeek": "이번 주 신규 계정",
     "ready": "직원 {{count}}명 중 {{ready}}명이 일할 수 있습니다"

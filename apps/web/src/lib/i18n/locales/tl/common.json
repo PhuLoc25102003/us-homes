@@ -614,7 +614,6 @@
     "asTable": "Tingnan ang mga numero",
     "week": "Linggong nagsimula sa",
     "workload": "Mga buyer kada agent",
-    "workloadHint": "Mga bukas na mensahe lang. Pumili ng pangalan para makita ang mga ito.",
     "unassigned": "Wala pa",
     "waiting_one": "{{count}} naghihintay",
     "waiting_other": "{{count}} naghihintay",
@@ -631,8 +630,6 @@
     "teamWaiting_other": "{{count}} tao ang naghihintay sa team mo",
     "openInbox": "Sagutin sila",
     "clients": "Mga buyer na sasagutin",
-    "clientsHint": "Pinakabago muna.",
-    "allClients": "Tingnan sila sa inbox mo",
     "nextTours": "Mga susunod mong tour",
     "nextToursHint": "Pinakamalapit na petsa muna.",
     "allTours": "Tingnan ang lahat ng tour",
@@ -652,7 +649,8 @@
       "answered": "Nasagot",
       "toured": "May oras ng bisita",
       "bought": "Bumili"
-    }
+    },
+    "waited": "Naghihintay nang {{time}}"
   },
   "siteOverview": {
     "homes": "Mga ibinebentang bahay",
@@ -662,14 +660,12 @@
     "lockedHint": "Hindi makapag-log in",
     "weekly": "Mga bagong account kada linggo",
     "noMfaTitle": "Paalalahanan ang mga taong ito",
-    "noMfaList": "Wala pang two-step login.",
     "noMfaNone": "Naka-on ang two-step login ng lahat ng staff.",
     "brokeragesHint": "Pinakamaraming ibinebentang bahay muna. Pumili ng isa para makita ang mga tao nito.",
     "noMfa_zero": "Makakapagtrabaho ang lahat ng staff",
     "noMfa_one": "{{count}} staff ang hindi pa makapagtrabaho",
     "noMfa_other": "{{count}} staff ang hindi pa makapagtrabaho",
     "noMfaAction": "Tingnan kung sino",
-    "noMfaAll": "Tingnan ang lahat ng {{count}} tao",
     "allBrokerages": "Tingnan ang lahat ng {{count}} brokerage",
     "accountsThisWeek": "Mga bagong account ngayong linggo",
     "ready": "{{ready}} sa {{count}} staff ang puwede nang magtrabaho"
