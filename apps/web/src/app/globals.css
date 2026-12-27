@@ -159,13 +159,14 @@
   --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
 }
 
-/* Schibsted thiếu dấu tiếng Việt; hai font của web không có chữ Trung, Hàn, Ả Rập nên dùng font của máy. */
+/* Schibsted thiếu dấu tiếng Việt; hai font của web không có chữ Trung, Hàn, Ả Rập nên dùng font của máy.
+   Tên thành phố và tên web cỡ rất lớn chỉ có chữ Latin nên vẫn dùng thẳng `--font-newsreader`. */
 html:lang(vi) {
   --font-schibsted: var(--font-hanken);
 }
 
 html:is(:lang(zh), :lang(ko), :lang(ar)) {
-  --font-newsreader: var(--font-schibsted), system-ui, sans-serif;
+  --font-display: var(--font-schibsted), system-ui, sans-serif;
 }
 
 /* Chữ có dấu trên và dưới cần dòng cao hơn, không thì hai dòng chạm nhau. */

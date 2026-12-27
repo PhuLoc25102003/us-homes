@@ -1412,6 +1412,12 @@ test('every city with homes is listed by state and opens its own page', async ({
   await expect(page).toHaveURL(/\/areas$/);
   await expect(page.getByRole('heading', { level: 2, name: 'Texas' })).toBeVisible();
   await expectAccessible(page);
+  // Rê tới nơi nào thì ảnh lớn đổi sang nơi đó.
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: /^Miami/ })
+    .hover();
+  await expect(page.locator('[data-area-stage] [data-area-photo="/fl/miami"]')).toBeVisible();
   await page
     .getByRole('main')
     .getByRole('link', { name: /^Austin/ })

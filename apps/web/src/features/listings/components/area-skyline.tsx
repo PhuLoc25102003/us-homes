@@ -6,17 +6,16 @@ import Image from 'next/image';
 import { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
-import { latinDisplay } from '@/lib/fonts';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { cn, formatUsd } from '@/lib/utils';
-import { photoPosition, type AreaPhoto } from '../area-photos';
+import { nameLine, nameSize, photoPosition, type AreaPhoto } from '../area-photos';
 import { AreaPhotoTransition } from './area-photo-transition';
 
 const SIZES = '(min-width: 1024px) 100vw, (min-width: 640px) 50vw, 75vw';
 
-/** Tên ngắn thì chữ lớn, tên dài thì nhỏ lại để luôn trọn trong ảnh. Phần trăm bề ngang của dải. */
-const nameSize = (city: string) => Math.min(23, 172 / city.length);
+/** Rộng chia cao của dải ảnh, trùng với `--stage`. */
+const RATIO = 2.3;
 
 /** Nơi xem lần cuối, để bấm Back từ trang thành phố thì ảnh thu về đúng chỗ. Chỉ đổi khi khách rê hay Tab. */
 let last = 0;
@@ -103,13 +102,10 @@ export function AreaSkyline({ areas }: Props) {
                     <span className="absolute inset-0 bg-linear-to-b from-scrim/45 to-transparent to-65% max-lg:hidden" />
                     <span
                       style={{
-                        top: `calc(${photo?.skyline?.line ?? 60}% - 0.77em)`,
+                        top: `calc(${nameLine(photo, RATIO)}% - 0.77em)`,
                         fontSize: `${nameSize(city)}cqw`,
                       }}
-                      className={cn(
-                        latinDisplay,
-                        'area-rises absolute inset-x-0 text-center font-(family-name:--font-newsreader) leading-none font-light tracking-tight whitespace-nowrap max-lg:hidden',
-                      )}
+                      className="area-rises absolute inset-x-0 text-center font-(family-name:--font-newsreader) leading-none font-light tracking-tight whitespace-nowrap max-lg:hidden"
                     >
                       <span className={cn('block', isActive && previous !== null && 'area-name')}>
                         {city}
