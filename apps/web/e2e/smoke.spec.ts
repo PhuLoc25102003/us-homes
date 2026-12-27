@@ -1456,6 +1456,16 @@ test('all photos open full screen, move with the keyboard and return focus', asy
   await expect(viewer.getByText(/^2 of \d+$/)).toBeVisible();
   await viewer.getByRole('button', { name: 'Previous photo' }).click();
   await expect(viewer.getByText(/^1 of \d+$/)).toBeVisible();
+  // Bấm một ảnh trong lưới thì nhảy tới ảnh đó; mũi tên ở ảnh đầu quay về ảnh cuối.
+  await viewer.getByRole('listitem').nth(2).getByRole('button').click();
+  await expect(viewer.getByText(/^3 of \d+$/)).toBeVisible();
+  await viewer.getByRole('listitem').first().getByRole('button').click();
+  await expect(viewer.getByText(/^1 of \d+$/)).toBeVisible();
+  await viewer.getByRole('button', { name: 'Previous photo' }).click();
+  await expect(viewer.getByRole('listitem').last().getByRole('button')).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
   await page.keyboard.press('Escape');
   await expect(viewer).toHaveCount(0);
   await expect(open).toBeFocused();
