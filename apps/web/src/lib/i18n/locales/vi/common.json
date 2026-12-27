@@ -21,7 +21,8 @@
     "workspace": "Quản lý",
     "accountMenu": "Menu tài khoản",
     "language": "Ngôn ngữ",
-    "languageNow": "Ngôn ngữ: {{name}}"
+    "languageNow": "Ngôn ngữ: {{name}}",
+    "viewSite": "Xem trang web"
   },
   "home": {
     "title": "Tìm căn nhà bạn sẽ yêu thích",

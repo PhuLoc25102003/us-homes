@@ -21,7 +21,8 @@
     "workspace": "管理",
     "accountMenu": "你的账户菜单",
     "language": "语言",
-    "languageNow": "语言：{{name}}"
+    "languageNow": "语言：{{name}}",
+    "viewSite": "查看网站"
   },
   "home": {
     "title": "找到你会爱上的家",

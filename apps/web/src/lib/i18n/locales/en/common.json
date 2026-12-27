@@ -21,7 +21,8 @@
     "workspace": "Workspace",
     "accountMenu": "Your account menu",
     "language": "Language",
-    "languageNow": "Language: {{name}}"
+    "languageNow": "Language: {{name}}",
+    "viewSite": "View website"
   },
   "home": {
     "title": "Find a home you will love",

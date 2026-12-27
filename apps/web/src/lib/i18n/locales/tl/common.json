@@ -21,7 +21,8 @@
     "workspace": "Pamamahala",
     "accountMenu": "Menu ng iyong account",
     "language": "Wika",
-    "languageNow": "Wika: {{name}}"
+    "languageNow": "Wika: {{name}}",
+    "viewSite": "Tingnan ang website"
   },
   "home": {
     "title": "Hanapin ang bahay na mamahalin mo",

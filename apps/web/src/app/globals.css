@@ -6,6 +6,9 @@
 /* Trang dùng hết bề ngang và trang đăng nhập: chân trang chỉ còn một hàng. */
 @custom-variant slim-footer (body:has([data-full-bleed=wide], [data-slim-footer]) &);
 
+/* Khu làm việc của nhân viên: thanh trên sáng và thấp, tiêu đề vừa phải. */
+@custom-variant at-work (body:has([data-full-bleed=wide]) &);
+
 @custom-variant dark {
   &:where([data-theme='dark'] *) {
     @slot;
@@ -131,6 +134,10 @@
   --text-city: clamp(2rem, 3.9vw, 3.5rem);
   --text-city--line-height: 1.1;
   --text-city--letter-spacing: -0.035em;
+  /* Tiêu đề trang trong khu làm việc: cỡ gần như cố định, nhường chỗ cho việc. */
+  --text-work: clamp(1.75rem, 1.6rem + 0.5vw, 2rem);
+  --text-work--line-height: 1.2;
+  --text-work--letter-spacing: -0.02em;
   --text-price: clamp(1.75rem, 3.05vw, 2.75rem);
   --text-price--line-height: 1.1;
   --text-price--letter-spacing: -0.045em;
@@ -335,6 +342,24 @@ body {
   --scrollbar-active: var(--highlight);
   background-color: var(--brand);
   color: var(--brand-fg);
+}
+
+/*
+ * Thanh trên của khu làm việc: cùng một header nhưng theo màu nền của giao diện, kể cả menu điện thoại mở từ
+ * nó. Mảng tối chỉ dành cho việc cần làm ngay ở Overview.
+ */
+@utility header-at-work {
+  --brand: var(--surface);
+  --brand-fg: var(--text);
+  --brand-muted: var(--text-muted);
+  --brand-border: var(--border-strong);
+  border-bottom: 1px solid var(--border);
+  &,
+  & .on-brand {
+    --focus: var(--primary);
+    --scrollbar: var(--border-strong);
+    --scrollbar-active: var(--primary);
+  }
 }
 
 :focus-visible {

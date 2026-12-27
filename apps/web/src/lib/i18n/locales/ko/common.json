@@ -21,7 +21,8 @@
     "workspace": "관리",
     "accountMenu": "내 계정 메뉴",
     "language": "언어",
-    "languageNow": "언어: {{name}}"
+    "languageNow": "언어: {{name}}",
+    "viewSite": "웹사이트 보기"
   },
   "home": {
     "title": "마음에 꼭 드는 집을 찾아보세요",

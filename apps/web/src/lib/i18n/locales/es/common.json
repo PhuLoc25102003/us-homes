@@ -21,7 +21,8 @@
     "workspace": "Gestión",
     "accountMenu": "Menú de tu cuenta",
     "language": "Idioma",
-    "languageNow": "Idioma: {{name}}"
+    "languageNow": "Idioma: {{name}}",
+    "viewSite": "Ver el sitio"
   },
   "home": {
     "title": "Encuentra la casa que te encantará",

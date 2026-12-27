@@ -79,7 +79,7 @@ export function PhotoFrame({ summary, progress, onAdd, tiles, children }: Props)
         isOver && 'outline-2 outline-offset-8 outline-primary outline-dashed',
       )}
     >
-      <div className="sticky top-17 z-[1] -mt-3 bg-surface py-3 lg:top-19">
+      <div className="sticky top-15.25 z-[1] -mt-3 bg-surface py-3">
         <div className="flex min-h-11 items-center justify-between gap-4">
           <h2 id="photos-title" className="text-h3 font-semibold">
             {t('photoEditor.title')}

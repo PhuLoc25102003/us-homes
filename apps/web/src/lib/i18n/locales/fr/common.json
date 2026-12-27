@@ -21,7 +21,8 @@
     "workspace": "Espace de travail",
     "accountMenu": "Menu de votre compte",
     "language": "Langue",
-    "languageNow": "Langue : {{name}}"
+    "languageNow": "Langue : {{name}}",
+    "viewSite": "Voir le site"
   },
   "home": {
     "title": "Trouvez la maison qui vous plaira",

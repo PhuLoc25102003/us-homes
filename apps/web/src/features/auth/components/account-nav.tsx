@@ -127,7 +127,9 @@ function SideLink({ href, label, Icon, isCurrent, badge, isMini }: Item & { isMi
           {label}
         </span>
         {badge ? (
-          <span className={cn('absolute end-0.5', isMini ? 'top-0' : 'top-1/2 -translate-y-1/2')}>
+          <span
+            className={cn('absolute', isMini ? 'end-0.5 top-0' : 'end-3 top-1/2 -translate-y-1/2')}
+          >
             {badge}
           </span>
         ) : null}
@@ -374,17 +376,19 @@ export function AccountNav({
       <div data-side-nav className={cn('hidden lg:block print:hidden', isMini ? 'w-17' : 'w-60')}>
         {/* Luôn rộng 15rem, nằm dưới phần nội dung. Thu gọn là nội dung trượt đè lên phần tên. */}
         <div className="h-full w-60 bg-surface">
-          {/* Header cao 76 px. Màn thấp thì menu tự cuộn, không bị cắt mục cuối. */}
-          <div className="sticky top-19 flex max-h-[calc(100dvh-4.75rem)] flex-col gap-6 overflow-x-hidden overflow-y-auto quiet-scrollbar px-3 py-8">
+          {/* Header của khu này cao 61 px. Màn thấp thì menu tự cuộn, không bị cắt mục cuối. */}
+          <div className="sticky top-15.25 flex max-h-[calc(100dvh-3.8125rem)] flex-col gap-5 overflow-x-hidden overflow-y-auto quiet-scrollbar px-3 py-5">
             {/* Tên vẫn giữ chỗ khi ẩn, để các hình bên dưới không nhảy lên xuống. */}
             <div className="relative min-h-11 shrink-0">
               <div
                 className={cn(
-                  'w-40 ps-3 transition-[opacity,visibility] duration-200',
+                  'flex min-h-11 w-40 flex-col justify-center ps-3 transition-[opacity,visibility] duration-200',
                   isMini && 'invisible opacity-0',
                 )}
               >
-                <p className="font-display text-h2 font-light break-words">{user.displayName}</p>
+                <p title={user.displayName} className="truncate leading-snug font-semibold">
+                  {user.displayName}
+                </p>
                 <p className="text-small text-text-muted">{t(`staff.roles.${user.role}`)}</p>
               </div>
               <SideTooltip label={toggleLabel}>

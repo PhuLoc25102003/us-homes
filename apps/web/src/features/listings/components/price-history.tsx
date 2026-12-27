@@ -37,7 +37,10 @@ export function PriceHistory({ events, now, t, frame = SHEET }: Props) {
   const points = priceSeries(events, now);
   return (
     <section aria-labelledby="price-history-title" className={frame}>
-      <h2 id="price-history-title" className="font-display text-h1 font-light text-balance">
+      <h2
+        id="price-history-title"
+        className="font-display text-h1 font-light at-work:text-h2 text-balance"
+      >
         {t('priceHistory.title')}
       </h2>
       {points ? <PriceChart points={points} /> : null}
