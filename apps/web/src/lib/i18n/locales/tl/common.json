@@ -797,7 +797,11 @@
     "room": "Kuwarto",
     "roomLevel": "Palapag",
     "roomLength": "Haba (ft)",
-    "roomWidth": "Lapad (ft)"
+    "roomWidth": "Lapad (ft)",
+    "colHome": "Bahay",
+    "colMessages": "Mensahe",
+    "colSaves": "Save",
+    "colPrice": "Presyo at status"
   },
   "inbox": {
     "title": "Inbox",
@@ -1920,7 +1924,7 @@
   },
   "needs": {
     "label": "Kailangang ayusin",
-    "any": "Suri: wala",
+    "any": "Anumang kalagayan",
     "photos": "Walang litrato",
     "details": "Kulang ang detalye",
     "quiet": "Walang mensahe sa 30 araw",

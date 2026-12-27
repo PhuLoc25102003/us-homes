@@ -770,7 +770,11 @@
     "room": "Phòng",
     "roomLevel": "Tầng",
     "roomLength": "Dài (ft)",
-    "roomWidth": "Rộng (ft)"
+    "roomWidth": "Rộng (ft)",
+    "colHome": "Nhà",
+    "colMessages": "Lời nhắn",
+    "colSaves": "Lượt lưu",
+    "colPrice": "Giá và trạng thái"
   },
   "inbox": {
     "title": "Hộp thư",
@@ -1867,7 +1871,7 @@
   },
   "needs": {
     "label": "Cần xem lại",
-    "any": "Kiểm tra: tắt",
+    "any": "Mọi tình trạng",
     "photos": "Thiếu ảnh",
     "details": "Thiếu thông tin",
     "quiet": "30 ngày không có tin nhắn",

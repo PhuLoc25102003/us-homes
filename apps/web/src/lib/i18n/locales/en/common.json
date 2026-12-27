@@ -797,7 +797,11 @@
     "room": "Room",
     "roomLevel": "Level",
     "roomLength": "Length (ft)",
-    "roomWidth": "Width (ft)"
+    "roomWidth": "Width (ft)",
+    "colHome": "Home",
+    "colMessages": "Messages",
+    "colSaves": "Saves",
+    "colPrice": "Price and status"
   },
   "inbox": {
     "title": "Inbox",
@@ -1920,7 +1924,7 @@
   },
   "needs": {
     "label": "Needs work",
-    "any": "Check: off",
+    "any": "Any condition",
     "photos": "Missing photos",
     "details": "Missing details",
     "quiet": "No messages in 30 days",

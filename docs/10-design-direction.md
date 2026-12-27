@@ -160,6 +160,8 @@ Nhân viên vào khu làm việc từ mục "Workspace" trong menu tên (tiếng
 - Mọi hộp thoại có nút đóng ở góc (`DialogContent` có sẵn). Bảng lọc dài hơn màn hình nên đầu hộp đứng yên khi cuộn.
 - Tìm nhà trên điện thoại, đang xem bản đồ: bản đồ kín phần dưới thanh lọc, số nhà hoặc câu "không có nhà" nổi ở một chỗ cố định trên bản đồ. Không dựng danh sách ở dưới. Danh sách theo vùng bản đồ mở 24 thẻ mỗi lần.
 - Menu ở ảnh đại diện không lặp lại cột bên trái: trong khu làm việc chỉ có tên và đăng xuất; ở trang công khai, nhân viên có thêm đường vào Overview và tài khoản.
+- Danh sách nhà ở khung từ 64rem là bảng có tên cột: ô chọn, ảnh, nhà, agent, lời nhắn, lượt lưu, giá và trạng thái, nút. Mọi dòng dùng chung lưới của khung (`subgrid`) nên cột luôn thẳng. Ô chọn hết nằm ở hàng tên cột (`TABLE_HEAD`). Hẹp hơn thì mỗi nhà là một thẻ. Trình đọc màn hình vẫn nghe đủ câu ("1 message"). Mỗi nhân viên là một dòng khi khung từ 42rem.
+- Lịch: việc nào cũng có nền nhạt hoặc viền, màu đậm duy nhất là ngày hôm nay.
 - Danh sách nhà của agent: địa chỉ trước, giá sau, vì agent tìm theo địa chỉ. Trang tìm nhà của khách thì giá trước.
 - Hai danh sách của cùng một trang (khách mua, chủ nhà) dùng công tắc `TabNav`.
 - Thiếu ô bắt buộc: rời ô mà để trống là báo ngay dưới ô, điền đúng thì lỗi tự mất. Bấm gửi thì con trỏ tới ô thiếu đầu tiên. Form dài (`LONG_FORM`, `FormProblems`) có thêm danh sách ô còn thiếu cạnh nút gửi, bấm tên ô là tới ô đó. Không khoá nút gửi để báo thiếu.

@@ -797,7 +797,11 @@
     "room": "Pièce",
     "roomLevel": "Niveau",
     "roomLength": "Longueur (pi)",
-    "roomWidth": "Largeur (pi)"
+    "roomWidth": "Largeur (pi)",
+    "colHome": "Maison",
+    "colMessages": "Messages",
+    "colSaves": "Favoris",
+    "colPrice": "Prix et statut"
   },
   "inbox": {
     "title": "Boîte de réception",
@@ -1920,7 +1924,7 @@
   },
   "needs": {
     "label": "À compléter",
-    "any": "Contrôle : désactivé",
+    "any": "Toutes les fiches",
     "photos": "Photos manquantes",
     "details": "Détails manquants",
     "quiet": "Aucun message en 30 jours",

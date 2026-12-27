@@ -17,7 +17,7 @@ import { AppLink } from '@/components/common/app-link';
 import { ChipFilter } from '@/components/common/link-filter';
 import { ListToolbar } from '@/components/common/list-toolbar';
 import { LocalTime } from '@/components/common/local-time';
-import { FRAME, LIST_ROW } from '@/components/common/frame';
+import { FRAME, LIST_ROW, TABLE_HEAD } from '@/components/common/frame';
 import { Pagination } from '@/components/common/pagination';
 import { EmptyState, LoadingState } from '@/components/common/state-views';
 import { Button } from '@/components/ui/button';
@@ -42,21 +42,33 @@ import { QuickEdit } from './quick-edit';
 import { RemoveListing } from './remove-listing';
 import { RestoreListing } from './restore-listing';
 
+/**
+ * Đủ rộng thì là bảng: ô chọn, ảnh, nhà, agent, lời nhắn, lượt lưu, giá và trạng thái, nút. Mọi dòng dùng chung
+ * lưới của khung (`subgrid`) nên cột luôn thẳng, chữ dài ngắn thế nào cũng vậy. Hẹp hơn thì mỗi nhà là một thẻ.
+ */
+const TABLE =
+  '@5xl:grid @5xl:grid-cols-[auto_5.5rem_minmax(12rem,1fr)_minmax(auto,12rem)_auto_auto_auto_auto] @5xl:gap-x-5';
+const TABLE_ROW = '@5xl:col-span-full @5xl:grid @5xl:grid-cols-subgrid @5xl:items-center';
+
 const ROW = cn(
   LIST_ROW,
-  'grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-4 gap-y-2 py-4 transition-colors hover:bg-surface-muted/50 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:gap-x-6 @4xl:grid-cols-[9rem_minmax(0,1fr)_9rem_auto] @4xl:items-center',
+  'relative grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-4 gap-y-2 py-4 transition-colors hover:bg-surface-muted/50 sm:grid-cols-[9rem_minmax(0,1fr)_auto] @max-5xl:sm:gap-x-6 @5xl:gap-x-5 @5xl:py-2.5',
+  TABLE_ROW,
 );
 
 const ACTIONS =
-  'col-start-2 sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:self-center @4xl:col-start-4 @4xl:row-span-1';
+  'col-start-2 sm:col-start-3 sm:row-start-1 sm:row-end-4 sm:self-center @5xl:col-start-8 @5xl:row-end-2 @5xl:justify-self-end';
 
 export function ManagedListingsSkeleton() {
   const { t } = useTranslation();
   return (
     <LoadingState label={t('search.loading')}>
-      <div aria-hidden className={cn(FRAME, '@container')}>
+      <div aria-hidden className={FRAME}>
         {Array.from({ length: 4 }, (_, index) => (
-          <div key={index} className={ROW}>
+          <div
+            key={index}
+            className={cn(LIST_ROW, 'grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 py-4')}
+          >
             <Skeleton className="aspect-[3/2] w-full" />
             <div className="flex flex-col gap-2">
               <Skeleton className="h-6 w-1/3" />
@@ -85,13 +97,29 @@ const canSelect = ({ canEdit, removedAt }: ManagedListing) => canEdit && !remove
 const toggled = (ids: string[], id: string) =>
   ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id];
 
+/** Một con số trong bảng. Thẻ của màn hẹp và trình đọc màn hình không có tên cột nên đọc cả câu. */
+function CountCell({ value, text }: { value: number; text: string }) {
+  return (
+    <p className={cn('text-small @5xl:text-end', value > 0 ? 'text-primary' : 'text-text-muted')}>
+      <span className={cn('@5xl:sr-only', value > 0 && 'font-medium')}>{text}</span>
+      <span
+        aria-hidden
+        className={cn('hidden text-body tabular-nums @5xl:inline', value > 0 && 'font-semibold')}
+      >
+        {value}
+      </span>
+    </p>
+  );
+}
+
 function ManagedRow({ listing, from, selection }: RowProps) {
   const { t } = useTranslation();
   const toPath = useLocalePath();
-  const { addressLine, city, state, postalCode } = listing;
+  const { addressLine, city, state, postalCode, leadCount, savedCount, agentName } = listing;
+  const isSelected = selection?.ids.includes(listing.id) ?? false;
   return (
-    <li className={ROW}>
-      <div className="relative row-span-3 aspect-[3/2] overflow-hidden rounded-md bg-surface-muted sm:row-span-2 @4xl:row-span-1">
+    <li className={cn(ROW, isSelected && 'bg-primary-soft/50')}>
+      <div className="relative col-start-1 row-start-1 row-end-4 aspect-[3/2] overflow-hidden rounded-md bg-surface-muted @5xl:col-start-2 @5xl:row-end-2">
         {listing.coverPhotoUrl ? (
           <Image src={listing.coverPhotoUrl} alt="" fill sizes="144px" className="object-cover" />
         ) : (
@@ -99,52 +127,65 @@ function ManagedRow({ listing, from, selection }: RowProps) {
             {t('listing.noPhoto')}
           </span>
         )}
-        {selection && canSelect(listing) ? (
-          <label className="absolute start-0 top-0 grid size-11 cursor-pointer place-items-center">
-            <span className="sr-only">{t('bulk.select', { address: addressLine })}</span>
-            <span className="grid rounded-sm bg-surface p-0.5 shadow-md">
-              <input
-                type="checkbox"
-                className="size-5"
-                checked={selection.ids.includes(listing.id)}
-                onChange={() => selection.onChange(toggled(selection.ids, listing.id))}
-              />
-            </span>
-          </label>
-        ) : null}
       </div>
-      <div className="flex min-w-0 flex-col items-start gap-1">
+      {selection && canSelect(listing) ? (
+        // Thẻ thì nằm trên góc ảnh; bảng thì có cột riêng.
+        <label className="relative col-start-1 row-start-1 grid size-11 cursor-pointer place-items-center @5xl:-mx-3">
+          <span className="sr-only">{t('bulk.select', { address: addressLine })}</span>
+          <span className="grid rounded-sm bg-surface p-0.5 shadow-md @5xl:bg-transparent @5xl:p-0 @5xl:shadow-none">
+            <input
+              type="checkbox"
+              className="size-5"
+              checked={isSelected}
+              onChange={() => selection.onChange(toggled(selection.ids, listing.id))}
+            />
+          </span>
+        </label>
+      ) : null}
+      <div className="col-start-2 row-start-1 flex min-w-0 flex-col items-start gap-1 @5xl:col-start-3 @5xl:gap-0">
         {/* `before` nới vùng bấm cho đủ 44 px mà không đẩy các dòng ra xa. */}
         {listing.removedAt ? (
-          <p className="text-h3 font-semibold break-words">{addressLine}</p>
+          <p className="text-h3 font-semibold break-words @5xl:text-body">{addressLine}</p>
         ) : (
           <AppLink
             href={toPath(routes.listing(listing))}
-            className="relative text-h3 font-semibold break-words underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-2.5 hover:underline"
+            className="relative text-h3 font-semibold break-words underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-2.5 hover:underline @5xl:text-body"
           >
             {addressLine}
           </AppLink>
         )}
         <p className="text-small text-text-muted">{`${city}, ${state} ${postalCode}`}</p>
-        <p className="text-small text-text-muted">
-          {/* Nhà có khách hỏi thì nổi lên giữa những nhà chưa có. */}
-          {listing.leadCount === null || listing.savedCount === null ? null : (
-            <>
-              <span className={cn(listing.leadCount > 0 && 'font-medium text-primary')}>
-                {t('manage.leads', { count: listing.leadCount })}
-              </span>
-              {` · ${t('manage.saves', { count: listing.savedCount })} · `}
-            </>
-          )}
-          {listing.agentName ? t('manage.agent', { name: listing.agentName }) : t('manage.noAgent')}
-        </p>
       </div>
-      <div className="col-start-2 flex flex-wrap items-center gap-x-3 gap-y-1 @4xl:col-start-3 @4xl:flex-col @4xl:items-start">
+      {/* Thẻ: một dòng phụ. Bảng: `contents` nên mỗi phần thành một ô của lưới. */}
+      <div className="col-start-2 flex flex-wrap items-center gap-x-4 gap-y-1 @5xl:contents">
+        <p className="min-w-0 text-small break-words text-text-muted @5xl:col-start-4 @5xl:row-start-1">
+          <span className="@5xl:sr-only">
+            {agentName ? t('manage.agent', { name: agentName }) : t('manage.noAgent')}
+          </span>
+          <span aria-hidden className="hidden @5xl:inline">
+            {agentName ?? t('manage.noAgent')}
+          </span>
+        </p>
+        {/* Chỉ biết hai số này với nhà của mình. Nhà có khách hỏi thì nổi lên giữa những nhà chưa có. */}
+        {leadCount === null || savedCount === null ? null : (
+          <>
+            <div className="@5xl:col-start-5 @5xl:row-start-1">
+              <CountCell value={leadCount} text={t('manage.leads', { count: leadCount })} />
+            </div>
+            <div className="@5xl:col-start-6 @5xl:row-start-1">
+              <CountCell value={savedCount} text={t('manage.saves', { count: savedCount })} />
+            </div>
+          </>
+        )}
+      </div>
+      <div className="col-start-2 flex flex-wrap items-center gap-x-3 gap-y-1 @5xl:col-start-7 @5xl:row-start-1">
         {canSelect(listing) ? (
           <QuickEdit listing={listing} />
         ) : (
           <>
-            <p className="text-h3 font-semibold tracking-tight">{formatUsd(listing.priceUsd)}</p>
+            <p className="text-h3 font-semibold tracking-tight @5xl:min-w-24 @5xl:text-body">
+              {formatUsd(listing.priceUsd)}
+            </p>
             {listing.removedAt ? (
               <p className="text-small text-text-muted">
                 {t('manage.removedOn')} <LocalTime value={listing.removedAt} dateOnly />
@@ -161,8 +202,8 @@ function ManagedRow({ listing, from, selection }: RowProps) {
         </div>
       ) : null}
       {listing.canEdit && !listing.removedAt ? (
-        <div className={cn(ACTIONS, 'flex gap-2')}>
-          <Button asChild variant="secondary">
+        <div className={cn(ACTIONS, 'flex gap-1')}>
+          <Button asChild variant="secondary" className="@5xl:border-border">
             <AppLink
               href={serializeManaged(toPath(routes.editHome(listing.id)), from ?? {})}
               aria-label={t('manage.editHome', { address: addressLine })}
@@ -196,20 +237,19 @@ function HomesPage({ query, onPage, empty, from, selection }: HomesPageProps) {
   if (homes.length === 0) return empty;
   const selectable = homes.filter(canSelect).map((home) => home.id);
   const isAll = selectable.every((id) => selection?.ids.includes(id));
+  const selectAll =
+    selection && selectable.length > 1 ? (
+      <input
+        type="checkbox"
+        className="size-5 shrink-0"
+        aria-label={t('bulk.selectPage', { count: selectable.length })}
+        checked={isAll}
+        onChange={() => selection.onChange(isAll ? [] : selectable)}
+      />
+    ) : null;
   return (
     <>
-      {selection && selectable.length > 1 ? (
-        <label className="-mb-2 flex min-h-11 cursor-pointer items-center gap-3 self-start pe-2">
-          <input
-            type="checkbox"
-            className="size-5"
-            checked={isAll}
-            onChange={() => selection.onChange(isAll ? [] : selectable)}
-          />
-          {t('bulk.selectPage', { count: selectable.length })}
-        </label>
-      ) : null}
-      <ul
+      <div
         aria-busy={query.isPlaceholderData}
         className={cn(
           FRAME,
@@ -217,10 +257,42 @@ function HomesPage({ query, onPage, empty, from, selection }: HomesPageProps) {
           query.isPlaceholderData && 'opacity-60',
         )}
       >
-        {homes.map((home) => (
-          <ManagedRow key={home.id} listing={home} from={from} selection={selection} />
-        ))}
-      </ul>
+        <div className={TABLE}>
+          {/* Tên cột. Trình đọc màn hình đã nghe đủ câu ở từng dòng nên chỉ cần ô chọn hết. */}
+          <div className={cn(TABLE_HEAD, 'hidden min-h-11', TABLE_ROW)}>
+            <label className="col-start-1 -mx-3 -my-2.5 grid size-11 cursor-pointer place-items-center">
+              {selectAll}
+            </label>
+            <span aria-hidden className="col-span-2 col-start-2">
+              {t('manage.colHome')}
+            </span>
+            <span aria-hidden>{t('assign.homeAgent')}</span>
+            <span aria-hidden className="text-end">
+              {t('manage.colMessages')}
+            </span>
+            <span aria-hidden className="text-end">
+              {t('manage.colSaves')}
+            </span>
+            <span aria-hidden>{t('manage.colPrice')}</span>
+          </div>
+          {selection && selectable.length > 1 ? (
+            <label
+              className={cn(
+                TABLE_HEAD,
+                'flex min-h-12 cursor-pointer items-center gap-3 @5xl:hidden',
+              )}
+            >
+              {selectAll}
+              <span aria-hidden>{t('bulk.selectPage', { count: selectable.length })}</span>
+            </label>
+          ) : null}
+          <ul className={TABLE_ROW}>
+            {homes.map((home) => (
+              <ManagedRow key={home.id} listing={home} from={from} selection={selection} />
+            ))}
+          </ul>
+        </div>
+      </div>
       <Pagination meta={meta} onPage={onPage} />
     </>
   );

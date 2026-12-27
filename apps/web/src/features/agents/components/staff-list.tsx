@@ -41,8 +41,8 @@ export function StaffList({ canManage }: { canManage: boolean }) {
       {({ id, name, email, role, mfaEnabled, isLocked, awayFrom, awayUntil, isSelf }) => {
         const Shield = mfaEnabled ? ShieldCheck : ShieldAlert;
         return (
-          <MessageItem key={id}>
-            <div className="grid grid-cols-[auto_minmax(0,1fr)_2.75rem] items-center gap-x-4 gap-y-3 @4xl:grid-cols-[auto_minmax(0,1fr)_8rem_17rem_2.75rem]">
+          <MessageItem key={id} className="py-3 transition-colors hover:bg-surface-muted/50">
+            <div className="grid grid-cols-[auto_minmax(0,1fr)_2.75rem] items-center gap-x-4 gap-y-2 @2xl:grid-cols-[auto_minmax(0,1fr)_7.5rem_13.5rem_2.75rem]">
               <Initials name={name} />
               <div className="min-w-0">
                 <Name className="text-h3 font-semibold break-words">
@@ -59,10 +59,10 @@ export function StaffList({ canManage }: { canManage: boolean }) {
                 </Name>
                 <p className="text-small break-words text-text-muted">{email}</p>
               </div>
-              <div className="col-start-2 @4xl:col-start-3">
+              <div className="col-start-2 @2xl:col-start-3">
                 <RoleBadge role={role} />
               </div>
-              <div className="col-start-2 flex flex-col items-start gap-2 @4xl:col-start-4">
+              <div className="col-start-2 flex flex-col items-start gap-1 @2xl:col-start-4">
                 <p className="flex items-center gap-2 text-small">
                   <Shield
                     aria-hidden
@@ -89,7 +89,7 @@ export function StaffList({ canManage }: { canManage: boolean }) {
                 ) : null}
               </div>
               {isSelf || !(canManage || mfaEnabled) ? null : (
-                <div className="col-start-3 row-start-1 @4xl:col-start-5">
+                <div className="col-start-3 row-start-1 @2xl:col-start-5">
                   <StaffMenu member={{ id, name, role, mfaEnabled }} canManage={canManage} />
                 </div>
               )}

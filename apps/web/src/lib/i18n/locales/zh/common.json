@@ -770,7 +770,11 @@
     "room": "房间",
     "roomLevel": "楼层",
     "roomLength": "长（英尺）",
-    "roomWidth": "宽（英尺）"
+    "roomWidth": "宽（英尺）",
+    "colHome": "房源",
+    "colMessages": "留言",
+    "colSaves": "收藏",
+    "colPrice": "价格和状态"
   },
   "inbox": {
     "title": "收件箱",
@@ -1867,7 +1871,7 @@
   },
   "needs": {
     "label": "待完善",
-    "any": "检查：关",
+    "any": "不限完善度",
     "photos": "缺少照片",
     "details": "信息不全",
     "quiet": "30 天无留言",

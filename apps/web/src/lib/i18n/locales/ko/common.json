@@ -770,7 +770,11 @@
     "room": "방",
     "roomLevel": "층",
     "roomLength": "길이(ft)",
-    "roomWidth": "너비(ft)"
+    "roomWidth": "너비(ft)",
+    "colHome": "집",
+    "colMessages": "메시지",
+    "colSaves": "저장",
+    "colPrice": "가격과 상태"
   },
   "inbox": {
     "title": "받은 메시지",
@@ -1867,7 +1871,7 @@
   },
   "needs": {
     "label": "보완 필요",
-    "any": "점검: 끔",
+    "any": "모든 상태",
     "photos": "사진 없음",
     "details": "정보 부족",
     "quiet": "30일간 메시지 없음",

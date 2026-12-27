@@ -797,7 +797,11 @@
     "room": "Cuarto",
     "roomLevel": "Nivel",
     "roomLength": "Largo (ft)",
-    "roomWidth": "Ancho (ft)"
+    "roomWidth": "Ancho (ft)",
+    "colHome": "Casa",
+    "colMessages": "Mensajes",
+    "colSaves": "Guardadas",
+    "colPrice": "Precio y estado"
   },
   "inbox": {
     "title": "Mensajes",
@@ -1920,7 +1924,7 @@
   },
   "needs": {
     "label": "Por mejorar",
-    "any": "Revisión: ninguna",
+    "any": "Con o sin pendientes",
     "photos": "Sin fotos",
     "details": "Faltan datos",
     "quiet": "Sin mensajes en 30 días",
