@@ -29,6 +29,7 @@ export default async function AccountLayout({ children }: LayoutProps<'/[locale]
     <SeedMe user={user}>
       <div
         data-full-bleed={isWork ? 'wide' : 'below-header'}
+        data-workspace={isWork ? '' : undefined}
         className={cn(
           // Cao tới sát chân trang, để cột menu không bị cụt khi trang ngắn trên màn hình cao.
           'grid min-h-[70vh] flex-1 content-start print:block print:min-h-0 print:p-0',

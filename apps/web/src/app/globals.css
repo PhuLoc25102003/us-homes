@@ -7,7 +7,7 @@
 @custom-variant slim-footer (body:has([data-full-bleed=wide], [data-slim-footer]) &);
 
 /* Khu làm việc của nhân viên: thanh trên sáng và thấp, tiêu đề vừa phải. */
-@custom-variant at-work (body:has([data-full-bleed=wide]) &);
+@custom-variant at-work (body:has([data-workspace]) &);
 
 @custom-variant dark {
   &:where([data-theme='dark'] *) {

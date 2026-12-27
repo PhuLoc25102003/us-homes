@@ -93,6 +93,10 @@ test('the overview shows a manager the whole team, and an agent only their own n
   await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Homes people ask about' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Buyers by agent' })).toHaveCount(0);
+  // Khu quản lý bỏ menu của khách; trang tìm nhà cũng tràn hết bề ngang nhưng vẫn phải giữ menu đó.
+  const banner = page.getByRole('banner');
+  await expect(banner.getByRole('link', { name: 'View website' })).toBeVisible();
+  await expect(banner.getByRole('link', { name: 'Buy', exact: true })).toBeHidden();
   // Khối đầu trang nói luôn ai đang chờ, bấm tên là mở đúng cuộc trò chuyện đó.
   const waiting = page.locator('section', { hasText: 'Buyers to answer' });
   await expect(waiting.getByRole('listitem').first()).toContainText(/Curious Buyer.*Waiting \d+/);

@@ -160,7 +160,7 @@ export function FocusBand({
 }: Props) {
   return (
     <>
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <section className="on-brand flex flex-col overflow-clip rounded-2xl">
           <div className="flex flex-1 flex-col items-start p-5 sm:p-6">
             <h2 className="max-w-[22ch] font-display text-h1 font-light text-balance">

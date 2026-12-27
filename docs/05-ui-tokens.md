@@ -10,7 +10,7 @@
 - Header dính ở trên (`z-30`; hộp thoại `z-40`, bảng chọn `z-20`). Trên ảnh tràn viền thì trong suốt rồi đặc dần khi cuộn (`header-over-photo`).
 - Cấm hex và màu mặc định của Tailwind (`bg-blue-500`) trong `.tsx`. Màu cho thư viện ngoài (bản đồ) đọc từ biến CSS.
 - Mỗi token ghi cả hai màu bằng `light-dark(sáng, tối)`. Ai cũng thấy sáng trước, kể cả khi máy để tối; nút trên header đặt `data-theme="dark"` trên `<html>` và nhớ trong `localStorage` (`lib/theme.ts`). Class `dark:` chỉ dùng khi token không đủ, như đổi icon hoặc ảnh. Nhớ kiểm cả hai chế độ; mọi cặp chữ/nền đạt tương phản AA.
-- `at-work:` là kiểu riêng cho khu làm việc của nhân viên (trang có `data-full-bleed="wide"`). Header ở đó dùng `header-at-work`: cùng các token `brand-*` nhưng theo màu nền của giao diện, nên thanh trên và menu điện thoại đều sáng ở giao diện sáng.
+- `at-work:` là kiểu riêng cho khu làm việc của nhân viên (khung có `data-workspace`; trang tìm nhà cũng tràn hết bề ngang nhưng không phải khu này). Header ở đó dùng `header-at-work`: cùng các token `brand-*` nhưng theo màu nền của giao diện, nên thanh trên và menu điện thoại đều sáng ở giao diện sáng.
 - Mảng tối thương hiệu (header, đầu trang thành phố) dùng `on-brand`: đặt nền, màu chữ và đổi viền focus sang `highlight`, vì viền xanh không thấy được trên nền này. Nút trên đó dùng `variant="highlight"` hoặc `variant="onBrand"`.
 - `chart-1`, `chart-2`: chỉ cho cột và chú thích của biểu đồ, luôn theo thứ tự này. Chữ trong biểu đồ vẫn dùng `text`, `text-muted`. Cặp màu đã kiểm với người mù màu ở cả hai chế độ.
 - `highlight` chỉ dùng trên nền tối, không làm màu chữ trên nền sáng.
