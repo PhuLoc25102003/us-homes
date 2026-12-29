@@ -5,6 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import type { Mail } from '../src/infrastructure/mail/mail.service';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { TurnstileService } from '../src/infrastructure/turnstile/turnstile.service';
+import { LOGINS_PER_EMAIL } from '../src/modules/auth/auth-throttler.guard';
 import { createTestApp } from './support/app';
 import { resetDatabase } from './support/database';
 import { createUser, freshIp } from './support/factories';
@@ -401,6 +402,36 @@ describe('phiên', () => {
     await logout().set('origin', ORIGIN).expect(204);
     await me(auth.cookie).expect(401);
   });
+
+  it('CSRF: trang khác không đăng nhập hộ được, dù là form hay fetch', async () => {
+    await signUp();
+    const foreign = (origin: string) =>
+      http()
+        .post('/api/v1/auth/login')
+        .set({ ...freshIp(), origin });
+    for (const origin of ['https://evil.example', 'null']) {
+      const form = await foreign(origin).type('form').send(CREDENTIALS).expect(403);
+      expect(form.headers['set-cookie']).toBeUndefined();
+      await foreign(origin).send(CREDENTIALS).expect(403);
+    }
+    await foreign(ORIGIN).send(CREDENTIALS).expect(200);
+    // Máy chủ và công cụ không phải trình duyệt thì không gửi `Origin`.
+    await login().expect(200);
+  });
+
+  it('dò mật khẩu một email từ nhiều IP vẫn bị chặn, email khác không bị ảnh hưởng', async () => {
+    const wrong = { email: CREDENTIALS.email, password: 'wrong-password-123' };
+    const attempts = await Promise.all(
+      // Dải IP riêng: `freshIp` xoay vòng, có thể trúng IP mà ca khác đã dùng hết lượt.
+      Array.from({ length: LOGINS_PER_EMAIL.limit }, (_, i) =>
+        post('login', wrong, { 'x-forwarded-for': `10.9.${i}.1` }),
+      ),
+    );
+    expect(new Set(attempts.map(({ status }) => status))).toEqual(new Set([401]));
+    const { body } = await login(wrong).expect(429);
+    expect(body.error.code).toBe('TOO_MANY_REQUESTS');
+    await login({ ...wrong, email: `other-${CREDENTIALS.email}` }).expect(401);
+  }, 60_000);
 
   it('đăng xuất mọi nơi chỉ xoá phiên của mình', async () => {
     const [ann, bob] = [await createUser(app), await createUser(app)];

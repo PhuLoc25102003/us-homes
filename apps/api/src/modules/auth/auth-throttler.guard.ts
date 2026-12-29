@@ -28,12 +28,20 @@ export const ONE_MINUTE_MS = 60_000;
 /** Mặc định của `RATE_LIMIT_REGISTER_PER_MINUTE`. */
 export const REGISTER_LIMIT_PER_IP = 3;
 const REGISTER_KEY = 'registerThrottle';
+const LOGIN_KEY = 'loginThrottle';
 const ACCOUNT_CHANGE_LIMIT_PER_USER = 5;
 /** Đủ cho người nhắn từng câu ngắn, vẫn chặn được máy gửi liên tục. */
 const CHAT_LIMIT_PER_USER = 20;
 const LOGIN_LIMIT_PER_ACCOUNT = 5;
 /** Số mail mà người lạ có thể làm gửi tới một địa chỉ, tính chung mọi IP. */
 const MAILS_PER_ADDRESS = { limit: 3, ttl: 15 * ONE_MINUTE_MS };
+
+/**
+ * Số lần thử mật khẩu của một email, tính chung mọi IP, để đổi IP liên tục cũng không dò được.
+ * Phải cao hơn số lần một IP thử được trong cùng thời gian (5 lần mỗi phút), nếu không thì một
+ * người lạ khoá được cách đăng nhập bằng mật khẩu của người khác.
+ */
+export const LOGINS_PER_EMAIL = { limit: 100, ttl: 15 * ONE_MINUTE_MS };
 
 /** Guard chạy trước pipe nên body lúc này chưa được validate. */
 function emailOf(request: Record<string, unknown>): string {
@@ -67,7 +75,7 @@ export const ChatThrottle = () => perUser(CHAT_LIMIT_PER_USER);
 /**
  * `account` chặn dò mật khẩu của một email. `ip` giới hạn tổng số lần thử,
  * vì mỗi lần đăng nhập đều tốn một lượt argon2 dù email có tồn tại hay không. Mức của `ip` lấy từ
- * `RATE_LIMIT_LOGIN_PER_MINUTE`.
+ * `RATE_LIMIT_LOGIN_PER_MINUTE`. `email` chỉ tính ở route có `@LoginThrottle()`.
  */
 export const authThrottleOptions = (loginLimitPerIp: number) => ({
   throttlers: [
@@ -78,8 +86,12 @@ export const authThrottleOptions = (loginLimitPerIp: number) => ({
       limit: LOGIN_LIMIT_PER_ACCOUNT,
       getTracker: ipAndEmail,
     },
+    { name: 'email', ...LOGINS_PER_EMAIL, getTracker: mailAddress },
   ],
 });
+
+/** Route nhận mật khẩu: thêm hạn mức theo email, tính chung mọi IP. */
+export const LoginThrottle = () => SetMetadata(LOGIN_KEY, true);
 
 /** Route làm gửi mail tới địa chỉ trong body. `ip` giữ mức mặc định của đăng nhập. */
 export const MailThrottle = () =>
@@ -115,11 +127,11 @@ export class AuthThrottlerGuard extends ThrottlerGuard {
   }
 
   protected override handleRequest(request: ThrottlerRequest): Promise<boolean> {
-    const isRegister = this.reflector.get<boolean | undefined>(
-      REGISTER_KEY,
-      request.context.getHandler(),
-    );
-    if (isRegister && request.throttler.name === 'ip') {
+    const handler = request.context.getHandler();
+    if (request.throttler.name === 'email' && !this.reflector.get(LOGIN_KEY, handler)) {
+      return Promise.resolve(true);
+    }
+    if (this.reflector.get(REGISTER_KEY, handler) && request.throttler.name === 'ip') {
       const limit = this.config.get('RATE_LIMIT_REGISTER_PER_MINUTE', { infer: true });
       return super.handleRequest({ ...request, limit });
     }
