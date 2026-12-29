@@ -31,7 +31,7 @@ services:
       # Chỉ cho demo: tài khoản mẫu vào được ngay.
       - key: STAFF_MFA_REQUIRED
         value: 'false'
-      # Mật khẩu của các tài khoản mẫu, Render tự sinh. Xem ở Environment, chỉ đưa cho người cần thử.
+      # Mật khẩu lúc tạo tài khoản mẫu, Render tự sinh. Xem ở Environment, chỉ đưa cho người cần thử.
       - key: SEED_PASSWORD
         generateValue: true
       # Vercel rồi Render. Cách kiểm con số này: docs/08-deploy.md.

@@ -112,7 +112,7 @@ Theo `docs/09-tech-stack.md`.
 - [ ] Xoá tài khoản và dữ liệu cá nhân theo yêu cầu (cần luật sư chốt thời hạn giữ bằng chứng TCPA và nhật ký).
 - [x] Tải tin đã gửi agent, theo email đã xác minh (#44).
 - [ ] Xoá tin đã gửi qua form công khai (cần luật sư chốt thời hạn giữ bằng chứng TCPA).
-- [x] Siết bảo mật sau đợt rà soát 29/12/2026: chặn đăng nhập từ trang lạ, hạn mức thử mật khẩu theo email, hỏi lại khi đổi xác thực hai lớp ở tài khoản không có mật khẩu, mật khẩu riêng cho bản demo.
+- [x] Siết bảo mật sau đợt rà soát 29/12/2026: chặn đăng nhập từ trang lạ, hạn mức thử mật khẩu theo email, hỏi lại khi đổi xác thực hai lớp ở tài khoản không có mật khẩu, mật khẩu riêng cho bản demo tạo mới.
 - [ ] Kiểm `TRUSTED_PROXIES` của bản demo trên Render thật, cách làm ở `docs/08-deploy.md`.
 
 ## Dữ liệu và hạ tầng

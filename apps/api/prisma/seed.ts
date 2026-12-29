@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { hash, verify } from 'argon2';
+import { hash } from 'argon2';
 import { suggestTimeZone } from '@homes/shared';
 import { PrismaClient, type PropertyType } from '../src/generated/prisma/client';
 import { weekendIn } from '../src/modules/listings/open-house-times';
@@ -319,19 +319,12 @@ async function main() {
     });
     for (const { id } of demoUsers) {
       await prisma.user.update({ where: { id }, data: { emailVerified: true } });
-      const account = await prisma.account.upsert({
+      // Nạp lại dữ liệu không đổi mật khẩu của tài khoản đã có.
+      await prisma.account.upsert({
         where: { providerId_accountId: { providerId: 'credential', accountId: id } },
         update: {},
         create: { userId: id, providerId: 'credential', accountId: id, password },
       });
-      // Bản demo từng dùng mật khẩu ai cũng biết: đổi mật khẩu và đóng mọi cách vào đã mở bằng nó.
-      if (!process.env.SEED_PASSWORD || (await verify(account.password ?? '', plainPassword)))
-        continue;
-      await prisma.$transaction([
-        prisma.account.update({ where: { id: account.id }, data: { password } }),
-        prisma.passkey.deleteMany({ where: { userId: id } }),
-        prisma.session.deleteMany({ where: { userId: id } }),
-      ]);
     }
 
     /** Mỗi agent mẫu bán ở một vùng, khớp với lời giới thiệu. */
