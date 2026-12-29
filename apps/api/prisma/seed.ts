@@ -1,17 +1,18 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { hash } from 'argon2';
+import { hash, verify } from 'argon2';
 import { suggestTimeZone } from '@homes/shared';
 import { PrismaClient, type PropertyType } from '../src/generated/prisma/client';
 import { weekendIn } from '../src/modules/listings/open-house-times';
 import { seedMoreAreas } from './demo-areas';
 import { fillDemoDetails } from './demo-details';
+import { seedPassword } from './seed-password';
 
 /**
  * Dữ liệu demo cho môi trường dev và E2E. Chạy lại an toàn (upsert theo khoá tự nhiên).
  * Ảnh dùng Unsplash để có hình ngay; thay bằng ảnh thật khi có nguồn dữ liệu.
  * Tài khoản demo: agent@example.com, manager@example.com (quản lý công ty),
- * admin@example.com (hỗ trợ hệ thống) và buyer@example.com, mật khẩu `Password-12345!`.
+ * admin@example.com (hỗ trợ hệ thống) và buyer@example.com. Mật khẩu ở `seed-password.ts`.
  */
 const PHOTOS = [
   'photo-1568605114967-8130f3a36994',
@@ -222,12 +223,13 @@ const DEMO_AGENTS = [
 ];
 
 async function main() {
+  const plainPassword = seedPassword(process.env);
   const prisma = new PrismaClient({
     adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
   });
   try {
     const agentIds: string[] = [];
-    const password = await hash('Password-12345!');
+    const password = await hash(plainPassword);
     const brokerage = await prisma.brokerage.upsert({
       where: { id: 'demo-brokerage' },
       update: { licenseState: 'CA' },
@@ -317,11 +319,19 @@ async function main() {
     });
     for (const { id } of demoUsers) {
       await prisma.user.update({ where: { id }, data: { emailVerified: true } });
-      await prisma.account.upsert({
+      const account = await prisma.account.upsert({
         where: { providerId_accountId: { providerId: 'credential', accountId: id } },
         update: {},
         create: { userId: id, providerId: 'credential', accountId: id, password },
       });
+      // Bản demo từng dùng mật khẩu ai cũng biết: đổi mật khẩu và đóng mọi cách vào đã mở bằng nó.
+      if (!process.env.SEED_PASSWORD || (await verify(account.password ?? '', plainPassword)))
+        continue;
+      await prisma.$transaction([
+        prisma.account.update({ where: { id: account.id }, data: { password } }),
+        prisma.passkey.deleteMany({ where: { userId: id } }),
+        prisma.session.deleteMany({ where: { userId: id } }),
+      ]);
     }
 
     /** Mỗi agent mẫu bán ở một vùng, khớp với lời giới thiệu. */

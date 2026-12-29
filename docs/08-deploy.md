@@ -29,7 +29,11 @@ Gợi ý khởi đầu (đổi được): web trên Vercel, API trên Render ho�
 
 Rewrite không chở được WebSocket, nên trình duyệt mở đường báo tin mới thẳng tới `API_INTERNAL_URL`; `next.config.ts` tự điền, không cần thêm biến. Nơi khác muốn đổi địa chỉ này thì đặt `NEXT_PUBLIC_LIVE_URL`. Proxy đứng trước API phải cho WebSocket đi qua ở `/api/v1/live`.
 
-Giới hạn: API ngủ sau 15 phút không có ai dùng và mất khoảng một phút để dậy; database miễn phí hết hạn sau 30 ngày; chưa đặt `SMTP_URL` thật thì không mail nào tới nơi, khách chỉ vào được bằng Google hoặc tài khoản mẫu trong `apps/api/prisma/seed.ts`; không tải ảnh lên được. Mật khẩu mẫu ai có mã nguồn cũng biết, nên không nhập dữ liệu thật của khách.
+Giới hạn: API ngủ sau 15 phút không có ai dùng và mất khoảng một phút để dậy; database miễn phí hết hạn sau 30 ngày; chưa đặt `SMTP_URL` thật thì không mail nào tới nơi, khách chỉ vào được bằng Google hoặc tài khoản mẫu trong `apps/api/prisma/seed.ts`; không tải ảnh lên được. Demo tắt xác thực hai lớp cho nhân viên, nên không nhập dữ liệu thật của khách.
+
+Mật khẩu của tài khoản mẫu là `SEED_PASSWORD`, Render tự sinh, xem ở Environment của API. Bản demo tạo trước khi có biến này thì lần deploy kế tiếp đổi mật khẩu cũ, xoá passkey và phiên của các tài khoản mẫu. Đổi mật khẩu thì sửa biến rồi deploy lại.
+
+`TRUSTED_PROXIES=2` là Vercel rồi Render, chưa đo trên Render thật. Để kiểm: đăng nhập demo từ máy của bạn, đổi một cài đặt có ghi nhật ký, rồi so cột `ip` của dòng mới nhất trong bảng `AuditLog` với IP công khai của bạn. Khác nhau thì tăng dần con số. Đặt cao hơn số tầng thật thì khách tự khai được IP, nên dừng ở số nhỏ nhất cho kết quả đúng.
 
 ## Gửi mail (Resend)
 

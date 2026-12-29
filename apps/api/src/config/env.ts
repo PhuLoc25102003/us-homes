@@ -14,6 +14,8 @@ const envSchema = z.object({
   CORS_ORIGINS: z.string().min(1).default('http://localhost:3000'),
   /** Bắt nhân viên bật xác thực hai lớp. Chỉ tắt ở máy local và E2E. */
   STAFF_MFA_REQUIRED: z.stringbool().default(true),
+  /** Chỉ `prisma/seed.ts` đọc: mật khẩu của tài khoản mẫu khi database không ở máy này. */
+  SEED_PASSWORD: z.string().default(''),
   /**
    * IP hoặc CIDR của proxy đứng trước API, hoặc số tầng proxy khi IP của proxy thay đổi liên tục.
    * Thiếu thì rate limit gộp mọi người vào IP của proxy.

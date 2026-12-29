@@ -9,8 +9,9 @@ services:
       POSTGRES_PASSWORD: homes
       POSTGRES_DB: homes
     ports:
+      # Chỉ nghe ở máy này: mật khẩu mẫu nằm trong repo.
       # Mặc định 5432. Nếu máy đã có Postgres chiếm cổng này, đặt POSTGRES_PORT trong .env ở gốc.
-      - '${POSTGRES_PORT:-5432}:5432'
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
     volumes:
       - homes_pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -24,7 +25,7 @@ services:
     container_name: homes-redis
     restart: unless-stopped
     ports:
-      - '${REDIS_PORT:-6379}:6379'
+      - '127.0.0.1:${REDIS_PORT:-6379}:6379'
 
   mailpit:
     # Hộp thư giả: nhận mọi mail của API, không gửi ra ngoài. Xem ở http://localhost:8025.
