@@ -1,10 +1,9 @@
 'use client';
 
-import { loginSchema, type OAuthProvider } from '@homes/shared';
-import { zodResolver } from '@hookform/resolvers/zod';
+import type { OAuthProvider } from '@homes/shared';
 import { X } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import dynamic from 'next/dynamic';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuthPrompt } from '@/components/common/auth-prompt';
 import { Button } from '@/components/ui/button';
@@ -15,18 +14,50 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
 import { routes } from '@/lib/routes';
-import { useLocale } from '@/lib/use-locale';
 import { useLocalePath } from '@/lib/use-locale-path';
-import { leaveHandoff, SECOND_STEP } from '../email-handoff';
-import { oauthStartUrl } from '../queries';
-import { forgetAccount, noteMethod, readAccounts } from '../remembered-accounts';
-import { AccountChooser } from './account-chooser';
-import { AuthMethods } from './auth-methods';
-import { EmailField } from './email-field';
-import { LegalNote } from './legal-note';
+import { cn } from '@/lib/utils';
+import { readAccounts } from '../remembered-accounts';
+import type { AuthDialogFormProps } from './auth-dialog-form';
 
-const emailSchema = loginSchema.pick({ email: true });
+type FormShape = Pick<AuthDialogFormProps, 'providers' | 'mode' | 'accounts'>;
+
+/** Cao đúng bằng form sắp tới, để hộp ở giữa màn hình không nhảy. */
+function FormSkeleton({ providers, mode, accounts }: FormShape) {
+  const { t } = useTranslation();
+  const isChoosing = accounts.length > 0;
+  // Đăng nhập có thêm nút passkey.
+  const ways = isChoosing ? accounts.length : providers.length + (mode === 'login' ? 1 : 0);
+  return (
+    <div role="status" aria-label={t('states.loading')} className="flex flex-col gap-3">
+      {Array.from({ length: ways }, (_, row) => (
+        <Skeleton key={row} className={isChoosing ? 'h-19.5 rounded-2xl' : 'h-13 rounded-full'} />
+      ))}
+      <Skeleton className={cn('h-13 rounded-full', ways > 0 && 'mt-10')} />
+      <Skeleton className="h-13 rounded-full" />
+      {isChoosing ? null : <Skeleton className="mx-auto mt-4 mb-3 h-5 w-1/2" />}
+      {mode === 'signup' ? <Skeleton className="h-13" /> : null}
+    </div>
+  );
+}
+
+/** Mất mạng hoặc web vừa lên bản mới nên không tải được form: mở hẳn trang đăng nhập. */
+function OpenPage(props: AuthDialogFormProps) {
+  const href = useLocalePath()(routes[props.mode]);
+  useEffect(() => window.location.assign(href), [href]);
+  return <FormSkeleton {...props} />;
+}
+
+const loadForm = () => import('./auth-dialog-form');
+
+/** Tải sẵn form khi con trỏ vừa tới nút đăng nhập, để bấm là có ngay. */
+export const preloadAuthForm = () => void loadForm().catch(() => {});
+
+/** Hộp có mặt ở mọi trang mà ít người mở, nên form, thư viện passkey và kiểm tra ô nhập tải riêng. */
+const AuthDialogForm = dynamic<AuthDialogFormProps>(() =>
+  loadForm().catch(() => ({ default: OpenPage })),
+);
 
 /**
  * Đăng nhập, đăng ký ngay trên trang đang xem. Không có ô mật khẩu: trang công khai có CSP lỏng hơn,
@@ -46,6 +77,13 @@ export function AuthDialog({ providers }: { providers: OAuthProvider[] }) {
     return () => window.removeEventListener('pageshow', onShow);
   }, [setPrompt]);
 
+  const focusFirst = () => {
+    // Màn cảm ứng: không bật bàn phím che mất nửa hộp khi khách có thể chỉ cần nút Google.
+    const canType = window.matchMedia('(pointer: fine)').matches;
+    const input = canType ? content.current?.querySelector('input') : null;
+    (input ?? content.current)?.focus();
+  };
+
   return (
     <Dialog open={prompt !== null} onOpenChange={(isOpen) => !isOpen && setPrompt(null)}>
       <DialogContent
@@ -55,45 +93,39 @@ export function AuthDialog({ providers }: { providers: OAuthProvider[] }) {
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           opener.current = document.activeElement;
-          // Màn cảm ứng: không bật bàn phím che mất nửa hộp khi khách có thể chỉ cần nút Google.
-          const canType = window.matchMedia('(pointer: fine)').matches;
-          const input = canType ? content.current?.querySelector('input') : null;
-          (input ?? content.current)?.focus();
+          focusFirst();
         }}
         // Hộp mở từ nhiều nơi nên Radix không biết trả con trỏ về nút nào.
         onCloseAutoFocus={() => {
           if (opener.current instanceof HTMLElement) opener.current.focus();
         }}
       >
-        <AuthDialogBody providers={providers} />
+        <AuthDialogBody
+          providers={providers}
+          // Form tới sau khi hộp đã nhận con trỏ. Khách đã tự chuyển sang nút khác thì để yên.
+          onReady={() => {
+            if (document.activeElement === content.current) focusFirst();
+          }}
+        />
       </DialogContent>
     </Dialog>
   );
 }
 
-function AuthDialogBody({ providers }: { providers: OAuthProvider[] }) {
+function AuthDialogBody({
+  providers,
+  onReady,
+}: Pick<AuthDialogFormProps, 'providers' | 'onReady'>) {
   const { t } = useTranslation();
-  const id = useId();
-  const locale = useLocale();
-  const toPath = useLocalePath();
   const { prompt, setPrompt } = useAuthPrompt();
   // Giữ nội dung cũ trong lúc hộp đang đóng.
   const [shown, setShown] = useState(prompt);
   if (prompt && prompt !== shown) setShown(prompt);
   const mode = shown?.mode ?? 'login';
-  const other = mode === 'login' ? 'signup' : 'login';
   // Hộp chỉ dựng khi mở, nên đọc thẳng được bộ nhớ của trình duyệt.
   const [accounts, setAccounts] = useState(readAccounts);
   const isChoosing = mode === 'login' && accounts.length > 0;
-  const form = useForm({ resolver: zodResolver(emailSchema), defaultValues: { email: '' } });
-  const { errors, isSubmitSuccessful } = form.formState;
-
-  const goToPassword = (email: string) => {
-    leaveHandoff({ email, returnTo: window.location.pathname + window.location.search });
-    // Tải hẳn trang mới để nhận CSP có nonce; `router.push` giữ CSP của trang đang đứng.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.assign(`${toPath(routes[mode])}?${SECOND_STEP}`);
-  };
+  const shape: FormShape = { providers, mode, accounts: isChoosing ? accounts : [] };
 
   return (
     <>
@@ -103,55 +135,15 @@ function AuthDialogBody({ providers }: { providers: OAuthProvider[] }) {
       <DialogDescription className="mt-3 mb-7 text-center text-text-muted text-pretty">
         {shown?.reason ?? t(isChoosing ? 'login.chooseAccount' : `${mode}.intro`)}
       </DialogDescription>
-      {isChoosing ? (
-        <AccountChooser
-          accounts={accounts}
-          onPick={({ email, method }) => {
-            // Hãng đã bị tắt thì vẫn còn đường mật khẩu, kèm link quên mật khẩu.
-            if (method === 'email' || !providers.includes(method)) {
-              goToPassword(email);
-              return;
-            }
-            noteMethod(method);
-            window.location.assign(oauthStartUrl(method, locale));
-          }}
-          onForget={(email) => setAccounts(forgetAccount(email))}
-          onOther={() => setAccounts([])}
-          onCreate={() => setPrompt({ ...shown, mode: 'signup' })}
+      <Suspense fallback={<FormSkeleton {...shape} />}>
+        <AuthDialogForm
+          {...shape}
+          onModeChange={(next) => setPrompt({ ...shown, mode: next })}
+          onAccountsChange={setAccounts}
+          onReady={onReady}
+          onDone={() => setPrompt(null)}
         />
-      ) : (
-        <>
-          <AuthMethods
-            providers={providers}
-            passkey={mode === 'login' ? { onDone: () => setPrompt(null) } : undefined}
-          />
-          <form
-            onSubmit={form.handleSubmit(({ email }) => goToPassword(email))}
-            noValidate
-            className="flex flex-col gap-3"
-          >
-            <EmailField
-              id={`${id}-email`}
-              invalid={Boolean(errors.email)}
-              {...form.register('email')}
-            />
-            <Button type="submit" size="lg" loading={isSubmitSuccessful}>
-              {t('login.continue')}
-            </Button>
-          </form>
-          <p className="mt-4 text-center text-text-muted">
-            {t(mode === 'login' ? 'login.noAccount' : 'signup.haveAccount')}{' '}
-            <button
-              type="button"
-              onClick={() => setPrompt({ ...shown, mode: other })}
-              className="inline-flex min-h-11 cursor-pointer items-center rounded-sm font-medium text-text underline underline-offset-4"
-            >
-              {t(`${other}.title`)}
-            </button>
-          </p>
-          {mode === 'signup' ? <LegalNote /> : null}
-        </>
-      )}
+      </Suspense>
       {/* Cuối cùng trong thứ tự Tab: vào hộp là gặp ngay cách đăng nhập. */}
       <DialogClose asChild>
         <Button variant="ghost" size="icon" className="absolute top-4 end-4">

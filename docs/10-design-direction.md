@@ -210,6 +210,11 @@ Mỗi danh sách, kể cả danh sách nhỏ, phải trả lời được câu n
 
 Ảnh và link cũng theo cách đó: ảnh lớn nhất ở đầu trang có `priority`, mọi ảnh khác để `next/image` tự tải khi lướt gần tới. `AppLink` chỉ tải trước trang đích khi khách trỏ, chạm hay Tab tới link; tải trước mọi link đang thấy từng tốn 685 KB mỗi lần mở `/areas`.
 
+Chữ và code cũng vậy, vì layout gốc nằm trong mọi trang:
+
+- Trang công khai chỉ nhận những nhóm bản dịch ngoài `PRIVATE_GROUPS` (`lib/i18n/config.ts`). Khu tài khoản, trang đăng nhập và trang mở từ link riêng bọc bằng `AllTexts` để có đủ. Trang công khai dùng nhầm nhóm riêng thì `public-texts.test.ts` báo tên file và tên nhóm.
+- Thứ trong header mà khách chưa đăng nhập không dùng (form đăng nhập, menu tài khoản, chuông) tải bằng `next/dynamic`, có `catch` thay bằng phần đơn giản hơn: header nằm ngoài `error.tsx`, tải hỏng mà không bắt thì mất cả trang.
+
 ### Trang Overview
 
 Mỗi vai trò có một câu hỏi, và câu trả lời nằm trong khối xanh đậm đầu trang (`FocusBand`): agent "ai đang chờ mình", quản lý "đội mình có theo kịp không", hỗ trợ hệ thống "ai chưa làm việc được". Khối đó chỉ chứa việc phải làm ngay: câu nói, đó là những ai (`FocusList`: agent thấy ba khách chờ gần nhất và đã chờ bao lâu, quản lý thấy bốn người nhiều khách chờ nhất, hỗ trợ thấy bốn người chưa bật xác thực), một nút, và câu đó gồm những phần nào (người mua, chủ nhà) hoặc đã xong bao nhiêu. Bấm một tên là mở đúng cuộc trò chuyện hay danh sách của người đó. Danh sách đã nằm trong khối này thì không lặp lại ở dưới. Biểu đồ chính của vai trò đứng ngay bên cạnh, không để ở cuối trang. Con số để theo dõi nằm ở hàng dưới, kèm số tuần trước để biết tăng hay giảm. Không lặp một con số ở hai chỗ. Không xếp bốn ô số bằng nhau ở đầu trang: người dùng chê không biết nhìn vào đâu.

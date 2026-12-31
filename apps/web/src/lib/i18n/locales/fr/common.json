@@ -164,7 +164,10 @@
     "description": "À propos de cette maison",
     "similar": "Maisons similaires à {{city}}",
     "breadcrumbHome": "Accueil",
-    "priceCut": "Prix baissé de {{amount}}"
+    "priceCut": "Prix baissé de {{amount}}",
+    "yours": "Vous vous occupez de cette maison",
+    "yoursHint": "Les acheteurs voient ici le formulaire de contact.",
+    "editThis": "Modifier cette maison"
   },
   "contact": {
     "title": "Contacter l’agent",
@@ -787,9 +790,6 @@
     "noneRemovedTitle": "Aucune maison retirée",
     "noneRemovedHint": "Les maisons retirées attendent ici, pour que vous puissiez les rétablir.",
     "viewLive": "Voir sur le site",
-    "yours": "Vous vous occupez de cette maison",
-    "yoursHint": "Les acheteurs voient ici le formulaire de contact.",
-    "editThis": "Modifier cette maison",
     "featuresHint": "Plus il y a de détails, moins les acheteurs ont de questions. Choisissez tout ce que la maison possède.",
     "roomsHint": "Les acheteurs voient chaque pièce à l’échelle. Laissez vide si vous n’avez pas mesuré.",
     "addRoom": "Ajouter une pièce",
