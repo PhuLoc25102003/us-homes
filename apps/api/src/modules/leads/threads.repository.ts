@@ -117,12 +117,6 @@ function withStatus(status: InboxQuery['status']): Prisma.ClientThreadWhereInput
   return {};
 }
 
-/** Có việc mới mà người này chưa mở xem từ lúc đó. */
-const unreadBy = (userId: string, scope: LeadScope): Prisma.ClientThreadWhereInput => ({
-  reads: { none: { userId, isCurrent: true } },
-  OR: [{ hasNews: true }, { leads: { some: { AND: [scope, { status: 'new' }] } } }],
-});
-
 const LATEST_FIRST = [
   { lastAt: 'desc' },
   { id: 'desc' },
@@ -170,10 +164,22 @@ export class ThreadsRepository extends BaseRepository {
     });
   }
 
-  countUnread(scope: LeadScope, userId: string): Promise<number> {
-    return this.prisma.clientThread.count({
-      where: { AND: [{ leads: { some: scope } }, unreadBy(userId, scope)] },
+  /**
+   * Số cuộc có việc mới mà người này chưa mở xem từ lúc đó. Đi từ tin lên cuộc trò chuyện: đi từ cuộc
+   * xuống thì database phải mở từng cuộc của cả công ty, mà mọi nhân viên cùng hỏi lại mỗi khi có tin.
+   */
+  async countUnread(scope: LeadScope, userId: string): Promise<number> {
+    const threads = await this.prisma.lead.groupBy({
+      by: ['threadId'],
+      where: {
+        AND: [
+          scope,
+          { OR: [{ status: 'new' }, { thread: { hasNews: true } }] },
+          { thread: { reads: { none: { userId, isCurrent: true } } } },
+        ],
+      },
     });
+    return threads.length;
   }
 
   /** `false` khi ngoài phạm vi được xem. */

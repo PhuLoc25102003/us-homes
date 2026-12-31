@@ -340,6 +340,35 @@ describe('đã đọc và chưa đọc', () => {
     expect((await countsOf(manager)).unreadLeads).toBe(0);
   });
 
+  it('đếm theo cuộc: chỉ cuộc có việc mới, chưa mở, và trong phạm vi được xem', async () => {
+    const { agent, colleague, manager, homeOf } = await setUp();
+    const other = await setUp();
+    const jane = await createUser(app, { email: 'jane@example.com', emailVerified: true });
+    // Một cuộc vừa có tin mới vừa có lời khách viết thêm: vẫn là một.
+    const lead = await ask((await homeOf(agent)).id, {}, jane);
+    await writeBack(jane, lead).expect(201);
+    // Đã trả lời xong thì không còn là việc mới.
+    const done = await ask((await homeOf(agent)).id, { email: 'done@example.com' });
+    await reply(agent, done).expect(201);
+    await ask((await homeOf(agent)).id, { email: 'ann@example.com' });
+    await ask((await homeOf(colleague)).id, { email: 'bob@example.com' });
+    await ask((await other.homeOf(other.agent)).id, { email: 'eve@example.com' });
+    // Tin chưa xếp vào cuộc nào thì hộp thư chưa hiện, nên số trên huy hiệu cũng chưa tính.
+    const loose = await ask((await homeOf(agent)).id, { email: 'loose@example.com' });
+    await prisma.lead.update({ where: { id: loose }, data: { threadId: null } });
+
+    const unread = async (user: User) => (await countsOf(user)).unreadLeads;
+    expect(await unread(agent)).toBe(2);
+    expect(await unread(colleague)).toBe(1);
+    expect(await unread(manager)).toBe(3);
+    expect(await unread(other.manager)).toBe(1);
+    const shown = (await inbox(manager)).filter(({ isUnread }) => isUnread);
+    expect(shown).toHaveLength(3);
+    await read(manager, shown[0]!.id).expect(204);
+    expect(await unread(manager)).toBe(2);
+    expect(await unread(agent)).toBe(2);
+  });
+
   it('khách viết vào tin đã đóng vẫn báo chưa đọc', async () => {
     const { agent, homeOf } = await setUp();
     const jane = await createUser(app, { email: 'jane@example.com', emailVerified: true });
