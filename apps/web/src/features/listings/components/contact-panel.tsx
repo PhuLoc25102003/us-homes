@@ -28,12 +28,12 @@ export function ContactPanel({ listingId }: { listingId: string }) {
   if (isGuest || !managed.data) return <ContactAgentForm listingId={listingId} />;
   return (
     <section className={cn(SHEET, 'flex flex-col gap-3 sm:p-6')}>
-      <h2 className="font-display text-h1 font-light text-balance">{t('manage.yours')}</h2>
-      <p className="text-text-muted">{t('manage.yoursHint')}</p>
+      <h2 className="font-display text-h1 font-light text-balance">{t('listing.yours')}</h2>
+      <p className="text-text-muted">{t('listing.yoursHint')}</p>
       <Button asChild>
         <AppLink href={toPath(routes.editHome(listingId))}>
           <SquarePen aria-hidden className="size-5" />
-          {t('manage.editThis')}
+          {t('listing.editThis')}
         </AppLink>
       </Button>
     </section>

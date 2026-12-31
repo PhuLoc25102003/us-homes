@@ -104,6 +104,43 @@ describe('danh sách nhà của công ty', () => {
     expect((await seen('export', colleagueA)).text.trim()).toMatch(/,,$/);
   });
 
+  it('mỗi nhà một số riêng ở mọi trang, chưa ai hỏi thì là 0', async () => {
+    const { a, agentA } = await twoBrokerages();
+    await prisma.listing.deleteMany();
+    const buyers = [await createUser(app), await createUser(app)];
+    /** Căn thứ `n` có `n` tin nhắn và nhiều nhất hai người lưu, căn sau cũ hơn căn trước. */
+    for (const n of [0, 1, 2, 3]) {
+      const { id: listingId } = await createListing(app, {
+        agentId: agentA.id,
+        brokerageId: a.id,
+        listedAt: new Date(Date.UTC(2026, 0, 9 - n)),
+      });
+      await prisma.lead.createMany({
+        data: Array.from({ length: n }, () => ({ listingId, name: 'Ann' })),
+      });
+      await prisma.savedHome.createMany({
+        data: buyers.slice(0, n).map(({ id: userId }) => ({ userId, listingId })),
+      });
+    }
+    const seen = async (query: object) =>
+      (await http().get(`${URL}/managed`).query(query).set(agentA.auth).expect(200)).body.data.map(
+        (row: { savedCount: number; leadCount: number }) => [row.leadCount, row.savedCount],
+      );
+    expect(await seen({ limit: 2 })).toEqual([
+      [0, 0],
+      [1, 1],
+    ]);
+    expect(await seen({ limit: 2, page: 2 })).toEqual([
+      [2, 2],
+      [3, 2],
+    ]);
+    expect(await seen({ limit: 2, sort: 'messages' })).toEqual([
+      [3, 2],
+      [2, 2],
+    ]);
+    expect(await seen({ status: 'sold' })).toEqual([]);
+  });
+
   it('hai người chưa thuộc công ty nào không thấy nhà của nhau', async () => {
     const [one, two] = [
       await createUser(app, { role: 'AGENT' }),

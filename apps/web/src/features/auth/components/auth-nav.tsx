@@ -1,7 +1,8 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
-import { useEffect, useSyncExternalStore, type MouseEvent } from 'react';
+import { Suspense, useEffect, useSyncExternalStore, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppLink } from '@/components/common/app-link';
 import { useAuthPrompt, type AuthMode } from '@/components/common/auth-prompt';
@@ -10,11 +11,29 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { routes } from '@/lib/routes';
 import { useLocalePath } from '@/lib/use-locale-path';
 import { cn } from '@/lib/utils';
-import { useMe } from '../hooks';
+import { useMe } from '@/lib/use-me';
 import { rememberAccount } from '../remembered-accounts';
-import { AccountMenu } from './account-menu';
+import type { AccountMenuProps } from './account-menu';
+import { preloadAuthForm } from './auth-dialog';
 
 const subscribe = () => () => {};
+
+/** Không tải được menu: vẫn còn tên và đường vào khu tài khoản, bằng một lần tải hẳn trang mới. */
+function AccountLink({ user, inMenu }: AccountMenuProps) {
+  const toPath = useLocalePath();
+  return (
+    <Button asChild variant="onBrand" className={cn('min-w-0', inMenu && 'col-span-2')}>
+      <a href={toPath(routes.settings)}>
+        <span className="max-w-40 truncate">{user.displayName}</span>
+      </a>
+    </Button>
+  );
+}
+
+/** Khách chưa đăng nhập không cần menu này nên tải riêng. */
+const AccountMenu = dynamic<AccountMenuProps>(() =>
+  import('./account-menu').catch(() => ({ default: AccountLink })),
+);
 
 interface Props {
   /** Trong menu điện thoại: hai nút rộng bằng nhau. */
@@ -44,7 +63,6 @@ export function AuthNav({ inMenu = false }: Props) {
   }, [user]);
   const isEntry = pathname === toPath(routes.login) || pathname === toPath(routes.signup);
 
-  /** Vẫn là link thật: mở tab mới hay chưa có JS thì tới trang đăng nhập. */
   const openDialog = (mode: AuthMode) => (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -53,22 +71,35 @@ export function AuthNav({ inMenu = false }: Props) {
     setPrompt({ mode });
   };
 
+  /** Vẫn là link thật: mở tab mới hay chưa có JS thì tới trang đăng nhập. */
+  const linkTo = (mode: AuthMode) => ({
+    href: toPath(routes[mode]),
+    'aria-haspopup': 'dialog' as const,
+    onPointerEnter: preloadAuthForm,
+    onFocus: preloadAuthForm,
+    onClick: openDialog(mode),
+  });
+
   // Hai trang này đã có đúng hai link đó, cỡ rất lớn.
   if (isEntry && !user) return null;
-  if (!isHydrated || me.isPending)
-    return <Skeleton className={cn('h-11 bg-brand-fg/10', inMenu ? 'col-span-2' : 'w-20')} />;
-  if (user) return <AccountMenu user={user} inMenu={inMenu} />;
+  const waiting = (
+    <Skeleton className={cn('h-11 bg-brand-fg/10', inMenu ? 'col-span-2' : 'w-20')} />
+  );
+  if (!isHydrated || me.isPending) return waiting;
+  if (user) {
+    return (
+      <Suspense fallback={waiting}>
+        <AccountMenu user={user} inMenu={inMenu} />
+      </Suspense>
+    );
+  }
   return (
     <>
       <Button asChild variant="onBrand" className={quiet}>
-        <AppLink href={toPath(routes.login)} aria-haspopup="dialog" onClick={openDialog('login')}>
-          {t('nav.login')}
-        </AppLink>
+        <AppLink {...linkTo('login')}>{t('nav.login')}</AppLink>
       </Button>
       <Button asChild variant="light" className={inMenu ? undefined : 'me-4 ms-2'}>
-        <AppLink href={toPath(routes.signup)} aria-haspopup="dialog" onClick={openDialog('signup')}>
-          {t('nav.signup')}
-        </AppLink>
+        <AppLink {...linkTo('signup')}>{t('nav.signup')}</AppLink>
       </Button>
     </>
   );

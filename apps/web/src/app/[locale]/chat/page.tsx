@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { Chat } from '@/features/leads/components/chat';
+import { AllTexts } from '@/lib/i18n/all-texts';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
 
@@ -19,11 +20,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ChatPage({ params, searchParams }: Props) {
   // CSP của trang này cần nonce mới cho mỗi request, nên không được render tĩnh.
   await connection();
-  await requireLocale(params);
+  const locale = await requireLocale(params);
   const { token } = await searchParams;
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
-      <Chat token={typeof token === 'string' ? token : ''} />
+      <AllTexts locale={locale}>
+        <Chat token={typeof token === 'string' ? token : ''} />
+      </AllTexts>
     </div>
   );
 }

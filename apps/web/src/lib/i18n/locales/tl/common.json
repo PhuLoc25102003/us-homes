@@ -164,7 +164,10 @@
     "description": "Tungkol sa bahay na ito",
     "similar": "Mga katulad na bahay sa {{city}}",
     "breadcrumbHome": "Home",
-    "priceCut": "Bumaba ng {{amount}}"
+    "priceCut": "Bumaba ng {{amount}}",
+    "yours": "Ikaw ang humahawak sa bahay na ito",
+    "yoursHint": "Dito nakikita ng mga mamimili ang contact form.",
+    "editThis": "I-edit ang bahay na ito"
   },
   "contact": {
     "title": "Makipag-ugnayan sa agent",
@@ -787,9 +790,6 @@
     "noneRemovedTitle": "Walang inalis na bahay",
     "noneRemovedHint": "Narito ang mga bahay na inalis mo, para maibalik mo.",
     "viewLive": "Tingnan sa site",
-    "yours": "Ikaw ang humahawak sa bahay na ito",
-    "yoursHint": "Dito nakikita ng mga mamimili ang contact form.",
-    "editThis": "I-edit ang bahay na ito",
     "featuresHint": "Mas maraming detalye, mas kaunting tanong. Piliin ang lahat ng mayroon sa bahay.",
     "roomsHint": "Makikita ng buyer ang bawat kuwarto ayon sa iskala. Iwanang blangko kung hindi pa nasusukat.",
     "addRoom": "Magdagdag ng kuwarto",

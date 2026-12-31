@@ -157,7 +157,10 @@
     "description": "关于这套房屋",
     "similar": "{{city}} 的类似房屋",
     "breadcrumbHome": "首页",
-    "priceCut": "降价 {{amount}}"
+    "priceCut": "降价 {{amount}}",
+    "yours": "这套房由你负责",
+    "yoursHint": "买家在此处会看到联系表单。",
+    "editThis": "编辑此房源"
   },
   "contact": {
     "title": "联系经纪人",
@@ -760,9 +763,6 @@
     "noneRemovedTitle": "没有已移除的房屋",
     "noneRemovedHint": "你移除的房屋会保存在这里，方便恢复。",
     "viewLive": "在网站上查看",
-    "yours": "这套房由你负责",
-    "yoursHint": "买家在此处会看到联系表单。",
-    "editThis": "编辑此房源",
     "featuresHint": "信息越详细，买家的疑问越少。请选择此房屋具备的所有特点。",
     "roomsHint": "买家会看到按比例绘制的房间。尚未测量可留空。",
     "addRoom": "添加房间",

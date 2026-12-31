@@ -20,6 +20,11 @@ const ROW =
 const MENU_ROW =
   'flex min-h-12 w-full cursor-pointer items-center gap-3 px-4 text-start font-medium transition-colors hover:bg-brand-fg/10 aria-[current]:font-semibold';
 
+export interface AccountMenuProps {
+  user: AuthUser;
+  inMenu: boolean;
+}
+
 function Initials({ name }: { name: string }) {
   return (
     <span
@@ -35,7 +40,7 @@ function Initials({ name }: { name: string }) {
  * Phần của người đã đăng nhập trên header: nút tên mở ra tài khoản và đăng xuất. Người mua có thêm
  * trái tim mở nhà đã lưu, cùng hình với nút lưu trên từng căn nhà; nhân viên có đường vào khu làm việc trong bảng mở ra. Trong menu điện thoại thì bày hết ra, không mở thêm bảng.
  */
-export function AccountMenu({ user, inMenu }: { user: AuthUser; inMenu: boolean }) {
+export default function AccountMenu({ user, inMenu }: AccountMenuProps) {
   const { t } = useTranslation();
   const toPath = useLocalePath();
   const pathname = usePathname();

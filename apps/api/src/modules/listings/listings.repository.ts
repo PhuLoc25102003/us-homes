@@ -84,10 +84,13 @@ const managedSelect = () =>
     source: true,
     deletedAt: true,
     agent: { select: { displayName: true } },
-    _count: { select: { saved: true, leads: true } },
   }) satisfies Prisma.ListingSelect;
 
-export type ManagedRow = Prisma.ListingGetPayload<{ select: ReturnType<typeof managedSelect> }>;
+/** Số người lưu và số khách đã hỏi của một nhà. */
+type Interest = Record<'saved' | 'leads', number>;
+export type ManagedRow = Prisma.ListingGetPayload<{ select: ReturnType<typeof managedSelect> }> & {
+  _count: Interest;
+};
 
 export type CardRow = Prisma.ListingGetPayload<{ select: ReturnType<typeof cardSelect> }>;
 
@@ -561,19 +564,41 @@ export class ListingsRepository extends BaseRepository {
     });
   }
 
-  listManaged(
+  async listManaged(
     where: Prisma.ListingWhereInput,
     orderBy: Prisma.ListingOrderByWithRelationInput[],
     skip: number,
     take: number,
-  ) {
-    return this.prisma.listing.findMany({
+  ): Promise<ManagedRow[]> {
+    const rows = await this.prisma.listing.findMany({
       where,
       orderBy,
       skip,
       take,
       select: managedSelect(),
     });
+    const interest = await this.interestIn(rows.map(({ id }) => id));
+    return rows.map((row) => ({ ...row, _count: interest(row.id) }));
+  }
+
+  /**
+   * Chỉ đếm cho những nhà của một trang. `_count` trong `select` thì Prisma đếm lượt lưu và khách của
+   * mọi nhà trên hệ thống rồi mới lấy ra vài căn.
+   */
+  private async interestIn(ids: string[]): Promise<(id: string) => Interest> {
+    const query = {
+      by: ['listingId' as const],
+      where: { listingId: { in: ids } },
+      _count: { listingId: true as const },
+    };
+    const [saved, leads] = await Promise.all([
+      this.prisma.savedHome.groupBy(query),
+      this.prisma.lead.groupBy(query),
+    ]);
+    const toMap = (rows: typeof saved) =>
+      new Map(rows.map(({ listingId, _count }) => [listingId, _count.listingId]));
+    const [savedOf, leadsOf] = [toMap(saved), toMap(leads)];
+    return (id) => ({ saved: savedOf.get(id) ?? 0, leads: leadsOf.get(id) ?? 0 });
   }
 
   /** Mọi trường của form, để file tải về đưa lên lại được. */

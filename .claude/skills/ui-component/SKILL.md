@@ -83,7 +83,7 @@ Không đặt `loading.tsx` ở route có trang con gọi `notFound()`: trang kh
 ## Quy tắc thiết kế
 
 - Màu, cỡ chữ, bo góc, bóng: chỉ class sinh từ token trong `docs/05-ui-tokens.md`. Không có token phù hợp thì đề xuất thêm, không tự viết giá trị.
-- Chữ hiển thị đi qua `t('...')`, thêm key vào cả 8 ngôn ngữ. Client dùng `useTranslation()`, Server Component dùng `await getT(locale)`.
+- Chữ hiển thị đi qua `t('...')`, thêm key vào cả 8 ngôn ngữ. Client dùng `useTranslation()`, Server Component dùng `await getT(locale)`. Nhóm key chỉ dùng ở khu tài khoản thì thêm vào `PRIVATE_GROUPS` trong `lib/i18n/config.ts`.
 - Nút nói rõ việc sẽ xảy ra: "Save home", không dùng "OK" hay "Submit". Một hành động giữ một tên.
 - Lỗi nói sai gì và cách sửa. Trang trống mời một hành động.
 
