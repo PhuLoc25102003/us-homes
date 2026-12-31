@@ -32,8 +32,11 @@ export function MfaSection() {
     disable.reset();
     renew.reset();
   };
-  const errorOf = (action: { isError: boolean; isPasswordWrong: boolean }) =>
-    action.isPasswordWrong ? t('mfa.passwordWrong') : action.isError ? t('mfa.failed') : null;
+  const errorOf = (action: { isError: boolean; isPasswordWrong: boolean; isLoginOld: boolean }) => {
+    if (action.isPasswordWrong) return t('mfa.passwordWrong');
+    if (action.isLoginOld) return t('mfa.loginAgain');
+    return action.isError ? t('mfa.failed') : null;
+  };
 
   const content = () => {
     if (mfa.isPending) {

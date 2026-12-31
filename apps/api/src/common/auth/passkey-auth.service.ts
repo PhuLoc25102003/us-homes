@@ -30,12 +30,6 @@ export class PasskeyAuthService {
     );
   }
 
-  /** Lúc mở phiên này. */
-  async signedInAt(request: FastifyRequest): Promise<Date | null> {
-    const session = await this.auth.api.getSession({ headers: headersOf(request) });
-    return session && new Date(session.session.createdAt);
-  }
-
   async list(request: FastifyRequest): Promise<Passkey[]> {
     const rows = await this.auth.api.listPasskeys({ headers: headersOf(request) });
     return rows.map(({ id, name, createdAt }) => ({

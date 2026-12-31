@@ -54,7 +54,9 @@ async function createBuyer(homes: Home[], locale = 'en') {
   for (const home of homes) await save(user, home);
   return user;
 }
-const unsubscribe = (token: string) => http().post(`${URL}/unsubscribe`).query({ token });
+/** Hộp thư trên web có thể gửi kèm `Origin` của họ. */
+const unsubscribe = (token: string) =>
+  http().post(`${URL}/unsubscribe`).set('origin', 'https://mail.example').query({ token });
 const tokenOf = (mail: Mail | undefined) =>
   new globalThis.URL(mail?.unsubscribeUrl ?? '').searchParams.get('token') ?? '';
 

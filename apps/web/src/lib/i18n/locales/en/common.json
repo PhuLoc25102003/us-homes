@@ -1012,6 +1012,7 @@
     "disableStaff": "If you turn this off, your work pages close until you turn it on again.",
     "password": "Your current password",
     "passwordWrong": "Incorrect password.",
+    "loginAgain": "For your safety, log out and log in again, then try once more.",
     "continue": "Continue",
     "cancel": "Cancel",
     "scan": "Scan this with an authenticator app, such as Google Authenticator or 1Password. Then enter the code it shows.",

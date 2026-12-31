@@ -1012,6 +1012,7 @@
     "disableStaff": "Si vous la désactivez, vos pages de travail se ferment jusqu’à ce que vous la réactiviez.",
     "password": "Votre mot de passe actuel",
     "passwordWrong": "Mot de passe incorrect.",
+    "loginAgain": "Par sécurité, déconnectez-vous puis reconnectez-vous avant de réessayer.",
     "continue": "Continuer",
     "cancel": "Annuler",
     "scan": "Scannez ceci avec une application d’authentification, comme Google Authenticator ou 1Password. Entrez ensuite le code affiché.",

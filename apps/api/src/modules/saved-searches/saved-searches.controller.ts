@@ -26,7 +26,7 @@ import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
-import { Public } from '../../common/decorators/public.decorator';
+import { AnyOrigin, Public } from '../../common/decorators/public.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { SavedSearchesService } from './saved-searches.service';
 import { SearchEmailsService } from './search-emails.service';
@@ -61,6 +61,7 @@ export class SavedSearchesController {
 
   /** Công khai vì hộp thư tự gọi, không có phiên. Mã trên URL theo RFC 8058, chỉ dùng để huỷ nhận. */
   @Public()
+  @AnyOrigin()
   @Post('unsubscribe')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Stop every email about new homes with the link in the email' })

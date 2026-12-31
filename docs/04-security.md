@@ -4,8 +4,8 @@
 
 - Phiên do Better Auth quản lý (ADR 0008), nằm trong bảng `Session`; trình duyệt giữ một cookie `httpOnly` có chữ ký. JS không giữ token.
 - Phiên dài 30 ngày, tự gia hạn khi dùng (mỗi ngày một lần). Đăng xuất, khoá, xoá hoặc đổi quyền có hiệu lực ngay ở request kế tiếp.
-- Request thay đổi dữ liệu bằng cookie phải có header `Origin` thuộc `CORS_ORIGINS` (chống CSRF).
-- Đăng nhập sai nhiều lần bị chặn tạm; email lạ và mật khẩu sai trả cùng một lỗi, tốn cùng thời gian băm.
+- Request thay đổi dữ liệu bằng cookie phải có header `Origin` thuộc `CORS_ORIGINS` (chống CSRF). Route `@Public()` cũng từ chối `Origin` lạ, để trang khác không đăng nhập hộ khách vào tài khoản của họ; không có `Origin` thì cho qua vì đó không phải trình duyệt. Ngoại lệ duy nhất là `@AnyOrigin()`: Apple gọi về bằng form, và hộp thư tự bấm huỷ nhận mail.
+- Đăng nhập sai nhiều lần bị chặn tạm: một IP thử một email tối đa 5 lần mỗi phút, một email tối đa 100 lần trong 15 phút tính chung mọi IP. Hết hạn mức thì vẫn vào được bằng mã qua mail, Google, Apple hoặc passkey; email lạ và mật khẩu sai trả cùng một lỗi, tốn cùng thời gian băm.
 - Đường dẫn riêng của Better Auth không gắn vào API: mọi route qua controller, `common/auth/session.service.ts` là nơi duy nhất gọi thư viện.
 
 ### Xác minh email và quên mật khẩu
@@ -20,7 +20,7 @@
 - Ai cũng bật được ở "Your account": quét mã QR bằng ứng dụng, nhập mã 6 số, cất 10 mã dự phòng (mỗi mã dùng một lần).
 - AGENT, BROKER_ADMIN, ADMIN **phải** bật: `RolesGuard` trả 403 `MFA_REQUIRED` ở mọi route có `@Roles()` cho tới khi bật. Route mới của nhân viên chỉ cần `@Roles()` là được bảo vệ. Chưa bật thì vẫn đăng nhập được, để có chỗ mà bật.
 - Đăng nhập bằng mật khẩu, Google hay Apple đều qua bước nhập mã. Bước này sống 10 phút, sai 5 lần thì phải đăng nhập lại; sai 10 lần liên tiếp thì khoá bước này 15 phút.
-- Bật, tắt và đổi mã dự phòng cần mật khẩu hiện tại (nếu có) và ghi `AuditLog`: `mfa.enable`, `mfa.disable`, `mfa.backup-codes.renew`.
+- Bật, tắt và đổi mã dự phòng cần mật khẩu hiện tại, hoặc phiên mới mở trong 1 giờ nếu tài khoản không có mật khẩu (403 `LOGIN_AGAIN`), và ghi `AuditLog`: `mfa.enable`, `mfa.disable`, `mfa.backup-codes.renew`.
 - `STAFF_MFA_REQUIRED=false` tắt việc bắt buộc, chỉ dùng ở máy local và E2E.
 - Mất cả điện thoại lẫn mã dự phòng: BROKER_ADMIN (trong công ty mình) hoặc ADMIN gỡ ở trang "Staff", sau khi gọi điện hoặc gặp để chắc đúng người. Người bị gỡ bị đăng xuất khỏi mọi thiết bị, nhận mail báo và phải bật lại mới vào được khu làm việc. Ghi `AuditLog` `mfa.reset`.
 - Không ai gỡ được cho chính mình theo cách này, và BROKER_ADMIN không gỡ được cho ADMIN. Người mua bị mất thì quản trị hệ thống xoá dòng `TwoFactor` và đặt `User.mfaEnabled = false`.

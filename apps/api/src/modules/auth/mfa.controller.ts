@@ -54,8 +54,12 @@ export class MfaController {
   @ApiOperation({ summary: 'Get a key for an authenticator app. Not active until confirmed' })
   @ApiZodBody(mfaPasswordSchema)
   @ApiZodResponse(mfaSetupResponseSchema)
-  setUp(@Body(passwordPipe) dto: MfaPasswordInput, @Req() request: FastifyRequest) {
-    return this.mfa.setUp(dto, request);
+  setUp(
+    @CurrentUser() user: CurrentUserData,
+    @Body(passwordPipe) dto: MfaPasswordInput,
+    @Req() request: FastifyRequest,
+  ) {
+    return this.mfa.setUp(user, dto, request);
   }
 
   @Post('confirm')

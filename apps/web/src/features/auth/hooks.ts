@@ -151,6 +151,12 @@ export function useFinishLogin() {
 
 export const useMfa = () => useQuery(mfaOptions(browserApi));
 
+/** Chưa chứng minh được là chủ tài khoản: sai mật khẩu, hoặc phiên đã cũ khi không có mật khẩu. */
+const ownerErrors = (error: Error | null) => ({
+  isPasswordWrong: hasCode(error, 'PASSWORD_INVALID'),
+  isLoginOld: hasCode(error, 'LOGIN_AGAIN'),
+});
+
 /** Lấy khoá để quét mã. Chưa bật cho tới khi `useConfirmMfa` thành công. */
 export function useSetUpMfa() {
   const setUp = useMutation({
@@ -162,7 +168,7 @@ export function useSetUpMfa() {
     // Có khoá bí mật và mã dự phòng: không giữ lại sau khi rời trang.
     gcTime: 0,
   });
-  return { ...setUp, isPasswordWrong: hasCode(setUp.error, 'PASSWORD_INVALID') };
+  return { ...setUp, ...ownerErrors(setUp.error) };
 }
 
 /** Bật hay tắt xong thì tải lại mọi trang trong khu tài khoản: có trang vừa bị chặn vì chưa bật. */
@@ -187,7 +193,7 @@ export function useDisableMfa() {
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: accountKey }),
   });
-  return { ...disable, isPasswordWrong: hasCode(disable.error, 'PASSWORD_INVALID') };
+  return { ...disable, ...ownerErrors(disable.error) };
 }
 
 export function useRenewBackupCodes() {
@@ -201,7 +207,7 @@ export function useRenewBackupCodes() {
     },
     gcTime: 0,
   });
-  return { ...renew, isPasswordWrong: hasCode(renew.error, 'PASSWORD_INVALID') };
+  return { ...renew, ...ownerErrors(renew.error) };
 }
 
 export const usePasskeys = () => useQuery(passkeysOptions(browserApi));
@@ -228,8 +234,7 @@ export function useAddPasskey() {
   return {
     ...add,
     isDismissed: isDismissed(add.error),
-    isPasswordWrong: hasCode(add.error, 'PASSWORD_INVALID'),
-    isLoginOld: hasCode(add.error, 'LOGIN_AGAIN'),
+    ...ownerErrors(add.error),
     // Trình duyệt báo máy này đã có passkey của tài khoản.
     isAlreadyAdded: add.error?.name === 'InvalidStateError',
   };

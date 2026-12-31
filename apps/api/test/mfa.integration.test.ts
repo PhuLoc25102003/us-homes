@@ -109,6 +109,25 @@ describe('bật và tắt', () => {
     expect(await prisma.user.count({ where: { mfaEnabled: true } })).toBe(1);
   });
 
+  it('tài khoản không có mật khẩu phải vừa đăng nhập xong mới bật, tắt, đổi mã được', async () => {
+    const user = await createUser(app, { emailVerified: true });
+    const age = () =>
+      prisma.session.updateMany({
+        where: { userId: user.id },
+        data: { createdAt: new Date(Date.now() - 2 * 60 * 60_000) },
+      });
+    const { cookie } = await turnOn(user.auth, {});
+    const current = { ...user.auth, cookie };
+    await post('mfa/backup-codes', {}, current).expect(200);
+
+    await age();
+    for (const path of ['mfa/setup', 'mfa/backup-codes', 'mfa/disable']) {
+      const { body } = await post(path, {}, current).expect(403);
+      expect(body.error.code).toBe('LOGIN_AGAIN');
+    }
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).mfaEnabled).toBe(true);
+  });
+
   it('đang bật thì không tạo khoá mới đè lên được', async () => {
     const { auth } = await createMember();
     const { cookie } = await turnOn(auth);

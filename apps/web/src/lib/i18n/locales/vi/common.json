@@ -981,6 +981,7 @@
     "disableStaff": "Nếu bạn tắt, các trang làm việc sẽ đóng cho tới khi bạn bật lại.",
     "password": "Mật khẩu hiện tại",
     "passwordWrong": "Mật khẩu không đúng.",
+    "loginAgain": "Để an toàn, hãy đăng xuất rồi đăng nhập lại, sau đó thử lại.",
     "continue": "Tiếp tục",
     "cancel": "Hủy",
     "scan": "Quét mã này bằng ứng dụng xác thực như Google Authenticator hoặc 1Password. Sau đó nhập mã hiện ra.",
