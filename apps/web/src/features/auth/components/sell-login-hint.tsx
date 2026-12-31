@@ -2,7 +2,7 @@
 
 import { useTranslation } from 'react-i18next';
 import { useAuthPrompt } from '@/components/common/auth-prompt';
-import { useMe } from '../hooks';
+import { useMe } from '@/lib/use-me';
 
 /** Mời người bán đăng nhập trước khi gửi, để theo dõi và nhắn tin trên web. Không bắt buộc. */
 export function SellLoginHint() {

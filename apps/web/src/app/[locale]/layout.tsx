@@ -8,7 +8,7 @@ import { fetchOAuthProviders } from '@/features/auth/queries';
 import { fetchCities } from '@/features/listings/queries';
 import { publicApi } from '@/lib/api/server';
 import { fontVariables } from '@/lib/fonts';
-import { LOCALES } from '@/lib/i18n/config';
+import { LOCALES, textsFor } from '@/lib/i18n/config';
 import { requireLocale } from '@/lib/i18n/params';
 import { getT } from '@/lib/i18n/server';
 import { SHARE_IMAGE } from '@/lib/seo';
@@ -56,7 +56,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
         >
           {t('nav.skip')}
         </a>
-        <Providers locale={locale} resources={resources}>
+        <Providers locale={locale} resources={textsFor(true, resources)}>
           <SiteHeader locale={locale} t={t} hasAreas={areas?.length !== 1} />
           {/* Trang có phần tràn viền đặt `data-full-bleed` ở phần đầu trang để bỏ lề. */}
           <main

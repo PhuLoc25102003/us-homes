@@ -96,6 +96,11 @@ Thử tải ngày 26/12/2026 với 100.000 nhà, 500.000 ảnh, 30.000 tin nhắ
 - `Listing_features_idx` (GIN): lọc nhà có đủ mọi đặc điểm đã chọn (`hasEvery`).
 - Ô tìm trong khu quản lý (địa chỉ, tên khách) chưa có index chữ: đã giới hạn theo công ty nên với 20.000 nhà vẫn dưới 0,2 giây.
 
+Thử lại ngày 31/12/2026 với 100.000 nhà, 60.000 tin nhắn, 40.000 cuộc trò chuyện, có hai câu chậm vì cách viết chứ không vì thiếu index:
+
+- Đếm cuộc chưa đọc (`ThreadsRepository.countUnread`) đi từ `Lead` lên `ClientThread`. Đi từ cuộc xuống tin thì quản lý một công ty lớn phải chờ khoảng 0,5 giây, mà mọi nhân viên cùng hỏi lại mỗi khi có tin.
+- `_count` trong `select` của một danh sách làm Prisma đếm cả bảng con rồi mới ghép với vài dòng của trang. Bảng con lớn thì lấy trang trước, rồi `groupBy` với `id in (…)` của trang đó: xem `ListingsRepository.interestIn`.
+
 ## Quy tắc migration
 
 - Chỉ thêm. Đổi tên hoặc xoá cột chia hai lần deploy.

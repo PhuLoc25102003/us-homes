@@ -10,6 +10,26 @@ export const PREFIXED_LOCALES = LOCALES.filter((locale) => locale !== DEFAULT_LO
 
 export type Resources = Record<string, unknown>;
 
+/**
+ * Nhóm chữ mà trình duyệt không cần ở trang công khai: của khu tài khoản, trang đăng nhập, trang mở từ
+ * link riêng, hoặc chỉ Server Component dùng. Trang nào cần thì bọc bằng `AllTexts`.
+ * `public-texts.test.ts` báo lỗi khi trang công khai dùng một nhóm ở đây.
+ */
+const PRIVATE_GROUPS = new Set(
+  `site contact linkDialog report footer validation overview siteOverview brokerages inbox profile
+  verifyEmail forgotPassword resetPassword settings twoFactor staff unsubscribe photoEditor note
+  visit compare users activity assign devices brokerage remind reply visitTime client myVisit
+  homeSet forYou quick bulk needs draft csv away results calendar leave rooms chat manage`.split(
+    /\s+/,
+  ),
+);
+
+/** `true` là những chữ mọi trang đều nhận, `false` là phần còn lại. */
+export const textsFor = (isPublic: boolean, resources: Resources): Resources =>
+  Object.fromEntries(
+    Object.entries(resources).filter(([group]) => PRIVATE_GROUPS.has(group) !== isPublic),
+  );
+
 export function isLocale(value: string | undefined): value is Locale {
   return LOCALES.includes(value as Locale);
 }

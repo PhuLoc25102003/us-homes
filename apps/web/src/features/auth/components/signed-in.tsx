@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore, type ReactNode } from 'react';
-import { useMe } from '../hooks';
+import { useMe } from '@/lib/use-me';
 
 const subscribe = () => () => {};
 

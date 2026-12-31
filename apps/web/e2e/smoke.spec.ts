@@ -645,9 +645,11 @@ test('two people share their saved homes with a link, then stop', async ({ page,
   await other.getByRole('button', { name: 'Log in', exact: true }).last().click();
   const dialog = other.getByRole('dialog');
   const another = dialog.getByRole('button', { name: /another account/i });
-  await expect(dialog).toBeVisible();
+  const emailField = dialog.getByLabel('Email', { exact: true });
+  // Nội dung hộp tải riêng nên tới sau tiêu đề.
+  await expect(another.or(emailField)).toBeVisible();
   if (await another.isVisible()) await another.click();
-  await dialog.getByLabel('Email', { exact: true }).fill(email);
+  await emailField.fill(email);
   await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
   await other.getByLabel('Password', { exact: true }).fill('a-new-test-password');
   await other.getByRole('main').getByRole('button', { name: 'Log in', exact: true }).click();

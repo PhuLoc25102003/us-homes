@@ -164,7 +164,10 @@
     "description": "About this home",
     "similar": "Similar homes in {{city}}",
     "breadcrumbHome": "Home",
-    "priceCut": "Price cut {{amount}}"
+    "priceCut": "Price cut {{amount}}",
+    "yours": "You look after this home",
+    "yoursHint": "Buyers see the contact form here.",
+    "editThis": "Edit this home"
   },
   "contact": {
     "title": "Contact the agent",
@@ -787,9 +790,6 @@
     "noneRemovedTitle": "No removed homes",
     "noneRemovedHint": "Homes you remove wait here, so you can restore them.",
     "viewLive": "View on the site",
-    "yours": "You look after this home",
-    "yoursHint": "Buyers see the contact form here.",
-    "editThis": "Edit this home",
     "featuresHint": "Homes with more details answer buyers’ questions before they ask. Choose everything this home has.",
     "roomsHint": "Buyers see each room drawn to scale. Leave this empty if you have not measured.",
     "addRoom": "Add a room",

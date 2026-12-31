@@ -157,7 +157,10 @@
     "description": "Về căn nhà này",
     "similar": "Nhà tương tự ở {{city}}",
     "breadcrumbHome": "Trang chủ",
-    "priceCut": "Giảm giá {{amount}}"
+    "priceCut": "Giảm giá {{amount}}",
+    "yours": "Bạn đang phụ trách căn này",
+    "yoursHint": "Người mua thấy form liên hệ ở chỗ này.",
+    "editThis": "Sửa nhà này"
   },
   "contact": {
     "title": "Liên hệ agent",
@@ -760,9 +763,6 @@
     "noneRemovedTitle": "Chưa có nhà nào bị gỡ",
     "noneRemovedHint": "Nhà bạn gỡ sẽ nằm ở đây để có thể khôi phục.",
     "viewLive": "Xem trên web",
-    "yours": "Bạn đang phụ trách căn này",
-    "yoursHint": "Người mua thấy form liên hệ ở chỗ này.",
-    "editThis": "Sửa nhà này",
     "featuresHint": "Càng nhiều chi tiết, khách càng đỡ phải hỏi. Chọn mọi thứ căn nhà này có.",
     "roomsHint": "Khách thấy từng phòng vẽ đúng tỉ lệ. Chưa đo thì để trống.",
     "addRoom": "Thêm phòng",
