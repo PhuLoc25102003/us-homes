@@ -981,6 +981,7 @@
     "disableStaff": "如果关闭，工作页面将无法打开，直到你重新开启。",
     "password": "你当前的密码",
     "passwordWrong": "密码不正确。",
+    "loginAgain": "为安全起见，请退出登录后重新登录，再试一次。",
     "continue": "继续",
     "cancel": "取消",
     "scan": "请用身份验证应用扫描，例如 Google Authenticator 或 1Password，然后输入显示的验证码。",

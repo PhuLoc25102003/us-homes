@@ -59,6 +59,9 @@ export const accountLocked = () =>
     HttpStatus.FORBIDDEN,
   );
 
+/** Với tài khoản không có mật khẩu để hỏi lại, phiên phải mới mở trong khoảng này. */
+const RECENT_LOGIN_MS = 60 * 60_000;
+
 /** Mã lỗi của Better Auth. `instanceof` không dùng được vì gói này chỉ có bản ESM. */
 export function codeOf(error: unknown): string | null {
   if (!(error instanceof Error) || error.name !== 'APIError') return null;
@@ -284,6 +287,18 @@ export class SessionService {
   async currentId(request: FastifyRequest): Promise<string | null> {
     const session = await this.auth.api.getSession({ headers: headersOf(request) });
     return session?.session.id ?? null;
+  }
+
+  /** Thay cho việc hỏi lại mật khẩu ở tài khoản chỉ dùng Google hoặc Apple. */
+  async assertRecentLogin(request: FastifyRequest): Promise<void> {
+    const session = await this.auth.api.getSession({ headers: headersOf(request) });
+    const at = session && new Date(session.session.createdAt).getTime();
+    if (at && Date.now() - at < RECENT_LOGIN_MS) return;
+    throw new AppError(
+      ERROR_CODES.LOGIN_AGAIN,
+      'Log out and log in again, then try once more',
+      HttpStatus.FORBIDDEN,
+    );
   }
 
   /** Trả cookie để xoá phiên ở trình duyệt. */

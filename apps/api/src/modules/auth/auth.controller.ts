@@ -47,6 +47,7 @@ import { applyCookies, SessionService } from '../../common/auth/session.service'
 import {
   AccountThrottle,
   AuthThrottlerGuard,
+  LoginThrottle,
   MailThrottle,
   SignupThrottle,
 } from './auth-throttler.guard';
@@ -74,6 +75,7 @@ export class AuthController {
 
   @Public()
   @Post('login')
+  @LoginThrottle()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Log in with email and password' })
   @ApiZodBody(loginSchema)

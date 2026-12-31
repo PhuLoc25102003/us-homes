@@ -981,6 +981,7 @@
     "disableStaff": "끄면 다시 켤 때까지 업무 페이지를 열 수 없습니다.",
     "password": "현재 비밀번호",
     "passwordWrong": "비밀번호가 올바르지 않습니다.",
+    "loginAgain": "안전을 위해 로그아웃했다가 다시 로그인한 뒤 다시 시도하세요.",
     "continue": "계속",
     "cancel": "취소",
     "scan": "Google Authenticator나 1Password 같은 인증 앱으로 스캔한 다음 표시된 코드를 입력하세요.",

@@ -24,7 +24,7 @@ import {
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { ApiZodQuery } from '../../common/decorators/api-zod-query.decorator';
 import { ApiZodResponse } from '../../common/decorators/api-zod-response.decorator';
-import { Public } from '../../common/decorators/public.decorator';
+import { AnyOrigin, Public } from '../../common/decorators/public.decorator';
 import { SkipApiRateLimit } from '../../common/decorators/skip-api-rate-limit.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { applyCookies } from '../../common/auth/session.service';
@@ -89,6 +89,7 @@ export class OAuthController {
   }
 
   @Public()
+  @AnyOrigin()
   @Post(':provider/callback')
   @SkipApiRateLimit()
   @UseGuards(AuthThrottlerGuard)

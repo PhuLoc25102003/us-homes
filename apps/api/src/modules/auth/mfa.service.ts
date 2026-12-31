@@ -29,7 +29,8 @@ export class MfaService {
     return ok({ ...mfa, isRequired: needsMfa(role, this.config) });
   }
 
-  async setUp({ password }: MfaPasswordInput, request: FastifyRequest) {
+  async setUp(user: CurrentUserData, { password }: MfaPasswordInput, request: FastifyRequest) {
+    await this.assertOwner(user, request);
     return ok(await this.sessions.setUpMfa(password, request));
   }
 
@@ -40,6 +41,7 @@ export class MfaService {
   }
 
   async disable(user: CurrentUserData, { password }: MfaPasswordInput, request: FastifyRequest) {
+    await this.assertOwner(user, request);
     const cookies = await this.sessions.disableMfa(password, request);
     await this.record(user, 'mfa.disable', request.ip);
     return cookies;
@@ -50,9 +52,17 @@ export class MfaService {
     { password }: MfaPasswordInput,
     request: FastifyRequest,
   ) {
+    await this.assertOwner(user, request);
     const backupCodes = await this.sessions.renewBackupCodes(password, request);
     await this.record(user, 'mfa.backup-codes.renew', request.ip);
     return ok({ backupCodes });
+  }
+
+  /** Người chiếm được phiên không được đổi. Có mật khẩu thì Better Auth hỏi lại mật khẩu. */
+  private async assertOwner({ id }: CurrentUserData, request: FastifyRequest) {
+    const login = await this.users.findMfa(id);
+    if (!login) throw unauthorizedError();
+    if (!login.hasPassword) await this.sessions.assertRecentLogin(request);
   }
 
   private record({ id, brokerageId }: CurrentUserData, action: MfaAction, ip: string) {

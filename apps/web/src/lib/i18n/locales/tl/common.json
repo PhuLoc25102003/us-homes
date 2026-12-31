@@ -1012,6 +1012,7 @@
     "disableStaff": "Kapag in-off mo ito, magsasara ang mga work page mo hanggang i-on mo ulit.",
     "password": "Kasalukuyan mong password",
     "passwordWrong": "Maling password.",
+    "loginAgain": "Para sa kaligtasan mo, mag-log out at mag-log in ulit, tapos subukan ulit.",
     "continue": "Magpatuloy",
     "cancel": "Kanselahin",
     "scan": "I-scan ito gamit ang authenticator app, gaya ng Google Authenticator o 1Password. Tapos ilagay ang code na ipapakita nito.",
